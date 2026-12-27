@@ -90,7 +90,7 @@ class UpgradeService
         try {
             $fromConfig = ConfigQuery::create()->findOneByName('sTelemetryUpgradeFromVersion');
             if ($fromConfig === null || $fromConfig->getValue() === '') {
-                $fromConfig = $fromConfig ?? (new Config())->setName('sTelemetryUpgradeFromVersion');
+                $fromConfig ??= (new Config())->setName('sTelemetryUpgradeFromVersion');
                 $fromConfig->setValue($db_version);
                 $fromConfig->save();
             }

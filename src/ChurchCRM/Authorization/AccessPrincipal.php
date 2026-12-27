@@ -8,7 +8,7 @@ namespace ChurchCRM\Authorization;
  * Who is asking. A portal member is never staff. Role keys are the built-in
  * roles they hold. Ministry ids are the coordinator's volunteer scopes.
  */
-final class AccessPrincipal
+final readonly class AccessPrincipal
 {
     /**
      * @param list<string> $roleKeys
@@ -16,11 +16,11 @@ final class AccessPrincipal
      * @param array<string, bool> $modules
      */
     public function __construct(
-        public readonly bool $portal,
-        public readonly bool $owner,
-        public readonly array $roleKeys,
-        public readonly array $ministryIds,
-        public readonly array $modules,
+        public bool $portal,
+        public bool $owner,
+        public array $roleKeys,
+        public array $ministryIds,
+        public array $modules,
     ) {
     }
 }

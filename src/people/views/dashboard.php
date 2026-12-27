@@ -169,7 +169,11 @@ require __DIR__ . '/_dashboard-overview.php';
                     <h3 class="card-title"><i class="fa-solid fa-chart-column me-2"></i><?= gettext('Age Distribution') ?></h3>
                 </div>
                 <div class="card-body">
-                    <div id="age-stats-bar" class="age-stats-chart"></div>
+                    <div id="age-stats-bar" class="age-stats-chart"
+                         data-labels="<?= InputUtils::escapeAttribute(json_encode(array_keys($ageGroupStats), JSON_THROW_ON_ERROR)) ?>"
+                         data-values="<?= InputUtils::escapeAttribute(json_encode(array_values($ageGroupStats), JSON_THROW_ON_ERROR)) ?>"
+                         data-series-name="<?= InputUtils::escapeAttribute(gettext('People')) ?>"
+                         data-axis-title="<?= InputUtils::escapeAttribute(gettext('Count')) ?>"></div>
                 </div>
             </div>
 
@@ -178,26 +182,6 @@ require __DIR__ . '/_dashboard-overview.php';
     </div>
 
 </div>
-
-<script nonce="<?= SystemURLs::getCSPNonce() ?>">
-    $(document).ready(function () {
-        var ageGroupLabels = <?= InputUtils::jsonEncodeForScript(array_keys($ageGroupStats)) ?>;
-        var ageGroupValues = <?= InputUtils::jsonEncodeForScript(array_values($ageGroupStats)) ?>;
-
-        var ageChartElement = document.getElementById('age-stats-bar');
-        if (ageChartElement && window.ApexCharts) {
-            new window.ApexCharts(ageChartElement, {
-                chart: { type: 'bar', height: 300, toolbar: { show: false } },
-                plotOptions: { bar: { borderRadius: 3, columnWidth: '60%' } },
-                series: [{ name: "<?= gettext('People') ?>", data: ageGroupValues }],
-                xaxis: { categories: ageGroupLabels, labels: { rotate: -45 } },
-                yaxis: { title: { text: "<?= gettext('Count') ?>" }, forceNiceScale: true },
-                dataLabels: { enabled: false },
-                grid: { borderColor: '#f0f0f0' }
-            }).render();
-        }
-    });
-</script>
 
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/people-dashboard.min.js') ?>"></script>
 <?php if ($canEmail): ?>

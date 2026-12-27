@@ -105,6 +105,8 @@ If hard blocks stay open and the author goes quiet, maintainers may close the PR
 
 ## Not blockers — Comment plus follow-up
 
+A follow-up issue is filed for real work a review surfaces but the PR should not carry: a genuine defect at any severity (including a pre-existing gap a PR surfaces under Fixes with gaps), missing work the change depends on, or tests for real behavior. Preferences are never filed (style, naming, taste-driven refactors, speculative cleanup); a finding that is not a defect or missing work stays a note in the review, or is dropped. The standing process follow-ups below (docs tracking, demo values) are not findings and still apply.
+
 - Demo-import values belong in `src/admin/demo/config.json`, which keeps the Cypress seed stable.
 - User manual tracking issue on ChurchCRM/docs.churchcrm.io. The docs pull request uses the same milestone and stays open until that release is published.
 - Docs follow-up. A PR that adds or changes user-visible behavior gets one note in the review: the docs pull request on `ChurchCRM/docs.churchcrm.io` needs that release milestone. Suggest a screenshot or video only when it passes the value test in `marketing-visuals-pipeline.md`. The docs pull request merges only after the release exists, its CI is green, and CodeRabbit has approved. Skip bug-fix, security, CI, locale, dependency, and refactor-only PRs. Not a blocker.

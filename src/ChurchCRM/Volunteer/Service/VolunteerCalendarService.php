@@ -29,9 +29,9 @@ use Psr\Log\LoggerInterface;
  */
 class VolunteerCalendarService
 {
-    private LoggerInterface $logger;
+    private readonly LoggerInterface $logger;
 
-    private VolunteerAuthorizationService $authz;
+    private readonly VolunteerAuthorizationService $authz;
 
     /** @var array<int, int[]> ministry id => ids of the church calendars opened to it */
     private array $grantedCalendarIds = [];

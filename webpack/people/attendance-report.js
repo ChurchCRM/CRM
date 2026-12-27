@@ -1,3 +1,5 @@
+import ApexCharts from "apexcharts";
+
 document.addEventListener("DOMContentLoaded", () => {
   const element = document.getElementById("attendanceChart");
   if (!element) {
@@ -5,7 +7,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const weeks = JSON.parse(element.dataset.weeks);
-  new window.ApexCharts(element, {
+  new ApexCharts(element, {
     chart: { type: "bar", height: 280, toolbar: { show: false } },
     series: [{ name: element.dataset.seriesName, data: weeks.map((week) => week.attendees) }],
     xaxis: {

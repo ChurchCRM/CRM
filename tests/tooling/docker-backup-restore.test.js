@@ -33,6 +33,10 @@ if (args[1] === 'ps') {
     process.kill(process.ppid, 'SIGTERM');
 } else if (joined === 'compose stop web' && env.FAKE_STOP_HUP === '1') {
     process.kill(process.ppid, 'SIGHUP');
+} else if (joined.includes("SHOW GLOBAL STATUS LIKE 'Uptime'")) {
+    const calls = fs.readFileSync(env.FAKE_LOG, 'utf8').split('\\n').filter(line => line.includes('Uptime')).length;
+    if (calls > 1 && env.FAKE_UPTIME_AFTER === 'down') process.exit(1);
+    process.stdout.write('Uptime\\t' + (calls > 1 ? env.FAKE_UPTIME_AFTER || '200' : '100') + '\\n');
 } else if (joined.includes('SHOW TABLES LIKE')) {
     process.stdout.write(env.FAKE_PENDING_RESTORE === '1' ? 'crmrb__state\\n' : '');
 } else if (joined.includes('mariadb-dump') && env.FAKE_DUMP_FAIL === '1') {
@@ -73,6 +77,7 @@ if (args[1] === 'ps') {
 } else if (joined.includes(' mariadb ') && joined.includes('version_ver')) {
     process.stdout.write(env.FAKE_SCHEMA + '\\n');
 } else if (joined.includes(' mariadb ') && !joined.includes(' -e ') && env.FAKE_IMPORT_FAIL === '1') {
+    if (env.FAKE_IMPORT_ERROR) process.stderr.write(env.FAKE_IMPORT_ERROR + '\\n');
     process.exit(1);
 } else if (joined.includes('mountinfo')) {
     process.exit(env.FAKE_MOUNTED === '1' ? 0 : 1);
@@ -232,6 +237,40 @@ test('a dump that does not load leaves the live database alone and drops the scr
     assert.notEqual(index(result.calls, /DROP DATABASE IF EXISTS `churchcrm_restore_check`$/), -1);
 });
 
+test('a database server that stopped during the trial load is not reported as a bad backup', { skip }, (t) => {
+    const { run, backup } = fixture(t, { FAKE_IMPORT_FAIL: '1', FAKE_UPTIME_AFTER: 'down' });
+    const result = run('restore.sh', backup());
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /database server stopped.*backup may be fine/);
+    assert.doesNotMatch(result.stderr, /does not load/);
+    assert.equal(replacedLive(result.calls), false);
+});
+
+test('a database server that restarted during the trial load is not reported as a bad backup', { skip }, (t) => {
+    const { run, backup } = fixture(t, { FAKE_IMPORT_FAIL: '1', FAKE_UPTIME_AFTER: '5' });
+    const result = run('restore.sh', backup());
+    assert.match(result.stderr, /database server stopped/);
+});
+
+test('a full database disk is reported as a disk problem', { skip }, (t) => {
+    const { run, backup } = fixture(t, { FAKE_IMPORT_FAIL: '1', FAKE_IMPORT_ERROR: "ERROR 1114 (HY000) at line 40: The table 'x' is full" });
+    const result = run('restore.sh', backup());
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /ran out of space.*second copy/);
+    assert.equal(replacedLive(result.calls), false);
+});
+
+test('a failed load shows the first error without the statement and never prints it', { skip }, (t) => {
+    const { run, backup } = fixture(t, {
+        FAKE_IMPORT_FAIL: '1',
+        FAKE_IMPORT_ERROR: "ERROR 1064 (42000) at line 9: You have an error in your SQL syntax near 'INSRT INTO person_per VALUES (1,Jane)'\nINSERT INTO person_per VALUES (2,'Secret')",
+    });
+    const result = run('restore.sh', backup());
+    assert.match(result.stderr, /does not load\. ERROR 1064/);
+    assert.doesNotMatch(result.stderr, /Jane|Secret/);
+    assert.ok(result.calls.some((call) => /mariadb .*--skip-print-query-on-error/.test(call.args)));
+});
+
 test('a backup from another version is refused so the restore never re-migrates it', { skip }, (t) => {
     const { run, backup } = fixture(t, { FAKE_SCHEMA: '7.8.0', FAKE_IMAGE: '7.9.0' });
     const result = run('restore.sh', backup());
@@ -258,7 +297,7 @@ test('a verified backup saves the live data, then replaces it and only adds rece
     const safetyDump = index(calls, /mariadb-dump/);
     const stop = index(calls, /compose stop web$/);
     assert.equal(calls.filter((call) => /compose stop web$/.test(call.args)).length, 1);
-    const liveLoad = index(calls, /mariadb --defaults-extra-file=\S+ churchcrm$/);
+    const liveLoad = index(calls, /mariadb --defaults-extra-file=\S+ --skip-print-query-on-error churchcrm$/);
     assert.ok(calls[trialLoad].input > 0);
     assert.ok(trialLoad < stop && stop < safetyDump && safetyDump < liveLoad);
     assert.ok(index(calls, /DROP DATABASE `churchcrm`; CREATE DATABASE `churchcrm`/) > stop);
@@ -544,7 +583,7 @@ test('receipts issued after the backup reopen their years in the register', { sk
     const result = run('restore.sh', backup());
     assert.equal(result.status, 0, result.stderr);
     const reopen = index(result.calls, /DELETE FROM canadian_receipt_year_cdry WHERE cdry_Year IN \(2025,2026\)$/);
-    assert.ok(reopen > index(result.calls, /mariadb --defaults-extra-file=\S+ churchcrm$/));
+    assert.ok(reopen > index(result.calls, /mariadb --defaults-extra-file=\S+ --skip-print-query-on-error churchcrm$/));
     assert.ok(reopen < index(result.calls, /^compose up -d --wait$/));
     assert.match(result.stderr, /2 receipt\(s\) were issued after this backup/);
     assert.match(result.stderr, /Receipt issuing for 2025,2026 is closed/);
