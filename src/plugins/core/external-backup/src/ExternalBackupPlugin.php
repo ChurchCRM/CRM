@@ -182,17 +182,11 @@ class ExternalBackupPlugin extends AbstractPlugin
         return $interval ? (int) $interval : 0;
     }
 
-    /**
-     * Get the last backup timestamp.
-     */
     public function getLastBackupTimestamp(): string
     {
         return $this->getConfigValue('lastBackupTimestamp') ?: '';
     }
 
-    /**
-     * Set the last backup timestamp.
-     */
     public function setLastBackupTimestamp(string $timestamp): void
     {
         $this->setConfigValue('lastBackupTimestamp', $timestamp);
@@ -247,8 +241,6 @@ class ExternalBackupPlugin extends AbstractPlugin
     }
 
     /**
-     * Execute an automatic backup.
-     *
      * @return bool True if backup was successful
      */
     public function executeAutomaticBackup(): bool

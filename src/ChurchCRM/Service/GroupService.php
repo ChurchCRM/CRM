@@ -77,8 +77,6 @@ class GroupService
     }
 
     /**
-     * addUserToGroup.
-     *
      * @param int $iGroupID Group ID to add the user to
      * @param int $iPersonID User ID to add to the group
      * @param int $iRoleID Role ID to set for the person
@@ -187,8 +185,6 @@ class GroupService
     }
 
     /**
-     *  getGroupRoles.
-     *
      * @param int $groupID ID of the group
      *
      * @return array representing the roles of the group
