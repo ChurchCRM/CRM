@@ -64,14 +64,14 @@ try {
     Assert::same($custom, MpdfRenderer::createDocument([])->tempDir);
 
     Assert::same($custom, MpdfRenderer::temporaryDirectory($customRoot));
-    Assert::exception(static fn () => MpdfRenderer::temporaryDirectory('relative/path'), RuntimeException::class);
-    Assert::exception(static fn () => MpdfRenderer::temporaryDirectory($customRoot . '/missing'), RuntimeException::class);
+    Assert::exception(static fn (): string => MpdfRenderer::temporaryDirectory('relative/path'), RuntimeException::class);
+    Assert::exception(static fn (): string => MpdfRenderer::temporaryDirectory($customRoot . '/missing'), RuntimeException::class);
     file_put_contents($customRoot . '/file', 'not a directory');
-    Assert::exception(static fn () => MpdfRenderer::temporaryDirectory($customRoot . '/file'), RuntimeException::class);
+    Assert::exception(static fn (): string => MpdfRenderer::temporaryDirectory($customRoot . '/file'), RuntimeException::class);
     if (DIRECTORY_SEPARATOR === '/') {
         chmod($custom, 0755);
         clearstatcache(true, $custom);
-        Assert::exception(static fn () => MpdfRenderer::temporaryDirectory($customRoot), RuntimeException::class);
+        Assert::exception(static fn (): string => MpdfRenderer::temporaryDirectory($customRoot), RuntimeException::class);
         chmod($custom, 0700);
     }
 } finally {

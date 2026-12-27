@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\InputUtils;
 
@@ -38,7 +39,7 @@ $tuning = array_values(array_filter([
         'buttons' => [[gettext('Group Types'), '/admin/system/options?mode=grptypes'], ...($eventsEnabled ? [[gettext('Event Types'), '/event/types']] : [])]],
     $financeEnabled ? ['id' => 'guideFinance', 'title' => gettext('Giving'),
         'why' => gettext('Add your donation funds before you record the first gift.'),
-        'buttons' => [[gettext('Donation Funds'), '/finance/funds'], [gettext('Finance Settings'), '/admin/finance']]] : null,
+        'buttons' => [...(AuthenticationManager::getCurrentUser()->isFinanceEnabled() ? [[gettext('Donation Funds'), '/finance/funds']] : []), [gettext('Finance Settings'), '/admin/finance']]] : null,
     ['id' => 'guidePlugins', 'title' => gettext('Plugins'),
         'why' => gettext('Add optional features, like email or payment tools, by turning plugins on or off.'),
         'buttons' => [[gettext('Plugin Management'), '/plugins/management']]],

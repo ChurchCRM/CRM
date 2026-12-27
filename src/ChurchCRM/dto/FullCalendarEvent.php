@@ -90,7 +90,7 @@ class FullCalendarEvent
             if ($type !== null) {
                 $extendedProps['type'] = $type;
             }
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // not a holiday event — virtual columns absent
         }
 

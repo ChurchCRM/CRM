@@ -24,7 +24,7 @@ use Propel\Runtime\ActiveQuery\Criteria;
  * no birth year only a head of household or spouse qualifies. A minimum age of
  * 0 means there is no age requirement.
  */
-final class MemberSignInRule
+final readonly class MemberSignInRule
 {
     /**
      * @param int[] $familyRoleIds       family roles that may sign in; 0 is "no family role"
@@ -32,11 +32,11 @@ final class MemberSignInRule
      * @param int[] $headOrSpouseRoleIds the church's head-of-household and spouse roles
      */
     public function __construct(
-        private readonly array $familyRoleIds,
-        private readonly array $classificationIds,
-        private readonly int $minimumAge,
-        private readonly array $headOrSpouseRoleIds,
-        private readonly DateTimeImmutable $today,
+        private array $familyRoleIds,
+        private array $classificationIds,
+        private int $minimumAge,
+        private array $headOrSpouseRoleIds,
+        private DateTimeImmutable $today,
     ) {
     }
 

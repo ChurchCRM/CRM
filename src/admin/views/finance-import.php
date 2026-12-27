@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\FinanceImportCsv;
@@ -427,6 +428,7 @@ $revision = $draft['revision'] ?? '';
                                                 ? sprintf(gettext('Check %1$d is also on CSV record %2$d.'), $record['check'], $check['record'])
                                                 : sprintf(gettext('Check %d is already recorded for this family.'), $record['check']);
                                             $reasonText = match (true) {
+                                                ($match['gone'] ?? false) === true => gettext('The record this row was reviewed against is no longer in ChurchCRM. Choose whether to include it.'),
                                                 $match['reason'] === 'duplicateCheck' => $checkText($match),
                                                 $match['record'] > 0 => sprintf(gettext('Same date, amount, and fund as CSV record %d.'), $match['record']),
                                                 default => gettext('Same date, amount, and fund as a record already in ChurchCRM.'),
@@ -515,7 +517,7 @@ $revision = $draft['revision'] ?? '';
                     </form>
                 <?php elseif ($step === 7): ?>
                     <div class="btn-list">
-                        <?php if (isset($result['batchId'])): ?>
+                        <?php if (isset($result['batchId']) && AuthenticationManager::getCurrentUser()->isAdmin()): ?>
                             <a class="btn btn-primary" id="finance-import-check" href="<?= $attr(SystemURLs::getRootPath() . '/admin/import/batches/' . (int) $result['batchId']) ?>"><?= gettext('Check Import') ?></a>
                         <?php endif; ?>
                         <a class="btn" href="<?= $attr($url) ?>"><?= gettext('Close Summary') ?></a>

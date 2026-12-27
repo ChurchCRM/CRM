@@ -22,12 +22,12 @@ class BackupJob extends JobBase
 {
     public const array DUMP_SETTINGS = ['add-drop-table' => true];
 
-    private string $BackupFileBaseName;
+    private readonly string $BackupFileBaseName;
     private ?\SplFileInfo $BackupFile = null;
     public string $BackupDownloadFileName;
     public bool $ExceedsUploadLimit = false;
 
-    private string $tempDir;
+    private readonly string $tempDir;
 
     public function __construct(string $BaseName, string $BackupType)
     {
@@ -109,7 +109,7 @@ class BackupJob extends JobBase
 
             return true;
         } catch (\Exception $e) {
-            LoggerUtils::getAppLogger()->error('Error copying backup: ' . $e);
+            LoggerUtils::getAppLogger()->error('Error copying backup', ['exception' => $e]);
 
             throw $e;
         }
@@ -146,7 +146,7 @@ class BackupJob extends JobBase
                 throw $e;
             }
             $message = 'Failed to backup database to: ' . $SqlFilePath->getPathname() . ' Exception: ' . $e;
-            LoggerUtils::getAppLogger()->error($message);
+            LoggerUtils::getAppLogger()->error('Database backup failed', ['exception' => $e]);
 
             throw new Exception($message, 500);
         }
@@ -155,8 +155,8 @@ class BackupJob extends JobBase
     private function shouldBackupImageFile(SplFileInfo $ImageFile): bool
     {
         // Always exclude extraneous files (can be regenerated): initials or remote images
-        $isExtraneousFile = strpos($ImageFile->getFileName(), '-initials') !== false ||
-            strpos($ImageFile->getFileName(), '-remote') !== false;
+        $isExtraneousFile = str_contains($ImageFile->getFileName(), '-initials') ||
+            str_contains($ImageFile->getFileName(), '-remote');
 
         // A photo heal publishes {guid}.ext through a {guid}.ext.{pid}.tmp file that vanishes
         // once renamed; archiving it would fail the backup or capture a half-written copy.
@@ -240,7 +240,7 @@ class BackupJob extends JobBase
         LoggerUtils::getAppLogger()->info('Completed backup job.  Took : ' . $time->getMilliseconds() . 'ms. ' . $percentExecutionTime . '% of max_execution_time');
         if ($percentExecutionTime > 80) {
             // if the backup took more than 80% of the max_execution_time, then write a warning to the log
-            LoggerUtils::getAppLogger()->warning('Backup task took more than 80% of max_execution_time (' . ini_get('max_execution_time') . ').  Consider increasing this time to avoid a failure');
+            LoggerUtils::getAppLogger()->warning('Backup task took more than 80% of max_execution_time. Consider increasing this time to avoid a failure', ['maxExecutionTime' => ini_get('max_execution_time')]);
         }
         $this->BackupDownloadFileName = $this->BackupFile->getFilename();
         $this->ExceedsUploadLimit = filesize($this->BackupFile->getPathname()) > SystemService::getMaxUploadFileSize(false);

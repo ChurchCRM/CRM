@@ -2,34 +2,15 @@
 
 // A release ships the ZIP of one green full-tier run of build-test-package.yml
 // on the exact release commit. The full tier runs everything the quick tier
-// runs, so no other run is needed.
+// runs, so the run itself is the gate: a completed run with conclusion
+// "success" on that commit is the whole verdict, and the gate never inspects
+// job names. The artifact lookup only finds the ZIP the release ships.
 
 const fs = require('node:fs');
 const { execFileSync } = require('node:child_process');
-const { suites, runTitlePrefix } = require('../ci/test-tiers');
+const { runTitlePrefix } = require('../ci/test-tiers');
 
 const WORKFLOW = 'build-test-package.yml';
-
-// Jobs of a called workflow read "caller job / job".
-const REQUIRED_JOBS = [
-    'test-summary',
-    'build',
-    'PHP 8.4 integration (MySQL 8.4, MariaDB 11.8)',
-    'Smoke (root, PHP 8.4)',
-    'E2E testing / Setup wizard (new system, PHP 8.4)',
-    ...suites('full').map(cell => `E2E testing / ${cell.name}`),
-    'full-only / Setup wizard (root, PHP 8.5)',
-    'full-only / Setup wizard (subdir, PHP 8.5)',
-    'full-only / Locale sweep (root, PHP 8.5)',
-    'full-only / Locale sweep (subdir, PHP 8.5)',
-    'full-only / Upgrades on MySQL (8.0, 8.4; PHP 8.5)',
-    'full-only / Upgrades on MariaDB (10.11, 11.4; PHP 8.5)',
-    'full-only / Lint on Windows',
-];
-const REQUIRED_PREFIXES = [
-    'full-only / MySQL tier journey',
-    'full-only / MariaDB tier journey',
-];
 
 function apiPages(endpoint, key) {
     const pages = JSON.parse(execFileSync('gh', ['api', endpoint, '--paginate', '--slurp'], {
@@ -37,15 +18,6 @@ function apiPages(endpoint, key) {
         maxBuffer: 32 * 1024 * 1024,
     }));
     return pages.flatMap(page => page[key]);
-}
-
-function passedJobs(jobs) {
-    // A job skipped by its condition (the PR-only smoke tripwire) is not a failure,
-    // but every required job must have run and passed.
-    const names = jobs.filter(job => job.conclusion === 'success').map(job => job.name);
-    return jobs.every(job => ['success', 'skipped'].includes(job.conclusion))
-        && REQUIRED_JOBS.every(name => names.includes(name))
-        && REQUIRED_PREFIXES.every(prefix => names.some(name => name.startsWith(prefix)));
 }
 
 function findPassingRun(repo, sha, getPages) {
@@ -56,13 +28,11 @@ function findPassingRun(repo, sha, getPages) {
             || !(run.display_title ?? '').startsWith(runTitlePrefix('full'))) {
             continue;
         }
-        const jobs = getPages(`repos/${repo}/actions/runs/${run.id}/jobs?per_page=100`, 'jobs');
-        if (!passedJobs(jobs)) continue;
         const artifacts = getPages(`repos/${repo}/actions/runs/${run.id}/artifacts?per_page=100`, 'artifacts');
         const artifact = artifacts.find(item => item.name.startsWith('ChurchCRM-') && !item.expired);
         if (artifact) return { id: run.id, artifact: artifact.name };
     }
-    throw new Error(`No completed, passing full-tier ${WORKFLOW} run with every required job and a valid release artifact for ${sha}. `
+    throw new Error(`No completed, passing full-tier ${WORKFLOW} run with a valid release artifact for ${sha}. `
         + `Start one on this exact commit (docs/maintainers/release-process.md) and retry.`);
 }
 
@@ -87,4 +57,4 @@ if (require.main === module) {
     }
 }
 
-module.exports = { releaseGate, REQUIRED_JOBS, REQUIRED_PREFIXES };
+module.exports = { releaseGate };

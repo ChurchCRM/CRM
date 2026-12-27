@@ -28,19 +28,19 @@ use RuntimeException;
  */
 final class DemoCanadaService
 {
-    public const PROFILE = 'canada';
+    public const string PROFILE = 'canada';
 
-    private const REGISTRATION = '119000001RR0001';
-    private const DEPOSIT_COMMENT = 'Demo Canadian offering';
+    private const string REGISTRATION = '119000001RR0001';
+    private const string DEPOSIT_COMMENT = 'Demo Canadian offering';
     // Above every envelope the standard demo generator assigns (1000 + person number).
-    private const ENVELOPE_BASE = 900001;
-    private const UNISSUED_EXTERNAL_ID = 'CA-F-002';
-    private const REPLACEMENT_EXTERNAL_ID = 'CA-F-001';
-    private const FUNDS =['General Fund', 'Missions & Outreach', 'Building Fund'];
-    private const REPLACEMENT_REASON = 'A December gift was recorded after the receipt was issued.';
+    private const int ENVELOPE_BASE = 900001;
+    private const string UNISSUED_EXTERNAL_ID = 'CA-F-002';
+    private const string REPLACEMENT_EXTERNAL_ID = 'CA-F-001';
+    private const array FUNDS =['General Fund', 'Missions & Outreach', 'Building Fund'];
+    private const string REPLACEMENT_REASON = 'A December gift was recorded after the receipt was issued.';
 
     /** [family, head first name, spouse first name, street, city, province, postal code] */
-    private const DONORS = [
+    private const array DONORS = [
         ['Tremblay', 'Marc', 'Sophie', '214 Rideau Street', 'Ottawa', 'ON', 'K1N 5X8'],
         ['MacDonald', 'Ian', 'Fiona', '58 Bank Street', 'Ottawa', 'ON', 'K1P 5N2'],
         ['Singh', 'Harpreet', 'Jaspreet', '902 Bloor Street West', 'Toronto', 'ON', 'M6G 1L6'],
@@ -179,7 +179,7 @@ final class DemoCanadaService
      */
     private function receiptInput(int $year, array $familyIds, ?int $ignoreReceiptId = null): array
     {
-        $input = ['calendarYear' => (string) $year, 'family' => array_map('strval', $familyIds),
+        $input = ['calendarYear' => (string) $year, 'family' => array_map(strval(...), $familyIds),
             'signerAuthorized' => '1', 'monetaryOnly' => '1', 'receivedDatesVerified' => '1',
             'donorNames' => [], 'donorVerified' => [], 'mixedDonors' => [], 'snapshot' => []];
         $review = GivingStatementService::canadianReview(['year' => $year, 'familyIds' => $familyIds], $ignoreReceiptId);
@@ -319,7 +319,7 @@ final class DemoCanadaService
             strtolower(sprintf('%s.%s.%d@example.org', iconv('UTF-8', 'ASCII//TRANSLIT', $head), iconv('UTF-8', 'ASCII//TRANSLIT', $fixtureName), $index + 1)),
             strtolower(sprintf('%s.%s.%d@example.org', iconv('UTF-8', 'ASCII//TRANSLIT', $spouse), iconv('UTF-8', 'ASCII//TRANSLIT', $fixtureName), $index + 1)),
         ];
-        $have = array_map('strtolower', $emails);
+        $have = array_map(strtolower(...), $emails);
 
         return $name === $fixtureName
             && $address === $street

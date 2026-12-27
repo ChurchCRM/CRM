@@ -80,6 +80,8 @@ function listMemberPortalThemesAPI(Request $request, Response $response): Respon
  * GET /admin/api/member-portal/theme/{name}/validation — the "Check" button.
  * Runs the validator against one theme and returns its findings without
  * changing anything.
+ *
+ * @param array<string, mixed> $args
  */
 function validateMemberPortalThemeAPI(Request $request, Response $response, array $args): Response
 {
@@ -325,6 +327,7 @@ function saveMemberSignInSettingsAPI(Request $request, Response $response): Resp
  *     ),
  *     @OA\Response(response=403, description="Admin role required")
  * )
+ * @param array<string, mixed> $args
  */
 function searchMemberSignInOfficeCandidatesAPI(Request $request, Response $response, array $args): Response
 {
