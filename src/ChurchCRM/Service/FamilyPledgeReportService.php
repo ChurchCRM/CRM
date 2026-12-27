@@ -22,6 +22,7 @@ class FamilyPledgeReportService
     /**
      * Turn untrusted form values into the criteria the report form and report() take.
      *
+     * @param array<string, mixed> $input
      * @return array{fiscalYearId: int, classificationIds: int[], familyIds: int[], fundIds: int[]}
      */
     public static function criteriaFromInput(array $input): array

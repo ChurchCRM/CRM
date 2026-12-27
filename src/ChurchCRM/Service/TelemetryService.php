@@ -466,6 +466,13 @@ class TelemetryService
         self::captureMilestone('start_fresh_completed');
     }
 
+    public static function captureRestoreCompleted(bool $intoFreshInstall): void
+    {
+        self::captureMilestone('restore_completed', [
+            'into_fresh_install' => $intoFreshInstall,
+        ]);
+    }
+
     /** Fixed values only: the data choice the setup dashboard offers. */
     public const DATA_CHOICES = ['demo', 'import', 'empty', 'restore'];
 
@@ -1780,6 +1787,9 @@ class TelemetryService
         return true;
     }
 
+    /**
+     * @param array<string, mixed> $properties
+     */
     private static function sendNow(
         string $event,
         array $properties,

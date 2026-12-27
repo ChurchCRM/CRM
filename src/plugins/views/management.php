@@ -18,6 +18,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
 /**
  * Render a plugin card with inline settings.
+ *
+ * @param array<string, mixed> $plugin
  */
 function renderPluginCard(array $plugin, string $rootPath, string $nonce): void {
     $pluginId = htmlspecialchars($plugin['id']);

@@ -200,6 +200,9 @@ function personEditorPostedForm(array $body, ?Person $person, array &$errors): a
     return $form;
 }
 
+/**
+ * @param array<string, mixed> $args
+ */
 function personEditor(Request $request, Response $response, array $args): Response
 {
     $user = AuthenticationManager::getCurrentUser();
@@ -415,6 +418,8 @@ function personEditor(Request $request, Response $response, array $args): Respon
 
 /**
  * Retries the group assignments that failed when a person was added, without saving the person again.
+ *
+ * @param array<string, mixed> $args
  */
 function personGroupRetry(Request $request, Response $response, array $args): Response
 {

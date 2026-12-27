@@ -559,6 +559,7 @@ $app->group('/person/{personId:[0-9]+}', function (RouteCollectorProxy $group): 
  *     @OA\Response(response=404, description="Person or role not found"),
  *     @OA\Response(response=500, description="Failed to save role")
  * )
+ * @param array<string, mixed> $args
  */
 function setPersonRoleAPI(Request $request, Response $response, array $args): Response
 {
