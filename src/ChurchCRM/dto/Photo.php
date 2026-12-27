@@ -49,8 +49,8 @@ class Photo
 
     private const GUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
 
-    private string $photoType;
-    private int $id;
+    private readonly string $photoType;
+    private readonly int $id;
     private ?string $guid;
     private ?string $photoURI = null;
     private ?string $photoContentType = null;

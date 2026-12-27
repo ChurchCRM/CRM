@@ -124,6 +124,11 @@ class Person extends BasePerson implements PhotoInterface
         return $this->getFlags() === 1 || empty($this->getBirthYear());
     }
 
+    public function getVisibleBirthYear(User $viewer): ?int
+    {
+        return $viewer->isEditRecordsEnabled() || !$this->hideAge() ? $this->getBirthYear() : null;
+    }
+
     public function isDeceased(): bool
     {
         return !empty($this->getDateDeceased());

@@ -6,11 +6,8 @@ use ChurchCRM\model\ChurchCRM\User;
 
 class ResetPasswordEmail extends BaseUserEmail
 {
-    protected string $password;
-
-    public function __construct(User $user, string $password)
+    public function __construct(User $user, protected string $password)
     {
-        $this->password = $password;
         parent::__construct($user);
     }
 

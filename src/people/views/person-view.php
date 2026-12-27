@@ -709,8 +709,8 @@ if ($person->isMale()) {
                         <?php } ?>
                     </div>
                     <?php
-                    $volunteerQualifications = $volunteerQualifications ?? [];
-                    $volunteerAssignments    = $volunteerAssignments ?? [];
+                    $volunteerQualifications ??= [];
+                    $volunteerAssignments    ??= [];
                     $volunteerEmpty          = count($volunteerQualifications) === 0
                                               && count($volunteerAssignments) === 0;
                     $volunteerStatusBadges   = [

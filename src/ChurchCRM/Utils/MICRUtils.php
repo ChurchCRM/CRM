@@ -23,7 +23,9 @@ class MICRUtils
         } elseif ($firstChar == 't') {
             $firstSmallO = strpos($micr, 'o');
             $secondSmallO = strrpos($micr, 'o');
-            if ($firstSmallO === $secondSmallO) {
+            if ($firstSmallO === false) {
+                return $this->NOT_RECOGNIZED;
+            } elseif ($firstSmallO === $secondSmallO) {
                 // Only one 'o'
                 $len = strlen($micr);
                 if ($len - $firstSmallO > 12) {
@@ -41,18 +43,46 @@ class MICRUtils
 
     public function findRoute(string $micr): string
     {
-        $routeAndAccount = $this->findRouteAndAccount($micr);
-        $breakChar = strpos($routeAndAccount, 't', 1);
+        if ($this->identifyFormat($micr) === $this->NOT_RECOGNIZED) {
+            return '';
+        }
+        // The routing number sits between the two 't' delimiters in every format.
+        $firstT = strpos($micr, 't');
+        $secondT = $firstT === false ? false : strpos($micr, 't', $firstT + 1);
+        if ($firstT === false || $secondT === false) {
+            return '';
+        }
 
-        return mb_substr($micr, 1, $breakChar - 1);
+        return trim(mb_substr($micr, $firstT + 1, $secondT - $firstT - 1));
     }
 
     public function findAccount(string $micr): string
     {
-        $routeAndAccount = $this->findRouteAndAccount($micr);
-        $breakChar = strpos($routeAndAccount, 't', 1);
+        $formatID = $this->identifyFormat($micr);
+        if ($formatID === $this->NOT_RECOGNIZED) {
+            return '';
+        }
+        if ($formatID === $this->ROUTE_FIRST2) {
+            // t<route>t<check>o<account>o: the account sits between the two 'o' delimiters.
+            $firstO = strpos($micr, 'o');
+            $lastO = strrpos($micr, 'o');
 
-        return mb_substr($routeAndAccount, $breakChar + 1, strlen($micr) - $breakChar);
+            return trim(mb_substr($micr, $firstO + 1, $lastO - $firstO - 1));
+        }
+        // Check-first and route-first: the account follows the second 't'
+        // and runs up to the next 'o' delimiter (or the end of the string).
+        $firstT = strpos($micr, 't');
+        $secondT = $firstT === false ? false : strpos($micr, 't', $firstT + 1);
+        if ($secondT === false) {
+            return '';
+        }
+        $rest = mb_substr($micr, $secondT + 1);
+        $oPos = strpos($rest, 'o');
+        if ($oPos !== false) {
+            $rest = mb_substr($rest, 0, $oPos);
+        }
+
+        return trim($rest);
     }
 
     public function findRouteAndAccount(string $micr): string

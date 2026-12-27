@@ -5,6 +5,7 @@
  * not sortable: each list has one order, chosen on the server.
  */
 
+import { pageLengths } from "../common/page-lengths";
 import { escapeHtml } from "../utils/escape-html";
 
 export interface PageResult<T> {
@@ -139,7 +140,7 @@ export function serverTable<T>(
     searching,
     searchDelay: 400,
     autoWidth: false,
-    lengthMenu: [10, 25, 50, 100],
+    lengthMenu: pageLengths(preferredLength, MAX_PAGE),
     pageLength: preferredLength > 0 && preferredLength <= MAX_PAGE ? preferredLength : 25,
     // Export buttons would print only the page on screen.
     buttons: [],

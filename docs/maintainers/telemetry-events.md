@@ -2,14 +2,15 @@
 
 Source of truth for what an install sends to PostHog. Code: `src/ChurchCRM/Service/TelemetryService.php` and `src/errors/template.php` (standalone error pages), browser: `webpack/telemetry.js`. Change this file in the same PR as any change to an event name, property, level or dedupe rule, and bump the version below.
 
-**Catalogue version: 4**
+**Catalogue version: 5**
 
 | Version | Change |
 |---------|--------|
 | 1 | First catalogue. |
 | 2 | 7.9.3: heartbeat reports an explicit zero active-user bucket. |
 | 3 | 7.9.3: `log_error` at Error or above carries the logged exception's class, file, line and trace (never its message), and its dedupe key includes the exception class, file and line. |
-| 4 | 7.9.3: standalone install and database failure events include `crm_version`, and `install_source` and `container` when the page can see them. |
+| 4 | 7.9.3: backup restore sends `restore_completed` (with `into_fresh_install`) instead of `start_fresh_completed`. |
+| 5 | 7.9.3: standalone install and database failure events include `crm_version`, and `install_source` and `container` when the page can see them. |
 
 ## Day basis
 
@@ -40,6 +41,7 @@ The fleet scripts (`fleet_pull.py`, `render_fleet_report.py`) live outside this 
 | `setup_started` | Setup wizard first render | lifecycle + `locale` (rendered locale) | every level | Once per install (milestone file) |
 | `setup_completed` | Schema built by the wizard | lifecycle + `unconfigured_id` | every level | Once per install |
 | `start_fresh_completed` | Schema built after Start Fresh | lifecycle | every level | Once per install |
+| `restore_completed` | Backup restore completed | lifecycle + `into_fresh_install` (boolean) | every level | Once per install |
 | `data_choice` | First data choice on a new install | lifecycle + `choice` (`demo`, `import`, `empty`, `restore`) | every level | Once per install; new installs only |
 | `first_login` | First staff sign-in of a new install | lifecycle | every level | Once per install; new installs only |
 | `import_completed` | First completed import of a new install | lifecycle + `import_type` (`people`, `roster`, `finance`) | every level | Once per install; new installs only |

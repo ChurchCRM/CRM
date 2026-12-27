@@ -17,7 +17,7 @@ $modulesOn = [
     'bEnabledEvents' => true,
 ];
 
-$staff = static fn (array $roles = [], bool $owner = false, array $modules = null, array $ministries = []): AccessPrincipal => new AccessPrincipal(
+$staff = static fn (array $roles = [], bool $owner = false, ?array $modules = null, array $ministries = []): AccessPrincipal => new AccessPrincipal(
     false,
     $owner,
     $roles,
