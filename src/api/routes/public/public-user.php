@@ -175,7 +175,7 @@ function passwordResetRequest(Request $request, Response $response, array $args)
     $userName = trim($body['userName'] ?? '');
 
     if (empty($userName)) {
-        throw new HttpBadRequestException($request, gettext('Enter your username or email'));
+        throw new HttpBadRequestException($request, gettext('Enter your username'));
     }
 
     (new UserService())->requestPasswordReset($userName);

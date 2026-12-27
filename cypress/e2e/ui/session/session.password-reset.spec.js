@@ -11,7 +11,7 @@ describe("Session Password Reset", () => {
 
         it("Should display password reset form with correct elements", () => {
             cy.contains("Reset your password").should("be.visible");
-            cy.contains("Enter your username or email and we will email you a link to reset your password.").should("be.visible");
+            cy.contains("Enter the username you sign in with. A reset link will go to the email address on your account.").should("be.visible");
             cy.get("input[name='username']").should("exist").should("be.visible");
             cy.get("#resetPassword").should("exist").should("be.visible").should("be.enabled").should("contain", "Send Reset Email");
             cy.contains("Back to sign-in").should("exist").should("be.visible");
@@ -19,7 +19,7 @@ describe("Session Password Reset", () => {
 
         it("Should show validation error when username is empty", () => {
             cy.get("#resetPassword").click();
-            cy.contains("#crm-toasts .toast", "Enter your username or email").should("be.visible");
+            cy.contains("#crm-toasts .toast", "Enter your username").should("be.visible");
             cy.get("#resetPassword").should("not.be.disabled");
         });
 

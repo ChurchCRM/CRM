@@ -23,19 +23,19 @@ require(SystemURLs::getDocumentRoot() ."/Include/HeaderNotLoggedIn.php");
 
     <!-- Form Title -->
     <h3><i class="fa-solid fa-key me-2"></i><?= gettext('Reset your password') ?></h3>
-    <p><?= gettext('Enter your username or email and we will email you a link to reset your password.') ?></p>
+    <p><?= gettext('Enter the username you sign in with. A reset link will go to the email address on your account.') ?></p>
 
     <form id="resetPasswordForm">
       <div class="mb-3">
-        <label for="username"><?= gettext('Username or Email Address') ?></label>
+        <label for="username"><?= gettext('Username') ?></label>
         <input 
           id="username" 
           name="username" 
           type="text" 
-          placeholder="<?= gettext('Enter your username or email') ?>"
+          placeholder="<?= gettext('Enter your username') ?>"
           required 
           autofocus 
-          aria-label="<?= gettext('Username or Email Address') ?>"
+          aria-label="<?= gettext('Username') ?>"
           autocomplete="username">
       </div>
 
@@ -57,7 +57,7 @@ require(SystemURLs::getDocumentRoot() ."/Include/HeaderNotLoggedIn.php");
                 function reset() {
                     var user = $user.val().trim();
                     if (!user) {
-                        window.CRM.notify(i18next.t('Enter your username or email'), { type: 'warning', delay: 3000 });
+                        window.CRM.notify(i18next.t('Enter your username'), { type: 'warning', delay: 3000 });
                         return;
                     }
 
