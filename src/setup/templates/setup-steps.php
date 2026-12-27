@@ -243,7 +243,7 @@ require_once __DIR__ . '/header.php';
                         <p id="db-version-message"></p>
                         <p class="mb-0"><?= gettext('Administrators will see this warning on every page until the database is moved to a version that still gets security fixes. Moving now, while there is little data, is easiest.') ?></p>
                     </div>
-                    <p class="text-body-secondary small" id="setup-telemetry-note"><?= gettext('ChurchCRM tells the project which version you run, your language and country, and about errors, under a random ID. It never sends your people, donors, giving or church details. You can see everything it shares in Admin → Debug.') ?></p>
+                    <p class="text-body-secondary small" id="setup-telemetry-note"><?= gettext('ChurchCRM tells the project which version you run, your language and country, and about errors, under a random ID.') ?> <?= gettext('It never sends your people, donors, giving or church details. You can see everything it shares in Admin → Debug.') ?></p>
                     <div class="card bg-surface-secondary mb-4">
                         <div class="card-body">
                             <p class="text-body-secondary mb-2"><?= gettext('Sign in with your admin account') ?>:</p>
