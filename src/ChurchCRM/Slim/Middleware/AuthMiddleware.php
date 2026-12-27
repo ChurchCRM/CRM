@@ -100,7 +100,9 @@ class AuthMiddleware implements MiddlewareInterface
                 $logger = LoggerUtils::getAppLogger();
                 $logger->warning('No authenticated user or session', [
                     'path' => $request->getUri()->getPath(),
-                    'method' => $request->getMethod()
+                    'method' => $request->getMethod(),
+                    // Every signed-out visit logs this; it is not a fault.
+                    'telemetry' => false,
                 ]);
 
                 // Check if this is a browser request - redirect to login instead of JSON error

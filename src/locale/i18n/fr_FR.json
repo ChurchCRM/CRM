@@ -8418,5 +8418,59 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Échec de la restauration : cette base de données contient un trigger personnalisé, \"%s\", créé avec le jeu de caractères %s.",
   "Select an event to check the cart in to.": "Sélectionnez un événement pour enregistrer la présence du panier.",
   "The cause is this database, not the backup file.": "La cause est cette base de données, pas le fichier de sauvegarde.",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "La correspondance des colonnes ou les paramètres d'analyse ont changé, ou ces enregistrements n'étaient pas encore répertoriés. Consultez la liste mise à jour des enregistrements qui ne peuvent pas être lus avant de les ignorer."
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "La correspondance des colonnes ou les paramètres d'analyse ont changé, ou ces enregistrements n'étaient pas encore répertoriés. Consultez la liste mise à jour des enregistrements qui ne peuvent pas être lus avant de les ignorer.",
+  "%1$d credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is on the statements: confirm it cleared, then close the deposit.": {
+    "one": "%1$d paiement par carte de crédit ou prélèvement bancaire (%2$s) se trouve dans un dépôt qui n'est pas encore fermé. Il figure sur les relevés : confirmez qu'il a été compensé, puis fermez le dépôt.",
+    "other": "%1$d paiements par carte de crédit ou prélèvement bancaire (%2$s) se trouvent dans un dépôt qui n'est pas encore fermé. Ils figurent sur les relevés : confirmez qu'ils ont été compensés, puis fermez le dépôt."
+  },
+  "%1$d imported payment (%2$s) is not on any deposit, as imported payments never are. It is on the statements.": {
+    "one": "%1$d paiement importé (%2$s) ne figure sur aucun dépôt, comme toujours pour les paiements importés. Il figure sur les relevés.",
+    "other": "%1$d paiements importés (%2$s) ne figurent sur aucun dépôt, comme toujours pour les paiements importés. Ils figurent sur les relevés."
+  },
+  "%1$d payment (%2$s) is marked as a problem, so it is left off every statement and the CSV.": {
+    "one": "%1$d paiement (%2$s) est marqué comme un problème, il est donc omis de tous les relevés et du CSV.",
+    "other": "%1$d paiements (%2$s) sont marqués comme un problème, ils sont donc omis de tous les relevés et du CSV."
+  },
+  "%1$d payment (%2$s) is not on any deposit. It is on the statements: confirm it, or put it on a deposit.": {
+    "one": "%1$d paiement (%2$s) ne figure sur aucun dépôt. Il figure sur les relevés : confirmez-le ou ajoutez-le à un dépôt.",
+    "other": "%1$d paiements (%2$s) ne figurent sur aucun dépôt. Ils figurent sur les relevés : confirmez-les ou ajoutez-les à un dépôt."
+  },
+  "%s and %d more": {
+    "one": "%s et %d autre",
+    "other": "%s et %d autres"
+  },
+  "A gift marked \"Not on a giving statement\" is not counted in the total or on your statements. Please contact the church office about it.": "Un don marqué « Non inclus dans le relevé de dons » n'est pas compté dans le total ni sur vos relevés. Veuillez contacter le bureau de l'église à ce sujet.",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "Les deux niveaux envoient des rapports d'erreurs, des événements d'installation/de mise à niveau, des informations système et de larges fourchettes de taille de personnes et de familles (y compris zéro). Aucun n'envoie d'enregistrements individuels.",
+  "Complete this form to unlock the rest of ChurchCRM.": "Remplissez ce formulaire pour débloquer le reste de ChurchCRM.",
+  "Email address is not valid.": "L'adresse e-mail n'est pas valide.",
+  "External Person ID matches multiple people in ChurchCRM. Row will be skipped.": "L'ID externe de personne correspond à plusieurs personnes dans ChurchCRM. La ligne sera ignorée.",
+  "External Person ID matches multiple people in ChurchCRM: correct the External Person IDs stored in ChurchCRM so each person has their own ID, or add the group membership in ChurchCRM.": "L'ID externe de personne correspond à plusieurs personnes dans ChurchCRM : corrigez les ID externes de personne enregistrés dans ChurchCRM afin que chaque personne ait son propre ID, ou ajoutez l'appartenance au groupe dans ChurchCRM.",
+  "For values that can only be imported when a family is created, edit the family record. For other values, review the reason before retrying the import.": "Pour les valeurs qui ne peuvent être importées que lorsqu'une famille est créée, modifiez la fiche de la famille. Pour les autres valeurs, examinez la raison avant de réessayer l'importation.",
+  "Grid": "Grille",
+  "Imported, on no deposit: %d": "Importés, sur aucun dépôt : %d",
+  "Include the group name and the person’s External Person ID, full name, or separate first and last name columns. Add a role column if you have one.": "Indiquez le nom du groupe et l'ID externe de la personne, son nom complet, ou des colonnes distinctes pour le prénom et le nom. Ajoutez une colonne de rôle si vous en avez une.",
+  "Layout": "Mise en page",
+  "Left off statements as a problem: %d": "Omis des relevés car marqués comme problème : %d",
+  "List": "Liste",
+  "Make the backup again with every table (Admin → Backup Database, or export the whole database in phpMyAdmin), then try again.": "Refaites la sauvegarde avec toutes les tables (Admin → Sauvegarde de la base de données, ou exportez toute la base de données dans phpMyAdmin), puis réessayez.",
+  "Map the group column and either a person column or both first and last name columns to continue.": "Associez la colonne du groupe et soit une colonne de personne, soit les colonnes prénom et nom, pour continuer.",
+  "Name already in ChurchCRM. Row will be skipped.": "Nom déjà présent dans ChurchCRM. La ligne sera ignorée.",
+  "No payment in this year is marked as a problem, waiting in an open deposit, or off a deposit.": "Aucun paiement de cette année n'est marqué comme un problème, en attente dans un dépôt ouvert, ou absent d'un dépôt.",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "Aucun niveau n'envoie d'enregistrements individuels de personnes ou de familles, de détails sur les donateurs ou les dons, de contenu, de coordonnées de l'église, de votre adresse web ou du nom du serveur.",
+  "Not on a giving statement": "Non inclus dans le relevé de dons",
+  "On statements, to confirm: %d": "Sur les relevés, à confirmer : %d",
+  "Payments to Confirm": "Paiements à confirmer",
+  "People and family counts as ranges, including empty tables": "Nombres de personnes et de familles sous forme de fourchettes, y compris les tables vides",
+  "Please fill in the required fields: %s.": "Veuillez remplir les champs obligatoires : %s.",
+  "Postal Code": "Code postal",
+  "Province": "Province",
+  "Restore failed: the backup does not have these tables: %s. It looks like only part of the database was exported.": "Échec de la restauration : il manque ces tables dans la sauvegarde : %s. Il semble qu'une partie seulement de la base de données a été exportée.",
+  "Sample group roster file": "Exemple de fichier de liste de groupe",
+  "State / Province": "État / Province",
+  "The record this row was reviewed against is no longer in ChurchCRM. Choose whether to include it.": "L'enregistrement par rapport auquel cette ligne a été vérifiée n'est plus dans ChurchCRM. Choisissez si vous souhaitez l'inclure.",
+  "This value is only imported for families created by this import": "Cette valeur n'est importée que pour les familles créées par cette importation",
+  "This value is only imported on the row that creates the family": "Cette valeur n'est importée que sur la ligne qui crée la famille",
+  "Understand church size without sending records": "Comprendre la taille de l'église sans envoyer d'enregistrements",
+  "e.g., +44 20 7946 0958": "e.g., +44 20 7946 0958",
+  "not counted in the total": "non compté dans le total"
 }

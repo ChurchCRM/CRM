@@ -8418,5 +8418,59 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Herstel mislukt: deze database heeft een aangepaste trigger, \"%s\", aangemaakt met de tekenset %s.",
   "Select an event to check the cart in to.": "Selecteer een activiteit om het werkbestand bij in te checken.",
   "The cause is this database, not the backup file.": "De oorzaak is deze database, niet het back-upbestand.",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "De kolomkoppeling of de parseerinstellingen zijn gewijzigd, of deze records waren nog niet vermeld. Bekijk de bijgewerkte lijst met records die niet kunnen worden gelezen voordat u ze overslaat."
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "De kolomkoppeling of de parseerinstellingen zijn gewijzigd, of deze records waren nog niet vermeld. Bekijk de bijgewerkte lijst met records die niet kunnen worden gelezen voordat u ze overslaat.",
+  "%1$d credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is on the statements: confirm it cleared, then close the deposit.": {
+    "one": "%1$d betaling per creditcard of bankafschrijving (%2$s) staat in een storting die nog niet is afgesloten. Deze staat op de overzichten: bevestig dat deze is verwerkt en sluit vervolgens de storting af.",
+    "other": "%1$d betalingen per creditcard of bankafschrijving (%2$s) staan in een storting die nog niet is afgesloten. Deze staan op de overzichten: bevestig dat ze zijn verwerkt en sluit vervolgens de storting af."
+  },
+  "%1$d imported payment (%2$s) is not on any deposit, as imported payments never are. It is on the statements.": {
+    "one": "%1$d geïmporteerde betaling (%2$s) staat in geen enkele storting, zoals geïmporteerde betalingen dat nooit doen. Deze staat op de overzichten.",
+    "other": "%1$d geïmporteerde betalingen (%2$s) staan in geen enkele storting, zoals geïmporteerde betalingen dat nooit doen. Deze staan op de overzichten."
+  },
+  "%1$d payment (%2$s) is marked as a problem, so it is left off every statement and the CSV.": {
+    "one": "%1$d betaling (%2$s) is gemarkeerd als een probleem en wordt daarom weggelaten uit alle overzichten en de CSV.",
+    "other": "%1$d betalingen (%2$s) zijn gemarkeerd als een probleem en worden daarom weggelaten uit alle overzichten en de CSV."
+  },
+  "%1$d payment (%2$s) is not on any deposit. It is on the statements: confirm it, or put it on a deposit.": {
+    "one": "%1$d betaling (%2$s) staat in geen enkele storting. Deze staat op de overzichten: bevestig deze of plaats deze in een storting.",
+    "other": "%1$d betalingen (%2$s) staan in geen enkele storting. Deze staan op de overzichten: bevestig ze of plaats ze in een storting."
+  },
+  "%s and %d more": {
+    "one": "%s en nog %d",
+    "other": "%s en nog %d"
+  },
+  "A gift marked \"Not on a giving statement\" is not counted in the total or on your statements. Please contact the church office about it.": "Een gift die is gemarkeerd als 'Niet op een giftenoverzicht' wordt niet meegeteld in het totaal of op uw overzichten. Neem hierover contact op met het kerkelijk bureau.",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "Beide niveaus verzenden foutrapporten, installatie-/upgradegebeurtenissen, systeeminformatie en brede groottebereiken voor personen en gezinnen (inclusief nul). Geen van beide verzendt individuele records.",
+  "Complete this form to unlock the rest of ChurchCRM.": "Vul dit formulier in om de rest van ChurchCRM te ontgrendelen.",
+  "Email address is not valid.": "Het e-mailadres is niet geldig.",
+  "External Person ID matches multiple people in ChurchCRM. Row will be skipped.": "Het externe persoons-ID komt overeen met meerdere personen in ChurchCRM. De rij wordt overgeslagen.",
+  "External Person ID matches multiple people in ChurchCRM: correct the External Person IDs stored in ChurchCRM so each person has their own ID, or add the group membership in ChurchCRM.": "Het externe persoons-ID komt overeen met meerdere personen in ChurchCRM: corrigeer de externe persoons-ID's die in ChurchCRM zijn opgeslagen, zodat elke persoon een eigen ID heeft, of voeg het groepslidmaatschap toe in ChurchCRM.",
+  "For values that can only be imported when a family is created, edit the family record. For other values, review the reason before retrying the import.": "Voor waarden die alleen kunnen worden geïmporteerd wanneer een gezin wordt aangemaakt, bewerkt u het gezinsrecord. Bekijk voor andere waarden de reden voordat u de import opnieuw probeert.",
+  "Grid": "Raster",
+  "Imported, on no deposit: %d": "Geïmporteerd, in geen enkele storting: %d",
+  "Include the group name and the person’s External Person ID, full name, or separate first and last name columns. Add a role column if you have one.": "Vermeld de groepsnaam en het externe persoons-ID van de persoon, de volledige naam, of afzonderlijke kolommen voor voor- en achternaam. Voeg een rolkolom toe als u die hebt.",
+  "Layout": "Indeling",
+  "Left off statements as a problem: %d": "Weggelaten uit overzichten als probleem: %d",
+  "List": "Lijst",
+  "Make the backup again with every table (Admin → Backup Database, or export the whole database in phpMyAdmin), then try again.": "Maak de back-up opnieuw met elke tabel (Admin → Database back-up, of exporteer de hele database in phpMyAdmin) en probeer het daarna opnieuw.",
+  "Map the group column and either a person column or both first and last name columns to continue.": "Koppel de groepskolom en een persoonskolom of zowel de voornaam- als de achternaamkolom om door te gaan.",
+  "Name already in ChurchCRM. Row will be skipped.": "Naam bestaat al in ChurchCRM. De rij wordt overgeslagen.",
+  "No payment in this year is marked as a problem, waiting in an open deposit, or off a deposit.": "Geen enkele betaling in dit jaar is gemarkeerd als een probleem, wacht in een open storting of staat buiten een storting.",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "Geen enkel niveau verzendt individuele persoons- of gezinsrecords, donor- of geefgegevens, inhoud, contactgegevens van de kerk, uw webadres of servernaam.",
+  "Not on a giving statement": "Niet op een giftenoverzicht",
+  "On statements, to confirm: %d": "Op overzichten, te bevestigen: %d",
+  "Payments to Confirm": "Te bevestigen betalingen",
+  "People and family counts as ranges, including empty tables": "Aantallen personen en gezinnen als bereiken, inclusief lege tabellen",
+  "Please fill in the required fields: %s.": "Vul de verplichte velden in: %s.",
+  "Postal Code": "Postcode",
+  "Province": "Provincie",
+  "Restore failed: the backup does not have these tables: %s. It looks like only part of the database was exported.": "Herstel mislukt: de volgende tabellen ontbreken in de back-up: %s. Het lijkt erop dat slechts een deel van de database is geëxporteerd.",
+  "Sample group roster file": "Voorbeeldbestand met groepslijst",
+  "State / Province": "Staat / Provincie",
+  "The record this row was reviewed against is no longer in ChurchCRM. Choose whether to include it.": "Het record waartegen deze rij is gecontroleerd, staat niet meer in ChurchCRM. Kies of u het wilt opnemen.",
+  "This value is only imported for families created by this import": "Deze waarde wordt alleen geïmporteerd voor gezinnen die door deze import worden aangemaakt",
+  "This value is only imported on the row that creates the family": "Deze waarde wordt alleen geïmporteerd op de rij die het gezin aanmaakt",
+  "Understand church size without sending records": "De omvang van de kerk begrijpen zonder records te verzenden",
+  "e.g., +44 20 7946 0958": "e.g., +44 20 7946 0958",
+  "not counted in the total": "niet meegeteld in het totaal"
 }

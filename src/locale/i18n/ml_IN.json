@@ -8418,5 +8418,59 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "പുനഃസ്ഥാപനം പരാജയപ്പെട്ടു: ഈ ഡേറ്റാബേസിൽ %s എന്ന ക്യാരക്ടർ സെറ്റ് ഉപയോഗിച്ച് സൃഷ്ടിച്ച \"%s\" എന്ന ഒരു കസ്റ്റം ട്രിഗർ ഉണ്ട്.",
   "Select an event to check the cart in to.": "കാർട്ടിലുള്ളവരെ ചെക്ക്-ഇൻ ചെയ്യുന്നതിനായി ഒരു ഇവന്റ് തിരഞ്ഞെടുക്കുക.",
   "The cause is this database, not the backup file.": "കാരണം ബാക്കപ്പ് ഫയലല്ല, ഈ ഡേറ്റാബേസാണ്.",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "കോളം പൊരുത്തങ്ങളോ പാഴ്‌സിംഗ് ക്രമീകരണങ്ങളോ മാറി, അല്ലെങ്കിൽ ഈ റെക്കോർഡുകൾ ഇതുവരെ പട്ടികപ്പെടുത്തിയിരുന്നില്ല. വായിക്കാൻ കഴിയാത്ത റെക്കോർഡുകൾ ഒഴിവാക്കുന്നതിന് മുമ്പ് അവയുടെ അപ്‌ഡേറ്റ് ചെയ്ത പട്ടിക പരിശോധിക്കുക."
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "കോളം പൊരുത്തങ്ങളോ പാഴ്‌സിംഗ് ക്രമീകരണങ്ങളോ മാറി, അല്ലെങ്കിൽ ഈ റെക്കോർഡുകൾ ഇതുവരെ പട്ടികപ്പെടുത്തിയിരുന്നില്ല. വായിക്കാൻ കഴിയാത്ത റെക്കോർഡുകൾ ഒഴിവാക്കുന്നതിന് മുമ്പ് അവയുടെ അപ്‌ഡേറ്റ് ചെയ്ത പട്ടിക പരിശോധിക്കുക.",
+  "%1$d credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is on the statements: confirm it cleared, then close the deposit.": {
+    "one": "%1$d ക്രെഡിറ്റ് കാർഡ് അല്ലെങ്കിൽ ബാങ്ക് ഡ്രാഫ്റ്റ് പേമെന്റ് (%2$s) ഇതുവരെ അടയ്ക്കാത്ത ഒരു ഡിപ്പോസിറ്റിലാണ്. ഇത് പ്രസ്താവനകളിൽ ഉണ്ട്: ഇത് ക്ലിയർ ചെയ്തുവെന്ന് സ്ഥിരീകരിച്ച് ഡിപ്പോസിറ്റ് അടയ്ക്കുക.",
+    "other": "%1$d ക്രെഡിറ്റ് കാർഡ് അല്ലെങ്കിൽ ബാങ്ക് ഡ്രാഫ്റ്റ് പേമെന്റുകൾ (%2$s) ഇതുവരെ അടയ്ക്കാത്ത ഒരു ഡിപ്പോസിറ്റിലാണ്. ഇവ പ്രസ്താവനകളിൽ ഉണ്ട്: ഇവ ക്ലിയർ ചെയ്തുവെന്ന് സ്ഥിരീകരിച്ച് ഡിപ്പോസിറ്റ് അടയ്ക്കുക."
+  },
+  "%1$d imported payment (%2$s) is not on any deposit, as imported payments never are. It is on the statements.": {
+    "one": "%1$d ഇറക്കുമതി ചെയ്ത പേമെന്റ് (%2$s) ഒരു ഡിപ്പോസിറ്റിലും ഇല്ല, ഇറക്കുമതി ചെയ്ത പേമെന്റുകൾ ഒരിക്കലും അങ്ങനെ ആകാറില്ല. ഇത് പ്രസ്താവനകളിൽ ഉണ്ട്.",
+    "other": "%1$d ഇറക്കുമതി ചെയ്ത പേമെന്റുകൾ (%2$s) ഒരു ഡിപ്പോസിറ്റിലും ഇല്ല, ഇറക്കുമതി ചെയ്ത പേമെന്റുകൾ ഒരിക്കലും അങ്ങനെ ആകാറില്ല. ഇവ പ്രസ്താവനകളിൽ ഉണ്ട്."
+  },
+  "%1$d payment (%2$s) is marked as a problem, so it is left off every statement and the CSV.": {
+    "one": "%1$d പേമെന്റ് (%2$s) പ്രശ്നമുള്ളതായി അടയാളപ്പെടുത്തിയിരിക്കുന്നു, അതിനാൽ ഇത് എല്ലാ പ്രസ്താവനകളിൽ നിന്നും CSV-യിൽ നിന്നും ഒഴിവാക്കിയിരിക്കുന്നു.",
+    "other": "%1$d പേമെന്റുകൾ (%2$s) പ്രശ്നമുള്ളതായി അടയാളപ്പെടുത്തിയിരിക്കുന്നു, അതിനാൽ ഇവ എല്ലാ പ്രസ്താവനകളിൽ നിന്നും CSV-യിൽ നിന്നും ഒഴിവാക്കിയിരിക്കുന്നു."
+  },
+  "%1$d payment (%2$s) is not on any deposit. It is on the statements: confirm it, or put it on a deposit.": {
+    "one": "%1$d പേമെന്റ് (%2$s) ഒരു ഡിപ്പോസിറ്റിലും ഇല്ല. ഇത് പ്രസ്താവനകളിൽ ഉണ്ട്: ഇത് സ്ഥിരീകരിക്കുക, അല്ലെങ്കിൽ ഒരു ഡിപ്പോസിറ്റിൽ ഇടുക.",
+    "other": "%1$d പേമെന്റുകൾ (%2$s) ഒരു ഡിപ്പോസിറ്റിലും ഇല്ല. ഇവ പ്രസ്താവനകളിൽ ഉണ്ട്: ഇവ സ്ഥിരീകരിക്കുക, അല്ലെങ്കിൽ ഒരു ഡിപ്പോസിറ്റിൽ ഇടുക."
+  },
+  "%s and %d more": {
+    "one": "%s, കൂടാതെ %d എണ്ണം കൂടി",
+    "other": "%s, കൂടാതെ %d എണ്ണം കൂടി"
+  },
+  "A gift marked \"Not on a giving statement\" is not counted in the total or on your statements. Please contact the church office about it.": "\"ദാന പ്രസ്താവനയിൽ ഇല്ല\" എന്ന് അടയാളപ്പെടുത്തിയ ഒരു സംഭാവന മൊത്തത്തിലോ നിങ്ങളുടെ പ്രസ്താവനകളിലോ കണക്കാക്കില്ല. ഇതിനെക്കുറിച്ച് സഭാ ഓഫീസുമായി ബന്ധപ്പെടുക.",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "രണ്ട് തലങ്ങളും പിശക് റിപ്പോർട്ടുകൾ, ഇൻസ്റ്റാൾ/അപ്‌ഗ്രേഡ് ഇവന്റുകൾ, സിസ്റ്റം വിവരങ്ങൾ, ആളുകളുടെയും കുടുംബങ്ങളുടെയും വിശാലമായ വലുപ്പ ശ്രേണികൾ (പൂജ്യം ഉൾപ്പെടെ) അയയ്ക്കുന്നു. ഒന്നും വ്യക്തിഗത റെക്കോർഡുകൾ അയയ്ക്കുന്നില്ല.",
+  "Complete this form to unlock the rest of ChurchCRM.": "ChurchCRM-ന്റെ ബാക്കി ഭാഗം അൺലോക്ക് ചെയ്യാൻ ഈ ഫോം പൂരിപ്പിക്കുക.",
+  "Email address is not valid.": "ഇമെയിൽ വിലാസം സാധുവല്ല.",
+  "External Person ID matches multiple people in ChurchCRM. Row will be skipped.": "ബാഹ്യ വ്യക്തി ID ChurchCRM-ലെ ഒന്നിലധികം ആളുകളുമായി പൊരുത്തപ്പെടുന്നു. വരി ഒഴിവാക്കും.",
+  "External Person ID matches multiple people in ChurchCRM: correct the External Person IDs stored in ChurchCRM so each person has their own ID, or add the group membership in ChurchCRM.": "ബാഹ്യ വ്യക്തി ID ChurchCRM-ലെ ഒന്നിലധികം ആളുകളുമായി പൊരുത്തപ്പെടുന്നു: ഓരോ വ്യക്തിക്കും സ്വന്തം ID ഉണ്ടാകത്തക്കവിധം ChurchCRM-ൽ സംഭരിച്ചിരിക്കുന്ന ബാഹ്യ വ്യക്തി ID-കൾ തിരുത്തുക, അല്ലെങ്കിൽ ChurchCRM-ൽ ഗ്രൂപ്പ് അംഗത്വം ചേർക്കുക.",
+  "For values that can only be imported when a family is created, edit the family record. For other values, review the reason before retrying the import.": "ഒരു കുടുംബം സൃഷ്ടിക്കുമ്പോൾ മാത്രം ഇറക്കുമതി ചെയ്യാൻ കഴിയുന്ന മൂല്യങ്ങൾക്ക്, കുടുംബ റെക്കോർഡ് എഡിറ്റ് ചെയ്യുക. മറ്റ് മൂല്യങ്ങൾക്ക്, ഇറക്കുമതി വീണ്ടും ശ്രമിക്കുന്നതിന് മുമ്പ് കാരണം പരിശോധിക്കുക.",
+  "Grid": "ഗ്രിഡ്",
+  "Imported, on no deposit: %d": "ഇറക്കുമതി ചെയ്തു, ഡിപ്പോസിറ്റിൽ ഇല്ല: %d",
+  "Include the group name and the person’s External Person ID, full name, or separate first and last name columns. Add a role column if you have one.": "ഗ്രൂപ്പിന്റെ പേരും വ്യക്തിയുടെ ബാഹ്യ വ്യക്തി ID, മുഴുവൻ പേര്, അല്ലെങ്കിൽ വേർതിരിച്ച ആദ്യ, അവസാന പേര് നിരകൾ ഉൾപ്പെടുത്തുക. റോൾ നിര ഉണ്ടെങ്കിൽ ചേർക്കുക.",
+  "Layout": "ലേഔട്ട്",
+  "Left off statements as a problem: %d": "പ്രശ്നമായി പ്രസ്താവനകളിൽ നിന്ന് ഒഴിവാക്കി: %d",
+  "List": "പട്ടിക",
+  "Make the backup again with every table (Admin → Backup Database, or export the whole database in phpMyAdmin), then try again.": "എല്ലാ പട്ടികകളും ഉൾപ്പെടുത്തി ബാക്കപ്പ് വീണ്ടും ഉണ്ടാക്കുക (അഡ്മിൻ → ഡാറ്റാബേസ് ബാക്കപ്പ് ചെയ്യുക, അല്ലെങ്കിൽ phpMyAdmin-ൽ മുഴുവൻ ഡാറ്റാബേസും എക്സ്പോർട്ട് ചെയ്യുക), എന്നിട്ട് വീണ്ടും ശ്രമിക്കുക.",
+  "Map the group column and either a person column or both first and last name columns to continue.": "തുടരാൻ ഗ്രൂപ്പ് നിരയും ഒരു വ്യക്തി നിരയോ അല്ലെങ്കിൽ ആദ്യ, അവസാന പേര് നിരകളോ മാപ്പ് ചെയ്യുക.",
+  "Name already in ChurchCRM. Row will be skipped.": "പേര് ഇതിനകം ChurchCRM-ൽ ഉണ്ട്. വരി ഒഴിവാക്കും.",
+  "No payment in this year is marked as a problem, waiting in an open deposit, or off a deposit.": "ഈ വർഷം ഒരു പേമെന്റും പ്രശ്നമുള്ളതായി അടയാളപ്പെടുത്തിയിട്ടില്ല, തുറന്ന ഡിപ്പോസിറ്റിൽ കാത്തിരിക്കുന്നില്ല, അല്ലെങ്കിൽ ഡിപ്പോസിറ്റിൽ ഇല്ലാത്തതുമല്ല.",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "ഒരു തലവും വ്യക്തിഗത ആളുകളുടെ അല്ലെങ്കിൽ കുടുംബങ്ങളുടെ റെക്കോർഡുകൾ, ദാതാക്കളുടെയോ സംഭാവനകളുടെയോ വിശദാംശങ്ങൾ, ഉള്ളടക്കം, സഭയുടെ ബന്ധപ്പെടൽ വിശദാംശങ്ങൾ, നിങ്ങളുടെ വെബ് വിലാസം അല്ലെങ്കിൽ സെർവർ പേര് അയയ്ക്കുന്നില്ല.",
+  "Not on a giving statement": "ദാന പ്രസ്താവനയിൽ ഇല്ല",
+  "On statements, to confirm: %d": "പ്രസ്താവനകളിൽ, സ്ഥിരീകരിക്കാൻ: %d",
+  "Payments to Confirm": "സ്ഥിരീകരിക്കേണ്ട പേമെന്റുകൾ",
+  "People and family counts as ranges, including empty tables": "ആളുകളുടെയും കുടുംബങ്ങളുടെയും എണ്ണം ശ്രേണികളായി, ശൂന്യമായ പട്ടികകൾ ഉൾപ്പെടെ",
+  "Please fill in the required fields: %s.": "ആവശ്യമായ ഫീൽഡുകൾ പൂരിപ്പിക്കുക: %s.",
+  "Postal Code": "പോസ്റ്റൽ കോഡ്",
+  "Province": "സംസ്ഥാനം",
+  "Restore failed: the backup does not have these tables: %s. It looks like only part of the database was exported.": "പുനഃസ്ഥാപിക്കൽ പരാജയപ്പെട്ടു: ബാക്കപ്പിൽ ഈ പട്ടികകൾ ഇല്ല: %s. ഡാറ്റാബേസിന്റെ ഒരു ഭാഗം മാത്രമേ എക്സ്പോർട്ട് ചെയ്തിട്ടുള്ളൂ എന്ന് തോന്നുന്നു.",
+  "Sample group roster file": "സാമ്പിൾ ഗ്രൂപ്പ് റോസ്റ്റർ ഫയൽ",
+  "State / Province": "സംസ്ഥാനം / പ്രവിശ്യ",
+  "The record this row was reviewed against is no longer in ChurchCRM. Choose whether to include it.": "ഈ വരി പരിശോധിച്ച റെക്കോർഡ് ഇനി ChurchCRM-ൽ ഇല്ല. ഇത് ഉൾപ്പെടുത്തണോ എന്ന് തിരഞ്ഞെടുക്കുക.",
+  "This value is only imported for families created by this import": "ഈ മൂല്യം ഈ ഇറക്കുമതി സൃഷ്ടിച്ച കുടുംബങ്ങൾക്ക് മാത്രമേ ഇറക്കുമതി ചെയ്യൂ",
+  "This value is only imported on the row that creates the family": "ഈ മൂല്യം കുടുംബം സൃഷ്ടിക്കുന്ന വരിയിൽ മാത്രമേ ഇറക്കുമതി ചെയ്യൂ",
+  "Understand church size without sending records": "റെക്കോർഡുകൾ അയയ്ക്കാതെ സഭയുടെ വലുപ്പം മനസ്സിലാക്കുക",
+  "e.g., +44 20 7946 0958": "e.g., +44 20 7946 0958",
+  "not counted in the total": "മൊത്തത്തിൽ കണക്കാക്കിയിട്ടില്ല"
 }

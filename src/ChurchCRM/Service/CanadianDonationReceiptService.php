@@ -1198,7 +1198,7 @@ class CanadianDonationReceiptService
      */
     private static function failed(CanadianDonationReceipt $receipt, Throwable $error, ?string $storedRef): array
     {
-        LoggerUtils::getAppLogger()->error('Canadian receipt ' . $receipt->getSerial() . ' could not be issued', ['exception' => $error]);
+        LoggerUtils::getAppLogger()->error('Canadian receipt could not be issued', ['serial' => $receipt->getSerial(), 'exception' => $error]);
         $message = $error instanceof RuntimeException || $error instanceof InvalidArgumentException ? $error->getMessage() : gettext('The receipt could not be rendered or stored.');
         $cancelled = false;
         try {
@@ -1213,7 +1213,7 @@ class CanadianDonationReceiptService
                 return $current;
             });
         } catch (Throwable $cancelError) {
-            LoggerUtils::getAppLogger()->error('Prepared Canadian receipt ' . $receipt->getSerial() . ' could not be cancelled after a failure', ['exception' => $cancelError]);
+            LoggerUtils::getAppLogger()->error('Prepared Canadian receipt could not be cancelled after a failure', ['serial' => $receipt->getSerial(), 'exception' => $cancelError]);
 
             return self::unrecorded($receipt);
         }

@@ -8468,5 +8468,64 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Obnovení se nezdařilo: tato databáze má vlastní trigger \"%s\" vytvořený se znakovou sadou %s.",
   "Select an event to check the cart in to.": "Vyberte událost, do které chcete košík přihlásit.",
   "The cause is this database, not the backup file.": "Příčinou je tato databáze, nikoli soubor zálohy.",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Změnilo se přiřazení sloupců nebo nastavení zpracování, případně tyto záznamy ještě nebyly uvedeny. Před jejich přeskočením zkontrolujte aktualizovaný seznam záznamů, které nelze přečíst."
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Změnilo se přiřazení sloupců nebo nastavení zpracování, případně tyto záznamy ještě nebyly uvedeny. Před jejich přeskočením zkontrolujte aktualizovaný seznam záznamů, které nelze přečíst.",
+  "A gift marked \"Not on a giving statement\" is not counted in the total or on your statements. Please contact the church office about it.": "Dar označený jako „Není na výpisu darů” se nezapočítává do celkové částky ani na vaše výpisy. Obraťte se ohledně toho na kancelář sboru.",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "Obě úrovně odesílají hlášení chyb, události instalace/aktualizace, informace o systému a široké rozsahy velikostí osob a rodin (včetně nuly). Ani jedna neodesílá jednotlivé záznamy.",
+  "Complete this form to unlock the rest of ChurchCRM.": "Vyplňte tento formulář a odemkněte zbytek ChurchCRM.",
+  "Email address is not valid.": "E-mailová adresa není platná.",
+  "External Person ID matches multiple people in ChurchCRM. Row will be skipped.": "Externí ID osoby odpovídá více osobám v ChurchCRM. Řádek bude přeskočen.",
+  "External Person ID matches multiple people in ChurchCRM: correct the External Person IDs stored in ChurchCRM so each person has their own ID, or add the group membership in ChurchCRM.": "Externí ID osoby odpovídá více osobám v ChurchCRM: opravte externí ID osob uložená v ChurchCRM tak, aby každá osoba měla své vlastní ID, nebo přidejte členství ve skupině v ChurchCRM.",
+  "For values that can only be imported when a family is created, edit the family record. For other values, review the reason before retrying the import.": "U hodnot, které lze importovat pouze při vytvoření rodiny, upravte záznam rodiny. U ostatních hodnot si před dalším pokusem o import zkontrolujte důvod.",
+  "Grid": "Mřížka",
+  "Imported, on no deposit: %d": "Importováno, bez vkladu: %d",
+  "Include the group name and the person’s External Person ID, full name, or separate first and last name columns. Add a role column if you have one.": "Uveďte název skupiny a externí ID osoby, celé jméno, nebo samostatné sloupce pro křestní jméno a příjmení. Pokud máte sloupec role, přidejte ho.",
+  "Layout": "Rozvržení",
+  "Left off statements as a problem: %d": "Vynecháno z výpisů jako problém: %d",
+  "List": "Seznam",
+  "Make the backup again with every table (Admin → Backup Database, or export the whole database in phpMyAdmin), then try again.": "Vytvořte zálohu znovu se všemi tabulkami (Správa → Zálohovat databázi, nebo exportujte celou databázi v phpMyAdmin) a zkuste to znovu.",
+  "Map the group column and either a person column or both first and last name columns to continue.": "Přiřaďte sloupec skupiny a buď sloupec osoby, nebo sloupce křestního jména i příjmení, abyste mohli pokračovat.",
+  "Name already in ChurchCRM. Row will be skipped.": "Název už v ChurchCRM existuje. Řádek bude přeskočen.",
+  "No payment in this year is marked as a problem, waiting in an open deposit, or off a deposit.": "Žádná platba v tomto roce není označena jako problém, nečeká v otevřeném vkladu ani není mimo vklad.",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "Žádná úroveň neodesílá jednotlivé záznamy osob nebo rodin, údaje o dárcích nebo darech, obsah, kontaktní údaje sboru, vaši webovou adresu ani název serveru.",
+  "Not on a giving statement": "Není na výpisu darů",
+  "On statements, to confirm: %d": "Na výpisech, k potvrzení: %d",
+  "Payments to Confirm": "Platby k potvrzení",
+  "People and family counts as ranges, including empty tables": "Počty osob a rodin jako rozsahy, včetně prázdných tabulek",
+  "Please fill in the required fields: %s.": "Vyplňte prosím povinná pole: %s.",
+  "Postal Code": "PSČ",
+  "Province": "Kraj",
+  "Restore failed: the backup does not have these tables: %s. It looks like only part of the database was exported.": "Obnovení se nezdařilo: záloha neobsahuje tyto tabulky: %s. Zdá se, že byla exportována pouze část databáze.",
+  "Sample group roster file": "Ukázkový soubor seznamu skupiny",
+  "State / Province": "Stát / Kraj",
+  "The record this row was reviewed against is no longer in ChurchCRM. Choose whether to include it.": "Záznam, vůči kterému byl tento řádek kontrolován, už v ChurchCRM není. Zvolte, zda ho zahrnout.",
+  "This value is only imported for families created by this import": "Tato hodnota se importuje pouze pro rodiny vytvořené tímto importem",
+  "This value is only imported on the row that creates the family": "Tato hodnota se importuje pouze na řádku, který vytváří rodinu",
+  "Understand church size without sending records": "Porozumět velikosti sboru bez odesílání záznamů",
+  "e.g., +44 20 7946 0958": "e.g., +44 20 7946 0958",
+  "not counted in the total": "nezapočítává se do celkové částky",
+  "%1$d credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is on the statements: confirm it cleared, then close the deposit.": {
+    "few": "%1$d platby kreditní kartou nebo bankovním příkazem (%2$s) jsou ve vkladu, který ještě není uzavřen. Jsou na výpisech: potvrďte, že byly zúčtovány, a poté vklad uzavřete.",
+    "one": "%1$d platba kreditní kartou nebo bankovním příkazem (%2$s) je ve vkladu, který ještě není uzavřen. Je na výpisech: potvrďte, že byla zúčtována, a poté vklad uzavřete.",
+    "other": "%1$d platby kreditní kartou nebo bankovním příkazem (%2$s) jsou ve vkladu, který ještě není uzavřen. Jsou na výpisech: potvrďte, že byly zúčtovány, a poté vklad uzavřete."
+  },
+  "%1$d imported payment (%2$s) is not on any deposit, as imported payments never are. It is on the statements.": {
+    "few": "%1$d importované platby (%2$s) nejsou na žádném vkladu, protože importované platby na vkladech nikdy nejsou. Jsou na výpisech.",
+    "one": "%1$d importovaná platba (%2$s) není na žádném vkladu, protože importované platby na vkladech nikdy nejsou. Je na výpisech.",
+    "other": "%1$d importované platby (%2$s) nejsou na žádném vkladu, protože importované platby na vkladech nikdy nejsou. Jsou na výpisech."
+  },
+  "%1$d payment (%2$s) is marked as a problem, so it is left off every statement and the CSV.": {
+    "few": "%1$d platby (%2$s) jsou označeny jako problém, takže jsou vynechány z každého výpisu i ze souboru CSV.",
+    "one": "%1$d platba (%2$s) je označena jako problém, takže je vynechána z každého výpisu i ze souboru CSV.",
+    "other": "%1$d platby (%2$s) jsou označeny jako problém, takže jsou vynechány z každého výpisu i ze souboru CSV."
+  },
+  "%1$d payment (%2$s) is not on any deposit. It is on the statements: confirm it, or put it on a deposit.": {
+    "few": "%1$d platby (%2$s) nejsou na žádném vkladu. Jsou na výpisech: potvrďte je, nebo je zařaďte na vklad.",
+    "one": "%1$d platba (%2$s) není na žádném vkladu. Je na výpisech: potvrďte ji, nebo ji zařaďte na vklad.",
+    "other": "%1$d platby (%2$s) nejsou na žádném vkladu. Jsou na výpisech: potvrďte je, nebo je zařaďte na vklad."
+  },
+  "%s and %d more": {
+    "few": "%s a %d další",
+    "one": "%s a %d další",
+    "other": "%s a %d dalších"
+  }
 }

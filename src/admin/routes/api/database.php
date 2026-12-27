@@ -213,8 +213,6 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
 
         try {
             $droppedCount = SchemaRebuildLock::run(function () use ($connection, $logger): int {
-                $installSource = TelemetryService::installSource();
-
                 // Disable foreign key checks to avoid constraint violations during drop
                 $connection->exec('SET FOREIGN_KEY_CHECKS = 0;');
 
@@ -239,7 +237,7 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
                         $droppedCount++;
                         $logger->debug("Dropped $objectType: $objectName");
                     } catch (\PDOException $e) {
-                        $logger->warning("Failed to drop $objectType $objectName:" . $e->getMessage());
+                        $logger->warning('Failed to drop a database object', ['type' => $objectType, 'name' => $objectName, 'exception' => $e]);
                     }
                 }
 
@@ -250,7 +248,7 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
 
                 PhotoStorageService::deleteAll();
 
-                TelemetryService::markStartFreshPending($installSource);
+                TelemetryService::captureStartFresh();
 
                 return $droppedCount;
             });
