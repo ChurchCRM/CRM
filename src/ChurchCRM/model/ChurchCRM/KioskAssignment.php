@@ -121,7 +121,7 @@ class KioskAssignment extends BaseKioskAssignment
             ->filterByCheckinDate(null, Criteria::NOT_EQUAL)
             ->joinWithPerson();
 
-        if (!empty($groupMemberIds)) {
+        if ($groupMemberIds !== []) {
             $query->filterByPersonId($groupMemberIds, Criteria::NOT_IN);
         }
 
