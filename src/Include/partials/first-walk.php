@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationProviders\LocalAuthentication;
 use ChurchCRM\Config\Menu\Menu;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\FirstWalkService;
@@ -13,8 +14,7 @@ $firstWalkState = (string) $currentUser->getSettingValue(FirstWalkService::SETTI
 // Guided tasks of their own, and the pages a sign-in is held on: the tour waits for an ordinary page.
 $firstWalkPath = substr((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), strlen(SystemURLs::getRootPath()));
 $firstWalkWaits = $setupMode
-    || $currentUser->getNeedPasswordChange()
-    || $currentUser->getTwoFactorGraceStatus() === 'expired'
+    || LocalAuthentication::forcedStepPath($currentUser) !== null
     || preg_match('#^/(setup|admin/setup|admin/import|admin/system/restore|admin/system/upgrade|account/password|account/2fa)(/|$)#i', $firstWalkPath) === 1;
 
 if (!$firstWalkWaits && ctype_digit($firstWalkState)) {
