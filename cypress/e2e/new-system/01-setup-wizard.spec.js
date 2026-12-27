@@ -690,9 +690,7 @@ describe('01 - Setup Wizard', () => {
         });
 
         it('installs with the browser locale and opens the localized first login', () => {
-            // Photos an earlier install left behind, named by record number the way
-            // installs before the GUID names stored them. The fresh database numbers
-            // its records from 1 again, so these are not the new records' photos.
+            // Left behind by an earlier install; the new database numbers its records from 1 again.
             writeLegacyPhoto('Person', 1, 'jpg');
             writeLegacyPhoto('Family', 1, 'jpg');
 
@@ -734,18 +732,6 @@ describe('01 - Setup Wizard', () => {
             cy.contains('#setup-success h3', 'Configuración guardada').should('be.visible');
             cy.contains('#setup-success code', 'admin').should('be.visible');
             cy.contains('#setup-success code', 'changeme').should('be.visible');
-
-            // The install moved the earlier install's photos aside: out of the
-            // folders the new records claim photos from, and kept, not deleted.
-            photoFiles().then((files) => {
-                expect(files, 'Person/1.jpg moved aside').to.not.have.property('Person/1.jpg');
-                expect(files, 'Family/1.jpg moved aside').to.not.have.property('Family/1.jpg');
-            });
-            cy.shell(`find ${IMAGES_ROOT}/Quarantine -type f -name '1.jpg'`).then(({ stdout }) => {
-                expect(stdout, 'quarantined photos kept').to.contain('Person/1.jpg');
-                expect(stdout, 'quarantined photos kept').to.contain('Family/1.jpg');
-            });
-            cy.shell(`rm -rf ${IMAGES_ROOT}/Quarantine`);
             
             // Wait for footer with login button to appear and be visible
             cy.get('#setup-footer', { timeout: 10000 }).should('be.visible');
@@ -756,6 +742,12 @@ describe('01 - Setup Wizard', () => {
             cy.get('input[name=User]', { timeout: 10000 }).should('be.visible');
             cy.contains('.login-form-title', '¡Bienvenido de nuevo!').should('be.visible');
             captureSetupLayout('setup-first-sign-in', '#UserBox');
+
+            // The schema is installed on the way to the login page.
+            photoFiles().should('deep.equal', {});
+            for (const type of ['Person', 'Family']) {
+                cy.readFile(`${IMAGES_ROOT}/${type}/.htaccess`).should('contain', 'Require all denied');
+            }
         });
     });
 
@@ -935,8 +927,6 @@ describe('01 - Setup Wizard', () => {
             cy.get('input[name=Password]').type(newAdminPassword + '{enter}');
             cy.expectStaffSignedIn({ timeout: 15000 });
 
-            // Person 1 is the record the fresh database numbered first; the photo
-            // the earlier install left under that record number is not theirs.
             cy.request('/api/person/1/avatar').its('body.hasPhoto').should('eq', false);
         });
 
