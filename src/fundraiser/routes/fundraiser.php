@@ -315,7 +315,7 @@ $app->post('/editor[/{fundraiserId}]', function (Request $request, Response $res
     $sFieldError = '';
     $fundraiser  = null;
 
-    if (strlen($dDate) > 0) {
+    if ($dDate !== '') {
         [$iYear, $iMonth, $iDay] = sscanf($dDate, '%04d-%02d-%02d');
         if (!checkdate((int) $iMonth, (int) $iDay, (int) $iYear)) {
             $sDateError = gettext('Not a valid date');
