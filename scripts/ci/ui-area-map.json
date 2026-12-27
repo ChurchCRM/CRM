@@ -224,6 +224,7 @@
       "specs": [
         "cypress/e2e/ui/finance/**",
         "cypress/e2e/ui-admin/admin.finance-import.spec.js",
+        "cypress/e2e/ui-admin/admin.import-batches.spec.js",
         "cypress/e2e/ui/security/finance-page-guards.spec.js"
       ]
     },

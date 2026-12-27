@@ -55,8 +55,6 @@ class Cameroon extends AbstractProvider
 
     /**
      * Initialize all fixed and movable public holidays for Cameroon.
-     *
-     * @return void
      */
     public function initialize(): void
     {
@@ -126,7 +124,6 @@ class Cameroon extends AbstractProvider
      * Add Eid al-Fitr if an estimated date is available for this year.
      *
      * @param DateTimeZone $tz Timezone instance.
-     * @return void
      */
     private function addEidAlFitr(DateTimeZone $tz): void
     {
@@ -147,7 +144,6 @@ class Cameroon extends AbstractProvider
      * Add Eid al-Adha if an estimated date is available for this year.
      *
      * @param DateTimeZone $tz Timezone instance.
-     * @return void
      */
     private function addEidAlAdha(DateTimeZone $tz): void
     {
