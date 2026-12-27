@@ -246,11 +246,14 @@ checks that whole backup — checksums, archives, a trial load into a scratch
 database, the folders its settings name, and its version against the web image
 Compose will start — before it replaces anything. It then stops the web service,
 saves the live data, restores, and starts the web service, stopping it again
-unless it answers with the sign-in page. A restore that would discard a live
-receipt serial or cancellation is refused, with the affected entries listed in
-the safety backup. It adds receipts and never deletes one. An archived receipt
-PDF missing from the backup's register reopens its year until the register
-records it. One restore runs at a time.
+unless it answers with the sign-in page. A destination database with no
+ChurchCRM schema — a new volume, or a database that was dropped — is saved as
+it is, without reading settings, and the restore continues. `backup.sh` by
+itself still stops when it cannot read the schema. A restore that would
+discard a live receipt serial or cancellation is refused, with the affected
+entries listed in the safety backup. It adds receipts and never deletes one.
+An archived receipt PDF missing from the backup's register reopens its year
+until the register records it. One restore runs at a time.
 
 [`DOCKER_RELEASE.md`](DOCKER_RELEASE.md) covers the release engineering side:
 how the workflow builds and publishes, and the one-time DockerHub credentials.
