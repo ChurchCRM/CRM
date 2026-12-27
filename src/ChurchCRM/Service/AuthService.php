@@ -7,8 +7,6 @@ use ChurchCRM\model\ChurchCRM\User;
 use Exception;
 
 /**
- * AuthService
- *
  * Centralized authentication and authorization service for ChurchCRM.
  * Provides static methods for common authorization checks.
  */

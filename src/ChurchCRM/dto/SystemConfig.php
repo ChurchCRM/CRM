@@ -638,7 +638,7 @@ class   SystemConfig
             try {
                 $decoded = InputUtils::validateJson($value);
             } catch (\InvalidArgumentException $e) {
-                throw new \Exception(gettext('Invalid JSON provided for configuration') . ': ' . $name . ' - ' . $e->getMessage());
+                throw new \Exception(gettext('Invalid JSON provided for configuration') . ': ' . $name . ' - ' . $e->getMessage(), previous: $e);
             }
 
             // Recursively sanitize any string values to reduce XSS risk
@@ -647,7 +647,7 @@ class   SystemConfig
             try {
                 $value = json_encode($sanitized);
             } catch (\JsonException $e) {
-                throw new \Exception(gettext('Unable to re-encode JSON for configuration') . ': ' . $name . ' - ' . $e->getMessage());
+                throw new \Exception(gettext('Unable to re-encode JSON for configuration') . ': ' . $name . ' - ' . $e->getMessage(), previous: $e);
             }
         }
 

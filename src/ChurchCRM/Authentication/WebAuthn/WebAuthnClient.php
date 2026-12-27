@@ -139,7 +139,7 @@ final class WebAuthnClient
 
     private static function client(): WebAuthn
     {
-        $name = trim((string) ChurchMetaData::getChurchName());
+        $name = trim(ChurchMetaData::getChurchName());
 
         return new WebAuthn($name !== '' ? $name : 'ChurchCRM', PasskeyRelyingParty::rpId(), null, true);
     }

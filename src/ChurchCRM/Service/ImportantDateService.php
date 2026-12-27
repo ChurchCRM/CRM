@@ -324,7 +324,7 @@ class ImportantDateService
             $daysUntil = (int) round(($occurrence['date']->setTime(12, 0)->getTimestamp() - $from->setTime(12, 0)->getTimestamp()) / 86400);
             $rows[] = [
                 'ownerKind'  => $owner instanceof Person ? ImportantDateType::APPLIES_TO_PERSON : ImportantDateType::APPLIES_TO_FAMILY,
-                'ownerName'  => $owner instanceof Person ? (string) $owner->getFullName() : (string) $owner->getName(),
+                'ownerName'  => $owner instanceof Person ? $owner->getFullName() : (string) $owner->getName(),
                 'ownerUrl'   => (string) $owner->getViewURI(),
                 'type'       => (string) $occurrence['type']->getName(),
                 'typeId'     => (int) $occurrence['type']->getId(),

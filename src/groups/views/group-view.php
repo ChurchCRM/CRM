@@ -362,7 +362,7 @@ $sManagedTitle = $bIsMinistryPool
                         </div>
                         <?php if ($bCanManageGroups): ?>
                         <div class="d-flex gap-1">
-                            <?php if (strlen($aRow['pro_Prompt']) > 0): ?>
+                            <?php if ($aRow['pro_Prompt'] !== ''): ?>
                             <button class="btn btn-sm btn-ghost-secondary edit-group-property-btn"
                                 data-pro-id="<?= (int) $aRow['pro_ID'] ?>"
                                 data-pro-prompt="<?= InputUtils::escapeAttribute($aRow['pro_Prompt']) ?>"

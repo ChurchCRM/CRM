@@ -254,7 +254,7 @@ function walkPluginFiles(string $pluginDir, array &$findings, array &$summary): 
         }
 
         // Extension allowlist / denylist.
-        $ext = strtolower((string) pathinfo($basename, PATHINFO_EXTENSION));
+        $ext = strtolower(pathinfo($basename, PATHINFO_EXTENSION));
         if ($ext === '') {
             if (!in_array(strtoupper($basename), ['LICENSE', 'README', 'CHANGELOG', 'NOTICE'], true)) {
                 $findings[] = finding('error', 'ext.missing', $rel, 0, 'File has no extension.');
@@ -350,7 +350,7 @@ function reportNetworkAndFsReach(string $pluginDir, array &$findings): void
         if (!$item->isFile()) {
             continue;
         }
-        $ext = strtolower((string) pathinfo($item->getFilename(), PATHINFO_EXTENSION));
+        $ext = strtolower(pathinfo($item->getFilename(), PATHINFO_EXTENSION));
         if (!in_array($ext, ['php', 'js', 'mjs', 'ts'], true)) {
             continue;
         }
@@ -372,7 +372,7 @@ function reportNetworkAndFsReach(string $pluginDir, array &$findings): void
         }
     }
 
-    if (!empty($hosts)) {
+    if ($hosts !== []) {
         $findings[] = finding(
             'info',
             'network.hosts',
@@ -382,7 +382,7 @@ function reportNetworkAndFsReach(string $pluginDir, array &$findings): void
             '. Every one must be named in riskSummary and covered by network.outbound.'
         );
     }
-    if (!empty($fsTargets)) {
+    if ($fsTargets !== []) {
         $findings[] = finding(
             'warning',
             'fs.targets',

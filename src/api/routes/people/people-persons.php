@@ -205,7 +205,7 @@ $app->group('/persons', function (RouteCollectorProxy $group): void {
         $con->beginTransaction();
         try {
             $approved = 0;
-            if ($familyIds) {
+            if ($familyIds !== []) {
                 $pendingFamilyIds = FamilyQuery::create()
                     ->filterById($familyIds, Criteria::IN)
                     ->filterByEnteredBy(Person::SELF_REGISTER)
@@ -218,7 +218,7 @@ $app->group('/persons', function (RouteCollectorProxy $group): void {
                     PersonQuery::create()->filterByFamId($pendingFamilyIds, Criteria::IN)->update(['NeedsReview' => false], $con);
                 }
             }
-            if ($personIds) {
+            if ($personIds !== []) {
                 $approved += PersonService::selfRegisteredPersonQuery()
                     ->filterById($personIds, Criteria::IN)
                     ->filterByNeedsReview(true)

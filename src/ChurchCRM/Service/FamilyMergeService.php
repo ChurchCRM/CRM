@@ -133,7 +133,7 @@ final class FamilyMergeService
             'members' => array_map(fn (Person $member): array => [
                 'id' => (int) $member->getId(),
                 'name' => $member->getFullName(),
-                'role' => (string) $member->getFamilyRoleName(),
+                'role' => $member->getFamilyRoleName(),
                 'url' => $member->getViewURI(),
                 'deceased' => $member->isDeceased(),
             ], $duplicateMembers),

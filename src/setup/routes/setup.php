@@ -149,7 +149,7 @@ $app->group('/', function (RouteCollectorProxy $group): void {
                 $errors[$field] = $message;
             }
         }
-        if (!empty($errors)) {
+        if ($errors !== []) {
             TelemetryService::captureInstallFailure('config_invalid');
 
             return SlimUtils::renderJSON($response, ['errors' => $errors], 400);

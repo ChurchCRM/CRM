@@ -158,7 +158,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
             $allRoleListIds[] = $g->getRoleListId();
         }
         $rolesByListId = [];
-        if (!empty($allRoleListIds)) {
+        if ($allRoleListIds !== []) {
             foreach (ListOptionQuery::create()->filterById($allRoleListIds)->orderByOptionSequence()->find() as $opt) {
                 $rolesByListId[(int) $opt->getId()][] = $opt->getOptionName();
             }
@@ -645,13 +645,13 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
 
             // New array-shape response (used by email-composer modal)
             $byRole = [];
-            if (!empty($teacherEmails)) {
+            if ($teacherEmails !== []) {
                 $byRole[gettext('Teachers')] = $teacherEmails;
             }
-            if (!empty($parentEmails)) {
+            if ($parentEmails !== []) {
                 $byRole[gettext('Parents')] = $parentEmails;
             }
-            if (!empty($kidEmails)) {
+            if ($kidEmails !== []) {
                 $byRole[gettext('Kids')] = $kidEmails;
             }
 

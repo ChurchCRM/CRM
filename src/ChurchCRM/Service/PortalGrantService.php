@@ -106,7 +106,7 @@ final class PortalGrantService
             ->setGrantedAt($now);
         SignInAudit::withChange(
             function () use ($grant, $scope): void {
-                $this->lockFamilyScope((string) $scope->type, (int) $scope->id, true);
+                $this->lockFamilyScope($scope->type, $scope->id, true);
                 $grant->save();
             },
             static fn (): ?int => SignInAudit::record(

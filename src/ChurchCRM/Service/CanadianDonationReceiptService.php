@@ -207,7 +207,7 @@ class CanadianDonationReceiptService
             });
         } catch (\Propel\Runtime\Exception\PropelException $error) {
             if (self::isDuplicate($error)) {
-                throw new InvalidArgumentException(gettext('That receipt number, family-year or payment is already on an active receipt in the register.'));
+                throw new InvalidArgumentException(gettext('That receipt number, family-year or payment is already on an active receipt in the register.'), previous: $error);
             }
             throw $error;
         }
@@ -495,7 +495,7 @@ class CanadianDonationReceiptService
             }, (int) $family->getId());
         } catch (\Propel\Runtime\Exception\PropelException $error) {
             if (self::isDuplicate($error)) {
-                throw new InvalidArgumentException(gettext('That receipt number, family-year or payment is already on an active receipt in the register.'));
+                throw new InvalidArgumentException(gettext('That receipt number, family-year or payment is already on an active receipt in the register.'), previous: $error);
             }
             throw $error;
         }
@@ -746,7 +746,7 @@ class CanadianDonationReceiptService
                 @$zip->close();
             }
             self::removeExport($path, $staging);
-            throw new RuntimeException(gettext('The receipt register export could not be created. No backup was made.'));
+            throw new RuntimeException(gettext('The receipt register export could not be created. No backup was made.'), previous: $error);
         }
         self::removeExport(null, $staging);
         try {

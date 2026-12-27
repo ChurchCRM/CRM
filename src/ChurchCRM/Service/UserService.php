@@ -70,7 +70,6 @@ class UserService
     }
 
     /**
-     * Get all users
      * @return User[]|ObjectCollection
      */
     public function getAllUsers()
