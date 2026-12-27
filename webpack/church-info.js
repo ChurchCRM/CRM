@@ -1,5 +1,5 @@
 /**
- * Church Information Page - Country/State dropdown, map, preview, and copy-defaults handler.
+ * Church Information Page - form validation, country/state dropdown, map, and preview.
  *
  * Follows the same API-driven pattern as dropdown-manager.js:
  * - Countries: GET /api/public/data/countries
@@ -65,7 +65,105 @@ function reinitChurchMap() {
   initChurchMap();
 }
 
+/**
+ * Church Information form validation (moved from the inline script in
+ * church-info.php). All eight identity/contact/location fields are
+ * required; a blocked save names every missing field, and a non-empty
+ * email is format-checked. The server repeats both checks.
+ */
+function initChurchInfoValidation() {
+  const form = document.getElementById("church-info-form");
+  if (!form) {
+    return;
+  }
+
+  const t = (text) => (window.i18next ? i18next.t(text) : text);
+  const requiredFields = [
+    { id: "sChurchName", label: "Church Name" },
+    { id: "sChurchPhone", label: "Phone Number" },
+    { id: "sChurchEmail", label: "Email Address" },
+    { id: "sChurchAddress", label: "Street Address" },
+    { id: "sChurchCountry", label: "Country" },
+    { id: "sChurchCity", label: "City" },
+    { id: "sChurchState", label: "State / Province" },
+    { id: "sChurchZip", label: "Postal Code" },
+  ];
+
+  function markInvalid(el, invalid) {
+    el.classList.toggle("is-invalid", invalid);
+    // For TomSelect-enhanced selects, also mark the wrapper.
+    const tsWrapper = el.parentNode?.querySelector(".ts-wrapper");
+    if (tsWrapper) {
+      tsWrapper.classList.toggle("is-invalid", invalid);
+    }
+  }
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    let firstInvalidField = null;
+    const missingLabels = [];
+
+    requiredFields.forEach(({ id, label }) => {
+      const el = document.getElementById(id);
+      if (!el) {
+        return;
+      }
+      const missing = !el.value.trim();
+      markInvalid(el, missing);
+      if (missing) {
+        missingLabels.push(t(label));
+        if (!firstInvalidField) {
+          firstInvalidField = el;
+        }
+      }
+    });
+
+    const errors = [];
+    if (missingLabels.length > 0) {
+      errors.push(t("Please fill in the required fields: %s.").replace("%s", missingLabels.join(", ")));
+    }
+
+    const emailEl = document.getElementById("sChurchEmail");
+    const email = emailEl?.value.trim() || "";
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      markInvalid(emailEl, true);
+      errors.push(t("Email address is not valid."));
+      if (!firstInvalidField) {
+        firstInvalidField = emailEl;
+      }
+    }
+
+    if (errors.length > 0) {
+      window.CRM?.notify?.(errors.join(" "), { type: "danger" });
+      firstInvalidField.scrollIntoView({ behavior: "smooth", block: "center" });
+      // Focus via TomSelect API when available, otherwise native focus.
+      if (firstInvalidField.tomselect) {
+        firstInvalidField.tomselect.focus();
+      } else {
+        firstInvalidField.focus();
+      }
+      return;
+    }
+
+    form.submit();
+  });
+
+  // Clear is-invalid as fields are filled in. Delegated from the form
+  // because the state field's DOM node is replaced on country change.
+  ["input", "change"].forEach((evtName) => {
+    form.addEventListener(evtName, (e) => {
+      const el = e.target;
+      if (el.value && el.value.trim()) {
+        markInvalid(el, false);
+      }
+    });
+  });
+}
+
 document.addEventListener("DOMContentLoaded", () => {
+  initChurchInfoValidation();
+
   const countrySelect = document.getElementById("sChurchCountry");
   const stateContainer = document.getElementById("sChurchStateContainer");
 
@@ -99,7 +197,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const stateFieldTokens = new WeakMap();
 
   function buildStateSelect(fieldId, fieldName, states, selectedValue) {
-    const $select = $(`<select id="${fieldId}" name="${fieldName}" class="form-control w-100"></select>`);
+    const $select = $(`<select id="${fieldId}" name="${fieldName}" class="form-control w-100" required></select>`);
     const blankLabel = window.i18next ? `— ${i18next.t("Select State")} —` : "— Select State —";
     $select.append(new Option(blankLabel, ""));
 
@@ -113,7 +211,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function buildStateInput(fieldId, fieldName, currentValue) {
     const $input = $(
-      `<input type="text" id="${fieldId}" name="${fieldName}" class="form-control w-100" maxlength="100">`,
+      `<input type="text" id="${fieldId}" name="${fieldName}" class="form-control w-100" maxlength="100" required>`,
     );
     $input.val(currentValue);
     return $input;
@@ -200,8 +298,10 @@ document.addEventListener("DOMContentLoaded", () => {
   // State/ZIP labels follow the chosen country instead of assuming US terms.
   function updateLocationLabels(countryCode) {
     const t = (text) => (window.i18next ? i18next.t(text) : text);
-    const stateLabel = document.getElementById("sChurchStateLabel");
-    const zipLabel = document.getElementById("sChurchZipLabel");
+    // Target the text span inside each label so setting textContent does
+    // not remove the red required asterisk next to it.
+    const stateLabel = document.getElementById("sChurchStateLabelText");
+    const zipLabel = document.getElementById("sChurchZipLabelText");
     if (stateLabel) {
       stateLabel.textContent =
         countryCode === "US" ? t("State") : countryCode === "CA" ? t("Province") : t("State / Province");

@@ -468,19 +468,33 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             $socialNetworks[$index]['url'] = trim($body[$network['config']] ?? '');
         }
 
-        // Only the church name gates setup (InstallSetupService::needsChurchSetup);
-        // contact and location details can be completed later, so they are
-        // optional here too. Name every missing required field, not just one.
+        // All eight identity/contact/location fields are required (setup
+        // checks only the church name because the name cannot be saved until
+        // the whole form is complete). Name every missing field, not just
+        // the first one.
+        $requiredFields = [
+            gettext('Church Name')     => $churchName,
+            gettext('Phone Number')    => $churchPhone,
+            gettext('Email Address')   => $churchEmail,
+            gettext('Street Address')  => $churchAddress,
+            gettext('Country')         => $churchCountry,
+            gettext('City')            => $churchCity,
+            gettext('State / Province') => $churchState,
+            gettext('Postal Code')     => $churchZip,
+        ];
         $missingFields = [];
-        if ($churchName === '') {
-            $missingFields[] = gettext('Church Name');
+        foreach ($requiredFields as $label => $value) {
+            if ($value === '') {
+                $missingFields[] = $label;
+            }
         }
         $validationError = $missingFields === []
             ? ''
             : sprintf(gettext('Please fill in the required fields: %s.'), implode(', ', $missingFields));
 
-        if ($validationError === '' && $churchEmail !== '' && filter_var($churchEmail, FILTER_VALIDATE_EMAIL) === false) {
-            $validationError = gettext('Email address is not valid.');
+        if ($churchEmail !== '' && filter_var($churchEmail, FILTER_VALIDATE_EMAIL) === false) {
+            $emailError = gettext('Email address is not valid.');
+            $validationError = $validationError === '' ? $emailError : $validationError . ' ' . $emailError;
         }
 
         // Social link validation — blank is fine ("not set"); anything else
@@ -579,8 +593,8 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             $latitude  = (string) $manualLat;
             $longitude = (string) $manualLng;
         } elseif ($address !== '' && !$firstSave) {
-            // The first save only has to pass the church-name gate; it must not
-            // stall on a synchronous address lookup. Coordinates can be added
+            // The first save completes setup; it must not stall on a
+            // synchronous address lookup. Coordinates can be added
             // afterwards with "Generate Coordinates" on this page.
             $coords = GeoUtils::getLatLong($address, $city, $state, $zip, $country);
             if ($coords['Latitude'] !== 0.0 || $coords['Longitude'] !== 0.0) {
