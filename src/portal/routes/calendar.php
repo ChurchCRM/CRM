@@ -60,6 +60,7 @@ $calendarHandler = function (Request $request, Response $response): Response {
                 // the member is reading from (timezone-handling.md).
                 'timeZone' => DateTimeUtils::getConfiguredTimezone()->getName(),
                 'maxWindowDays' => PortalCalendarService::MAX_WINDOW_DAYS,
+                'firstDay' => SystemConfig::getValue('sCalendarFirstDay'),
                 'strictMonth' => SystemConfig::getBooleanValue('bCalendarStrictMonth'),
                 'strictPrint' => SystemConfig::getBooleanValue('bCalendarStrictPrint'),
                 // The Subscribe dialog talks to these three; the feed address

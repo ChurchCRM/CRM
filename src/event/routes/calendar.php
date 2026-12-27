@@ -34,6 +34,7 @@ $app->get('/calendars', function (Request $request, Response $response) {
         'sTimeZone'                  => SystemConfig::getValue('sTimeZone'),
         'desktopDefaultView'         => SystemConfig::getValue('sCalendarDefaultView'),
         'mobileDefaultView'          => SystemConfig::getValue('sCalendarMobileDefaultView'),
+        'firstDay'                   => SystemConfig::getValue('sCalendarFirstDay'),
         'theme'                      => SystemConfig::getValue('sCalendarTheme'),
         'printView'                  => SystemConfig::getValue('sCalendarPrintView'),
         'printStyle'                 => SystemConfig::getValue('sCalendarPrintStyle'),
@@ -101,6 +102,7 @@ $app->get('/calendars/print', function (Request $request, Response $response) {
             'calendars' => $calendars,
             'view'      => $view,
             'timeZone'  => DateTimeUtils::getConfiguredTimezone()->getName(),
+            'firstDay'  => SystemConfig::getValue('sCalendarFirstDay'),
             'strict'    => SystemConfig::getBooleanValue('bCalendarStrictPrint'),
         ],
     ]);

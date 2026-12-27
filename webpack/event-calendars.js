@@ -20,6 +20,7 @@ import "fullcalendar/themes/pulse/theme.css";
 import "fullcalendar/themes/pulse/palettes/blue.css";
 import { alertAction, confirmAction } from "./common/confirm-action";
 import { copyText } from "./common/copy-to-clipboard";
+import { firstDayOptions } from "./common/fc-first-day";
 import { applyFcLocale } from "./common/fc-locale";
 import { calendarPrintSettings, strictMonthOptions } from "./common/fc-strict-month";
 import { escapeHtml } from "./utils/escape-html";
@@ -703,6 +704,7 @@ function initializeCalendar() {
     ...printSettings.callbacks,
     plugins: [themes[chosenTheme]],
     ...strictMonthOptions(window.CRM.calendarJSArgs.strictMonth),
+    ...firstDayOptions(window.CRM.calendarJSArgs.firstDay),
     locale: window.CRM.lang || "en",
     timeZone: window.CRM.calendarJSArgs.sTimeZone || "local",
     now: churchNow,

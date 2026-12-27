@@ -6,6 +6,7 @@ import "fullcalendar/skeleton.css";
 import "fullcalendar/themes/forma/theme.css";
 import "fullcalendar/themes/forma/palettes/blue.css";
 import "./calendar-print.css";
+import { firstDayOptions } from "./common/fc-first-day";
 import { applyFcLocale } from "./common/fc-locale";
 import { strictMonthOptions } from "./common/fc-strict-month";
 
@@ -66,6 +67,7 @@ function initPrintView() {
   const calendar = new Calendar(document.getElementById("calendarPrintGrid"), {
     plugins: [formaTheme],
     ...strictMonthOptions(args.strict),
+    ...firstDayOptions(args.firstDay),
     initialView: args.view === "list" ? "listMonth" : "dayGridMonth",
     initialDate: `${args.month}-01`,
     // A printed sheet has no "today": keep the marker off every month.

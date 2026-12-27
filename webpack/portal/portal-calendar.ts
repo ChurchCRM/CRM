@@ -24,6 +24,7 @@ import formaTheme from "fullcalendar/themes/forma";
 import "fullcalendar/skeleton.css";
 import "fullcalendar/themes/forma/theme.css";
 import "fullcalendar/themes/forma/palettes/blue.css";
+import { firstDayOptions } from "../common/fc-first-day";
 import { applyFcLocale } from "../common/fc-locale";
 import { calendarPrintSettings, strictMonthOptions } from "../common/fc-strict-month";
 import { initCalendarSubscription } from "./portal-calendar-subscribe";
@@ -57,6 +58,8 @@ interface PortalCalendarConfig {
   eventsUrl: string;
   timeZone: string;
   maxWindowDays: number;
+  /** "0" (Sunday) to "6", or "locale" to follow the language. */
+  firstDay: string;
   strictMonth: boolean;
   strictPrint: boolean;
   /** The member's own subscription (design §5.3, "Subscribing"). */
@@ -284,6 +287,7 @@ function initCalendar(): void {
     ...printSettings.callbacks,
     plugins: [formaTheme],
     ...strictMonthOptions(settings.strictMonth),
+    ...firstDayOptions(settings.firstDay),
     initialView: isNarrow ? "listMonth" : "dayGridMonth",
     headerToolbar: {
       start: "prev,next today",

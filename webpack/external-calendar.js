@@ -6,6 +6,7 @@ import formaTheme from "fullcalendar/themes/forma";
 import "fullcalendar/skeleton.css";
 import "fullcalendar/themes/forma/theme.css";
 import "fullcalendar/themes/forma/palettes/blue.css";
+import { firstDayOptions } from "./common/fc-first-day";
 import { applyFcLocale } from "./common/fc-locale";
 import { calendarPrintSettings, strictMonthOptions } from "./common/fc-strict-month";
 
@@ -22,6 +23,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ...printSettings.callbacks,
       plugins: [formaTheme],
       ...strictMonthOptions(args.strictMonth),
+      ...firstDayOptions(args.firstDay),
       headerToolbar: {
         start: "prev,next today",
         center: "title",

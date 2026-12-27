@@ -61,6 +61,7 @@ window.CRM = window.CRM || {};
 window.CRM.externalCalendarArgs = <?= InputUtils::jsonEncodeForScript([
     'eventSource' => $eventSource,
     'timeZone'    => $churchTz ?: 'local',
+    'firstDay'    => SystemConfig::getValue('sCalendarFirstDay'),
     'strictMonth' => SystemConfig::getBooleanValue('bCalendarStrictMonth'),
     'strictPrint' => SystemConfig::getBooleanValue('bCalendarStrictPrint'),
 ]) ?>;

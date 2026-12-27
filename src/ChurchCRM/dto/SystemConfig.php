@@ -68,6 +68,18 @@ class   SystemConfig
         return ['Choices' => array_merge([gettext('Off') . ':0'], self::getMonthChoices()['Choices'])];
     }
 
+    private static function getFirstDayOfWeekChoices(): array
+    {
+        return [
+            'Choices' => [
+                gettext('Same as the language') . ':locale',
+                gettext('Sunday') . ':0', gettext('Monday') . ':1', gettext('Tuesday') . ':2',
+                gettext('Wednesday') . ':3', gettext('Thursday') . ':4', gettext('Friday') . ':5',
+                gettext('Saturday') . ':6',
+            ],
+        ];
+    }
+
     private static function getMapZoomChoices(): array
     {
         return [
@@ -166,6 +178,7 @@ class   SystemConfig
             'iMapZoom'                             => new ConfigItem('iMapZoom', 'choice', '10', gettext('Initial zoom level when opening the map'), '', json_encode(SystemConfig::getMapZoomChoices())),
             'sCalendarDefaultView'                 => new ConfigItem('sCalendarDefaultView', 'choice', 'dayGridMonth', gettext('Default calendar view on desktop'), '', json_encode(['Choices' => [gettext('Month') . ':dayGridMonth', gettext('Week') . ':timeGridWeek', gettext('Day') . ':timeGridDay', gettext('Agenda') . ':listMonth']])),
             'sCalendarMobileDefaultView'            => new ConfigItem('sCalendarMobileDefaultView', 'choice', 'listMonth', gettext('Default calendar view on phones'), '', json_encode(['Choices' => [gettext('Month') . ':dayGridMonth', gettext('Week') . ':timeGridWeek', gettext('Day') . ':timeGridDay', gettext('Agenda') . ':listMonth']])),
+            'sCalendarFirstDay'                    => new ConfigItem('sCalendarFirstDay', 'choice', 'locale', gettext('First day of the week on calendars'), '', json_encode(SystemConfig::getFirstDayOfWeekChoices())),
             'sCalendarTheme'                       => new ConfigItem('sCalendarTheme', 'choice', 'forma', gettext('Built-in FullCalendar visual style'), '', json_encode(['Choices' => [gettext('Forma') . ':forma', gettext('Classic') . ':classic', gettext('Breezy') . ':breezy', gettext('Monarch') . ':monarch', gettext('Pulse') . ':pulse']])),
             'sCalendarPrintView'                   => new ConfigItem('sCalendarPrintView', 'choice', 'current', gettext('View used when printing the calendar'), '', json_encode(['Choices' => [gettext('Current View') . ':current', gettext('Month') . ':dayGridMonth', gettext('Week') . ':timeGridWeek', gettext('Agenda') . ':listMonth']])),
             'sCalendarPrintStyle'                  => new ConfigItem('sCalendarPrintStyle', 'choice', 'standard', gettext('Print layout density'), '', json_encode(['Choices' => [gettext('Standard') . ':standard', gettext('Compact') . ':compact']])),
