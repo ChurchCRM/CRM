@@ -199,6 +199,21 @@ $app->group('/', function (RouteCollectorProxy $group): void {
                 . escape_php_single_quoted($locale) . '\';',
         ]);
 
+        // One request at a time, so a request that loses the race cannot replace the winner's SystemID.php.
+        $lock = fopen($docRoot . '/Include/Config.php.example', 'r');
+        flock($lock, LOCK_EX);
+        clearstatcache(true, $configFile);
+        if (file_exists($configFile)) {
+            return SlimUtils::renderJSON($response, ['success' => false, 'reason' => 'setup_already_complete'], 403);
+        }
+
+        // Adopt the retained database's identity before writing Include/Config.php so
+        // bootstrap cannot mirror a provisional SystemID.php into sSystemID if setup
+        // stops between the two writes.
+        if ($connection['systemId'] !== null) {
+            SystemIdentity::adopt($connection['systemId']);
+        }
+
         // Mode 'x' creates the file only if it does not exist, so a second install request racing this one cannot overwrite it.
         $handle = @fopen($configFile, 'x');
         if ($handle === false && file_exists($configFile)) {
@@ -220,13 +235,6 @@ $app->group('/', function (RouteCollectorProxy $group): void {
                 'reason'  => 'config_not_writable',
                 'message' => gettext('ChurchCRM could not save Include/Config.php. Ask your web host to make the Include folder writable.'),
             ]);
-        }
-
-        // Setup completing against a database that already holds an identity adopts it, the way
-        // restore does. The identity file minted during the first setup attempts must not replace
-        // the install's own ID when bootstrap next mirrors the file into sSystemID.
-        if ($connection['systemId'] !== null) {
-            SystemIdentity::adopt($connection['systemId']);
         }
 
         // Generate correct RewriteBase in all routing .htaccess files
