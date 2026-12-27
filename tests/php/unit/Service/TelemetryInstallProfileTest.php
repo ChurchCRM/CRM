@@ -11,7 +11,6 @@ use Monolog\LogRecord;
 use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
-(new \ReflectionProperty(\ChurchCRM\Service\TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 
 // Intercept the transport before cURL can open a connection.
 function curl_init(string $url): object
@@ -78,13 +77,12 @@ Assert::same('test', TelemetryService::resolveInstallProfile('production', false
 unset($_SERVER['CI']);
 Assert::same('production', TelemetryService::resolveInstallProfile('production', false));
 
-$value = static fn (string $value) => new class($value) {
+$value = static fn (string $value): object => new class($value) {
     public function __construct(private string $value) {}
     public function getValue(): string { return $this->value; }
 };
 $configs = new \ReflectionProperty(SystemConfig::class, 'configs');
 $baseProperties = new \ReflectionMethod(TelemetryService::class, 'baseProperties');
-$capture = new \ReflectionMethod(TelemetryService::class, 'capture');
 
 foreach (['production', 'demo', 'test'] as $profile) {
     $configs->setValue(null, [
@@ -92,29 +90,27 @@ foreach (['production', 'demo', 'test'] as $profile) {
         'sInstallDataProfile' => $value($profile),
         'sTelemetryLevel' => $value('full'),
         'sSystemID' => $value('install-id'),
-        'sTelemetryLifecycleVersion' => $value('7.8.2'),
     ]);
     Assert::same($profile, TelemetryService::installProfile());
     Assert::same($profile, $baseProperties->invoke(null)['install_profile']);
+    (new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
     $before = $GLOBALS['telemetryTransportCalls'];
-    Assert::true($capture->invoke(null, 'install_observed', $baseProperties->invoke(null)));
-    Assert::true($capture->invoke(null, 'upgrade_completed', $baseProperties->invoke(null)));
+    TelemetryService::captureHeartbeat();
+    TelemetryService::captureUpgradeCompleted('7.8.2', '7.8.3');
     TelemetryService::capturePageView('/people/person');
     TelemetryService::captureLogEvent(new LogRecord(new \DateTimeImmutable(), 'app', Level::Error, 'Error'));
-    TelemetryService::captureUpgradeSqlDuration('7.8.3', 10, true);
     TelemetryService::captureInstallFailure($profile === 'production' ? 'schema_import_failed' : 'config_not_writable');
     TelemetryService::captureUpgradeFailure('7.8.3', 'RuntimeException');
-    TelemetryService::captureUpgradeSqlError('7.8.3', 10, 'Database error');
-    TelemetryService::captureUpgradeInterruption('7.8.3', 10);
+    TelemetryService::captureUpgradeFailure('7.8.3', 'sql_error', null, 'Database error');
+    TelemetryService::captureUpgradeFailure('7.8.3', 'script_interrupted');
     TelemetryService::captureRequirementsFailure(['PHP Filter', 'cURL']);
     TelemetryService::captureRequirementsFailure(['cURL', 'PHP Filter']);
     TelemetryService::captureInstallGaps(['Include/Config.php.example'], ['skin/v2/setup.min.js'], ['PHP PDO MySQL (database access)']);
     TelemetryService::captureInstallGaps(['index.php'], [], ['Server locale']);
     TelemetryService::captureInstallGaps(['../secret'], [], []);
-    TelemetryService::captureVersionMismatch('7.9.0', 'database_newer');
-    TelemetryService::captureVersionMismatch('7.9.0', 'database_newer');
-    TelemetryService::captureVersionMismatch('7.9.0', 'invalid');
-    $expectedCalls = ['production' => 14, 'demo' => 13, 'test' => 0];
+    TelemetryService::captureVersionMismatch('7.9.0');
+    TelemetryService::captureVersionMismatch('7.9.0');
+    $expectedCalls = ['production' => 11, 'demo' => 11, 'test' => 0];
     Assert::same($expectedCalls[$profile], $GLOBALS['telemetryTransportCalls'] - $before);
 }
 
@@ -131,7 +127,7 @@ foreach (['CHURCHCRM_DISABLE_POSTHOG_TELEMETRY', 'PHP_TEST_DISPOSABLE_DB'] as $o
     TelemetryService::captureInstallFailure('schema_import_failed');
     TelemetryService::captureRequirementsFailure(['cURL']);
     TelemetryService::captureInstallGaps(['Include/Config.php'], [], ['cURL']);
-    TelemetryService::captureVersionMismatch('7.9.0', 'upgrade_failed');
+    TelemetryService::captureVersionMismatch('7.9.0');
     Assert::same($before, $GLOBALS['telemetryTransportCalls']);
     putenv($override);
 }

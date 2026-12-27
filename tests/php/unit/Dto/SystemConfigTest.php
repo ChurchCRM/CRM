@@ -76,9 +76,9 @@ Assert::null(SystemConfig::wholeNumberRange('sChurchName'), 'a setting without a
 Assert::null(SystemConfig::rangedWholeNumberError('sChurchName', 'anything'), 'a setting without a range is not range-checked');
 
 SystemConfig::init();
-Assert::same('default', SystemConfig::getValue('sTelemetryLevel'));
+Assert::same('', SystemConfig::getValue('sTelemetryLevel'));
 SystemConfig::init([new StoredConfigRow('sChurchName', 'Existing church')], false);
-Assert::same('default', SystemConfig::getValue('sTelemetryLevel'));
+Assert::same('', SystemConfig::getValue('sTelemetryLevel'));
 foreach (['none', 'errors', 'warnings', 'full'] as $level) {
     SystemConfig::init([new StoredConfigRow('sTelemetryLevel', $level)], false);
     Assert::same($level, SystemConfig::getValue('sTelemetryLevel'));

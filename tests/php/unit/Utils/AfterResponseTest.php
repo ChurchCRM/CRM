@@ -20,7 +20,7 @@ ini_set('error_log', (string) tempnam(sys_get_temp_dir(), 'crm-after-response-')
 $logged = new TestHandler();
 LoggerUtils::getAppLogger()->pushHandler($logged);
 
-AfterResponse::defer(function (): void {
+AfterResponse::defer(function (): never {
     throw new RuntimeException('deferred work failed on purpose');
 });
 AfterResponse::defer(function () use (&$ran): void {
@@ -102,6 +102,6 @@ try {
     Assert::same('the response', $body, 'web, output filter: the body is sent whole');
     Assert::true(str_ends_with($work, "second\n") && substr_count($work, "\n") === 2, 'web, output filter: the work still runs, in order');
 } finally {
-    array_map('unlink', glob($dir . '/*') ?: []);
+    array_map(unlink(...), glob($dir . '/*') ?: []);
     rmdir($dir);
 }

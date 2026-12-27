@@ -58,7 +58,7 @@ try {
     Assert::same([], $_SESSION);
     Assert::count(2, $http);
     Assert::count(1, $logged->getRecords());
-    Assert::true($logged->hasWarning('Failed to fetch latest release from GitHub API'));
+    Assert::true($logged->hasWarning('Failed to fetch releases from GitHub API'));
 
     file_put_contents($retryFile, (string) (time() - 1));
     Assert::same('7.9.1', (string) $populate->invoke(null, false, $client)[0]);

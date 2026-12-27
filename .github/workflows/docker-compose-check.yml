@@ -4,6 +4,9 @@ on:
   pull_request:
     paths:
       - 'docker/docker-compose*.yaml'
+      - 'docker/examples/**'
+      - 'docker/Dockerfile.churchcrm-fpm-php8'
+      - 'docker/Dockerfile.churchcrm-frankenphp'
       - 'docker/production/**'
       - 'tests/docker/test-compose-security.test.js'
       - '.github/workflows/docker-compose-check.yml'

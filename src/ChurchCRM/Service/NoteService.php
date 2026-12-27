@@ -12,7 +12,7 @@ use Propel\Runtime\ActiveQuery\Criteria;
 
 class NoteService
 {
-    private const EXCERPT_LENGTH = 140;
+    private const int EXCERPT_LENGTH = 140;
 
     /**
      * The newest person and family notes the user may read, newest first.

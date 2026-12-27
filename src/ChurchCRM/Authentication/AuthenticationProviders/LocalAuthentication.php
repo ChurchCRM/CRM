@@ -17,7 +17,6 @@ use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\model\ChurchCRM\UserSetting;
 use ChurchCRM\Service\FinanceSessionService;
 use ChurchCRM\Service\LocaleService;
-use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Service\UserService;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\LoggerUtils;
@@ -28,7 +27,7 @@ class LocalAuthentication implements IAuthenticationProvider
 {
     private ?int $currentUserId = null;
     private ?User $currentUser = null;
-    private const PENDING_TWO_FACTOR_TTL = 600;
+    private const int PENDING_TWO_FACTOR_TTL = 600;
 
     private ?bool $bPendingTwoFactorAuth = null;
     private ?int $tPendingTwoFactorStarted = null;
@@ -164,8 +163,6 @@ class LocalAuthentication implements IAuthenticationProvider
         $this->rememberPassword($this->currentUser);
 
         FinanceSessionService::selectDeposit($this->currentUser->getCurrentDeposit());
-
-        TelemetryService::captureFirstLogin();
     }
 
     public function authenticate(AuthenticationRequest $AuthenticationRequest): AuthenticationResult

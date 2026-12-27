@@ -1,6 +1,6 @@
 # Kansas City demo import pack
 
-These three CSVs use the same congregation as the bundled demo data. From the repository root, refresh them with `node scripts/dev/generate-demo-import-pack.js`. The export uses a fixed identity seed and the 2024 and 2025 calendar years so repeated generation produces identical files.
+These three CSVs are a made-up congregation for practising an import. They are maintained by hand. The Cypress spec `cypress/e2e/ui-admin/admin.import-batches.spec.js` imports all three, so an importer change that no longer reads them fails CI: update the files in the same pull request.
 
 1. Upload `people.csv` in the people importer. Map **Family ID**, **Envelope**, **External Person ID**, and **Group** along with the personal fields. The group column uses semicolons between memberships.
 2. Upload `giving-detail.csv` as giving history and `pledges.csv` as pledges. In both files, match families using **Envelope Number**. The numbers match the people file's **Envelope** column, including when two households share a surname.

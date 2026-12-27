@@ -56,7 +56,7 @@ class ExternalBackupPlugin extends AbstractPlugin
         try {
             $this->executeAutomaticBackup();
         } catch (\Exception $exc) {
-            LoggerUtils::getAppLogger()->warning('Failure executing backup job: ' . $exc->getMessage());
+            LoggerUtils::getAppLogger()->warning('Failure executing backup job', ['exception' => $exc]);
         }
     }
 
@@ -182,17 +182,11 @@ class ExternalBackupPlugin extends AbstractPlugin
         return $interval ? (int) $interval : 0;
     }
 
-    /**
-     * Get the last backup timestamp.
-     */
     public function getLastBackupTimestamp(): string
     {
         return $this->getConfigValue('lastBackupTimestamp') ?: '';
     }
 
-    /**
-     * Set the last backup timestamp.
-     */
     public function setLastBackupTimestamp(string $timestamp): void
     {
         $this->setConfigValue('lastBackupTimestamp', $timestamp);
@@ -247,8 +241,6 @@ class ExternalBackupPlugin extends AbstractPlugin
     }
 
     /**
-     * Execute an automatic backup.
-     *
      * @return bool True if backup was successful
      */
     public function executeAutomaticBackup(): bool
@@ -281,7 +273,7 @@ class ExternalBackupPlugin extends AbstractPlugin
 
             return $result;
         } catch (\Exception $e) {
-            $logger->warning('External Backup Plugin: Automatic backup failed: ' . $e->getMessage());
+            $logger->warning('External Backup Plugin: Automatic backup failed', ['exception' => $e]);
 
             return false;
         }

@@ -3,7 +3,6 @@
 namespace ChurchCRM\Volunteer\Service;
 
 use ChurchCRM\model\ChurchCRM\GroupQuery;
-use ChurchCRM\model\ChurchCRM\Map\UserTableMap;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserQuery;
@@ -89,7 +88,7 @@ class VolunteerAuthorizationService
      */
     private static array $manageableMinistryMemo = [];
 
-    private LoggerInterface $logger;
+    private readonly LoggerInterface $logger;
 
     public function __construct()
     {
@@ -371,7 +370,7 @@ class VolunteerAuthorizationService
     public function teamScopeIdsForPerson(int $personId): array
     {
         return array_map(
-            'intval',
+            intval(...),
             VolunteerScopeQuery::create()
                 ->filterByPersonId($personId)
                 ->filterByScopeType(self::SCOPE_TEAM)
@@ -473,7 +472,7 @@ class VolunteerAuthorizationService
             return [];
         }
 
-        $ministryIds = array_map('intval', VolunteerTeamQuery::create()
+        $ministryIds = array_map(intval(...), VolunteerTeamQuery::create()
             ->filterById($teamIds, Criteria::IN)
             ->select('MinistryId')
             ->find()
@@ -549,14 +548,10 @@ class VolunteerAuthorizationService
     {
         $personIds = [];
 
-        $users = UserQuery::create()
-            ->condition('isManager', UserTableMap::COL_USR_MANAGEMINISTRIES . ' = ?', true)
-            ->condition('isAdmin', UserTableMap::COL_USR_ADMIN . ' = ?', true)
-            ->where(['isManager', 'isAdmin'], Criteria::LOGICAL_OR)
-            ->find();
-
-        foreach ($users as $user) {
-            $personIds[] = (int) $user->getId();
+        foreach (UserQuery::create()->find() as $user) {
+            if ($this->isGlobalManager($user)) {
+                $personIds[] = (int) $user->getId();
+            }
         }
 
         return array_values(array_unique($personIds));

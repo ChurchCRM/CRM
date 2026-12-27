@@ -50,12 +50,13 @@ $db->exec('CREATE TABLE pledge_plg (plg_plgID INTEGER PRIMARY KEY, plg_PledgeOrP
 $user = new class extends User {
     public function isFinanceEnabled(): bool { return true; }
     public function isAdmin(): bool { return true; }
+    public function isManageFinanceSettingsEnabled(): bool { return true; }
 };
 $user->setPersonId(7);
 $token = CSRFUtils::generateToken();
 register_shutdown_function(static function (): void { session_abort(); });
 $_SESSION['AuthenticationProvider'] = new class($user) extends LocalAuthentication {
-    public function __construct(private User $user) {}
+    public function __construct(private readonly User $user) {}
     public function getCurrentUser(): ?User { return $this->user; }
 };
 

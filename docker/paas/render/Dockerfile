@@ -1,4 +1,5 @@
-FROM churchcrm/crm:latest-php8-apache
+ARG BASE_IMAGE=churchcrm/crm:latest-php8-apache
+FROM ${BASE_IMAGE}
 
 # The production image sets this from the install-source change onward; the
 # adapter builds on the latest released image, which predates it, so set it

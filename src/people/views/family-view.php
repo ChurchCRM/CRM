@@ -258,7 +258,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
             <button class="btn btn-ghost-success AddToCart" id="AddFamilyToCart" data-cart-id="<?= $family->getId() ?>" data-cart-type="family">
                 <i class="fa-solid fa-cart-plus me-1"></i><span class="cartActionDescription"><?= gettext('Cart') ?></span>
             </button>
-            <?php if (AuthenticationManager::getCurrentUser()->isNotesEnabled()) { ?>
+            <?php if (AuthenticationManager::getCurrentUser()->canWriteNotes()) { ?>
             <button type="button" class="btn btn-ghost-info" data-open-note-family="<?= (int) $family->getId() ?>">
                 <i class="fa-solid fa-note-sticky me-1"></i><?= gettext('Add Note') ?>
             </button>
@@ -378,6 +378,9 @@ $currentUser = AuthenticationManager::getCurrentUser();
         <?php }
 
         // Helper: "can sign in to the Member Portal" line under a member's email
+        /**
+         * @param array<int, mixed> $portalStatuses
+         */
         function renderPortalSignInStatus($person, array $portalStatuses): void {
             $status = $portalStatuses[(int) $person->getId()] ?? null;
             if ($status === null) { return; } ?>
@@ -515,7 +518,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
                             }
                         }
                     }
-                } catch (\Throwable $e) {
+                } catch (\Throwable) {
                     // Query failed — show column but with no data
                     $ssGroups = [];
                 }
