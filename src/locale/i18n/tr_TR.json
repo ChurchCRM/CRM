@@ -5383,8 +5383,6 @@
   "Total Cash": "Toplam nakit",
   "Total Coin": "Toplam madeni para",
   "Witness": "Tanık",
-  "%d payments are not on any deposit yet.": "%d ödeme henüz hiçbir depozitoda değil.",
-  "Every payment in this year is on a deposit.": "Bu yıldaki her ödeme bir depozitodadır.",
   "Qty": "Adet",
   "Year-End Giving": "Yıl sonu bağışları",
   "As of: %s": "Şu tarih itibarıyla: %s",
@@ -7955,7 +7953,6 @@
   "Showing the first %1$d of %2$d.": "%2$d içinden ilk %1$d gösteriliyor.",
   "Thank you for your help in making a difference. We greatly appreciate your gift!": "Fark yaratmadaki yardımınız için teşekkür ederiz. Bağışınızı çok takdir ediyoruz!",
   "The person is not in a family": "Kişi bir ailede değil",
-  "These values were not imported. Correct them in your file, then import the corrected rows again.": "Bu değerler içe aktarılmadı. Bunları dosyanızda düzeltin, ardından düzeltilen satırları yeniden içe aktarın.",
   "This import could not use %d value from the file. It is listed below.": {
     "one": "Bu içe aktarım dosyadan %d değeri kullanamadı. Aşağıda listelenmiştir.",
     "other": "Bu içe aktarım dosyadan %d değeri kullanamadı. Bunlar aşağıda listelenmiştir."

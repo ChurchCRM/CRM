@@ -5383,8 +5383,6 @@
   "Total Cash": "Jumla ya fedha taslimu",
   "Total Coin": "Jumla ya sarafu",
   "Witness": "Shahidi",
-  "%d payments are not on any deposit yet.": "Malipo %d bado hayako kwenye amana yoyote.",
-  "Every payment in this year is on a deposit.": "Kila malipo ya mwaka huu yako kwenye amana.",
   "Qty": "Idadi",
   "Year-End Giving": "Utoaji wa mwisho wa mwaka",
   "As of: %s": "Kufikia: %s",
@@ -7955,7 +7953,6 @@
   "Showing the first %1$d of %2$d.": "Inaonyesha %1$d za kwanza kati ya %2$d.",
   "Thank you for your help in making a difference. We greatly appreciate your gift!": "Asante kwa msaada wako katika kuleta mabadiliko. Tunathamini sana mchango wako!",
   "The person is not in a family": "Mtu hayuko katika familia",
-  "These values were not imported. Correct them in your file, then import the corrected rows again.": "Thamani hizi hazikuingizwa. Zirekebishe katika faili yako, kisha ingiza safu zilizorekebishwa tena.",
   "This import could not use %d value from the file. It is listed below.": {
     "one": "Uingizaji huu haukuweza kutumia thamani %d kutoka kwenye faili. Imeorodheshwa hapa chini.",
     "other": "Uingizaji huu haukuweza kutumia thamani %d kutoka kwenye faili. Zimeorodheshwa hapa chini."

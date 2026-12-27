@@ -5383,8 +5383,6 @@
   "Total Cash": "Käteinen yhteensä",
   "Total Coin": "Kolikot yhteensä",
   "Witness": "Todistaja",
-  "%d payments are not on any deposit yet.": "%d maksua ei ole vielä millään talletuksella.",
-  "Every payment in this year is on a deposit.": "Jokainen tämän vuoden maksu on talletuksella.",
   "Qty": "Kpl",
   "Year-End Giving": "Vuoden lopun lahjoitukset",
   "As of: %s": "Tilanne: %s",
@@ -7955,7 +7953,6 @@
   "Showing the first %1$d of %2$d.": "Näytetään ensimmäiset %1$d / %2$d.",
   "Thank you for your help in making a difference. We greatly appreciate your gift!": "Kiitos avustasi eron tekemisessä. Arvostamme lahjaasi suuresti!",
   "The person is not in a family": "Henkilö ei ole perheessä",
-  "These values were not imported. Correct them in your file, then import the corrected rows again.": "Näitä arvoja ei tuotu. Korjaa ne tiedostossasi ja tuo korjatut rivit sitten uudelleen.",
   "This import could not use %d value from the file. It is listed below.": {
     "one": "Tämä tuonti ei voinut käyttää %d arvoa tiedostosta. Se on lueteltu alla.",
     "other": "Tämä tuonti ei voinut käyttää %d arvoa tiedostosta. Ne on lueteltu alla."

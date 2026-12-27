@@ -5355,8 +5355,6 @@
   "Total Cash": "Tổng tiền mặt",
   "Total Coin": "Tổng tiền xu",
   "Witness": "Người chứng",
-  "%d payments are not on any deposit yet.": "%d khoản thanh toán chưa thuộc đợt nộp nào.",
-  "Every payment in this year is on a deposit.": "Mọi khoản thanh toán trong năm nay đều thuộc một đợt nộp.",
   "Qty": "SL",
   "Year-End Giving": "Dâng hiến cuối năm",
   "As of: %s": "Tính đến: %s",
@@ -7912,7 +7910,6 @@
   "Showing the first %1$d of %2$d.": "Đang hiển thị %1$d đầu tiên trong số %2$d.",
   "Thank you for your help in making a difference. We greatly appreciate your gift!": "Cảm ơn bạn đã giúp tạo nên sự khác biệt. Chúng tôi rất trân trọng khoản dâng hiến của bạn!",
   "The person is not in a family": "Người này không ở trong một gia đình",
-  "These values were not imported. Correct them in your file, then import the corrected rows again.": "Các giá trị này đã không được nhập. Hãy sửa chúng trong tệp của bạn, sau đó nhập lại các hàng đã sửa.",
   "This import could not use %d value from the file. It is listed below.": {
     "other": "Lần nhập này không thể dùng %d giá trị từ tệp. Chúng được liệt kê bên dưới."
   },

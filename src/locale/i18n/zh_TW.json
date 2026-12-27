@@ -5355,8 +5355,6 @@
   "Total Cash": "現金總計",
   "Total Coin": "硬幣總計",
   "Witness": "證人",
-  "%d payments are not on any deposit yet.": "有 %d 筆付款尚未列入任何存款。",
-  "Every payment in this year is on a deposit.": "本年度的每筆付款都已列入存款。",
   "Qty": "數量",
   "Year-End Giving": "年終奉獻",
   "As of: %s": "截至：%s",
@@ -7912,7 +7910,6 @@
   "Showing the first %1$d of %2$d.": "正在顯示 %2$d 中的前 %1$d 個。",
   "Thank you for your help in making a difference. We greatly appreciate your gift!": "感謝您幫助帶來改變。我們非常感謝您的奉獻！",
   "The person is not in a family": "此人不在一個家庭中",
-  "These values were not imported. Correct them in your file, then import the corrected rows again.": "這些值未匯入。請在檔案中更正它們，然後重新匯入更正後的列。",
   "This import could not use %d value from the file. It is listed below.": {
     "other": "此匯入無法使用檔案中的 %d 個值。它們列在下面。"
   },

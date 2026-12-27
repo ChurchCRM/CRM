@@ -1,23 +1,72 @@
 {
-  "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details.": [
-    "src/event/routes/event.php:110"
+  "%1$d credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is on the statements: confirm it cleared, then close the deposit.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:668"
   ],
-  "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": [
+  "%1$d imported payment (%2$s) is not on any deposit, as imported payments never are. It is on the statements.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:678"
+  ],
+  "%1$d payment (%2$s) is marked as a problem, so it is left off every statement and the CSV.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:663"
+  ],
+  "%1$d payment (%2$s) is not on any deposit. It is on the statements: confirm it, or put it on a deposit.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:673"
+  ],
+  "%s and %d more": [
     "src/ChurchCRM/Backup/RestoreJob.php:415"
   ],
-  "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": [
-    "src/ChurchCRM/Backup/RestoreJob.php:415"
+  "A gift marked \"Not on a giving statement\" is not counted in the total or on your statements. Please contact the church office about it.": [
+    "src/Include/themes/default/templates/giving/index.html.twig:97"
   ],
-  "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": [
-    "src/ChurchCRM/Backup/RestoreJob.php:415"
+  "For values that can only be imported when a family is created, edit the family record. For other values, review the reason before retrying the import.": [
+    "src/admin/views/csv-import.php:240",
+    "src/admin/views/import-batches.php:96"
   ],
-  "Select an event to check the cart in to.": [
-    "src/event/routes/event.php:92"
+  "Grid": [
+    "src/event/views/calendar-print.php:40"
   ],
-  "The cause is this database, not the backup file.": [
-    "src/ChurchCRM/Backup/RestoreJob.php:415"
+  "Imported, on no deposit: %d": [
+    "src/finance/views/reports/year-end.php:30"
   ],
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": [
-    "src/admin/routes/finance-import.php:129"
+  "Layout": [
+    "src/event/views/calendar-print.php:38"
+  ],
+  "Left off statements as a problem: %d": [
+    "src/finance/views/reports/year-end.php:28"
+  ],
+  "List": [
+    "src/event/views/calendar-print.php:43"
+  ],
+  "Make the backup again with every table (Admin → Backup Database, or export the whole database in phpMyAdmin), then try again.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:418"
+  ],
+  "No payment in this year is marked as a problem, waiting in an open deposit, or off a deposit.": [
+    "src/finance/views/reports/year-end.php:59"
+  ],
+  "not counted in the total": [
+    "src/Include/themes/default/templates/giving/index.html.twig:78"
+  ],
+  "Not on a giving statement": [
+    "src/Include/themes/default/templates/giving/index.html.twig:72",
+    "src/Include/themes/default/templates/giving/index.html.twig:97"
+  ],
+  "On statements, to confirm: %d": [
+    "src/finance/views/reports/year-end.php:29"
+  ],
+  "Payments to Confirm": [
+    "src/finance/views/reports/giving-statements.php:240",
+    "src/finance/views/reports/giving-statements.php:441",
+    "src/finance/views/reports/year-end.php:57"
+  ],
+  "Restore failed: the backup does not have these tables: %s. It looks like only part of the database was exported.": [
+    "src/ChurchCRM/Backup/RestoreJob.php:418"
+  ],
+  "The record this row was reviewed against is no longer in ChurchCRM. Choose whether to include it.": [
+    "src/admin/views/finance-import.php:430"
+  ],
+  "This value is only imported for families created by this import": [
+    "src/admin/routes/api/import.php:1778"
+  ],
+  "This value is only imported on the row that creates the family": [
+    "src/admin/routes/api/import.php:1769"
   ]
 }

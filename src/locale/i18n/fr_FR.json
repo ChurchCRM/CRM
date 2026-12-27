@@ -5386,8 +5386,6 @@
   "Total Cash": "Total en espèces",
   "Total Coin": "Total en pièces",
   "Witness": "Témoin",
-  "%d payments are not on any deposit yet.": "%d paiements ne figurent encore sur aucun dépôt.",
-  "Every payment in this year is on a deposit.": "Chaque paiement de cette année figure sur un dépôt.",
   "Qty": "Qté",
   "Year-End Giving": "Dons de fin d'année",
   "As of: %s": "En date du : %s",
@@ -7959,7 +7957,6 @@
   "Showing the first %1$d of %2$d.": "Affichage des %1$d premiers sur %2$d.",
   "Thank you for your help in making a difference. We greatly appreciate your gift!": "Merci pour votre aide qui fait une différence. Nous apprécions beaucoup votre don !",
   "The person is not in a family": "La personne n'est pas dans une famille",
-  "These values were not imported. Correct them in your file, then import the corrected rows again.": "Ces valeurs n'ont pas été importées. Corrigez-les dans votre fichier, puis importez à nouveau les lignes corrigées.",
   "This import could not use %d value from the file. It is listed below.": {
     "one": "Cet import n'a pas pu utiliser %d valeur du fichier. Elle est répertoriée ci-dessous.",
     "other": "Cet import n'a pas pu utiliser %d valeurs du fichier. Elles sont répertoriées ci-dessous."

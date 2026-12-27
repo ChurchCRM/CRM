@@ -1,0 +1,59 @@
+{
+  "%1$d credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is on the statements: confirm it cleared, then close the deposit.": {
+    "zero": "",
+    "one": "",
+    "two": "",
+    "few": "",
+    "many": "",
+    "other": ""
+  },
+  "%1$d imported payment (%2$s) is not on any deposit, as imported payments never are. It is on the statements.": {
+    "zero": "",
+    "one": "",
+    "two": "",
+    "few": "",
+    "many": "",
+    "other": ""
+  },
+  "%1$d payment (%2$s) is marked as a problem, so it is left off every statement and the CSV.": {
+    "zero": "",
+    "one": "",
+    "two": "",
+    "few": "",
+    "many": "",
+    "other": ""
+  },
+  "%1$d payment (%2$s) is not on any deposit. It is on the statements: confirm it, or put it on a deposit.": {
+    "zero": "",
+    "one": "",
+    "two": "",
+    "few": "",
+    "many": "",
+    "other": ""
+  },
+  "%s and %d more": {
+    "zero": "",
+    "one": "",
+    "two": "",
+    "few": "",
+    "many": "",
+    "other": ""
+  },
+  "A gift marked \"Not on a giving statement\" is not counted in the total or on your statements. Please contact the church office about it.": "",
+  "For values that can only be imported when a family is created, edit the family record. For other values, review the reason before retrying the import.": "",
+  "Grid": "",
+  "Imported, on no deposit: %d": "",
+  "Layout": "",
+  "Left off statements as a problem: %d": "",
+  "List": "",
+  "Make the backup again with every table (Admin → Backup Database, or export the whole database in phpMyAdmin), then try again.": "",
+  "No payment in this year is marked as a problem, waiting in an open deposit, or off a deposit.": "",
+  "Not on a giving statement": "",
+  "On statements, to confirm: %d": "",
+  "Payments to Confirm": "",
+  "Restore failed: the backup does not have these tables: %s. It looks like only part of the database was exported.": "",
+  "The record this row was reviewed against is no longer in ChurchCRM. Choose whether to include it.": "",
+  "This value is only imported for families created by this import": "",
+  "This value is only imported on the row that creates the family": "",
+  "not counted in the total": ""
+}
