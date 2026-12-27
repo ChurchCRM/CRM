@@ -8418,5 +8418,59 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Kurejesha kumeshindikana: hifadhidata hii ina trigger maalum, \"%s\", iliyoundwa kwa seti ya herufi %s.",
   "Select an event to check the cart in to.": "Chagua tukio ambalo kigari kitasajiliwa kuingia.",
   "The cause is this database, not the backup file.": "Chanzo ni hifadhidata hii, si faili la hifadhi nakala.",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Ulinganishaji wa safu wima au mipangilio ya uchanganuzi imebadilika, au rekodi hizi hazikuwa zimeorodheshwa bado. Kagua orodha iliyosasishwa ya rekodi ambazo haziwezi kusomwa kabla ya kuziruka."
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Ulinganishaji wa safu wima au mipangilio ya uchanganuzi imebadilika, au rekodi hizi hazikuwa zimeorodheshwa bado. Kagua orodha iliyosasishwa ya rekodi ambazo haziwezi kusomwa kabla ya kuziruka.",
+  "%1$d credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is on the statements: confirm it cleared, then close the deposit.": {
+    "one": "Malipo %1$d ya kadi ya mkopo au hundi ya benki (%2$s) yako katika amana ambayo bado haijafungwa. Yako kwenye taarifa: thibitisha kuwa yamepokelewa, kisha funga amana.",
+    "other": "Malipo %1$d ya kadi ya mkopo au hundi ya benki (%2$s) yako katika amana ambayo bado haijafungwa. Yako kwenye taarifa: thibitisha kuwa yamepokelewa, kisha funga amana."
+  },
+  "%1$d imported payment (%2$s) is not on any deposit, as imported payments never are. It is on the statements.": {
+    "one": "Malipo %1$d yaliyoingizwa (%2$s) hayako kwenye amana yoyote, kama malipo yaliyoingizwa hayatokei kamwe. Yako kwenye taarifa.",
+    "other": "Malipo %1$d yaliyoingizwa (%2$s) hayako kwenye amana yoyote, kama malipo yaliyoingizwa hayatokei kamwe. Yako kwenye taarifa."
+  },
+  "%1$d payment (%2$s) is marked as a problem, so it is left off every statement and the CSV.": {
+    "one": "Malipo %1$d (%2$s) yamewekewa alama kuwa na tatizo, kwa hiyo yameachwa kwenye kila taarifa na CSV.",
+    "other": "Malipo %1$d (%2$s) yamewekewa alama kuwa na tatizo, kwa hiyo yameachwa kwenye kila taarifa na CSV."
+  },
+  "%1$d payment (%2$s) is not on any deposit. It is on the statements: confirm it, or put it on a deposit.": {
+    "one": "Malipo %1$d (%2$s) hayako kwenye amana yoyote. Yako kwenye taarifa: yathibitishe, au yaweke kwenye amana.",
+    "other": "Malipo %1$d (%2$s) hayako kwenye amana yoyote. Yako kwenye taarifa: yathibitishe, au yaweke kwenye amana."
+  },
+  "%s and %d more": {
+    "one": "%s na %d zaidi",
+    "other": "%s na %d zaidi"
+  },
+  "A gift marked \"Not on a giving statement\" is not counted in the total or on your statements. Please contact the church office about it.": "Zawadi iliyowekewa alama \"Haiko kwenye taarifa ya utoaji\" haihesabiwi katika jumla wala kwenye taarifa zako. Tafadhali wasiliana na ofisi ya kanisa kuhusu hilo.",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "Viwango vyote viwili hutuma ripoti za makosa, matukio ya usakinishaji/uboreshaji, taarifa za mfumo, na masafa mapana ya ukubwa wa watu na familia (ikiwa ni pamoja na sifuri). Hakuna kinachotuma rekodi za mtu mmoja mmoja.",
+  "Complete this form to unlock the rest of ChurchCRM.": "Jaza fomu hii ili kufungua sehemu iliyobaki ya ChurchCRM.",
+  "Email address is not valid.": "Anwani ya barua pepe si sahihi.",
+  "External Person ID matches multiple people in ChurchCRM. Row will be skipped.": "Kitambulisho cha Mtu wa Nje kinalingana na watu wengi katika ChurchCRM. Safu itarukwa.",
+  "External Person ID matches multiple people in ChurchCRM: correct the External Person IDs stored in ChurchCRM so each person has their own ID, or add the group membership in ChurchCRM.": "Kitambulisho cha Mtu wa Nje kinalingana na watu wengi katika ChurchCRM: sahihisha Vitambulisho vya Watu wa Nje vilivyohifadhiwa katika ChurchCRM ili kila mtu awe na kitambulisho chake, au ongeza uanachama wa kikundi katika ChurchCRM.",
+  "For values that can only be imported when a family is created, edit the family record. For other values, review the reason before retrying the import.": "Kwa thamani zinazoweza kuingizwa tu wakati familia inapotengenezwa, hariri rekodi ya familia. Kwa thamani nyingine, kagua sababu kabla ya kujaribu kuingiza tena.",
+  "Grid": "Gridi",
+  "Imported, on no deposit: %d": "Yameingizwa, hayako kwenye amana: %d",
+  "Include the group name and the person’s External Person ID, full name, or separate first and last name columns. Add a role column if you have one.": "Jumuisha jina la kikundi na Kitambulisho cha Mtu wa Nje cha mtu huyo, jina kamili, au safu tofauti za jina la kwanza na la mwisho. Ongeza safu ya wajibu ikiwa unayo.",
+  "Layout": "Mpangilio",
+  "Left off statements as a problem: %d": "Yameachwa kwenye taarifa kama tatizo: %d",
+  "List": "Orodha",
+  "Make the backup again with every table (Admin → Backup Database, or export the whole database in phpMyAdmin), then try again.": "Tengeneza nakala tena ikiwa na kila jedwali (Msimamizi → Hifadhi Hifadhidata, au hamisha hifadhidata nzima katika phpMyAdmin), kisha jaribu tena.",
+  "Map the group column and either a person column or both first and last name columns to continue.": "Linganisha safu ya kikundi na ama safu ya mtu au safu zote za jina la kwanza na la mwisho ili kuendelea.",
+  "Name already in ChurchCRM. Row will be skipped.": "Jina tayari lipo katika ChurchCRM. Safu itarukwa.",
+  "No payment in this year is marked as a problem, waiting in an open deposit, or off a deposit.": "Hakuna malipo katika mwaka huu yaliyowekewa alama kuwa na tatizo, yanayosubiri katika amana iliyo wazi, au yaliyo nje ya amana.",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "Hakuna kiwango kinachotuma rekodi za mtu mmoja mmoja za watu au familia, maelezo ya wafadhili au utoaji, maudhui, maelezo ya mawasiliano ya kanisa, anwani yako ya wavuti au jina la seva.",
+  "Not on a giving statement": "Haiko kwenye taarifa ya utoaji",
+  "On statements, to confirm: %d": "Kwenye taarifa, ya kuthibitisha: %d",
+  "Payments to Confirm": "Malipo ya Kuthibitisha",
+  "People and family counts as ranges, including empty tables": "Hesabu za watu na familia kama masafa, ikiwa ni pamoja na majedwali tupu",
+  "Please fill in the required fields: %s.": "Tafadhali jaza sehemu zinazohitajika: %s.",
+  "Postal Code": "Msimbo wa Posta",
+  "Province": "Mkoa",
+  "Restore failed: the backup does not have these tables: %s. It looks like only part of the database was exported.": "Kurejesha kumeshindikana: nakala haina majedwali haya: %s. Inaonekana sehemu tu ya hifadhidata ilihamishwa.",
+  "Sample group roster file": "Faili la mfano la orodha ya kikundi",
+  "State / Province": "Jimbo / Mkoa",
+  "The record this row was reviewed against is no longer in ChurchCRM. Choose whether to include it.": "Rekodi ambayo safu hii ilikaguliwa dhidi yake haiko tena katika ChurchCRM. Chagua kama utaijumuisha.",
+  "This value is only imported for families created by this import": "Thamani hii huingizwa tu kwa familia zilizotengenezwa na uingizaji huu",
+  "This value is only imported on the row that creates the family": "Thamani hii huingizwa tu kwenye safu inayotengeneza familia",
+  "Understand church size without sending records": "Kuelewa ukubwa wa kanisa bila kutuma rekodi",
+  "e.g., +44 20 7946 0958": "e.g., +44 20 7946 0958",
+  "not counted in the total": "haihesabiwi katika jumla"
 }

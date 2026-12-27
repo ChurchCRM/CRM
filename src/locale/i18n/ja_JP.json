@@ -8368,5 +8368,54 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "復元に失敗しました: このデータベースには、文字セット %s で作成されたカスタムトリガー \"%s\" があります。",
   "Select an event to check the cart in to.": "カートのメンバーをチェックインさせるイベントを選択してください。",
   "The cause is this database, not the backup file.": "原因はバックアップファイルではなく、このデータベースにあります。",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "列の一致条件または解析設定が変更されたか、これらのレコードがまだ一覧に表示されていませんでした。読み取れないレコードをスキップする前に、更新されたレコードの一覧を確認してください。"
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "列の一致条件または解析設定が変更されたか、これらのレコードがまだ一覧に表示されていませんでした。読み取れないレコードをスキップする前に、更新されたレコードの一覧を確認してください。",
+  "A gift marked \"Not on a giving statement\" is not counted in the total or on your statements. Please contact the church office about it.": "「献金明細書に記載しない」とマークされた献金は、合計にも明細書にも含まれません。これについては教会事務所にお問い合わせください。",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "どちらのレベルも、エラーレポート、インストール/アップグレードイベント、システム情報、および人数と家族数の大まかな範囲（ゼロを含む）を送信します。どちらのレベルも個別のレコードは送信しません。",
+  "Complete this form to unlock the rest of ChurchCRM.": "このフォームに入力すると、ChurchCRM の残りの機能が利用できるようになります。",
+  "Email address is not valid.": "メールアドレスが有効ではありません。",
+  "External Person ID matches multiple people in ChurchCRM. Row will be skipped.": "外部人物 ID が ChurchCRM の複数の人物と一致します。この行はスキップされます。",
+  "External Person ID matches multiple people in ChurchCRM: correct the External Person IDs stored in ChurchCRM so each person has their own ID, or add the group membership in ChurchCRM.": "外部人物 ID が ChurchCRM の複数の人物と一致します：各人が独自の ID を持つよう、ChurchCRM に保存されている外部人物 ID を修正するか、ChurchCRM でグループメンバーシップを追加してください。",
+  "For values that can only be imported when a family is created, edit the family record. For other values, review the reason before retrying the import.": "家族の作成時にのみインポートできる値については、家族レコードを編集してください。その他の値については、インポートを再試行する前に理由を確認してください。",
+  "Grid": "グリッド",
+  "Imported, on no deposit: %d": "インポート済み、入金なし：%d",
+  "Include the group name and the person’s External Person ID, full name, or separate first and last name columns. Add a role column if you have one.": "グループ名と、その人の外部人物 ID、氏名、または姓と名を分けた列を含めてください。役割の列がある場合は追加してください。",
+  "Layout": "レイアウト",
+  "Left off statements as a problem: %d": "問題のため明細書から除外：%d",
+  "List": "リスト",
+  "Make the backup again with every table (Admin → Backup Database, or export the whole database in phpMyAdmin), then try again.": "すべてのテーブルを含めてバックアップを再作成し（管理 → データベースのバックアップ、または phpMyAdmin でデータベース全体をエクスポート）、もう一度お試しください。",
+  "Map the group column and either a person column or both first and last name columns to continue.": "続行するには、グループ列と、人物列、または名と姓の両方の列を対応付けてください。",
+  "Name already in ChurchCRM. Row will be skipped.": "その名前はすでに ChurchCRM に存在します。この行はスキップされます。",
+  "No payment in this year is marked as a problem, waiting in an open deposit, or off a deposit.": "今年、問題ありとしてマークされた支払い、未締めの入金で保留中の支払い、または入金に含まれていない支払いはありません。",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "どのレベルも、個人や家族の個別レコード、献金者や献金の詳細、コンテンツ、教会の連絡先、あなたのウェブアドレスやサーバー名は送信しません。",
+  "Not on a giving statement": "献金明細書に記載しない",
+  "On statements, to confirm: %d": "明細書に記載、確認待ち：%d",
+  "Payments to Confirm": "確認が必要な支払い",
+  "People and family counts as ranges, including empty tables": "人数と家族数を範囲として（空のテーブルを含む）",
+  "Please fill in the required fields: %s.": "必須項目を入力してください：%s。",
+  "Postal Code": "郵便番号",
+  "Province": "都道府県",
+  "Restore failed: the backup does not have these tables: %s. It looks like only part of the database was exported.": "復元に失敗しました：バックアップに次のテーブルがありません：%s。データベースの一部だけがエクスポートされたようです。",
+  "Sample group roster file": "サンプルのグループ名簿ファイル",
+  "State / Province": "州 / 都道府県",
+  "The record this row was reviewed against is no longer in ChurchCRM. Choose whether to include it.": "この行の照合対象だったレコードは、もう ChurchCRM にありません。含めるかどうかを選択してください。",
+  "This value is only imported for families created by this import": "この値は、このインポートで作成された家族に対してのみインポートされます",
+  "This value is only imported on the row that creates the family": "この値は、家族を作成する行でのみインポートされます",
+  "Understand church size without sending records": "レコードを送信せずに教会の規模を把握する",
+  "e.g., +44 20 7946 0958": "e.g., +44 20 7946 0958",
+  "not counted in the total": "合計に含まれていません",
+  "%1$d credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is on the statements: confirm it cleared, then close the deposit.": {
+    "other": "%1$d 件のクレジットカードまたは銀行小切手による支払い（%2$s）は、まだ締められていない入金に含まれています。明細書には記載されています：入金が完了したことを確認してから、その入金を締めてください。"
+  },
+  "%1$d imported payment (%2$s) is not on any deposit, as imported payments never are. It is on the statements.": {
+    "other": "%1$d 件のインポートされた支払い（%2$s）はどの入金にも含まれていません。インポートされた支払いは決して入金に含まれないためです。明細書には記載されています。"
+  },
+  "%1$d payment (%2$s) is marked as a problem, so it is left off every statement and the CSV.": {
+    "other": "%1$d 件の支払い（%2$s）は問題ありとしてマークされているため、すべての明細書と CSV から除外されます。"
+  },
+  "%1$d payment (%2$s) is not on any deposit. It is on the statements: confirm it, or put it on a deposit.": {
+    "other": "%1$d 件の支払い（%2$s）はどの入金にも含まれていません。明細書には記載されています：確認するか、入金に追加してください。"
+  },
+  "%s and %d more": {
+    "other": "%s、他 %d 件"
+  }
 }

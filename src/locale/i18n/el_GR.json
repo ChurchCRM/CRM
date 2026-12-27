@@ -8418,5 +8418,59 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Η επαναφορά απέτυχε: αυτή η βάση δεδομένων έχει ένα προσαρμοσμένο trigger, \"%s\", που δημιουργήθηκε με το σύνολο χαρακτήρων %s.",
   "Select an event to check the cart in to.": "Επιλέξτε μια εκδήλωση στην οποία θα γίνει έλεγχος εισόδου για το καλάθι.",
   "The cause is this database, not the backup file.": "Η αιτία είναι αυτή η βάση δεδομένων, όχι το αρχείο αντιγράφου ασφαλείας.",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Οι αντιστοιχίσεις στηλών ή οι ρυθμίσεις ανάλυσης άλλαξαν, ή αυτές οι εγγραφές δεν είχαν καταχωριστεί ακόμη. Ελέγξτε την ενημερωμένη λίστα των εγγραφών που δεν μπορούν να διαβαστούν πριν τις παραλείψετε."
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Οι αντιστοιχίσεις στηλών ή οι ρυθμίσεις ανάλυσης άλλαξαν, ή αυτές οι εγγραφές δεν είχαν καταχωριστεί ακόμη. Ελέγξτε την ενημερωμένη λίστα των εγγραφών που δεν μπορούν να διαβαστούν πριν τις παραλείψετε.",
+  "%1$d credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is on the statements: confirm it cleared, then close the deposit.": {
+    "one": "%1$d πληρωμή με πιστωτική κάρτα ή τραπεζική εντολή (%2$s) βρίσκεται σε κατάθεση που δεν έχει κλείσει ακόμη. Περιλαμβάνεται στις βεβαιώσεις: επιβεβαιώστε ότι εκκαθαρίστηκε και, στη συνέχεια, κλείστε την κατάθεση.",
+    "other": "%1$d πληρωμές με πιστωτική κάρτα ή τραπεζική εντολή (%2$s) βρίσκονται σε κατάθεση που δεν έχει κλείσει ακόμη. Περιλαμβάνονται στις βεβαιώσεις: επιβεβαιώστε ότι εκκαθαρίστηκαν και, στη συνέχεια, κλείστε την κατάθεση."
+  },
+  "%1$d imported payment (%2$s) is not on any deposit, as imported payments never are. It is on the statements.": {
+    "one": "%1$d εισαγόμενη πληρωμή (%2$s) δεν βρίσκεται σε καμία κατάθεση, όπως ποτέ δεν βρίσκονται οι εισαγόμενες πληρωμές. Περιλαμβάνεται στις βεβαιώσεις.",
+    "other": "%1$d εισαγόμενες πληρωμές (%2$s) δεν βρίσκονται σε καμία κατάθεση, όπως ποτέ δεν βρίσκονται οι εισαγόμενες πληρωμές. Περιλαμβάνονται στις βεβαιώσεις."
+  },
+  "%1$d payment (%2$s) is marked as a problem, so it is left off every statement and the CSV.": {
+    "one": "%1$d πληρωμή (%2$s) έχει επισημανθεί ως πρόβλημα, επομένως εξαιρείται από κάθε βεβαίωση και από το CSV.",
+    "other": "%1$d πληρωμές (%2$s) έχουν επισημανθεί ως πρόβλημα, επομένως εξαιρούνται από κάθε βεβαίωση και από το CSV."
+  },
+  "%1$d payment (%2$s) is not on any deposit. It is on the statements: confirm it, or put it on a deposit.": {
+    "one": "%1$d πληρωμή (%2$s) δεν βρίσκεται σε καμία κατάθεση. Περιλαμβάνεται στις βεβαιώσεις: επιβεβαιώστε την ή προσθέστε την σε μια κατάθεση.",
+    "other": "%1$d πληρωμές (%2$s) δεν βρίσκονται σε καμία κατάθεση. Περιλαμβάνονται στις βεβαιώσεις: επιβεβαιώστε τες ή προσθέστε τες σε μια κατάθεση."
+  },
+  "%s and %d more": {
+    "one": "%s και %d ακόμη",
+    "other": "%s και %d ακόμη"
+  },
+  "A gift marked \"Not on a giving statement\" is not counted in the total or on your statements. Please contact the church office about it.": "Ένα δώρο με την ένδειξη «Δεν περιλαμβάνεται σε βεβαίωση προσφορών» δεν υπολογίζεται στο σύνολο ούτε στις βεβαιώσεις σας. Επικοινωνήστε με το γραφείο της εκκλησίας σχετικά με αυτό.",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "Και τα δύο επίπεδα στέλνουν αναφορές σφαλμάτων, συμβάντα εγκατάστασης/αναβάθμισης, πληροφορίες συστήματος και ευρείες κλίμακες μεγέθους ατόμων και οικογενειών (συμπεριλαμβανομένου του μηδενός). Κανένα δεν στέλνει μεμονωμένες εγγραφές.",
+  "Complete this form to unlock the rest of ChurchCRM.": "Συμπληρώστε αυτή τη φόρμα για να ξεκλειδώσετε τις υπόλοιπες λειτουργίες του ChurchCRM.",
+  "Email address is not valid.": "Η διεύθυνση email δεν είναι έγκυρη.",
+  "External Person ID matches multiple people in ChurchCRM. Row will be skipped.": "Το External Person ID αντιστοιχεί σε πολλά άτομα στο ChurchCRM. Η σειρά θα παραλειφθεί.",
+  "External Person ID matches multiple people in ChurchCRM: correct the External Person IDs stored in ChurchCRM so each person has their own ID, or add the group membership in ChurchCRM.": "Το External Person ID αντιστοιχεί σε πολλά άτομα στο ChurchCRM: διορθώστε τα External Person ID που είναι αποθηκευμένα στο ChurchCRM, ώστε κάθε άτομο να έχει το δικό του αναγνωριστικό, ή προσθέστε τη συμμετοχή στην ομάδα στο ChurchCRM.",
+  "For values that can only be imported when a family is created, edit the family record. For other values, review the reason before retrying the import.": "Για τιμές που μπορούν να εισαχθούν μόνο κατά τη δημιουργία μιας οικογένειας, επεξεργαστείτε την εγγραφή της οικογένειας. Για άλλες τιμές, ελέγξτε τον λόγο πριν δοκιμάσετε ξανά την εισαγωγή.",
+  "Grid": "Πλέγμα",
+  "Imported, on no deposit: %d": "Εισαγόμενες, σε καμία κατάθεση: %d",
+  "Include the group name and the person’s External Person ID, full name, or separate first and last name columns. Add a role column if you have one.": "Συμπεριλάβετε το όνομα της ομάδας και το External Person ID του ατόμου, το πλήρες όνομα, ή ξεχωριστές στήλες για το όνομα και το επώνυμο. Προσθέστε μια στήλη ρόλου, αν έχετε.",
+  "Layout": "Διάταξη",
+  "Left off statements as a problem: %d": "Εξαιρέθηκαν από τις βεβαιώσεις ως πρόβλημα: %d",
+  "List": "Λίστα",
+  "Make the backup again with every table (Admin → Backup Database, or export the whole database in phpMyAdmin), then try again.": "Δημιουργήστε ξανά το αντίγραφο ασφαλείας με όλους τους πίνακες (Διαχείριση → Αντίγραφο ασφαλείας βάσης δεδομένων, ή εξαγάγετε ολόκληρη τη βάση δεδομένων στο phpMyAdmin) και, στη συνέχεια, δοκιμάστε ξανά.",
+  "Map the group column and either a person column or both first and last name columns to continue.": "Αντιστοιχίστε τη στήλη της ομάδας και είτε μια στήλη ατόμου είτε τις στήλες ονόματος και επωνύμου για να συνεχίσετε.",
+  "Name already in ChurchCRM. Row will be skipped.": "Το όνομα υπάρχει ήδη στο ChurchCRM. Η σειρά θα παραλειφθεί.",
+  "No payment in this year is marked as a problem, waiting in an open deposit, or off a deposit.": "Καμία πληρωμή φέτος δεν έχει επισημανθεί ως πρόβλημα, δεν περιμένει σε ανοιχτή κατάθεση και δεν βρίσκεται εκτός κατάθεσης.",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "Κανένα επίπεδο δεν στέλνει μεμονωμένες εγγραφές ατόμων ή οικογενειών, στοιχεία δωρητών ή προσφορών, περιεχόμενο, στοιχεία επικοινωνίας της εκκλησίας, τη διεύθυνση ιστού σας ή το όνομα του διακομιστή.",
+  "Not on a giving statement": "Δεν περιλαμβάνεται σε βεβαίωση προσφορών",
+  "On statements, to confirm: %d": "Στις βεβαιώσεις, προς επιβεβαίωση: %d",
+  "Payments to Confirm": "Πληρωμές προς επιβεβαίωση",
+  "People and family counts as ranges, including empty tables": "Αριθμοί ατόμων και οικογενειών ως κλίμακες, συμπεριλαμβανομένων των κενών πινάκων",
+  "Please fill in the required fields: %s.": "Συμπληρώστε τα υποχρεωτικά πεδία: %s.",
+  "Postal Code": "Ταχυδρομικός κώδικας",
+  "Province": "Επαρχία",
+  "Restore failed: the backup does not have these tables: %s. It looks like only part of the database was exported.": "Η επαναφορά απέτυχε: το αντίγραφο ασφαλείας δεν περιέχει αυτούς τους πίνακες: %s. Φαίνεται ότι εξήχθη μόνο μέρος της βάσης δεδομένων.",
+  "Sample group roster file": "Δείγμα αρχείου λίστας μελών ομάδας",
+  "State / Province": "Περιοχή / Επαρχία",
+  "The record this row was reviewed against is no longer in ChurchCRM. Choose whether to include it.": "Η εγγραφή με την οποία συγκρίθηκε αυτή η σειρά δεν υπάρχει πλέον στο ChurchCRM. Επιλέξτε αν θα την συμπεριλάβετε.",
+  "This value is only imported for families created by this import": "Αυτή η τιμή εισάγεται μόνο για οικογένειες που δημιουργούνται από αυτή την εισαγωγή",
+  "This value is only imported on the row that creates the family": "Αυτή η τιμή εισάγεται μόνο στη σειρά που δημιουργεί την οικογένεια",
+  "Understand church size without sending records": "Κατανοήστε το μέγεθος της εκκλησίας χωρίς να στέλνετε εγγραφές",
+  "e.g., +44 20 7946 0958": "e.g., +44 20 7946 0958",
+  "not counted in the total": "δεν υπολογίζεται στο σύνολο"
 }

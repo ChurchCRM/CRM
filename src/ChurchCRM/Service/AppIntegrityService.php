@@ -619,7 +619,6 @@ class AppIntegrityService
             '/^composer\.lock$/',
             '/^Include\/Config\.php$/',
             '/^Include\/SystemID\.php$/',
-            '/^Include\/TelemetryMilestones\.php$/',
             '/^propel\/propel\.php$/',
             '/^integrityCheck\.json$/',
             '/^Images\/Person\/thumbnails\//',

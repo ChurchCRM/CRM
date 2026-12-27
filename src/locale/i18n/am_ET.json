@@ -8418,5 +8418,59 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "መመለስ አልተሳካም፦ ይህ ዳታቤዝ \"%s\" የተባለ፣ በ%s የቁምፊ ስብስብ የተፈጠረ ብጁ ትሪገር አለው።",
   "Select an event to check the cart in to.": "ጋሪውን መገኘት ለመመዝገብ ክስተት ይምረጡ።",
   "The cause is this database, not the backup file.": "ምክንያቱ ይህ ዳታቤዝ ነው፣ የመጠባበቂያ ፋይሉ አይደለም።",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "የአምድ ማዛመጃ ወይም የትንታኔ ቅንብሮች ተቀይረዋል፣ ወይም እነዚህ መዝገቦች ገና አልተዘረዘሩም። እነሱን ከመዝለልዎ በፊት ሊነበቡ የማይችሉ መዝገቦች የተዘመነውን ዝርዝር ይገምግሙ።"
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "የአምድ ማዛመጃ ወይም የትንታኔ ቅንብሮች ተቀይረዋል፣ ወይም እነዚህ መዝገቦች ገና አልተዘረዘሩም። እነሱን ከመዝለልዎ በፊት ሊነበቡ የማይችሉ መዝገቦች የተዘመነውን ዝርዝር ይገምግሙ።",
+  "%1$d credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is on the statements: confirm it cleared, then close the deposit.": {
+    "one": "%1$d የክሬዲት ካርድ ወይም የባንክ ድራፍት ክፍያ (%2$s) ገና ባልተዘጋ ተቀማጭ ገንዘብ ውስጥ አለ። በመግለጫዎቹ ላይ አለ፦ መጽናቱን ያረጋግጡ፣ ከዚያ ተቀማጩን ይዝጉ።",
+    "other": "%1$d የክሬዲት ካርድ ወይም የባንክ ድራፍት ክፍያዎች (%2$s) ገና ባልተዘጋ ተቀማጭ ገንዘብ ውስጥ አሉ። በመግለጫዎቹ ላይ አሉ፦ መጽናታቸውን ያረጋግጡ፣ ከዚያ ተቀማጩን ይዝጉ።"
+  },
+  "%1$d imported payment (%2$s) is not on any deposit, as imported payments never are. It is on the statements.": {
+    "one": "%1$d ከውጭ የገባ ክፍያ (%2$s) በምንም ተቀማጭ ገንዘብ ላይ የለም፣ ከውጭ የገቡ ክፍያዎች በጭራሽ እንደማይኖሩ። በመግለጫዎቹ ላይ አለ።",
+    "other": "%1$d ከውጭ የገቡ ክፍያዎች (%2$s) በምንም ተቀማጭ ገንዘብ ላይ የሉም፣ ከውጭ የገቡ ክፍያዎች በጭራሽ እንደማይኖሩ። በመግለጫዎቹ ላይ አሉ።"
+  },
+  "%1$d payment (%2$s) is marked as a problem, so it is left off every statement and the CSV.": {
+    "one": "%1$d ክፍያ (%2$s) ችግር አለበት ተብሎ ምልክት ተደርጎበታል፣ ስለዚህ ከእያንዳንዱ መግለጫ እና ከ CSV ይቀራል።",
+    "other": "%1$d ክፍያዎች (%2$s) ችግር አለባቸው ተብሎ ምልክት ተደርጎባቸዋል፣ ስለዚህ ከእያንዳንዱ መግለጫ እና ከ CSV ይቀራሉ።"
+  },
+  "%1$d payment (%2$s) is not on any deposit. It is on the statements: confirm it, or put it on a deposit.": {
+    "one": "%1$d ክፍያ (%2$s) በምንም ተቀማጭ ገንዘብ ላይ የለም። በመግለጫዎቹ ላይ አለ፦ ያረጋግጡት፣ ወይም በተቀማጭ ገንዘብ ላይ ያስቀምጡት።",
+    "other": "%1$d ክፍያዎች (%2$s) በምንም ተቀማጭ ገንዘብ ላይ የሉም። በመግለጫዎቹ ላይ አሉ፦ ያረጋግጧቸው፣ ወይም በተቀማጭ ገንዘብ ላይ ያስቀምጧቸው።"
+  },
+  "%s and %d more": {
+    "one": "%s እና %d ተጨማሪ",
+    "other": "%s እና %d ተጨማሪ"
+  },
+  "A gift marked \"Not on a giving statement\" is not counted in the total or on your statements. Please contact the church office about it.": "«በስጦታ መግለጫ ላይ የለም» ተብሎ ምልክት የተደረገ ስጦታ በጠቅላላው ውስጥ አይቆጠርም እና በመግለጫዎችዎ ላይም አይካተትም። እባክዎ ስለዚህ ጉዳይ የቤተክርስቲያኑን ጽሕፈት ቤት ያነጋግሩ።",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "ሁለቱም ደረጃዎች የስህተት ሪፖርቶችን፣ የመጫን/የማሻሻል ክስተቶችን፣ የስርዓት መረጃን እና ሰፊ የሰዎችና የቤተሰብ መጠን ክልሎችን (ዜሮን ጨምሮ) ይልካሉ። አንዳቸውም የግል መዝገቦችን አይልኩም።",
+  "Complete this form to unlock the rest of ChurchCRM.": "የ ChurchCRM ቀሪውን ክፍል ለመክፈት ይህን ቅጽ ይሙሉ።",
+  "Email address is not valid.": "የኢሜይል አድራሻው ልክ አይደለም።",
+  "External Person ID matches multiple people in ChurchCRM. Row will be skipped.": "የውጭ ሰው መታወቂያ ከአንድ በላይ ሰዎች ጋር ይዛመዳል በ ChurchCRM ውስጥ። ረድፉ ይዘለላል።",
+  "External Person ID matches multiple people in ChurchCRM: correct the External Person IDs stored in ChurchCRM so each person has their own ID, or add the group membership in ChurchCRM.": "የውጭ ሰው መታወቂያ ከአንድ በላይ ሰዎች ጋር ይዛመዳል በ ChurchCRM ውስጥ፦ በ ChurchCRM ውስጥ የተቀመጡትን የውጭ ሰው መታወቂያዎች እያንዳንዱ ሰው የራሱ መታወቂያ እንዲኖረው ያርሙ፣ ወይም የቡድን አባልነቱን በ ChurchCRM ውስጥ ያክሉ።",
+  "For values that can only be imported when a family is created, edit the family record. For other values, review the reason before retrying the import.": "ቤተሰብ ሲፈጠር ብቻ ለሚገቡ እሴቶች፣ የቤተሰቡን መዝገብ ያርትዑ። ለሌሎች እሴቶች፣ ማስገባቱን እንደገና ከመሞከርዎ በፊት ምክንያቱን ይገምግሙ።",
+  "Grid": "ፍርግርግ",
+  "Imported, on no deposit: %d": "ከውጭ ገብቷል፣ በተቀማጭ ላይ የለም፦ %d",
+  "Include the group name and the person’s External Person ID, full name, or separate first and last name columns. Add a role column if you have one.": "የቡድኑን ስም እና የሰውየውን የውጭ ሰው መታወቂያ፣ ሙሉ ስም፣ ወይም የተለዩ የስም እና የአባት ስም አምዶችን ያካትቱ። የድርሻ አምድ ካለዎት ያክሉ።",
+  "Layout": "አቀማመጥ",
+  "Left off statements as a problem: %d": "ችግር አለበት ተብሎ ከመግለጫዎች ቀርቷል፦ %d",
+  "List": "ዝርዝር",
+  "Make the backup again with every table (Admin → Backup Database, or export the whole database in phpMyAdmin), then try again.": "መጠባበቂያውን እንደገና በሁሉም ሰንጠረዦች ያዘጋጁ (አስተዳዳሪ → የዳታቤዝ መጠባበቂያ፣ ወይም ሙሉውን ዳታቤዝ በ phpMyAdmin ይላኩ)፣ ከዚያ እንደገና ይሞክሩ።",
+  "Map the group column and either a person column or both first and last name columns to continue.": "ለመቀጠል የቡድን አምዱን እና የሰው አምድ ወይም የስም እና የአባት ስም አምዶች ሁለቱንም ያዛምዱ።",
+  "Name already in ChurchCRM. Row will be skipped.": "ስሙ አስቀድሞ በ ChurchCRM ውስጥ አለ። ረድፉ ይዘለላል።",
+  "No payment in this year is marked as a problem, waiting in an open deposit, or off a deposit.": "በዚህ ዓመት ውስጥ ምንም ክፍያ ችግር አለበት ተብሎ ምልክት አልተደረገበትም፣ በክፍት ተቀማጭ ውስጥ አይጠብቅም፣ ወይም ከተቀማጭ ውጭ አይደለም።",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "ምንም ደረጃ የግል የሰዎች ወይም የቤተሰብ መዝገቦችን፣ የለጋሽ ወይም የስጦታ ዝርዝሮችን፣ ይዘትን፣ የቤተክርስቲያን አድራሻ ዝርዝሮችን፣ የድር አድራሻዎን ወይም የአገልጋይ ስም አይልክም።",
+  "Not on a giving statement": "በስጦታ መግለጫ ላይ የለም",
+  "On statements, to confirm: %d": "በመግለጫዎች ላይ፣ ለማረጋገጥ፦ %d",
+  "Payments to Confirm": "የሚረጋገጡ ክፍያዎች",
+  "People and family counts as ranges, including empty tables": "የሰዎችና የቤተሰብ ቆጠራዎች እንደ ክልሎች፣ ባዶ ሰንጠረዦችን ጨምሮ",
+  "Please fill in the required fields: %s.": "እባክዎ አስፈላጊዎቹን መስኮች ይሙሉ፦ %s።",
+  "Postal Code": "የፖስታ ኮድ",
+  "Province": "ክፍለ ሀገር",
+  "Restore failed: the backup does not have these tables: %s. It looks like only part of the database was exported.": "መልሶ ማግኘት አልተሳካም፦ መጠባበቂያው እነዚህን ሰንጠረዦች የለውም፦ %s። የዳታቤዙ ክፍል ብቻ የተላከ ይመስላል።",
+  "Sample group roster file": "የቡድን ዝርዝር ናሙና ፋይል",
+  "State / Province": "ክፍለ ሀገር / ክፍለ ሀገር",
+  "The record this row was reviewed against is no longer in ChurchCRM. Choose whether to include it.": "ይህ ረድፍ የተገመገመበት መዝገብ ከአሁን በኋላ በ ChurchCRM ውስጥ የለም። ማካተት እንደሚፈልጉ ይምረጡ።",
+  "This value is only imported for families created by this import": "ይህ እሴት የሚገባው በዚህ ማስገባት ለተፈጠሩ ቤተሰቦች ብቻ ነው",
+  "This value is only imported on the row that creates the family": "ይህ እሴት የሚገባው ቤተሰቡን በሚፈጥረው ረድፍ ላይ ብቻ ነው",
+  "Understand church size without sending records": "መዝገቦችን ሳይልኩ የቤተክርስቲያንን መጠን ይረዱ",
+  "e.g., +44 20 7946 0958": "e.g., +44 20 7946 0958",
+  "not counted in the total": "በጠቅላላው ውስጥ አይቆጠርም"
 }

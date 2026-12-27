@@ -8468,5 +8468,64 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Obnavljanje nije uspjelo: ova baza podataka ima prilagođeni trigger \"%s\" izrađen sa skupom znakova %s.",
   "Select an event to check the cart in to.": "Odaberite događaj u koji želite prijaviti košaricu.",
   "The cause is this database, not the backup file.": "Uzrok je ova baza podataka, a ne datoteka sigurnosne kopije.",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Promijenilo se podudaranje stupaca ili postavke raščlambe, ili ti zapisi još nisu bili navedeni. Prije nego što ih preskočite, pregledajte ažurirani popis zapisa koji se ne mogu pročitati."
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Promijenilo se podudaranje stupaca ili postavke raščlambe, ili ti zapisi još nisu bili navedeni. Prije nego što ih preskočite, pregledajte ažurirani popis zapisa koji se ne mogu pročitati.",
+  "A gift marked \"Not on a giving statement\" is not counted in the total or on your statements. Please contact the church office about it.": "Dar označen kao „Nije na izjavi o darovima” ne uračunava se u ukupan iznos ni na vaše izjave. Obratite se crkvenom uredu u vezi s tim.",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "Obje razine šalju izvješća o pogreškama, događaje instalacije/nadogradnje, informacije o sustavu i široke raspone veličina osoba i obitelji (uključujući nulu). Nijedna ne šalje pojedinačne zapise.",
+  "Complete this form to unlock the rest of ChurchCRM.": "Ispunite ovaj obrazac kako biste otključali ostatak ChurchCRM-a.",
+  "Email address is not valid.": "Adresa e-pošte nije valjana.",
+  "External Person ID matches multiple people in ChurchCRM. Row will be skipped.": "Vanjski ID osobe odgovara više osoba u ChurchCRM-u. Redak će se preskočiti.",
+  "External Person ID matches multiple people in ChurchCRM: correct the External Person IDs stored in ChurchCRM so each person has their own ID, or add the group membership in ChurchCRM.": "Vanjski ID osobe odgovara više osoba u ChurchCRM-u: ispravite vanjske ID-ove osoba pohranjene u ChurchCRM-u tako da svaka osoba ima vlastiti ID ili dodajte članstvo u grupi u ChurchCRM-u.",
+  "For values that can only be imported when a family is created, edit the family record. For other values, review the reason before retrying the import.": "Za vrijednosti koje se mogu uvesti samo pri stvaranju obitelji uredite zapis obitelji. Za ostale vrijednosti pregledajte razlog prije ponovnog pokušaja uvoza.",
+  "Grid": "Mreža",
+  "Imported, on no deposit: %d": "Uvezeno, bez uplate: %d",
+  "Include the group name and the person’s External Person ID, full name, or separate first and last name columns. Add a role column if you have one.": "Navedite naziv grupe i vanjski ID osobe, puno ime ili zasebne stupce za ime i prezime. Dodajte stupac uloge ako ga imate.",
+  "Layout": "Raspored",
+  "Left off statements as a problem: %d": "Izostavljeno s izjava kao problem: %d",
+  "List": "Popis",
+  "Make the backup again with every table (Admin → Backup Database, or export the whole database in phpMyAdmin), then try again.": "Ponovno napravite sigurnosnu kopiju sa svim tablicama (Administracija → Sigurnosna kopija baze podataka ili izvezite cijelu bazu podataka u phpMyAdminu), a zatim pokušajte ponovno.",
+  "Map the group column and either a person column or both first and last name columns to continue.": "Pridružite stupac grupe i stupac osobe ili stupce imena i prezimena kako biste nastavili.",
+  "Name already in ChurchCRM. Row will be skipped.": "Naziv već postoji u ChurchCRM-u. Redak će se preskočiti.",
+  "No payment in this year is marked as a problem, waiting in an open deposit, or off a deposit.": "Nijedno plaćanje u ovoj godini nije označeno kao problem, ne čeka u otvorenoj uplati niti je izvan uplate.",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "Nijedna razina ne šalje pojedinačne zapise osoba ili obitelji, podatke o darivateljima ili darovima, sadržaj, kontaktne podatke crkve, vašu web adresu ni naziv poslužitelja.",
+  "Not on a giving statement": "Nije na izjavi o darovima",
+  "On statements, to confirm: %d": "Na izjavama, za potvrdu: %d",
+  "Payments to Confirm": "Plaćanja za potvrdu",
+  "People and family counts as ranges, including empty tables": "Brojevi osoba i obitelji kao rasponi, uključujući prazne tablice",
+  "Please fill in the required fields: %s.": "Ispunite obavezna polja: %s.",
+  "Postal Code": "Poštanski broj",
+  "Province": "Županija",
+  "Restore failed: the backup does not have these tables: %s. It looks like only part of the database was exported.": "Vraćanje nije uspjelo: sigurnosna kopija nema ove tablice: %s. Čini se da je izvezen samo dio baze podataka.",
+  "Sample group roster file": "Ogledna datoteka popisa grupe",
+  "State / Province": "Država / Županija",
+  "The record this row was reviewed against is no longer in ChurchCRM. Choose whether to include it.": "Zapis prema kojem je ovaj redak provjeravan više nije u ChurchCRM-u. Odaberite želite li ga uključiti.",
+  "This value is only imported for families created by this import": "Ova se vrijednost uvozi samo za obitelji stvorene ovim uvozom",
+  "This value is only imported on the row that creates the family": "Ova se vrijednost uvozi samo u retku koji stvara obitelj",
+  "Understand church size without sending records": "Razumjeti veličinu crkve bez slanja zapisa",
+  "e.g., +44 20 7946 0958": "e.g., +44 20 7946 0958",
+  "not counted in the total": "ne uračunava se u ukupan iznos",
+  "%1$d credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is on the statements: confirm it cleared, then close the deposit.": {
+    "few": "%1$d plaćanja kreditnom karticom ili bankovnim nalogom (%2$s) nalaze se u uplati koja još nije zatvorena. Nalaze se na izjavama: potvrdite da su provedena, a zatim zatvorite uplatu.",
+    "one": "%1$d plaćanje kreditnom karticom ili bankovnim nalogom (%2$s) nalazi se u uplati koja još nije zatvorena. Nalazi se na izjavama: potvrdite da je provedeno, a zatim zatvorite uplatu.",
+    "other": "%1$d plaćanja kreditnom karticom ili bankovnim nalogom (%2$s) nalaze se u uplati koja još nije zatvorena. Nalaze se na izjavama: potvrdite da su provedena, a zatim zatvorite uplatu."
+  },
+  "%1$d imported payment (%2$s) is not on any deposit, as imported payments never are. It is on the statements.": {
+    "few": "%1$d uvezena plaćanja (%2$s) nisu ni na jednoj uplati, jer uvezena plaćanja to nikada nisu. Nalaze se na izjavama.",
+    "one": "%1$d uvezeno plaćanje (%2$s) nije ni na jednoj uplati, jer uvezena plaćanja to nikada nisu. Nalazi se na izjavama.",
+    "other": "%1$d uvezena plaćanja (%2$s) nisu ni na jednoj uplati, jer uvezena plaćanja to nikada nisu. Nalaze se na izjavama."
+  },
+  "%1$d payment (%2$s) is marked as a problem, so it is left off every statement and the CSV.": {
+    "few": "%1$d plaćanja (%2$s) označena su kao problem, pa su izostavljena sa svake izjave i iz CSV-a.",
+    "one": "%1$d plaćanje (%2$s) označeno je kao problem, pa je izostavljeno sa svake izjave i iz CSV-a.",
+    "other": "%1$d plaćanja (%2$s) označena su kao problem, pa su izostavljena sa svake izjave i iz CSV-a."
+  },
+  "%1$d payment (%2$s) is not on any deposit. It is on the statements: confirm it, or put it on a deposit.": {
+    "few": "%1$d plaćanja (%2$s) nisu ni na jednoj uplati. Nalaze se na izjavama: potvrdite ih ili ih stavite na uplatu.",
+    "one": "%1$d plaćanje (%2$s) nije ni na jednoj uplati. Nalazi se na izjavama: potvrdite ga ili ga stavite na uplatu.",
+    "other": "%1$d plaćanja (%2$s) nisu ni na jednoj uplati. Nalaze se na izjavama: potvrdite ih ili ih stavite na uplatu."
+  },
+  "%s and %d more": {
+    "few": "%s i još %d",
+    "one": "%s i još %d",
+    "other": "%s i još %d"
+  }
 }
