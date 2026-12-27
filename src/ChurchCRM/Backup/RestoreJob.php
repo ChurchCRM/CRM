@@ -410,6 +410,16 @@ class RestoreJob extends JobBase
                     $cause->backupVersion,
                 );
             }
+            if ($cause instanceof RestoreMissingTablesException) {
+                $shown = array_slice($cause->tables, 0, 10);
+                $more = count($cause->tables) - count($shown);
+                $list = implode(', ', $shown);
+                if ($more > 0) {
+                    $list = sprintf(ngettext('%s and %d more', '%s and %d more', $more), $list, $more);
+                }
+
+                return sprintf(gettext('Restore failed: the backup does not have these tables: %s. It looks like only part of the database was exported.'), $list) . ' ' . gettext('Your previous data was put back, so ChurchCRM works as before.') . ' ' . gettext('Make the backup again with every table (Admin → Backup Database, or export the whole database in phpMyAdmin), then try again.');
+            }
             if ($cause instanceof RestoreTriggerCharsetException) {
                 return sprintf(
                     gettext('Restore failed: this database has a custom trigger, "%s", created with the character set %s.') . ' ' . gettext('ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.') . ' ' . gettext('The cause is this database, not the backup file.') . ' ' . gettext('The database was not changed.') . ' ' . gettext('Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.'),

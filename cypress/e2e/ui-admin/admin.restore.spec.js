@@ -150,6 +150,20 @@ describe('Admin Restore Database', () => {
         );
     });
 
+    it('puts the previous data back when the backup has only some of the tables, and names the missing ones', () => {
+        keepsLiveDataAfter(
+            (backup) =>
+                Cypress.Buffer.from(
+                    backup
+                        .toString('utf8')
+                        .replace(/^(\/\*!\d+ )?(DROP TABLE IF EXISTS|CREATE TABLE|INSERT INTO|LOCK TABLES|ALTER TABLE) `(family_fam|pledge_plg)`[\s\S]*?;$/gm, ''),
+                    'utf8',
+                ),
+            'does not have these tables: family_fam, pledge_plg',
+            'previous data was put back',
+        );
+    });
+
     it('puts the previous data back when a complete backup fails on its last statement', () => {
         keepsLiveDataAfter(
             (backup) => {
