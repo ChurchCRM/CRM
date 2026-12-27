@@ -8,7 +8,6 @@ use ChurchCRM\Service\GradePromotionService;
 use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\MemberSignInSettingsService;
 use ChurchCRM\Service\MpdfRenderer;
-use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Slim\Middleware\Request\Auth\AdminRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -166,11 +165,6 @@ function setConfigValueByNameAPI(Request $request, Response $response, array $ar
 
     if ($gradeDateBefore !== null && $gradeDateBefore !== SystemConfig::getValue($configName)) {
         GradePromotionService::recordDateSet();
-    }
-
-    // Finishing setup without demo data, an import or a restore is the empty data choice.
-    if ($configName === InstallSetupService::FINISHED_SETTING && SystemConfig::getBooleanValue($configName)) {
-        TelemetryService::captureDataChoice(InstallSetupService::isDemoDataLoaded() ? 'demo' : 'empty');
     }
 
     // Never return the saved value for password types
