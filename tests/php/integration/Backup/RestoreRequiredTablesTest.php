@@ -38,11 +38,18 @@ Assert::same(['family_fam'], RestoreRequiredTables::missing($current, $partial, 
 Assert::same([], RestoreRequiredTables::missing('7.9.2', array_diff($installed, ['userconfig_default']), $installed), 'The 7.9.3 upgrade creates userconfig_default');
 
 // Every older release's backup restores: the upgrade creates the tables it predates.
-foreach (glob(dirname(__DIR__, 3) . '/cypress/fixtures/upgrade/*.sql') as $fixture) {
+$fixtures = glob(dirname(__DIR__, 4) . '/cypress/fixtures/upgrade/*.sql');
+Assert::true(count($fixtures) >= 4, 'The upgrade fixtures are found');
+foreach ($fixtures as $fixture) {
     $sql = file_get_contents($fixture);
     preg_match('~INSERT INTO `version_ver`.*?;~s', $sql, $versionRows);
     preg_match_all("~'(\\d+\\.\\d+\\.\\d+)'~", $versionRows[0], $versions);
-    Assert::same([], RestoreRequiredTables::missing(end($versions[1]), $tablesOf($sql), $installed), basename($fixture));
+    $tables = $tablesOf($sql);
+    $version = end($versions[1]);
+    Assert::same([], RestoreRequiredTables::missing($version, $tables, $installed), basename($fixture));
+    if (in_array('church_location', $tables, true)) {
+        Assert::same(['locations'], RestoreRequiredTables::missing($version, array_diff($tables, ['church_location']), $installed), basename($fixture) . ': a rename needs its source');
+    }
 }
 
 $dsn = getenv('UPGRADE_TEST_DSN');
