@@ -510,19 +510,20 @@ $prereqRow = static function ($prerequisite) use ($appPrereqs): void {
         <div class="card-status-top bg-success"></div>
         <div class="card-header">
             <h4 class="card-title">
-                <i class="fa-solid fa-broadcast-tower me-2"></i><?= gettext('Anonymous Telemetry') ?>
+                <i class="fa-solid fa-broadcast-tower me-2"></i><?= gettext('Anonymous usage data') ?>
                 <span class="badge bg-success-lt text-success ms-2"><?= InputUtils::escapeHTML($levelLabel) ?></span>
             </h4>
         </div>
         <div class="card-body">
             <div class="row g-3">
                 <div class="col-12 col-md-6">
-                    <p id="telemetry-default-description"><?= gettext('Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.') ?></p>
+                    <p id="telemetry-default-description"><?= gettext('ChurchCRM sends the project one small report a day, plus a note when an install, an upgrade or an error happens. It is about the software, never your people, your giving or your church.') ?></p>
                     <label class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" role="switch" id="telemetry-page-usage"
                                <?= $telemetryLevel === TelemetryService::LEVEL_FULL ? 'checked' : '' ?>>
                         <span class="form-check-label"><?= gettext('Share which pages are used') ?></span>
                     </label>
+                    <p class="text-secondary small mt-1 mb-0"><?= gettext('Optional. Shows us which parts of ChurchCRM to improve first.') ?></p>
                     <p class="text-secondary small mt-2 mb-0">
                         <?= gettext('Sending to') ?> <code class="debug-code"><?= InputUtils::escapeHTML(TelemetryService::POSTHOG_ENDPOINT) ?></code>
                     </p>
@@ -534,25 +535,16 @@ $prereqRow = static function ($prerequisite) use ($appPrereqs): void {
                         <table class="table table-sm mb-2">
                             <thead><tr><th><?= gettext('Data') ?></th><th><?= gettext('Purpose') ?></th></tr></thead>
                             <tbody>
-                                <tr><td><?= gettext('Installation UUID') ?></td><td><?= gettext('Count unique installs') ?></td></tr>
-                                <tr><td><?= gettext('ChurchCRM version') ?></td><td><?= gettext('Track adoption') ?></td></tr>
-                                <tr><td><?= gettext('Installation profile') ?></td><td><?= gettext('Separate production, demo, and test installs') ?></td></tr>
-                                <tr><td><?= gettext('Database engine and major/minor version') ?></td><td><?= gettext('Understand database compatibility') ?></td></tr>
-                                <tr><td><?= gettext('Locale') ?></td><td><?= gettext('Prioritize translations') ?></td></tr>
-                                <tr><td><?= gettext('Page route') ?> <span class="badge bg-info-lt text-info ms-1"><?= gettext('full only') ?></span></td><td><?= gettext('Understand feature usage') ?></td></tr>
-                                <tr><td><?= gettext('Church country') ?></td><td><?= gettext('Understand where ChurchCRM is used') ?></td></tr>
-                                <tr><td><?= gettext('PHP Version') ?></td><td><?= gettext('Plan runtime support') ?></td></tr>
-                                <tr><td><?= gettext('OS family') ?></td><td><?= gettext('Understand deployments') ?></td></tr>
-                                <tr><td><?= gettext('Time zone and whether installed in a subdirectory') ?></td><td><?= gettext('Understand deployments') ?></td></tr>
-                                <tr><td><?= gettext('People and family counts as ranges, including empty tables') ?></td><td><?= gettext('Understand church size without sending records') ?></td></tr>
-                                <tr><td><?= gettext('Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins') ?></td><td><?= gettext('Understand plugin usage') ?></td></tr>
-                                <tr><td><?= gettext('Install and upgrade problems: failed checks, missing or changed release files, database errors') ?></td><td><?= gettext('Fix installation and upgrade failures') ?></td></tr>
-                                <tr><td><?= gettext('Denied access: page pattern, required permission and permission flags') ?></td><td><?= gettext('Find permission problems') ?></td></tr>
-                                <tr><td><?= gettext('Install source and container engine') ?></td><td><?= gettext('Understand how ChurchCRM is installed and run') ?></td></tr>
-                                <tr><td><?= gettext('Log level + message') ?></td><td><?= gettext('Catch recurring errors') ?></td></tr>
-                                <tr><td><?= gettext('JS exceptions') ?></td><td><?= gettext('Catch JS errors') ?></td></tr>
-                                <tr><td><?= gettext('Installation and upgrade results, previous version on upgrades, and a daily check-in while in use') ?></td><td><?= gettext('Count active installations and upgrade outcomes') ?></td></tr>
-                                <tr><td><?= gettext('Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)') ?></td><td><?= gettext('Understand team size') ?></td></tr>
+                                <tr><td><?= gettext('A random ID for this installation') ?></td><td><?= gettext('Count how many churches use ChurchCRM') ?></td></tr>
+                                <tr><td><?= gettext('ChurchCRM version, and the previous one after an upgrade') ?></td><td><?= gettext('See which versions are in use') ?></td></tr>
+                                <tr><td><?= gettext('Country, language and time zone') ?></td><td><?= gettext('Choose which translations and regions to support') ?></td></tr>
+                                <tr><td><?= gettext('Server basics: PHP, database, operating system, memory limit and how ChurchCRM was installed') ?></td><td><?= gettext('Support the servers churches really use') ?></td></tr>
+                                <tr><td><?= gettext('Size as a range, never an exact number: people, families, and accounts that signed in during the last 30 days') ?></td><td><?= gettext('Make ChurchCRM work well for churches of every size') ?></td></tr>
+                                <tr><td><?= gettext('Approved plugins you have installed, and how many others') ?></td><td><?= gettext('Keep popular plugins working') ?></td></tr>
+                                <tr><td><?= gettext('Setup and upgrade steps, and whether the update notice was opened') ?></td><td><?= gettext('Find where setup and upgrades get stuck') ?></td></tr>
+                                <tr><td><?= gettext('Errors: what kind, where in the ChurchCRM code, and which system checks or release files failed') ?></td><td><?= gettext('Fix problems for every church') ?></td></tr>
+                                <tr><td><?= gettext('Pages a user was not allowed to open, and the permission they need') ?></td><td><?= gettext('Find permission problems') ?></td></tr>
+                                <tr><td><?= gettext('Pages used, such as Groups or Events') ?> <span class="badge bg-info-lt text-info ms-1"><?= gettext('Only if you turn it on') ?></span></td><td><?= gettext('Decide what to improve first') ?></td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -560,14 +552,14 @@ $prereqRow = static function ($prerequisite) use ($appPrereqs): void {
                     <strong class="d-block mb-1 small"><?= gettext('Never sent') ?></strong>
                     <ul class="mb-0 ps-3 small text-secondary">
                         <li><?= gettext('Church name, address, or contact details') ?></li>
-                        <li><?= gettext('User names or emails') ?></li>
-                        <li><?= gettext('Member or family records') ?></li>
-                        <li><?= gettext('Financial data') ?></li>
-                        <li><?= gettext('IP addresses') ?></li>
-                        <li><?= gettext('URLs with query strings (record IDs are stripped)') ?></li>
+                        <li><?= gettext('User names, emails or passwords') ?></li>
+                        <li><?= gettext('People, family or group records') ?></li>
+                        <li><?= gettext('Donors, giving or other financial data') ?></li>
+                        <li><?= gettext('Your web address or server name') ?></li>
+                        <li><?= gettext('The text of notes, emails, searches or files') ?></li>
                     </ul>
                     <p class="small text-secondary mt-2 mb-0">
-                        <?= gettext('No tier sends your web address or server name. Test installations send nothing. Telemetry is sent to PostHog in the United States.') ?>
+                        <?= gettext('The reports go to PostHog, a service in the United States that is told not to keep IP addresses. Test installations send nothing.') ?>
                     </p>
                 </div>
             </div>

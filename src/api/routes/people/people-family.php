@@ -516,7 +516,7 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
             try {
                 $invited = $family->sendVerifyEmail();
             } catch (\Throwable $e) {
-                LoggerUtils::getAppLogger()->warning('Approved family ' . $family->getId() . ' but the portal invitation was not sent: ' . $e->getMessage());
+                LoggerUtils::getAppLogger()->warning('Family approved but the portal invitation was not sent', ['familyId' => $family->getId(), 'exception' => $e]);
             }
         }
 

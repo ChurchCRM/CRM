@@ -8418,5 +8418,59 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Herstel het misluk: hierdie databasis het 'n pasgemaakte sneller, \"%s\", wat met die karakterstel %s geskep is.",
   "Select an event to check the cart in to.": "Kies 'n gebeurtenis om die mandjie by in te teken.",
   "The cause is this database, not the backup file.": "Die oorsaak is hierdie databasis, nie die rugsteunlêer nie.",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Die kolompassings- of ontledingsinstellings het verander, of hierdie rekords is nog nie gelys nie. Hersien die bygewerkte lys rekords wat nie gelees kan word nie voordat u hulle oorslaan."
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Die kolompassings- of ontledingsinstellings het verander, of hierdie rekords is nog nie gelys nie. Hersien die bygewerkte lys rekords wat nie gelees kan word nie voordat u hulle oorslaan.",
+  "%1$d credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is on the statements: confirm it cleared, then close the deposit.": {
+    "one": "%1$d kredietkaart- of banktrekkingbetaling (%2$s) is in 'n deposito wat nog nie gesluit is nie. Dit is op die state: bevestig dat dit vereffen het, en sluit dan die deposito.",
+    "other": "%1$d kredietkaart- of banktrekkingbetalings (%2$s) is in 'n deposito wat nog nie gesluit is nie. Dit is op die state: bevestig dat dit vereffen het, en sluit dan die deposito."
+  },
+  "%1$d imported payment (%2$s) is not on any deposit, as imported payments never are. It is on the statements.": {
+    "one": "%1$d ingevoerde betaling (%2$s) is op geen deposito nie, aangesien ingevoerde betalings dit nooit is nie. Dit is op die state.",
+    "other": "%1$d ingevoerde betalings (%2$s) is op geen deposito nie, aangesien ingevoerde betalings dit nooit is nie. Dit is op die state."
+  },
+  "%1$d payment (%2$s) is marked as a problem, so it is left off every statement and the CSV.": {
+    "one": "%1$d betaling (%2$s) is as 'n probleem gemerk, dus word dit van elke staat en die CSV weggelaat.",
+    "other": "%1$d betalings (%2$s) is as 'n probleem gemerk, dus word dit van elke staat en die CSV weggelaat."
+  },
+  "%1$d payment (%2$s) is not on any deposit. It is on the statements: confirm it, or put it on a deposit.": {
+    "one": "%1$d betaling (%2$s) is op geen deposito nie. Dit is op die state: bevestig dit, of plaas dit op 'n deposito.",
+    "other": "%1$d betalings (%2$s) is op geen deposito nie. Dit is op die state: bevestig dit, of plaas dit op 'n deposito."
+  },
+  "%s and %d more": {
+    "one": "%s en nog %d",
+    "other": "%s en nog %d"
+  },
+  "A gift marked \"Not on a giving statement\" is not counted in the total or on your statements. Please contact the church office about it.": "'n Geskenk wat as \"Nie op 'n bydraestaat nie\" gemerk is, word nie in die totaal of op jou state getel nie. Kontak asseblief die kerkkantoor daaroor.",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "Beide vlakke stuur foutverslae, installasie-/opgraderingsgebeure, stelselinligting en breë groottereekse vir mense en gesinne (insluitend nul). Nie een stuur individuele rekords nie.",
+  "Complete this form to unlock the rest of ChurchCRM.": "Voltooi hierdie vorm om die res van ChurchCRM te ontsluit.",
+  "Email address is not valid.": "E-posadres is nie geldig nie.",
+  "External Person ID matches multiple people in ChurchCRM. Row will be skipped.": "Eksterne Persoon-ID stem ooreen met verskeie mense in ChurchCRM. Die ry sal oorgeslaan word.",
+  "External Person ID matches multiple people in ChurchCRM: correct the External Person IDs stored in ChurchCRM so each person has their own ID, or add the group membership in ChurchCRM.": "Eksterne Persoon-ID stem ooreen met verskeie mense in ChurchCRM: korrigeer die Eksterne Persoon-ID's wat in ChurchCRM gestoor is sodat elke persoon hul eie ID het, of voeg die groeplidmaatskap in ChurchCRM by.",
+  "For values that can only be imported when a family is created, edit the family record. For other values, review the reason before retrying the import.": "Vir waardes wat slegs ingevoer kan word wanneer 'n gesin geskep word, wysig die gesinsrekord. Vir ander waardes, hersien die rede voordat jy die invoer weer probeer.",
+  "Grid": "Rooster",
+  "Imported, on no deposit: %d": "Ingevoer, op geen deposito nie: %d",
+  "Include the group name and the person’s External Person ID, full name, or separate first and last name columns. Add a role column if you have one.": "Sluit die groepnaam en die persoon se Eksterne Persoon-ID, volle naam, of aparte voornaam- en vankolomme in. Voeg 'n rolkolom by as jy een het.",
+  "Layout": "Uitleg",
+  "Left off statements as a problem: %d": "As 'n probleem van state weggelaat: %d",
+  "List": "Lys",
+  "Make the backup again with every table (Admin → Backup Database, or export the whole database in phpMyAdmin), then try again.": "Maak die rugsteun weer met elke tabel (Admin → Rugsteun Databasis, of voer die hele databasis in phpMyAdmin uit), en probeer dan weer.",
+  "Map the group column and either a person column or both first and last name columns to continue.": "Karteer die groepkolom en óf 'n persoonkolom óf beide die voornaam- en vankolomme om voort te gaan.",
+  "Name already in ChurchCRM. Row will be skipped.": "Naam reeds in ChurchCRM. Die ry sal oorgeslaan word.",
+  "No payment in this year is marked as a problem, waiting in an open deposit, or off a deposit.": "Geen betaling in hierdie jaar is as 'n probleem gemerk, wag in 'n oop deposito, of is van 'n deposito af nie.",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "Geen vlak stuur individuele mense- of gesinsrekords, skenker- of gee-besonderhede, inhoud, kerk se kontakbesonderhede, jou webadres of bedienernaam nie.",
+  "Not on a giving statement": "Nie op 'n bydraestaat nie",
+  "On statements, to confirm: %d": "Op state, om te bevestig: %d",
+  "Payments to Confirm": "Betalings om te Bevestig",
+  "People and family counts as ranges, including empty tables": "Mense- en gesinstellings as reekse, insluitend leë tabelle",
+  "Please fill in the required fields: %s.": "Vul asseblief die vereiste velde in: %s.",
+  "Postal Code": "Poskode",
+  "Province": "Provinsie",
+  "Restore failed: the backup does not have these tables: %s. It looks like only part of the database was exported.": "Herstel het misluk: die rugsteun het nie hierdie tabelle nie: %s. Dit lyk asof slegs 'n deel van die databasis uitgevoer is.",
+  "Sample group roster file": "Voorbeeldlêer vir groeplys",
+  "State / Province": "Staat / Provinsie",
+  "The record this row was reviewed against is no longer in ChurchCRM. Choose whether to include it.": "Die rekord waarteen hierdie ry hersien is, is nie meer in ChurchCRM nie. Kies of dit ingesluit moet word.",
+  "This value is only imported for families created by this import": "Hierdie waarde word slegs ingevoer vir gesinne wat deur hierdie invoer geskep is",
+  "This value is only imported on the row that creates the family": "Hierdie waarde word slegs ingevoer op die ry wat die gesin skep",
+  "Understand church size without sending records": "Verstaan kerkgrootte sonder om rekords te stuur",
+  "e.g., +44 20 7946 0958": "e.g., +44 20 7946 0958",
+  "not counted in the total": "nie in die totaal getel nie"
 }

@@ -8418,5 +8418,59 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Wiederherstellung fehlgeschlagen: Diese Datenbank hat einen benutzerdefinierten Trigger, \"%s\", der mit dem Zeichensatz %s erstellt wurde.",
   "Select an event to check the cart in to.": "Wählen Sie eine Veranstaltung aus, um den Korb dort einzuchecken.",
   "The cause is this database, not the backup file.": "Die Ursache ist diese Datenbank, nicht die Sicherungsdatei.",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Die Spaltenzuordnung oder die Parsing-Einstellungen haben sich geändert, oder diese Datensätze waren noch nicht aufgeführt. Überprüfen Sie die aktualisierte Liste der Datensätze, die nicht gelesen werden können, bevor Sie sie überspringen."
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Die Spaltenzuordnung oder die Parsing-Einstellungen haben sich geändert, oder diese Datensätze waren noch nicht aufgeführt. Überprüfen Sie die aktualisierte Liste der Datensätze, die nicht gelesen werden können, bevor Sie sie überspringen.",
+  "%1$d credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is on the statements: confirm it cleared, then close the deposit.": {
+    "one": "%1$d Zahlung per Kreditkarte oder Bankeinzug (%2$s) befindet sich in einer Einzahlung, die noch nicht abgeschlossen ist. Sie steht auf den Spendenbescheinigungen: Bestätigen Sie, dass sie gebucht wurde, und schließen Sie dann die Einzahlung ab.",
+    "other": "%1$d Zahlungen per Kreditkarte oder Bankeinzug (%2$s) befinden sich in einer Einzahlung, die noch nicht abgeschlossen ist. Sie stehen auf den Spendenbescheinigungen: Bestätigen Sie, dass sie gebucht wurden, und schließen Sie dann die Einzahlung ab."
+  },
+  "%1$d imported payment (%2$s) is not on any deposit, as imported payments never are. It is on the statements.": {
+    "one": "%1$d importierte Zahlung (%2$s) ist in keiner Einzahlung enthalten, wie importierte Zahlungen nie enthalten sind. Sie steht auf den Spendenbescheinigungen.",
+    "other": "%1$d importierte Zahlungen (%2$s) sind in keiner Einzahlung enthalten, wie importierte Zahlungen nie enthalten sind. Sie stehen auf den Spendenbescheinigungen."
+  },
+  "%1$d payment (%2$s) is marked as a problem, so it is left off every statement and the CSV.": {
+    "one": "%1$d Zahlung (%2$s) ist als Problem markiert und wird daher auf keiner Spendenbescheinigung und nicht in der CSV aufgeführt.",
+    "other": "%1$d Zahlungen (%2$s) sind als Problem markiert und werden daher auf keiner Spendenbescheinigung und nicht in der CSV aufgeführt."
+  },
+  "%1$d payment (%2$s) is not on any deposit. It is on the statements: confirm it, or put it on a deposit.": {
+    "one": "%1$d Zahlung (%2$s) ist in keiner Einzahlung enthalten. Sie steht auf den Spendenbescheinigungen: Bestätigen Sie sie oder fügen Sie sie einer Einzahlung hinzu.",
+    "other": "%1$d Zahlungen (%2$s) sind in keiner Einzahlung enthalten. Sie stehen auf den Spendenbescheinigungen: Bestätigen Sie sie oder fügen Sie sie einer Einzahlung hinzu."
+  },
+  "%s and %d more": {
+    "one": "%s und %d weiterer",
+    "other": "%s und %d weitere"
+  },
+  "A gift marked \"Not on a giving statement\" is not counted in the total or on your statements. Please contact the church office about it.": "Eine Gabe, die als „Nicht auf einer Spendenbescheinigung“ markiert ist, wird nicht in die Gesamtsumme oder auf Ihren Bescheinigungen gezählt. Bitte wenden Sie sich dazu an das Gemeindebüro.",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "Beide Stufen senden Fehlerberichte, Installations-/Upgrade-Ereignisse, Systeminformationen und grobe Größenbereiche für Personen und Familien (einschließlich null). Keine sendet einzelne Datensätze.",
+  "Complete this form to unlock the rest of ChurchCRM.": "Füllen Sie dieses Formular aus, um den Rest von ChurchCRM freizuschalten.",
+  "Email address is not valid.": "Die E-Mail-Adresse ist nicht gültig.",
+  "External Person ID matches multiple people in ChurchCRM. Row will be skipped.": "Die externe Personen-ID stimmt mit mehreren Personen in ChurchCRM überein. Die Zeile wird übersprungen.",
+  "External Person ID matches multiple people in ChurchCRM: correct the External Person IDs stored in ChurchCRM so each person has their own ID, or add the group membership in ChurchCRM.": "Die externe Personen-ID stimmt mit mehreren Personen in ChurchCRM überein: Korrigieren Sie die in ChurchCRM gespeicherten externen Personen-IDs, sodass jede Person ihre eigene ID hat, oder fügen Sie die Gruppenmitgliedschaft in ChurchCRM hinzu.",
+  "For values that can only be imported when a family is created, edit the family record. For other values, review the reason before retrying the import.": "Für Werte, die nur importiert werden können, wenn eine Familie erstellt wird, bearbeiten Sie den Familiendatensatz. Prüfen Sie für andere Werte den Grund, bevor Sie den Import erneut versuchen.",
+  "Grid": "Raster",
+  "Imported, on no deposit: %d": "Importiert, in keiner Einzahlung: %d",
+  "Include the group name and the person’s External Person ID, full name, or separate first and last name columns. Add a role column if you have one.": "Geben Sie den Gruppennamen und die externe Personen-ID, den vollständigen Namen oder getrennte Spalten für Vor- und Nachname an. Fügen Sie eine Rollenspalte hinzu, falls Sie eine haben.",
+  "Layout": "Layout",
+  "Left off statements as a problem: %d": "Als Problem von Bescheinigungen weggelassen: %d",
+  "List": "Liste",
+  "Make the backup again with every table (Admin → Backup Database, or export the whole database in phpMyAdmin), then try again.": "Erstellen Sie die Sicherung erneut mit jeder Tabelle (Admin → Datenbanksicherung, oder exportieren Sie die gesamte Datenbank in phpMyAdmin) und versuchen Sie es dann erneut.",
+  "Map the group column and either a person column or both first and last name columns to continue.": "Ordnen Sie die Gruppenspalte und entweder eine Personenspalte oder sowohl die Vor- als auch die Nachnamensspalte zu, um fortzufahren.",
+  "Name already in ChurchCRM. Row will be skipped.": "Name bereits in ChurchCRM vorhanden. Die Zeile wird übersprungen.",
+  "No payment in this year is marked as a problem, waiting in an open deposit, or off a deposit.": "Keine Zahlung in diesem Jahr ist als Problem markiert, wartet in einer offenen Einzahlung oder befindet sich außerhalb einer Einzahlung.",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "Keine Stufe sendet einzelne Personen- oder Familiendatensätze, Spender- oder Spendendetails, Inhalte, Kontaktdaten der Gemeinde, Ihre Webadresse oder Ihren Servernamen.",
+  "Not on a giving statement": "Nicht auf einer Spendenbescheinigung",
+  "On statements, to confirm: %d": "Auf Bescheinigungen, zu bestätigen: %d",
+  "Payments to Confirm": "Zu bestätigende Zahlungen",
+  "People and family counts as ranges, including empty tables": "Personen- und Familienzahlen als Bereiche, einschließlich leerer Tabellen",
+  "Please fill in the required fields: %s.": "Bitte füllen Sie die Pflichtfelder aus: %s.",
+  "Postal Code": "Postleitzahl",
+  "Province": "Provinz",
+  "Restore failed: the backup does not have these tables: %s. It looks like only part of the database was exported.": "Wiederherstellung fehlgeschlagen: Der Sicherung fehlen diese Tabellen: %s. Es sieht so aus, als wäre nur ein Teil der Datenbank exportiert worden.",
+  "Sample group roster file": "Beispieldatei für Gruppenliste",
+  "State / Province": "Bundesland / Provinz",
+  "The record this row was reviewed against is no longer in ChurchCRM. Choose whether to include it.": "Der Datensatz, gegen den diese Zeile geprüft wurde, ist nicht mehr in ChurchCRM. Wählen Sie, ob er einbezogen werden soll.",
+  "This value is only imported for families created by this import": "Dieser Wert wird nur für Familien importiert, die durch diesen Import erstellt werden",
+  "This value is only imported on the row that creates the family": "Dieser Wert wird nur in der Zeile importiert, die die Familie erstellt",
+  "Understand church size without sending records": "Gemeindegröße verstehen, ohne Datensätze zu senden",
+  "e.g., +44 20 7946 0958": "e.g., +44 20 7946 0958",
+  "not counted in the total": "nicht in die Gesamtsumme gezählt"
 }
