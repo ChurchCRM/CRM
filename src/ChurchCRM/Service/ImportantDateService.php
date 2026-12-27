@@ -24,7 +24,7 @@ use Propel\Runtime\ActiveQuery\Criteria;
  */
 class ImportantDateService
 {
-    private const MIN_YEAR = 1800;
+    private const int MIN_YEAR = 1800;
 
     /**
      * Suggested types a church can add in one step: key => [label, applies to].

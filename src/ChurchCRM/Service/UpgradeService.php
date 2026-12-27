@@ -24,7 +24,7 @@ use Propel\Runtime\Propel;
 
 class UpgradeService
 {
-    private const ZERO_DATE_REPAIR = 'preflight/legacy-zero-dates';
+    private const string ZERO_DATE_REPAIR = 'preflight/legacy-zero-dates';
 
     /** A container updates by replacing the image, never in place. The image sets CHURCHCRM_CONTAINER=1; a database moved to a native host does not have it. */
     public static function isContainerInstall(): bool

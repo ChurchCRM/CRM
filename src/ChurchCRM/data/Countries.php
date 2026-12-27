@@ -6,7 +6,7 @@ use ChurchCRM\dto\SystemConfig;
 
 class Countries
 {
-    private const LEGACY_ALIASES = [
+    private const array LEGACY_ALIASES = [
         'US'            => 'US',
         'USA'           => 'US',
         'United States' => 'US',

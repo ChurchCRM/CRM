@@ -18,7 +18,7 @@ use Propel\Runtime\ActiveQuery\Criteria;
  */
 final class MemberSignInSettingsService
 {
-    public const KEYS = [
+    public const array KEYS = [
         'bMemberSignIn',
         'sWebRootLanding',
         'sMemberSignInFamilyRoles',
@@ -34,16 +34,16 @@ final class MemberSignInSettingsService
         'bLoginAsPersonCanWrite',
     ];
 
-    public const WEB_ROOT_CHOOSER = 'chooser';
-    public const WEB_ROOT_PORTAL = 'portal';
-    public const WEB_ROOT_STAFF = 'staff';
-    private const WEB_ROOT_CHOICES = [self::WEB_ROOT_CHOOSER, self::WEB_ROOT_PORTAL, self::WEB_ROOT_STAFF];
+    public const string WEB_ROOT_CHOOSER = 'chooser';
+    public const string WEB_ROOT_PORTAL = 'portal';
+    public const string WEB_ROOT_STAFF = 'staff';
+    private const array WEB_ROOT_CHOICES = [self::WEB_ROOT_CHOOSER, self::WEB_ROOT_PORTAL, self::WEB_ROOT_STAFF];
 
-    private const FAMILY_ROLE_LIST = 2;
-    private const CLASSIFICATION_LIST = 1;
+    private const int FAMILY_ROLE_LIST = 2;
+    private const int CLASSIFICATION_LIST = 1;
 
     /** @var array<string, array{0: int, 1: int}> */
-    private const NUMBER_RANGES = [
+    private const array NUMBER_RANGES = [
         'iMemberSignInMinAge' => [0, 120],
         'iSignInLinkMinutes' => [1, 1440],
         'iMemberSignInRequestsPerIP' => [0, 10000],

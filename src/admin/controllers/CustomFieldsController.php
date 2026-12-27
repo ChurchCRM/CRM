@@ -23,7 +23,7 @@ use Slim\Views\PhpRenderer;
  */
 class CustomFieldsController
 {
-    private const SECURITY_LIST_ID = 5;
+    private const int SECURITY_LIST_ID = 5;
 
     /**
      * @param array<string, mixed> $args

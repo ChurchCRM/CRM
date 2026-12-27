@@ -22,17 +22,17 @@ class MailingLabelService
     public const BULK_QUIET = 1;
     public const BULK_NOTED = 2;
 
-    private const NAME_LENGTH = 33;
-    private const ZIP5_MIN_BUNDLE = 15;
-    private const ZIP3_MIN_BUNDLE = 10;
-    private const ADC_MIN_BUNDLE = 10;
+    private const int NAME_LENGTH = 33;
+    private const int ZIP5_MIN_BUNDLE = 15;
+    private const int ZIP3_MIN_BUNDLE = 10;
+    private const int ADC_MIN_BUNDLE = 10;
 
     /**
      * USPS area distribution centers for standard mail (http://pe.usps.com/text/dmm300/L004.htm, updated 2010-08-26):
      * the three-digit ZIP prefixes of each center, then "_" and its name, whose last word is the center's ZIP.
      * Rows end with "|".
      */
-    private const ADC_LIST =
+    private const string ADC_LIST =
         '005, 115, 117-119                      _LONG ISLAND NY 117         |' .
         '006-009                                _ADC SAN JUAN PR 006        |' .
         '010-017                                _ADC SPRINGFIELD MA 010     |' .
