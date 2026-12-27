@@ -16,7 +16,7 @@ const BASE = "/finance/api/funds";
 
 describe("API Finance Funds - POST (create)", () => {
     beforeEach(() => {
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
     });
 
     it("Creates a fund and returns 201", () => {
@@ -52,7 +52,7 @@ describe("API Finance Funds - POST (create)", () => {
 
 describe("API Finance Funds - PUT (update)", () => {
     beforeEach(() => {
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
     });
 
     it("Returns 404 for non-existent fund", () => {
@@ -116,7 +116,7 @@ describe("API Finance Funds - PUT (update)", () => {
 
 describe("API Finance Funds - DELETE", () => {
     beforeEach(() => {
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
     });
 
     it("Returns 404 for non-existent fund", () => {
@@ -160,7 +160,7 @@ describe("API Finance Funds - DELETE", () => {
 
 describe("API Finance Funds - PATCH order (reorder)", () => {
     beforeEach(() => {
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
     });
 
     it("Returns 400 for invalid direction", () => {
@@ -237,11 +237,11 @@ describe("API Finance Funds - categories", () => {
     const created = [];
 
     beforeEach(() => {
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
     });
 
     after(() => {
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
         created.forEach((id) => cy.makePrivateAdminAPICall("DELETE", `${BASE}/${id}`, null, [200, 404]));
     });
 

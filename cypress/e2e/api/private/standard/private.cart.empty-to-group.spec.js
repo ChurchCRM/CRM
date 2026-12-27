@@ -21,7 +21,7 @@ describe("API Private Cart - emptyToGroup", () => {
     const TEST_PERSON_IDS = [28, 30];
 
     beforeEach(() => {
-        cy.setupStandardSession();
+        cy.setupStandardApiSession();
 
         // Make sure the cart starts empty so each test owns its own state.
         cy.makePrivateAdminAPICall(

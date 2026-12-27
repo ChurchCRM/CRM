@@ -8,6 +8,22 @@
  * A `<select data-compact-selection>` posts its chosen values the same way, as one comma-separated `selection`.
  */
 
+interface ConfirmPayment {
+  url: string;
+  date: string;
+  method: string;
+  fund: string;
+  amount: string;
+}
+
+interface ConfirmList {
+  count: number;
+  allocations: number;
+  total: string;
+  text: string;
+  statements: { name: string; url: string; total: string; payments: ConfirmPayment[] }[];
+}
+
 interface PreviewRecipient {
   key: string;
   name: string;
@@ -34,7 +50,15 @@ interface PreviewSummary {
   csvTotal?: string;
   recipients?: PreviewRecipient[];
   undepositedWarning?: string;
+  paymentsToConfirm?: Record<string, ConfirmList>;
 }
+
+const CONFIRM_ICONS: Record<string, string> = {
+  problem: "fa-ban text-danger",
+  openDeposit: "fa-credit-card text-warning",
+  noDeposit: "fa-circle-question text-warning",
+  imported: "fa-file-import text-secondary",
+};
 function enhance(select: HTMLSelectElement): void {
   if (!window.TomSelect) {
     return;
@@ -49,6 +73,105 @@ function enhance(select: HTMLSelectElement): void {
   document.querySelectorAll<HTMLElement>(`[data-clear-all="${select.id}"]`).forEach((button) => {
     button.addEventListener("click", () => picker.clear());
   });
+}
+
+function element<K extends keyof HTMLElementTagNameMap>(tag: K, className = "", text = ""): HTMLElementTagNameMap[K] {
+  const node = document.createElement(tag);
+  if (className !== "") {
+    node.className = className;
+  }
+  if (text !== "") {
+    node.textContent = text;
+  }
+  return node;
+}
+
+/** The same sections the page renders in _payments-to-confirm.php, built from the preview JSON. */
+function confirmSection(category: string, list: ConfirmList, labels: DOMStringMap): HTMLElement {
+  const section = element("div", "list-group-item");
+  section.dataset.confirm = category;
+  const head = element("div", "d-flex align-items-start gap-2");
+  head.append(element("i", `fa-solid ${CONFIRM_ICONS[category] ?? "fa-circle-question"} mt-1`));
+  const text = element("p", "mb-0", list.text);
+  text.dataset.confirmText = "";
+  head.append(element("div", "flex-grow-1"));
+  head.lastElementChild?.append(text);
+  section.append(head);
+  if (list.statements.length === 0) {
+    return section;
+  }
+  const open = category === "problem";
+  const listId = `modalConfirm${category.charAt(0).toUpperCase()}${category.slice(1)}`;
+  if (!open) {
+    const toggle = element("button", "btn btn-sm btn-outline-secondary flex-shrink-0", labels.labelReview ?? "");
+    toggle.type = "button";
+    toggle.dataset.bsToggle = "collapse";
+    toggle.dataset.bsTarget = `#${listId}`;
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.setAttribute("aria-controls", listId);
+    head.append(toggle);
+  }
+  const collapse = element("div", `collapse${open ? " show" : ""} mt-2`);
+  collapse.id = listId;
+  const table = element("table", "table table-sm table-vcenter mb-0");
+  const headRow = element("tr");
+  headRow.append(
+    element("th", "", labels.labelDate ?? ""),
+    element("th", "", labels.labelMethod ?? ""),
+    element("th", "", labels.labelFund ?? ""),
+    element("th", "text-end", labels.labelAmount ?? ""),
+  );
+  table.append(element("thead"));
+  table.tHead?.append(headRow);
+  const body = element("tbody");
+  list.statements.forEach((statement) => {
+    const name = element("th", "", statement.url ? "" : statement.name);
+    if (statement.url) {
+      const family = element("a", "", statement.name);
+      family.href = statement.url;
+      name.append(family);
+    }
+    name.colSpan = 3;
+    name.dataset.confirmStatement = "";
+    const subtotal = element("th", "text-end", statement.total);
+    subtotal.dataset.confirmStatementTotal = "";
+    body.append(element("tr"));
+    body.lastElementChild?.append(name, subtotal);
+    statement.payments.forEach((payment) => {
+      const row = element("tr");
+      row.dataset.confirmPayment = "";
+      const link = element("a", "", payment.date);
+      link.href = payment.url;
+      const date = element("td");
+      date.append(link);
+      row.append(
+        date,
+        element("td", "", payment.method),
+        element("td", "", payment.fund),
+        element("td", "text-end", payment.amount),
+      );
+      body.append(row);
+    });
+  });
+  table.append(body);
+  const responsive = element("div", "table-responsive");
+  responsive.append(table);
+  collapse.append(responsive);
+  section.append(collapse);
+  return section;
+}
+
+function showConfirm(lists: Record<string, ConfirmList>): void {
+  const card = document.getElementById("modalConfirm");
+  const container = document.getElementById("modalConfirmList");
+  if (!card || !container) {
+    return;
+  }
+  const sections = Object.entries(lists)
+    .filter(([, list]) => list.count > 0)
+    .map(([category, list]) => confirmSection(category, list, card.dataset));
+  container.replaceChildren(...sections);
+  card.classList.toggle("d-none", sections.length === 0);
 }
 
 function showPreview(summary: PreviewSummary, filters: URLSearchParams): void {
@@ -134,6 +257,7 @@ function showPreview(summary: PreviewSummary, filters: URLSearchParams): void {
   const undeposited = summary.undepositedWarning ?? "";
   document.getElementById("modalUndeposited")?.classList.toggle("d-none", undeposited === "");
   text("modalUndepositedText", undeposited);
+  showConfirm(summary.paymentsToConfirm ?? {});
   const download = document.getElementById("modalDownload");
   if (download) {
     download.classList.toggle("d-none", !has);

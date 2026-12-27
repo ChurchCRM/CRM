@@ -8,11 +8,11 @@ use RuntimeException;
 
 final class DemoCongregation
 {
-    private const SEED = 12120;
-    private const REFERENCE_YEAR = 2026;
-    private const AREA_CODES = [816, 975, 913, 660, 573, 314, 557, 417, 636, 785];
+    private const int SEED = 12120;
+    private const int REFERENCE_YEAR = 2026;
+    private const array AREA_CODES = [816, 975, 913, 660, 573, 314, 557, 417, 636, 785];
 
-    private const LAST_NAMES = [
+    private const array LAST_NAMES = [
         'Ahmed', 'Allen', 'Alvarez', 'Baker', 'Bennett', 'Brooks', 'Campbell', 'Castillo', 'Chen', 'Choi',
         'Coleman', 'Cooper', 'Davis', 'Diaz', 'Edwards', 'Foster', 'Garcia', 'Gomez', 'Gray', 'Green',
         'Haddad', 'Hall', 'Hayes', 'Hernandez', 'Hill', 'Hughes', 'Jackson', 'Johnson', 'Khan', 'Kim',
@@ -21,7 +21,7 @@ final class DemoCongregation
         'Santos', 'Shah', 'Singh', 'Smith', 'Stewart', 'Taylor', 'Tran', 'Turner', 'Walker', 'Wright',
     ];
 
-    private const FIRST_NAMES = [
+    private const array FIRST_NAMES = [
         'female' => [
             'Aisha', 'Amara', 'Angela', 'Aurora', 'Camila', 'Carmen', 'Charlotte', 'Chloe', 'Diana', 'Eleanor',
             'Elena', 'Fatima', 'Gloria', 'Grace', 'Hannah', 'Harper', 'Hazel', 'Iris', 'Jasmine', 'Julia',

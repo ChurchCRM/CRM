@@ -89,7 +89,7 @@ $app->group('/cart', function (RouteCollectorProxy $group): void {
                     }
                 }
                 // Cast to integers for safety
-                $validPersonIds = array_map('intval', $cartPayload['Persons']);
+                $validPersonIds = array_map(intval(...), $cartPayload['Persons']);
                 $result = Cart::addPersonArray($validPersonIds);
             } elseif (isset($cartPayload['Family'])) {
                 // Validate Family ID is numeric
@@ -276,7 +276,7 @@ $app->group('/cart', function (RouteCollectorProxy $group): void {
                     }
                 }
                 // Cast to integers for safety
-                $validPersonIds = array_map('intval', $cartPayload['Persons']);
+                $validPersonIds = array_map(intval(...), $cartPayload['Persons']);
                 Cart::removePersonArray($validPersonIds);
                 $sMessage = gettext('Person(s) removed from cart');
             } elseif (isset($cartPayload['Family'])) {

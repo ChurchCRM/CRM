@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\EventQuery;
 use ChurchCRM\Exceptions\PersonDeletionBlockedException;
@@ -131,6 +132,10 @@ $app->group('/import', function (RouteCollectorProxy $group): void {
 
 function importFlowBreadcrumbs(string $page): array
 {
+    if (!AuthenticationManager::getCurrentUser()->isAdmin()) {
+        return PageHeader::breadcrumbs([[gettext('Finance Settings'), '/admin/finance'], [$page]]);
+    }
+
     return PageHeader::breadcrumbs([
         [gettext('Admin'), '/admin/'],
         [gettext('Set Up Your Data'), '/admin/setup'],

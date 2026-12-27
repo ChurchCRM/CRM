@@ -24,7 +24,7 @@ class ChurchInfoRequiredMiddleware implements MiddlewareInterface
 {
     use BrowserRequestTrait;
 
-    private const SETUP_PATH = '/admin/setup';
+    private const string SETUP_PATH = '/admin/setup';
 
     /**
      * Admin paths (relative to root) exempt from the church-info redirect.
@@ -33,7 +33,7 @@ class ChurchInfoRequiredMiddleware implements MiddlewareInterface
      *
      * @var string[]
      */
-    private const EXEMPT_PATHS = [
+    private const array EXEMPT_PATHS = [
         self::SETUP_PATH,
         '/admin/system/church-info',
         '/admin/system/restore',

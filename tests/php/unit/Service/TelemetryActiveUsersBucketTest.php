@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\dto\ConfigItem;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Map\UserTableMap;
@@ -17,10 +18,22 @@ use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
 
+function curl_init(string $url): object { return new \stdClass(); }
+function curl_setopt_array(object $handle, array $options): bool
+{
+    $GLOBALS['beats'][] = json_decode($options[CURLOPT_POSTFIELDS], true, 512, JSON_THROW_ON_ERROR);
+    return true;
+}
+function curl_exec(object $handle): string { return 'Ok'; }
+function curl_getinfo(object $handle, int $option): int { return 200; }
+
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 putenv('PHP_TEST_DISPOSABLE_DB');
 (new \ReflectionProperty(TelemetryService::class, 'gitCheckoutOverride'))->setValue(null, false);
-SystemURLs::init('', [], APP_ROOT);
+useFixturePluginRegistry(
+    ['alpha-plugin', 'beta-plugin', 'gamma-plugin'],
+    ['alpha-plugin', 'beta-plugin', 'custom-plugin']
+);
 
 foreach ([
     -1 => null,
@@ -35,6 +48,17 @@ foreach ([
 ] as $count => $expectedBucket) {
     Assert::same($expectedBucket, TelemetryService::activeUsersBucketFromCount($count));
 }
+
+// The heartbeat an install sends on the first request of a day.
+$heartbeat = static function (): array {
+    (new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
+    $GLOBALS['beats'] = [];
+    TelemetryService::captureHeartbeat();
+    TelemetryService::captureHeartbeat();
+    Assert::same(['heartbeat'], array_column($GLOBALS['beats'], 'event'), 'One a day');
+
+    return $GLOBALS['beats'][0]['properties'];
+};
 
 $container = Propel::getServiceContainer();
 // SQLite compares TEXT timestamps lexicographically; match MySQL's Y-m-d H:i:s
@@ -65,7 +89,11 @@ $sqlite->exec(
     )'
 );
 
-$configItem = static fn (string $value) => new class($value) {
+$sqlite->exec('CREATE TABLE config_cfg (cfg_name TEXT, cfg_value TEXT)');
+$sqlite->exec('CREATE TABLE version_ver (ver_ID INTEGER, ver_version TEXT)');
+$sqlite->exec("INSERT INTO version_ver VALUES (1, '" . VersionUtils::getInstalledVersion() . "')");
+
+$configItem = static fn (string $value): object => new class($value) {
     public function __construct(private string $value) {}
     public function getValue(): string { return $this->value; }
     public function setValue(string $value): void { $this->value = $value; }
@@ -80,9 +108,7 @@ $configs->setValue(null, [
     'sTelemetryLevel' => $configItem(TelemetryService::LEVEL_DEFAULT),
     'sInstallDataProfile' => $configItem('production'),
     'sSystemID' => $configItem('church-guid'),
-    'sTelemetryLifecycleVersion' => $configItem($currentVersion),
-    'sTelemetryUpgradeFromVersion' => $configItem(''),
-    'sTelemetryHeartbeatDate' => $configItem('2000-01-01'),
+    'plugin.alpha-plugin.enabled' => new ConfigItem('plugin.alpha-plugin.enabled', 'boolean', '1'),
 ]);
 
 $now = new \DateTimeImmutable('2026-11-30 12:00:00', new \DateTimeZone('America/Chicago'));
@@ -115,65 +141,40 @@ Assert::same('6+', TelemetryService::activeUsersBucket($now));
 
 // A heartbeat from an empty user table explicitly reports zero signed-in users.
 $sqlite->exec('DELETE FROM user_usr');
-SystemConfig::setValue('sTelemetryHeartbeatDate', '2000-01-01');
-$idleBeats = [];
-TelemetryService::syncLifecycle(static function (string $event, array $properties) use (&$idleBeats): bool {
-    $idleBeats[] = ['event' => $event, 'properties' => $properties];
+Assert::same('0', $heartbeat()['active_users_bucket']);
 
-    return true;
-});
-Assert::same(['heartbeat'], array_column($idleBeats, 'event'));
-Assert::same('0', $idleBeats[0]['properties']['active_users_bucket']);
-
-// End-to-end syncLifecycle at Default tier: heartbeat carries the bucket and leaks no identities or exact count;
-// lifecycle events (install_observed / upgrade_completed) do not carry active_users_bucket.
+// The heartbeat carries the bucket and leaks no identities or exact count.
 $recentLogin = (new \DateTimeImmutable('-5 days', new \DateTimeZone('America/Chicago')))->format('Y-m-d H:i:s');
 foreach ([11 => 'pastor-jane', 12 => 'deacon-mark', 13 => 'clerk-ruth'] as $personId => $username) {
     $insertUser->execute([$personId, $username, 5, $recentLogin]);
 }
-SystemConfig::setValue('sTelemetryLifecycleVersion', '');
-SystemConfig::setValue('sTelemetryHeartbeatDate', '2000-01-01');
+$beat = $heartbeat();
+Assert::same('default', $beat['telemetry_level']);
+Assert::same('2-5', $beat['active_users_bucket']);
 
-$sent = [];
-TelemetryService::syncLifecycle(static function (string $event, array $properties) use (&$sent): bool {
-    $sent[] = ['event' => $event, 'properties' => $properties];
-
-    return true;
-});
-
-Assert::same(['install_observed', 'heartbeat'], array_column($sent, 'event'));
-Assert::false(array_key_exists('active_users_bucket', $sent[0]['properties']));
-Assert::same('default', $sent[0]['properties']['telemetry_level']);
-Assert::same('default', $sent[1]['properties']['telemetry_level']);
-Assert::same('2-5', $sent[1]['properties']['active_users_bucket']);
-
-$serializedHeartbeat = json_encode($sent[1], JSON_THROW_ON_ERROR);
+$serializedHeartbeat = json_encode($beat, JSON_THROW_ON_ERROR);
 foreach (['pastor-jane', 'deacon-mark', 'clerk-ruth', 'active_users_count'] as $forbidden) {
     Assert::notContains($forbidden, $serializedHeartbeat);
 }
 
 // Unavailable database omits active_users_bucket without blocking the heartbeat.
-$unavailable = new class extends PdoConnection {
-    public function __construct() {}
+$unavailable = new class($sqlite) extends PdoConnection {
+    public function __construct(private readonly object $inner) {}
     public function getAttribute(int $attribute): string { return '8.4.5'; }
     public function prepare(string $statement, array $driverOptions = [])
     {
+        if (str_contains($statement, 'config_cfg')) {
+            return $this->inner->prepare($statement, $driverOptions);
+        }
+
         throw new \RuntimeException('Database unavailable');
     }
 };
 $container->setConnection('default', new ConnectionWrapper($unavailable));
 Assert::null(TelemetryService::activeUsersBucket($now));
-SystemConfig::setValue('sTelemetryHeartbeatDate', '2000-01-01');
-$fallbackBeats = [];
-TelemetryService::syncLifecycle(static function (string $event, array $properties) use (&$fallbackBeats): bool {
-    $fallbackBeats[] = ['event' => $event, 'properties' => $properties];
-
-    return true;
-});
-Assert::count(1, $fallbackBeats);
-Assert::same('heartbeat', $fallbackBeats[0]['event']);
-Assert::same('default', $fallbackBeats[0]['properties']['telemetry_level']);
-Assert::false(array_key_exists('active_users_bucket', $fallbackBeats[0]['properties']));
+$fallback = $heartbeat();
+Assert::same('default', $fallback['telemetry_level']);
+Assert::false(array_key_exists('active_users_bucket', $fallback));
 
 // Full tier reports 'full' on heartbeat so the fleet report can count the Full-level denominator.
 SystemConfig::setValue('sTelemetryLevel', TelemetryService::LEVEL_FULL);
@@ -183,9 +184,5 @@ Assert::same('full', TelemetryService::heartbeatProperties($currentVersion)['tel
 SystemConfig::setValue('sTelemetryLevel', 'none');
 Assert::same('default', TelemetryService::heartbeatProperties($currentVersion)['telemetry_level']);
 
-// Plugin lists ride on the Monday heartbeat only.
-$monday = new \DateTimeImmutable('2026-12-21 12:00:00', new \DateTimeZone('UTC'));
-$tuesday = $monday->modify('+1 day');
-Assert::false(array_key_exists('plugins_installed', TelemetryService::heartbeatProperties($currentVersion, $tuesday)));
-$mondayBeat = TelemetryService::heartbeatProperties($currentVersion, $monday);
-Assert::true(array_key_exists('plugins_installed', $mondayBeat) || !SystemConfig::isInitialized());
+// Every daily heartbeat has the same shape. Plugin lists are sent on install and upgrade only.
+Assert::false(array_key_exists('plugins_installed', TelemetryService::heartbeatProperties($currentVersion)));

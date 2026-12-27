@@ -224,6 +224,7 @@
       "specs": [
         "cypress/e2e/ui/finance/**",
         "cypress/e2e/ui-admin/admin.finance-import.spec.js",
+        "cypress/e2e/ui-admin/admin.import-batches.spec.js",
         "cypress/e2e/ui/security/finance-page-guards.spec.js"
       ]
     },
@@ -457,7 +458,6 @@
         "cypress/e2e/ui-admin/admin.demo-mode-banner.spec.js",
         "cypress/e2e/ui-admin/admin.feature-toggles.spec.js",
         "cypress/e2e/ui-admin/admin.first-run-setup.spec.js",
-        "cypress/e2e/ui-admin/admin.first-use-milestones.spec.js",
         "cypress/e2e/ui-admin/admin.get-actions-csrf.spec.js",
         "cypress/e2e/ui-admin/admin.localization.spec.js",
         "cypress/e2e/ui-admin/admin.logs.spec.js",

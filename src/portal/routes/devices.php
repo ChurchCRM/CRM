@@ -77,7 +77,7 @@ $group->group('/devices', function (RouteCollectorProxy $devices) use ($devicesA
             throw new HttpNotFoundException($request);
         }
         $body = (array) $request->getParsedBody();
-        $transports = is_array($body['transports'] ?? null) ? array_filter($body['transports'], 'is_string') : [];
+        $transports = is_array($body['transports'] ?? null) ? array_filter($body['transports'], is_string(...)) : [];
         $problem = (new PasskeyService())->add(
             $person,
             PortalContext::principal(),

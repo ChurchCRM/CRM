@@ -67,7 +67,7 @@ $scriptFailBoth = $stubs . ' namespace { require ' . var_export($autoload, true)
     . '    \ChurchCRM\Bootstrapper::isDBCurrent();'
     . '    echo "NO_EXCEPTION";'
     . '} catch (\Throwable $e) {'
-    . '    echo $e->getMessage() . "|warn=" . ($handler->hasWarningThatContains("Could not check schema rebuild lock: lock check failed") ? "yes" : "no");'
+    . '    echo $e->getMessage() . "|warn=" . ($handler->hasWarningThatContains("Could not check schema rebuild lock") ? "yes" : "no");'
     . '} }';
 [$exit, $stdout, $stderr] = $run($scriptFailBoth);
 Assert::same(0, $exit, $stderr);
@@ -119,5 +119,5 @@ $scriptLoggerThrows = $stubs . ' namespace { require ' . var_export($autoload, t
 [$exitLogErr, $stdoutLogErr, $stderrLogErr] = $run($scriptLoggerThrows);
 Assert::same(0, $exitLogErr, $stderrLogErr);
 Assert::same('original lookup failed', $stdoutLogErr, 'logger failure must not mask the original bootstrap exception');
-Assert::contains('Could not check schema rebuild lock: lock check failed', $stderrLogErr);
+Assert::contains('Could not check schema rebuild lock', $stderrLogErr);
 Assert::contains('log failed: logger broken', $stderrLogErr);

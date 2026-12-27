@@ -93,7 +93,7 @@ $url = SystemURLs::getRootPath() . '/admin/import/batches';
                     <h3 class="card-title"><?= gettext('Values Not Imported') ?></h3>
                 </div>
                 <div class="card-body">
-                    <p><?= gettext('These values were not imported. Correct them in your file, then import the corrected rows again.') ?></p>
+                    <p><?= gettext('For values that can only be imported when a family is created, edit the family record. For other values, review the reason before retrying the import.') ?></p>
                     <?php if ($verification['unusedValuesTotal'] > count($verification['unusedValues'])) { ?>
                         <p id="importBatchUnusedShown"><?= sprintf(gettext('Showing the first %1$d of %2$d.'), count($verification['unusedValues']), $verification['unusedValuesTotal']) ?></p>
                     <?php } ?>

@@ -10,9 +10,9 @@ use Throwable;
 class CsvDelimiter
 {
     // Excel saves "CSV" with semicolons in locales that use a decimal comma (pt, es, fr, de and others).
-    private const CANDIDATES = [',', ';', "\t"];
-    private const READ_CHUNK_SIZE = 8192;
-    private const ENCODE_BATCH_SIZE = 256;
+    private const array CANDIDATES = [',', ';', "\t"];
+    private const int READ_CHUNK_SIZE = 8192;
+    private const int ENCODE_BATCH_SIZE = 256;
 
     /**
      * Picks the delimiter that splits the header row into the most columns.

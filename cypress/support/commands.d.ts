@@ -117,6 +117,17 @@ declare namespace Cypress {
      */
     setupManageGroupsOnlySession(options?: { forceLogin?: boolean }): Chainable<void>;
 
+    /** Cached cookie session signed in with a form POST to /session/begin; for API specs. */
+    setupAdminApiSession(options?: { forceLogin?: boolean }): Chainable<void>;
+    setupStandardApiSession(options?: { forceLogin?: boolean }): Chainable<void>;
+    setupNoFinanceApiSession(options?: { forceLogin?: boolean }): Chainable<void>;
+    setupNoManageFundraisersApiSession(options?: { forceLogin?: boolean }): Chainable<void>;
+    setupFinanceOnlyApiSession(options?: { forceLogin?: boolean }): Chainable<void>;
+    setupManageGroupsOnlyApiSession(options?: { forceLogin?: boolean }): Chainable<void>;
+    setupPersonaApiSession(persona: string, options?: { forceLogin?: boolean }): Chainable<void>;
+    setupRequestSession(name: string, username: string, password: string, options?: { forceLogin?: boolean; validate?: () => void }): Chainable<void>;
+    freshAdminApiLogin(): Chainable<void>;
+
     /**
      * Log in with arbitrary credentials in a dedicated cached session.
      * Set expectSuccess to false to skip the CRM cookie validation when the
@@ -649,12 +660,12 @@ declare namespace Cypress {
      *
      * @param sql - SQL statement, with `?` placeholders for params
      * @param params - Values bound to the `?` placeholders
-     * @param options - `fixture`: the cypress/support file making the call, approved in cypress/db-access.json
+     * @param options - `fixture`: the cypress/support file making the call, approved in cypress/db-access.json; `charset`: the connection's collation, such as `cp1251_general_ci` (default utf8mb4)
      */
     dbQuery(
       sql: string,
       params?: unknown[],
-      options?: { fixture?: string | null }
+      options?: { fixture?: string | null; charset?: string }
     ): Chainable<{
       rows: any;
       error: { code: string; errno: number; sqlState: string; message: string } | null;

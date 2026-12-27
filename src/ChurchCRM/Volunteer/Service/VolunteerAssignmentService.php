@@ -17,6 +17,7 @@ use ChurchCRM\model\ChurchCRM\VolunteerOccurrence;
 use ChurchCRM\model\ChurchCRM\VolunteerOccurrenceQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerPosition;
 use ChurchCRM\model\ChurchCRM\VolunteerPositionQuery;
+use ChurchCRM\model\ChurchCRM\VolunteerQualification;
 use ChurchCRM\model\ChurchCRM\VolunteerRequirement;
 use ChurchCRM\model\ChurchCRM\VolunteerRequirementDefaultQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerRequirementQuery;
@@ -89,7 +90,7 @@ class VolunteerAssignmentService
      * Statuses that count as "this person served (or is down to serve) on that date"
      * for the last-served rotation ordering. See `getEligiblePeople()`.
      */
-    private const SERVED_STATUSES = [
+    private const array SERVED_STATUSES = [
         VolunteerAssignment::STATUS_PENDING,
         VolunteerAssignment::STATUS_ACCEPTED,
         VolunteerAssignment::STATUS_COMPLETED,
@@ -100,22 +101,22 @@ class VolunteerAssignmentService
      * of the same person to the same position on the same occurrence (I8). Anything
      * else is either live (I1 refuses a duplicate) or history (I6 refuses a rewrite).
      */
-    private const REUSABLE_STATUSES = [
+    private const array REUSABLE_STATUSES = [
         VolunteerAssignment::STATUS_DECLINED,
         VolunteerAssignment::STATUS_CANCELLED,
     ];
 
-    private LoggerInterface $logger;
+    private readonly LoggerInterface $logger;
 
-    private VolunteerAuthorizationService $authz;
+    private readonly VolunteerAuthorizationService $authz;
 
-    private VolunteerMinistryService $ministries;
+    private readonly VolunteerMinistryService $ministries;
 
-    private VolunteerQualificationService $qualifications;
+    private readonly VolunteerQualificationService $qualifications;
 
-    private VolunteerScheduleService $schedules;
+    private readonly VolunteerScheduleService $schedules;
 
-    private VolunteerNotificationService $notifications;
+    private readonly VolunteerNotificationService $notifications;
 
     public function __construct(
         ?VolunteerAuthorizationService $authz = null,
@@ -964,7 +965,7 @@ class VolunteerAssignmentService
      */
     public function getGaps(array $occurrenceIds): array
     {
-        $occurrenceIds = array_values(array_unique(array_map('intval', $occurrenceIds)));
+        $occurrenceIds = array_values(array_unique(array_map(intval(...), $occurrenceIds)));
         if ($occurrenceIds === []) {
             return [];
         }
@@ -1105,7 +1106,7 @@ class VolunteerAssignmentService
             $query->filterByTeamId($teamIds, Criteria::IN);
         }
 
-        return array_map('intval', $query->select(['Id'])->find()->toArray());
+        return array_map(intval(...), $query->select(['Id'])->find()->toArray());
     }
 
     /**
@@ -1233,7 +1234,7 @@ class VolunteerAssignmentService
 
         $qualifications = array_filter(
             $this->qualifications->listQualificationsForPerson($personId, [$ministryId]),
-            static fn ($qualification): bool => (bool) $qualification->getActive()
+            static fn (VolunteerQualification $qualification): bool => (bool) $qualification->getActive()
         );
 
         $defaults = $scheduleIds === []
@@ -1317,7 +1318,7 @@ class VolunteerAssignmentService
      */
     public function getEventStaffingSummary(array $eventIds, User $user): array
     {
-        $eventIds = array_values(array_filter(array_unique(array_map('intval', $eventIds))));
+        $eventIds = array_values(array_filter(array_unique(array_map(intval(...), $eventIds))));
         if ($eventIds === []) {
             return [];
         }
@@ -1337,7 +1338,7 @@ class VolunteerAssignmentService
                 ->where(['byMinistry', 'byTeam'], Criteria::LOGICAL_OR);
         }
 
-        $scheduleIds = array_map('intval', $scheduleQuery->select(['Id'])->find()->toArray());
+        $scheduleIds = array_map(intval(...), $scheduleQuery->select(['Id'])->find()->toArray());
         if ($scheduleIds === []) {
             return [];
         }
@@ -1368,15 +1369,13 @@ class VolunteerAssignmentService
                 continue;
             }
 
-            if (!isset($summary[$eventId])) {
-                $summary[$eventId] = [
-                    'gapCount' => 0,
-                    'liveCount' => 0,
-                    'requiredCount' => 0,
-                    'staffed' => true,
-                    'occurrenceIds' => [],
-                ];
-            }
+            $summary[$eventId] ??= [
+                'gapCount' => 0,
+                'liveCount' => 0,
+                'requiredCount' => 0,
+                'staffed' => true,
+                'occurrenceIds' => [],
+            ];
 
             $summary[$eventId]['gapCount'] += $gaps['gapCount'];
             $summary[$eventId]['liveCount'] += $gaps['liveCount'];
@@ -1652,7 +1651,7 @@ class VolunteerAssignmentService
             ? []
             : $this->conflictingPositions($occurrenceId, $qualifiedIds, (int) $position->getId());
         // Already on this position for this occurrence: assigning them again is a 409 (I1).
-        $alreadyAssigned = $occurrenceId === null ? [] : array_flip(array_map('intval', VolunteerAssignmentQuery::create()
+        $alreadyAssigned = $occurrenceId === null ? [] : array_flip(array_map(intval(...), VolunteerAssignmentQuery::create()
             ->filterByOccurrenceId($occurrenceId)
             ->filterByPositionId((int) $position->getId())
             ->filterByStatus(self::REUSABLE_STATUSES, Criteria::NOT_IN)
@@ -2102,7 +2101,7 @@ class VolunteerAssignmentService
         }
 
         $query = VolunteerSwapQuery::create()
-            ->filterByAssignmentId(array_map('intval', $assignmentIds), Criteria::IN);
+            ->filterByAssignmentId(array_map(intval(...), $assignmentIds), Criteria::IN);
 
         if ($status !== null && $status !== '') {
             $query->filterByStatus($status);
@@ -2496,7 +2495,7 @@ class VolunteerAssignmentService
     /** @return int[] */
     private function ministryOccurrenceIds(int $ministryId): array
     {
-        $scheduleIds = array_map('intval', VolunteerScheduleQuery::create()
+        $scheduleIds = array_map(intval(...), VolunteerScheduleQuery::create()
             ->filterByMinistryId($ministryId)
             ->select(['Id'])
             ->find()
@@ -2505,7 +2504,7 @@ class VolunteerAssignmentService
             return [];
         }
 
-        return array_map('intval', VolunteerOccurrenceQuery::create()
+        return array_map(intval(...), VolunteerOccurrenceQuery::create()
             ->filterByScheduleId($scheduleIds, Criteria::IN)
             ->select(['Id'])
             ->find()

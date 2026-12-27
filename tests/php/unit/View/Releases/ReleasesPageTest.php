@@ -40,7 +40,7 @@ try {
     Assert::contains('id="releases-up-to-date"', $render(['installedVersion' => '7.8.4', 'upgradePath' => []]));
     Assert::contains('id="releases-unavailable"', $render(['installedVersion' => '', 'upgradePath' => [], 'unavailable' => true]));
 } finally {
-    array_map('unlink', glob($documentRoot . '/Include/*.php'));
+    array_map(unlink(...), glob($documentRoot . '/Include/*.php'));
     rmdir($documentRoot . '/Include');
     rmdir($documentRoot);
 }

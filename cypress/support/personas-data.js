@@ -72,7 +72,7 @@ export const PERSONAS = {
         login: { username: "john.plainauth@example.com", password: SEED_PASSWORD },
         flags: "Notes",
     },
-    // Holds only the built-in core Administrator role: system settings, no module grants.
+    // Holds only the built-in Administrator role: everything except finance, fundraisers and notes.
     "core-administrator": {
         principal: "staff",
         apiKey: "coreadmin.api.key",

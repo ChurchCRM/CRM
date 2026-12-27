@@ -9,6 +9,21 @@ const { check, render, retrySync, parseJUnitFailures, readCypressFailures, readF
 const groups = ['build', 'php-integration', 'smoke', 'cypress'];
 const successful = () => Object.fromEntries(groups.map(name => [name, { result: 'success' }]));
 
+test('Cypress failure logging prints test names and decoded messages from the matching JUnit files', (t) => {
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'churchcrm-junit-log-'));
+    t.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+    fs.writeFileSync(path.join(directory, 'junit-shard-1.xml'), '<testsuite file="plugins.spec.js"><testcase name="lists plugins"><failure message="Expected &lt;button&gt;"/></testcase><testcase name="passes"/></testsuite>');
+    fs.writeFileSync(path.join(directory, 'junit-other-1.xml'), '<testsuite><testcase name="another shard"><failure message="other failure"/></testcase></testsuite>');
+
+    const result = spawnSync(process.execPath, ['scripts/ci/test-run-summary.js', 'junit-log', path.join(directory, 'junit-shard-*.xml')], { encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(JSON.parse(result.stdout.trim().replace(/^Cypress failure /, '')), {
+        spec: 'plugins.spec.js',
+        test: 'lists plugins',
+        error: 'Expected <button>',
+    });
+});
+
 test('all required test groups must pass', () => {
     assert.equal(check(successful()).ok, true);
     for (const name of groups) {
@@ -198,6 +213,12 @@ test('the shared Cypress action gates on the test command and generates reports 
     const testStep = cypress.find(step => step.id === 'cypress');
     assert.match(testStep.run, /npx cypress run/);
     assert.equal(testStep['continue-on-error'], undefined);
+    const failureLog = cypress.find(step => step.name === 'Print failing Cypress tests');
+    assert.equal(failureLog.if, "failure() && steps.cypress.outcome == 'failure'");
+    assert.match(failureLog.run, /junit-log "\$REPORT_PATH"/);
+    const debug = cypress.find(step => step.name === 'Upload debug artifacts');
+    assert.equal(debug.if, 'failure()');
+    assert.ok(debug.with.path.split('\n').includes('src/logs'));
     assert.equal(cypress.find(step => step.uses === './.github/actions/test-reporter').if, 'always()');
     const reporting = readAction('test-reporter').runs.steps;
     assert.deepEqual(reporting.filter(step => step.uses).map(step => step.uses), ['./.github/actions/upload-artifact']);

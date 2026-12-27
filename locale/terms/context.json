@@ -1,14 +1,99 @@
 {
-  "Add Records": [
-    "src/ChurchCRM/Utils/CustomFieldUtils.php:49"
+  "A random ID for this installation": [
+    "src/admin/views/debug.php:538"
   ],
-  "All Users": [
-    "src/ChurchCRM/Utils/CustomFieldUtils.php:47"
+  "Anonymous usage data": [
+    "src/admin/views/debug.php:513"
   ],
-  "Delete Records": [
-    "src/ChurchCRM/Utils/CustomFieldUtils.php:51"
+  "Approved plugins you have installed, and how many others": [
+    "src/admin/views/debug.php:543"
   ],
-  "Edit Records": [
-    "src/ChurchCRM/Utils/CustomFieldUtils.php:50"
+  "Choose which translations and regions to support": [
+    "src/admin/views/debug.php:540"
+  ],
+  "ChurchCRM sends the project one small report a day, plus a note when an install, an upgrade or an error happens. It is about the software, never your people, your giving or your church.": [
+    "src/ChurchCRM/dto/SystemConfig.php:380",
+    "src/admin/views/debug.php:520"
+  ],
+  "ChurchCRM tells the project which version you run, your language and country, and about errors, under a random ID.": [
+    "src/setup/templates/setup-steps.php:246"
+  ],
+  "ChurchCRM version, and the previous one after an upgrade": [
+    "src/admin/views/debug.php:539"
+  ],
+  "Count how many churches use ChurchCRM": [
+    "src/admin/views/debug.php:538"
+  ],
+  "Country, language and time zone": [
+    "src/admin/views/debug.php:540"
+  ],
+  "Decide what to improve first": [
+    "src/admin/views/debug.php:547"
+  ],
+  "Donors, giving or other financial data": [
+    "src/admin/views/debug.php:557"
+  ],
+  "Errors: what kind, where in the ChurchCRM code, and which system checks or release files failed": [
+    "src/admin/views/debug.php:545"
+  ],
+  "Find where setup and upgrades get stuck": [
+    "src/admin/views/debug.php:544"
+  ],
+  "Fix problems for every church": [
+    "src/admin/views/debug.php:545"
+  ],
+  "It never sends your people, donors, giving or church details. You can see everything it shares in Admin → Debug.": [
+    "src/setup/templates/setup-steps.php:246"
+  ],
+  "Keep popular plugins working": [
+    "src/admin/views/debug.php:543"
+  ],
+  "Make ChurchCRM work well for churches of every size": [
+    "src/admin/views/debug.php:542"
+  ],
+  "Only if you turn it on": [
+    "src/admin/views/debug.php:547"
+  ],
+  "Optional. Shows us which parts of ChurchCRM to improve first.": [
+    "src/admin/views/debug.php:526"
+  ],
+  "Pages a user was not allowed to open, and the permission they need": [
+    "src/admin/views/debug.php:546"
+  ],
+  "Pages used, such as Groups or Events": [
+    "src/admin/views/debug.php:547"
+  ],
+  "People, family or group records": [
+    "src/admin/views/debug.php:556"
+  ],
+  "See which versions are in use": [
+    "src/admin/views/debug.php:539"
+  ],
+  "Server basics: PHP, database, operating system, memory limit and how ChurchCRM was installed": [
+    "src/admin/views/debug.php:541"
+  ],
+  "Setup and upgrade steps, and whether the update notice was opened": [
+    "src/admin/views/debug.php:544"
+  ],
+  "Size as a range, never an exact number: people, families, and accounts that signed in during the last 30 days": [
+    "src/admin/views/debug.php:542"
+  ],
+  "Support the servers churches really use": [
+    "src/admin/views/debug.php:541"
+  ],
+  "The reports go to PostHog, a service in the United States that is told not to keep IP addresses. Test installations send nothing.": [
+    "src/admin/views/debug.php:562"
+  ],
+  "The text of notes, emails, searches or files": [
+    "src/admin/views/debug.php:559"
+  ],
+  "User names, emails or passwords": [
+    "src/admin/views/debug.php:555"
+  ],
+  "Write this sign-in down now. You use it once, then choose a new password before anything else. Keep the new password safe: a new installation cannot email you a reset link.": [
+    "src/setup/templates/setup-steps.php:264"
+  ],
+  "Your web address or server name": [
+    "src/admin/views/debug.php:558"
   ]
 }

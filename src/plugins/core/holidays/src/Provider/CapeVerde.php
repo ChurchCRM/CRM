@@ -19,8 +19,6 @@ class CapeVerde extends AbstractProvider
 
     /**
      * Initialize all fixed and movable public holidays for CapeVerde.
-     *
-     * @return void
      */
     public function initialize(): void
     {

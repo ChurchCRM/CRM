@@ -76,7 +76,7 @@ describe("Download skipped group rows without offering a second person", () => {
             });
         });
 
-        cy.freshAdminFormLogin({ timeout: 10000 });
+        cy.freshAdminApiLogin();
         cy.sessionCsrfToken().then((csrf) => {
             const roster = [
                 "Group,Person,GroupRole",

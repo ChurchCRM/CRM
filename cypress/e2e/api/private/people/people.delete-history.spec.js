@@ -48,7 +48,7 @@ describe("Person deletion preserves recorded history", () => {
         const suffix = `${Date.now()}${Cypress._.random(1000, 9999)}`;
         firstName = `Person${suffix}`;
 
-        return cy.setupAdminSession()
+        return cy.setupAdminApiSession()
             .then(() => cy.createPersonWithBirthday({
                 name: firstName,
                 lastName: "HistoryTest",

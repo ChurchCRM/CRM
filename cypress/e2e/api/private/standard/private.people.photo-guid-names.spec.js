@@ -1,7 +1,6 @@
 /// <reference types="cypress" />
 
 import { clearRecordGuid, recordGuid, storedGuid } from "../../../../support/photo-guid-fixtures";
-import { stripBasePath } from "../../../../support/urls";
 
 /**
  * Photo file names (#10195): an upload is stored as {guid}.png, never {id}.png. There is
@@ -45,7 +44,7 @@ describe("API Private Photo - GUID file names", () => {
     after(cleanUp);
 
     beforeEach(() => {
-        cy.setupStandardSession();
+        cy.setupStandardApiSession();
     });
 
     it("stores an uploaded person photo under the person's GUID, not the record id", () => {
@@ -87,8 +86,8 @@ describe("API Private Photo - GUID file names", () => {
                 // The avatar info every page render asks for is itself the first touch: it heals.
                 avatar().its("body.hasPhoto").should("eq", true);
                 expectHealed();
-                cy.visit(page);
-                cy.get("#view-larger-image-btn").should("exist");
+                cy.freshAdminApiLogin();
+                cy.request(page).its("body").should("include", "view-larger-image-btn");
             });
 
             it("keeps the photo's modified time when it heals, so cached photo URLs stay valid", () => {
@@ -143,8 +142,8 @@ describe("API Private Photo - GUID file names", () => {
                 clearRecordGuid(type, id);
                 writeLegacyPhoto(dir, id);
                 storedGuid(type, id).should("eq", null);
-                cy.visit(page);
-                cy.get("#view-larger-image-btn").should("exist");
+                cy.freshAdminApiLogin();
+                cy.request(page).its("body").should("include", "view-larger-image-btn");
                 expectHealed();
             });
 
@@ -152,8 +151,8 @@ describe("API Private Photo - GUID file names", () => {
                 clearRecordGuid(type, id);
                 writeLegacyPhoto(dir, id);
                 storedGuid(type, id).should("eq", null);
-                cy.visit(list);
-                cy.location("pathname").then((pathname) => expect(stripBasePath(pathname)).to.eq(list));
+                cy.freshAdminApiLogin();
+                cy.request(list).its("status").should("eq", 200);
                 expectHealed();
             });
 
