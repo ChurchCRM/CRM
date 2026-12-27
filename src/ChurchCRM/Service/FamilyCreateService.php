@@ -104,6 +104,9 @@ final class FamilyCreateService
         return $family;
     }
 
+    /**
+     * @param array<string, mixed> $input
+     */
     private function normalize(array $input, User $user): array
     {
         $family = $this->normalizeFamily(is_array($input['family'] ?? null) ? $input['family'] : []);
@@ -145,6 +148,9 @@ final class FamilyCreateService
         ];
     }
 
+    /**
+     * @param array<string, mixed> $raw
+     */
     private function normalizeFamily(array $raw): array
     {
         $text = static fn (string $key, ?array $from = null): string => InputUtils::sanitizeText((string) (($from ?? $raw)[$key] ?? ''));

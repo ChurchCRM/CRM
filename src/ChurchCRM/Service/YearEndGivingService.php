@@ -116,8 +116,9 @@ class YearEndGivingService
      *   emailable: int,
      *   mailOnly: int,
      *   openDeposits: int,
-     *   undeposited: int,
-     *   unassigned: int
+     *   toConfirm: array<string, array{count: int, allocations: int, total: string, text: string, statements: array<int, array<string, mixed>>, more: int}>,
+     *   unassigned: int,
+     *   csvAnonymous: int
      * }
      */
     public static function overview(int $year): array
@@ -153,15 +154,9 @@ class YearEndGivingService
             'emailable' => $emailable,
             'mailOnly' => count($groups) - $emailable,
             'openDeposits' => self::openDeposits($year, $coveredThrough),
-            'undeposited' => PledgeQuery::create()
-                ->filterByPledgeOrPayment('Payment')
-                ->filterByDate(['min' => $dateStart, 'max' => $coveredThrough])
-                // A payment saved with no deposit has a NULL deposit id; 0 is the legacy form.
-                ->condition('noDeposit', 'Pledge.DepId IS NULL')
-                ->condition('zeroDeposit', 'Pledge.DepId = ?', 0)
-                ->where(['noDeposit', 'zeroDeposit'], Criteria::LOGICAL_OR)
-                ->count(),
+            'toConfirm' => GivingStatementService::paymentsToConfirm($criteria, $groups),
             'unassigned' => $unassigned,
+            'csvAnonymous' => GivingStatementService::csvAnonymousPaymentCount($criteria),
         ];
     }
 }

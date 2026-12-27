@@ -26,6 +26,59 @@ describe("API Private Group Operations", () => {
         });
     });
 
+    describe("Group member birth years", () => {
+        const className = `Birth year privacy ${Date.now()}`;
+        let classId;
+
+        before(() => {
+            cy.makePrivateAdminAPICall("POST", "/api/groups/", { groupName: className, isSundaySchool: true }, 200)
+                .then(({ body }) => {
+                    classId = body.Id;
+                    for (const personId of [104, 105]) {
+                        cy.makePrivateAdminAPICall("POST", `/api/groups/${classId}/addperson/${personId}`, { RoleID: 2 }, 200);
+                    }
+                });
+        });
+
+        after(() => {
+            if (classId) cy.makePrivateAdminAPICall("DELETE", `/api/groups/${classId}`, null, 200);
+        });
+
+        it("matches the person API for staff with and without Edit Records", () => {
+            for (const [request, hiddenYear] of [
+                [cy.makePrivateManageGroupsOnlyAPICall, null],
+                [cy.makePrivateEditRecordsAPICall, 1985],
+            ]) {
+                request("GET", `/api/groups/${classId}/members`, null, 200).then(({ body }) => {
+                    const people = body.Person2group2roleP2g2rs.map(({ Person }) => Person);
+                    expect(people.find(({ Id }) => Id === 105)).to.include({
+                        BirthMonth: 3, BirthDay: 30, BirthYear: hiddenYear,
+                    });
+                    expect(people.find(({ Id }) => Id === 104)).to.include({ BirthYear: 1980 });
+                    if (hiddenYear === null) {
+                        expect(JSON.stringify(people)).not.to.match(/"BirthYear":1985\b/);
+                    }
+                });
+                request("GET", "/api/person/105", null, 200).its("body.BirthYear").should("eq", hiddenYear);
+            }
+        });
+
+        it("applies the same rule to the Sunday School class list export", () => {
+            for (const [request, canSeeYear] of [
+                [cy.makePrivateManageGroupsOnlyAPICall, false],
+                [cy.makePrivateAdminAPICall, true],
+            ]) {
+                request("GET", "/api/groups/sundayschool/export/classlist", null, 200).then(({ body }) => {
+                    const rows = body.split(/\r?\n/).filter((line) => line.includes(className)).map((line) => line.split(","));
+                    expect(rows).to.have.length(2);
+                    expect(rows.find((row) => row[2] === "Mark")[4]).to.contain("1980");
+                    const maryBirthDate = rows.find((row) => row[2] === "Mary")[4];
+                    expect(maryBirthDate).to.equal(canSeeYear ? "03/30/1985" : "");
+                });
+            }
+        });
+    });
+
     describe("Group Member Operations", () => {
         // Person 1 is not a seeded member of group 1. The tests below add them,
         // so every membership this describe creates has to be removed again —

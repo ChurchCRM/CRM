@@ -267,13 +267,7 @@ class Menu
 
             foreach ($pluginMenuItems as $parentKey => $items) {
                 // Find the parent menu (case-insensitive match)
-                $parentMenu = null;
-                foreach ($menus as $menuKey => $menu) {
-                    if (strtolower($menuKey) === $parentKey) {
-                        $parentMenu = $menu;
-                        break;
-                    }
-                }
+                $parentMenu = array_find($menus, static fn (MenuItem $menu, string $menuKey): bool => strtolower($menuKey) === $parentKey);
 
                 if ($parentMenu === null) {
                     // Parent menu not found, skip these items
@@ -296,7 +290,7 @@ class Menu
                     }
                 }
             }
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // Don't let plugin errors break the menu
             // Silently fail - plugins may not be initialized yet
         }

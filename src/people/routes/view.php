@@ -278,7 +278,7 @@ $app->get('/view/{personID:[0-9]+}', function (Request $request, Response $respo
             'positionId' => $positionId,
             'positionName' => $positionNames[$positionId]
                 ?? (VolunteerPositionQuery::create()->findPk($positionId)?->getName()),
-            'scheduleName' => $schedule === null ? null : $schedule->getName(),
+            'scheduleName' => $schedule?->getName(),
             'ministryId' => $ministryId,
             'ministryName' => $ministryId === null ? null : ($ministryNames[$ministryId] ?? null),
             'status' => $assignment->getStatus(),

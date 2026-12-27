@@ -123,8 +123,8 @@ describe("Add Family wizard", () => {
                     expect(body.SecondIsMailing).to.eq(true);
                     expect(body.MailingAddress.Address1).to.eq("7 Mailing Street");
                 });
-                cy.makePrivateAdminAPICall("GET", `/api/groups/${selectedGroupId}/events`, null, 200).then(({ body }) => {
-                    const membership = (body || []).find((m) => m.Person?.FirstName === "Jordan");
+                cy.makePrivateAdminAPICall("GET", `/api/groups/${selectedGroupId}/members`, null, 200).then(({ body }) => {
+                    const membership = (body.Person2group2roleP2g2rs || []).find((m) => m.Person?.FirstName === "Jordan");
                     expect(membership, "Jordan's group membership").to.exist;
                     expect(Number(membership.RoleId)).to.eq(Number(selectedRoleId));
                 });

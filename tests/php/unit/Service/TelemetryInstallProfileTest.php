@@ -102,7 +102,7 @@ foreach (['production', 'demo', 'test'] as $profile) {
     TelemetryService::capturePageView('/people/person');
     TelemetryService::captureLogEvent(new LogRecord(new \DateTimeImmutable(), 'app', Level::Error, 'Error'));
     TelemetryService::captureUpgradeSqlDuration('7.8.3', 10, true);
-    TelemetryService::captureInstallFailure('schema_import_failed');
+    TelemetryService::captureInstallFailure($profile === 'production' ? 'schema_import_failed' : 'config_not_writable');
     TelemetryService::captureUpgradeFailure('7.8.3', 'RuntimeException');
     TelemetryService::captureUpgradeSqlError('7.8.3', 10, 'Database error');
     TelemetryService::captureUpgradeInterruption('7.8.3', 10);

@@ -222,4 +222,22 @@ describe("Standard User Settings Page", () => {
         cy.get("#tablePageLength").select("10");
         cy.wait("@resetTableSize");
     });
+
+    it("Shows the saved page length in a table dropdown", () => {
+        cy.setupAdminSession();
+        cy.intercept("POST", "**/api/user/*/setting/ui.table.size").as("saveSize");
+
+        for (const size of ["5", "15", "10"]) {
+            cy.visit("/account");
+            cy.get('#settingsNav a[href="#tab-appearance"]').click();
+            cy.get("#tablePageLength").then(($select) => {
+                if ($select.val() !== size) {
+                    cy.wrap($select).select(size);
+                    cy.wait("@saveSize");
+                }
+            });
+            cy.visit("/admin/system/users");
+            cy.get(".dt-length select").should("have.value", size);
+        }
+    });
 });

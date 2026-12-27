@@ -2,7 +2,7 @@
 
 use ChurchCRM\dto\SystemURLs;
 
-$statusCode = $statusCode ?? 500;
+$statusCode ??= 500;
 
 $statusTitle = match ($statusCode) {
     404     => gettext('Page Not Found'),
