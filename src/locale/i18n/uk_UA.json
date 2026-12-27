@@ -8518,5 +8518,69 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Відновлення не вдалося: ця база даних має власний тригер \"%s\", створений із набором символів %s.",
   "Select an event to check the cart in to.": "Виберіть подію, для якої потрібно зареєструвати кошик.",
   "The cause is this database, not the backup file.": "Причина — ця база даних, а не файл резервної копії.",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Змінилися відповідність стовпців або налаштування розбору, або ці записи ще не були перелічені. Перед тим як пропускати їх, перегляньте оновлений список записів, які неможливо прочитати."
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Змінилися відповідність стовпців або налаштування розбору, або ці записи ще не були перелічені. Перед тим як пропускати їх, перегляньте оновлений список записів, які неможливо прочитати.",
+  "A gift marked \"Not on a giving statement\" is not counted in the total or on your statements. Please contact the church office about it.": "Пожертву з позначкою «Не у звіті про пожертви» не враховано в загальній сумі та у ваших звітах. Зверніться щодо цього до церковного офісу.",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "Обидва рівні надсилають звіти про помилки, події встановлення/оновлення, відомості про систему та широкі діапазони чисельності людей і сімей (включно з нулем). Жоден не надсилає окремі записи.",
+  "Complete this form to unlock the rest of ChurchCRM.": "Заповніть цю форму, щоб розблокувати решту ChurchCRM.",
+  "Email address is not valid.": "Адреса електронної пошти недійсна.",
+  "External Person ID matches multiple people in ChurchCRM. Row will be skipped.": "Зовнішній ідентифікатор особи відповідає кільком людям у ChurchCRM. Рядок буде пропущено.",
+  "External Person ID matches multiple people in ChurchCRM: correct the External Person IDs stored in ChurchCRM so each person has their own ID, or add the group membership in ChurchCRM.": "Зовнішній ідентифікатор особи відповідає кільком людям у ChurchCRM: виправте зовнішні ідентифікатори осіб, збережені в ChurchCRM, щоб кожна особа мала власний ідентифікатор, або додайте членство в групі в ChurchCRM.",
+  "For values that can only be imported when a family is created, edit the family record. For other values, review the reason before retrying the import.": "Для значень, які можна імпортувати лише під час створення сім'ї, відредагуйте запис сім'ї. Для інших значень перегляньте причину, перш ніж повторювати імпорт.",
+  "Grid": "Сітка",
+  "Imported, on no deposit: %d": "Імпортовано, без депозиту: %d",
+  "Include the group name and the person’s External Person ID, full name, or separate first and last name columns. Add a role column if you have one.": "Укажіть назву групи та зовнішній ідентифікатор особи, повне ім'я або окремі стовпці імені та прізвища. Додайте стовпець ролі, якщо він у вас є.",
+  "Layout": "Макет",
+  "Left off statements as a problem: %d": "Не включено до звітів як проблемні: %d",
+  "List": "Список",
+  "Make the backup again with every table (Admin → Backup Database, or export the whole database in phpMyAdmin), then try again.": "Створіть резервну копію ще раз з усіма таблицями (Адміністрування → Резервна копія бази даних або експортуйте всю базу даних у phpMyAdmin), а потім спробуйте ще раз.",
+  "Map the group column and either a person column or both first and last name columns to continue.": "Зіставте стовпець групи та стовпець особи або обидва стовпці імені та прізвища, щоб продовжити.",
+  "Name already in ChurchCRM. Row will be skipped.": "Назва вже існує в ChurchCRM. Рядок буде пропущено.",
+  "No payment in this year is marked as a problem, waiting in an open deposit, or off a deposit.": "Жоден платіж цього року не позначено як проблемний, не очікує у відкритому депозиті й не перебуває поза депозитом.",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "Жоден рівень не надсилає окремі записи про людей чи сім'ї, відомості про жертводавців або пожертви, вміст, контактні дані церкви, вашу веб-адресу чи ім'я сервера.",
+  "Not on a giving statement": "Не у звіті про пожертви",
+  "On statements, to confirm: %d": "У звітах, до підтвердження: %d",
+  "Payments to Confirm": "Платежі до підтвердження",
+  "People and family counts as ranges, including empty tables": "Чисельність людей і сімей у вигляді діапазонів, включно з порожніми таблицями",
+  "Please fill in the required fields: %s.": "Заповніть обов'язкові поля: %s.",
+  "Postal Code": "Поштовий індекс",
+  "Province": "Область",
+  "Restore failed: the backup does not have these tables: %s. It looks like only part of the database was exported.": "Відновлення не вдалося: резервна копія не містить цих таблиць: %s. Схоже, було експортовано лише частину бази даних.",
+  "Sample group roster file": "Зразок файлу реєстру групи",
+  "State / Province": "Штат / Область",
+  "The record this row was reviewed against is no longer in ChurchCRM. Choose whether to include it.": "Запису, з яким звірявся цей рядок, більше немає в ChurchCRM. Виберіть, чи включати його.",
+  "This value is only imported for families created by this import": "Це значення імпортується лише для сімей, створених цим імпортом",
+  "This value is only imported on the row that creates the family": "Це значення імпортується лише в рядку, який створює сім'ю",
+  "Understand church size without sending records": "Розуміти розмір церкви, не надсилаючи записи",
+  "e.g., +44 20 7946 0958": "e.g., +44 20 7946 0958",
+  "not counted in the total": "не враховано в загальній сумі",
+  "%1$d credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is on the statements: confirm it cleared, then close the deposit.": {
+    "one": "%1$d платіж кредитною карткою або банківським дорученням (%2$s) перебуває в депозиті, який ще не закрито. Він є у звітах: підтвердьте, що його проведено, а потім закрийте депозит.",
+    "few": "%1$d платежі кредитною карткою або банківським дорученням (%2$s) перебувають у депозиті, який ще не закрито. Вони є у звітах: підтвердьте, що їх проведено, а потім закрийте депозит.",
+    "many": "%1$d платежів кредитною карткою або банківським дорученням (%2$s) перебувають у депозиті, який ще не закрито. Вони є у звітах: підтвердьте, що їх проведено, а потім закрийте депозит.",
+    "other": "%1$d платежі кредитною карткою або банківським дорученням (%2$s) перебувають у депозиті, який ще не закрито. Вони є у звітах: підтвердьте, що їх проведено, а потім закрийте депозит."
+  },
+  "%1$d imported payment (%2$s) is not on any deposit, as imported payments never are. It is on the statements.": {
+    "one": "%1$d імпортований платіж (%2$s) не належить до жодного депозиту, оскільки імпортовані платежі ніколи до них не належать. Він є у звітах.",
+    "few": "%1$d імпортовані платежі (%2$s) не належать до жодного депозиту, оскільки імпортовані платежі ніколи до них не належать. Вони є у звітах.",
+    "many": "%1$d імпортованих платежів (%2$s) не належать до жодного депозиту, оскільки імпортовані платежі ніколи до них не належать. Вони є у звітах.",
+    "other": "%1$d імпортовані платежі (%2$s) не належать до жодного депозиту, оскільки імпортовані платежі ніколи до них не належать. Вони є у звітах."
+  },
+  "%1$d payment (%2$s) is marked as a problem, so it is left off every statement and the CSV.": {
+    "one": "%1$d платіж (%2$s) позначено як проблемний, тому його не включено до жодного звіту та CSV.",
+    "few": "%1$d платежі (%2$s) позначено як проблемні, тому їх не включено до жодного звіту та CSV.",
+    "many": "%1$d платежів (%2$s) позначено як проблемні, тому їх не включено до жодного звіту та CSV.",
+    "other": "%1$d платежі (%2$s) позначено як проблемні, тому їх не включено до жодного звіту та CSV."
+  },
+  "%1$d payment (%2$s) is not on any deposit. It is on the statements: confirm it, or put it on a deposit.": {
+    "one": "%1$d платіж (%2$s) не належить до жодного депозиту. Він є у звітах: підтвердьте його або додайте до депозиту.",
+    "few": "%1$d платежі (%2$s) не належать до жодного депозиту. Вони є у звітах: підтвердьте їх або додайте до депозиту.",
+    "many": "%1$d платежів (%2$s) не належать до жодного депозиту. Вони є у звітах: підтвердьте їх або додайте до депозиту.",
+    "other": "%1$d платежі (%2$s) не належать до жодного депозиту. Вони є у звітах: підтвердьте їх або додайте до депозиту."
+  },
+  "%s and %d more": {
+    "one": "%s і ще %d",
+    "few": "%s і ще %d",
+    "many": "%s і ще %d",
+    "other": "%s і ще %d"
+  }
 }

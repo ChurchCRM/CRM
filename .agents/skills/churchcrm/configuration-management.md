@@ -11,7 +11,7 @@ complexity: "beginner"
 
 ## Where a New Setting Goes
 
-Define the `ConfigItem` in `SystemConfig::buildConfigs()` (that persists the value) and surface it in its area admin hub (`/admin/people` is the reference). There is no all-settings page. Internal state keys (e.g. `sTelemetryAskedVersion`) get no control. Placement and hub recipe: [settings-placement.md](./settings-placement.md).
+Define the `ConfigItem` in `SystemConfig::buildConfigs()` (that persists the value) and surface it in its area admin hub (`/admin/people` is the reference). There is no all-settings page. Internal state keys (e.g. `sSystemID`) get no control. Placement and hub recipe: [settings-placement.md](./settings-placement.md).
 
 ### Member Portal settings
 

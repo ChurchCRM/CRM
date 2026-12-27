@@ -288,7 +288,7 @@ class DemoDataService
                 SystemConfig::setValue($toggle, '1');
             } catch (Exception $e) {
                 $this->addWarning("Failed to enable {$toggle}", ['error' => $e->getMessage()]);
-                $logger->warning("Failed to enable {$toggle}", ['error' => $e->getMessage()]);
+                $logger->warning('Failed to enable a demo feature', ['toggle' => $toggle, 'error' => $e->getMessage()]);
             }
         }
 
@@ -1192,7 +1192,7 @@ class DemoDataService
     private function addWarning(string $message, array $context = []): void
     {
         $this->importResult['warnings'][] = $message;
-        $this->logger->warning($message, $context);
+        $this->logger->warning('Demo import warning', ['message' => $message] + $context);
     }
 
     /**

@@ -18,7 +18,6 @@ $makeGift = static function (int $id, int $familyId, int $personId): Pledge {
 };
 
 $method = new ReflectionMethod(GivingStatementService::class, 'statementKey');
-$method->setAccessible(true);
 
 $recipients = [
     'heads' => [
