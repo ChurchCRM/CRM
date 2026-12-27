@@ -127,8 +127,8 @@ class HookManager
                     call_user_func_array($callback, $args);
                 } catch (\Throwable $e) {
                     LoggerUtils::getAppLogger()->error(
-                        "Error executing action hook '$hookName' at priority $priority",
-                        ['exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()]
+                        'Error executing action hook',
+                        ['hook' => $hookName, 'priority' => $priority, 'exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()]
                     );
                 }
             }
@@ -204,8 +204,8 @@ class HookManager
                     $value = call_user_func_array($callback, [$value, ...$args]);
                 } catch (\Throwable $e) {
                     LoggerUtils::getAppLogger()->error(
-                        "Error executing filter hook '$hookName' at priority $priority",
-                        ['exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()]
+                        'Error executing filter hook',
+                        ['hook' => $hookName, 'priority' => $priority, 'exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()]
                     );
                 }
             }

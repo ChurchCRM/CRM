@@ -8368,5 +8368,54 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "还原失败：此数据库有一个自定义触发器 \"%s\"，它是使用字符集 %s 创建的。",
   "Select an event to check the cart in to.": "选择一个活动，将购物车中的人员签到到该活动。",
   "The cause is this database, not the backup file.": "原因是此数据库，而不是备份文件。",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "列匹配或解析设置已更改，或者这些记录尚未列出。在跳过无法读取的记录之前，请查看更新后的此类记录列表。"
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "列匹配或解析设置已更改，或者这些记录尚未列出。在跳过无法读取的记录之前，请查看更新后的此类记录列表。",
+  "A gift marked \"Not on a giving statement\" is not counted in the total or on your statements. Please contact the church office about it.": "一笔标记为“不在奉献报表上”的礼物不会计入总额，也不会出现在您的报表上。请就此联系教会办公室。",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "两个级别都会发送错误报告、安装/升级事件、系统信息，以及人数和家庭规模的大致范围（包括零）。两者都不会发送个人记录。",
+  "Complete this form to unlock the rest of ChurchCRM.": "填写此表单以解锁 ChurchCRM 的其余功能。",
+  "Email address is not valid.": "电子邮件地址无效。",
+  "External Person ID matches multiple people in ChurchCRM. Row will be skipped.": "外部人员 ID 与 ChurchCRM 中的多个人匹配。将跳过该行。",
+  "External Person ID matches multiple people in ChurchCRM: correct the External Person IDs stored in ChurchCRM so each person has their own ID, or add the group membership in ChurchCRM.": "外部人员 ID 与 ChurchCRM 中的多个人匹配：请更正 ChurchCRM 中存储的外部人员 ID，使每个人都有自己的 ID，或者在 ChurchCRM 中添加组成员资格。",
+  "For values that can only be imported when a family is created, edit the family record. For other values, review the reason before retrying the import.": "对于只能在创建家庭时导入的值，请编辑家庭记录。对于其他值，请在重试导入之前查看原因。",
+  "Grid": "网格",
+  "Imported, on no deposit: %d": "已导入，不在存款中：%d",
+  "Include the group name and the person’s External Person ID, full name, or separate first and last name columns. Add a role column if you have one.": "请包括组名以及该人员的外部人员 ID、全名，或分开的名字和姓氏列。如果有角色列，也请添加。",
+  "Layout": "布局",
+  "Left off statements as a problem: %d": "因有问题而未列入报表：%d",
+  "List": "列表",
+  "Make the backup again with every table (Admin → Backup Database, or export the whole database in phpMyAdmin), then try again.": "请使用每个表重新进行备份（管理 → 备份数据库，或在 phpMyAdmin 中导出整个数据库），然后重试。",
+  "Map the group column and either a person column or both first and last name columns to continue.": "请映射组列以及人员列，或名字和姓氏两列，以继续。",
+  "Name already in ChurchCRM. Row will be skipped.": "该名称已存在于 ChurchCRM 中。将跳过该行。",
+  "No payment in this year is marked as a problem, waiting in an open deposit, or off a deposit.": "今年没有任何付款被标记为有问题、在未关闭的存款中等待，或不在存款中。",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "任何级别都不会发送个人或家庭的个人记录、捐赠者或奉献详情、内容、教会联系方式、您的网址或服务器名称。",
+  "Not on a giving statement": "不在奉献报表上",
+  "On statements, to confirm: %d": "在报表上，待确认：%d",
+  "Payments to Confirm": "待确认的付款",
+  "People and family counts as ranges, including empty tables": "人数和家庭数量以范围表示，包括空表",
+  "Please fill in the required fields: %s.": "请填写必填字段：%s。",
+  "Postal Code": "邮政编码",
+  "Province": "省",
+  "Restore failed: the backup does not have these tables: %s. It looks like only part of the database was exported.": "恢复失败：备份中没有这些表：%s。看起来只导出了数据库的一部分。",
+  "Sample group roster file": "示例组名单文件",
+  "State / Province": "州 / 省",
+  "The record this row was reviewed against is no longer in ChurchCRM. Choose whether to include it.": "该行所对照审核的记录已不在 ChurchCRM 中。请选择是否包括它。",
+  "This value is only imported for families created by this import": "此值仅针对由此次导入创建的家庭导入",
+  "This value is only imported on the row that creates the family": "此值仅在创建家庭的那一行导入",
+  "Understand church size without sending records": "无需发送记录即可了解教会的规模",
+  "e.g., +44 20 7946 0958": "e.g., +44 20 7946 0958",
+  "not counted in the total": "未计入总额",
+  "%1$d credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is on the statements: confirm it cleared, then close the deposit.": {
+    "other": "%1$d 笔信用卡或银行汇票付款（%2$s）所在的存款尚未关闭。它们已列在报表上：请确认已入账，然后关闭该存款。"
+  },
+  "%1$d imported payment (%2$s) is not on any deposit, as imported payments never are. It is on the statements.": {
+    "other": "%1$d 笔导入的付款（%2$s）不在任何存款中，因为导入的付款从来都不会在存款中。它们已列在报表上。"
+  },
+  "%1$d payment (%2$s) is marked as a problem, so it is left off every statement and the CSV.": {
+    "other": "%1$d 笔付款（%2$s）被标记为有问题，因此不会列在任何报表和 CSV 中。"
+  },
+  "%1$d payment (%2$s) is not on any deposit. It is on the statements: confirm it, or put it on a deposit.": {
+    "other": "%1$d 笔付款（%2$s）不在任何存款中。它们已列在报表上：请确认它们，或将它们放入存款中。"
+  },
+  "%s and %d more": {
+    "other": "%s 以及另外 %d 个"
+  }
 }

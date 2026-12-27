@@ -75,7 +75,7 @@ class MailChimpService
                 return true;
             }
         } catch (\Throwable $e) {
-            LoggerUtils::getAppLogger()->warning('MailChimp connection check failed: ' . $e->getMessage());
+            LoggerUtils::getAppLogger()->warning('MailChimp connection check failed', ['exception' => $e]);
         }
 
         return false;
@@ -102,7 +102,7 @@ class MailChimpService
                 'last_login' => $info['last_login'] ?? null,
             ];
         } catch (\Throwable $e) {
-            LoggerUtils::getAppLogger()->warning('Failed to get MailChimp account info: ' . $e->getMessage());
+            LoggerUtils::getAppLogger()->warning('Failed to get MailChimp account info', ['exception' => $e]);
             return [];
         }
     }
@@ -191,9 +191,9 @@ class MailChimpService
                 return true;
             }
 
-            LoggerUtils::getAppLogger()->warning("Failed to subscribe {$person->getEmail()}:" . $this->client->getLastError());
+            LoggerUtils::getAppLogger()->warning('Failed to subscribe a person', ['personId' => $person->getId(), 'error' => $this->client->getLastError()]);
         } catch (\Throwable $e) {
-            LoggerUtils::getAppLogger()->error("Exception subscribing {$person->getEmail()}:" . $e->getMessage());
+            LoggerUtils::getAppLogger()->error('Exception subscribing a person', ['personId' => $person->getId(), 'exception' => $e]);
         }
 
         return false;
@@ -219,7 +219,7 @@ class MailChimpService
                 return true;
             }
         } catch (\Throwable $e) {
-            LoggerUtils::getAppLogger()->error("Exception unsubscribing $email:" . $e->getMessage());
+            LoggerUtils::getAppLogger()->error('Exception unsubscribing an address', ['exception' => $e]);
         }
 
         return false;

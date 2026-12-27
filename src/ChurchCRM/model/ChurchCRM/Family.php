@@ -967,7 +967,7 @@ class Family extends BaseFamily implements PhotoInterface
         $email = new FamilyVerificationEmail($recipients['emails'], $this->getName());
         $email->setLogContext(null, (int) $this->getId(), (int) AuthenticationManager::getCurrentUser()->getId());
         if (!$email->send()) {
-            LoggerUtils::getAppLogger()->error($email->getError());
+            LoggerUtils::getAppLogger()->error('Family verification email failed', ['familyId' => $this->getId(), 'error' => $email->getError()]);
 
             throw new \Exception($email->getError());
         }

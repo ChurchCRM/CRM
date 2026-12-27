@@ -51,7 +51,7 @@ class FinanceDepositSearchResultProvider extends BaseSearchResultProvider
                 }
             }
         } catch (\Exception $e) {
-            LoggerUtils::getAppLogger()->warning($e->getMessage());
+            LoggerUtils::getAppLogger()->warning('Deposit search failed', ['exception' => $e]);
         }
 
         return $searchResults;

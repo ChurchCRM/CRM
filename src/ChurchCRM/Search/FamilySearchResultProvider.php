@@ -53,7 +53,7 @@ class FamilySearchResultProvider extends BaseSearchResultProvider
 
             return $searchResults;
         } catch (\Exception $e) {
-            LoggerUtils::getAppLogger()->warning($e->getMessage(), ['exception' => $e]);
+            LoggerUtils::getAppLogger()->warning('Family search failed', ['exception' => $e]);
             throw $e;
         }
     }
@@ -86,7 +86,7 @@ class FamilySearchResultProvider extends BaseSearchResultProvider
                 $searchResults[] = new SearchResult('family-custom-prop-' . $id, $family->getFamilyString(SystemConfig::getBooleanValue('bSearchIncludeFamilyHOH')), $family->getViewURI());
             }
         } catch (\Exception $e) {
-            LoggerUtils::getAppLogger()->warning($e->getMessage());
+            LoggerUtils::getAppLogger()->warning('Family custom field search failed', ['exception' => $e]);
         }
 
         return $searchResults;

@@ -45,19 +45,19 @@ abstract class AbstractHttpGeocoder implements GeocoderProviderInterface
         $status = self::statusFrom($responseHeaders);
 
         if ($body === false || $status === 0) {
-            $this->logger->warning('Geocoding: ' . $this->getName() . ' request failed (no response)');
+            $this->logger->warning('Geocoding: request failed (no response)', ['provider' => $this->getName()]);
             return new GeocoderHttpResponse(0, null);
         }
 
         $retryAfter = self::retryAfterFrom($responseHeaders);
         if ($status < 200 || $status >= 300) {
-            $this->logger->warning('Geocoding: ' . $this->getName() . ' answered HTTP ' . $status);
+            $this->logger->warning('Geocoding: provider answered with an HTTP error', ['provider' => $this->getName(), 'status' => $status]);
             return new GeocoderHttpResponse($status, null, $retryAfter);
         }
 
         $decoded = json_decode($body, true, 512);
         if (!\is_array($decoded)) {
-            $this->logger->warning('Geocoding: ' . $this->getName() . ' returned an unreadable response');
+            $this->logger->warning('Geocoding: provider returned an unreadable response', ['provider' => $this->getName()]);
             return new GeocoderHttpResponse($status, null, $retryAfter);
         }
 
