@@ -892,7 +892,40 @@ describe('02 - Demo Data Import', () => {
             loginAsAdmin();
         });
 
-        it('preserves existing families, people, giving, ministries and calendars when reloaded', () => {
+        it('preserves existing families, people, giving, ministries, calendars and dates when reloaded', () => {
+            let baptism;
+            let dedication;
+            let datePath;
+            let sample;
+            let csrf;
+            cy.sessionCsrfToken().then((token) => { csrf = token; });
+            const changeType = (type, body) => cy.request({
+                method: 'PATCH',
+                url: `/admin/api/important-date-types/${type.id}`,
+                headers: { 'X-CSRF-Token': csrf },
+                body,
+            });
+            const editSample = (body) => cy.request({
+                method: 'PUT',
+                url: datePath,
+                headers: { 'X-CSRF-Token': csrf },
+                body,
+            });
+            cy.request('/admin/api/important-date-types').its('body.types').then((types) => {
+                baptism = types.find((type) => type.key === 'baptism');
+                dedication = types.find((type) => type.key === 'dedication');
+                changeType(baptism, { active: false, showOnCalendar: false });
+                changeType(dedication, { allowMultiple: true });
+            });
+            cy.request('/api/persons/search/rebecca.garcia@demo.churchcrm.io').its('body.0.objid').then((id) => {
+                const path = `/api/person/${id}/important-dates`;
+                cy.request(path).its('body.dates').then((dates) => {
+                    sample = dates.find((date) => date.typeId === baptism.id);
+                    expect(sample).to.include({ month: 2, day: 29, year: 2004 });
+                    datePath = `${path}/${sample.id}`;
+                    editSample({ month: 3, day: 1, year: 2004, note: 'Corrected from church register' });
+                });
+            });
             cy.request('/api/deposits/dashboard?all=1').then(({ body }) => {
                 const deposit = body.at(-1);
                 cy.request('POST', `/api/deposits/${deposit.Id}`, {
@@ -918,6 +951,24 @@ describe('02 - Demo Data Import', () => {
                 expect(imported.deposits).to.eq(0);
                 expect(imported.payments).to.eq(0);
                 expect(imported.users, 'new demo user accounts').to.eq(0);
+                expect(imported.important_dates, 'new demo important dates').to.eq(0);
+            });
+            cy.request('/admin/api/important-date-types').its('body.types').then((types) => {
+                expect(types.find((type) => type.id === baptism.id)).to.include({
+                    active: false, showOnCalendar: false, usage: baptism.usage,
+                });
+                expect(types.find((type) => type.id === dedication.id)).to.include({ allowMultiple: true, usage: dedication.usage });
+                changeType(baptism, { active: baptism.active, showOnCalendar: baptism.showOnCalendar });
+                changeType(dedication, { allowMultiple: dedication.allowMultiple });
+            });
+            cy.then(() => {
+                const ownerPath = datePath.slice(0, datePath.lastIndexOf('/'));
+                cy.request(ownerPath).its('body.dates').then((dates) => {
+                    expect(dates.find((date) => date.id === sample.id && date.typeId === baptism.id)).to.include({
+                        month: 3, day: 1, year: 2004, note: 'Corrected from church register',
+                    });
+                });
+                editSample({ month: sample.month, day: sample.day, year: sample.year, note: sample.note });
             });
             cy.visit('/admin/system/users');
             accountRow('laura.lee').find('td:nth-child(6)').should('contain.text', 'Locked');

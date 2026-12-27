@@ -6,6 +6,7 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\Authentication\SignInThrottle;
 use ChurchCRM\model\ChurchCRM\Calendar;
 use ChurchCRM\model\ChurchCRM\CalendarQuery;
+use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\model\ChurchCRM\DonatedItem;
 use ChurchCRM\model\ChurchCRM\DonationFund;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
@@ -83,6 +84,8 @@ class DemoDataService
 {
     private const string DATA_PATH = __DIR__ . '/../../admin/demo';
 
+    public const string IMPORTANT_DATES_STATE = 'sDemoImportantDatesState';
+
     private const int GROUP_ROSTER_SEED = 12121;
 
     private const int PORTRAIT_REFERENCE_YEAR = 2026;
@@ -134,6 +137,8 @@ class DemoDataService
 
     private array $familyMap = [];
     private array $personMap = [];
+    /** @var array<string, Family|Person> fixture external ID to the resolved record */
+    private array $congregationRecords = [];
     private array $groupMap = [];
     private array $groupNameToId = [];
     /** @var array<string,int> person email (lowercase) → person DB id */
@@ -162,7 +167,13 @@ class DemoDataService
             $this->importSystemConfig();
             $canada = $profile === DemoCanadaService::PROFILE ? new DemoCanadaService() : null;
             $canada?->configure();
-            SystemConfig::setValue('sInstallDataProfile', 'demo');
+            $connection = Propel::getWriteConnection(GroupTableMap::DATABASE_NAME);
+            $connection->transaction(function () use ($reloadingDemo, $connection): void {
+                if (!$reloadingDemo && !ConfigQuery::create()->filterByName(self::IMPORTANT_DATES_STATE)->lockForUpdate()->exists($connection)) {
+                    SystemConfig::setValue(self::IMPORTANT_DATES_STATE, 'pending', true);
+                }
+                SystemConfig::setValue('sInstallDataProfile', 'demo');
+            });
 
             VolunteerEventService::addOtherEventType();
 
@@ -170,10 +181,9 @@ class DemoDataService
             $emailMap = $this->importCongregation($today, $reloadingDemo, $isFreshInstall);
             $this->personEmailToId = $emailMap;
 
-            $this->importImportantDates();
+            $this->importImportantDates($connection, $isFreshInstall && !$reloadingDemo);
             $this->importGroups($emailMap, $today);
             $calendars = $this->importCalendars();
-            $connection = Propel::getWriteConnection(GroupTableMap::DATABASE_NAME);
             $connection->transaction(fn () => $this->importEvents($calendars, $connection));
             $this->importVolunteers($emailMap);
             // Accounts with staff access are only added where every person is demo data.
@@ -414,6 +424,9 @@ class DemoDataService
                     $this->backfillDemoExternalId($family, $famData['externalId'] ?? null);
                 }
                 $this->familyMap[$family->getId()] = $family;
+                if (!empty($famData['externalId'])) {
+                    $this->congregationRecords[$famData['externalId']] = $family;
+                }
                 $familySelfRegistered = !empty($famData['selfRegistered']);
                 $familyNeedsReview = $familySelfRegistered && ($famData['needsReview'] ?? true);
 
@@ -430,6 +443,9 @@ class DemoDataService
                         if ($existingPerson !== null) {
                             $this->backfillDemoExternalId($existingPerson, $m['externalId'] ?? null);
                             $this->personMap[$existingPerson->getId()] = $existingPerson;
+                            if (!empty($m['externalId'])) {
+                                $this->congregationRecords[$m['externalId']] = $existingPerson;
+                            }
                             continue;
                         }
                         $person = new Person();
@@ -480,6 +496,9 @@ class DemoDataService
                         $this->applyDemoGrade($person, $schoolYearStart);
                         $this->saveDemoPerson($person, $wantedEnvelope);
                         $this->personMap[$person->getId()] = $person;
+                        if (!empty($m['externalId'])) {
+                            $this->congregationRecords[$m['externalId']] = $person;
+                        }
                         $this->importResult['imported']['people']++;
 
                         $this->importDemoPortrait($person, self::personPortrait($m));
@@ -1919,12 +1938,7 @@ class DemoDataService
         }
     }
 
-    /**
-     * Baptisms, dedications, confirmations and house blessings from important-dates.json.
-     * Families are the named demo households, matched by external id. A missing
-     * suggested type is added first, and a turned-off one is turned on.
-     */
-    private function importImportantDates(): void
+    private function importImportantDates(ConnectionInterface $con, bool $activatePresets): void
     {
         $data = $this->loadJsonFile('important-dates.json');
         $user = AuthenticationManager::getCurrentUser();
@@ -1932,62 +1946,74 @@ class DemoDataService
             return;
         }
 
-        $service = new ImportantDateService();
-        $typeIds = [];
-        $typeId = function (string $key) use ($service, &$typeIds): ?int {
-            if (!array_key_exists($key, $typeIds)) {
-                $type = ImportantDateTypeQuery::create()->findOneByKey($key);
-                if ($type === null && isset(ImportantDateService::presets()[$key])) {
-                    $type = $service->createType('', '', false, true, $key);
-                } elseif ($type !== null && !$type->getActive()) {
-                    $service->updateType($type, ['active' => true]);
+        $imported = $con->transaction(function () use ($data, $user, $con, $activatePresets): int {
+            $state = ConfigQuery::create()->filterByName(self::IMPORTANT_DATES_STATE);
+            // The batch and its receipt commit together. A legacy demo has no receipt and
+            // may already contain staff corrections, so leave its existing dates alone.
+            if ($state->lockForUpdate()->select(['Value'])->findOne($con) !== 'pending') {
+                return 0;
+            }
+
+            $samples = [];
+            $typeKeys = [];
+            $familyIds = [];
+            $personIds = [(int) $user->getId()];
+            foreach (['families' => Family::class, 'people' => Person::class] as $group => $ownerClass) {
+                foreach ($data[$group] ?? [] as $entry) {
+                    $fixtureId = $entry['externalId'];
+                    $owner = $this->congregationRecords[$fixtureId] ?? null;
+                    if (!$owner instanceof $ownerClass) {
+                        $this->addWarning("Important date skipped: fixture '{$fixtureId}' was not resolved");
+                        continue;
+                    }
+                    $samples[] = [$owner, $entry];
+                    $typeKeys[$entry['type']] = true;
+                    if ($owner instanceof Family) {
+                        $familyIds[] = (int) $owner->getId();
+                    } else {
+                        $personIds[] = (int) $owner->getId();
+                    }
                 }
-                $typeIds[$key] = $type?->getId();
             }
 
-            return $typeIds[$key];
-        };
-        $date = static fn (array $entry, ?int $id): array => [
-            'typeId' => $id,
-            'month'  => $entry['month'] ?? null,
-            'day'    => $entry['day'] ?? null,
-            'year'   => $entry['year'] ?? null,
-            'note'   => $entry['note'] ?? null,
-        ];
-        $familyFor = static function (array $entry): ?Family {
-            $externalId = trim((string) ($entry['externalId'] ?? ''));
+            sort($familyIds);
+            foreach (array_unique($familyIds) as $id) {
+                PersonDeletionService::lockFamily($id, $con);
+            }
+            PersonDeletionService::lockPeople($personIds, $con);
 
-            return $externalId === '' ? null : FamilyQuery::create()->findOneByExternalId($externalId);
-        };
+            $service = new ImportantDateService();
+            $typesByKey = [];
+            if ($samples !== []) {
+                $ids = ImportantDateTypeQuery::create()->filterByKey(array_keys($typeKeys))->select(['Id'])->find($con)->getData();
+                foreach (ImportantDateTypeQuery::create()->filterById($ids)->orderById()->lockForUpdate()->find($con) as $type) {
+                    if ($activatePresets && !$type->getActive()) {
+                        $type = $service->updateType($type, ['active' => true]);
+                    }
+                    $typesByKey[$type->getKey()] = $type->getId();
+                }
+            }
 
-        foreach ($data['people'] ?? [] as $entry) {
-            $family = $familyFor($entry);
-            $people = $family === null ? [] : PersonQuery::create()->filterByFamId($family->getId())->filterByFirstName($entry['firstName'] ?? '')->find();
-            if (count($people) !== 1) {
-                $this->addWarning("Important date skipped: {$entry['firstName']} in '{$entry['externalId']}' not found once");
-                continue;
+            $imported = 0;
+            foreach ($samples as [$owner, $entry]) {
+                $entry['typeId'] = $typesByKey[$entry['type']] ?? null;
+                try {
+                    if ($owner instanceof Person) {
+                        $service->addPersonDate($owner, $entry, $user);
+                    } else {
+                        $service->addFamilyDate($owner, $entry, $user);
+                    }
+                    $imported++;
+                } catch (ImportantDateRefusedException $e) {
+                    $this->addWarning("Important date skipped for fixture '{$entry['externalId']}': {$e->getMessage()}");
+                }
             }
-            try {
-                $service->addPersonDate($people[0], $date($entry, $typeId((string) $entry['type'])), $user);
-                $this->importResult['imported']['important_dates']++;
-            } catch (ImportantDateRefusedException $e) {
-                $this->addWarning("Important date skipped for {$entry['firstName']}: {$e->getMessage()}");
-            }
-        }
 
-        foreach ($data['families'] ?? [] as $entry) {
-            $family = $familyFor($entry);
-            if ($family === null) {
-                $this->addWarning("Important date skipped: family '{$entry['externalId']}' not found");
-                continue;
-            }
-            try {
-                $service->addFamilyDate($family, $date($entry, $typeId((string) $entry['type'])), $user);
-                $this->importResult['imported']['important_dates']++;
-            } catch (ImportantDateRefusedException $e) {
-                $this->addWarning("Important date skipped for family '{$entry['externalId']}': {$e->getMessage()}");
-            }
-        }
+            ConfigQuery::create()->filterByName(self::IMPORTANT_DATES_STATE)->update(['Value' => 'complete'], $con);
+
+            return $imported;
+        });
+        $this->importResult['imported']['important_dates'] = $imported;
     }
 
     private function loadJsonFile(string $filename): ?array
