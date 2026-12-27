@@ -197,7 +197,7 @@ $app->post('/{groupID:[0-9]+}/properties/form', function (Request $request, Resp
                         ->setName($newFieldName)
                         ->setDescription($newFieldDesc)
                         ->setTypeId($newFieldType);
-                    if ($newFieldType == 12) {
+                    if ($newFieldType === 12) {
                         $maxList = ListOptionQuery::create()->orderById(Criteria::DESC)->findOne();
                         $maxListId = (int) ($maxList?->getId() ?? 0);
                         $newListID = $maxListId > 9 ? $maxListId + 1 : 10;
