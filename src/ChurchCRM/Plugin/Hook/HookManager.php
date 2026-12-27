@@ -69,9 +69,7 @@ class HookManager
      */
     public static function addAction(string $hookName, callable $callback, int $priority = 10): void
     {
-        if (!isset(self::$actions[$hookName])) {
-            self::$actions[$hookName] = [];
-        }
+        self::$actions[$hookName] ??= [];
         if (!isset(self::$actions[$hookName][$priority])) {
             self::$actions[$hookName][$priority] = [];
         }
@@ -111,9 +109,7 @@ class HookManager
     {
         self::$currentHooks[] = $hookName;
 
-        if (!isset(self::$actionCounts[$hookName])) {
-            self::$actionCounts[$hookName] = 0;
-        }
+        self::$actionCounts[$hookName] ??= 0;
         self::$actionCounts[$hookName]++;
 
         if (!isset(self::$actions[$hookName])) {
@@ -150,9 +146,7 @@ class HookManager
      */
     public static function addFilter(string $hookName, callable $callback, int $priority = 10): void
     {
-        if (!isset(self::$filters[$hookName])) {
-            self::$filters[$hookName] = [];
-        }
+        self::$filters[$hookName] ??= [];
         if (!isset(self::$filters[$hookName][$priority])) {
             self::$filters[$hookName][$priority] = [];
         }

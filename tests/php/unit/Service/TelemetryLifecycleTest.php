@@ -175,6 +175,7 @@ Assert::false(array_key_exists('error_detail', $GLOBALS['lifecyclePayloads'][0][
 Assert::false(array_key_exists('upgrade_script', $GLOBALS['lifecyclePayloads'][0]['properties']));
 Assert::false(array_key_exists('error_detail', $GLOBALS['lifecyclePayloads'][1]['properties']));
 
+(new \ReflectionProperty(\ChurchCRM\Service\TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 $GLOBALS['lifecyclePayloads'] = [];
 TelemetryService::captureInstallFailure('schema_import_failed');
 TelemetryService::captureInstallFailure('SQLSTATE[42000] church data');
@@ -185,6 +186,7 @@ Assert::same($GLOBALS['lifecyclePayloads'][0]['distinct_id'], $GLOBALS['lifecycl
 Assert::false(array_key_exists('database_error', $GLOBALS['lifecyclePayloads'][0]['properties']));
 
 $configs->setValue(null, ['sTelemetryLevel' => $value('none'), 'sInstallDataProfile' => $value('production'), 'sLanguage' => $value('en_US')]);
+(new \ReflectionProperty(\ChurchCRM\Service\TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 $GLOBALS['lifecyclePayloads'] = [];
 TelemetryService::captureInstallFailure('schema_import_failed');
 Assert::same('church-guid', $GLOBALS['lifecyclePayloads'][0]['distinct_id']);
@@ -206,6 +208,7 @@ Assert::same('10.11', $base['database_version']);
 Assert::same(PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION, $base['php_version']);
 
 // A caller-supplied server version wins over the connection's own version.
+(new \ReflectionProperty(\ChurchCRM\Service\TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 $GLOBALS['lifecyclePayloads'] = [];
 TelemetryService::captureInstallFailure('other', '8.4.5-private-host');
 Assert::same('mysql', $GLOBALS['lifecyclePayloads'][0]['properties']['database_engine']);

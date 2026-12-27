@@ -304,7 +304,7 @@ class OpenLPPlugin extends AbstractPlugin
                 'success' => true,
                 'message' => gettext('Connected to OpenLP server successfully.'),
             ];
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             return [
                 'success' => false,
                 'message' => gettext('Failed to connect to OpenLP server.'),

@@ -29,6 +29,7 @@ class AdvancedDepositService
     ];
 
     /**
+     * @param array<string, mixed> $query
      * @return array{sort: string, detail: string, datetype: string, dateStart: string, dateEnd: string, depositId: int, fundIds: int[], familyIds: int[], classIds: int[], methods: string[]}
      */
     public static function criteriaFromQuery(array $query): array
@@ -69,6 +70,7 @@ class AdvancedDepositService
     /**
      * One entry per payment, in the order the sort asks for.
      *
+     * @param array<string, mixed> $criteria
      * @return array<int, array<string, int|string>>
      */
     public static function records(array $criteria): array
@@ -120,6 +122,7 @@ class AdvancedDepositService
      * Template data: groups with preformatted rows and totals.
      *
      * @param array<int, array<string, int|string>> $records
+     * @param array<string, mixed> $criteria
      */
     public static function document(array $records, array $criteria): array
     {
@@ -319,6 +322,7 @@ class AdvancedDepositService
     }
 
     /**
+     * @param array<string, mixed> $criteria
      * @return string[]
      */
     private static function summaryLines(array $criteria): array
@@ -359,6 +363,9 @@ class AdvancedDepositService
         return CurrencyFormatter::format($cents / 100);
     }
 
+    /**
+     * @param array<string, mixed> $query
+     */
     private static function scalar(array $query, string $key): string
     {
         return is_scalar($query[$key] ?? null) ? (string) $query[$key] : '';

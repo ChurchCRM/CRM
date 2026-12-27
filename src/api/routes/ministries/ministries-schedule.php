@@ -196,14 +196,14 @@ function volunteerScheduleToArray(VolunteerSchedule $schedule): array
         'name' => $schedule->getName(),
         'linkMode' => $schedule->getLinkMode(),
         'eventTypeId' => $schedule->getEventTypeId() === null ? null : (int) $schedule->getEventTypeId(),
-        'eventTypeName' => $eventType !== null ? $eventType->getName() : null,
+        'eventTypeName' => $eventType?->getName(),
         'titleFilter' => $schedule->getTitleFilter(),
         'groupId' => $group === null ? null : (int) $group->getId(),
-        'groupName' => $group === null ? null : $group->getName(),
+        'groupName' => $group?->getName(),
         'groupSundaySchool' => $group !== null && (int) $group->getType() === VolunteerScheduleService::SUNDAY_SCHOOL_GROUP_TYPE,
         'eventId' => $event === null ? null : (int) $event->getId(),
-        'eventTitle' => $event === null ? null : $event->getTitle(),
-        'eventStart' => $event === null ? null : $event->getStart('Y-m-d H:i:s'),
+        'eventTitle' => $event?->getTitle(),
+        'eventStart' => $event?->getStart('Y-m-d H:i:s'),
         'startOffsetMinutes' => (int) $schedule->getStartOffsetMinutes(),
         'endOffsetMinutes' => (int) $schedule->getEndOffsetMinutes(),
         'windowStart' => $schedule->getWindowStart('Y-m-d'),
@@ -221,6 +221,8 @@ function volunteerScheduleToArray(VolunteerSchedule $schedule): array
  * One occurrence for the wire. `start` / `end` are the volunteers' times, resolved by
  * VolunteerScheduleService::resolveOccurrenceWindow() from the anchored event plus the
  * schedule's offsets (D20, D21); both are null once the event was deleted.
+ *
+ * @param array<string, mixed> $counts
  */
 function volunteerOccurrenceToArray(
     VolunteerOccurrence $occurrence,
@@ -249,7 +251,7 @@ function volunteerOccurrenceToArray(
     return [
         'id' => (int) $occurrence->getId(),
         'scheduleId' => (int) $occurrence->getScheduleId(),
-        'scheduleName' => $schedule !== null ? $schedule->getName() : null,
+        'scheduleName' => $schedule?->getName(),
         'scheduleOneOff' => $schedule !== null && (bool) $schedule->getOneOff(),
         'ministryId' => $schedule !== null ? (int) $schedule->getMinistryId() : null,
         'teamId' => $schedule !== null ? (int) $schedule->getTeamId() : null,
@@ -316,6 +318,8 @@ function volunteerOccurrenceGapList(array $counts): array
 /**
  * One requirement for the wire. `source` says which level the row came from, so a staffing
  * screen can show "overridden for this week" without re-deriving the merge.
+ *
+ * @param array<string, mixed> $counts
  */
 function volunteerRequirementToArray(VolunteerRequirement $requirement, array $counts = []): array
 {
@@ -327,7 +331,7 @@ function volunteerRequirementToArray(VolunteerRequirement $requirement, array $c
         'scheduleId' => $requirement->getScheduleId() === null ? null : (int) $requirement->getScheduleId(),
         'occurrenceId' => $requirement->getOccurrenceId() === null ? null : (int) $requirement->getOccurrenceId(),
         'positionId' => (int) $requirement->getPositionId(),
-        'positionName' => $position !== null ? $position->getName() : null,
+        'positionName' => $position?->getName(),
         'minCount' => (int) $requirement->getMinCount(),
         'maxCount' => $requirement->getMaxCount() === null ? null : (int) $requirement->getMaxCount(),
         'notes' => $requirement->getNotes(),
@@ -980,7 +984,7 @@ function listVolunteerOccurrenceRequirements(Request $request, Response $respons
     return SlimUtils::renderJSON($response, [
         'occurrenceId' => (int) $occurrence->getId(),
         'scheduleId' => $schedule === null ? null : (int) $schedule->getId(),
-        'scheduleName' => $schedule === null ? null : $schedule->getName(),
+        'scheduleName' => $schedule?->getName(),
         'requirements' => array_map('volunteerRequirementToArray', array_values($effective)),
         'overridden' => volunteerRequirementsAreOverridden($effective),
         'positions' => volunteerCandidatePositions($schedule),
@@ -1092,13 +1096,7 @@ function volunteerRenderEffectiveRequirements(Response $response, VolunteerOccur
  */
 function volunteerRequirementsAreOverridden(array $effective): bool
 {
-    foreach ($effective as $requirement) {
-        if ($requirement->getOccurrenceId() !== null) {
-            return true;
-        }
-    }
-
-    return false;
+    return array_any($effective, static fn (VolunteerRequirement $requirement): bool => $requirement->getOccurrenceId() !== null);
 }
 
 /**
@@ -1210,6 +1208,7 @@ function volunteerUpsertRequirement(
  *     @OA\Response(response=404, description="No such requirement"),
  *     @OA\Response(response=200, description="Deleted")
  * )
+ * @param array<string, mixed> $args
  */
 function deleteVolunteerRequirement(Request $request, Response $response, array $args): Response
 {

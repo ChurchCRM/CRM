@@ -1,10 +1,12 @@
+import ApexCharts from "apexcharts";
 import { confirmAction, promptAction } from "./common/confirm-action";
+import { escapeHtml } from "./utils/escape-html";
 
 /**
  * Deposit editor (/finance/deposit/{id}).
  * Config comes from window.depositEditorConfig (see finance/views/deposits/editor.php).
- * Webpack entry (skin/v2/finance-deposit-editor.min.js). i18next, DataTables, bootbox
- * and ApexCharts come from the global skin bundle.
+ * Webpack entry (skin/v2/finance-deposit-editor.min.js). i18next, DataTables and bootbox
+ * come from the global skin bundle.
  */
 (() => {
   const config = window.depositEditorConfig;
@@ -258,7 +260,7 @@ import { confirmAction, promptAction } from "./common/confirm-action";
         .fail((jqXHR) => {
           const message =
             jqXHR.responseJSON?.message || i18next.t("There was a problem retrieving the requested object");
-          window.CRM.notify(message, { type: "danger", delay: 7000 });
+          window.CRM.notify(escapeHtml(message), { type: "danger", delay: 7000 });
         });
     });
 
@@ -323,7 +325,7 @@ import { confirmAction, promptAction } from "./common/confirm-action";
         })
         .fail((jqXHR) => {
           const message = jqXHR.responseJSON?.message || jqXHR.responseJSON?.error || i18next.t("Error saving deposit");
-          window.CRM.notify(message, { type: "danger", delay: 6000 });
+          window.CRM.notify(escapeHtml(message), { type: "danger", delay: 6000 });
           saveButton.prop("disabled", false).html(originalHtml);
         });
     });
@@ -347,7 +349,7 @@ import { confirmAction, promptAction } from "./common/confirm-action";
       return;
     }
 
-    fundChart = new window.ApexCharts(element, {
+    fundChart = new ApexCharts(element, {
       chart: {
         type: "bar",
         height: Math.max(200, config.fundLabels.length * 40),

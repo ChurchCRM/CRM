@@ -271,8 +271,7 @@ class DepositService {
      *
      * Returns an array of deposit row arrays, each including 'totalAmount' and 'tellerName'.
      *
-     * @param array $filters
-     * @return array
+     * @param array<string, mixed> $filters
      */
     public function searchDeposits(array $filters = []): array
     {
@@ -425,8 +424,6 @@ class DepositService {
      * Used by the navigation menu counter to display the number of deposits
      * that are still open and need to be reviewed. Uses the same filtering
      * logic as FinancialService::getDepositStatistics() to ensure consistency.
-     *
-     * @return int
      */
     public function getOpenDepositCount(): int
     {

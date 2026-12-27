@@ -72,13 +72,7 @@ class SlimUtils
      */
     public static function containsSensitiveValue(string $message): bool
     {
-        foreach (self::SENSITIVE_VALUE_PATTERNS as $pattern) {
-            if (preg_match($pattern, $message) === 1) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(self::SENSITIVE_VALUE_PATTERNS, static fn (string $pattern): bool => preg_match($pattern, $message) === 1);
     }
 
     /**
@@ -170,7 +164,7 @@ class SlimUtils
             } else {
                 $logger->info($msg, $logContext);
             }
-        } catch (\Throwable $logEx) {
+        } catch (\Throwable) {
             // If logging fails, do not expose details to the client; fail silently
         }
 
@@ -235,7 +229,7 @@ class SlimUtils
             // If root is empty string (installed at /), just return endpoint
             // If root is /churchcrm, return /churchcrm/api or /churchcrm/v2
             return $rootPath . $endpoint;
-        } catch (Exception $e) {
+        } catch (Exception) {
             // If SystemURLs not initialized yet, fall back to endpoint only
             // This shouldn't happen in normal operation but provides safety
             return $endpoint;
@@ -244,7 +238,6 @@ class SlimUtils
 
     /**
      * Get Slim error middleware config from environment
-     * @return array
      */
     public static function getErrorMiddlewareConfig(): array
     {

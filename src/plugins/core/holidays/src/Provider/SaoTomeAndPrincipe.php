@@ -17,8 +17,6 @@ class SaoTomeAndPrincipe extends AbstractProvider
 
     /**
      * Initialize all fixed and movable public holidays for SaoTomeAndPrincipe.
-     *
-     * @return void
      */
     public function initialize(): void
     {

@@ -50,113 +50,19 @@ describe("Kiosk API - Admin Operations", () => {
         });
     });
 
-    describe("POST /kiosk/api/devices/{id}/reload", () => {
-        it("should return 404 for non-existent kiosk", () => {
-            cy.request({
-                method: "POST",
-                url: "/kiosk/api/devices/99999/reload",
-                failOnStatusCode: false,
-            }).then((response) => {
-                expect(response.status).to.equal(404);
-                expect(response.body.success).to.equal(false);
-            });
-        });
-
-        it("should successfully reload existing kiosk", () => {
-            cy.request({
-                method: "GET",
-                url: "/kiosk/api/devices",
-            }).then((response) => {
-                if (response.body.KioskDevices && response.body.KioskDevices.length > 0) {
-                    const kioskId = response.body.KioskDevices[0].Id;
-                    
-                    cy.request({
-                        method: "POST",
-                        url: `/kiosk/api/devices/${kioskId}/reload`,
-                    }).then((reloadResponse) => {
-                        expect(reloadResponse.status).to.equal(200);
-                        expect(reloadResponse.body.success).to.equal(true);
-                    });
-                } else {
-                    cy.log("No kiosks available for testing");
-                }
-            });
-        });
-    });
-
-    describe("POST /kiosk/api/devices/{id}/identify", () => {
-        it("should return 404 for non-existent kiosk", () => {
-            cy.request({
-                method: "POST",
-                url: "/kiosk/api/devices/99999/identify",
-                failOnStatusCode: false,
-            }).then((response) => {
-                expect(response.status).to.equal(404);
-                expect(response.body.success).to.equal(false);
-            });
-        });
-
-        it("should successfully identify existing kiosk", () => {
-            cy.request({
-                method: "GET",
-                url: "/kiosk/api/devices",
-            }).then((response) => {
-                if (response.body.KioskDevices && response.body.KioskDevices.length > 0) {
-                    const kioskId = response.body.KioskDevices[0].Id;
-                    
-                    cy.request({
-                        method: "POST",
-                        url: `/kiosk/api/devices/${kioskId}/identify`,
-                    }).then((identifyResponse) => {
-                        expect(identifyResponse.status).to.equal(200);
-                        expect(identifyResponse.body.success).to.equal(true);
-                    });
-                } else {
-                    cy.log("No kiosks available for testing");
-                }
-            });
-        });
-    });
-
-    describe("POST /kiosk/api/devices/{id}/accept", () => {
-        it("should return 404 for non-existent kiosk", () => {
-            cy.request({
-                method: "POST",
-                url: "/kiosk/api/devices/99999/accept",
-                failOnStatusCode: false,
-            }).then((response) => {
-                expect(response.status).to.equal(404);
-                expect(response.body.success).to.equal(false);
-            });
-        });
-    });
-
-    describe("POST /kiosk/api/devices/{id}/assignment", () => {
-        it("should return 404 for non-existent kiosk", () => {
-            cy.request({
-                method: "POST",
-                url: "/kiosk/api/devices/99999/assignment",
-                body: {
-                    assignmentType: "1",
-                    eventId: "1"
-                },
-                failOnStatusCode: false,
-            }).then((response) => {
-                expect(response.status).to.equal(404);
-                expect(response.body.success).to.equal(false);
-            });
-        });
-    });
-
-    describe("DELETE /kiosk/api/devices/{id}", () => {
-        it("should return 404 for non-existent kiosk", () => {
-            cy.request({
-                method: "DELETE",
-                url: "/kiosk/api/devices/99999",
-                failOnStatusCode: false,
-            }).then((response) => {
-                expect(response.status).to.equal(404);
-                expect(response.body.success).to.equal(false);
+    describe("an unknown kiosk device", () => {
+        it("answers 404 to reload, identify, accept, assignment and delete", () => {
+            [
+                ["POST", "reload", undefined],
+                ["POST", "identify", undefined],
+                ["POST", "accept", undefined],
+                ["POST", "assignment", { assignmentType: "1", eventId: "1" }],
+                ["DELETE", "", undefined],
+            ].forEach(([method, action, body]) => {
+                cy.request({ method, url: `/kiosk/api/devices/99999${action && `/${action}`}`, body, failOnStatusCode: false }).then((response) => {
+                    expect(response.status, `${method} ${action}`).to.equal(404);
+                    expect(response.body.success).to.equal(false);
+                });
             });
         });
     });

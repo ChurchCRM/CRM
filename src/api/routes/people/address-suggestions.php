@@ -60,6 +60,7 @@ function getAddressSuggestionsAPI(Request $request, Response $response): Respons
  *     @OA\Response(response=403, description="EditRecords role required"),
  *     @OA\Response(response=404, description="No pending suggestion for the record's current address")
  * )
+ * @param array<string, mixed> $args
  */
 function acceptAddressSuggestionAPI(Request $request, Response $response, array $args): Response
 {
@@ -78,6 +79,7 @@ function acceptAddressSuggestionAPI(Request $request, Response $response, array 
  *     @OA\Response(response=403, description="EditRecords role required"),
  *     @OA\Response(response=404, description="No pending suggestion for the record's current address")
  * )
+ * @param array<string, mixed> $args
  */
 function dismissAddressSuggestionAPI(Request $request, Response $response, array $args): Response
 {

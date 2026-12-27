@@ -1,3 +1,5 @@
+import ApexCharts from "apexcharts";
+
 const initDepositChart = (range) => {
   const container = document.getElementById("deposit-lineGraph");
   if (!container) return;
@@ -34,7 +36,7 @@ const initDepositChart = (range) => {
         );
         return;
       }
-      chart = new window.ApexCharts(document.getElementById("deposit-lineGraph"), {
+      chart = new ApexCharts(document.getElementById("deposit-lineGraph"), {
         chart: { type: "line", height: 250, toolbar: { show: true } },
         series: data.funds.map((fund) => ({ name: fund.name, data: fund.data })),
         xaxis: { categories: data.dates.map((date) => window.moment(date).format("MM-DD-YY")) },
@@ -73,7 +75,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     const element = document.getElementById("payments-by-fund-chart");
     if (element && config.funds.length > 0) {
-      const chart = new window.ApexCharts(element, {
+      const chart = new ApexCharts(element, {
         chart: { type: "bar", height: Math.max(220, config.funds.length * 40), toolbar: { show: false } },
         plotOptions: { bar: { horizontal: true, barHeight: "65%", borderRadius: 4 } },
         colors: [getComputedStyle(document.documentElement).getPropertyValue("--tblr-primary").trim()],
