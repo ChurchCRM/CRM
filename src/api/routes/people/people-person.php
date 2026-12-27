@@ -242,11 +242,9 @@ $app->group('/person/{personId:[0-9]+}', function (RouteCollectorProxy $group): 
         $personJSON = $person->exportTo('JSON');
         $personData = json_decode($personJSON, true);
         $personData['singlePersonCustom'] = $person->getVisibleCustomFieldValues();
+        $personData['BirthYear'] = $person->getVisibleBirthYear($currentUser);
         if (!$currentUser->isEditRecordsEnabled()) {
             unset($personData['Flags']);
-            if ($person->hideAge()) {
-                $personData['BirthYear'] = null;
-            }
         }
 
         return SlimUtils::renderStringJSON($response, json_encode($personData));
@@ -566,6 +564,7 @@ $app->group('/person/{personId:[0-9]+}', function (RouteCollectorProxy $group): 
  *     @OA\Response(response=404, description="Person or role not found"),
  *     @OA\Response(response=500, description="Failed to save role")
  * )
+ * @param array<string, mixed> $args
  */
 function setPersonRoleAPI(Request $request, Response $response, array $args): Response
 {

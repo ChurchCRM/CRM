@@ -5,6 +5,10 @@
             "kind": "fixture",
             "reason": "Defines the db:query task behind cy.dbQuery(), and the rebuild:* tasks that pause a database rebuild."
         },
+        "cypress/configs/new-system.config.ts": {
+            "kind": "fixture",
+            "reason": "The appDb:* tasks break the installed app's database (revoked grants, missing version row) so the recovery pages can be requested, then restore it (#13267)."
+        },
         "cypress/configs/row-count-guard.ts": {
             "kind": "fixture",
             "reason": "Read-only row counts for the test-database drift guard (#9769)."
@@ -77,6 +81,10 @@
             "kind": "fixture",
             "reason": "Creates stored event contacts without a contact writer, and an assigned kiosk for volunteer deletion tests."
         },
+        "cypress/support/problem-payment-fixtures.js": {
+            "kind": "fixture",
+            "reason": "A payment flagged as a problem (plg_Problem), which older tools and migrations set and no route or screen writes (#13437)."
+        },
         "cypress/support/user-access.js": {
             "kind": "fixture",
             "reason": "Turns legacy permission switches on for a login (#11718): the user editor only removes a switch, so no route turns one on. Also returns a church from roles only, which the app refuses."
@@ -147,7 +155,7 @@
         },
         "cypress/e2e/api/private/finance/finance-deposit-guards.spec.js": {
             "kind": "fixture",
-            "reason": "Puts a legacy pledge row on a deposit, a state only API calls made before the guard could write, to prove deposits ignore it."
+            "reason": "Puts legacy pledge and cash-denomination records on deposits to verify deposit reporting and deletion."
         },
         "cypress/e2e/ui-admin/admin.restore-trigger-charset.spec.js": {
             "kind": "schema",

@@ -88,7 +88,7 @@ class VolunteerAuthorizationService
      */
     private static array $manageableMinistryMemo = [];
 
-    private LoggerInterface $logger;
+    private readonly LoggerInterface $logger;
 
     public function __construct()
     {

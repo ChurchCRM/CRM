@@ -14,7 +14,7 @@ use ChurchCRM\model\ChurchCRM\User;
 
 class TimelineService
 {
-    private User $currentUser;
+    private readonly User $currentUser;
 
     public function __construct()
     {

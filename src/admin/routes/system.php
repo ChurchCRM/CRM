@@ -720,7 +720,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
                 static fn ($l) => preg_replace('/(\.[^.]*)?(@.*)?$/', '', $l),
                 $availableSystem
             ));
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             $systemCheckEnabled = false;
         }
 
@@ -746,7 +746,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             try {
                 $showPercentage = $info->shouldShowTranslationPercentage();
                 $percentage     = $showPercentage ? $info->getTranslationPercentage() : 100;
-            } catch (\Throwable $e) {
+            } catch (\Throwable) {
                 $showPercentage = false;
             }
 
@@ -902,6 +902,9 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
 
 });
 
+/**
+ * @param array<string, mixed> $args
+ */
 function adminViewUserAccount(Request $request, Response $response, array $args): Response
 {
     $personId = (int) $args['personId'];
@@ -962,6 +965,9 @@ function adminViewUserAccount(Request $request, Response $response, array $args)
     ]);
 }
 
+/**
+ * @param array<string, mixed> $args
+ */
 function adminChangeUserPassword(Request $request, Response $response, array $args): Response
 {
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
@@ -1126,7 +1132,7 @@ function adminUserEditorNew(Request $request, Response $response): Response
             \ChurchCRM\Utils\LoggerUtils::getAppLogger()->error('createUser failed: ' . $e->getMessage(), [
                 'personId'  => $personId,
                 'userName'  => $userName,
-                'exception' => get_class($e),
+                'exception' => $e::class,
                 'file'      => $e->getFile(),
                 'line'      => $e->getLine(),
             ]);
@@ -1173,6 +1179,8 @@ function adminUserEditorNew(Request $request, Response $response): Response
  *
  * GET  /admin/system/users/{personId}/edit  — shows the edit form
  * POST /admin/system/users/{personId}/edit  — saves account, roles and per-user config; re-renders on error
+ *
+ * @param array<string, mixed> $args
  */
 function adminUserEditorEdit(Request $request, Response $response, array $args): Response
 {

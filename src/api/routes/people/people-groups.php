@@ -312,6 +312,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
      *     @OA\Response(response=200, description="Group members with personal contact details falling back to family values",
      *         @OA\JsonContent(@OA\Property(property="Person2group2roleP2g2rs", type="array", @OA\Items(type="object",
      *             @OA\Property(property="Person", type="object",
+     *                 @OA\Property(property="BirthYear", type="integer", nullable=true, description="Null for a hidden birth year when the viewer lacks Edit Records"),
      *                 @OA\Property(property="Family", ref="#/components/schemas/Family", description="Present when the person is in a family"),
      *                 @OA\Property(property="HomePhone", type="string", description="Personal home phone, falling back to the family home phone")
      *             )
@@ -320,7 +321,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
      * )
      */
     $group->get('/{groupID:[0-9]+}/members', function (Request $request, Response $response, array $args): Response {
-        $members = (new GroupService())->getGroupMemberDetails((int) $args['groupID']);
+        $members = (new GroupService())->getGroupMemberDetails((int) $args['groupID'], AuthenticationManager::getCurrentUser());
         return SlimUtils::renderJSON($response, ['Person2group2roleP2g2rs' => $members]);
     });
 
@@ -768,6 +769,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
         ];
 
         $rows = [];
+        $viewer = AuthenticationManager::getCurrentUser();
         $groups = GroupQuery::create()
             ->orderByName(Criteria::ASC)
             ->filterByType(4)
@@ -825,10 +827,10 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
                 }
 
                 $birthDate = '';
-                $birthYear = $member->getBirthYear();
+                $birthYear = $member->getVisibleBirthYear($viewer);
                 $birthMonth = $member->getBirthMonth();
                 $birthDay = $member->getBirthDay();
-                if ($birthYear !== null && $birthYear !== '' && (!$member->hideAge() || $roleName === 'Student')) {
+                if (!empty($birthYear)) {
                     $date = \DateTime::createFromFormat('Y-m-d', $birthYear . '-' . $birthMonth . '-' . $birthDay);
                     if ($date !== false) {
                         $birthDate = $date->format(SystemConfig::getValue('sDateFormatLong'));

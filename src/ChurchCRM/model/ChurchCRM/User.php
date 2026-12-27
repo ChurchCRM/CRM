@@ -778,7 +778,7 @@ class User extends BaseUser
         }
         try {
             return explode(',', Crypto::decryptWithPassword($encrypted, KeyManagerUtils::getTwoFASecretKey()));
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return [];
         }
     }
@@ -947,7 +947,7 @@ class User extends BaseUser
             }
 
             return false;
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return false;
         }
     }

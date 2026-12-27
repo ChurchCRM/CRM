@@ -5,7 +5,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\Utils\InputUtils;
 
-$sRootPath = $sRootPath ?? SystemURLs::getRootPath();
+$sRootPath ??= SystemURLs::getRootPath();
 $canWriteEvents = AuthenticationManager::getCurrentUser()->canWriteEvents();
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';

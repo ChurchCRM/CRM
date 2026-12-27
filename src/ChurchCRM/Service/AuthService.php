@@ -18,7 +18,6 @@ class AuthService
      * Require user group membership - checks if current user belongs to specified group/role.
      *
      * @param string|array $groupName Single permission name or array of allowed permissions
-     * @return void
      * @throws Exception if user is not authorized
      */
     public static function requireUserGroupMembership($groupName): void
@@ -55,13 +54,7 @@ class AuthService
         $currentUser = AuthenticationManager::getCurrentUser();
         $roles = is_array($groupName) ? $groupName : [$groupName];
 
-        foreach ($roles as $role) {
-            if (self::currentUserHasRole($currentUser, $role)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($roles, static fn ($role): bool => self::currentUserHasRole($currentUser, $role));
     }
 
     /**
