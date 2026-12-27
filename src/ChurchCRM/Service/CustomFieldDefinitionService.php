@@ -29,12 +29,12 @@ class CustomFieldDefinitionService
 {
     public const DIRECTIONS = ['up', 'down'];
 
-    private const GROUP_MEMBER_TYPE_ID = 9;
+    private const int GROUP_MEMBER_TYPE_ID = 9;
 
-    private const CUSTOM_LIST_TYPE_ID = 12;
+    private const int CUSTOM_LIST_TYPE_ID = 12;
 
     // List ids 0-9 are reserved for the built-in lists.
-    private const LAST_RESERVED_LIST_ID = 9;
+    private const int LAST_RESERVED_LIST_ID = 9;
 
     /**
      * @param string $recordType 'person' or 'family'

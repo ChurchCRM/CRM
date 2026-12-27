@@ -81,20 +81,20 @@ use Random\Randomizer;
 
 class DemoDataService
 {
-    private const DATA_PATH = __DIR__ . '/../../admin/demo';
+    private const string DATA_PATH = __DIR__ . '/../../admin/demo';
 
-    private const GROUP_ROSTER_SEED = 12121;
+    private const int GROUP_ROSTER_SEED = 12121;
 
-    private const PORTRAIT_REFERENCE_YEAR = 2026;
-    private const OPERATING_FUND_ID = 1;
+    private const int PORTRAIT_REFERENCE_YEAR = 2026;
+    private const int OPERATING_FUND_ID = 1;
 
-    private const DEMO_TOGGLES = ['bEnabledSundaySchool', 'bEnabledFinance', 'bEnabledEvents', 'bEnabledFundraiser', 'bPortalShowVolunteer'];
+    private const array DEMO_TOGGLES = ['bEnabledSundaySchool', 'bEnabledFinance', 'bEnabledEvents', 'bEnabledFundraiser', 'bPortalShowVolunteer'];
 
-    private const DEMO_NOTIFICATION_REASON = 'demo data import';
+    private const string DEMO_NOTIFICATION_REASON = 'demo data import';
 
-    private const EVENT_SEASON_WEEKS = 12;
+    private const int EVENT_SEASON_WEEKS = 12;
 
-    private const DIRECTORY_CLASSIFICATION = 'Demo Directory Member';
+    private const string DIRECTORY_CLASSIFICATION = 'Demo Directory Member';
 
     /** A demo account shown as locked stays locked until an administrator unlocks it. */
     private const DEMO_LOCKOUT_SECONDS = 10 * 365 * 24 * 60 * 60;
@@ -724,6 +724,9 @@ class DemoDataService
         });
     }
 
+    /**
+     * @param array<string, mixed> $famData
+     */
     private function importDemoFamily(array $famData, DateTimeImmutable $today, bool $firstFamily): Family
     {
         $family = new Family();
@@ -920,6 +923,9 @@ class DemoDataService
         }
     }
 
+    /**
+     * @param array<string, mixed> $m
+     */
     private function applyDemoPersonStatus(Person $person, array $m, DateTimeImmutable $today): void
     {
         if (($m['active'] ?? true) === false) {
@@ -1048,7 +1054,10 @@ class DemoDataService
         return $rosters;
     }
 
-    /** @param array<int, string> $members Person ID to role name. */
+    /**
+     * @param array<int, string> $members Person ID to role name.
+     * @param array<string, mixed> $data
+     */
     private function saveDemoGroup(array $data, array $members): void
     {
         $connection = Propel::getWriteConnection(GroupTableMap::DATABASE_NAME);
@@ -1201,11 +1210,11 @@ class DemoDataService
             return [];
         }
 
-        $header = fgetcsv($handle) ?: [];
+        $header = fgetcsv($handle, escape: '\\') ?: [];
 
         $calendars = [];
         $shared = [];
-        while (($row = fgetcsv($handle)) !== false) {
+        while (($row = fgetcsv($handle, escape: '\\')) !== false) {
             if (count($row) !== count($header)) {
                 continue;
             }
@@ -1333,8 +1342,8 @@ class DemoDataService
                 }
 
                 $linkGroupNames  = array_values(array_unique(array_filter(
-                    array_map('trim', explode(';', $data['link_groups'] ?? '')),
-                    fn (string $s) => $s !== ''
+                    array_map(trim(...), explode(';', $data['link_groups'] ?? '')),
+                    fn (string $s): bool => $s !== ''
                 )));
                 $event = new Event();
                 $event->setType($typeId);
@@ -1345,7 +1354,7 @@ class DemoDataService
                 $event->setEnd($end->format('Y-m-d H:i:s'));
                 $event->setInActive(($data['inactive'] ?? 'false') === 'true' ? 1 : 0);
                 $event->setURL($data['external_url'] ?? '');
-                foreach (array_filter(array_map('trim', explode(';', $data['calendars'] ?? ''))) as $calendarKey) {
+                foreach (array_filter(array_map(trim(...), explode(';', $data['calendars'] ?? ''))) as $calendarKey) {
                     if (isset($calendars[$calendarKey])) {
                         $event->addCalendar($calendars[$calendarKey]);
                     } else {
@@ -1547,6 +1556,7 @@ class DemoDataService
     }
 
     /**
+     * @param array<string, mixed> $data
      * @return int[] the ids of the occurrences its schedules generated
      */
     private function importMinistry(
@@ -1616,6 +1626,7 @@ class DemoDataService
      *
      * @param array<string, VolunteerPosition> $positions the team's positions by name
      *
+     * @param array<string, mixed> $data
      * @return int[] the ids of its occurrences
      */
     private function importSchedule(
@@ -1886,6 +1897,9 @@ class DemoDataService
         }
     }
 
+    /**
+     * @param array<string, mixed> $account
+     */
     private function applyDemoUserState(User $user, array $account, DateTimeImmutable $today): void
     {
         $state = $account['state'] ?? 'normal';
@@ -2174,7 +2188,11 @@ class DemoDataService
         }
     }
 
-    /** A fixed month/day in prev or curr year, or a day offset from today. */
+    /**
+     * A fixed month/day in prev or curr year, or a day offset from today.
+     *
+     * @param array<string, mixed> $fr
+     */
     private function demoFundraiserDate(array $fr, string $offsetKey, int $prevYear, int $currYear, bool $entered = false): string
     {
         if (isset($fr[$offsetKey])) {
@@ -2218,6 +2236,9 @@ class DemoDataService
     }
 
 
+    /**
+     * @param array<int, mixed> $members
+     */
     private static function familyPortrait(Family $family, array $members): string
     {
         if (count($members) === 1) {
@@ -2238,6 +2259,9 @@ class DemoDataService
     }
 
 
+    /**
+     * @param array<string, mixed> $member
+     */
     private static function personPortrait(array $member): string
     {
         $birthYear = (int) ($member['birthYear'] ?? 0);
@@ -2279,7 +2303,7 @@ class DemoDataService
         }
         try {
             $destination = $photo->getStoragePath('jpg');
-        } catch (\RuntimeException $e) {
+        } catch (\RuntimeException) {
             $this->addWarning('Failed to import demo portrait', ['type' => $type, 'id' => $entity->getId(), 'asset' => $asset]);
 
             return;

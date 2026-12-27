@@ -37,6 +37,16 @@ if [ "${CHURCHCRM_PERSISTENT_DATA:-0}" = 1 ]; then
     ln -sfn "$data/Config.php" "$app/Include/Config.php"
     # Config.php resolves its bootstrap relative to its real location on disk.
     ln -sfn "$app/Include/LoadConfigs.php" "$data/LoadConfigs.php"
+    # The once-per-install milestone record sits beside Config.php, so it has to
+    # survive container replacement the same way, or setup_completed repeats.
+    milestones="$app/Include/TelemetryMilestones.php"
+    if [ ! -L "$milestones" ]; then
+        if [ -f "$milestones" ] && [ ! -e "$data/TelemetryMilestones.php" ]; then
+            mv -f "$milestones" "$data/TelemetryMilestones.php"
+        fi
+        rm -f "$milestones"
+        ln -s "$data/TelemetryMilestones.php" "$milestones"
+    fi
     for dir in Images/Person:Person Images/Family:Family Images/TaxSignatures:TaxSignatures plugins/community:plugins; do
         source="$app/${dir%%:*}"
         kind=${dir#*:}

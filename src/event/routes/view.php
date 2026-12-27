@@ -83,7 +83,7 @@ $app->get('/view/{id}', function (Request $request, Response $response, array $a
                     'homePhone' => $person->getHomePhone(),
                 ];
         }
-        usort($nonAttendees, fn ($a, $b) => strcmp($a['fullName'], $b['fullName']));
+        usort($nonAttendees, fn (array $a, array $b): int => strcmp($a['fullName'], $b['fullName']));
     }
 
     $nonAttendeeRecipients = [];

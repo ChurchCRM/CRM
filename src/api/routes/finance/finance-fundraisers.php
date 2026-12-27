@@ -289,7 +289,7 @@ $app->get('/fundraisers/active-count', function (Request $request, Response $res
             ->withStatus(200);
     } catch (\Throwable $e) {
         $logger->error('[fundraisers/active-count] Exception caught', [
-            'exception' => get_class($e),
+            'exception' => $e::class,
             'message' => $e->getMessage(),
             'code' => $e->getCode(),
             'file' => $e->getFile(),

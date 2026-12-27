@@ -318,6 +318,26 @@ describe(
             ).should(($sel) => expect($sel.val()).to.equal("fprop_2"));
         });
 
+        it("Verify CSV Import matches spaced street headers without doubling a field", () => {
+            visitPeopleImport();
+            cy.get("#dropzone").selectFile("cypress/fixtures/test_spaced_address_import.csv", { action: "drag-drop" });
+            cy.get("#csv-import-form").submit();
+            cy.get("#mapping-card").should("be.visible");
+
+            const matched = (header, field) =>
+                cy.get(`#mapping-tbody select.mapping-select[data-header="${header}"]`).should("have.value", field);
+            matched("Address1", "Address1");
+            matched("Address 1", "");
+            matched("Address 2", "Address2");
+
+            visitPeopleImport();
+            cy.get("#dropzone").selectFile("cypress/fixtures/test_street_address_import.csv", { action: "drag-drop" });
+            cy.get("#csv-import-form").submit();
+            cy.get("#mapping-card").should("be.visible");
+            matched("Street Address 1", "Address1");
+            matched("Address 1", "");
+        });
+
         it("Verify CSV Import rejects duplicate column headers with a 400", () => {
             // A user-assembled CSV with two identically named columns would
             // otherwise produce a raw 500 from League\Csv\SyntaxError. The

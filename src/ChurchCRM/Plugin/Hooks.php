@@ -17,19 +17,19 @@ final class Hooks
      * Action: Called after a person is created.
      * Receives: Person $person
      */
-    public const PERSON_CREATED = 'person.created';
+    public const string PERSON_CREATED = 'person.created';
 
     /**
      * Action: Called after a person is updated.
      * Receives: Person $person, array $oldData
      */
-    public const PERSON_UPDATED = 'person.updated';
+    public const string PERSON_UPDATED = 'person.updated';
 
     /**
      * Action: Called after a person is deleted.
      * Receives: int $personId, array $personData
      */
-    public const PERSON_DELETED = 'person.deleted';
+    public const string PERSON_DELETED = 'person.deleted';
 
     // =========================================================================
     // Family Hooks
@@ -39,19 +39,19 @@ final class Hooks
      * Action: Called after a family is created.
      * Receives: Family $family
      */
-    public const FAMILY_CREATED = 'family.created';
+    public const string FAMILY_CREATED = 'family.created';
 
     /**
      * Action: Called after a family is updated.
      * Receives: Family $family, array $oldData
      */
-    public const FAMILY_UPDATED = 'family.updated';
+    public const string FAMILY_UPDATED = 'family.updated';
 
     /**
      * Action: Called after a family is deleted.
      * Receives: int $familyId, array $familyData
      */
-    public const FAMILY_DELETED = 'family.deleted';
+    public const string FAMILY_DELETED = 'family.deleted';
 
     // =========================================================================
     // Financial Hooks
@@ -61,19 +61,19 @@ final class Hooks
      * Action: Called once for each new pledge or payment row; an edit that keeps a row does not fire it.
      * Receives: Pledge $pledge
      */
-    public const DONATION_RECEIVED = 'donation.received';
+    public const string DONATION_RECEIVED = 'donation.received';
 
     /**
      * Action: Called once after a new payment group is recorded, whatever recorded it.
      * Receives: string $groupKey, Pledge[] $rows (one per fund)
      */
-    public const GIFT_RECORDED = 'gift.recorded';
+    public const string GIFT_RECORDED = 'gift.recorded';
 
     /**
      * Action: Called after a deposit slip is closed.
      * Receives: Deposit $deposit
      */
-    public const DEPOSIT_CLOSED = 'deposit.closed';
+    public const string DEPOSIT_CLOSED = 'deposit.closed';
 
     // =========================================================================
     // Event Hooks
@@ -83,7 +83,7 @@ final class Hooks
      * Action: Called after an event is created.
      * Receives: Event $event
      */
-    public const EVENT_CREATED = 'event.created';
+    public const string EVENT_CREATED = 'event.created';
 
     /**
      * Action: Called after an event is updated.
@@ -94,7 +94,7 @@ final class Hooks
      * only populated when a listener is registered for this hook — when
      * nothing listens, the snapshot query is skipped entirely.
      */
-    public const EVENT_UPDATED = 'event.updated';
+    public const string EVENT_UPDATED = 'event.updated';
 
     /**
      * Action: Called after an event is deleted.
@@ -105,26 +105,26 @@ final class Hooks
      * child rows are cascade-deleted. Only populated when a listener is
      * registered for this hook.
      */
-    public const EVENT_DELETED = 'event.deleted';
+    public const string EVENT_DELETED = 'event.deleted';
 
     /**
      * Filter: Allow plugins to contribute additional system calendars.
      * Receives: SystemCalendar[] $calendars
      * Returns: SystemCalendar[] Modified array of system calendars
      */
-    public const SYSTEM_CALENDARS_REGISTER = 'systemcalendars.register';
+    public const string SYSTEM_CALENDARS_REGISTER = 'systemcalendars.register';
 
     /**
      * Action: Called after a person checks in to an event.
      * Receives: EventAttend $attendance, Event $event, Person $person
      */
-    public const EVENT_CHECKIN = 'event.checkin';
+    public const string EVENT_CHECKIN = 'event.checkin';
 
     /**
      * Action: Called after a person checks out of an event.
      * Receives: EventAttend $attendance, Event $event, Person $person
      */
-    public const EVENT_CHECKOUT = 'event.checkout';
+    public const string EVENT_CHECKOUT = 'event.checkout';
 
     // =========================================================================
     // Group Hooks
@@ -134,13 +134,13 @@ final class Hooks
      * Action: Called when a person joins a group.
      * Receives: Person2group2roleP2g2r $membership, Group $group, Person $person
      */
-    public const GROUP_MEMBER_ADDED = 'group.member.added';
+    public const string GROUP_MEMBER_ADDED = 'group.member.added';
 
     /**
      * Action: Called when a person leaves a group.
      * Receives: int $personId, Group $group
      */
-    public const GROUP_MEMBER_REMOVED = 'group.member.removed';
+    public const string GROUP_MEMBER_REMOVED = 'group.member.removed';
 
     // =========================================================================
     // UI/Menu Hooks
@@ -151,14 +151,14 @@ final class Hooks
      * Receives: array $menuItems
      * Returns: array Modified menu items
      */
-    public const MENU_BUILDING = 'menu.building';
+    public const string MENU_BUILDING = 'menu.building';
 
 
     /**
      * Action: Called during scheduled tasks (cron).
      * Receives: (none)
      */
-    public const CRON_RUN = 'cron.run';
+    public const string CRON_RUN = 'cron.run';
 
     // =========================================================================
 }

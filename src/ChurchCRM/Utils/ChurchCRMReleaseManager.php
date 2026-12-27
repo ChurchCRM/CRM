@@ -22,17 +22,17 @@ class ChurchCRMReleaseManager
     public const GITHUB_USER_NAME = 'ChurchCRM';
     public const GITHUB_REPOSITORY_NAME = 'CRM';
 
-    private const RELEASE_DOWNLOAD_PREFIX = 'churchcrm-release-';
-    private const RELEASE_DOWNLOAD_TTL = 86400;
+    private const string RELEASE_DOWNLOAD_PREFIX = 'churchcrm-release-';
+    private const int RELEASE_DOWNLOAD_TTL = 86400;
 
     /** @var bool true when an upgrade is in progress */
     private static ?bool $isUpgradeInProgress = null;
 
-    private const RELEASE_CACHE_TTL = 3600;
-    private const RELEASE_RETRY_DELAY = 900;
-    private const ALL_STABLE_CACHE = 'releases-all-stable';
-    private const RELEASE_SUMMARY_CACHE = 'release-summary';
-    private const RELEASE_SUMMARY_TTL = 300;
+    private const int RELEASE_CACHE_TTL = 3600;
+    private const int RELEASE_RETRY_DELAY = 900;
+    private const string ALL_STABLE_CACHE = 'releases-all-stable';
+    private const string RELEASE_SUMMARY_CACHE = 'release-summary';
+    private const int RELEASE_SUMMARY_TTL = 300;
 
     public static function refreshReleaseSummary(): void
     {
@@ -300,6 +300,9 @@ class ChurchCRMReleaseManager
         return $isEqual;
     }
 
+    /**
+     * @param array<int, mixed> $eligibleUpgradeTargetReleases
+     */
     private static function getHighestReleaseInArray(array $eligibleUpgradeTargetReleases)
     {
         if (count($eligibleUpgradeTargetReleases) > 0) {
@@ -310,6 +313,9 @@ class ChurchCRMReleaseManager
         return null;
     }
 
+    /**
+     * @param ChurchCRMRelease[] $rs
+     */
     private static function getReleaseNextPatch(array $rs, ChurchCRMRelease $currentRelease)
     {
         $eligibleUpgradeTargetReleases = array_values(array_filter($rs, function (ChurchCRMRelease $r) use ($currentRelease): bool {
@@ -319,6 +325,9 @@ class ChurchCRMReleaseManager
         return self::getHighestReleaseInArray($eligibleUpgradeTargetReleases);
     }
 
+    /**
+     * @param ChurchCRMRelease[] $rs
+     */
     private static function getReleaseNextMinor(array $rs, ChurchCRMRelease $currentRelease)
     {
         $eligibleUpgradeTargetReleases = array_values(array_filter($rs, function (ChurchCRMRelease $r) use ($currentRelease): bool {
@@ -328,6 +337,9 @@ class ChurchCRMReleaseManager
         return self::getHighestReleaseInArray($eligibleUpgradeTargetReleases);
     }
 
+    /**
+     * @param ChurchCRMRelease[] $rs
+     */
     private static function getReleaseNextMajor(array $rs, ChurchCRMRelease $currentRelease)
     {
         $eligibleUpgradeTargetReleases = array_values(array_filter($rs, function (ChurchCRMRelease $r) use ($currentRelease): bool {
@@ -992,7 +1004,7 @@ class ChurchCRMReleaseManager
             $prevRelease = $release;
         }
 
-        $nextVersionStr = $nextRelease !== null ? $nextRelease->__toString() : null;
+        $nextVersionStr = $nextRelease?->__toString();
         $latestVersionStr = !empty($releasesAhead)
             ? end($releasesAhead)->__toString()
             : ($latestStable !== null ? $latestStable->__toString() : $installedVersionStr);

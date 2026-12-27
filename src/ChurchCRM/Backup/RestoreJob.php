@@ -5,6 +5,7 @@ namespace ChurchCRM\Backup;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\InstallSetupService;
+use ChurchCRM\Service\PhotoStorageService;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\Utils\FileSystemUtils;
@@ -20,7 +21,7 @@ use Propel\Runtime\Propel;
 
 class RestoreJob extends JobBase
 {
-    private \SplFileInfo $RestoreFile;
+    private readonly \SplFileInfo $RestoreFile;
     public array $Messages = [];
     private bool $databaseReplaced = false;
 
@@ -367,10 +368,6 @@ class RestoreJob extends JobBase
             // Config key might not exist in restored database - that's OK
             LoggerUtils::getAppLogger()->debug('Could not disable external backup plugin (config may not exist): ' . $e->getMessage());
         }
-
-        // Restored photos keep their file names. A photo still stored under its legacy
-        // {id}.ext name moves to the record's GUID name the first time it is shown or
-        // changed after the restore (ChurchCRM\dto\Photo), never in bulk here.
     }
 
     /**
@@ -409,6 +406,16 @@ class RestoreJob extends JobBase
                     $cause->runningVersion,
                     $cause->backupVersion,
                 );
+            }
+            if ($cause instanceof RestoreMissingTablesException) {
+                $shown = array_slice($cause->tables, 0, 10);
+                $more = count($cause->tables) - count($shown);
+                $list = implode(', ', $shown);
+                if ($more > 0) {
+                    $list = sprintf(ngettext('%s and %d more', '%s and %d more', $more), $list, $more);
+                }
+
+                return sprintf(gettext('Restore failed: the backup does not have these tables: %s. It looks like only part of the database was exported.'), $list) . ' ' . gettext('Your previous data was put back, so ChurchCRM works as before.') . ' ' . gettext('Make the backup again with every table (Admin → Backup Database, or export the whole database in phpMyAdmin), then try again.');
             }
             if ($cause instanceof RestoreTriggerCharsetException) {
                 return sprintf(
@@ -471,9 +478,12 @@ class RestoreJob extends JobBase
                     $this->restoreFullBackup();
                     break;
             }
+            if (in_array((int) $this->BackupType, [BackupType::SQL, BackupType::GZSQL], true)) {
+                PhotoStorageService::removeUnreferencedGuidPhotos();
+            }
             $this->postRestoreCleanup();
+            TelemetryService::captureRestoreCompleted($intoFreshInstall);
             if ($intoFreshInstall) {
-                TelemetryService::captureStartFreshCompleted();
                 TelemetryService::captureDataChoice('restore');
             }
             LoggerUtils::getAppLogger()->info('Finished executing restore job.');

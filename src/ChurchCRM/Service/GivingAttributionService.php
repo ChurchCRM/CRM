@@ -18,12 +18,12 @@ use Propel\Runtime\Propel;
  * (#9313, A31, I5). Every change updates the rows in place, keeps
  * plg_EditedBy, and writes one finance audit entry per group.
  */
-final class GivingAttributionService
+final readonly class GivingAttributionService
 {
-    public const ACTION_CHANGE = 'attribution.change';
-    public const ACTION_FAMILY_MERGE = 'attribution.family-merge';
-    public const ACTION_FAMILY_CHANGE = 'attribution.family-change';
-    public const ACTION_PERSON_DELETED = 'attribution.person-deleted';
+    public const string ACTION_CHANGE = 'attribution.change';
+    public const string ACTION_FAMILY_MERGE = 'attribution.family-merge';
+    public const string ACTION_FAMILY_CHANGE = 'attribution.family-change';
+    public const string ACTION_PERSON_DELETED = 'attribution.person-deleted';
 
     private FinanceAuditService $audit;
 
@@ -173,7 +173,7 @@ final class GivingAttributionService
     {
         $rows = PledgeQuery::create()->filterByPerId($personId)->orderById()->lockForUpdate()->find($con);
         foreach ($this->byGroup($rows) as $groupKey => $groupRows) {
-            $before = array_map([FinanceAuditService::class, 'snapshotRow'], iterator_to_array($groupRows));
+            $before = array_map(FinanceAuditService::snapshotRow(...), iterator_to_array($groupRows));
             foreach ($groupRows as $row) {
                 if ($row->getFamId() === null) {
                     $row->delete($con);

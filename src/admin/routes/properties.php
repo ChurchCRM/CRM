@@ -27,6 +27,9 @@ $app->group('/properties', function (RouteCollectorProxy $group): void {
     $group->post('/{propertyId:[0-9]+}/edit', 'adminPropertyEditor')->add(new CSRFMiddleware('property_editor'));
 });
 
+/**
+ * @param array<string, mixed> $args
+ */
 function adminPropertyEditor(Request $request, Response $response, array $args): Response
 {
     $propertyId = (int) ($args['propertyId'] ?? 0);

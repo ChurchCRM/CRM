@@ -19,8 +19,6 @@ class Angola extends AbstractProvider
 
     /**
      * Initialize all fixed and movable public holidays for Angola.
-     *
-     * @return void
      */
     public function initialize(): void
     {

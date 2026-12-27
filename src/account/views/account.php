@@ -358,8 +358,15 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
               <div class="col-sm-9">
                 <?php $tableVal = $_userTableSize !== '' ? $_userTableSize : '10'; ?>
                 <select id="tablePageLength" class="form-select">
-                  <?php foreach (['5', '10', '15', '25', '50', '100', '250'] as $size) : ?>
-                  <option value="<?= $size ?>"<?= $tableVal === $size ? ' selected' : '' ?>><?= $size ?></option>
+                  <?php
+                  // Keep in step with webpack/common/page-lengths.ts.
+                  $tableSizes = [5, 10, 15, 25, 50, 100, 250];
+                  if ((int) $tableVal > 0 && !in_array((int) $tableVal, $tableSizes, true)) {
+                      $tableSizes[] = (int) $tableVal;
+                      sort($tableSizes);
+                  }
+                  foreach ($tableSizes as $size) : ?>
+                  <option value="<?= $size ?>"<?= $tableVal === (string) $size ? ' selected' : '' ?>><?= $size ?></option>
                   <?php endforeach; ?>
                   <option value="-1"<?= $tableVal === '-1' ? ' selected' : '' ?>><?= gettext("All") ?></option>
                 </select>

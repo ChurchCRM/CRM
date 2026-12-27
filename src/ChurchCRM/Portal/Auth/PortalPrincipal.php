@@ -9,14 +9,14 @@ use DateTimeImmutable;
  * user account. `actorUserId` is set only for Login as Person, where it is the
  * administrator acting for the person.
  */
-final class PortalPrincipal
+final readonly class PortalPrincipal
 {
     public function __construct(
-        public readonly int $personId,
-        public readonly SignInMethod $method,
-        public readonly DateTimeImmutable $startedAt,
-        public readonly int $sessionVersion,
-        public readonly ?int $actorUserId = null,
+        public int $personId,
+        public SignInMethod $method,
+        public DateTimeImmutable $startedAt,
+        public int $sessionVersion,
+        public ?int $actorUserId = null,
     ) {
     }
 
