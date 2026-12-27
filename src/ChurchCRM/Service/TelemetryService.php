@@ -34,13 +34,13 @@ class TelemetryService
 
     // The shared development system ID: an install carrying it is a dev system,
     // never a church, whatever its stored profile says.
-    private const DEV_SYSTEM_ID = 'dev-churchcrm-testing';
+    private const string DEV_SYSTEM_ID = 'dev-churchcrm-testing';
 
     // Environment variable a channel that cannot write config itself (Docker, a
     // hosting panel) uses to name the install source at install time.
-    private const INSTALL_SOURCE_ENV_VAR = 'CHURCHCRM_INSTALL_SOURCE';
-    private const PLUGIN_ID_LIMIT = 100;
-    private const CAPTURE_TIMEOUT_SECONDS = 5;
+    private const string INSTALL_SOURCE_ENV_VAR = 'CHURCHCRM_INSTALL_SOURCE';
+    private const int PLUGIN_ID_LIMIT = 100;
+    private const int CAPTURE_TIMEOUT_SECONDS = 5;
 
     private static array $installProfileCache = [];
     private static ?string $logDedupeDirectory = null;
@@ -430,7 +430,10 @@ class TelemetryService
         self::captureMilestone('setup_started', ['locale' => $renderedLocale]);
     }
 
-    /** Called once a request has built the schema into an empty database. */
+    /**
+     * Called once a request has built the schema into an empty database.
+     * Every install method reports setup_completed, split by setup_method.
+     */
     public static function captureSchemaInstalled(bool $installedByWizard): void
     {
         // Marks a new install, so the first-use milestones below never fire for an upgraded one.
@@ -439,14 +442,37 @@ class TelemetryService
         }
         if (self::hasMilestone('start_fresh_pending')) {
             self::captureStartFreshCompleted();
-        } elseif ($installedByWizard) {
-            $properties = [];
-            $unconfiguredId = self::unconfiguredInstallId();
-            if ($unconfiguredId !== null && $unconfiguredId !== self::installId()) {
-                $properties['unconfigured_id'] = $unconfiguredId;
-            }
-            self::captureMilestone('setup_completed', $properties);
+
+            return;
         }
+        $properties = ['setup_method' => self::setupMethod($installedByWizard)];
+        $unconfiguredId = self::unconfiguredInstallId();
+        if ($unconfiguredId !== null && $unconfiguredId !== self::installId()) {
+            $properties['unconfigured_id'] = $unconfiguredId;
+        }
+        self::captureMilestone('setup_completed', $properties);
+    }
+
+    /**
+     * How this install got its configuration: the setup wizard, environment values
+     * (a Docker or PaaS image writes Config.php from CHURCHCRM_DB_HOST), or an
+     * installer or hand-written config file.
+     */
+    private static function setupMethod(bool $installedByWizard): string
+    {
+        if ($installedByWizard) {
+            return 'wizard';
+        }
+        $dbHost = self::environmentValue('CHURCHCRM_DB_HOST');
+        if ($dbHost !== null && $dbHost !== '') {
+            return 'env';
+        }
+        $source = strtolower((string) (self::installSource() ?? ''));
+        if (in_array($source, ['docker', 'podman'], true) || self::container() !== null) {
+            return 'env';
+        }
+
+        return 'installer';
     }
 
     /** The database was cleared; the next schema install completes the start fresh. */
@@ -464,6 +490,13 @@ class TelemetryService
     public static function captureStartFreshCompleted(): void
     {
         self::captureMilestone('start_fresh_completed');
+    }
+
+    public static function captureRestoreCompleted(bool $intoFreshInstall): void
+    {
+        self::captureMilestone('restore_completed', [
+            'into_fresh_install' => $intoFreshInstall,
+        ]);
     }
 
     /** Fixed values only: the data choice the setup dashboard offers. */
@@ -749,7 +782,7 @@ class TelemetryService
     }
 
     /** Fixed codes only: a free-text reason could carry details of a church's installation. */
-    private const INSTALL_FAILURE_REASONS = [
+    private const array INSTALL_FAILURE_REASONS = [
         'schema_import_failed',
         'database_unreachable',
         'database_host_unreachable',
@@ -990,9 +1023,10 @@ class TelemetryService
     }
 
     /**
-     * Hashed from the document root's device and inode plus host and install path, which leaks no server
-     * name or path, so repeated attempts on a server that cannot write the system ID file stay one
-     * installation without colliding across cloned images or hosting templates.
+     * Hashed from the document root's device, inode and real path only: server-derived, never request
+     * metadata, so varying Host values cannot mint extra daily markers for one failed installation,
+     * and the hash leaks no server name or path. Separate installations on one host have separate
+     * paths and inodes, so they stay distinct in a shared marker folder.
      */
     private static function unconfiguredInstallId(): ?string
     {
@@ -1009,13 +1043,10 @@ class TelemetryService
         if ($stat === false) {
             return null;
         }
-        $rawHost = strtolower((string) ($_SERVER['HTTP_HOST'] ?? $_SERVER['SERVER_NAME'] ?? ''));
-        $host = str_starts_with($rawHost, '[')
-            ? (preg_replace('/\]:\d+$/', ']', $rawHost) ?? $rawHost)
-            : (preg_replace('/:\d+$/', '', $rawHost) ?? $rawHost);
-        $rootPath = rtrim((string) SystemURLs::getRootPath(), '/');
+        $realRoot = realpath($root);
+        $scope = $realRoot === false ? $root : $realRoot;
 
-        return 'install-' . substr(hash('sha256', $stat['dev'] . '|' . $stat['ino'] . '|' . $host . '|' . $rootPath), 0, 32);
+        return 'install-' . substr(hash('sha256', $stat['dev'] . '|' . $stat['ino'] . '|' . $scope), 0, 32);
     }
 
     /** Fixed codes only: a free-text reason could carry details of a church's installation. */
@@ -1137,7 +1168,7 @@ class TelemetryService
         if ($record->message === 'User lacks required role' && isset($record->context['role_name'])) {
             $properties['route_pattern'] = $record->context['route_pattern'] ?? null;
             $properties['required_role'] = $record->context['role_name'];
-            $properties['role_flags'] = array_filter($record->context['role_flags'] ?? [], 'is_bool');
+            $properties['role_flags'] = array_filter($record->context['role_flags'] ?? [], is_bool(...));
         }
 
         self::capture(
@@ -1152,7 +1183,7 @@ class TelemetryService
         );
     }
 
-    private const MAX_TRACE_FRAMES = 20;
+    private const int MAX_TRACE_FRAMES = 20;
 
     /**
      * The exception in a log context, logged as a Throwable or as its class name with details beside it.
@@ -1276,7 +1307,9 @@ class TelemetryService
 
     private static function defaultLogScope(): string
     {
-        return self::installProfile() . '|' . (SystemConfig::isInitialized() ? self::getLevel() : '');
+        // The installation ID scopes daily markers per install, so installs
+        // sharing one temp folder do not suppress each other's events.
+        return (self::installId() ?? '') . '|' . self::installProfile() . '|' . (SystemConfig::isInitialized() ? self::getLevel() : '');
     }
 
     private static function logMarkerPath(string $key, ?string $installId = null, ?string $date = null, ?string $scope = null): ?string
@@ -1780,6 +1813,9 @@ class TelemetryService
         return true;
     }
 
+    /**
+     * @param array<string, mixed> $properties
+     */
     private static function sendNow(
         string $event,
         array $properties,

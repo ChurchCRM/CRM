@@ -39,9 +39,9 @@ final class LiveSchemaSetAside
     // A rollback reads a trigger's text in UTF-8 and sends it back in the character set it was created with.
     private const array ENCODINGS = ['utf8mb4' => 'UTF-8', 'utf8mb3' => 'UTF-8', 'utf8' => 'UTF-8', 'latin1' => 'Windows-1252', 'ascii' => 'ASCII'];
 
-    private string $database;
+    private readonly string $database;
 
-    private bool $isMariaDb;
+    private readonly bool $isMariaDb;
 
     private bool $recorded = false;
 
@@ -157,7 +157,10 @@ final class LiveSchemaSetAside
      * The restored database must let staff sign in before the live schema is discarded:
      * startup reads the schema version and settings, sign-in reads a user and that user's person.
      *
+     * Every other table it needs must be there too, so a partial export is not kept.
+     *
      * @throws RestoreNewerBackupException when the backup comes from a newer ChurchCRM than $runningVersion
+     * @throws RestoreMissingTablesException when the backup lacks tables that neither the upgrade creates nor the replaced database lacked
      */
     public function confirmRestored(string $runningVersion): void
     {
@@ -177,6 +180,14 @@ final class LiveSchemaSetAside
         // An older schema upgrades on the next page load; a newer one only shows the version mismatch page.
         if (version_compare($version, $runningVersion, '>')) {
             throw new RestoreNewerBackupException($version, $runningVersion);
+        }
+        $missing = RestoreRequiredTables::missing(
+            $version,
+            $this->liveNamesOf('BASE TABLE'),
+            array_column($this->stateRows(['table']), 'name'),
+        );
+        if ($missing !== []) {
+            throw new RestoreMissingTablesException($missing);
         }
     }
 

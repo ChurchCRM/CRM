@@ -14,15 +14,15 @@ use ChurchCRM\Utils\GeoUtils;
  */
 class ChurchMetaData
 {
-    private const SOCIAL_NETWORKS = [
+    private const array SOCIAL_NETWORKS = [
         ['id' => 'x', 'label' => 'X', 'config' => 'sChurchX', 'icon' => 'fa-brands fa-x-twitter'],
         ['id' => 'youtube', 'label' => 'YouTube', 'config' => 'sChurchYouTube', 'icon' => 'fa-brands fa-youtube'],
         ['id' => 'facebook', 'label' => 'Facebook', 'config' => 'sChurchFacebook', 'icon' => 'fa-brands fa-facebook'],
         ['id' => 'instagram', 'label' => 'Instagram', 'config' => 'sChurchInstagram', 'icon' => 'fa-brands fa-instagram'],
     ];
 
-    private const EMAIL_LOGO = '/Images/churchcrm-logo-ink-blue-180x60.png';
-    private const BUNDLED_LOGO = '/Images/churchcrm-logo-ink-blue.svg';
+    private const string EMAIL_LOGO = '/Images/churchcrm-logo-ink-blue-180x60.png';
+    private const string BUNDLED_LOGO = '/Images/churchcrm-logo-ink-blue.svg';
 
     private static function readString(string $key): string
     {

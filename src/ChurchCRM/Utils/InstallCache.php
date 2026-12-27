@@ -11,7 +11,7 @@ use ChurchCRM\dto\SystemURLs;
 class InstallCache
 {
     // Entries can hold personal data: PHP stops here if a server ever serves the file.
-    private const GUARD = "<?php __halt_compiler();\n";
+    private const string GUARD = "<?php __halt_compiler();\n";
 
     /**
      * @param string       $source         what the value was fetched from; a different source is a miss

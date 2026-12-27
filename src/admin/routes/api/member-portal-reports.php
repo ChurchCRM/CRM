@@ -105,6 +105,7 @@ function getMemberPortalListSummaryAPI(Request $request, Response $response): Re
  *     @OA\Response(response=400, description="An unknown list or email problem"),
  *     @OA\Response(response=403, description="Admin role required")
  * )
+ * @param array<string, mixed> $args
  */
 function getMemberPortalListAPI(Request $request, Response $response, array $args): Response
 {
@@ -221,6 +222,7 @@ function getMemberPortalPermissionsAPI(Request $request, Response $response): Re
  *     @OA\Response(response=403, description="Admin role required"),
  *     @OA\Response(response=404, description="No such capability")
  * )
+ * @param array<string, mixed> $args
  */
 function getMemberPortalPermissionHoldersAPI(Request $request, Response $response, array $args): Response
 {
@@ -252,12 +254,13 @@ function getMemberPortalPermissionHoldersAPI(Request $request, Response $respons
  *     @OA\Response(response=400, description="A scope type with no picker"),
  *     @OA\Response(response=403, description="Admin role required")
  * )
+ * @param array<string, mixed> $args
  */
 function searchPortalGrantScopesAPI(Request $request, Response $response, array $args): Response
 {
     $params = $request->getQueryParams();
     $query = $params['q'] ?? '';
-    $exclude = is_string($params['exclude'] ?? null) ? array_values(array_filter(array_map('intval', explode(',', $params['exclude'])))) : [];
+    $exclude = is_string($params['exclude'] ?? null) ? array_values(array_filter(array_map(intval(...), explode(',', $params['exclude'])))) : [];
 
     try {
         $choices = (new PortalGrantService())->scopeChoices((string) $args['type'], is_string($query) ? $query : '', $exclude);

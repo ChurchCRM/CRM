@@ -19,8 +19,6 @@ class Zambia extends AbstractProvider
 
     /**
      * Initialize all fixed and movable public holidays for Zambia.
-     *
-     * @return void
      */
     public function initialize(): void
     {

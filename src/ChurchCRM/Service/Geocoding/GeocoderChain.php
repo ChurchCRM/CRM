@@ -38,10 +38,10 @@ class GeocoderChain
     public const REST_SECONDS = 60;
 
     /** Longest a single request may take, before the remaining budget shortens it. */
-    private const REQUEST_TIMEOUT_SECONDS = 10;
+    private const int REQUEST_TIMEOUT_SECONDS = 10;
 
     /** Registry of providers that ship with ChurchCRM, keyed by lower-case name. */
-    private const PROVIDERS = [
+    private const array PROVIDERS = [
         'nominatim' => NominatimGeocoder::class,
         'us census' => CensusGeocoder::class,
     ];
@@ -53,9 +53,9 @@ class GeocoderChain
     private static array $restingUntil = [];
 
     /** @var GeocoderProviderInterface[] */
-    private array $providers;
+    private readonly array $providers;
 
-    private LoggerInterface $logger;
+    private readonly LoggerInterface $logger;
 
     /**
      * @param GeocoderProviderInterface[] $providers in order of preference

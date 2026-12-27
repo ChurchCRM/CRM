@@ -20,7 +20,7 @@ class Benin extends AbstractProvider
     /**
      * Estimated Gregorian dates for Eid al-Fitr, keyed by year.
      */
-    private const EID_AL_FITR_DATES = [
+    private const array EID_AL_FITR_DATES = [
         2024 => '04-10',
         2025 => '03-31',
         2026 => '03-20',
@@ -38,7 +38,7 @@ class Benin extends AbstractProvider
     /**
      * Estimated Gregorian dates for Eid al-Adha, keyed by year.
      */
-    private const EID_AL_ADHA_DATES = [
+    private const array EID_AL_ADHA_DATES = [
         2024 => '06-17',
         2025 => '06-07',
         2026 => '05-27',
@@ -56,7 +56,7 @@ class Benin extends AbstractProvider
     /**
      * Estimated Gregorian dates for Mawlid (Prophet's Birthday), keyed by year.
      */
-    private const MAWLID_DATES = [
+    private const array MAWLID_DATES = [
         2024 => '09-16',
         2025 => '09-05',
         2026 => '08-26',
@@ -73,8 +73,6 @@ class Benin extends AbstractProvider
 
     /**
      * Initialize all fixed and movable public holidays for Benin.
-     *
-     * @return void
      */
     public function initialize(): void
     {
@@ -154,7 +152,6 @@ class Benin extends AbstractProvider
      * Add Eid al-Fitr if an estimated date is available for this year.
      *
      * @param DateTimeZone $tz Timezone instance.
-     * @return void
      */
     private function addEidAlFitr(DateTimeZone $tz): void
     {
@@ -175,7 +172,6 @@ class Benin extends AbstractProvider
      * Add Eid al-Adha if an estimated date is available for this year.
      *
      * @param DateTimeZone $tz Timezone instance.
-     * @return void
      */
     private function addEidAlAdha(DateTimeZone $tz): void
     {
@@ -196,7 +192,6 @@ class Benin extends AbstractProvider
      * Add Mawlid (Prophet's Birthday) if an estimated date is available for this year.
      *
      * @param DateTimeZone $tz Timezone instance.
-     * @return void
      */
     private function addMawlid(DateTimeZone $tz): void
     {
