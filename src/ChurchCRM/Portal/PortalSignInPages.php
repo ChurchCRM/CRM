@@ -22,7 +22,7 @@ use Psr\Http\Message\ServerRequestInterface;
  */
 final class PortalSignInPages
 {
-    public const BROWSER_COOKIE = 'CRM-portal-signin';
+    public const string BROWSER_COOKIE = 'CRM-portal-signin';
 
     public static function loginUrl(string $path = ''): string
     {

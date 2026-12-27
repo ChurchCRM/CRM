@@ -11,7 +11,7 @@ use InvalidArgumentException;
 final class FinanceImportCsv
 {
     public const MAX_BYTES = 4 * 1024 * 1024;
-    private const MAX_ROWS = 5000;
+    private const int MAX_ROWS = 5000;
 
     public static function types(): array
     {
@@ -104,7 +104,7 @@ final class FinanceImportCsv
                 throw new InvalidArgumentException(gettext('The file contains no records.'));
             }
 
-            return ['headers' => array_map('trim', $headers), 'rows' => $rows];
+            return ['headers' => array_map(trim(...), $headers), 'rows' => $rows];
         } finally {
             fclose($stream);
         }

@@ -37,10 +37,10 @@ use Throwable;
  */
 final class LoginAsPerson
 {
-    public const STOP_PATH = '/portal/login-as-person/stop';
+    public const string STOP_PATH = '/portal/login-as-person/stop';
 
-    private const SESSION_KEY = 'LoginAsPerson';
-    private const READ_METHODS = ['GET', 'HEAD', 'OPTIONS'];
+    private const string SESSION_KEY = 'LoginAsPerson';
+    private const array READ_METHODS = ['GET', 'HEAD', 'OPTIONS'];
 
     public static function isEnabled(): bool
     {

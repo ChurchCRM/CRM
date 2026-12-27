@@ -65,20 +65,20 @@ use Psr\Http\Server\RequestHandlerInterface;
  */
 class InputSanitizationMiddleware implements MiddlewareInterface
 {
-    private const KIND_TEXT = 'text';
-    private const KIND_HTML = 'html';
-    private const KIND_INT = 'int';
-    private const KIND_DATE = 'date';
-    private const KIND_DATETIME = 'datetime';
-    private const KIND_ENUM = 'enum';
+    private const string KIND_TEXT = 'text';
+    private const string KIND_HTML = 'html';
+    private const string KIND_INT = 'int';
+    private const string KIND_DATE = 'date';
+    private const string KIND_DATETIME = 'datetime';
+    private const string KIND_ENUM = 'enum';
 
-    private const DATE_FORMAT = '!Y-m-d';
+    private const string DATE_FORMAT = '!Y-m-d';
 
     /**
      * Accepted datetime input formats, in the order they are tried. The first is also the
      * canonical output format.
      */
-    private const DATETIME_FORMATS = ['!Y-m-d H:i:s', '!Y-m-d H:i'];
+    private const array DATETIME_FORMATS = ['!Y-m-d H:i:s', '!Y-m-d H:i'];
 
     /**
      * The parsed $fieldMap: field name → ['kind' => …, 'optional' => bool, 'values' => list<string>].

@@ -45,11 +45,11 @@ use Propel\Runtime\Propel;
  */
 final class FamilyMergeService
 {
-    public const NOTE_TYPE = 'merge';
-    public const TAKE_DUPLICATE = 'duplicate';
+    public const string NOTE_TYPE = 'merge';
+    public const string TAKE_DUPLICATE = 'duplicate';
 
     /** Geocoding follows the address it was computed from. */
-    private const ADDRESS_GEOCODE_COLUMNS = ['Latitude', 'Longitude', 'GeocodeTriedAt'];
+    private const array ADDRESS_GEOCODE_COLUMNS = ['Latitude', 'Longitude', 'GeocodeTriedAt'];
 
     /**
      * What the merge would do, for the confirmation screen.
@@ -206,7 +206,7 @@ final class FamilyMergeService
                 PersonDeletionService::lockFamily($familyId, $con);
             }
             PersonDeletionService::lockPeople(
-                array_map('intval', PersonQuery::create()->filterByFamId($familyIds, Criteria::IN)->select(['Id'])->find($con)->toArray()),
+                array_map(intval(...), PersonQuery::create()->filterByFamId($familyIds, Criteria::IN)->select(['Id'])->find($con)->toArray()),
                 $con,
             );
             $customFields = new CustomFieldService();
@@ -498,7 +498,7 @@ final class FamilyMergeService
             $warnings[] = sprintf(gettext('The %s family is inactive. The kept family stays active.'), (string) $duplicate->getName());
         }
 
-        $headRoles = array_map('intval', array_filter(explode(',', (string) SystemConfig::getValue('sDirRoleHead')), 'is_numeric'));
+        $headRoles = array_map(intval(...), array_filter(explode(',', (string) SystemConfig::getValue('sDirRoleHead')), is_numeric(...)));
         $heads = array_values(array_filter([...$winnerMembers, ...$duplicateMembers], static fn (Person $member): bool => in_array((int) $member->getFmrId(), $headRoles, true)));
         if (count($heads) > 1) {
             $warnings[] = sprintf(

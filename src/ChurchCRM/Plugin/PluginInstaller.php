@@ -61,7 +61,7 @@ class PluginInstaller
     public const MAX_ENTRIES = 2000;
 
     /** Allowed file extensions inside a community plugin zip. */
-    private const ALLOWED_EXTENSIONS = [
+    private const array ALLOWED_EXTENSIONS = [
         'php', 'js', 'mjs', 'ts', 'json', 'css', 'html', 'twig', 'md', 'txt',
         'png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'ico',
         'woff', 'woff2', 'ttf', 'eot',
@@ -79,7 +79,7 @@ class PluginInstaller
      * legitimate plugin needs them and several can be executed by PHP-FPM
      * depending on server configuration.
      */
-    private const DENIED_EXTENSIONS = [
+    private const array DENIED_EXTENSIONS = [
         // Dangerous PHP variants — blocked regardless of server config.
         'php3', 'php4', 'php5', 'php6', 'php7', 'php8', 'phar', 'phtml', 'pht',
         // Other server-executable / binary types.
@@ -741,13 +741,18 @@ HTACCESS;
             @unlink($tmp);
             throw new \RuntimeException('Plugin zip exceeds the ' . self::MAX_ZIP_BYTES . ' byte download limit.');
         }
-        if ($ok === false || $errno !== 0) {
+        $transportFailed = $ok === false || $errno !== 0;
+        if ($transportFailed || $httpCode < 200 || $httpCode >= 300) {
             @unlink($tmp);
-            throw new \RuntimeException('Plugin download failed.');
-        }
-        if ($httpCode < 200 || $httpCode >= 300) {
-            @unlink($tmp);
-            throw new \RuntimeException('Plugin download failed.');
+            LoggerUtils::getAppLogger()->warning('Plugin download failed', [
+                'httpStatus' => $httpCode,
+                'curlErrno' => $errno,
+                'curlError' => $error,
+            ]);
+            $reason = $transportFailed
+                ? sprintf('cURL error %d (%s)', $errno, $error)
+                : sprintf('HTTP %d', $httpCode);
+            throw new \RuntimeException(sprintf('Plugin download failed (%s).', $reason));
         }
 
         return $tmp;

@@ -10,7 +10,7 @@ use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
 
-$setting = static fn (string $value) => new class($value) {
+$setting = static fn (string $value): object => new class($value) {
     public function __construct(private string $value) {}
     public function getValue(): string { return $this->value; }
     public function getBooleanValue(): bool { return $this->value === '1'; }

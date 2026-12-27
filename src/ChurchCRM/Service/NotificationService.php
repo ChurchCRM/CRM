@@ -250,8 +250,8 @@ class NotificationService
 
     // ─── Source 2: Remote GitHub JSON (install-wide cache) ─────────────
 
-    private const REMOTE_CACHE = 'remote-notifications';
-    private const REMOTE_DEFAULT_TTL = 300;
+    private const string REMOTE_CACHE = 'remote-notifications';
+    private const int REMOTE_DEFAULT_TTL = 300;
 
     /**
      * Where remote notifications are read from. When
@@ -309,10 +309,11 @@ class NotificationService
             InstallCache::put(self::REMOTE_CACHE, $data, $ttl, $source);
 
             return $data;
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             LoggerUtils::getAppLogger()->warning('Error processing remote notifications', ['error' => $e->getMessage()]);
+            InstallCache::put(self::REMOTE_CACHE, $empty, self::REMOTE_DEFAULT_TTL, $source);
 
-            return null;
+            return $empty;
         }
     }
 

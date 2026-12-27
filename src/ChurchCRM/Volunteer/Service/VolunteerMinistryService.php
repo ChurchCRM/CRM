@@ -94,10 +94,10 @@ class VolunteerMinistryService
     public const POOL_SEARCH_LIMIT = 20;
 
     /** `list_lst.lst_ID` of the group-type list (F11). */
-    private const GROUP_TYPE_LIST_ID = 3;
+    private const int GROUP_TYPE_LIST_ID = 3;
 
     /** The group type a ministry's volunteer pool Group is given (D19). */
-    private const MINISTRY_GROUP_TYPE_NAME = 'Ministry';
+    private const string MINISTRY_GROUP_TYPE_NAME = 'Ministry';
 
     /**
      * Background/foreground pairs a ministry calendar is born with (Member Portal
@@ -115,7 +115,7 @@ class VolunteerMinistryService
      *
      * @var array<int, array{background: string, foreground: string}>
      */
-    private const MINISTRY_CALENDAR_PALETTE = [
+    private const array MINISTRY_CALENDAR_PALETTE = [
         ['background' => '2E7D32', 'foreground' => 'FFFFFF'],
         ['background' => '1565C0', 'foreground' => 'FFFFFF'],
         ['background' => '6A1B9A', 'foreground' => 'FFFFFF'],
@@ -550,7 +550,7 @@ class VolunteerMinistryService
             $removedAssignments = $occurrenceIds === []
                 ? 0
                 : VolunteerAssignmentQuery::create()
-                    ->filterByOccurrenceId(array_map('intval', $occurrenceIds), Criteria::IN)
+                    ->filterByOccurrenceId(array_map(intval(...), $occurrenceIds), Criteria::IN)
                     ->delete($connection);
 
             $scopeQuery = VolunteerScopeQuery::create()
@@ -1203,7 +1203,7 @@ class VolunteerMinistryService
 
         $team = $position->getTeam();
         $class = $team?->getClassGroup();
-        $qualifiedPersonIds = $class === null ? [] : array_map('intval', VolunteerQualificationQuery::create()
+        $qualifiedPersonIds = $class === null ? [] : array_map(intval(...), VolunteerQualificationQuery::create()
             ->filterByPositionId($positionId)
             ->filterByActive(true)
             ->select(['PersonId'])
@@ -1461,7 +1461,7 @@ class VolunteerMinistryService
         }
 
         $positions = [];
-        foreach (array_unique(array_map('intval', $positionIds)) as $positionId) {
+        foreach (array_unique(array_map(intval(...), $positionIds)) as $positionId) {
             $position = VolunteerPositionQuery::create()->findPk($positionId);
             if ($position === null || (int) $position->getTeamId() !== $teamId) {
                 throw VolunteerException::invalid(gettext('Only positions of this team can be checked'));
@@ -1746,7 +1746,7 @@ class VolunteerMinistryService
      */
     public function countGroupMembers(array $groupIds): array
     {
-        $counts = array_fill_keys(array_map('intval', $groupIds), 0);
+        $counts = array_fill_keys(array_map(intval(...), $groupIds), 0);
         if ($groupIds === []) {
             return $counts;
         }
@@ -2043,7 +2043,7 @@ class VolunteerMinistryService
      */
     public function countPositionsByTeam(array $teamIds): array
     {
-        $counts = array_fill_keys(array_map('intval', $teamIds), 0);
+        $counts = array_fill_keys(array_map(intval(...), $teamIds), 0);
         if ($teamIds === []) {
             return $counts;
         }
@@ -2072,7 +2072,7 @@ class VolunteerMinistryService
      */
     private function tally(array $ministryIds, ModelCriteria $query): array
     {
-        $counts = array_fill_keys(array_map('intval', $ministryIds), 0);
+        $counts = array_fill_keys(array_map(intval(...), $ministryIds), 0);
         if ($ministryIds === []) {
             return $counts;
         }
@@ -2224,7 +2224,7 @@ class VolunteerMinistryService
      */
     private function idsOf(ModelCriteria $query): array
     {
-        return array_map('intval', $query->select('Id')->find()->toArray());
+        return array_map(intval(...), $query->select('Id')->find()->toArray());
     }
 
     /**

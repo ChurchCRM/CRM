@@ -24,7 +24,26 @@ $schemas = [];
 $scriptPaths = [];
 $server = null;
 $router = $temp . '/router.php';
-file_put_contents($router, '<?php $_SERVER["SCRIPT_NAME"] = getenv("UPGRADE_TEST_PREFIX") . "/external/index.php"; if (str_ends_with($_SERVER["REQUEST_URI"], "/legacy-deploy")) { require ' . var_export($temp . '/legacy.php', true) . '; } elseif (str_contains($_SERVER["REQUEST_URI"], "/external/")) { require ' . var_export($root . '/external/index.php', true) . '; } else { require ' . var_export($root . '/Include/LoadConfigs.php', true) . '; echo "Application ready"; }');
+$collector = $temp . '/telemetry.php';
+$collected = $temp . '/telemetry.jsonl';
+file_put_contents($collector, '<?php
+namespace ChurchCRM\Service;
+function curl_init($url) { return new \stdClass(); }
+function curl_setopt_array($handle, $options) { return file_put_contents(' . var_export($collected, true) . ', $options[CURLOPT_POSTFIELDS] . "\n", FILE_APPEND) !== false; }
+function curl_exec($handle) { return "Ok"; }
+function curl_getinfo($handle, $option) { return 200; }
+foreach (["CI", "CONTINUOUS_INTEGRATION", "GITHUB_ACTIONS", "PHP_TEST_DISPOSABLE_DB", "CHURCHCRM_DISABLE_POSTHOG_TELEMETRY"] as $name) { putenv($name); unset($_ENV[$name], $_SERVER[$name]); }
+require ' . var_export($root . '/vendor/autoload.php', true) . ';
+(new \ReflectionProperty(TelemetryService::class, "gitCheckoutOverride"))->setValue(null, false);
+(new \ReflectionProperty(TelemetryService::class, "logDedupeDirectory"))->setValue(null, ' . var_export($temp . '/markers', true) . ');
+(new \ReflectionProperty(\ChurchCRM\Utils\SystemIdentity::class, "path"))->setValue(null, ' . var_export($temp . '/SystemID.php', true) . ');
+');
+$upgradeEvents = static function (string $name) use ($collected): array {
+    $events = array_map(static fn (string $line): array => json_decode($line, true, 512, JSON_THROW_ON_ERROR), is_file($collected) ? file($collected) : []);
+
+    return array_map(static fn (array $event): array => [$event['properties']['from_version'], $event['properties']['to_version'] ?? null], array_values(array_filter($events, static fn (array $event): bool => $event['event'] === $name)));
+};
+file_put_contents($router, '<?php require ' . var_export($collector, true) . '; $_SERVER["SCRIPT_NAME"] = getenv("UPGRADE_TEST_PREFIX") . "/external/index.php"; if (str_ends_with($_SERVER["REQUEST_URI"], "/legacy-deploy")) { require ' . var_export($temp . '/legacy.php', true) . '; } elseif (str_contains($_SERVER["REQUEST_URI"], "/external/")) { require ' . var_export($root . '/external/index.php', true) . '; } else { require ' . var_export($root . '/Include/LoadConfigs.php', true) . '; echo "Application ready"; }');
 $request = static function (string $path) use ($temp, $origin): array {
     $headers = [];
     $curl = curl_init($origin . $path);
@@ -92,6 +111,11 @@ try {
             Assert::true((int) $db->query('SELECT COUNT(*) FROM request_runs')->fetchColumn() === $i + 1, "$prefix request $i runs one file");
             if ($i === 0) {
                 Assert::true($status === 302 && $headers['location'] === $prefix . '/external/system/db-upgrade', 'Initial request redirects into the upgrade continuation');
+                // The start is sent after the response, so it can land just behind it.
+                for ($wait = 0; $wait < 100 && $upgradeEvents('upgrade_started') === []; $wait++) {
+                    usleep(20000);
+                }
+                Assert::same([['7.8.0', $installed]], $upgradeEvents('upgrade_started'), 'Bootstrap reports the start although it stops the request');
             } elseif ($i < 29) {
                 Assert::true($status === 200 && str_contains($headers['refresh'] ?? '', $prefix . '/external/system/db-upgrade'), 'Continuation returns HTTP 200 with refresh, avoiding redirect-chain limits');
                 Assert::true(str_contains($body, 'keep this page open') && !str_contains($body, 'Application ready'), 'Partial upgrades show progress and block the application');
@@ -101,8 +125,14 @@ try {
             $path = $prefix . '/external/system/db-upgrade';
         }
         Assert::true((string) $db->query('SELECT ver_version FROM version_ver ORDER BY ver_ID DESC LIMIT 1')->fetchColumn() === $installed, 'Real HTTP continuation advances the database to the installed version');
+        Assert::same([['7.8.0', $installed]], $upgradeEvents('upgrade_started'), 'Thirty requests report one start');
+        $request($prefix . '/');
+        Assert::same([['7.8.0', $installed]], $upgradeEvents('upgrade_completed'), 'Completion is reported once the migration is done');
+        unlink($collected);
+        unlink($temp . '/cookies');
         $db->exec("DELETE FROM version_ver");
         $db->exec("INSERT INTO version_ver (ver_version) VALUES ('7.8.0')");
+        array_map(unlink(...), glob($temp . '/markers/*'));
         $db->exec('DELETE FROM database_upgrade_progress');
         $db->exec('DELETE FROM request_runs');
         $failedPath = '/mysql/upgrade/request-test-' . basename($temp) . '-failure.sql';
@@ -117,9 +147,14 @@ try {
             Assert::true(str_contains($body, 'Database Upgrade Failed') && !str_contains($body, 'missing_upgrade_column'), 'Failure page shows a safe error without SQL details');
             Assert::true((int) $db->query('SELECT COUNT(*) FROM request_runs')->fetchColumn() === 1, 'Reloading the failure page cannot repeat partial DML');
         }
+        Assert::same([['7.8.0', $installed]], $upgradeEvents('upgrade_started'), 'A failed migration reports its start once');
+        Assert::same([], $upgradeEvents('upgrade_completed'), 'A failed migration never reports completion');
+        Assert::same([['7.8.0', $installed]], $upgradeEvents('upgrade_failed'), 'A failed migration reports one failure');
+        unlink($collected);
         proc_terminate($server); proc_close($server); $server = null;
         unlink($root . '/Include/Config.php');
         unlink($temp . '/cookies');
+        array_map(unlink(...), glob($temp . '/markers/*'));
     }
 } catch (Throwable $e) {
     fwrite(STDERR, json_encode([$status ?? null, $headers ?? [], substr($body ?? '', 0, 3500)]) . "\n");
@@ -131,6 +166,8 @@ try {
     if (is_file($root . '/Include/Config.php')) { unlink($root . '/Include/Config.php'); }
     foreach (array_unique($scriptPaths) as $path) { unlink($path); }
     foreach ($schemas as $schema) { $admin->exec("DROP DATABASE `$schema`"); }
+    foreach (glob($temp . '/markers/*') as $path) { unlink($path); }
+    if (is_dir($temp . '/markers')) { rmdir($temp . '/markers'); }
     foreach (glob($temp . '/*') as $path) { unlink($path); }
     rmdir($temp);
 }

@@ -52,13 +52,13 @@ foreach ([
     ['Once', '2026-01-01', '2026-12-31', 30],
     ['Monthly', [], '2026-12-31', 30],
 ] as $invalid) {
-    Assert::exception(fn () => PledgeCommitmentService::installmentCount(...$invalid), UnexpectedValueException::class);
+    Assert::exception(fn (): int => PledgeCommitmentService::installmentCount(...$invalid), UnexpectedValueException::class);
 }
 foreach (['100000.00', '0.001', '-1', 'invalid', INF] as $amount) {
-    Assert::exception(fn () => PledgeCommitmentService::allocations($payment, [(object) ['Amount' => $amount]]), UnexpectedValueException::class);
+    Assert::exception(fn (): array => PledgeCommitmentService::allocations($payment, [(object) ['Amount' => $amount]]), UnexpectedValueException::class);
 }
 $payment->type = 'Payment';
-Assert::exception(fn () => PledgeCommitmentService::allocations($payment, $funds), UnexpectedValueException::class);
+Assert::exception(fn (): array => PledgeCommitmentService::allocations($payment, $funds), UnexpectedValueException::class);
 $setFiscalMonth(7);
 Assert::same(12, PledgeCommitmentService::installmentCount('Monthly', '2025-07-01', '2026-06-30', 30));
-Assert::exception(fn () => PledgeCommitmentService::installmentCount('Monthly', '2026-01-01', '2026-12-31', 30), UnexpectedValueException::class);
+Assert::exception(fn (): int => PledgeCommitmentService::installmentCount('Monthly', '2026-01-01', '2026-12-31', 30), UnexpectedValueException::class);

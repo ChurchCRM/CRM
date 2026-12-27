@@ -108,7 +108,7 @@ try {
         [['plg_FYID' => 1, 'plg_depID' => 900, 'plg_GroupKey' => 'treasurer-entry']],
         $db->query("SELECT plg_FYID, plg_depID, plg_GroupKey FROM pledge_plg WHERE plg_FamID = $family AND plg_date = '$sunday' AND plg_PledgeOrPayment = 'Payment'")->fetchAll(PDO::FETCH_ASSOC),
     );
-    Assert::same([1], array_map('intval', $db->query("SELECT DISTINCT plg_FYID FROM pledge_plg WHERE plg_GroupKey = 'treasurer-demo-deposit'")->fetchAll(PDO::FETCH_COLUMN)));
+    Assert::same([1], array_map(intval(...), $db->query("SELECT DISTINCT plg_FYID FROM pledge_plg WHERE plg_GroupKey = 'treasurer-demo-deposit'")->fetchAll(PDO::FETCH_COLUMN)));
     Assert::same(['1', '0'], [
         (string) $db->query('SELECT COUNT(*) FROM pledge_plg WHERE plg_depID = 900')->fetchColumn(),
         (string) $db->query('SELECT dep_Closed FROM deposit_dep WHERE dep_ID = 900')->fetchColumn(),
@@ -128,7 +128,7 @@ try {
     $movedDate = (new DateTimeImmutable($legacySunday))->modify('+1 day')->format('Y-m-d');
     Assert::same(
         [FiscalYearUtils::getFiscalYearIdForDate($movedDate)],
-        array_map('intval', $db->query("SELECT DISTINCT plg_FYID FROM pledge_plg WHERE plg_GroupKey = '$legacyKey'")->fetchAll(PDO::FETCH_COLUMN)),
+        array_map(intval(...), $db->query("SELECT DISTINCT plg_FYID FROM pledge_plg WHERE plg_GroupKey = '$legacyKey'")->fetchAll(PDO::FETCH_COLUMN)),
     );
 
     // An offering the writer recorded keeps its group key, naming the family and Sunday, when Finance corrects its date.

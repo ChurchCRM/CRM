@@ -65,7 +65,7 @@ try {
     Assert::same(['roles-only'], $db['fresh']->query("SELECT cfg_value FROM config_cfg WHERE cfg_name = 'sAuthorizationMode'")->fetchAll(PDO::FETCH_COLUMN));
     Assert::same([0], array_map('intval', $db['fresh']->query('SELECT usr_Admin FROM user_usr')->fetchAll(PDO::FETCH_COLUMN)));
 
-    $upgrade = static fn () => SQLUtils::sqlImport(APP_ROOT . '/mysql/upgrade/7.9.3-builtin-roles.sql', $legacy);
+    $upgrade = static fn () => SQLUtils::sqlImport(APP_ROOT . '/mysql/upgrade/7.10.0-builtin-roles.sql', $legacy);
     for ($run = 0; $run < 2; $run++) {
         $upgrade();
         $assertCatalog($legacy);
@@ -77,7 +77,7 @@ try {
     // The install administrator is the Owner. An upgrade makes a church's only login the Owner, if it is an administrator.
     $owners = static fn (PDO $connection): array => $connection->query('SELECT usr_per_ID FROM user_usr WHERE usr_IsOwner = 1')->fetchAll(PDO::FETCH_COLUMN);
     Assert::same([1], $owners($db['fresh']));
-    $setOwner = static fn () => SQLUtils::sqlImport(APP_ROOT . '/mysql/upgrade/7.9.3-owner.sql', $legacy);
+    $setOwner = static fn () => SQLUtils::sqlImport(APP_ROOT . '/mysql/upgrade/7.10.0-owner.sql', $legacy);
     $legacy->exec('UPDATE user_usr SET usr_Admin = 0');
     $setOwner();
     Assert::same([], $owners($legacy), 'an upgrade raises nobody');

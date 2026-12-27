@@ -18,7 +18,7 @@ class Mauritania extends AbstractProvider
     /**
      * Estimated Gregorian dates for Eid al-Fitr, keyed by year.
      */
-    private const EID_AL_FITR_DATES = [
+    private const array EID_AL_FITR_DATES = [
         2024 => '04-10',
         2025 => '03-31',
         2026 => '03-20',
@@ -36,7 +36,7 @@ class Mauritania extends AbstractProvider
     /**
      * Estimated Gregorian dates for Eid al-Adha, keyed by year.
      */
-    private const EID_AL_ADHA_DATES = [
+    private const array EID_AL_ADHA_DATES = [
         2024 => '06-17',
         2025 => '06-07',
         2026 => '05-27',
@@ -54,7 +54,7 @@ class Mauritania extends AbstractProvider
     /**
      * Estimated Gregorian dates for Mawlid (Prophet's Birthday), keyed by year.
      */
-    private const MAWLID_DATES = [
+    private const array MAWLID_DATES = [
         2024 => '09-16',
         2025 => '09-05',
         2026 => '08-26',
@@ -72,7 +72,7 @@ class Mauritania extends AbstractProvider
     /**
      * Estimated Gregorian dates for Islamic New Year (1st Muharram), keyed by year.
      */
-    private const ISLAMIC_NEW_YEAR_DATES = [
+    private const array ISLAMIC_NEW_YEAR_DATES = [
         2024 => '07-07',
         2025 => '06-26',
         2026 => '06-16',

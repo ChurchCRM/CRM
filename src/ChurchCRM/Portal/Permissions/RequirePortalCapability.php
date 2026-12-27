@@ -33,7 +33,7 @@ use Slim\Exception\HttpNotFoundException;
  */
 final readonly class RequirePortalCapability implements MiddlewareInterface
 {
-    public const SCOPE_ATTRIBUTE = 'portalScope';
+    public const string SCOPE_ATTRIBUTE = 'portalScope';
 
     /**
      * @param Closure(ServerRequestInterface, PortalPrincipal): (Scope|false)|null $resolveScope

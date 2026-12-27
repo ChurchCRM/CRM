@@ -22,7 +22,6 @@ src/vendor/
 src/Include/Config.php
 src/Include/SystemID.php
 src/Include/SetupOwner.php
-src/Include/TelemetryMilestones.php
 
 # Application runtime state
 src/logs/

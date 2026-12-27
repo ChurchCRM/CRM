@@ -43,7 +43,7 @@ class GroupSearchResultProvider extends BaseSearchResultProvider
                 }
             }
         } catch (\Exception $e) {
-            LoggerUtils::getAppLogger()->warning($e->getMessage());
+            LoggerUtils::getAppLogger()->warning('Group search failed', ['exception' => $e]);
         }
 
         return $searchResults;

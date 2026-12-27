@@ -18,7 +18,7 @@ final class DisabledRoles
     public static function keys(): array
     {
         // The administrator who runs the upgrade signs in before the column exists.
-        return self::$keys ??= version_compare(VersionUtils::getDBVersion(), '7.9.3', '>=') ? self::read() : [];
+        return self::$keys ??= version_compare(VersionUtils::getDBVersion(), '7.10.0', '>=') ? self::read() : [];
     }
 
     /**

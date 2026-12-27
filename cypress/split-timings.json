@@ -965,10 +965,6 @@
       "duration": 8000
     },
     {
-      "spec": "cypress/e2e/ui-admin/admin.first-use-milestones.spec.js",
-      "duration": 6000
-    },
-    {
       "spec": "cypress/e2e/ui-admin/admin.get-actions-csrf.spec.js",
       "duration": 5000
     },

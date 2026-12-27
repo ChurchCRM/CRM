@@ -443,7 +443,8 @@ class UserService
                 $email = new NewAccountEmail($newUser, $rawPassword);
                 if (!$email->send()) {
                     LoggerUtils::getAppLogger()->warning(
-                        'New account email failed for user ' . $userName . ': ' . $email->getError()
+                        'New account email failed',
+                        ['user' => $userName, 'error' => $email->getError()]
                     );
                 }
             };

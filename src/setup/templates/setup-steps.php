@@ -6,11 +6,12 @@ use ChurchCRM\Utils\InputUtils;
 
 // Setup wizard - standalone, no Config.php dependency
 $rootPath = $GLOBALS['CHURCHCRM_SETUP_ROOT_PATH'] ?? '';
-$isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['SERVER_PORT'] ?? '80') === '443');
-$scheme = $isHttps ? 'https' : 'http';
-$normalizedRootPath = rtrim($rootPath, '/');
-$host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-$detectedURL = $scheme . '://' . $host . ($normalizedRootPath === '' ? '' : $normalizedRootPath) . '/';
+$configuredUrl = getenv('CHURCHCRM_URL');
+$detectedURL = setup_detected_url(
+    $rootPath,
+    $_SERVER,
+    is_string($configuredUrl) && $configuredUrl !== '' ? $configuredUrl : null,
+);
 $formValue = static fn (string $field, string $default = ''): string => is_string($formValues[$field] ?? null)
     ? $formValues[$field]
     : $default;
@@ -286,10 +287,7 @@ require_once __DIR__ . '/header.php';
                         <p id="db-version-message"></p>
                         <p class="mb-0"><?= gettext('Administrators will see this warning on every page until the database is moved to a version that still gets security fixes. Moving now, while there is little data, is easiest.') ?></p>
                     </div>
-                    <p class="text-body-secondary small"><?= gettext('Send error reports, install/upgrade events and system info so problems can be fixed. No page views, no church data.') ?></p>
-                    <p class="text-body-secondary small"><?= gettext('A daily check-in while in use, software and database versions, locale, country, installation type and a random installation ID help count active installs.') ?></p>
-                    <p class="text-body-secondary small"><?= gettext('In Admin → Telemetry, turn on Share which pages are used to select Full. Full also sends page views.') ?></p>
-                    <p class="text-body-secondary small"><?= gettext('No tier sends people, donors, giving, content, church contact details, your web address or server name.') ?></p>
+                    <p class="text-body-secondary small" id="setup-telemetry-note"><?= gettext('ChurchCRM tells the project which version you run, your language and country, and about errors, under a random ID.') ?> <?= gettext('It never sends your people, donors, giving or church details. You can see everything it shares in Admin → Debug.') ?></p>
                     <div class="card bg-surface-secondary mb-4">
                         <div class="card-body">
                             <p class="text-body-secondary mb-0" id="setup-owner-note"><?= gettext('Sign in with the email address and password you entered.') ?></p>

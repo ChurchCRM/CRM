@@ -12,8 +12,8 @@ use Propel\Runtime\ActiveQuery\Criteria;
 
 class FamilyPledgeSummaryService
 {
-    private const ANONYMOUS = 0;
-    private const NO_FAMILY = -1;
+    private const int ANONYMOUS = 0;
+    private const int NO_FAMILY = -1;
 
     /**
      * Get family pledge summary for a given fiscal year
@@ -177,7 +177,7 @@ class FamilyPledgeSummaryService
         // Convert pledges associative array to indexed array and sort by fund name
         foreach ($familiesPledges as &$family) {
             $family['pledges'] = array_values($family['pledges']);
-            usort($family['pledges'], function ($a, $b) {
+            usort($family['pledges'], function (array $a, array $b): int {
                 return strcasecmp($a['fund_name'], $b['fund_name']);
             });
         }
@@ -263,7 +263,7 @@ class FamilyPledgeSummaryService
         }
 
         // Sort by family name
-        usort($familiesPledges, function ($a, $b) {
+        usort($familiesPledges, function (array $a, array $b): int {
             return strcasecmp($a['family_name'], $b['family_name']);
         });
 
