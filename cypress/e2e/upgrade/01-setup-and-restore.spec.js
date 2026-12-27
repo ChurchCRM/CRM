@@ -32,7 +32,7 @@ import { storedGuid } from "../../support/photo-guid-fixtures";
  */
 
 const firstUpgradeVersions = { '2.10.4': '3.0.0', '5.17.0': '6.0.0' };
-const legacyMigrationData = 'cypress/fixtures/upgrade/legacy-migration-data.sql';
+const legacyMigrationData = 'cypress/fixtures/upgrade/fragments/legacy-migration-data.sql';
 
 describe('Upgrade via Restore', () => {
     let dbConfig = {
