@@ -249,7 +249,7 @@ class FinanceAuditService
     {
         try {
             return (int) AuthenticationManager::getCurrentUser()->getId();
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             return 0;
         }
     }

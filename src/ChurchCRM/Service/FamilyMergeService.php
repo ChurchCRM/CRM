@@ -432,13 +432,7 @@ final class FamilyMergeService
         $key = static fn (Person $person): string => mb_strtolower(trim((string) $person->getFirstName()) . "\x1F" . trim((string) $person->getLastName()));
         $birthDate = static fn (Person $person): array => [(int) $person->getBirthYear(), (int) $person->getBirthMonth(), (int) $person->getBirthDay()];
         $compatible = static function (array $a, array $b): bool {
-            foreach ([0, 1, 2] as $part) {
-                if ($a[$part] > 0 && $b[$part] > 0 && $a[$part] !== $b[$part]) {
-                    return false;
-                }
-            }
-
-            return true;
+            return array_all([0, 1, 2], static fn (int $part): bool => $a[$part] <= 0 || $b[$part] <= 0 || $a[$part] === $b[$part]);
         };
 
         $pairs = [];

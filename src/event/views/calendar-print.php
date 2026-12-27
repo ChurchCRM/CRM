@@ -35,6 +35,14 @@ $localeInfo = Bootstrapper::getCurrentLocale();
                 <i class="fa-solid fa-arrow-left me-1"></i><?= gettext('Calendar') ?>
             </a>
             <div class="btn-list">
+                <div class="btn-group" role="group" aria-label="<?= InputUtils::escapeAttribute(gettext('Layout')) ?>">
+                    <a class="btn <?= $view === 'grid' ? 'btn-primary' : 'btn-outline-secondary' ?>" id="calendarPrintGridView" href="<?= InputUtils::escapeAttribute($gridViewUrl) ?>"<?= $view === 'grid' ? ' aria-current="page"' : '' ?>>
+                        <?= gettext('Grid') ?>
+                    </a>
+                    <a class="btn <?= $view === 'list' ? 'btn-primary' : 'btn-outline-secondary' ?>" id="calendarPrintListView" href="<?= InputUtils::escapeAttribute($listViewUrl) ?>"<?= $view === 'list' ? ' aria-current="page"' : '' ?>>
+                        <?= gettext('List') ?>
+                    </a>
+                </div>
                 <a class="btn btn-outline-secondary" id="calendarPrintPrevious" href="<?= InputUtils::escapeAttribute($previousMonthUrl) ?>">
                     <i class="fa-solid fa-chevron-left me-1"></i><?= gettext('Previous') ?>
                 </a>
@@ -54,7 +62,7 @@ $localeInfo = Bootstrapper::getCurrentLocale();
             <h1 class="mb-0" id="calendarPrintTitle"></h1>
         </header>
         <div class="calendar-print-scroll">
-            <div class="calendar-print-grid" id="calendarPrintGrid"></div>
+            <div class="calendar-print-grid<?= $view === 'list' ? ' calendar-print-list' : '' ?>" id="calendarPrintGrid"></div>
         </div>
     </main>
 

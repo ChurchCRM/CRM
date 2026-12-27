@@ -73,8 +73,6 @@ class Gambia extends AbstractProvider
 
     /**
      * Initialize all fixed and movable public holidays for Gambia.
-     *
-     * @return void
      */
     public function initialize(): void
     {
@@ -153,7 +151,6 @@ class Gambia extends AbstractProvider
      * Add Eid al-Fitr if an estimated date is available for this year.
      *
      * @param DateTimeZone $tz Timezone instance.
-     * @return void
      */
     private function addEidAlFitr(DateTimeZone $tz): void
     {
@@ -174,7 +171,6 @@ class Gambia extends AbstractProvider
      * Add Eid al-Adha if an estimated date is available for this year.
      *
      * @param DateTimeZone $tz Timezone instance.
-     * @return void
      */
     private function addEidAlAdha(DateTimeZone $tz): void
     {
@@ -195,7 +191,6 @@ class Gambia extends AbstractProvider
      * Add Mawlid (Prophet's Birthday) if an estimated date is available for this year.
      *
      * @param DateTimeZone $tz Timezone instance.
-     * @return void
      */
     private function addMawlid(DateTimeZone $tz): void
     {

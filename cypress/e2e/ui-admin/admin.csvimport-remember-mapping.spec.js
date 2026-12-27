@@ -302,4 +302,52 @@ describe("CSV import remembers column mappings for a source and header set", () 
         cy.get("#summary-imported").should("have.text", "1");
         cy.get("@execute.all").should("have.length", 1);
     });
+
+    it("does not overwrite a remembered mapping when execute fails", () => {
+        cy.adminRequestLogin();
+        cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
+        // Let preview-groups succeed for real; fail only the execute POST.
+        cy.intercept("POST", "**/admin/api/import/csv/execute", {
+            statusCode: 500,
+            body: { message: "Import failed. Please try again." },
+        }).as("failedExecute");
+
+        visitPeopleImport();
+
+        // Seed the previous (good) mapping for the matchingCsv header set.
+        cy.window().then((win) => {
+            const form = win.document.querySelector("#csv-import-form");
+            const mode = form.dataset.importMode;
+            const source = win.document.querySelector("#import-source").value;
+            const headers = ["Given", "Family", "Contact Mail", "Ignore Me"];
+            const key = `churchcrm.csvImportMapping.${mode}.${source}.${JSON.stringify([...headers].sort())}`;
+            win.localStorage.clear();
+            win.localStorage.setItem(
+                key,
+                JSON.stringify({ Given: "FirstName", Family: "LastName", "Contact Mail": "Email", "Ignore Me": "" }),
+            );
+        });
+
+        attach(matchingCsv("Failed", "failed.recall@example.com"), "failed.csv");
+        cy.wait("@upload").its("response.statusCode").should("eq", 200);
+
+        // Choose a different mapping than the seeded one.
+        cy.get('#mapping-tbody .mapping-select[data-header="Given"]').select("LastName");
+        cy.get('#mapping-tbody .mapping-select[data-header="Family"]').select("FirstName");
+        cy.get('#mapping-tbody .mapping-select[data-header="Contact Mail"]').select("Email");
+        cy.get('#mapping-tbody .mapping-select[data-header="Ignore Me"]').select("");
+
+        cy.get("#execute-import").click();
+        cy.wait("@failedExecute").its("response.statusCode").should("eq", 500);
+
+        // Re-upload the same headers: the original mapping is recalled,
+        // not the mapping from the failed execute.
+        visitPeopleImport();
+        attach(matchingCsv("Retry", "retry.recall@example.com"), "retry.csv");
+        cy.wait("@upload").its("response.statusCode").should("eq", 200);
+        cy.get('#mapping-tbody .mapping-select[data-header="Given"]').should("have.value", "FirstName");
+        cy.get('#mapping-tbody .mapping-select[data-header="Family"]').should("have.value", "LastName");
+        cy.get('#mapping-tbody .mapping-select[data-header="Contact Mail"]').should("have.value", "Email");
+        cy.get('#mapping-tbody .mapping-select[data-header="Ignore Me"]').should("have.value", "");
+    });
 });

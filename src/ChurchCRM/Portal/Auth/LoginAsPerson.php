@@ -310,6 +310,9 @@ final class LoginAsPerson
         return null;
     }
 
+    /**
+     * @param array<string, mixed> $record
+     */
     private static function finish(array $record, LoginAsPersonEndReason $reason, bool $restoreStaffSession): void
     {
         unset($_SESSION[self::SESSION_KEY]);
