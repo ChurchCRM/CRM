@@ -13,6 +13,17 @@ async function captureEvents(request) {
     return Array.isArray(body) ? body : body.batch || [body];
 }
 
+// Lifecycle events need a readable database that is already at the installed version.
+const CURRENT_DATABASE = String.raw`$sqlite = new \Propel\Runtime\Connection\PdoConnection('sqlite::memory:');
+$sqlite->exec('CREATE TABLE config_cfg (cfg_id INTEGER, cfg_name TEXT, cfg_value TEXT)');
+$sqlite->exec('CREATE TABLE version_ver (ver_ID INTEGER, ver_version TEXT)');
+$sqlite->exec("INSERT INTO version_ver VALUES (1, '" . \ChurchCRM\Utils\VersionUtils::getInstalledVersion() . "')");
+$container = \Propel\Runtime\Propel::getServiceContainer();
+$container->setDefaultDatasource('default');
+$container->setAdapterClass('default', 'sqlite');
+$container->setConnection('default', new \Propel\Runtime\Connection\ConnectionWrapper($sqlite));
+require 'src/ChurchCRM/Config/PropelDatabaseMap.php';`;
+
 // PHP captures run after the response, outside Cypress's browser network interceptor.
 function serverCaptures(level) {
     const script = String.raw`
@@ -38,6 +49,7 @@ $values['sTelemetryHeartbeatDate'] = $value('2000-01-01');
 $configs->setValue(null, $values);
 $idPath = sys_get_temp_dir() . '/cypress-telemetry-' . bin2hex(random_bytes(8)) . '.php';
 (new \ReflectionProperty(\ChurchCRM\Utils\SystemIdentity::class, 'path'))->setValue(null, $idPath);
+${CURRENT_DATABASE}
 $dedupeDirectory = $idPath . '-dedupe';
 (new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, $dedupeDirectory);
 $GLOBALS['captures'] = [];
@@ -103,13 +115,7 @@ mkdir($fixtures);
 file_put_contents($fixtures . '/registry.json', base64_decode('${btoa(registryJson)}'));
 putenv('CHURCHCRM_PLUGIN_FIXTURES=' . $fixtures);
 $_SESSION = [];
-$sqlite = new \Propel\Runtime\Connection\PdoConnection('sqlite::memory:');
-$sqlite->exec('CREATE TABLE version_ver (ver_ID INTEGER, ver_version TEXT)');
-$sqlite->exec("INSERT INTO version_ver VALUES (1, '" . \ChurchCRM\Utils\VersionUtils::getInstalledVersion() . "')");
-$container = \Propel\Runtime\Propel::getServiceContainer();
-$container->setDefaultDatasource('default');
-$container->setAdapterClass('default', 'sqlite');
-$container->setConnection('default', new \Propel\Runtime\Connection\ConnectionWrapper($sqlite));
+${CURRENT_DATABASE}
 $configs = new \ReflectionProperty(\ChurchCRM\dto\SystemConfig::class, 'configs');
 $values = $configs->getValue();
 $value = static fn ($v) => new class($v) { public function __construct(private string $v) {} public function getValue() { return $this->v; } public function setValue($v) { $this->v = $v; } public function getType() { return 'internal'; } };
