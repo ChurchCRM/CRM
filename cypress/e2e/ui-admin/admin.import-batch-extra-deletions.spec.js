@@ -85,7 +85,6 @@ describe("An administrator sees what else removing an import batch deletes", () 
                                 csrf_token: csrf,
                                 PersonID: personId,
                                 UserName: userName,
-                                accessMode: "custom",
                             },
                         }).its("status").should("eq", 302);
 

@@ -15,6 +15,7 @@ class UiNotification implements JsonSerializable
         private readonly string $type = 'info',
         private readonly string $icon = 'info-circle',
         private readonly string $details = '',
+        private readonly string $actionLabel = '',
     ) {
     }
 
@@ -46,6 +47,12 @@ class UiNotification implements JsonSerializable
     public function getDetails(): string
     {
         return $this->details;
+    }
+
+    /** Button text for a link to a page of this app; empty for an outside link. */
+    public function getActionLabel(): string
+    {
+        return $this->actionLabel;
     }
 
     public function getType(): string

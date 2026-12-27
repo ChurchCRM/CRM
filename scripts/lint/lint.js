@@ -54,6 +54,7 @@ const checks = {
     'cypress split timings': script('ci/split-timings.js', 'check'),
     'ui area map': script('ci/quick-changes.js', 'check-area-map'),
     'custom field access': script('lint/validate-custom-field-access.js'),
+    'legacy permission reads': script('lint/validate-legacy-permission-reads.js'),
     'telemetry logs': script('lint/validate-telemetry-logs.js'),
     'date input': script('lint/validate-date-input.js'),
     'cypress db access': script('lint/validate-cypress-db-access.js'),
