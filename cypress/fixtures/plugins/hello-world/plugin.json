@@ -1,0 +1,10 @@
+{
+    "id": "hello-world",
+    "name": "Hello World",
+    "description": "Cypress fixture that logs when a person is created.",
+    "version": "1.0.0",
+    "type": "community",
+    "minimumCRMVersion": "7.0.0",
+    "mainClass": "ChurchCRM\\Plugins\\HelloWorld\\HelloWorldPlugin",
+    "hooks": ["person.created"]
+}
