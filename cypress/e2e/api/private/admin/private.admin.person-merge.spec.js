@@ -78,10 +78,19 @@ describe("API — Merge a duplicate person into the record that is kept", () => 
             .then((solo) => {
                 families.push(Number(solo.FamId));
                 return createPaymentForFamily(Number(solo.FamId), groupKeys);
+            })
+            .then(() => {
+                cy.makePrivateAdminAPICall("POST", `/api/person/${ids.duplicate}/register`, { typeId: 1, date: "2015-03-01", officiantId: ids.winner }, 201);
+                cy.makePrivateAdminAPICall("POST", `/api/person/${ids.solo}/register`, { typeId: 4, date: "2016-07-09", partnerId: ids.duplicate }, 201);
             });
     });
 
     after(() => {
+        [ids.winner, ids.solo].filter(Boolean).forEach((personId) =>
+            cy.makePrivateAdminAPICall("GET", `/api/person/${personId}/register`, null, 200).then(({ body }) =>
+                body.entries.forEach((entry) => cy.makePrivateAdminAPICall("DELETE", `/api/person/${personId}/register/${entry.id}`, null, [200, 404])),
+            ),
+        );
         groupKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${key}`, null, [200, 404]));
         cy.then(() => cleanupMergeFixture(Object.values(ids)));
         cy.then(() => groupId && cy.makePrivateAdminAPICall("DELETE", `/api/groups/${groupId}`, null, [200, 404]));
@@ -118,6 +127,7 @@ describe("API — Merge a duplicate person into the record that is kept", () => 
             const listed = Object.fromEntries(plan.moves.map((kind) => [kind.label, kind.count]));
             expect(listed["Attendance and check-ins"]).to.equal(2);
             expect(listed["Volunteer assignments"]).to.equal(1);
+            expect(listed["Church register entries"]).to.equal(2);
 
             return cy.makePrivateAdminAPICall("POST", "/admin/api/person-merge", {
                 winnerId: ids.winner,
@@ -158,6 +168,11 @@ describe("API — Merge a duplicate person into the record that is kept", () => 
         cy.makePrivateAdminAPICall("GET", `/api/groups/${groupId}/events`, null, 200).its("body").then((members) => {
             expect(members.map((member) => Number(member.PersonId))).to.deep.equal([ids.winner]);
             expect(Number(members[0].RoleId), "picked role").to.equal(2);
+        });
+
+        cy.makePrivateAdminAPICall("GET", `/api/person/${ids.winner}/register`, null, 200).its("body.entries").then((entries) => {
+            expect(entries.find((entry) => entry.typeId === 1)).to.include({ personId: ids.winner, officiantId: ids.winner });
+            expect(entries.find((entry) => entry.typeId === 4)).to.include({ personId: ids.solo, partnerId: ids.winner, asPartner: true });
         });
 
         readMergeReferences(ids.winner).should("deep.equal", { assignments: 1, qualifications: 1, paddles: 2 });

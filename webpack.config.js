@@ -141,6 +141,7 @@ module.exports = {
     'people-family-wizard': './webpack/people/family-wizard.ts',
     'people-family-editor': './webpack/people/family-editor',
     'people-person-view': './webpack/people/person-view',
+    'people-register-card': './webpack/people/register-card',
     'people-person-editor': './webpack/people/person-editor',
     'people-map-view': './webpack/people/map-view',
     'people-map-neighbors': './webpack/people/map-neighbors',
