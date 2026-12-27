@@ -25,12 +25,13 @@ class PdokProvider extends AbstractHttpGeocoder
 
     public function geocode(string $street, ?string $city, ?string $state, ?string $zip, ?string $country, int $timeoutSeconds = 10): GeocodeOutcome
     {
-        $parts = array_filter([trim($street), trim((string) $zip), trim((string) $city)], static fn (string $part): bool => $part !== '');
-        if ($parts === []) {
+        // PDOK otherwise matches any word, even a city alone for a nonexistent street.
+        $address = implode(' ', [$street, $zip, $city]);
+        if (!preg_match_all('/[\p{L}\p{N}]+/u', $address, $words)) {
             return GeocodeOutcome::notFound();
         }
 
-        $params = ['q' => implode(' ', $parts), 'fq' => 'type:adres', 'rows' => 1];
+        $params = ['q' => '"' . implode('" AND "', $words[0]) . '"', 'fq' => 'type:adres', 'rows' => 1];
         $response = $this->fetchJson(self::ENDPOINT . '?' . http_build_query($params), [], $timeoutSeconds);
         if ($response->data === null) {
             return $this->failureOutcome($response);
@@ -38,7 +39,8 @@ class PdokProvider extends AbstractHttpGeocoder
 
         $result = $response->data['response'] ?? [];
         $point = $result['docs'][0]['centroide_ll'] ?? null;
-        if (($result['numFound'] ?? 0) === 0 || !\is_string($point)
+        // Several addresses can share a house number but have different unit suffixes.
+        if (($result['numFound'] ?? 0) !== 1 || !\is_string($point)
             || preg_match('/^POINT\(\s*([+-]?\d+(?:\.\d+)?)\s+([+-]?\d+(?:\.\d+)?)\s*\)$/i', $point, $matches) !== 1) {
             return GeocodeOutcome::notFound();
         }

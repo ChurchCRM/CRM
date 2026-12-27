@@ -44,11 +44,17 @@ $match = ['centroide_ll' => 'POINT(4.89260292 52.37316635)'];
 $pdok->response = new GeocoderHttpResponse(200, ['response' => ['numFound' => 1, 'docs' => [$match]]]);
 $lookup = static fn (): GeocodeOutcome => $pdok->geocode('Dam 1', 'Amsterdam', 'Noord-Holland', '1012JS', 'NL', 4);
 $result = $lookup()->result;
-Assert::same('https://api.pdok.nl/bzk/locatieserver/search/v3_1/free?q=Dam+1+1012JS+Amsterdam&fq=type%3Aadres&rows=1', $pdok->url);
+[$endpoint, $query] = explode('?', $pdok->url);
+Assert::same('https://api.pdok.nl/bzk/locatieserver/search/v3_1/free', $endpoint);
+parse_str($query, $params);
+Assert::same('"Dam" AND "1" AND "1012JS" AND "Amsterdam"', $params['q']);
+Assert::same('type:adres', $params['fq']);
+Assert::same('1', $params['rows']);
 Assert::same(4, $pdok->timeout);
 Assert::same('PDOK', $result->provider);
 Assert::same(52.37316635, $result->latitude);
 Assert::same(4.89260292, $result->longitude);
+Assert::same(GeocodeOutcome::NOT_FOUND, $pdok->geocode('', null, null, null, 'NL')->status);
 
 $fallback = new class extends NominatimGeocoder {
     public function geocode(string $street, ?string $city, ?string $state, ?string $zip, ?string $country, int $timeoutSeconds = 10): GeocodeOutcome
@@ -64,6 +70,7 @@ Assert::same('PDOK', $providerFor('NL'));
 
 foreach ([
     ['numFound' => 0, 'docs' => [$match]],
+    ['numFound' => 2, 'docs' => [$match]],
     ['numFound' => 1, 'docs' => []],
     ['numFound' => 1, 'docs' => [[]]],
     ['numFound' => 1, 'docs' => [['centroide_ll' => 'POINT(4.89, 52.37)']]],
