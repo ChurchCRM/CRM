@@ -12,7 +12,7 @@ require dirname(__DIR__, 2) . '/bootstrap.php';
 
 useFixturePluginRegistry();
 
-$value = static fn (string $value) => new class($value) {
+$value = static fn (string $value): object => new class($value) {
     public function __construct(private string $value) {}
     public function getValue(): string { return $this->value; }
     public function setValue(string $value): void { $this->value = $value; }

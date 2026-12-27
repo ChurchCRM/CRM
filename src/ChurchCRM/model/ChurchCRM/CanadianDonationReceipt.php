@@ -32,8 +32,8 @@ class CanadianDonationReceipt extends BaseCanadianDonationReceipt
     public const ORIGIN_REGISTER = 'register';
     public const ORIGIN_IMPORTED = 'imported';
 
-    private const ISSUE_COLUMNS = [Map::COL_CDR_STATE, Map::COL_CDR_ISSUEDBY, Map::COL_CDR_ISSUEDAT, Map::COL_CDR_PDFREF, Map::COL_CDR_PDFSHA256, Map::COL_CDR_ACTIVEANNUALKEY];
-    private const CANCEL_COLUMNS = [Map::COL_CDR_STATE, Map::COL_CDR_CANCELLEDBY, Map::COL_CDR_CANCELLEDAT, Map::COL_CDR_CANCELREASON, Map::COL_CDR_ACTIVEANNUALKEY];
+    private const array ISSUE_COLUMNS = [Map::COL_CDR_STATE, Map::COL_CDR_ISSUEDBY, Map::COL_CDR_ISSUEDAT, Map::COL_CDR_PDFREF, Map::COL_CDR_PDFSHA256, Map::COL_CDR_ACTIVEANNUALKEY];
+    private const array CANCEL_COLUMNS = [Map::COL_CDR_STATE, Map::COL_CDR_CANCELLEDBY, Map::COL_CDR_CANCELLEDAT, Map::COL_CDR_CANCELREASON, Map::COL_CDR_ACTIVEANNUALKEY];
 
     public function preUpdate(?ConnectionInterface $con = null): bool
     {

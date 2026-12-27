@@ -204,8 +204,8 @@ class NotificationService
 
     // ─── Source 2: Remote GitHub JSON (install-wide cache) ─────────────
 
-    private const REMOTE_CACHE = 'remote-notifications';
-    private const REMOTE_DEFAULT_TTL = 300;
+    private const string REMOTE_CACHE = 'remote-notifications';
+    private const int REMOTE_DEFAULT_TTL = 300;
 
     /**
      * Where remote notifications are read from. When

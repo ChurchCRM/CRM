@@ -38,7 +38,7 @@ class GivingStatementService
     public const PERIOD_CALENDAR = 'calendar';
     public const PERIOD_FISCAL = 'fiscal';
 
-    private const FIRST_YEAR = 1990;
+    private const int FIRST_YEAR = 1990;
 
     /**
      * Families on one page of a Canadian receipt review. A page posts five fields
@@ -48,12 +48,12 @@ class GivingStatementService
     public const CANADIAN_PAGE_SIZE = 50;
     public const CANADIAN_PAGE_MAX = 100;
 
-    public const CONFIRM_PROBLEM = 'problem';
-    public const CONFIRM_OPEN_DEPOSIT = 'openDeposit';
-    public const CONFIRM_NO_DEPOSIT = 'noDeposit';
-    public const CONFIRM_IMPORTED = 'imported';
+    public const string CONFIRM_PROBLEM = 'problem';
+    public const string CONFIRM_OPEN_DEPOSIT = 'openDeposit';
+    public const string CONFIRM_NO_DEPOSIT = 'noDeposit';
+    public const string CONFIRM_IMPORTED = 'imported';
 
-    private const CAD_SYMBOLS = ['$', 'CAD', 'CAD $', 'CAD$', '$ CAD', '$CAD', 'CA$', 'C$'];
+    private const array CAD_SYMBOLS = ['$', 'CAD', 'CAD $', 'CAD$', '$ CAD', '$CAD', 'CA$', 'C$'];
 
     /** Sample data stays independent of the donor/payment query and model paths. */
     public static function sampleDocument(): array

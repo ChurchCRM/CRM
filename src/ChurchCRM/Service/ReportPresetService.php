@@ -19,11 +19,11 @@ use InvalidArgumentException;
 class ReportPresetService
 {
     public const MAX_PER_REPORT = 50;
-    private const MAX_NAME = 100;
-    private const MAX_LIST = 20000;
-    private const MAX_TEXT = 2000;
+    private const int MAX_NAME = 100;
+    private const int MAX_LIST = 20000;
+    private const int MAX_TEXT = 2000;
 
-    private const FINANCE_REPORTS = [
+    private const array FINANCE_REPORTS = [
         'giving-statements', 'zero-givers', 'family-pledge-summary', 'pledge-comparison',
         'missing-pledges', 'pledge-reminders', 'voting-members', 'deposits', 'year-end',
     ];

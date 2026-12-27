@@ -15,14 +15,14 @@ use ChurchCRM\Utils\InputUtils;
  */
 class AdvancedDepositService
 {
-    private const SORTS = ['deposit', 'fund', 'family'];
-    private const DETAIL_LEVELS = ['detail', 'medium', 'summary'];
+    private const array SORTS = ['deposit', 'fund', 'family'];
+    private const array DETAIL_LEVELS = ['detail', 'medium', 'summary'];
 
     /** Check-column text for non-check payments; one entry per method that differs from its code. */
-    private const METHOD_LABELS = ['CREDITCARD' => 'CREDIT', 'BANKDRAFT' => 'DRAFT'];
+    private const array METHOD_LABELS = ['CREDITCARD' => 'CREDIT', 'BANKDRAFT' => 'DRAFT'];
 
     /** Grouping levels per sort: the outer group, then the group inside it. */
-    private const LEVELS = [
+    private const array LEVELS = [
         'deposit' => ['depId', 'fundId'],
         'fund' => ['fundId', 'famId'],
         'family' => ['famId', 'fundId'],

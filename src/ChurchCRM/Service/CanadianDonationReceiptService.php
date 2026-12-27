@@ -53,11 +53,11 @@ class CanadianDonationReceiptService
 {
     public const TEMPLATE_VERSION = 'ca-receipt-2';
 
-    private const KEY_PATTERN = '/^[A-Za-z0-9-]{16,64}$/D';
-    private const EVENT_DETAIL_LIMIT = 500;
+    private const string KEY_PATTERN = '/^[A-Za-z0-9-]{16,64}$/D';
+    private const int EVENT_DETAIL_LIMIT = 500;
 
     /** Every person id the register records, by table, in the order receipt writers lock those tables. */
-    private const ACTOR_COLUMNS = [
+    private const array ACTOR_COLUMNS = [
         [CanadianDonationReceiptYearQuery::class, 'Year', ['ReconciledBy']],
         [CanadianDonationReceiptQuery::class, 'Id', ['PreparedBy', 'IssuedBy', 'CancelledBy']],
         [CanadianDonationReceiptEventQuery::class, 'Id', ['ActorPerId']],

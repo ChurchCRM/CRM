@@ -30,7 +30,7 @@ class Ghana extends AbstractProvider
      * Source: astronomical projections (robjhyndman.com, timeanddate.com).
      * Actual observance may differ by one day based on crescent sighting.
      */
-    private const EID_AL_FITR_DATES = [
+    private const array EID_AL_FITR_DATES = [
         2024 => '04-10',
         2025 => '03-31',
         2026 => '03-20',
@@ -48,7 +48,7 @@ class Ghana extends AbstractProvider
     /**
      * Estimated Gregorian dates for Eid al-Adha, keyed by year.
      */
-    private const EID_AL_ADHA_DATES = [
+    private const array EID_AL_ADHA_DATES = [
         2024 => '06-17',
         2025 => '06-07',
         2026 => '05-27',

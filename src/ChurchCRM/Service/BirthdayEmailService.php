@@ -18,7 +18,7 @@ class BirthdayEmailService
     /**
      * Config key holding the date (Y-m-d) birthday emails last went out.
      */
-    private const LAST_RUN_CONFIG_NAME = 'sLastBirthdayEmailRunDate';
+    private const string LAST_RUN_CONFIG_NAME = 'sLastBirthdayEmailRunDate';
 
     /**
      * Sends birthday greeting emails to everyone whose birthday is today,

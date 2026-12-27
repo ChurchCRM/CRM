@@ -528,7 +528,7 @@ function getPersonsWithBirthdays(Request $request, Response $response, array $ar
     }
     
     // Sort by days until birthday (ascending: today first, then upcoming, then recent past at end)
-    usort($formattedList, function ($a, $b) {
+    usort($formattedList, function (array $a, array $b): int {
         return $a['DaysUntil'] <=> $b['DaysUntil'];
     });
     

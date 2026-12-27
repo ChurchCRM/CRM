@@ -21,7 +21,7 @@ use Propel\Runtime\ActiveQuery\FilterExpression\ColumnToQueryFilter;
  */
 class PledgeQuery extends BasePledgeQuery
 {
-    public const PAYMENT_FLAGGED = 'PaymentFlagged';
+    public const string PAYMENT_FLAGGED = 'PaymentFlagged';
 
     /**
      * The group keys, among these payments, of those with a fund row flagged as a problem. A payment
