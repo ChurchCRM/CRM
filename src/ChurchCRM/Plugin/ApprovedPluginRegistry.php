@@ -23,7 +23,7 @@ class ApprovedPluginRegistry
     public const REGISTRY_URL = CentralServices::PLUGIN_REGISTRY_URL;
 
     /** Required keys on every entry. */
-    private const REQUIRED_KEYS = ['id', 'name', 'version', 'downloadUrl', 'sha256', 'risk', 'riskSummary'];
+    private const array REQUIRED_KEYS = ['id', 'name', 'version', 'downloadUrl', 'sha256', 'risk', 'riskSummary'];
 
     /**
      * Seconds the remote registry fetch may take before it is abandoned.
@@ -33,11 +33,11 @@ class ApprovedPluginRegistry
      * GitHub is silently dropped, one stalled fetch would hold the
      * request for the full minute.
      */
-    private const REMOTE_FETCH_TIMEOUT_SECONDS = 5;
+    private const int REMOTE_FETCH_TIMEOUT_SECONDS = 5;
 
-    private const CACHE_NAME = 'plugin-registry';
-    private const CACHE_TTL_SECONDS = 3600;
-    private const RETRY_DELAY_SECONDS = 900;
+    private const string CACHE_NAME = 'plugin-registry';
+    private const int CACHE_TTL_SECONDS = 3600;
+    private const int RETRY_DELAY_SECONDS = 900;
 
     /** Allowed values for the `risk` field. Ordered low → high for display. */
     public const RISK_LEVELS = ['low', 'medium', 'high'];

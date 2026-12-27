@@ -15,7 +15,7 @@ use ChurchCRM\Utils\CurrencyFormatter;
  */
 class FundraiserItemService
 {
-    private const IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif'];
+    private const array IMAGE_EXTENSIONS = ['jpg', 'jpeg', 'png', 'gif'];
 
     /**
      * @return array<int, array{code: string, title: string, description: string, minimum: float, minimum_text: string, estimate: float, estimate_text: string, donor_first: string, donor_last: string, picture: string}>

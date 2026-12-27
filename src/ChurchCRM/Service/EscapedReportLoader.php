@@ -5,9 +5,9 @@ namespace ChurchCRM\Service;
 use Twig\Loader\LoaderInterface;
 use Twig\Source;
 
-final class EscapedReportLoader implements LoaderInterface
+final readonly class EscapedReportLoader implements LoaderInterface
 {
-    public function __construct(private readonly LoaderInterface $loader)
+    public function __construct(private LoaderInterface $loader)
     {
     }
 

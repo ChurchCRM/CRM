@@ -89,7 +89,7 @@ class VolunteerAuthorizationService
      */
     private static array $manageableMinistryMemo = [];
 
-    private LoggerInterface $logger;
+    private readonly LoggerInterface $logger;
 
     public function __construct()
     {
@@ -371,7 +371,7 @@ class VolunteerAuthorizationService
     public function teamScopeIdsForPerson(int $personId): array
     {
         return array_map(
-            'intval',
+            intval(...),
             VolunteerScopeQuery::create()
                 ->filterByPersonId($personId)
                 ->filterByScopeType(self::SCOPE_TEAM)
@@ -473,7 +473,7 @@ class VolunteerAuthorizationService
             return [];
         }
 
-        $ministryIds = array_map('intval', VolunteerTeamQuery::create()
+        $ministryIds = array_map(intval(...), VolunteerTeamQuery::create()
             ->filterById($teamIds, Criteria::IN)
             ->select('MinistryId')
             ->find()

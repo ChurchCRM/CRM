@@ -39,7 +39,7 @@ $app->get('/search', function (Request $request, Response $response): Response {
         }
     }
 
-    $totalResults = (int) array_sum(array_map(fn ($g) => count($g->results), $groups));
+    $totalResults = (int) array_sum(array_map(fn ($g): int => count($g->results), $groups));
 
     $pageArgs = [
         'sRootPath'    => SystemURLs::getRootPath(),

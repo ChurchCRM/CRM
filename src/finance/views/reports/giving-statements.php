@@ -8,8 +8,8 @@ use ChurchCRM\Utils\InputUtils;
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 require __DIR__ . '/../_charity-details-banner.php';
 
-$selected = static fn (string $key): array => array_map('strval', (array) ($query[$key] ?? []));
-$selectedFamilies = array_map('strval', $criteria['familyIds']);
+$selected = static fn (string $key): array => array_map(strval(...), (array) ($query[$key] ?? []));
+$selectedFamilies = array_map(strval(...), $criteria['familyIds']);
 $selectedPersonId = (int) ($criteria['personId'] ?? 0);
 $selectedClasses = $selected('classList');
 $selectedFunds = $selected('funds');
@@ -33,8 +33,8 @@ $answer = static fn (string $key, string $default = ''): string => is_scalar($qu
 $kept = static fn (string $key): string => $canadianFresh ? '' : $answer($key);
 $perFamily = static fn (string $key, int $id): string => !$canadianFresh && is_array($query[$key] ?? null) && is_scalar($query[$key][$id] ?? null) ? (string) $query[$key][$id] : '';
 $checked = static fn (bool $on): string => $on ? 'checked' : '';
-$included = array_map('strval', (array) ($query['family'] ?? []));
-$chosen = array_map('strval', $canadianPage !== null ? $canadianPage['selection'] : (array) ($query['family'] ?? []));
+$included = array_map(strval(...), (array) ($query['family'] ?? []));
+$chosen = array_map(strval(...), $canadianPage !== null ? $canadianPage['selection'] : (array) ($query['family'] ?? []));
 ?>
 <form method="post" action="<?= InputUtils::escapeAttribute($base . '?template=canadian') ?>" id="canadianReportForm">
     <?= \ChurchCRM\Utils\CSRFUtils::getTokenInputField() ?>
@@ -235,6 +235,16 @@ $chosen = array_map('strval', $canadianPage !== null ? $canadianPage['selection'
     </div>
 </div>
 <?php endif; ?>
+<?php if (array_filter($paymentsToConfirm, static fn (array $list): bool => $list['count'] > 0) !== []) : ?>
+<div class="card mb-3" id="paymentsToConfirm">
+    <div class="card-header"><h3 class="card-title"><i class="fa-solid fa-clipboard-check me-2"></i><?= gettext('Payments to Confirm') ?></h3></div>
+    <?php
+    $toConfirm = $paymentsToConfirm;
+    $confirmPrefix = 'confirm';
+    require __DIR__ . '/_payments-to-confirm.php';
+    ?>
+</div>
+<?php endif; ?>
 
 <?php
 $presetReport = 'giving-statements';
@@ -421,6 +431,15 @@ require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
                 <div class="alert alert-warning mt-3 mb-0 d-none" id="modalUndeposited" role="alert">
                     <strong><?= gettext('Undeposited payments left out') ?></strong>
                     <span id="modalUndepositedText"></span>
+                </div>
+                <div class="card my-3 d-none" id="modalConfirm"
+                    data-label-date="<?= InputUtils::escapeAttribute(gettext('Date')) ?>"
+                    data-label-method="<?= InputUtils::escapeAttribute(gettext('Method')) ?>"
+                    data-label-fund="<?= InputUtils::escapeAttribute(gettext('Fund')) ?>"
+                    data-label-amount="<?= InputUtils::escapeAttribute(gettext('Amount')) ?>"
+                    data-label-review="<?= InputUtils::escapeAttribute(gettext('Review')) ?>">
+                    <div class="card-header"><h3 class="card-title"><i class="fa-solid fa-clipboard-check me-2"></i><?= gettext('Payments to Confirm') ?></h3></div>
+                    <div class="list-group list-group-flush" id="modalConfirmList"></div>
                 </div>
                 <div class="alert alert-warning mb-0 d-none" id="modalEmpty" role="alert">
                     <strong><?= gettext('No Data Found') ?></strong>

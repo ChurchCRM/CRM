@@ -91,14 +91,14 @@ class VolunteerScheduleService
     public const MAX_DEFAULTS = 50;
 
     /** The removed standalone mode's fields. A payload naming one is refused, never ignored (D20). */
-    private const RETIRED_FIELDS = ['recurType', 'recurDow', 'recurDom', 'startTime', 'endTime'];
+    private const array RETIRED_FIELDS = ['recurType', 'recurDow', 'recurDom', 'startTime', 'endTime'];
 
     /** Admin → Ministry Settings bounds and default for the scheduling horizon (D31). */
     public const MIN_HORIZON_WEEKS = 1;
     public const MAX_HORIZON_WEEKS = 52;
     public const DEFAULT_HORIZON_WEEKS = 8;
 
-    private LoggerInterface $logger;
+    private readonly LoggerInterface $logger;
 
     public function __construct()
     {
@@ -261,7 +261,7 @@ class VolunteerScheduleService
             ->find()
             ->toArray();
 
-        return array_map('intval', $ids);
+        return array_map(intval(...), $ids);
     }
 
     /**
@@ -1248,9 +1248,7 @@ class VolunteerScheduleService
         foreach ($query->orderByStart()->select(['Title', 'Start'])->find() as $row) {
             $title = (string) $row['Title'];
             $key = mb_strtolower(trim($title));
-            if (!isset($series[$key])) {
-                $series[$key] = ['title' => $title, 'nextStart' => (string) $row['Start'], 'count' => 0];
-            }
+            $series[$key] ??= ['title' => $title, 'nextStart' => (string) $row['Start'], 'count' => 0];
             $series[$key]['count']++;
         }
 
@@ -1394,9 +1392,7 @@ class VolunteerScheduleService
             ->find();
         foreach ($templates as $template) {
             $positionId = (int) $template->getPositionId();
-            if (!isset($effective[$positionId])) {
-                $effective[$positionId] = $template;
-            }
+            $effective[$positionId] ??= $template;
         }
 
         if ($effective === []) {
@@ -1909,7 +1905,7 @@ class VolunteerScheduleService
         }
 
         if ($keep !== []) {
-            $query->filterByPositionId(array_map('intval', $keep), Criteria::NOT_IN);
+            $query->filterByPositionId(array_map(intval(...), $keep), Criteria::NOT_IN);
         }
 
         $deleted = 0;

@@ -150,7 +150,6 @@ class VersionUtils
      * Return the required PHP version configured in composer.json `config.platform.php`.
      *
      * @param string|null $composerFile Optional path to composer.json
-     * @return string
      * @throws \RuntimeException if composer.json cannot be read or config.platform.php is missing
      */
     public static function getRequiredPhpVersion(?string $composerFile = null): string

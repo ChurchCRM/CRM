@@ -16,7 +16,7 @@ final class ImportPersonMatcher
     private array $savedNames = [];
     private array $savedNameParts = [];
 
-    private const CONTACT_FIELDS = ['Email', 'WorkEmail', 'HomePhone', 'WorkPhone', 'CellPhone'];
+    private const array CONTACT_FIELDS = ['Email', 'WorkEmail', 'HomePhone', 'WorkPhone', 'CellPhone'];
 
     private array $contacts = [];
 
@@ -45,6 +45,9 @@ final class ImportPersonMatcher
         }
     }
 
+    /**
+     * @param array<string, mixed> $row
+     */
     public function duplicateCandidates(array $row): array
     {
         $externalId = $row['ExternalPersonID'] ?? '';
@@ -142,6 +145,9 @@ final class ImportPersonMatcher
     }
 
     // A blank name cell on a row whose External Person ID matches a saved person keeps that person's name.
+    /**
+     * @param array<string, mixed> $row
+     */
     public function withSavedName(array $row): array
     {
         $personId = $this->byExternalId($row['ExternalPersonID'] ?? '');
@@ -156,6 +162,9 @@ final class ImportPersonMatcher
 
     // A new person needs both names. A row that names a saved person by External Person ID may leave a name cell
     // blank even when the saved record's cell is blank too: that person keeps the name they have.
+    /**
+     * @param array<string, mixed> $row
+     */
     public function lacksName(array $row): bool
     {
         return (empty($row['FirstName']) || empty($row['LastName']))
@@ -185,7 +194,7 @@ final class ImportPersonMatcher
             return $personId;
         }
 
-        [$last, $given] = array_map('trim', explode(',', $value, 2));
+        [$last, $given] = array_map(trim(...), explode(',', $value, 2));
         $given = preg_split('/\s+/u', $given, -1, PREG_SPLIT_NO_EMPTY);
         if ($last === '' || $given === []) {
             return null;

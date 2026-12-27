@@ -60,7 +60,7 @@ $container->setAdapterClass('default', 'sqlite');
 $container->setConnection('default', $sqlite);
 require APP_ROOT . '/ChurchCRM/Config/PropelDatabaseMap.php';
 
-$configItem = static fn (string $value) => new class($value) {
+$configItem = static fn (string $value): object => new class($value) {
     public function __construct(private string $value) {}
     public function getValue(): string { return $this->value; }
     public function setValue(string $value): void { $this->value = $value; }
@@ -95,7 +95,7 @@ Assert::contains('"people_bucket":"51-200"', $serialized);
 $resetCache();
 $countingConnection = new class($sqlite) extends PdoConnection {
     public int $sizeCountQueries = 0;
-    public function __construct(private PdoConnection $inner) {}
+    public function __construct(private readonly PdoConnection $inner) {}
     public function getAttribute(int $attribute): mixed { return $this->inner->getAttribute($attribute); }
     public function prepare(string $statement, array $driverOptions = [])
     {
