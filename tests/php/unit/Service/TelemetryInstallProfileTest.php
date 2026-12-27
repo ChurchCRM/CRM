@@ -101,11 +101,10 @@ foreach (['production', 'demo', 'test'] as $profile) {
     Assert::true($capture->invoke(null, 'upgrade_completed', $baseProperties->invoke(null)));
     TelemetryService::capturePageView('/people/person');
     TelemetryService::captureLogEvent(new LogRecord(new \DateTimeImmutable(), 'app', Level::Error, 'Error'));
-    TelemetryService::captureUpgradeSqlDuration('7.8.3', 10, true);
     TelemetryService::captureInstallFailure($profile === 'production' ? 'schema_import_failed' : 'config_not_writable');
     TelemetryService::captureUpgradeFailure('7.8.3', 'RuntimeException');
-    TelemetryService::captureUpgradeSqlError('7.8.3', 10, 'Database error');
-    TelemetryService::captureUpgradeInterruption('7.8.3', 10);
+    TelemetryService::captureUpgradeFailure('7.8.3', 'sql_error', null, 'Database error');
+    TelemetryService::captureUpgradeFailure('7.8.3', 'script_interrupted');
     TelemetryService::captureRequirementsFailure(['PHP Filter', 'cURL']);
     TelemetryService::captureRequirementsFailure(['cURL', 'PHP Filter']);
     TelemetryService::captureInstallGaps(['Include/Config.php.example'], ['skin/v2/setup.min.js'], ['PHP PDO MySQL (database access)']);
@@ -114,7 +113,7 @@ foreach (['production', 'demo', 'test'] as $profile) {
     TelemetryService::captureVersionMismatch('7.9.0', 'database_newer');
     TelemetryService::captureVersionMismatch('7.9.0', 'database_newer');
     TelemetryService::captureVersionMismatch('7.9.0', 'invalid');
-    $expectedCalls = ['production' => 14, 'demo' => 13, 'test' => 0];
+    $expectedCalls = ['production' => 11, 'demo' => 10, 'test' => 0];
     Assert::same($expectedCalls[$profile], $GLOBALS['telemetryTransportCalls'] - $before);
 }
 

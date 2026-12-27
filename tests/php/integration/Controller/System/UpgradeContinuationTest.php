@@ -113,7 +113,11 @@ try {
             Assert::true((int) $db->query('SELECT COUNT(*) FROM request_runs')->fetchColumn() === $i + 1, "$prefix request $i runs one file");
             if ($i === 0) {
                 Assert::true($status === 302 && $headers['location'] === $prefix . '/external/system/db-upgrade', 'Initial request redirects into the upgrade continuation');
-                Assert::same([['7.8.0', $installed]], $upgradeEvents('upgrade_started'), 'Bootstrap reports the start before it redirects');
+                // The start is sent after the response, so it can land just behind it.
+                for ($wait = 0; $wait < 100 && $upgradeEvents('upgrade_started') === []; $wait++) {
+                    usleep(20000);
+                }
+                Assert::same([['7.8.0', $installed]], $upgradeEvents('upgrade_started'), 'Bootstrap reports the start although it stops the request');
             } elseif ($i < 29) {
                 Assert::true($status === 200 && str_contains($headers['refresh'] ?? '', $prefix . '/external/system/db-upgrade'), 'Continuation returns HTTP 200 with refresh, avoiding redirect-chain limits');
                 Assert::true(str_contains($body, 'keep this page open') && !str_contains($body, 'Application ready'), 'Partial upgrades show progress and block the application');
@@ -147,10 +151,12 @@ try {
         }
         Assert::same([['7.8.0', $installed]], $upgradeEvents('upgrade_started'), 'A failed migration reports its start once');
         Assert::same([], $upgradeEvents('upgrade_completed'), 'A failed migration never reports completion');
+        Assert::same([['7.8.0', $installed]], $upgradeEvents('upgrade_failed'), 'A failed migration reports one failure');
         unlink($collected);
         proc_terminate($server); proc_close($server); $server = null;
         unlink($root . '/Include/Config.php');
         unlink($temp . '/cookies');
+        array_map(unlink(...), glob($temp . '/markers/*'));
     }
 } catch (Throwable $e) {
     fwrite(STDERR, json_encode([$status ?? null, $headers ?? [], substr($body ?? '', 0, 3500)]) . "\n");

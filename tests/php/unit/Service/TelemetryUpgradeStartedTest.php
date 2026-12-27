@@ -19,7 +19,7 @@ function curl_setopt_array(object $handle, array $options): bool
     return true;
 }
 function curl_exec(object $handle): string { return 'Ok'; }
-function curl_getinfo(object $handle, int $option): int { return 200; }
+function curl_getinfo(object $handle, int $option): int { return $GLOBALS['collectorStatus'] ?? 200; }
 
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 putenv('PHP_TEST_DISPOSABLE_DB');
@@ -86,28 +86,26 @@ $started = array_values(array_filter($GLOBALS['startedPayloads'], static fn (arr
 Assert::count(1, $started);
 Assert::same('99.0.0', $started[0]['properties']['to_version']);
 
-// Bootstrap early-stop pending upgrade_started emits once and dedupes via session/config.
-$seed('production');
-$_SESSION['telemetryUpgradeStartedVersion'] = '';
-$pendingCalls = [];
-$sendPending = static function (string $event, array $properties) use (&$pendingCalls): bool {
-    $pendingCalls[] = ['event' => $event, 'properties' => $properties];
-    return true;
-};
-Assert::true(TelemetryService::capturePendingUpgradeStarted($installed, '99.0.0', $sendPending));
-Assert::count(1, $pendingCalls);
-Assert::same('upgrade_started', $pendingCalls[0]['event']);
-Assert::same($installed, $pendingCalls[0]['properties']['from_version']);
-Assert::same('99.0.0', $pendingCalls[0]['properties']['to_version']);
+// Files that could not be replaced end the attempt with a failure, not silence.
+$failed = array_values(array_filter($GLOBALS['startedPayloads'], static fn (array $payload): bool => $payload['event'] === 'upgrade_failed'));
+Assert::same(['files_not_replaced'], array_column(array_column($failed, 'properties'), 'failure_reason'));
+Assert::same('99.0.0', $failed[0]['properties']['to_version']);
 
-// Second call in the same session or same version is deduped.
-$_SESSION['telemetryUpgradeStartedVersion'] = '99.0.0';
-Assert::false(TelemetryService::capturePendingUpgradeStarted($installed, '99.0.0', $sendPending));
-Assert::count(1, $pendingCalls);
-Assert::false(TelemetryService::capturePendingUpgradeStarted('99.0.0', '99.0.0', $sendPending));
-
-// Production path without an injected sender uses getLevel() + sendNow() (cURL stubs).
+// A request that stops before the migration completes reports the start once, whatever session it runs in.
+$markers = sys_get_temp_dir() . '/crm-pending-start-' . bin2hex(random_bytes(6));
+(new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, $markers);
 $seed('production');
-$_SESSION['telemetryUpgradeStartedVersion'] = '';
-Assert::true(TelemetryService::capturePendingUpgradeStarted($installed, '99.0.0'));
+$GLOBALS['collectorStatus'] = 503;
+TelemetryService::capturePendingUpgradeStarted($installed, '99.0.0');
+Assert::false(is_dir($markers) && glob($markers . '/*') !== []);
+
+$seed('production');
+$GLOBALS['collectorStatus'] = 200;
+TelemetryService::capturePendingUpgradeStarted($installed, '99.0.0');
+TelemetryService::capturePendingUpgradeStarted($installed, '99.0.0');
 Assert::same(['upgrade_started'], array_column($GLOBALS['startedPayloads'], 'event'));
+Assert::same($installed, $GLOBALS['startedPayloads'][0]['properties']['from_version']);
+Assert::same('99.0.0', $GLOBALS['startedPayloads'][0]['properties']['to_version']);
+
+TelemetryService::capturePendingUpgradeStarted('99.0.0', '99.0.0');
+Assert::count(1, $GLOBALS['startedPayloads']);

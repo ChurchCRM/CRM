@@ -307,7 +307,8 @@ class TelemetryService
                     $startedEvent = self::buildUpgradeStartedEvent(
                         (string) $lifecycleEvent['properties']['from_version'],
                         $currentVersion,
-                        $startedVersion !== '' ? $startedVersion : self::sessionUpgradeStartedVersion()
+                        $startedVersion === '' && self::isMarkerRecorded('upgrade_started|' . $currentVersion, $systemId, self::PENDING_START_MARKER_DATE)
+                            ? $currentVersion : $startedVersion
                     );
                     if ($startedEvent !== null) {
                         $startedAcknowledged = $send !== null
@@ -328,6 +329,7 @@ class TelemetryService
                 SystemConfig::setValue('sTelemetryLifecycleVersion', $currentVersion);
                 // A later downgrade and re-upgrade to this version reports its own start.
                 self::recordUpgradeStartedVersion('');
+                self::forgetMarker('upgrade_started|' . $currentVersion, $systemId, self::PENDING_START_MARKER_DATE);
                 $coveredVersion = $currentVersion;
             }
 
@@ -398,6 +400,7 @@ class TelemetryService
             'event' => 'upgrade_completed',
             'properties' => array_merge($properties, [
                 'from_version' => $fromVersion,
+                'to_version' => $currentVersion,
             ]),
         ];
     }
@@ -511,46 +514,30 @@ class TelemetryService
         }
     }
 
-    /** The start bootstrap reported while the old schema could not store it. */
-    private static function sessionUpgradeStartedVersion(): string
-    {
-        $version = $_SESSION['telemetryUpgradeStartedVersion'] ?? '';
-
-        return is_string($version) ? $version : '';
-    }
+    /** Stands in for the day in a marker name: the old schema cannot store the start, and it is reported once. */
+    private const string PENDING_START_MARKER_DATE = 'pending';
 
     /**
-     * Schema-safe upgrade_started emitted when bootstrap stops before migration completes.
-     * Deduplicated via sTelemetryUpgradeStartedVersion when writable and session fallback otherwise.
+     * upgrade_started for a request that stops before the migration completes. Sent after the response, so an
+     * unreachable collector never holds up the redirect or the error page; a failed send is retried by the next request.
      */
-    public static function capturePendingUpgradeStarted(string $fromVersion, string $toVersion, ?callable $send = null): bool
+    public static function capturePendingUpgradeStarted(string $fromVersion, string $toVersion): void
     {
         try {
-            if ($send === null && (self::getLevel() === 'off' || self::installId() === '')) {
-                return false;
+            $installId = self::installId();
+            if ($installId === null || !self::canLogToday('upgrade_started|' . $toVersion, $installId, self::PENDING_START_MARKER_DATE)) {
+                return;
             }
-            $startedVersion = self::upgradeStartedVersion();
-            if ($startedVersion === '') {
-                $startedVersion = self::sessionUpgradeStartedVersion();
-            }
-            $event = self::buildUpgradeStartedEvent($fromVersion, $toVersion, $startedVersion);
+            $event = self::buildUpgradeStartedEvent($fromVersion, $toVersion, self::upgradeStartedVersion());
             if ($event === null) {
-                return false;
+                return;
             }
-            $acknowledged = $send !== null
-                ? $send($event['event'], $event['properties'])
-                : self::sendNow($event['event'], $event['properties'], self::installId());
-            if ($acknowledged === false) {
-                return false;
-            }
-            if (session_status() === PHP_SESSION_ACTIVE) {
-                $_SESSION['telemetryUpgradeStartedVersion'] = $toVersion;
-            }
-            self::recordUpgradeStartedVersion($toVersion);
-
-            return true;
+            self::capture($event['event'], $event['properties'], $installId, static function () use ($toVersion, $installId): void {
+                self::claimLogMarkerToday('upgrade_started|' . $toVersion, $installId, self::PENDING_START_MARKER_DATE);
+                self::recordUpgradeStartedVersion($toVersion);
+            }, false, 'upgrade_started:' . $toVersion);
         } catch (\Throwable) {
-            return false;
+            // Telemetry must never stop an upgrade.
         }
     }
 
@@ -892,33 +879,6 @@ class TelemetryService
         }
     }
 
-    public static function captureUpgradeSqlDuration(string $version, int $durationMs, bool $completed): void
-    {
-        if (!self::isEnabled()) {
-            return;
-        }
-
-        self::capture($completed ? 'upgrade_sql_completed' : 'upgrade_sql_failed', array_merge(self::baseProperties(), [
-            'upgrade_version' => $version,
-            'duration_ms' => $durationMs,
-        ]));
-    }
-
-    public static function captureUpgradeSqlError(string $version, int $durationMs, string $databaseError): void
-    {
-        self::captureUpgradeFailure($version, 'sql_error');
-        if (!self::isEnabled()) {
-            return;
-        }
-        $databaseError = self::sanitizeDatabaseError($databaseError);
-
-        self::capture('upgrade_sql_failed', array_merge(self::baseProperties(), [
-            'upgrade_version' => $version,
-            'duration_ms' => $durationMs,
-            'database_error' => $databaseError,
-        ]));
-    }
-
     /** Fixed codes only: a free-text reason could carry details of a church's installation. */
     private const array INSTALL_FAILURE_REASONS = [
         'schema_import_failed',
@@ -1076,11 +1036,11 @@ class TelemetryService
         }
         self::capture(
             'install_gaps',
-            [
+            array_merge(self::lifecycleProperties(VersionUtils::getInstalledVersion()), [
                 'missing_files' => $missingFiles,
                 'changed_files' => $changedFiles,
                 'unmet_checks' => $unmetChecks,
-            ],
+            ]),
             $installId,
             static function () use ($installId, $date): void {
                 self::claimLogMarkerToday('install_gaps', $installId, $date);
@@ -1110,8 +1070,8 @@ class TelemetryService
         return array_values(array_unique($safe));
     }
 
-    /** Fixed states for version_mismatch: the failed upgrade page and the database-newer-than-software page. */
-    public const VERSION_MISMATCH_STATES = ['upgrade_failed', 'database_newer'];
+    /** A failed upgrade is not a mismatch of its own: upgrade_failed reports it. */
+    public const VERSION_MISMATCH_STATES = ['database_newer'];
 
     /**
      * Counts installations whose database and application versions are out of sync. Sent at every level, like
@@ -1185,10 +1145,10 @@ class TelemetryService
     }
 
     /** Fixed codes only: a free-text reason could carry details of a church's installation. */
-    public const UPGRADE_FAILURE_REASONS = ['no_upgrade_path', 'script_interrupted', 'sql_error'];
+    public const UPGRADE_FAILURE_REASONS = ['files_not_replaced', 'no_upgrade_path', 'script_interrupted', 'sql_error'];
 
     /** Sent at every level so failed upgrades get fixed. */
-    public static function captureUpgradeFailure(string $version, string $reason, ?string $upgradeScript = null): void
+    public static function captureUpgradeFailure(string $version, string $reason, ?string $upgradeScript = null, ?string $databaseError = null): void
     {
         if (self::installProfile() === 'test') {
             return;
@@ -1214,14 +1174,20 @@ class TelemetryService
             // The upgrade may be failing because the configuration table is unusable; report anyway.
         }
 
-        $properties = array_merge(self::lifecycleProperties(VersionUtils::getInstalledVersion()), [
+        $installed = VersionUtils::getInstalledVersion();
+        $properties = array_merge(self::lifecycleProperties($installed), [
             'from_version' => $fromVersion,
+            // Before the files are replaced the installed version is still the old one.
+            'to_version' => version_compare($version, $installed, '>') ? $version : $installed,
             'failure_reason' => $reason,
             'upgrade_version' => $version,
         ]);
         $script = self::sanitizeUpgradeScript($upgradeScript);
         if ($script !== null) {
             $properties['upgrade_script'] = $script;
+        }
+        if ($databaseError !== null) {
+            $properties['database_error'] = self::sanitizeDatabaseError($databaseError);
         }
 
         self::capture(
@@ -1258,18 +1224,6 @@ class TelemetryService
         return $script;
     }
 
-    public static function captureUpgradeInterruption(string $version, int $elapsedMs): void
-    {
-        self::captureUpgradeFailure($version, 'script_interrupted');
-        if (!self::isEnabled()) {
-            return;
-        }
-        self::capture('upgrade_script_interrupted', array_merge(self::baseProperties(), [
-            'upgrade_version' => $version,
-            'elapsed_ms' => $elapsedMs,
-        ]));
-    }
-
     /**
      * Forward a Monolog record as a log_error event.
      * PostHogLogHandler filters by level before message scrubbing.
@@ -1283,10 +1237,18 @@ class TelemetryService
             return;
         }
 
-        $message = self::scrubLogMessage($record->message);
+        $source = self::logSource();
+        $message = match (true) {
+            ($source['source_file'] ?? '') === 'plugin' => 'plugin',
+            // Shipped upgrade scripts are frozen, and older ones put the exception text after a colon.
+            str_starts_with($source['source_file'] ?? '', 'src/mysql/upgrade/') => self::fixedLogMessage(explode(':', $record->message, 2)[0]),
+            default => self::fixedLogMessage($record->message),
+        };
         $exception = $record->level->value >= Level::Error->value ? self::exceptionProperties($record->context) : [];
-        $markerKey = $record->level->name . '|' . $message;
-        if ($exception !== []) {
+        // An exception already says where; several places log the same words without one.
+        $exception = $exception !== [] ? $exception : $source;
+        $markerKey = $record->level->name . '|' . $message . '|' . implode(':', $source);
+        if (isset($exception['exception_class'])) {
             $markerKey .= '|' . $exception['exception_class'] . '|' . ($exception['exception_file'] ?? '') . ':' . ($exception['exception_line'] ?? '');
         }
         $date = gmdate('Y-m-d');
@@ -1297,17 +1259,14 @@ class TelemetryService
         }
 
         $properties = array_merge(self::baseProperties(), [
-            'level'          => $record->level->name,
-            'message'        => $message,
-            'channel'        => $record->channel,
-            'correlation_id' => $record->extra['correlation_id'] ?? null,
+            'level' => $record->level->name,
+            'message' => $message,
             // Raw request paths and remote_ip can identify church records or users.
         ], $exception);
 
         if ($record->message === 'User lacks required role' && isset($record->context['role_name'])) {
             $properties['route_pattern'] = $record->context['route_pattern'] ?? null;
             $properties['required_role'] = $record->context['role_name'];
-            $properties['role_flags'] = array_filter($record->context['role_flags'] ?? [], is_bool(...));
         }
 
         self::capture(
@@ -1453,8 +1412,8 @@ class TelemetryService
             return;
         }
 
-        $message = self::scrubFatalMessage($error['message']);
-        $file = self::relativeSourcePath($error['file']);
+        $file = self::exceptionSourcePath($error['file']);
+        $message = self::fatalMessage($error['message'], $file);
         $markerKey = 'fatal|' . $error['type'] . '|' . $message . '|' . $file . ':' . $error['line'];
         $date = gmdate('Y-m-d');
         $installId = self::installId();
@@ -1473,6 +1432,22 @@ class TelemetryService
         if ($sent) {
             self::claimLogMarkerToday($markerKey, null, $date, $scope);
         }
+    }
+
+    /** Exceptions PHP itself throws. Their text names code, not records. */
+    private const array ENGINE_ERRORS = ['Error', 'TypeError', 'ArgumentCountError', 'ArithmeticError', 'DivisionByZeroError', 'ParseError', 'ValueError'];
+
+    /** An uncaught application exception sends its class only: its text can hold any record value. */
+    private static function fatalMessage(string $message, string $sourcePath): string
+    {
+        if ($sourcePath === 'plugin') {
+            return 'plugin';
+        }
+        if (preg_match('/^(?:PHP Fatal error:\s*)?Uncaught ([\w\\\\]+)/', $message, $match) === 1 && !in_array($match[1], self::ENGINE_ERRORS, true)) {
+            return 'Uncaught ' . self::exceptionClassName($match[1], $sourcePath);
+        }
+
+        return self::scrubFatalMessage($message);
     }
 
     public static function fatalErrorTypeName(int $type): string
@@ -1520,9 +1495,15 @@ class TelemetryService
         ];
     }
 
+    /** Creates a file to find out: a full disk or quota refuses new files in a folder that is_writable() accepts. */
     private static function isMarkerDirectoryUsable(string $directory): bool
     {
-        return (@is_dir($directory) || @mkdir($directory, 0700, true) || @is_dir($directory)) && @is_writable($directory);
+        if (!@is_dir($directory) && !@mkdir($directory, 0700, true) && !@is_dir($directory)) {
+            return false;
+        }
+        $probe = $directory . '/probe-' . bin2hex(random_bytes(6));
+
+        return @touch($probe) && @unlink($probe);
     }
 
     private static function logMarkerName(string $key, ?string $installId, ?string $date, ?string $scope): string
@@ -1533,26 +1514,30 @@ class TelemetryService
     /** False when already sent today, or when no folder could record it: an unrecorded event would repeat on every request. */
     private static function canLogToday(string $key, ?string $installId = null, ?string $date = null, ?string $scope = null): bool
     {
-        $marker = self::logMarkerName($key, $installId, $date, $scope);
-        foreach (self::markerDirectories() as $directory) {
-            if (@file_exists($directory . '/' . $marker)) {
-                return false;
-            }
-        }
+        return !self::isMarkerRecorded($key, $installId, $date, $scope)
+            && array_any(self::markerDirectories(), self::isMarkerDirectoryUsable(...));
+    }
 
-        return array_any(self::markerDirectories(), self::isMarkerDirectoryUsable(...));
+    private static function isMarkerRecorded(string $key, ?string $installId = null, ?string $date = null, ?string $scope = null): bool
+    {
+        $marker = self::logMarkerName($key, $installId, $date, $scope);
+
+        return array_any(self::markerDirectories(), static fn (string $directory): bool => @file_exists($directory . '/' . $marker));
+    }
+
+    private static function forgetMarker(string $key, string $installId, string $date): void
+    {
+        foreach (self::markerDirectories() as $directory) {
+            @unlink($directory . '/' . self::logMarkerName($key, $installId, $date, null));
+        }
     }
 
     private static function claimLogMarkerToday(string $key, ?string $installId = null, ?string $date = null, ?string $scope = null): void
     {
         $marker = self::logMarkerName($key, $installId, $date, $scope);
         foreach (self::markerDirectories() as $directory) {
-            if (!self::isMarkerDirectoryUsable($directory)) {
+            if (!self::isMarkerDirectoryUsable($directory) || !@touch($directory . '/' . $marker)) {
                 continue;
-            }
-            $handle = @fopen($directory . '/' . $marker, 'x');
-            if ($handle !== false) {
-                fclose($handle);
             }
             if ($directory === self::$fallbackMarkerDirectory) {
                 // Nothing else empties this folder, unlike the server's temp folder.
@@ -1598,6 +1583,36 @@ class TelemetryService
         $message = preg_replace('/[A-Z0-9.!#$%&\x27*+\/=?^_`{|}~-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i', '[email]', $message) ?? '';
 
         return mb_substr(self::scrubHostDetails($message), 0, 500);
+    }
+
+    /**
+     * The fixed part of a log message. ChurchCRM's own messages are fixed text (npm run lint checks); a community
+     * plugin's may not be, so this also stops at the first quoted, bracketed or trailing value and masks numbers.
+     */
+    private static function fixedLogMessage(string $message): string
+    {
+        $fixed = preg_split('/(?<![\p{L}\p{N}])\'|["`“”«<{\[\r\n]|=/u', self::scrubLogMessage($message), 2)[0] ?? '';
+
+        return trim(preg_replace('/\d+/', '#', $fixed) ?? '');
+    }
+
+    /**
+     * The code that wrote the current log record, past the helpers that write it for a caller.
+     *
+     * @return array{source_file?:string,source_line?:int}
+     */
+    private static function logSource(): array
+    {
+        foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS) as $frame) {
+            $path = isset($frame['file']) ? self::relativeSourcePath($frame['file']) : '';
+            if (preg_match('#^(?!src/)|^src/(?:vendor|ChurchCRM/Logging)/|^src/ChurchCRM/(?:Service/TelemetryService|Plugin/AbstractPlugin|Slim/SlimUtils)\.php$#', $path) === 1) {
+                continue;
+            }
+
+            return ['source_file' => self::exceptionSourcePath($frame['file']), 'source_line' => (int) ($frame['line'] ?? 0)];
+        }
+
+        return [];
     }
 
     /** Remove web addresses, this server's names, its install path and IP addresses, so no event identifies the church. */
@@ -1726,19 +1741,12 @@ class TelemetryService
         return $directory . '/size-' . sha1($scope);
     }
 
-    public static function heartbeatProperties(string $version, ?\DateTimeImmutable $now = null): array
+    public static function heartbeatProperties(string $version): array
     {
         $properties = self::lifecycleProperties($version) + self::sizeProperties();
         $bucket = self::activeUsersBucket();
         if ($bucket !== null) {
             $properties['active_users_bucket'] = $bucket;
-        }
-        $accounts = self::userAccountsBucket();
-        if ($accounts !== null) {
-            $properties['user_accounts_bucket'] = $accounts;
-        }
-        if (($now ?? new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('N') === '1') {
-            $properties += self::pluginProperties();
         }
 
         return $properties;
@@ -1770,28 +1778,6 @@ class TelemetryService
             $result->close();
 
             return $count === null ? null : self::activeUsersBucketFromCount((int) $count);
-        } catch (\Throwable) {
-            return null;
-        }
-    }
-
-    public static function userAccountsBucketFromCount(int $count): string
-    {
-        return match (true) {
-            $count > 25 => '26+',
-            $count > 10 => '11-25',
-            $count > 5 => '6-10',
-            $count > 1 => '2-5',
-            $count === 1 => '1',
-            default => '0',
-        };
-    }
-
-    /** All accounts, signed in or not; null when the count cannot be read. */
-    private static function userAccountsBucket(): ?string
-    {
-        try {
-            return self::userAccountsBucketFromCount(UserQuery::create()->count());
         } catch (\Throwable) {
             return null;
         }
@@ -2095,7 +2081,12 @@ class TelemetryService
             'api_key'     => self::POSTHOG_KEY,
             'event'       => $event,
             'distinct_id' => $distinctId,
-            'properties'  => $properties + ['$geoip_disable' => true],
+            // Every event names its release and profile, whatever its caller passed.
+            'properties'  => $properties + [
+                '$geoip_disable' => true,
+                'crm_version' => VersionUtils::getInstalledVersion(),
+                'install_profile' => self::installProfile(),
+            ],
         ], JSON_INVALID_UTF8_SUBSTITUTE);
         if ($payload === false) {
             return false;

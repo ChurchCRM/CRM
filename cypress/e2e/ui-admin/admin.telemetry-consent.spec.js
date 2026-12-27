@@ -219,6 +219,7 @@ describe("Admin chooses whether to share page usage", () => {
             cy.wrap(null, { timeout: 15000 }).should(() => {
                 const exception = events.find((event) => event.event === "$exception");
                 expect(exception, `browser exception at ${level}`).to.exist;
+                expect(exception.properties.$exception_list[0].value).to.eq("[redacted]");
                 expect(exception.properties).to.include.keys("crm_version", "php_version", "database_version", "locale", "install_path_type");
                 expect(exception.properties.$exception_list[0].stacktrace.frames[0].filename).to.eq("/people/person/{id}");
                 expect(events.map((event) => event.event)).not.to.include("$web_vitals");
@@ -240,10 +241,9 @@ describe("Admin chooses whether to share page usage", () => {
                         level: "Warning",
                         route_pattern: "/api/groups/{id}",
                         required_role: "Admin",
+                        source_file: "src/ChurchCRM/Slim/Middleware/Request/Auth/BaseAuthRoleMiddleware.php",
                     });
-                    expect(roleDenial.properties.role_flags).to.include({ isAdmin: false, isFinance: false, isEditRecords: true });
-                    Object.values(roleDenial.properties.role_flags).forEach((flag) => expect(flag).to.be.a("boolean"));
-                    expect(roleDenial.properties).not.to.have.any.keys("path", "user", "username", "user_id");
+                    expect(roleDenial.properties).not.to.have.any.keys("role_flags", "path", "user", "username", "user_id");
                     expect(JSON.stringify(roleDenial)).not.to.match(/92837465|telemetry-private-user/);
                 }
                 expect(captures.map((capture) => capture.event)).to.deep.eq(level === "full" ? ["page_view", "log_error", "log_error", "log_error", "heartbeat"] : ["log_error", "log_error", "log_error", "log_error", "heartbeat"]);

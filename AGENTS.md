@@ -35,6 +35,7 @@ Load the card for the task. Do not load every skill.
 | Tests, permission tests | `cypress-testing.md` |
 | CI failure, seed or schema change | `ci-test-infrastructure.md` |
 | API | `api-development.md` → `service-layer.md` |
+| Telemetry, log messages | `telemetry.md` |
 
 Always-on:
 

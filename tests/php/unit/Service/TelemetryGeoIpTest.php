@@ -53,8 +53,6 @@ foreach (['' => 'install_observed', '7.8.2' => 'upgrade_completed'] as $coveredV
     Assert::same($event, $lifecycle['event']);
     Assert::true($capture->invoke(null, $event, $lifecycle['properties']));
 }
-TelemetryService::captureUpgradeSqlDuration('7.8.3', 10, true);
-TelemetryService::captureUpgradeSqlDuration('7.8.3', 10, false);
 
 $configs->setValue(null, [
     'sLanguage' => $value('en_US'),
@@ -63,11 +61,11 @@ $configs->setValue(null, [
 ]);
 TelemetryService::captureInstallFailure('schema_import_failed');
 TelemetryService::captureUpgradeFailure('7.8.3', 'RuntimeException');
-TelemetryService::captureUpgradeSqlError('7.8.3', 10, 'Database error');
-TelemetryService::captureUpgradeInterruption('7.8.3', 10);
+TelemetryService::captureInstallGaps(['index.php'], [], []);
+TelemetryService::captureUpdateNoticeShown('9.9.9', true);
 
 $payloads = $GLOBALS['telemetryPayloads'];
-Assert::same(['page_view', 'log_error', 'install_observed', 'upgrade_completed', 'upgrade_sql_completed', 'upgrade_sql_failed', 'install_failed', 'upgrade_failed', 'upgrade_failed', 'upgrade_sql_failed', 'upgrade_failed', 'upgrade_script_interrupted'], array_column($payloads, 'event'));
+Assert::same(['page_view', 'log_error', 'install_observed', 'upgrade_completed', 'install_failed', 'upgrade_failed', 'install_gaps', 'update_notice_shown'], array_column($payloads, 'event'));
 foreach ($payloads as $payload) {
     Assert::true($payload['properties']['$geoip_disable']);
     Assert::false(array_key_exists('$ip', $payload['properties']));
@@ -75,4 +73,6 @@ foreach ($payloads as $payload) {
 }
 foreach ($payloads as $payload) {
     Assert::same('install-id', $payload['distinct_id']);
+    Assert::type('string', $payload['properties']['crm_version'], $payload['event']);
+    Assert::same('production', $payload['properties']['install_profile'], $payload['event']);
 }

@@ -230,7 +230,7 @@ class Bootstrapper
                         // message in session — the error page is unauthenticated, so we must
                         // not expose SQL, table names, or filesystem paths.
                         // UpgradeService already reported this failure to telemetry.
-                        self::$bootStrapLogger->error('Database auto-upgrade failed: ' . $e->getMessage(), ['exception' => $e, 'telemetry' => false]);
+                        self::$bootStrapLogger->error('Database auto-upgrade failed', ['exception' => $e, 'telemetry' => false]);
                         TelemetryService::capturePendingUpgradeStarted($dbVersion, $softwareVersion);
                         $_SESSION['dbUpgradeError'] = gettext('An automatic database upgrade was attempted but failed. Please check the server logs or contact your system administrator.');
                         RedirectUtils::redirect('external/system/db-upgrade');
@@ -242,7 +242,7 @@ class Bootstrapper
                 $isOnUpgradePage = str_contains($requestUri, '/external/system');
 
                 if (!$isOnUpgradePage) {
-                    self::$bootStrapLogger->warning("Database ($dbVersion) is newer than software ($softwareVersion); redirecting to version mismatch page");
+                    self::$bootStrapLogger->warning('Database is newer than software; redirecting to version mismatch page', ['dbVersion' => $dbVersion, 'softwareVersion' => $softwareVersion]);
                     RedirectUtils::redirect('external/system/db-upgrade');
                 }
             }
@@ -311,7 +311,7 @@ class Bootstrapper
     {
         // Log the error if logger is available
         if (self::$bootStrapLogger) {
-            self::$bootStrapLogger->error("Bootstrap failure in {$context}: " . $e->getMessage(), [
+            self::$bootStrapLogger->error('Bootstrap failure', [
                 'exception' => $e,
                 'context' => $context
             ]);
@@ -457,7 +457,7 @@ class Bootstrapper
             self::$bootStrapLogger->debug("Setting local text domain bind to: " . $sLocaleDir);
             
             if (!is_dir($sLocaleDir)) {
-                self::$bootStrapLogger->warning("Locale directory does not exist: " . $sLocaleDir);
+                self::$bootStrapLogger->warning('Locale directory does not exist', ['directory' => $sLocaleDir]);
             }
             
             bind_textdomain_codeset($domain, 'UTF-8');
@@ -466,7 +466,7 @@ class Bootstrapper
             self::$bootStrapLogger->debug("Locale configuration complete");
             
         } catch (\Exception $e) {
-            self::$bootStrapLogger->error("Locale configuration failed: " . $e->getMessage());
+            self::$bootStrapLogger->error('Locale configuration failed', ['exception' => $e]);
             // Continue with default locale settings
         }
     }
@@ -482,7 +482,7 @@ class Bootstrapper
         if (!SystemConfig::isInitialized()) {
             SystemConfig::init();
         }
-        LoggerUtils::getAppLogger()->error("ERROR connecting to database at '" . self::$databaseServerName . "' on port '" . $portDisplay . "' as user '" . self::$databaseUser . "' -  MySQL Error: '" . $error . "'");
+        LoggerUtils::getAppLogger()->error('Database connection failed', ['host' => self::$databaseServerName, 'port' => $portDisplay, 'user' => self::$databaseUser, 'error' => $error]);
         $reason = TelemetryService::databaseFailureReason($errorCode);
         require_once __DIR__ . '/../errors/template.php';
         standaloneActivateLocale();
@@ -517,7 +517,7 @@ class Bootstrapper
                 try {
                     $ready = LiveSchemaSetAside::recoverAbandoned();
                 } catch (\Throwable $e) {
-                    self::$bootStrapLogger->error('Could not finish an interrupted restore: ' . $e->getMessage());
+                    self::$bootStrapLogger->error('Could not finish an interrupted restore', ['exception' => $e]);
                     $ready = false;
                 }
                 if (!$ready) {
@@ -543,7 +543,7 @@ class Bootstrapper
             }
             self::connectionFailure($cause->getMessage(), TelemetryService::databaseErrorCode($cause));
         } catch (\PDOException $e) {
-            self::$bootStrapLogger->error("Database check failed: " . $e->getMessage());
+            self::$bootStrapLogger->error('Database check failed', ['exception' => $e]);
             require_once __DIR__ . '/../errors/template.php';
             standaloneActivateLocale();
             self::systemFailure(InputUtils::escapeHTML(gettext('ChurchCRM could not read the database. Check the database name and user permissions with your web host.')), gettext('Database Access Failed'), 'database_access_failed');
@@ -582,7 +582,7 @@ class Bootstrapper
             $rebuilding = SchemaRebuildLock::isHeld();
         } catch (\Throwable $lockError) {
             try {
-                self::$bootStrapLogger?->warning('Could not check schema rebuild lock: ' . $lockError->getMessage());
+                self::$bootStrapLogger?->warning('Could not check schema rebuild lock', ['exception' => $lockError]);
             } catch (\Throwable $logError) {
                 error_log('Could not check schema rebuild lock: ' . $lockError->getMessage() . ' (log failed: ' . $logError->getMessage() . ')');
             }
@@ -637,7 +637,7 @@ class Bootstrapper
                 TelemetryService::syncLifecycle();
             }
         } catch (\Throwable $e) {
-            self::$bootStrapLogger->warning('Telemetry for the blocked database failed: ' . $e->getMessage());
+            self::$bootStrapLogger->warning('Telemetry for the blocked database failed', ['exception' => $e]);
         }
     }
 

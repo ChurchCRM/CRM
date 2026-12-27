@@ -81,7 +81,7 @@ $upgrade = TelemetryService::buildLifecycleEvent(TelemetryService::LEVEL_DEFAULT
 Assert::same('upgrade_completed', $upgrade['event']);
 Assert::same('7.8.2', $upgrade['properties']['from_version']);
 Assert::same('7.8.3', $upgrade['properties']['crm_version']);
-Assert::same(['$lib', '$geoip_disable', 'crm_version', 'install_profile', 'locale', 'timezone', 'php_version', 'memory_limit_mb', 'os_family', 'install_path_type', 'telemetry_level', ...$containerKey, 'setup_locale', 'plugins_installed', 'plugins_active', 'plugins_custom_count', 'from_version'], array_keys($upgrade['properties']));
+Assert::same(['$lib', '$geoip_disable', 'crm_version', 'install_profile', 'locale', 'timezone', 'php_version', 'memory_limit_mb', 'os_family', 'install_path_type', 'telemetry_level', ...$containerKey, 'setup_locale', 'plugins_installed', 'plugins_active', 'plugins_custom_count', 'from_version', 'to_version'], array_keys($upgrade['properties']));
 
 $configValue = static fn (string $value): object => new class($value) {
     public function __construct(private string $value) {}

@@ -105,8 +105,9 @@ foreach (['production', 'demo', 'test'] as $profile) {
                 $keys[] = 'unconfigured_id';
                 Assert::match('install-%h%', $properties['unconfigured_id']);
             } else {
-                $keys[] = 'from_version';
+                array_push($keys, 'from_version', 'to_version');
                 Assert::same('7.8.2', $properties['from_version']);
+                Assert::same($properties['crm_version'], $properties['to_version']);
             }
             if ($payload['event'] === 'upgrade_failed') {
                 $keys[] = 'failure_reason';
@@ -169,14 +170,15 @@ TelemetryService::captureUpgradeFailure('7.8.4', 'Some free text from an excepti
 Assert::same(['no_upgrade_path', 'other'], array_column(array_column($GLOBALS['lifecyclePayloads'], 'properties'), 'failure_reason'));
 
 $GLOBALS['lifecyclePayloads'] = [];
-TelemetryService::captureUpgradeSqlError('7.8.4', 10, "Duplicate entry 'secret@example.org' for key 'person.email'");
-TelemetryService::captureUpgradeInterruption('7.8.4', 10);
-Assert::same(['upgrade_failed', 'upgrade_sql_failed', 'upgrade_failed', 'upgrade_script_interrupted'], array_column($GLOBALS['lifecyclePayloads'], 'event'));
+TelemetryService::captureUpgradeFailure('7.8.4', 'sql_error', 'mysql/upgrade/7.8.4.sql', "Duplicate entry 'secret@example.org' for key 'person.email'");
+TelemetryService::captureUpgradeFailure('7.8.4', 'script_interrupted');
+Assert::same(['upgrade_failed', 'upgrade_failed'], array_column($GLOBALS['lifecyclePayloads'], 'event'));
 Assert::same(['sql_error', 'script_interrupted'], array_column(array_column($GLOBALS['lifecyclePayloads'], 'properties'), 'failure_reason'));
 Assert::same('7.8.4', $GLOBALS['lifecyclePayloads'][0]['properties']['upgrade_version']);
 Assert::false(array_key_exists('error_detail', $GLOBALS['lifecyclePayloads'][0]['properties']));
-Assert::false(array_key_exists('upgrade_script', $GLOBALS['lifecyclePayloads'][0]['properties']));
-Assert::false(array_key_exists('error_detail', $GLOBALS['lifecyclePayloads'][1]['properties']));
+Assert::same('mysql/upgrade/7.8.4.sql', $GLOBALS['lifecyclePayloads'][0]['properties']['upgrade_script']);
+Assert::same('Duplicate entry [redacted]', $GLOBALS['lifecyclePayloads'][0]['properties']['database_error']);
+Assert::false(array_key_exists('database_error', $GLOBALS['lifecyclePayloads'][1]['properties']));
 
 (new \ReflectionProperty(\ChurchCRM\Service\TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 $GLOBALS['lifecyclePayloads'] = [];

@@ -257,7 +257,7 @@ try {
     Assert::count(1, $warnings);
     Assert::false(array_key_exists('telemetry', $warnings[0]->context));
 
-    // upgrade_sql_failed carries a SQL failure in full, so its log records opt out.
+    // upgrade_failed carries a SQL failure in full, so its log records opt out.
     $db = $newDatabase('7.5.0');
     $request('7.8.2');
     file_put_contents($tempRoot . '/scripts/bad.sql', 'SELECT missing_upgrade_column;');
@@ -278,7 +278,8 @@ try {
     $log->clear();
     Assert::exception(static fn (): bool => UpgradeService::upgradeDatabaseVersion(false), RuntimeException::class, 'Script failed');
     $sent = array_values(array_filter($log->getRecords(), static fn ($record): bool => $record->level->name === 'Error' && ($record->context['telemetry'] ?? true)));
-    Assert::same(['Database upgrade failed: Script failed'], array_column(array_map(static fn ($record): array => $record->toArray(), $sent), 'message'));
+    Assert::same(['Database upgrade failed'], array_column(array_map(static fn ($record): array => $record->toArray(), $sent), 'message'));
+    Assert::same('Script failed', $sent[0]->context['exception']->getMessage());
 
     // Without a record for this target, upgrade_completed reports the lifecycle marker. Older releases stored a bare version under another key.
     $db = $newDatabase('7.5.0');

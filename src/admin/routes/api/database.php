@@ -239,7 +239,7 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
                         $droppedCount++;
                         $logger->debug("Dropped $objectType: $objectName");
                     } catch (\PDOException $e) {
-                        $logger->warning("Failed to drop $objectType $objectName:" . $e->getMessage());
+                        $logger->warning('Failed to drop a database object', ['type' => $objectType, 'name' => $objectName, 'exception' => $e]);
                     }
                 }
 

@@ -83,10 +83,12 @@ $app->get('/limited-access', function (Request $request, Response $response): Re
             return $response->withHeader('Location', SystemURLs::getRootPath() . '/')->withStatus(302);
         }
 
-        try {
-            TelemetryService::captureVersionMismatch($dbVersion, empty($errorMessage) ? 'database_newer' : 'upgrade_failed');
-        } catch (\Throwable) {
-            // Reporting must never hide this page.
+        if (empty($errorMessage)) {
+            try {
+                TelemetryService::captureVersionMismatch($dbVersion, 'database_newer');
+            } catch (\Throwable) {
+                // Reporting must never hide this page.
+            }
         }
 
         $pageArgs = [

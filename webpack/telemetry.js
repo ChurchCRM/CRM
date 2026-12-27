@@ -52,34 +52,73 @@ function scrubHost(value, replacements) {
   return value;
 }
 
+// The browser's own errors name code; any other error's text can quote what is on the page.
+const ENGINE_ERRORS = new Set(["TypeError", "ReferenceError", "RangeError"]);
+
+function sanitizeException(item) {
+  const value = ENGINE_ERRORS.has(item?.type)
+    ? String(item.value ?? "")
+        .replace(/(operator to search for '[^']*' in|on (?:string|number|boolean)) .*$/s, "$1 [value]")
+        .replace(/(["'])(.*?)\1/gs, (quoted, _mark, text) => (/^[\w$.#-]+$/.test(text) ? quoted : "[value]"))
+        .replace(/^"[^"]*"/, "[value]")
+    : "[redacted]";
+  for (const frame of item?.stacktrace?.frames || []) {
+    if (typeof frame.filename === "string") {
+      frame.filename = frame.filename.split(/[?#]/, 1)[0];
+    }
+  }
+  return { ...item, value };
+}
+
+// A path segment that is a number, a long token or encoded text can identify a record.
+function maskPath(path) {
+  return path
+    .split("/")
+    .map((part) => (/^\d+$|[%@\s]|^(?=.*\d)[\w-]{16,}$/.test(part) ? "{id}" : part))
+    .join("/");
+}
+
+const SENT_PROPERTIES = new Set([
+  "token",
+  "distinct_id",
+  "$insert_id",
+  "$time",
+  "$lib",
+  "$lib_version",
+  "$browser",
+  "$browser_version",
+  "$os",
+  "$os_version",
+  "$device_type",
+  "$current_url",
+  "$pathname",
+  "$exception_list",
+  "$exception_level",
+  "$process_person_profile",
+  "crm_version",
+  "install_profile",
+  "install_path_type",
+  ...Object.keys(cfg?.properties || {}),
+]);
+
 function sanitizeEvent(event) {
-  if (event?.event === "$web_vitals" || isBenignResizeObserverLoop(event)) {
+  if (event?.event !== "$exception" || isBenignResizeObserverLoop(event)) {
     return null;
   }
 
-  const properties = event?.properties;
-  if (!properties) {
-    return event;
-  }
-
-  delete properties.$ip;
-  for (const property of Object.keys(properties)) {
-    if (property.startsWith("$geoip") || /(host|referrer|referring_domain)$/.test(property)) {
-      delete properties[property];
-    }
-  }
+  const properties = Object.fromEntries(
+    Object.entries(event.properties || {}).filter(([property]) => SENT_PROPERTIES.has(property)),
+  );
   properties.$geoip_disable = true;
-  const rootPath = (window.CRM?.root || "").replace(/\/+$/, "");
-  if (typeof properties.$pathname === "string") {
-    const path = properties.$pathname.split(/[?#]/, 1)[0];
-    properties.$pathname =
-      rootPath && (path === rootPath || path.startsWith(`${rootPath}/`)) ? path.slice(rootPath.length) || "/" : path;
-  }
-  for (const property of Object.keys(properties)) {
-    if (/(^|_)url$/.test(property)) {
-      properties[property] = stripUrlDetails(properties[property]);
+  for (const property of ["$current_url", "$pathname"]) {
+    if (typeof properties[property] === "string") {
+      properties[property] = maskPath(stripUrlDetails(properties[property]));
     }
   }
+  if (Array.isArray(properties.$exception_list)) {
+    properties.$exception_list = properties.$exception_list.map(sanitizeException);
+  }
+  const rootPath = (window.CRM?.root || "").replace(/\/+$/, "");
   const { origin, host, hostname } = window.location;
   const replacements = [
     [`${origin}${rootPath}`, ""],
@@ -88,6 +127,8 @@ function sanitizeEvent(event) {
     [hostname, "[host]"],
   ].filter(([needle]) => needle && needle !== "null");
   event.properties = scrubHost(properties, replacements);
+  delete event.$set;
+  delete event.$set_once;
 
   return event;
 }

@@ -132,21 +132,12 @@ TelemetryService::syncLifecycle(static function (string $event, array $propertie
 });
 Assert::same(['heartbeat'], array_column($idleBeats, 'event'));
 Assert::same('0', $idleBeats[0]['properties']['active_users_bucket']);
-Assert::same('0', $idleBeats[0]['properties']['user_accounts_bucket']);
-
-foreach ([0 => '0', 1 => '1', 2 => '2-5', 5 => '2-5', 6 => '6-10', 10 => '6-10', 11 => '11-25', 25 => '11-25', 26 => '26+'] as $count => $bucket) {
-    Assert::same($bucket, TelemetryService::userAccountsBucketFromCount($count));
-}
 
 // End-to-end syncLifecycle at Default tier: heartbeat carries the bucket and leaks no identities or exact count;
 // lifecycle events (install_observed / upgrade_completed) do not carry active_users_bucket.
 $recentLogin = (new \DateTimeImmutable('-5 days', new \DateTimeZone('America/Chicago')))->format('Y-m-d H:i:s');
 foreach ([11 => 'pastor-jane', 12 => 'deacon-mark', 13 => 'clerk-ruth'] as $personId => $username) {
     $insertUser->execute([$personId, $username, 5, $recentLogin]);
-}
-// Accounts nobody has signed in to count as accounts, not as active users.
-foreach ([14, 15, 16] as $personId) {
-    $insertUser->execute([$personId, "unused-$personId", 0, $recentLogin]);
 }
 SystemConfig::setValue('sTelemetryLifecycleVersion', '');
 SystemConfig::setValue('sTelemetryHeartbeatDate', '2000-01-01');
@@ -163,8 +154,6 @@ Assert::false(array_key_exists('active_users_bucket', $sent[0]['properties']));
 Assert::same('default', $sent[0]['properties']['telemetry_level']);
 Assert::same('default', $sent[1]['properties']['telemetry_level']);
 Assert::same('2-5', $sent[1]['properties']['active_users_bucket']);
-Assert::same('6-10', $sent[1]['properties']['user_accounts_bucket']);
-Assert::false(array_key_exists('user_accounts_bucket', $sent[0]['properties']));
 
 $serializedHeartbeat = json_encode($sent[1], JSON_THROW_ON_ERROR);
 foreach (['pastor-jane', 'deacon-mark', 'clerk-ruth', 'active_users_count'] as $forbidden) {
@@ -198,7 +187,6 @@ Assert::count(1, $fallbackBeats);
 Assert::same('heartbeat', $fallbackBeats[0]['event']);
 Assert::same('default', $fallbackBeats[0]['properties']['telemetry_level']);
 Assert::false(array_key_exists('active_users_bucket', $fallbackBeats[0]['properties']));
-Assert::false(array_key_exists('user_accounts_bucket', $fallbackBeats[0]['properties']));
 
 // Full tier reports 'full' on heartbeat so the fleet report can count the Full-level denominator.
 SystemConfig::setValue('sTelemetryLevel', TelemetryService::LEVEL_FULL);
@@ -208,13 +196,5 @@ Assert::same('full', TelemetryService::heartbeatProperties($currentVersion)['tel
 SystemConfig::setValue('sTelemetryLevel', 'none');
 Assert::same('default', TelemetryService::heartbeatProperties($currentVersion)['telemetry_level']);
 
-// Plugin lists ride on the Monday heartbeat only.
-$monday = new \DateTimeImmutable('2026-12-21 12:00:00', new \DateTimeZone('UTC'));
-$tuesday = $monday->modify('+1 day');
-Assert::false(array_key_exists('plugins_installed', TelemetryService::heartbeatProperties($currentVersion, $tuesday)));
-$mondayBeat = TelemetryService::heartbeatProperties($currentVersion, $monday);
-$installedIds = $mondayBeat['plugins_installed'];
-sort($installedIds);
-Assert::same(['alpha-plugin', 'beta-plugin'], $installedIds);
-Assert::same(['alpha-plugin'], $mondayBeat['plugins_active']);
-Assert::same(1, $mondayBeat['plugins_custom_count']);
+// Every daily heartbeat has the same shape. Plugin lists are sent on install and upgrade only.
+Assert::false(array_key_exists('plugins_installed', TelemetryService::heartbeatProperties($currentVersion)));
