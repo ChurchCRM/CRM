@@ -133,7 +133,7 @@ function sanitizeEvent(event) {
   return event;
 }
 
-if (cfg?.key && cfg.install_profile !== "test") {
+if (cfg?.key && cfg.distinctID && cfg.install_profile !== "test") {
   posthog.init(cfg.key, {
     api_host: cfg.endpoint,
     capture_pageview: false,
@@ -144,7 +144,9 @@ if (cfg?.key && cfg.install_profile !== "test") {
     capture_exceptions: true,
     person_profiles: "never",
     ip: false,
-    bootstrap: { distinctID: cfg.distinctID || "" },
+    bootstrap: { distinctID: cfg.distinctID },
+    // Nothing is kept in the browser, so an ID from before a restore can never come back.
+    persistence: "memory",
     before_send: sanitizeEvent,
   });
   const superProperties = {

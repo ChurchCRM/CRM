@@ -7,6 +7,7 @@ namespace ChurchCRM\Service;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\SystemIdentity;
+use ChurchCRM\Utils\VersionUtils;
 use Monolog\Level;
 use Monolog\LogRecord;
 use Tester\Assert;
@@ -49,9 +50,15 @@ $adopt = static function (string $id) use ($temp): void {
 $adopt('install-a');
 
 $events = [
+    'heartbeat' => static fn () => TelemetryService::captureHeartbeat(),
+    'upgrade_started' => static fn () => TelemetryService::captureUpgradeStarted('7.9.2', '7.9.3'),
+    'upgrade_completed' => static fn () => TelemetryService::captureUpgradeCompleted('7.9.2', '7.9.3'),
+    'setup_started' => static fn () => TelemetryService::captureSetupStarted('en_US'),
+    'import_completed' => static fn () => TelemetryService::captureImportCompleted('people'),
     'install_failed' => static fn () => TelemetryService::captureInstallFailure('schema_import_failed'),
+    'upgrade_failed' => static fn () => TelemetryService::captureUpgradeFailure('7.9.3', 'script_interrupted'),
     'requirements_failed' => static fn () => TelemetryService::captureRequirementsFailure(['cURL']),
-    'version_mismatch' => static fn () => TelemetryService::captureVersionMismatch('7.8.0', 'database_newer'),
+    'version_mismatch' => static fn () => TelemetryService::captureVersionMismatch('7.8.0'),
     'log_error' => static fn () => TelemetryService::captureLogEvent(new LogRecord(new \DateTimeImmutable(), 'app', Level::Error, 'Same failure', [])),
     'fatal_error' => static fn () => TelemetryService::captureFatalError(['type' => E_ERROR, 'message' => 'Same fatal', 'file' => __FILE__, 'line' => 1]),
 ];
@@ -72,8 +79,15 @@ mkdir($fallback);
 touch($fallback . '/old', time() - 3 * 86400);
 foreach ($events as $name => $capture) {
     Assert::same(['install-a'], $sent($capture, 500), "$name is attempted");
-    Assert::same(['install-a'], $sent($capture), "$name retries after a rejected delivery");
-    Assert::same([], $sent($capture), "$name is recorded in the fallback folder");
+    Assert::same([], $sent($capture), "$name does not repeat on the next request");
+    foreach (glob($fallback . '/*') as $marker) {
+        touch($marker, time() - 3601);
+    }
+    Assert::same(['install-a'], $sent($capture), "$name is tried again an hour after a failed send");
+    foreach (glob($fallback . '/*') as $marker) {
+        touch($marker, time() - 3601);
+    }
+    Assert::same([], $sent($capture), "$name is done for the day once it was sent");
 }
 Assert::false(is_file($fallback . '/old'));
 Assert::count(count($events), glob($fallback . '/*'));
@@ -87,25 +101,31 @@ foreach ($events as $capture) {
 }
 chmod($fallback, 0700);
 
-// With nowhere to record a delivery, nothing is sent.
+// With nowhere to put a marker, nothing is sent.
 $set('logDedupeDirectory', $unusable);
 $set('fallbackMarkerDirectory', $unusable);
 foreach ($events as $name => $capture) {
     Assert::same([], $sent($capture), $name);
 }
 
-// A restore changes the identity after eligibility: the event and its marker keep the first one.
-$set('logDedupeDirectory', $temp . '/identity');
+// Two installs sharing one temp folder each send their own.
+$set('logDedupeDirectory', $temp . '/shared');
 foreach ($events as $name => $capture) {
-    $adopt('install-a');
-    $set('containerResolver', static function () use ($adopt): ?string {
-        $adopt('install-b');
-
-        return null;
-    });
-    Assert::same(['install-a'], $sent($capture), $name);
-    $set('containerResolver', static fn (): ?string => null);
-    Assert::same(['install-b'], $sent($capture), "$name is still due for the restored installation");
-    $adopt('install-a');
-    Assert::same([], $sent($capture), "$name was recorded for the first installation");
+    foreach (['install-a', 'install-b'] as $id) {
+        $adopt($id);
+        Assert::same([$id], $sent($capture), $name);
+        Assert::same([], $sent($capture), $name);
+    }
 }
+
+// A new release reports an error the old one already reported today.
+$log = $events['log_error'];
+Assert::same([], $sent($log));
+$release = $temp . '/release';
+mkdir($release);
+file_put_contents($release . '/composer.json', json_encode(['version' => '99.0.0'], JSON_THROW_ON_ERROR));
+SystemURLs::init('', [], $release);
+VersionUtils::resetCache();
+Assert::same('99.0.0', VersionUtils::getInstalledVersion());
+Assert::same(['install-b'], $sent($log));
+Assert::same([], $sent($log));

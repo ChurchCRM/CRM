@@ -34,7 +34,7 @@ function fixture(t) {
     const script = fs.readFileSync(path.join(__dirname, '../../docker/apache/persistent-entrypoint.sh'), 'utf8')
         .replace('/var/www/html', app).replace('/var/lib/churchcrm', data);
     const run = (enabled = '1', env = {}) => spawnSync('sh', ['-c', script, 'entrypoint', 'apache2-foreground'], {
-        encoding: 'utf8', env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, CHURCHCRM_PERSISTENT_DATA: enabled, CHURCHCRM_TELEMETRY_STATE_DIR: data, ...env },
+        encoding: 'utf8', env: { ...process.env, PATH: `${bin}:${process.env.PATH}`, CHURCHCRM_PERSISTENT_DATA: enabled, ...env },
     });
     return { app, data, run };
 }
@@ -457,47 +457,6 @@ test('custom themes on the data disk are linked without persistent-data mode', {
     assert.equal(run('0').status, 0);
     assert.equal(fs.readFileSync(path.join(app, 'Include', 'themes', 'parish', 'theme.css'), 'utf8'), 'custom');
     assert.equal(fs.lstatSync(path.join(app, 'Include', 'themes', 'default')).isSymbolicLink(), false);
-});
-
-test('startup keeps the persisted milestone record when an older copy exists', { skip }, (t) => {
-    const { app, data, run } = fixture(t);
-    fs.writeFileSync(path.join(app, 'Include', 'TelemetryMilestones.php'), '<?php\n// new_install\n');
-    const stored = path.join(data, 'TelemetryMilestones.php');
-    const claims = '<?php\n// new_install\n// setup_completed\n// start_fresh_pending\n';
-    fs.writeFileSync(stored, claims);
-    assert.equal(run('0').status, 0);
-    assert.equal(fs.readFileSync(stored, 'utf8'), claims);
-});
-
-test('production startup copies legacy claims into an empty persistent disk', { skip }, (t) => {
-    const { app, data, run } = fixture(t);
-    fs.writeFileSync(path.join(app, 'Include', 'TelemetryMilestones.php'), '<?php\n// new_install\n');
-    assert.equal(run('0').status, 0);
-    assert.equal(fs.readFileSync(path.join(data, 'TelemetryMilestones.php'), 'utf8'), '<?php\n// new_install\n');
-});
-
-test('a failed milestone import leaves no record, so the next start imports it', { skip }, (t) => {
-    const { app, data, run } = fixture(t);
-    fs.writeFileSync(path.join(app, 'Include', 'TelemetryMilestones.php'), '<?php\n// new_install\n');
-    const bin = path.join(data, '..', 'failing-bin');
-    fs.mkdirSync(bin);
-    fs.writeFileSync(path.join(bin, 'cp'), '#!/bin/sh\nfor target; do :; done\nprintf partial > "$target"\nexit 1\n', { mode: 0o755 });
-    const failed = run('0', { PATH: `${bin}:${path.join(data, '..', 'bin')}:${process.env.PATH}` });
-    assert.equal(failed.status, 0);
-    assert.match(failed.stderr, /could not copy the existing telemetry milestone record/);
-    assert.deepEqual(fs.readdirSync(data).filter((name) => name.includes('Telemetry')), []);
-    assert.equal(run('0').status, 0);
-    assert.equal(fs.readFileSync(path.join(data, 'TelemetryMilestones.php'), 'utf8'), '<?php\n// new_install\n');
-});
-
-test('the Render adapter still links milestone state for an older base image', { skip }, (t) => {
-    const { app, data, run } = fixture(t);
-    const live = path.join(app, 'Include', 'TelemetryMilestones.php');
-    const stored = path.join(data, 'TelemetryMilestones.php');
-    fs.writeFileSync(live, '<?php\n// new_install\n');
-    assert.equal(run('1', { CHURCHCRM_TELEMETRY_STATE_DIR: '' }).status, 0);
-    assert.equal(fs.readlinkSync(live), stored);
-    assert.equal(fs.readFileSync(stored, 'utf8'), '<?php\n// new_install\n');
 });
 
 test('CHURCHCRM_URL ignores semicolons inside the previous URL and rejects cross-dir tempnam fallback', { skip }, (t) => {

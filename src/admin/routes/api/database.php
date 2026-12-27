@@ -213,8 +213,6 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
 
         try {
             $droppedCount = SchemaRebuildLock::run(function () use ($connection, $logger): int {
-                $installSource = TelemetryService::installSource();
-
                 // Disable foreign key checks to avoid constraint violations during drop
                 $connection->exec('SET FOREIGN_KEY_CHECKS = 0;');
 
@@ -250,7 +248,7 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
 
                 PhotoStorageService::deleteAll();
 
-                TelemetryService::markStartFreshPending($installSource);
+                TelemetryService::captureStartFresh();
 
                 return $droppedCount;
             });

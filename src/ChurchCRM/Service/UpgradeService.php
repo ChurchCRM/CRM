@@ -114,16 +114,14 @@ class UpgradeService
             if (!$locked) {
                 throw new \RuntimeException('A database upgrade is already running. Try again shortly.', 409);
             }
-            try {
-                TelemetryService::recordUpgradeSource(VersionUtils::getDBVersion(), $installed_version);
-            } catch (\Throwable $e) {
-                $logger->warning('Unable to record pre-upgrade DB version for telemetry', ['exception' => $e]);
-            }
+            // Large upgrades continue over several requests; the first one knows where they started.
+            $_SESSION['dbUpgradeFrom'] ??= VersionUtils::getDBVersion();
 
             // This journal must work before legacy application tables are migrated.
             $progressRepository = new UpgradeProgressRepository($connection);
             $progressRepository->ensureTable();
             if ($progressRepository->find($installed_version, self::ZERO_DATE_REPAIR) === null) {
+                TelemetryService::captureUpgradeStarted(VersionUtils::getDBVersion(), $installed_version);
                 LegacyZeroDateRepair::run($connection);
                 $progressRepository->recordComplete($installed_version, self::ZERO_DATE_REPAIR);
             }
@@ -215,6 +213,8 @@ class UpgradeService
             if (VersionUtils::getDBVersion() !== $installed_version) {
                 return false;
             }
+            TelemetryService::captureUpgradeCompleted($_SESSION['dbUpgradeFrom'], $installed_version);
+            unset($_SESSION['dbUpgradeFrom']);
 
             // Mark session to avoid immediate redirect loop while bootstrapper re-reads DB version.
             if (session_status() !== PHP_SESSION_ACTIVE) {

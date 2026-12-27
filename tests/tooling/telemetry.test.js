@@ -11,7 +11,7 @@ for (const profile of ['production', 'demo', 'test']) {
         const calls = [];
         const properties = [];
         vm.runInNewContext(source, {
-            window: { location: { origin: 'https://church.example', host: 'church.example', hostname: 'church.example' }, CRM: { root: '', version: '7.8.3', telemetry: { key: 'test-key', endpoint: 'https://example.invalid', level: 'full', install_profile: profile } } },
+            window: { location: { origin: 'https://church.example', host: 'church.example', hostname: 'church.example' }, CRM: { root: '', version: '7.8.3', telemetry: { key: 'test-key', distinctID: 'install-id', endpoint: 'https://example.invalid', level: 'full', install_profile: profile } } },
             posthog: {
                 init: (...args) => calls.push(args),
                 register: (value) => properties.push(value),
@@ -41,7 +41,7 @@ test('browser telemetry sends no host name or web address', () => {
     vm.runInNewContext(source, {
         window: {
             location: { origin: 'https://stmarys.example.org', host: 'stmarys.example.org', hostname: 'stmarys.example.org' },
-            CRM: { root: '/cms', telemetry: { key: 'k', endpoint: 'https://example.invalid', level: 'errors', install_profile: 'production' } },
+            CRM: { root: '/cms', telemetry: { key: 'k', distinctID: 'install-id', endpoint: 'https://example.invalid', level: 'errors', install_profile: 'production' } },
         },
         URL,
         posthog: { init: (...args) => calls.push(args), register: () => {} },
@@ -71,7 +71,7 @@ test('browser telemetry sends only listed properties and no page content', () =>
     vm.runInNewContext(source, {
         window: {
             location: { origin: 'https://church.example', host: 'church.example', hostname: 'church.example' },
-            CRM: { root: '/cms', telemetry: { key: 'k', properties: { php_version: '8.4' }, install_profile: 'production' } },
+            CRM: { root: '/cms', telemetry: { key: 'k', distinctID: 'install-id', properties: { php_version: '8.4' }, install_profile: 'production' } },
         },
         URL,
         posthog: { init: (...args) => calls.push(args), register: () => {} },

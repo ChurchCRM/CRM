@@ -85,7 +85,7 @@ $app->get('/limited-access', function (Request $request, Response $response): Re
 
         if (empty($errorMessage)) {
             try {
-                TelemetryService::captureVersionMismatch($dbVersion, 'database_newer');
+                TelemetryService::captureVersionMismatch($dbVersion);
             } catch (\Throwable) {
                 // Reporting must never hide this page.
             }

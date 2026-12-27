@@ -91,7 +91,6 @@ EXPOSE 8080
 ENV CHURCHCRM_INSTALL_SOURCE=docker
 # The in-app updater is off in a container: the image is the update.
 ENV CHURCHCRM_CONTAINER=1
-ENV CHURCHCRM_TELEMETRY_STATE_DIR=/var/lib/churchcrm
 
 # Install only runtime libraries (no dev headers, no build toolchain).
 # Upgrade the base image's own packages first: the published image must

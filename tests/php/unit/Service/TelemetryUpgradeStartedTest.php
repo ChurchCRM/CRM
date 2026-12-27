@@ -19,7 +19,7 @@ function curl_setopt_array(object $handle, array $options): bool
     return true;
 }
 function curl_exec(object $handle): string { return 'Ok'; }
-function curl_getinfo(object $handle, int $option): int { return $GLOBALS['collectorStatus'] ?? 200; }
+function curl_getinfo(object $handle, int $option): int { return 200; }
 
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 putenv('PHP_TEST_DISPOSABLE_DB');
@@ -40,9 +40,14 @@ $seed = static function (string $profile) use ($configs, $value): void {
     $GLOBALS['startedPayloads'] = [];
 };
 $installed = VersionUtils::getInstalledVersion();
+$newMarkers = static function (): void {
+    $GLOBALS['markers'] = sys_get_temp_dir() . '/crm-upgrade-start-' . bin2hex(random_bytes(6));
+    (new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, $GLOBALS['markers']);
+};
+$newMarkers();
 
 $seed('production');
-TelemetryService::captureUpgradeStarted('99.0.0');
+TelemetryService::captureUpgradeStarted($installed, '99.0.0');
 Assert::same(['upgrade_started'], array_column($GLOBALS['startedPayloads'], 'event'));
 $properties = $GLOBALS['startedPayloads'][0]['properties'];
 Assert::same($installed, $properties['from_version']);
@@ -52,17 +57,14 @@ Assert::same(
     array_values(array_diff(array_keys($properties), array_keys(TelemetryService::baseProperties())))
 );
 
-$seed('production');
-TelemetryService::captureUpgradeStarted($installed);
-Assert::same([], $GLOBALS['startedPayloads']);
-
 $seed('test');
-TelemetryService::captureUpgradeStarted('99.0.0');
+TelemetryService::captureUpgradeStarted($installed, '99.0.0');
 Assert::same([], $GLOBALS['startedPayloads']);
 
-// A verified archive reports the start once. A tampered archive stops the run before telemetry.
+// A tampered archive stops the run before anything changes, and files that could not be replaced are a failed upgrade.
 $root = sys_get_temp_dir() . '/crm-upgrade-started-' . bin2hex(random_bytes(6));
 mkdir($root . '/logs', 0700, true);
+$newMarkers();
 $archive = $root . '/release.zip';
 file_put_contents($archive, 'not a release');
 SystemURLs::init('', [], $root);
@@ -74,7 +76,7 @@ Assert::exception(
     \Exception::class,
     'hash validation failure'
 );
-Assert::notContains('upgrade_started', array_column($GLOBALS['startedPayloads'], 'event'));
+Assert::notContains('upgrade_failed', array_column($GLOBALS['startedPayloads'], 'event'));
 
 $_SESSION['upgrade_expected_sha256'] = [$archive => hash_file('sha256', $archive)];
 Assert::exception(
@@ -82,30 +84,6 @@ Assert::exception(
     \Exception::class,
     'Failed to open upgrade archive. The downloaded file may be corrupted.'
 );
-$started = array_values(array_filter($GLOBALS['startedPayloads'], static fn (array $payload): bool => $payload['event'] === 'upgrade_started'));
-Assert::count(1, $started);
-Assert::same('99.0.0', $started[0]['properties']['to_version']);
-
-// Files that could not be replaced end the attempt with a failure, not silence.
 $failed = array_values(array_filter($GLOBALS['startedPayloads'], static fn (array $payload): bool => $payload['event'] === 'upgrade_failed'));
 Assert::same(['files_not_replaced'], array_column(array_column($failed, 'properties'), 'failure_reason'));
 Assert::same('99.0.0', $failed[0]['properties']['to_version']);
-
-// A request that stops before the migration completes reports the start once, whatever session it runs in.
-$markers = sys_get_temp_dir() . '/crm-pending-start-' . bin2hex(random_bytes(6));
-(new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, $markers);
-$seed('production');
-$GLOBALS['collectorStatus'] = 503;
-TelemetryService::capturePendingUpgradeStarted($installed, '99.0.0');
-Assert::false(is_dir($markers) && glob($markers . '/*') !== []);
-
-$seed('production');
-$GLOBALS['collectorStatus'] = 200;
-TelemetryService::capturePendingUpgradeStarted($installed, '99.0.0');
-TelemetryService::capturePendingUpgradeStarted($installed, '99.0.0');
-Assert::same(['upgrade_started'], array_column($GLOBALS['startedPayloads'], 'event'));
-Assert::same($installed, $GLOBALS['startedPayloads'][0]['properties']['from_version']);
-Assert::same('99.0.0', $GLOBALS['startedPayloads'][0]['properties']['to_version']);
-
-TelemetryService::capturePendingUpgradeStarted('99.0.0', '99.0.0');
-Assert::count(1, $GLOBALS['startedPayloads']);

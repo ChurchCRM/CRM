@@ -686,8 +686,6 @@ class ChurchCRMReleaseManager
             }
             $logger->info('Hash validation succeeded on ' . $zipFilename . ' Got: ' . $actualSha256);
 
-            // Sent before the code is replaced, while the installed version is still the old one.
-            TelemetryService::captureUpgradeStarted($targetVersion);
             $startedVersion = $targetVersion;
             // Pre-flight validation: Check if we can create the Upgrade directory
             $docRoot = SystemURLs::getDocumentRoot();

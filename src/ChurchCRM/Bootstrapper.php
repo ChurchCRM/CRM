@@ -190,7 +190,6 @@ class Bootstrapper
                 }
                 if (!empty($_SESSION['dbUpgradeError'])) {
                     // Keep a failed upgrade on the error page until an administrator repairs it.
-                    TelemetryService::capturePendingUpgradeStarted($dbVersion, $softwareVersion);
                     $upgradePath = SystemURLs::getRootPath() . '/external/system/db-upgrade';
                     if (parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) !== $upgradePath) {
                         RedirectUtils::redirect('external/system/db-upgrade');
@@ -202,7 +201,6 @@ class Bootstrapper
                         self::$bootStrapLogger->info("Auto-upgrading database from $dbVersion to $softwareVersion");
                         if (!UpgradeService::upgradeDatabaseVersion(true)) {
                             $_SESSION['dbUpgradePending'] = true;
-                            TelemetryService::capturePendingUpgradeStarted($dbVersion, $softwareVersion);
                             $upgradePath = SystemURLs::getRootPath() . '/external/system/db-upgrade';
                             if (parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) !== $upgradePath) {
                                 RedirectUtils::redirect('external/system/db-upgrade');
@@ -219,7 +217,6 @@ class Bootstrapper
                     } catch (\Throwable $e) {
                         if ($e->getCode() === 409) {
                             $_SESSION['dbUpgradePending'] = true;
-                            TelemetryService::capturePendingUpgradeStarted($dbVersion, $softwareVersion);
                             $upgradePath = SystemURLs::getRootPath() . '/external/system/db-upgrade';
                             if (parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) !== $upgradePath) {
                                 RedirectUtils::redirect('external/system/db-upgrade');
@@ -232,7 +229,6 @@ class Bootstrapper
                         // not expose SQL, table names, or filesystem paths.
                         // UpgradeService already reported this failure to telemetry.
                         self::$bootStrapLogger->error('Database auto-upgrade failed', ['exception' => $e, 'telemetry' => false]);
-                        TelemetryService::capturePendingUpgradeStarted($dbVersion, $softwareVersion);
                         $_SESSION['dbUpgradeError'] = gettext('An automatic database upgrade was attempted but failed. Please check the server logs or contact your system administrator.');
                         RedirectUtils::redirect('external/system/db-upgrade');
                     }
@@ -261,17 +257,16 @@ class Bootstrapper
 
         // One-time install provenance: a channel that cannot write config itself
         // (Docker, a hosting panel) names itself via CHURCHCRM_INSTALL_SOURCE.
-        TelemetryService::restorePreservedInstallSource();
         TelemetryService::stampInstallSourceFromEnvironment();
 
         if ($installedByWizard) {
             TelemetryService::stampWizardInstallSource();
         }
 
-        TelemetryService::syncLifecycle();
+        TelemetryService::captureHeartbeat();
 
         if ($schemaInstalled) {
-            TelemetryService::captureSchemaInstalled($installedByWizard);
+            TelemetryService::captureSetupCompleted($installedByWizard);
         }
 
         LoggerUtils::resetAppLoggerLevel();
@@ -635,7 +630,7 @@ class Bootstrapper
         try {
             TelemetryService::captureInstallFailure('database_below_minimum', SystemService::getDBServerVersion());
             if (SystemConfig::isInitialized()) {
-                TelemetryService::syncLifecycle();
+                TelemetryService::captureHeartbeat();
             }
         } catch (\Throwable $e) {
             self::$bootStrapLogger->warning('Telemetry for the blocked database failed', ['exception' => $e]);

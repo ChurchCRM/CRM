@@ -11294,9 +11294,6 @@ msgstr ""
 msgid "Keep one copy in a fireproof safe on-site and another off-site."
 msgstr ""
 
-msgid "Keep plugin usage current"
-msgstr ""
-
 msgid "Keep them on {{className}}"
 msgstr ""
 
@@ -16125,9 +16122,6 @@ msgstr ""
 msgid "Plugin cannot be enabled due to dependency or version requirements"
 msgstr ""
 
-msgid "Plugin details are also sent each Monday (UTC) at both sharing levels"
-msgstr ""
-
 msgid "Plugin disabled successfully"
 msgstr ""
 
@@ -16870,9 +16864,6 @@ msgid "Record they accepted"
 msgstr ""
 
 msgid "Record type"
-msgstr ""
-
-msgid "Record whether Default or Full sharing is selected"
 msgstr ""
 
 msgid "Record: they declined"
@@ -20136,9 +20127,6 @@ msgid "Teams, positions and the people who fill them"
 msgstr ""
 
 msgid "Technical Details"
-msgstr ""
-
-msgid "Telemetry sharing level"
 msgstr ""
 
 msgid "Tell the church office whether the family details are still right."

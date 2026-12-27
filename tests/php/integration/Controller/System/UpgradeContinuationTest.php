@@ -64,8 +64,6 @@ try {
         $db = new PDO($dsn . ';dbname=' . $schema, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
         SQLUtils::sqlImport($root . '/mysql/install/Install.sql', $db);
         $db->exec("INSERT INTO version_ver (ver_version) VALUES ('7.8.0')");
-        // An install that already reported on its old release.
-        $db->exec("INSERT INTO config_cfg (cfg_name, cfg_value) VALUES ('sTelemetryLifecycleVersion', '7.8.0')");
         $db->exec('CREATE TABLE request_runs (id INT PRIMARY KEY)');
         $db->exec('ALTER TABLE config_cfg ADD COLUMN cfg_test_required TEXT NOT NULL');
         $scripts = [];
@@ -129,12 +127,12 @@ try {
         Assert::true((string) $db->query('SELECT ver_version FROM version_ver ORDER BY ver_ID DESC LIMIT 1')->fetchColumn() === $installed, 'Real HTTP continuation advances the database to the installed version');
         Assert::same([['7.8.0', $installed]], $upgradeEvents('upgrade_started'), 'Thirty requests report one start');
         $request($prefix . '/');
-        Assert::same(['7.8.0'], array_column($upgradeEvents('upgrade_completed'), 0), 'Completion is reported once the migration is done');
+        Assert::same([['7.8.0', $installed]], $upgradeEvents('upgrade_completed'), 'Completion is reported once the migration is done');
         unlink($collected);
         unlink($temp . '/cookies');
         $db->exec("DELETE FROM version_ver");
         $db->exec("INSERT INTO version_ver (ver_version) VALUES ('7.8.0')");
-        $db->exec("UPDATE config_cfg SET cfg_value = '7.8.0' WHERE cfg_name = 'sTelemetryLifecycleVersion'");
+        array_map(unlink(...), glob($temp . '/markers/*'));
         $db->exec('DELETE FROM database_upgrade_progress');
         $db->exec('DELETE FROM request_runs');
         $failedPath = '/mysql/upgrade/request-test-' . basename($temp) . '-failure.sql';

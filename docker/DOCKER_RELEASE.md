@@ -187,27 +187,6 @@ separately, update connection settings, and remove legacy mounts. Back up
 this disk together with the database; it contains credentials and personal data.
 The production Compose mounts work independently of this opt-in.
 
-## Telemetry milestone storage
-
-The Apache image stores first-run telemetry claims in `/var/lib/churchcrm/TelemetryMilestones.php`.
-Keep the same volume when replacing the container or restoring the installation's database.
-When an older container still holds `Include/TelemetryMilestones.php` and the volume has no
-copy, move the record before you replace the container:
-
-1. Stop the old container, so it cannot record another claim after the copy.
-2. Copy `/var/www/html/Include/TelemetryMilestones.php` out of it with `docker cp`, and place it on the volume, owned by UID 33.
-3. Compare the two files, then start the new container. Remove the old one last.
-
-An older image reads `Include/TelemetryMilestones.php` and ignores the volume copy. To roll back,
-stop the new container and copy the volume record into the older container before it starts,
-owned by UID 33. To roll forward again, stop the older container and copy its record back over the
-volume copy, also owned by UID 33.
-
-For another configured deployment with read-only application files, set
-`CHURCHCRM_TELEMETRY_STATE_DIR` to an existing PHP-writable persistent directory
-outside the web root. Copy any existing milestone record to that directory
-when moving the state.
-
 ## Validation
 
 ```bash

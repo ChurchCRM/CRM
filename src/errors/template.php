@@ -186,9 +186,10 @@ function standaloneReportInstallFailure($reason, $databaseErrorCode = null)
         if ($installProfile === 'test') {
             return false;
         }
+        $properties = standaloneInstallFailureProperties($reason, $installProfile, $databaseErrorCode);
         $marker = standaloneClaimDailyMarker(
             array(sys_get_temp_dir() . '/churchcrm-telemetry', $root . '/Include/cache/telemetry'),
-            sha1(gmdate('Y-m-d') . '|standalone|' . $distinctId . '|' . $reason)
+            sha1(gmdate('Y-m-d') . '|standalone|' . $distinctId . '|' . (isset($properties['crm_version']) ? $properties['crm_version'] : '') . '|' . $reason)
         );
         if ($marker === null) {
             return false;
@@ -196,8 +197,6 @@ function standaloneReportInstallFailure($reason, $databaseErrorCode = null)
 
         // A configured install whose database broke is not an install failure.
         $event = strpos($reason, 'database_') === 0 ? 'database_failed' : 'install_failed';
-
-        $properties = standaloneInstallFailureProperties($reason, $installProfile, $databaseErrorCode);
 
         $payload = json_encode(array(
             'api_key' => POSTHOG_PROJECT_KEY,

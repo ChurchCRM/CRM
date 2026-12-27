@@ -11,7 +11,6 @@ use Monolog\LogRecord;
 use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
-(new \ReflectionProperty(\ChurchCRM\Service\TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 
 // Inspect serialized requests without opening a network connection.
 function curl_init(string $url): object
@@ -47,12 +46,8 @@ $configs->setValue(null, [
 
 TelemetryService::capturePageView('/people/person');
 TelemetryService::captureLogEvent(new LogRecord(new \DateTimeImmutable(), 'app', Level::Error, 'Error'));
-$capture = new \ReflectionMethod(TelemetryService::class, 'capture');
-foreach (['' => 'install_observed', '7.8.2' => 'upgrade_completed'] as $coveredVersion => $event) {
-    $lifecycle = TelemetryService::buildLifecycleEvent('full', 'install-id', $coveredVersion, '7.8.3');
-    Assert::same($event, $lifecycle['event']);
-    Assert::true($capture->invoke(null, $event, $lifecycle['properties']));
-}
+TelemetryService::captureHeartbeat();
+TelemetryService::captureUpgradeCompleted('7.8.2', '7.8.3');
 
 $configs->setValue(null, [
     'sLanguage' => $value('en_US'),
@@ -65,7 +60,7 @@ TelemetryService::captureInstallGaps(['index.php'], [], []);
 TelemetryService::captureUpdateNoticeShown('9.9.9', true);
 
 $payloads = $GLOBALS['telemetryPayloads'];
-Assert::same(['page_view', 'log_error', 'install_observed', 'upgrade_completed', 'install_failed', 'upgrade_failed', 'install_gaps', 'update_notice_shown'], array_column($payloads, 'event'));
+Assert::same(['page_view', 'log_error', 'heartbeat', 'upgrade_completed', 'install_failed', 'upgrade_failed', 'install_gaps', 'update_notice_shown'], array_column($payloads, 'event'));
 foreach ($payloads as $payload) {
     Assert::true($payload['properties']['$geoip_disable']);
     Assert::false(array_key_exists('$ip', $payload['properties']));

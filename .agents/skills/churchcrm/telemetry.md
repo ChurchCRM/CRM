@@ -41,7 +41,9 @@ $logger->error('Giving statement email failed to send', ['familyId' => $familyId
 ## Sending an event
 
 - Add a `capture...()` method to `TelemetryService`. Pages, routes and services call that method and never PostHog.
-- `capture()` sends after the response and never throws. Claim a dedupe marker only in its acknowledgement callback, so a failed send is retried.
+- The method calls `captureDaily($event, $key, static fn (): array => [...])`: sent as soon as the response is out, and at most once per install, release, key and UTC day. Build the payload inside the closure, so it can neither slow nor break the page.
+- Report a thing in the code that does it, when it happens. Never store what was sent, and never work out later what must have happened.
+- Telemetry has two settings, `sSystemID` and `sTelemetryLevel`. Do not add another, and do not add a file that must survive.
 - A page that cannot load the app uses `standaloneReportInstallFailure()`.
 - Browser events send only the properties in `SENT_PROPERTIES`.
 - Two levels exist: Default, and Full, which adds page views when an administrator turns them on. Do not add a level or a switch.

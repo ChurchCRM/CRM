@@ -92,7 +92,7 @@ foreach (['demo', 'production'] as $index => $profile) {
         'sInstallDataProfile' => $value($profile),
         'sSystemID' => $value('restored-database-id'),
     ]);
-    TelemetryService::captureVersionMismatch('7.9.' . $index, 'database_newer');
+    TelemetryService::captureVersionMismatch('7.9.' . $index);
 }
 Assert::same(['existing-system-id', 'existing-system-id'], array_column($GLOBALS['identityPayloads'], 'distinct_id'));
 Assert::same(['demo', 'production'], array_column(array_column($GLOBALS['identityPayloads'], 'properties'), 'install_profile'));
@@ -125,7 +125,7 @@ $configs->setValue(null, [
     'sSystemID' => $value('existing-system-id'),
 ]);
 $GLOBALS['identityPayloads'] = [];
-TelemetryService::captureVersionMismatch('7.9.9', 'database_newer');
+TelemetryService::captureVersionMismatch('7.9.9');
 TelemetryService::captureFatalError(['type' => E_ERROR, 'message' => 'Test profile fatal check', 'file' => __FILE__, 'line' => 2]);
 TelemetryService::captureLogEvent(new LogRecord(new \DateTimeImmutable(), 'app', Level::Error, 'Test profile log check'));
 TelemetryService::captureUpgradeFailure('7.9.8', 'sql_error');
@@ -184,16 +184,16 @@ Assert::match('install-%h%', $GLOBALS['identityPayloads'][0]['distinct_id']);
 Assert::notSame($graceId, $GLOBALS['identityPayloads'][0]['distinct_id']);
 SystemURLs::init('', [], $pluginRoot);
 
-// Once SystemID.php becomes writable, install_observed carries the matching unconfigured_id.
+// Once SystemID.php becomes writable, setup_completed ties the earlier failures to the install.
 $_SERVER['HTTP_HOST'] = 'grace.example.org';
 mkdir($directory . '/recovered');
 $usePath($directory . '/recovered/SystemID.php');
 $recoveredId = SystemIdentity::ensure();
 Assert::notNull($recoveredId);
-$installedEvent = TelemetryService::buildLifecycleEvent(TelemetryService::LEVEL_DEFAULT, $recoveredId, '', '7.9.1');
-Assert::same($graceId, $installedEvent['properties']['unconfigured_id']);
-$upgradeEvent = TelemetryService::buildLifecycleEvent(TelemetryService::LEVEL_DEFAULT, $recoveredId, '7.9.0', '7.9.1');
-Assert::false(array_key_exists('unconfigured_id', $upgradeEvent['properties']));
+$GLOBALS['identityPayloads'] = [];
+TelemetryService::captureSetupCompleted(true);
+Assert::same($recoveredId, $GLOBALS['identityPayloads'][0]['distinct_id']);
+Assert::same($graceId, $GLOBALS['identityPayloads'][0]['properties']['unconfigured_id']);
 if ($previousHost === null) {
     unset($_SERVER['HTTP_HOST']);
 } else {

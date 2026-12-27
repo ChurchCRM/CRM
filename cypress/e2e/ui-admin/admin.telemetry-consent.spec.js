@@ -13,7 +13,7 @@ async function captureEvents(request) {
     return Array.isArray(body) ? body : body.batch || [body];
 }
 
-// Lifecycle events need a readable database that is already at the installed version.
+// The heartbeat and upgrade events describe a database.
 const CURRENT_DATABASE = String.raw`$sqlite = new \Propel\Runtime\Connection\PdoConnection('sqlite::memory:');
 $sqlite->exec('CREATE TABLE config_cfg (cfg_id INTEGER, cfg_name TEXT, cfg_value TEXT)');
 $sqlite->exec('CREATE TABLE version_ver (ver_ID INTEGER, ver_version TEXT)');
@@ -44,8 +44,6 @@ $values = $configs->getValue();
 $value = static fn ($v) => new class($v) { public function __construct(private string $v) {} public function getValue() { return $this->v; } public function setValue($v) { $this->v = $v; } public function getType() { return 'internal'; } };
 $values['sTelemetryLevel'] = $value('${level}');
 $values['sSystemID'] = $value('cypress-telemetry');
-$values['sTelemetryLifecycleVersion'] = $value(\ChurchCRM\Utils\VersionUtils::getInstalledVersion());
-$values['sTelemetryHeartbeatDate'] = $value('2000-01-01');
 $configs->setValue(null, $values);
 $idPath = sys_get_temp_dir() . '/cypress-telemetry-' . bin2hex(random_bytes(8)) . '.php';
 (new \ReflectionProperty(\ChurchCRM\Utils\SystemIdentity::class, 'path'))->setValue(null, $idPath);
@@ -77,10 +75,8 @@ if ('${level}' === 'default') {
         throw new \RuntimeException('Expected the Admin middleware to deny the request');
     }
 }
-$capture = new \ReflectionMethod(TelemetryService::class, 'capture');
-$send = static fn ($event, $properties) => $capture->invoke(null, $event, $properties);
-TelemetryService::syncLifecycle($send);
-TelemetryService::syncLifecycle($send);
+TelemetryService::captureHeartbeat();
+TelemetryService::captureHeartbeat();
 @unlink($idPath);
 foreach (glob($dedupeDirectory . '/*') as $marker) {
     unlink($marker);
@@ -96,7 +92,7 @@ echo json_encode($GLOBALS['captures']);`;
     fi`).then(({ stdout }) => JSON.parse(stdout));
 }
 
-// Runs the real lifecycle path with a fixture registry and returns the captured lifecycle event.
+// Completes an upgrade with a fixture registry and returns the captured event.
 function lifecycleCapture(registryJson) {
     const script = String.raw`
 namespace ChurchCRM\Service;
@@ -122,14 +118,14 @@ $value = static fn ($v) => new class($v) { public function __construct(private s
 $values['sTelemetryLevel'] = $value('default');
 $values['sSystemID'] = $value('cypress-telemetry');
 $values['sInstallDataProfile'] = $value('production');
-$values['sTelemetryLifecycleVersion'] = $value('');
-$values['sTelemetryHeartbeatDate'] = $value(gmdate('Y-m-d'));
 $configs->setValue(null, $values);
 $idPath = sys_get_temp_dir() . '/cypress-telemetry-' . bin2hex(random_bytes(8)) . '.php';
 (new \ReflectionProperty(\ChurchCRM\Utils\SystemIdentity::class, 'path'))->setValue(null, $idPath);
 $GLOBALS['captures'] = [];
-$capture = new \ReflectionMethod(TelemetryService::class, 'capture');
-TelemetryService::syncLifecycle(static fn ($event, $properties) => $capture->invoke(null, $event, $properties));
+(new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, $idPath . '-dedupe');
+TelemetryService::captureUpgradeCompleted('7.9.2', '7.9.3');
+array_map(unlink(...), glob($idPath . '-dedupe/*'));
+rmdir($idPath . '-dedupe');
 @unlink($idPath);
 @unlink($fixtures . '/registry.json');
 @rmdir($fixtures);
@@ -140,20 +136,20 @@ echo json_encode($GLOBALS['captures']);`;
         docker compose -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml exec -T -w /home/ChurchCRM "webserver-$DEPLOYMENT" ${command}
     else
         ${command}
-    fi`).then(({ stdout }) => JSON.parse(stdout).find((capture) => capture.event === "install_observed"));
+    fi`).then(({ stdout }) => JSON.parse(stdout).find((capture) => capture.event === "upgrade_completed"));
 }
 
 describe("Lifecycle telemetry with an unavailable approved plugin registry", () => {
     it("omits plugin properties when the registry cannot be decoded", () => {
         lifecycleCapture("not json").then((event) => {
-            expect(event, "install_observed event").to.exist;
+            expect(event, "upgrade_completed event").to.exist;
             expect(event.properties).not.to.have.any.keys("plugins_installed", "plugins_active", "plugins_custom_count");
         });
     });
 
     it("keeps plugin properties when the registry is valid but empty", () => {
         lifecycleCapture(JSON.stringify({ plugins: [] })).then((event) => {
-            expect(event, "install_observed event").to.exist;
+            expect(event, "upgrade_completed event").to.exist;
             expect(event.properties).to.include.keys("plugins_installed", "plugins_active", "plugins_custom_count");
             expect(event.properties.plugins_installed).to.deep.eq([]);
         });
@@ -162,7 +158,7 @@ describe("Lifecycle telemetry with an unavailable approved plugin registry", () 
 
 describe("Admin chooses whether to share page usage", () => {
     const original = {};
-    const keys = ["sTelemetryLevel", "sTelemetryAskedVersion", "sTelemetryLifecycleVersion"];
+    const keys = ["sTelemetryLevel"];
 
     before(() => {
         keys.forEach((key) => cy.getSystemConfig(key).then((value) => { original[key] = value; }));
@@ -280,12 +276,10 @@ describe("Admin chooses whether to share page usage", () => {
             cy.makePrivateAdminAPICall("POST", "/admin/api/system/telemetry-consent", { level }, 200);
             cy.getSystemConfig("sTelemetryLevel").should("eq", "default");
         });
-        cy.getSystemConfig("sTelemetryAskedVersion").should("not.be.empty");
     });
 
     it("keeps Default active when the admin declines page usage", () => {
-        cy.setSystemConfig("sTelemetryLevel", "default");
-        cy.setSystemConfig("sTelemetryAskedVersion", "");
+        cy.setSystemConfig("sTelemetryLevel", "");
         cy.setupAdminSession();
         cy.visit("/admin/");
         cy.get("#notificationCenterMenu").click();
@@ -298,8 +292,7 @@ describe("Admin chooses whether to share page usage", () => {
     });
 
     it("enables page usage from the notification center toggle", () => {
-        cy.setSystemConfig("sTelemetryLevel", "default");
-        cy.setSystemConfig("sTelemetryAskedVersion", "");
+        cy.setSystemConfig("sTelemetryLevel", "");
         cy.setupAdminSession();
         cy.visit("/admin/");
         cy.get("#notificationCenterMenu").click();
