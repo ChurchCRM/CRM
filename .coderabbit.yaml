@@ -17,6 +17,7 @@ tone_instructions: >-
   Concise. Hard blocks only: security, authz, data leak, upgrade breakage,
   missing tests, unwrapped strings, Query View work, date/money contract. No nits.
   Never post nitpick or trivial-severity comments.
+  Apply AGENTS.md ROI; harm takes precedence.
 
 reviews:
   profile: chill
@@ -91,6 +92,10 @@ reviews:
           new column is NOT NULL without a default. Pass if no schema changed.
           New values in existing Install.sql seed rows (same ids, no DDL) are not
           a schema change.
+          Pass a change to foreign keys, and to the key column types they need,
+          when Install.sql carries a `-- install-only: #<issue>` line naming the
+          follow-up for existing installs and no table or column is added or
+          dropped. Upgrades must not block on dirty data (PR #14519).
       - name: Tests for behavior changes
         mode: error
         instructions: |

@@ -59,6 +59,11 @@ describe("2FA required for one user", () => {
         cy.url({ timeout: 15000 }).should("include", "/account/2fa");
         cy.get("#firstWalk").should("not.exist");
 
+        setRequired(false);
+        cy.visit("/people/dashboard");
+        cy.get("#firstWalk").should("have.attr", "data-step", "0");
+
+        setRequired(true);
         cy.visit(`/people/dashboard?next=${encodeURIComponent("/account/2fa")}`);
         cy.location("pathname").should("eq", `${basePath()}/account/2fa`);
     });

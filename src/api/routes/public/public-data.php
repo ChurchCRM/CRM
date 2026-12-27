@@ -67,6 +67,7 @@ function getCountries(Request $request, Response $response, array $args): Respon
  *         )
  *     )
  * )
+ * @param array<string, mixed> $args
  */
 function getStates(Request $request, Response $response, array $args): Response
 {

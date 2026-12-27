@@ -71,7 +71,6 @@ class HolidaysPlugin extends AbstractPlugin
      * Filter callback: append one HolidayCalendarProvider per configured country.
      *
      * @param array $calendars Existing system calendars
-     * @return array
      */
     public function registerSystemCalendars(array $calendars): array
     {
@@ -102,7 +101,7 @@ class HolidaysPlugin extends AbstractPlugin
     {
         $raw = $this->getConfigValue('countries');
         if (!empty($raw)) {
-            $list = array_filter(array_map('trim', explode(',', $raw)));
+            $list = array_filter(array_map(trim(...), explode(',', $raw)));
             return array_values(array_unique($list));
         }
 
@@ -156,7 +155,7 @@ class HolidaysPlugin extends AbstractPlugin
             if ($country instanceof Country) {
                 return $country->getCountryNameYasumi();
             }
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // Swallow — treat as "no country"
         }
 

@@ -233,6 +233,16 @@ describe('01 - Setup Wizard', () => {
             cy.get('#ROOT_PATH').should('be.visible');
         });
 
+        it('pre-fills the site address from the address used to open the wizard', () => {
+            cy.visit('/setup');
+            cy.location().then((location) => {
+                const installPath = new URL(Cypress.config('baseUrl')).pathname.replace(/\/$/, '');
+                const expected = `${location.protocol}//${location.host}${installPath}/`;
+                cy.get('#setup-url-display').should('have.text', expected);
+                cy.get('#URL').should('have.value', expected);
+            });
+        });
+
         const fillDatabase = (overrides = {}) => {
             const values = { ...dbConfig, ...overrides };
             cy.get('#DB_SERVER_NAME').clear().type(values.host);

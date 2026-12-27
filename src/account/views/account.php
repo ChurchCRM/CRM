@@ -8,6 +8,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\DashboardLandingService;
 use ChurchCRM\Service\FirstWalkService;
 use ChurchCRM\Utils\InputUtils;
+use ChurchCRM\Utils\TablePageSize;
 use ChurchCRM\view\PageHeader;
 
 $sPageTitle = gettext("Settings");
@@ -356,12 +357,19 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <div class="row mb-3">
               <label class="col-sm-3 col-form-label" for="tablePageLength"><?= gettext("Rows per page") ?></label>
               <div class="col-sm-9">
-                <?php $tableVal = $_userTableSize !== '' ? $_userTableSize : '10'; ?>
+                <?php $tableVal = TablePageSize::normalize($_userTableSize); ?>
                 <select id="tablePageLength" class="form-select">
-                  <?php foreach (['5', '10', '15', '25', '50', '100', '250'] as $size) : ?>
+                  <?php
+                  // Keep in step with webpack/common/page-lengths.ts.
+                  $tableSizes = [5, 10, 15, 25, 50, 100, 250];
+                  if ($tableVal > 0 && !in_array($tableVal, $tableSizes, true)) {
+                      $tableSizes[] = $tableVal;
+                      sort($tableSizes);
+                  }
+                  foreach ($tableSizes as $size) : ?>
                   <option value="<?= $size ?>"<?= $tableVal === $size ? ' selected' : '' ?>><?= $size ?></option>
                   <?php endforeach; ?>
-                  <option value="-1"<?= $tableVal === '-1' ? ' selected' : '' ?>><?= gettext("All") ?></option>
+                  <option value="-1"<?= $tableVal === TablePageSize::ALL ? ' selected' : '' ?>><?= gettext("All") ?></option>
                 </select>
                 <small class="form-text"><?= gettext("Rows shown per page in every table and dashboard card. Takes effect on next page load.") ?></small>
               </div>

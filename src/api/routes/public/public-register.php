@@ -135,7 +135,7 @@ function registerFamilyAPI(Request $request, Response $response, array $args): R
             $familyMetadata[$key] = InputUtils::sanitizeAndEscapeText($value);
         } elseif (is_array($value) && $key === 'people') {
             // Sanitize nested people array
-            $familyMetadata[$key] = array_map(function ($person) {
+            $familyMetadata[$key] = array_map(function ($person): array {
                 $sanitized = [];
                 foreach ($person as $pKey => $pValue) {
                     if (is_string($pValue)) {

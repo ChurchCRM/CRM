@@ -1,14 +1,6 @@
 # Telemetry event catalogue
 
-Source of truth for what an install sends to PostHog. Code: `src/ChurchCRM/Service/TelemetryService.php`, browser: `webpack/telemetry.js`. Change this file in the same PR as any change to an event name, property, level or dedupe rule, and bump the version below.
-
-**Catalogue version: 3**
-
-| Version | Change |
-|---------|--------|
-| 1 | First catalogue. |
-| 2 | 7.9.3: heartbeat reports an explicit zero active-user bucket. |
-| 3 | 7.9.3: `log_error` at Error or above carries the logged exception's class, file, line and trace (never its message), and its dedupe key includes the exception class, file and line. |
+Source of truth for what an install sends to PostHog. Code: `src/ChurchCRM/Service/TelemetryService.php` and `src/errors/template.php` (standalone error pages), browser: `webpack/telemetry.js`. Change this file in the same PR as any change to an event name, property, level or dedupe rule, and bump the version below.
 
 ## Day basis
 
@@ -28,6 +20,7 @@ The fleet scripts (`fleet_pull.py`, `render_fleet_report.py`) live outside this 
 
 - **every level** — sent at `default` and `full`.
 - **full** — only when the admin opts in to the `full` tier.
+- Lifecycle events at both levels include `people_bucket` and `families_bucket` when available. Each is a range (`0`, `1-50`, `51-200`, `201-500`, `501-1000`, `1001-5000`, `5000+`); no individual person or family record is sent.
 
 ## Events
 
@@ -37,12 +30,13 @@ The fleet scripts (`fleet_pull.py`, `render_fleet_report.py`) live outside this 
 | `upgrade_completed` | Lifecycle sync finds the installed version differs from the covered version | lifecycle + plugin properties + `from_version` | every level | Same as above |
 | `heartbeat` | Lifecycle sync on a request | lifecycle + `telemetry_level`, `active_users_bucket` (`0`, `1`, `2-5`, `6+`; absent when the count is unavailable) | every level | One per UTC day (`sTelemetryHeartbeatDate`), claimed after acknowledgement |
 | `setup_started` | Setup wizard first render | lifecycle + `locale` (rendered locale) | every level | Once per install (milestone file) |
-| `setup_completed` | Schema built by the wizard | lifecycle + `unconfigured_id` | every level | Once per install |
+| `setup_completed` | Schema built into an empty database by any install method, except after Start Fresh | lifecycle + `setup_method` (`wizard`, `env`, `installer`) + `unconfigured_id` | every level | Once per install |
 | `start_fresh_completed` | Schema built after Start Fresh | lifecycle | every level | Once per install |
+| `restore_completed` | Backup restore completed | lifecycle + `into_fresh_install` (boolean) | every level | Once per install |
 | `data_choice` | First data choice on a new install | lifecycle + `choice` (`demo`, `import`, `empty`, `restore`) | every level | Once per install; new installs only |
 | `first_login` | First staff sign-in of a new install | lifecycle | every level | Once per install; new installs only |
 | `import_completed` | First completed import of a new install | lifecycle + `import_type` (`people`, `roster`, `finance`) | every level | Once per install; new installs only |
-| `upgrade_started` | Admin starts applying a release | lifecycle + `from_version`, `to_version` | every level | None |
+| `upgrade_started` | Admin starts applying a release, lifecycle sync sees a newer version without a recorded start (manual/Docker/panel upgrade), or bootstrap stops for a pending/failed database upgrade | lifecycle + `from_version`, `to_version` | every level | Once per destination version (`sTelemetryUpgradeStartedVersion`, acknowledged send); an install moving off older updater code that sent `upgrade_started` without writing the marker emits one extra start |
 | `upgrade_sql_completed` / `upgrade_sql_failed` | One upgrade SQL script finished or failed | base + `upgrade_version`, `duration_ms` (failed from an SQL error adds `database_error`, scrubbed) | every level | None |
 | `upgrade_script_interrupted` | An upgrade script did not finish | base + `upgrade_version`, `elapsed_ms` | every level | None |
 | `upgrade_failed` | An upgrade cannot run or fails | lifecycle + `from_version`, `failure_reason` (`no_upgrade_path`, `script_interrupted`, `sql_error`, `other`), `upgrade_version`, `upgrade_script` when a repo-relative path | every level | One per UTC day per from-version and reason (`sTelemetryUpgradeFailureKey`) |
@@ -56,6 +50,16 @@ The fleet scripts (`fleet_pull.py`, `render_fleet_report.py`) live outside this 
 | `log_error` | Application log record at Warning or above | base + `level`, `message` (scrubbed, 500 chars), `channel`, `correlation_id`; `route_pattern`, `required_role`, `role_flags` for "User lacks required role"; at Error or above with a logged exception, `exception_class`, `exception_file`, `exception_line`, `exception_trace` (file and line of the first 20 frames, no arguments) | every level | One per UTC day per level, message and exception class, file and line, per profile and level |
 | `page_view` | Route rendered | base + `route` (route pattern with numeric IDs as `{id}`) | full | None |
 | `$exception` | Uncaught browser error (PostHog JS, `capture_exceptions`) | PostHog exception payload + shared properties, host details scrubbed | per page-load config; not `test` profile | PostHog client |
+
+## Standalone error pages
+
+`php-error.php`, a broken config, and `Bootstrapper::systemFailure()` send through `standaloneReportInstallFailure()` in `src/errors/template.php`. A reason that starts with `database_` is `database_failed`; every other reason is `install_failed`. The page cannot load configuration, so the payload is the context on disk and in the process:
+
+`failure_reason`, `php_version`, `crm_version` (from `composer.json`), `install_profile`, `$lib`, `$geoip_disable`, `$process_person_profile`.
+
+When the page can see them: `install_source` (the `CHURCHCRM_INSTALL_SOURCE` environment value), `container` (`docker` when `/.dockerenv` exists, otherwise `podman` when `/run/.containerenv` exists), and `database_error_code` (the MySQL error number the caller passes).
+
+`install_profile` uses the same test override, CI, git checkout, development system ID, and Softaculous demo-host rules as `TelemetryService::installProfile()`. Profile `test` sends nothing. Each reason is sent once per UTC day per install, matching the install_failed dedupe.
 
 ## Contract changes
 

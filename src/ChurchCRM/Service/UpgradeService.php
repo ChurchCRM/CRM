@@ -24,7 +24,7 @@ use Propel\Runtime\Propel;
 
 class UpgradeService
 {
-    private const ZERO_DATE_REPAIR = 'preflight/legacy-zero-dates';
+    private const string ZERO_DATE_REPAIR = 'preflight/legacy-zero-dates';
 
     /** A container updates by replacing the image, never in place. The image sets CHURCHCRM_CONTAINER=1; a database moved to a native host does not have it. */
     public static function isContainerInstall(): bool
@@ -84,17 +84,6 @@ class UpgradeService
             return true;
         }
 
-        try {
-            $fromConfig = ConfigQuery::create()->findOneByName('sTelemetryUpgradeFromVersion');
-            if ($fromConfig === null || $fromConfig->getValue() === '') {
-                $fromConfig = $fromConfig ?? (new Config())->setName('sTelemetryUpgradeFromVersion');
-                $fromConfig->setValue($db_version);
-                $fromConfig->save();
-            }
-        } catch (\Throwable $e) {
-            $logger->warning('Unable to record pre-upgrade DB version for telemetry: ' . $e->getMessage());
-        }
-
         // Before the progress table, the zero-date repair, and every upgrade script.
         $blockMessage = DatabaseVersionService::getBlockMessage();
         if ($blockMessage !== null) {
@@ -124,6 +113,17 @@ class UpgradeService
             if (!$locked) {
                 throw new \RuntimeException('A database upgrade is already running. Try again shortly.', 409);
             }
+            try {
+                $fromConfig = ConfigQuery::create()->findOneByName('sTelemetryUpgradeFromVersion');
+                if ($fromConfig === null || $fromConfig->getValue() === '') {
+                    $fromConfig ??= (new Config())->setName('sTelemetryUpgradeFromVersion');
+                    $fromConfig->setValue($db_version);
+                    $fromConfig->save();
+                }
+            } catch (\Throwable $e) {
+                $logger->warning('Unable to record pre-upgrade DB version for telemetry: ' . $e->getMessage());
+            }
+
             // This journal must work before legacy application tables are migrated.
             $progressRepository = new UpgradeProgressRepository($connection);
             $progressRepository->ensureTable();

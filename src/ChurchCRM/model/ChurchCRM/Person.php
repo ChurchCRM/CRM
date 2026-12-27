@@ -124,6 +124,11 @@ class Person extends BasePerson implements PhotoInterface
         return $this->getFlags() === 1 || empty($this->getBirthYear());
     }
 
+    public function getVisibleBirthYear(User $viewer): ?int
+    {
+        return $viewer->isEditRecordsEnabled() || !$this->hideAge() ? $this->getBirthYear() : null;
+    }
+
     public function isDeceased(): bool
     {
         return !empty($this->getDateDeceased());
@@ -966,6 +971,9 @@ class Person extends BasePerson implements PhotoInterface
         if ($perCustom !== null) {
             $perCustom->delete($con);
         }
+
+        // Onboarding answers go with the person; an upgraded database has no cascading foreign key for them.
+        WhyCameQuery::create()->filterByPerId($this->getId())->delete($con);
 
         $user = UserQuery::create()->findPk($this->getId(), $con);
         if ($user !== null) {

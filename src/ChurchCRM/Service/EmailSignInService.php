@@ -46,19 +46,19 @@ use Throwable;
  */
 final class EmailSignInService
 {
-    public const BUCKET_ADDRESS = 'portal-signin.address';
-    public const BUCKET_IP = 'portal-signin.ip';
-    public const BUCKET_PERSON = 'portal-signin.person';
-    public const BUCKET_OFFICE_NOTICE = 'portal-signin.office-notice';
-    public const BUCKET_THROTTLE_AUDIT = 'portal-signin.throttle-audit';
+    public const string BUCKET_ADDRESS = 'portal-signin.address';
+    public const string BUCKET_IP = 'portal-signin.ip';
+    public const string BUCKET_PERSON = 'portal-signin.person';
+    public const string BUCKET_OFFICE_NOTICE = 'portal-signin.office-notice';
+    public const string BUCKET_THROTTLE_AUDIT = 'portal-signin.throttle-audit';
 
-    public const MAX_CODE_ATTEMPTS = 5;
+    public const int MAX_CODE_ATTEMPTS = 5;
 
-    private const REQUESTS_PER_ADDRESS_PER_HOUR = 5;
-    private const EMAILS_PER_PERSON_PER_DAY = 5;
-    private const HOUR = 3600;
-    private const DAY = 86400;
-    private const DB_TIME = 'Y-m-d H:i:s';
+    private const int REQUESTS_PER_ADDRESS_PER_HOUR = 5;
+    private const int EMAILS_PER_PERSON_PER_DAY = 5;
+    private const int HOUR = 3600;
+    private const int DAY = 86400;
+    private const string DB_TIME = 'Y-m-d H:i:s';
 
     public static function isEnabled(): bool
     {
