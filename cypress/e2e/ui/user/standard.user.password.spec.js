@@ -30,7 +30,7 @@ describe("Standard User Password", () => {
         cy.get("#NewPassword2").type("changeyou");
         cy.get("#passwordChangeForm").submit();
         cy.url().should("contain", "/account/password");
-        cy.contains("Incorrect password supplied for current user");
+        cy.contains("The current password you entered is not correct");
     });
 
     it("Change with simple password", () => {
@@ -63,6 +63,21 @@ describe("Standard User Password", () => {
         cy.get("#passwordChangeForm").submit();
         cy.url().should("contain", "/account/password");
         cy.contains("Your new password is too similar to your old one");
+    });
+
+    it("States the password rules, and repeats the length rule when the new password is too short", () => {
+        const lengthRule = "Passwords must be at least 8 characters long.";
+        cy.visit("/account/password");
+        cy.get("#PasswordRules").should(
+            "have.text",
+            `${lengthRule} Do not use your name or a common password. Choose one that is clearly different from your current password.`,
+        );
+        cy.get('label[for="OldPassword"]').should("contain", "Current Password");
+        cy.get("#OldPassword").should("have.attr", "autocomplete", "current-password").type("basicjoe");
+        cy.get("#NewPassword1").should("have.attr", "autocomplete", "new-password").type("Aa1!567");
+        cy.get("#NewPassword2").should("have.attr", "autocomplete", "new-password").type("Aa1!567");
+        cy.get("#passwordChangeForm").submit();
+        cy.get("#NewPasswordError").should("have.text", lengthRule);
     });
 
     it("Change with a confirmation that does not match", () => {
@@ -116,7 +131,7 @@ describe("Standard User Password", () => {
             )
             .its("body")
             .should("contain", "You must enter the same password in both boxes")
-            .and("not.contain", "Incorrect password supplied for current user");
+            .and("not.contain", "The current password you entered is not correct");
     });
 
     it("Server refuses a blank new password", () => {
@@ -133,7 +148,7 @@ describe("Standard User Password", () => {
             )
             .its("body")
             .should("contain", "Enter a new password")
-            .and("not.contain", "Incorrect password supplied for current user");
+            .and("not.contain", "The current password you entered is not correct");
     });
 
 });
@@ -257,6 +272,8 @@ describe("Forced Password Change Strength Meter", () => {
         cy.get("input[name=Password]").type("changeme{enter}");
         cy.url({ timeout: 10000 }).should("include", "/account/password");
         cy.contains("Password Change Required").should("be.visible");
+        cy.get("#OldPasswordHelp").should("be.visible").and("have.text", "This is the password you used to sign in.");
+        cy.get("#PasswordRules").should("be.visible").and("contain", "Passwords must be at least 8 characters long.");
 
         cy.get("#PasswordStrengthContainer").should("not.be.visible");
         cy.get("#NewPassword1").type("abc");

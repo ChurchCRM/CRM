@@ -23,25 +23,26 @@ require(SystemURLs::getDocumentRoot() ."/Include/HeaderNotLoggedIn.php");
 
     <!-- Form Title -->
     <h3><i class="fa-solid fa-key me-2"></i><?= gettext('Reset your password') ?></h3>
-    <p><?= gettext('Enter your login name and we will email you a link to reset your password.') ?></p>
+    <p><?= gettext('Enter your username or email and we will email you a link to reset your password.') ?></p>
 
     <form id="resetPasswordForm">
       <div class="mb-3">
-        <label for="username"><?= gettext('Login Name') ?></label>
+        <label for="username"><?= gettext('Username or Email Address') ?></label>
         <input 
           id="username" 
           name="username" 
           type="text" 
-          placeholder="<?= gettext('Enter your login name') ?>" 
+          placeholder="<?= gettext('Enter your username or email') ?>"
           required 
           autofocus 
-          aria-label="<?= gettext('Login Name') ?>">
+          aria-label="<?= gettext('Username or Email Address') ?>"
+          autocomplete="username">
       </div>
 
       <button type="button" id="resetPassword" class="btn-reset"><?= gettext('Send Reset Email') ?></button>
 
       <div class="form-footer">
-        <a href="<?= AuthenticationManager::getStaffSignInURL() ?>"><?= gettext('Back to Login') ?></a>
+        <a href="<?= AuthenticationManager::getStaffSignInURL() ?>"><?= gettext('Back to sign-in') ?></a>
       </div>
       <?php require __DIR__ . '/../partials/back-to-chooser.php'; ?>
     </form>
@@ -56,7 +57,7 @@ require(SystemURLs::getDocumentRoot() ."/Include/HeaderNotLoggedIn.php");
                 function reset() {
                     var user = $user.val().trim();
                     if (!user) {
-                        window.CRM.notify(i18next.t('Login Name is required'), { type: 'warning', delay: 3000 });
+                        window.CRM.notify(i18next.t('Enter your username or email'), { type: 'warning', delay: 3000 });
                         return;
                     }
 
