@@ -8481,5 +8481,9 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Przywracanie nie powiodło się: ta baza danych zawiera niestandardowy trigger \"%s\", utworzony z zestawem znaków %s.",
   "Select an event to check the cart in to.": "Wybierz wydarzenie, na które ma zostać zameldowany koszyk.",
   "The cause is this database, not the backup file.": "Przyczyną jest ta baza danych, a nie plik kopii zapasowej.",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Dopasowanie kolumn lub ustawienia analizy uległy zmianie albo te rekordy nie zostały jeszcze wymienione. Przed pominięciem przejrzyj zaktualizowaną listę rekordów, których nie można odczytać."
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Dopasowanie kolumn lub ustawienia analizy uległy zmianie albo te rekordy nie zostały jeszcze wymienione. Przed pominięciem przejrzyj zaktualizowaną listę rekordów, których nie można odczytać.",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "Oba poziomy wysyłają raporty o błędach, zdarzenia instalacji/aktualizacji, informacje o systemie oraz szerokie przedziały wielkości osób i rodzin (w tym zero). Żaden nie wysyła pojedynczych rekordów.",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "Żaden poziom nie wysyła pojedynczych rekordów osób ani rodzin, danych darczyńców ani ofiar, treści, danych kontaktowych kościoła, Twojego adresu internetowego ani nazwy serwera.",
+  "People and family counts as ranges, including empty tables": "Liczby osób i rodzin jako przedziały, w tym puste tabele",
+  "Understand church size without sending records": "Zrozumieć wielkość kościoła bez wysyłania rekordów"
 }

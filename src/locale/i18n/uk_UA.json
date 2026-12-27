@@ -8531,5 +8531,9 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Відновлення не вдалося: ця база даних має власний тригер \"%s\", створений із набором символів %s.",
   "Select an event to check the cart in to.": "Виберіть подію, для якої потрібно зареєструвати кошик.",
   "The cause is this database, not the backup file.": "Причина — ця база даних, а не файл резервної копії.",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Змінилися відповідність стовпців або налаштування розбору, або ці записи ще не були перелічені. Перед тим як пропускати їх, перегляньте оновлений список записів, які неможливо прочитати."
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Змінилися відповідність стовпців або налаштування розбору, або ці записи ще не були перелічені. Перед тим як пропускати їх, перегляньте оновлений список записів, які неможливо прочитати.",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "Обидва рівні надсилають звіти про помилки, події встановлення/оновлення, відомості про систему та широкі діапазони чисельності людей і сімей (включно з нулем). Жоден не надсилає окремі записи.",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "Жоден рівень не надсилає окремі записи про людей чи сім'ї, відомості про жертводавців або пожертви, вміст, контактні дані церкви, вашу веб-адресу чи ім'я сервера.",
+  "People and family counts as ranges, including empty tables": "Чисельність людей і сімей у вигляді діапазонів, включно з порожніми таблицями",
+  "Understand church size without sending records": "Розуміти розмір церкви, не надсилаючи записи"
 }

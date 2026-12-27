@@ -8431,5 +8431,9 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Geri yükleme başarısız oldu: bu veritabanında, \"%s\" adlı, %s karakter kümesiyle oluşturulmuş özel bir tetikleyici var.",
   "Select an event to check the cart in to.": "Sepetin giriş yapılacağı bir etkinlik seçin.",
   "The cause is this database, not the backup file.": "Nedeni yedek dosyası değil, bu veritabanıdır.",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Sütun eşleşmeleri veya ayrıştırma ayarları değişti ya da bu kayıtlar henüz listelenmemişti. Kayıtları atlamadan önce okunamayan kayıtların güncellenmiş listesini inceleyin."
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Sütun eşleşmeleri veya ayrıştırma ayarları değişti ya da bu kayıtlar henüz listelenmemişti. Kayıtları atlamadan önce okunamayan kayıtların güncellenmiş listesini inceleyin.",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "Her iki düzey de hata raporları, kurulum/yükseltme olayları, sistem bilgileri ve geniş kişi ve aile büyüklüğü aralıkları (sıfır dahil) gönderir. Hiçbiri tek tek kayıt göndermez.",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "Hiçbir düzey tek tek kişi veya aile kayıtları, bağışçı veya bağış ayrıntıları, içerik, kilisenin iletişim bilgileri, web adresiniz veya sunucu adı göndermez.",
+  "People and family counts as ranges, including empty tables": "Kişi ve aile sayıları aralık olarak, boş tablolar dahil",
+  "Understand church size without sending records": "Kayıt göndermeden kilisenin büyüklüğünü anlayın"
 }

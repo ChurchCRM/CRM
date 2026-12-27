@@ -8431,5 +8431,9 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Kurejesha kumeshindikana: hifadhidata hii ina trigger maalum, \"%s\", iliyoundwa kwa seti ya herufi %s.",
   "Select an event to check the cart in to.": "Chagua tukio ambalo kigari kitasajiliwa kuingia.",
   "The cause is this database, not the backup file.": "Chanzo ni hifadhidata hii, si faili la hifadhi nakala.",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Ulinganishaji wa safu wima au mipangilio ya uchanganuzi imebadilika, au rekodi hizi hazikuwa zimeorodheshwa bado. Kagua orodha iliyosasishwa ya rekodi ambazo haziwezi kusomwa kabla ya kuziruka."
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Ulinganishaji wa safu wima au mipangilio ya uchanganuzi imebadilika, au rekodi hizi hazikuwa zimeorodheshwa bado. Kagua orodha iliyosasishwa ya rekodi ambazo haziwezi kusomwa kabla ya kuziruka.",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "Viwango vyote viwili hutuma ripoti za makosa, matukio ya usakinishaji/uboreshaji, taarifa za mfumo, na masafa mapana ya ukubwa wa watu na familia (ikiwa ni pamoja na sifuri). Hakuna kinachotuma rekodi za mtu mmoja mmoja.",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "Hakuna kiwango kinachotuma rekodi za mtu mmoja mmoja za watu au familia, maelezo ya wafadhili au utoaji, maudhui, maelezo ya mawasiliano ya kanisa, anwani yako ya wavuti au jina la seva.",
+  "People and family counts as ranges, including empty tables": "Hesabu za watu na familia kama masafa, ikiwa ni pamoja na majedwali tupu",
+  "Understand church size without sending records": "Kuelewa ukubwa wa kanisa bila kutuma rekodi"
 }

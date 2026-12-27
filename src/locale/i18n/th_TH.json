@@ -8381,5 +8381,9 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "การกู้คืนล้มเหลว: ฐานข้อมูลนี้มี trigger แบบกำหนดเอง \"%s\" ที่สร้างด้วยชุดอักขระ %s",
   "Select an event to check the cart in to.": "เลือกกิจกรรมที่จะเช็คอินตะกร้าเข้า",
   "The cause is this database, not the backup file.": "สาเหตุคือฐานข้อมูลนี้ ไม่ใช่ไฟล์สำรองข้อมูล",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "การจับคู่คอลัมน์หรือการตั้งค่าการแยกวิเคราะห์เปลี่ยนไป หรือระเบียนเหล่านี้ยังไม่ได้อยู่ในรายการ โปรดตรวจสอบรายการที่อัปเดตของระเบียนที่ไม่สามารถอ่านได้ก่อนที่จะข้ามไป"
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "การจับคู่คอลัมน์หรือการตั้งค่าการแยกวิเคราะห์เปลี่ยนไป หรือระเบียนเหล่านี้ยังไม่ได้อยู่ในรายการ โปรดตรวจสอบรายการที่อัปเดตของระเบียนที่ไม่สามารถอ่านได้ก่อนที่จะข้ามไป",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "ทั้งสองระดับส่งรายงานข้อผิดพลาด เหตุการณ์การติดตั้ง/อัปเกรด ข้อมูลระบบ และช่วงขนาดของบุคคลและครอบครัวแบบกว้าง (รวมถึงศูนย์) ไม่มีระดับใดส่งระเบียนรายบุคคล",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "ไม่มีระดับใดส่งระเบียนรายบุคคลของบุคคลหรือครอบครัว รายละเอียดผู้บริจาคหรือการถวาย เนื้อหา รายละเอียดการติดต่อของคริสตจักร ที่อยู่เว็บของคุณ หรือชื่อเซิร์ฟเวอร์",
+  "People and family counts as ranges, including empty tables": "จำนวนบุคคลและครอบครัวเป็นช่วง รวมถึงตารางที่ว่างเปล่า",
+  "Understand church size without sending records": "เข้าใจขนาดของคริสตจักรโดยไม่ต้องส่งระเบียน"
 }

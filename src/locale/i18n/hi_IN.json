@@ -8431,5 +8431,9 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "रिस्टोर विफल रहा: इस डेटाबेस में एक कस्टम ट्रिगर, \"%s\", है, जो %s कैरेक्टर सेट के साथ बनाया गया था।",
   "Select an event to check the cart in to.": "कार्ट को चेक-इन करने के लिए एक इवेंट चुनें।",
   "The cause is this database, not the backup file.": "कारण यह डेटाबेस है, बैकअप फ़ाइल नहीं।",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "कॉलम मिलान या पार्सिंग सेटिंग्स बदल गई हैं, या ये रिकॉर्ड अभी तक सूचीबद्ध नहीं थे। रिकॉर्ड छोड़ने से पहले उन रिकॉर्ड की अद्यतन सूची की समीक्षा करें जिन्हें पढ़ा नहीं जा सकता।"
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "कॉलम मिलान या पार्सिंग सेटिंग्स बदल गई हैं, या ये रिकॉर्ड अभी तक सूचीबद्ध नहीं थे। रिकॉर्ड छोड़ने से पहले उन रिकॉर्ड की अद्यतन सूची की समीक्षा करें जिन्हें पढ़ा नहीं जा सकता।",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "दोनों स्तर त्रुटि रिपोर्ट, इंस्टॉल/अपग्रेड ईवेंट, सिस्टम जानकारी और लोगों व परिवारों के आकार की व्यापक श्रेणियाँ (शून्य सहित) भेजते हैं। कोई भी व्यक्तिगत रिकॉर्ड नहीं भेजता।",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "कोई भी स्तर व्यक्तिगत लोगों या परिवारों के रिकॉर्ड, दाता या दान का विवरण, सामग्री, चर्च के संपर्क विवरण, आपका वेब पता या सर्वर का नाम नहीं भेजता।",
+  "People and family counts as ranges, including empty tables": "लोगों और परिवारों की गिनती श्रेणियों के रूप में, खाली तालिकाओं सहित",
+  "Understand church size without sending records": "रिकॉर्ड भेजे बिना चर्च का आकार समझें"
 }

@@ -8431,5 +8431,9 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Ripristino non riuscito: questo database contiene un trigger personalizzato, \"%s\", creato con il set di caratteri %s.",
   "Select an event to check the cart in to.": "Seleziona un evento per effettuare il check-in del carrello.",
   "The cause is this database, not the backup file.": "La causa è questo database, non il file di backup.",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "La corrispondenza delle colonne o le impostazioni di analisi sono cambiate, oppure questi record non erano ancora elencati. Esaminare l'elenco aggiornato dei record che non possono essere letti prima di saltarli."
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "La corrispondenza delle colonne o le impostazioni di analisi sono cambiate, oppure questi record non erano ancora elencati. Esaminare l'elenco aggiornato dei record che non possono essere letti prima di saltarli.",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "Entrambi i livelli inviano segnalazioni di errori, eventi di installazione/aggiornamento, informazioni di sistema e ampie fasce di dimensione di persone e famiglie (incluso zero). Nessuno invia record individuali.",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "Nessun livello invia record individuali di persone o famiglie, dettagli su donatori o donazioni, contenuti, recapiti della chiesa, il tuo indirizzo web o il nome del server.",
+  "People and family counts as ranges, including empty tables": "Conteggi di persone e famiglie come fasce, incluse le tabelle vuote",
+  "Understand church size without sending records": "Capire la dimensione della chiesa senza inviare record"
 }

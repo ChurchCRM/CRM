@@ -8531,5 +8531,9 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Obnovenie zlyhalo: táto databáza má vlastný trigger \"%s\" vytvorený so znakovou sadou %s.",
   "Select an event to check the cart in to.": "Vyberte udalosť, do ktorej chcete košík prihlásiť.",
   "The cause is this database, not the backup file.": "Príčinou je táto databáza, nie súbor zálohy.",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Zmenilo sa priradenie stĺpcov alebo nastavenia spracovania, prípadne tieto záznamy ešte neboli uvedené. Pred ich preskočením skontrolujte aktualizovaný zoznam záznamov, ktoré sa nedajú prečítať."
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Zmenilo sa priradenie stĺpcov alebo nastavenia spracovania, prípadne tieto záznamy ešte neboli uvedené. Pred ich preskočením skontrolujte aktualizovaný zoznam záznamov, ktoré sa nedajú prečítať.",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "Obe úrovne odosielajú hlásenia chýb, udalosti inštalácie/aktualizácie, informácie o systéme a široké rozsahy veľkostí osôb a rodín (vrátane nuly). Ani jedna neodosiela jednotlivé záznamy.",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "Žiadna úroveň neodosiela jednotlivé záznamy osôb alebo rodín, údaje o darcoch alebo daroch, obsah, kontaktné údaje zboru, vašu webovú adresu ani názov servera.",
+  "People and family counts as ranges, including empty tables": "Počty osôb a rodín ako rozsahy vrátane prázdnych tabuliek",
+  "Understand church size without sending records": "Pochopiť veľkosť zboru bez odosielania záznamov"
 }

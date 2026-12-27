@@ -8431,5 +8431,9 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Rikthimi dështoi: kjo bazë të dhënash ka një trigger të personalizuar, \"%s\", të krijuar me grupin e karaktereve %s.",
   "Select an event to check the cart in to.": "Zgjidhni një ngjarje ku të regjistroni personat në shportë.",
   "The cause is this database, not the backup file.": "Shkaku është kjo bazë të dhënash, jo skedari rezervë.",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Përputhjet e kolonave ose cilësimet e analizimit ndryshuan, ose këto rekorde nuk ishin renditur ende. Rishikoni listën e përditësuar të rekordeve që nuk mund të lexohen përpara se t'i kaloni ato."
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Përputhjet e kolonave ose cilësimet e analizimit ndryshuan, ose këto rekorde nuk ishin renditur ende. Rishikoni listën e përditësuar të rekordeve që nuk mund të lexohen përpara se t'i kaloni ato.",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "Të dy nivelet dërgojnë raporte gabimesh, ngjarje instalimi/përmirësimi, informacione sistemi dhe diapazone të gjera madhësish për persona dhe familje (përfshirë zeron). Asnjëri nuk dërgon regjistrime individuale.",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "Asnjë nivel nuk dërgon regjistrime individuale të personave ose familjeve, detaje dhuruesish ose dhurimesh, përmbajtje, detaje kontakti të kishës, adresën tuaj të internetit ose emrin e serverit.",
+  "People and family counts as ranges, including empty tables": "Numri i personave dhe familjeve si diapazone, duke përfshirë tabelat bosh",
+  "Understand church size without sending records": "Të kuptoni madhësinë e kishës pa dërguar regjistrime"
 }

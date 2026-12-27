@@ -8431,5 +8431,9 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Herstel mislukt: deze database heeft een aangepaste trigger, \"%s\", aangemaakt met de tekenset %s.",
   "Select an event to check the cart in to.": "Selecteer een activiteit om het werkbestand bij in te checken.",
   "The cause is this database, not the backup file.": "De oorzaak is deze database, niet het back-upbestand.",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "De kolomkoppeling of de parseerinstellingen zijn gewijzigd, of deze records waren nog niet vermeld. Bekijk de bijgewerkte lijst met records die niet kunnen worden gelezen voordat u ze overslaat."
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "De kolomkoppeling of de parseerinstellingen zijn gewijzigd, of deze records waren nog niet vermeld. Bekijk de bijgewerkte lijst met records die niet kunnen worden gelezen voordat u ze overslaat.",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "Beide niveaus verzenden foutrapporten, installatie-/upgradegebeurtenissen, systeeminformatie en brede groottebereiken voor personen en gezinnen (inclusief nul). Geen van beide verzendt individuele records.",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "Geen enkel niveau verzendt individuele persoons- of gezinsrecords, donor- of geefgegevens, inhoud, contactgegevens van de kerk, uw webadres of servernaam.",
+  "People and family counts as ranges, including empty tables": "Aantallen personen en gezinnen als bereiken, inclusief lege tabellen",
+  "Understand church size without sending records": "De omvang van de kerk begrijpen zonder records te verzenden"
 }

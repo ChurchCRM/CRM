@@ -8481,5 +8481,9 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Obnavljanje nije uspjelo: ova baza podataka ima prilagođeni trigger \"%s\" izrađen sa skupom znakova %s.",
   "Select an event to check the cart in to.": "Odaberite događaj u koji želite prijaviti košaricu.",
   "The cause is this database, not the backup file.": "Uzrok je ova baza podataka, a ne datoteka sigurnosne kopije.",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Promijenilo se podudaranje stupaca ili postavke raščlambe, ili ti zapisi još nisu bili navedeni. Prije nego što ih preskočite, pregledajte ažurirani popis zapisa koji se ne mogu pročitati."
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Promijenilo se podudaranje stupaca ili postavke raščlambe, ili ti zapisi još nisu bili navedeni. Prije nego što ih preskočite, pregledajte ažurirani popis zapisa koji se ne mogu pročitati.",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "Obje razine šalju izvješća o pogreškama, događaje instalacije/nadogradnje, informacije o sustavu i široke raspone veličina osoba i obitelji (uključujući nulu). Nijedna ne šalje pojedinačne zapise.",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "Nijedna razina ne šalje pojedinačne zapise osoba ili obitelji, podatke o darivateljima ili darovima, sadržaj, kontaktne podatke crkve, vašu web adresu ni naziv poslužitelja.",
+  "People and family counts as ranges, including empty tables": "Brojevi osoba i obitelji kao rasponi, uključujući prazne tablice",
+  "Understand church size without sending records": "Razumjeti veličinu crkve bez slanja zapisa"
 }

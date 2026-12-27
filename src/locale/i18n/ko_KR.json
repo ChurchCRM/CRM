@@ -8381,5 +8381,9 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "복원 실패: 이 데이터베이스에는 문자 집합 %s로 생성된 사용자 지정 트리거 \"%s\"가 있습니다.",
   "Select an event to check the cart in to.": "카트에 있는 사람들을 체크인할 행사를 선택하세요.",
   "The cause is this database, not the backup file.": "원인은 백업 파일이 아니라 이 데이터베이스입니다.",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "열 일치 또는 구문 분석 설정이 변경되었거나, 이 레코드들이 아직 목록에 표시되지 않았습니다. 읽을 수 없는 레코드를 건너뛰기 전에 업데이트된 레코드 목록을 검토하세요."
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "열 일치 또는 구문 분석 설정이 변경되었거나, 이 레코드들이 아직 목록에 표시되지 않았습니다. 읽을 수 없는 레코드를 건너뛰기 전에 업데이트된 레코드 목록을 검토하세요.",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "두 수준 모두 오류 보고서, 설치/업그레이드 이벤트, 시스템 정보, 그리고 0을 포함한 넓은 범위의 인원 및 가족 규모를 보냅니다. 어느 수준도 개별 기록은 보내지 않습니다.",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "어떤 수준도 개인이나 가족의 개별 기록, 기부자나 기부에 관한 세부 정보, 콘텐츠, 교회 연락처, 웹 주소나 서버 이름을 보내지 않습니다.",
+  "People and family counts as ranges, including empty tables": "인원 및 가족 수를 범위로 표시 (빈 표 포함)",
+  "Understand church size without sending records": "기록을 보내지 않고 교회 규모 파악하기"
 }

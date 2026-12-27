@@ -8431,5 +8431,9 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Falha no restauro: esta base de dados tem um trigger personalizado, \"%s\", criado com o conjunto de caracteres %s.",
   "Select an event to check the cart in to.": "Selecione um evento para registar a entrada do carrinho.",
   "The cause is this database, not the backup file.": "A causa é esta base de dados, não o ficheiro de backup.",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "As correspondências de colunas ou as definições de análise mudaram, ou estes registos ainda não estavam listados. Reveja a lista atualizada de registos que não podem ser lidos antes de os ignorar."
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "As correspondências de colunas ou as definições de análise mudaram, ou estes registos ainda não estavam listados. Reveja a lista atualizada de registos que não podem ser lidos antes de os ignorar.",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "Ambos os níveis enviam relatórios de erros, eventos de instalação/atualização, informações do sistema e intervalos amplos de tamanho de pessoas e famílias (incluindo zero). Nenhum envia registos individuais.",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "Nenhum nível envia registos individuais de pessoas ou famílias, detalhes de doadores ou donativos, conteúdo, contactos da igreja, o seu endereço web ou o nome do servidor.",
+  "People and family counts as ranges, including empty tables": "Contagens de pessoas e famílias como intervalos, incluindo tabelas vazias",
+  "Understand church size without sending records": "Compreender a dimensão da igreja sem enviar registos"
 }

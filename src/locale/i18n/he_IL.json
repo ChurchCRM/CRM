@@ -8431,5 +8431,9 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "השחזור נכשל: למסד נתונים זה יש טריגר מותאם אישית, \"%s\", שנוצר עם ערכת התווים %s.",
   "Select an event to check the cart in to.": "בחרו אירוע שאליו יבוצע צ'ק-אין לסל.",
   "The cause is this database, not the backup file.": "הסיבה היא מסד נתונים זה, לא קובץ הגיבוי.",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "התאמות העמודות או הגדרות הניתוח השתנו, או שרשומות אלה טרם נרשמו ברשימה. עיינו ברשימה המעודכנת של הרשומות שלא ניתן לקרוא לפני שתדלגו עליהן."
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "התאמות העמודות או הגדרות הניתוח השתנו, או שרשומות אלה טרם נרשמו ברשימה. עיינו ברשימה המעודכנת של הרשומות שלא ניתן לקרוא לפני שתדלגו עליהן.",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "שתי הרמות שולחות דוחות שגיאות, אירועי התקנה/שדרוג, מידע מערכת וטווחי גודל רחבים של אנשים ומשפחות (כולל אפס). אף אחת אינה שולחת רשומות בודדות.",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "אף רמה אינה שולחת רשומות בודדות של אנשים או משפחות, פרטי תורמים או נתינה, תוכן, פרטי קשר של הקהילה, כתובת האינטרנט שלכם או שם השרת.",
+  "People and family counts as ranges, including empty tables": "מספרי אנשים ומשפחות כטווחים, כולל טבלאות ריקות",
+  "Understand church size without sending records": "להבין את גודל הקהילה מבלי לשלוח רשומות"
 }

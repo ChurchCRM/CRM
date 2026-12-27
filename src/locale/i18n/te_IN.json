@@ -8431,5 +8431,9 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "పునరుద్ధరణ విఫలమైంది: ఈ డేటాబేస్‌లో %s అక్షర సమితితో సృష్టించబడిన \"%s\" అనే కస్టమ్ ట్రిగ్గర్ ఉంది.",
   "Select an event to check the cart in to.": "కార్ట్‌లో ఉన్నవారిని చెక్ ఇన్ చేయడానికి ఒక ఈవెంట్‌ను ఎంచుకోండి.",
   "The cause is this database, not the backup file.": "కారణం బ్యాకప్ ఫైల్ కాదు, ఈ డేటాబేసే.",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "నిలువు వరుస సరిపోలికలు లేదా పార్సింగ్ సెట్టింగ్‌లు మారాయి, లేదా ఈ రికార్డులు ఇంకా జాబితా చేయబడలేదు. చదవలేని రికార్డులను దాటవేయడానికి ముందు వాటి నవీకరించబడిన జాబితాను సమీక్షించండి."
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "నిలువు వరుస సరిపోలికలు లేదా పార్సింగ్ సెట్టింగ్‌లు మారాయి, లేదా ఈ రికార్డులు ఇంకా జాబితా చేయబడలేదు. చదవలేని రికార్డులను దాటవేయడానికి ముందు వాటి నవీకరించబడిన జాబితాను సమీక్షించండి.",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "రెండు స్థాయిలు లోప నివేదికలు, ఇన్‌స్టాల్/అప్‌గ్రేడ్ ఈవెంట్‌లు, సిస్టమ్ సమాచారం మరియు వ్యక్తులు మరియు కుటుంబాల పరిమాణాల విస్తృత శ్రేణులను (సున్నాతో సహా) పంపుతాయి. ఏదీ వ్యక్తిగత రికార్డులను పంపదు.",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "ఏ స్థాయీ వ్యక్తిగత వ్యక్తుల లేదా కుటుంబాల రికార్డులు, దాత లేదా విరాళాల వివరాలు, కంటెంట్, చర్చి సంప్రదింపు వివరాలు, మీ వెబ్ చిరునామా లేదా సర్వర్ పేరును పంపదు.",
+  "People and family counts as ranges, including empty tables": "వ్యక్తులు మరియు కుటుంబాల గణనలు శ్రేణులుగా, ఖాళీ పట్టికలతో సహా",
+  "Understand church size without sending records": "రికార్డులు పంపకుండా చర్చి పరిమాణాన్ని అర్థం చేసుకోండి"
 }

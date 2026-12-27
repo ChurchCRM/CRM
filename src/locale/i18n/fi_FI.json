@@ -8431,5 +8431,9 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Palautus epäonnistui: tässä tietokannassa on mukautettu triggeri, \"%s\", joka on luotu merkistöllä %s.",
   "Select an event to check the cart in to.": "Valitse tapahtuma, johon kori kirjataan sisään.",
   "The cause is this database, not the backup file.": "Syy on tässä tietokannassa, ei varmuuskopiotiedostossa.",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Sarakkeiden vastaavuudet tai jäsennysasetukset ovat muuttuneet, tai näitä tietueita ei ollut vielä lueteltu. Tarkista päivitetty luettelo tietueista, joita ei voi lukea, ennen kuin ohitat ne."
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Sarakkeiden vastaavuudet tai jäsennysasetukset ovat muuttuneet, tai näitä tietueita ei ollut vielä lueteltu. Tarkista päivitetty luettelo tietueista, joita ei voi lukea, ennen kuin ohitat ne.",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "Molemmat tasot lähettävät virheraportteja, asennus-/päivitystapahtumia, järjestelmätietoja ja laajoja henkilöiden ja perheiden kokoluokkia (mukaan lukien nolla). Kumpikaan ei lähetä yksittäisiä tietueita.",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "Mikään taso ei lähetä yksittäisiä henkilö- tai perhetietueita, lahjoittajien tai lahjoitusten tietoja, sisältöä, seurakunnan yhteystietoja, verkko-osoitettasi tai palvelimen nimeä.",
+  "People and family counts as ranges, including empty tables": "Henkilöiden ja perheiden määrät luokkina, mukaan lukien tyhjät taulukot",
+  "Understand church size without sending records": "Ymmärrä seurakunnan koko lähettämättä tietueita"
 }

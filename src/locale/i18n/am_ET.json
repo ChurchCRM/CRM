@@ -8431,5 +8431,9 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "መመለስ አልተሳካም፦ ይህ ዳታቤዝ \"%s\" የተባለ፣ በ%s የቁምፊ ስብስብ የተፈጠረ ብጁ ትሪገር አለው።",
   "Select an event to check the cart in to.": "ጋሪውን መገኘት ለመመዝገብ ክስተት ይምረጡ።",
   "The cause is this database, not the backup file.": "ምክንያቱ ይህ ዳታቤዝ ነው፣ የመጠባበቂያ ፋይሉ አይደለም።",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "የአምድ ማዛመጃ ወይም የትንታኔ ቅንብሮች ተቀይረዋል፣ ወይም እነዚህ መዝገቦች ገና አልተዘረዘሩም። እነሱን ከመዝለልዎ በፊት ሊነበቡ የማይችሉ መዝገቦች የተዘመነውን ዝርዝር ይገምግሙ።"
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "የአምድ ማዛመጃ ወይም የትንታኔ ቅንብሮች ተቀይረዋል፣ ወይም እነዚህ መዝገቦች ገና አልተዘረዘሩም። እነሱን ከመዝለልዎ በፊት ሊነበቡ የማይችሉ መዝገቦች የተዘመነውን ዝርዝር ይገምግሙ።",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "ሁለቱም ደረጃዎች የስህተት ሪፖርቶችን፣ የመጫን/የማሻሻል ክስተቶችን፣ የስርዓት መረጃን እና ሰፊ የሰዎችና የቤተሰብ መጠን ክልሎችን (ዜሮን ጨምሮ) ይልካሉ። አንዳቸውም የግል መዝገቦችን አይልኩም።",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "ምንም ደረጃ የግል የሰዎች ወይም የቤተሰብ መዝገቦችን፣ የለጋሽ ወይም የስጦታ ዝርዝሮችን፣ ይዘትን፣ የቤተክርስቲያን አድራሻ ዝርዝሮችን፣ የድር አድራሻዎን ወይም የአገልጋይ ስም አይልክም።",
+  "People and family counts as ranges, including empty tables": "የሰዎችና የቤተሰብ ቆጠራዎች እንደ ክልሎች፣ ባዶ ሰንጠረዦችን ጨምሮ",
+  "Understand church size without sending records": "መዝገቦችን ሳይልኩ የቤተክርስቲያንን መጠን ይረዱ"
 }

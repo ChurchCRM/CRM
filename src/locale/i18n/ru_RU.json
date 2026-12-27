@@ -8531,5 +8531,9 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Восстановление не удалось: в этой базе данных есть пользовательский триггер \"%s\", созданный с набором символов %s.",
   "Select an event to check the cart in to.": "Выберите событие, для которого нужно отметить корзину.",
   "The cause is this database, not the backup file.": "Причина — эта база данных, а не файл резервной копии.",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Изменилось сопоставление столбцов или настройки разбора, либо эти записи ещё не были перечислены. Перед тем как пропускать их, просмотрите обновлённый список записей, которые невозможно прочитать."
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Изменилось сопоставление столбцов или настройки разбора, либо эти записи ещё не были перечислены. Перед тем как пропускать их, просмотрите обновлённый список записей, которые невозможно прочитать.",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "Оба уровня отправляют отчёты об ошибках, события установки/обновления, сведения о системе и широкие диапазоны численности людей и семей (включая ноль). Ни один не отправляет отдельные записи.",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "Ни один уровень не отправляет отдельные записи о людях или семьях, сведения о жертвователях или пожертвованиях, содержимое, контактные данные церкви, ваш веб-адрес или имя сервера.",
+  "People and family counts as ranges, including empty tables": "Численность людей и семей в виде диапазонов, включая пустые таблицы",
+  "Understand church size without sending records": "Понимать размер церкви, не отправляя записи"
 }

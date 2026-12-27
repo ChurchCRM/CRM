@@ -8381,5 +8381,9 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "Pemulihan gagal: basis data ini memiliki trigger khusus, \"%s\", yang dibuat dengan set karakter %s.",
   "Select an event to check the cart in to.": "Pilih acara untuk melakukan check in keranjang.",
   "The cause is this database, not the backup file.": "Penyebabnya adalah basis data ini, bukan file cadangan.",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Pengaturan pencocokan kolom atau penguraian berubah, atau catatan ini belum terdaftar. Tinjau daftar terbaru catatan yang tidak dapat dibaca sebelum melewatkannya."
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "Pengaturan pencocokan kolom atau penguraian berubah, atau catatan ini belum terdaftar. Tinjau daftar terbaru catatan yang tidak dapat dibaca sebelum melewatkannya.",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "Kedua tingkat mengirim laporan kesalahan, peristiwa instalasi/peningkatan, info sistem, dan rentang ukuran orang dan keluarga yang luas (termasuk nol). Keduanya tidak mengirim catatan individu.",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "Tidak ada tingkat yang mengirim catatan individu orang atau keluarga, rincian donatur atau pemberian, konten, rincian kontak gereja, alamat web Anda, atau nama server.",
+  "People and family counts as ranges, including empty tables": "Jumlah orang dan keluarga sebagai rentang, termasuk tabel kosong",
+  "Understand church size without sending records": "Memahami ukuran gereja tanpa mengirim catatan"
 }

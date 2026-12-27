@@ -8381,5 +8381,9 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "还原失败：此数据库有一个自定义触发器 \"%s\"，它是使用字符集 %s 创建的。",
   "Select an event to check the cart in to.": "选择一个活动，将购物车中的人员签到到该活动。",
   "The cause is this database, not the backup file.": "原因是此数据库，而不是备份文件。",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "列匹配或解析设置已更改，或者这些记录尚未列出。在跳过无法读取的记录之前，请查看更新后的此类记录列表。"
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "列匹配或解析设置已更改，或者这些记录尚未列出。在跳过无法读取的记录之前，请查看更新后的此类记录列表。",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "两个级别都会发送错误报告、安装/升级事件、系统信息，以及人数和家庭规模的大致范围（包括零）。两者都不会发送个人记录。",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "任何级别都不会发送个人或家庭的个人记录、捐赠者或奉献详情、内容、教会联系方式、您的网址或服务器名称。",
+  "People and family counts as ranges, including empty tables": "人数和家庭数量以范围表示，包括空表",
+  "Understand church size without sending records": "无需发送记录即可了解教会的规模"
 }
