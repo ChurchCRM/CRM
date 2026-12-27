@@ -122,6 +122,32 @@ function standaloneInstallFailureProperties($reason, $installProfile, $databaseE
     return $properties;
 }
 
+/** Path of the marker this request created, or null when it was already claimed today or no folder can hold it. */
+function standaloneClaimDailyMarker($directories, $name)
+{
+    foreach ($directories as $directory) {
+        if (@file_exists($directory . '/' . $name)) {
+            return null;
+        }
+    }
+    foreach ($directories as $directory) {
+        if (!@is_dir($directory) && !@mkdir($directory, 0700, true) && !@is_dir($directory)) {
+            continue;
+        }
+        $marker = @fopen($directory . '/' . $name, 'x');
+        if ($marker !== false) {
+            fclose($marker);
+
+            return $directory . '/' . $name;
+        }
+        if (@file_exists($directory . '/' . $name)) {
+            return null;
+        }
+    }
+
+    return null;
+}
+
 /**
  * Report that a blocking error page was shown, as a telemetry event.
  *
@@ -160,20 +186,17 @@ function standaloneReportInstallFailure($reason, $databaseErrorCode = null)
         if ($installProfile === 'test') {
             return false;
         }
-        $directory = sys_get_temp_dir() . '/churchcrm-telemetry';
-        if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) {
+        $properties = standaloneInstallFailureProperties($reason, $installProfile, $databaseErrorCode);
+        $marker = standaloneClaimDailyMarker(
+            array(sys_get_temp_dir() . '/churchcrm-telemetry', $root . '/Include/cache/telemetry'),
+            sha1(gmdate('Y-m-d') . '|standalone|' . $distinctId . '|' . (isset($properties['crm_version']) ? $properties['crm_version'] : '') . '|' . $reason)
+        );
+        if ($marker === null) {
             return false;
         }
-        $marker = @fopen($directory . '/' . sha1(gmdate('Y-m-d') . '|standalone|' . $distinctId . '|' . $reason), 'x');
-        if ($marker === false) {
-            return false;
-        }
-        fclose($marker);
 
         // A configured install whose database broke is not an install failure.
         $event = strpos($reason, 'database_') === 0 ? 'database_failed' : 'install_failed';
-
-        $properties = standaloneInstallFailureProperties($reason, $installProfile, $databaseErrorCode);
 
         $payload = json_encode(array(
             'api_key' => POSTHOG_PROJECT_KEY,
@@ -182,13 +205,19 @@ function standaloneReportInstallFailure($reason, $databaseErrorCode = null)
             'properties' => $properties,
         ));
 
-        return @file_get_contents(POSTHOG_PROJECT_HOST . '/i/v0/e/?ip=0', false, stream_context_create(array('http' => array(
+        // Without ignore_errors a rejected response is false too, like a network error.
+        $sent = @file_get_contents(POSTHOG_PROJECT_HOST . '/i/v0/e/?ip=0', false, stream_context_create(array('http' => array(
             'method' => 'POST',
             'header' => "Content-Type: application/json\r\n",
             'content' => $payload,
             'timeout' => 1,
-            'ignore_errors' => true,
         )))) !== false;
+        if (!$sent) {
+            // Only the request that created the marker gets here, so another request's claim is never released.
+            @unlink($marker);
+        }
+
+        return $sent;
     } catch (Exception $e) {
         return false;
     } catch (Throwable $e) {

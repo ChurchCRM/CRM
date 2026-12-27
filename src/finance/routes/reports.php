@@ -288,7 +288,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         if ($mail->send()) {
             RedirectUtils::redirect('people/family/' . $familyId . '?TaxEmailSent=' . $year);
         }
-        LoggerUtils::getAppLogger()->error('Giving statement email failed to send for family ' . $familyId . ' year ' . $year);
+        LoggerUtils::getAppLogger()->error('Giving statement email failed to send', ['familyId' => $familyId, 'year' => $year]);
         RedirectUtils::redirect('people/family/' . $familyId . '?TaxEmailError=SendFailed');
 
         return $response;

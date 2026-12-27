@@ -8368,5 +8368,54 @@
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": "복원 실패: 이 데이터베이스에는 문자 집합 %s로 생성된 사용자 지정 트리거 \"%s\"가 있습니다.",
   "Select an event to check the cart in to.": "카트에 있는 사람들을 체크인할 행사를 선택하세요.",
   "The cause is this database, not the backup file.": "원인은 백업 파일이 아니라 이 데이터베이스입니다.",
-  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "열 일치 또는 구문 분석 설정이 변경되었거나, 이 레코드들이 아직 목록에 표시되지 않았습니다. 읽을 수 없는 레코드를 건너뛰기 전에 업데이트된 레코드 목록을 검토하세요."
+  "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": "열 일치 또는 구문 분석 설정이 변경되었거나, 이 레코드들이 아직 목록에 표시되지 않았습니다. 읽을 수 없는 레코드를 건너뛰기 전에 업데이트된 레코드 목록을 검토하세요.",
+  "A gift marked \"Not on a giving statement\" is not counted in the total or on your statements. Please contact the church office about it.": "\"헌금 명세서에 포함하지 않음\"으로 표시된 헌금은 합계에도, 명세서에도 포함되지 않습니다. 이에 대해서는 교회 사무실에 문의해 주세요.",
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "두 수준 모두 오류 보고서, 설치/업그레이드 이벤트, 시스템 정보, 그리고 0을 포함한 넓은 범위의 인원 및 가족 규모를 보냅니다. 어느 수준도 개별 기록은 보내지 않습니다.",
+  "Complete this form to unlock the rest of ChurchCRM.": "이 양식을 작성하면 ChurchCRM의 나머지 기능을 사용할 수 있습니다.",
+  "Email address is not valid.": "이메일 주소가 유효하지 않습니다.",
+  "External Person ID matches multiple people in ChurchCRM. Row will be skipped.": "외부인 ID가 ChurchCRM의 여러 사람과 일치합니다. 이 행은 건너뜁니다.",
+  "External Person ID matches multiple people in ChurchCRM: correct the External Person IDs stored in ChurchCRM so each person has their own ID, or add the group membership in ChurchCRM.": "외부인 ID가 ChurchCRM의 여러 사람과 일치합니다. 각 사람이 고유한 ID를 갖도록 ChurchCRM에 저장된 외부인 ID를 수정하거나, ChurchCRM에서 그룹 멤버십을 추가하세요.",
+  "For values that can only be imported when a family is created, edit the family record. For other values, review the reason before retrying the import.": "가족을 만들 때만 가져올 수 있는 값은 가족 기록을 편집하세요. 그 외의 값은 가져오기를 다시 시도하기 전에 이유를 검토하세요.",
+  "Grid": "그리드",
+  "Imported, on no deposit: %d": "가져옴, 입금 없음: %d",
+  "Include the group name and the person’s External Person ID, full name, or separate first and last name columns. Add a role column if you have one.": "그룹 이름과 그 사람의 외부인 ID, 전체 이름, 또는 성과 이름을 나눈 열을 포함하세요. 역할 열이 있으면 추가하세요.",
+  "Layout": "레이아웃",
+  "Left off statements as a problem: %d": "문제로 인해 명세서에서 제외됨: %d",
+  "List": "목록",
+  "Make the backup again with every table (Admin → Backup Database, or export the whole database in phpMyAdmin), then try again.": "모든 테이블을 포함해 백업을 다시 만든 후(관리자 → 데이터베이스 백업, 또는 phpMyAdmin에서 전체 데이터베이스 내보내기) 다시 시도하세요.",
+  "Map the group column and either a person column or both first and last name columns to continue.": "계속하려면 그룹 열과 사람 열, 또는 성과 이름 열 모두를 매핑하세요.",
+  "Name already in ChurchCRM. Row will be skipped.": "이름이 이미 ChurchCRM에 있습니다. 이 행은 건너뜁니다.",
+  "No payment in this year is marked as a problem, waiting in an open deposit, or off a deposit.": "올해 문제 있는 것으로 표시되거나, 열린 입금에서 대기 중이거나, 입금에 포함되지 않은 결제는 없습니다.",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "어떤 수준도 개인이나 가족의 개별 기록, 기부자나 기부에 관한 세부 정보, 콘텐츠, 교회 연락처, 웹 주소나 서버 이름을 보내지 않습니다.",
+  "Not on a giving statement": "헌금 명세서에 포함하지 않음",
+  "On statements, to confirm: %d": "명세서에 포함, 확인 필요: %d",
+  "Payments to Confirm": "확인할 결제",
+  "People and family counts as ranges, including empty tables": "인원 및 가족 수를 범위로 표시 (빈 표 포함)",
+  "Please fill in the required fields: %s.": "필수 항목을 입력해 주세요: %s.",
+  "Postal Code": "우편번호",
+  "Province": "주/도",
+  "Restore failed: the backup does not have these tables: %s. It looks like only part of the database was exported.": "복원 실패: 백업에 다음 테이블이 없습니다: %s. 데이터베이스의 일부만 내보내진 것 같습니다.",
+  "Sample group roster file": "샘플 그룹 명단 파일",
+  "State / Province": "주 / 도",
+  "The record this row was reviewed against is no longer in ChurchCRM. Choose whether to include it.": "이 행의 검토 기준이 된 기록이 더 이상 ChurchCRM에 없습니다. 포함할지 여부를 선택하세요.",
+  "This value is only imported for families created by this import": "이 값은 이 가져오기로 만들어진 가족에 대해서만 가져옵니다",
+  "This value is only imported on the row that creates the family": "이 값은 가족을 만드는 행에서만 가져옵니다",
+  "Understand church size without sending records": "기록을 보내지 않고 교회 규모 파악하기",
+  "e.g., +44 20 7946 0958": "e.g., +44 20 7946 0958",
+  "not counted in the total": "합계에 포함되지 않음",
+  "%1$d credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is on the statements: confirm it cleared, then close the deposit.": {
+    "other": "신용카드 또는 은행 수표 결제 %1$d건(%2$s)이 아직 마감되지 않은 입금에 포함되어 있습니다. 명세서에는 포함되어 있습니다. 정산되었는지 확인한 후 해당 입금을 마감하세요."
+  },
+  "%1$d imported payment (%2$s) is not on any deposit, as imported payments never are. It is on the statements.": {
+    "other": "가져온 결제 %1$d건(%2$s)은 어떤 입금에도 포함되어 있지 않습니다. 가져온 결제는 원래 입금에 포함되지 않기 때문입니다. 명세서에는 포함되어 있습니다."
+  },
+  "%1$d payment (%2$s) is marked as a problem, so it is left off every statement and the CSV.": {
+    "other": "결제 %1$d건(%2$s)이 문제 있는 것으로 표시되어 모든 명세서와 CSV에서 제외됩니다."
+  },
+  "%1$d payment (%2$s) is not on any deposit. It is on the statements: confirm it, or put it on a deposit.": {
+    "other": "결제 %1$d건(%2$s)이 어떤 입금에도 포함되어 있지 않습니다. 명세서에는 포함되어 있습니다. 확인하거나 입금에 넣으세요."
+  },
+  "%s and %d more": {
+    "other": "%s 외 %d개 더"
+  }
 }
