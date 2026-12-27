@@ -67,6 +67,18 @@ foreach ([
         Assert::same($fallbackId->invoke(null), \standaloneUnconfiguredInstallId(APP_ROOT));
     }
 }
+// Varying Host values give the same standalone fallback ID; a separate
+// server-side root (another installation) gives a different one.
+$_SERVER['HTTP_HOST'] = 'grace.example.org';
+$standaloneId = \standaloneUnconfiguredInstallId(APP_ROOT);
+foreach (['hope.example.org', 'evil.example.org:9999', '[2001:db8::2]:8080'] as $varyingHost) {
+    $_SERVER['HTTP_HOST'] = $varyingHost;
+    Assert::same($standaloneId, \standaloneUnconfiguredInstallId(APP_ROOT));
+}
+$otherStandaloneRoot = sys_get_temp_dir() . '/crm-standalone-other-' . bin2hex(random_bytes(6));
+mkdir($otherStandaloneRoot);
+Assert::notSame($standaloneId, \standaloneUnconfiguredInstallId($otherStandaloneRoot));
+rmdir($otherStandaloneRoot);
 unset($_SERVER['HTTP_HOST']);
 if ($previousScript === null) {
     unset($_SERVER['SCRIPT_NAME']);

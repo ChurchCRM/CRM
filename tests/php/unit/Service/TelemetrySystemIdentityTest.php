@@ -7,6 +7,8 @@ namespace ChurchCRM\Service;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\SystemIdentity;
+use Monolog\Level;
+use Monolog\LogRecord;
 use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
@@ -95,7 +97,41 @@ foreach (['demo', 'production'] as $index => $profile) {
 Assert::same(['existing-system-id', 'existing-system-id'], array_column($GLOBALS['identityPayloads'], 'distinct_id'));
 Assert::same(['demo', 'production'], array_column(array_column($GLOBALS['identityPayloads'], 'properties'), 'install_profile'));
 
-// A folder the web server cannot write: the database copy, then the host- and path-scoped fallback hash.
+// Two installations sharing one marker folder each send the same error once:
+// the daily marker is scoped by installation ID, not just profile and level.
+$GLOBALS['identityPayloads'] = [];
+foreach (['install-a-id', 'install-b-id'] as $sharedInstallId) {
+    $usePath($directory . '/' . $sharedInstallId . '.php');
+    SystemIdentity::ensure($sharedInstallId);
+    $configs->setValue(null, [
+        'sLanguage' => $value('en_US'),
+        'sTelemetryLevel' => $value('install'),
+        'sInstallDataProfile' => $value('production'),
+        'sSystemID' => $value($sharedInstallId),
+    ]);
+    TelemetryService::captureLogEvent(new LogRecord(new \DateTimeImmutable(), 'app', Level::Error, 'Shared folder log check'));
+    TelemetryService::captureLogEvent(new LogRecord(new \DateTimeImmutable(), 'app', Level::Error, 'Shared folder log check'));
+}
+Assert::same(['log_error', 'log_error'], array_column($GLOBALS['identityPayloads'], 'event'));
+Assert::same(['install-a-id', 'install-b-id'], array_column($GLOBALS['identityPayloads'], 'distinct_id'));
+$usePath($directory . '/upgrade.php');
+SystemIdentity::ensure('existing-system-id');
+
+// Test profile emits nothing on those paths or version_mismatch.
+$configs->setValue(null, [
+    'sLanguage' => $value('en_US'),
+    'sTelemetryLevel' => $value('install'),
+    'sInstallDataProfile' => $value('test'),
+    'sSystemID' => $value('existing-system-id'),
+]);
+$GLOBALS['identityPayloads'] = [];
+TelemetryService::captureVersionMismatch('7.9.9', 'database_newer');
+TelemetryService::captureFatalError(['type' => E_ERROR, 'message' => 'Test profile fatal check', 'file' => __FILE__, 'line' => 2]);
+TelemetryService::captureLogEvent(new LogRecord(new \DateTimeImmutable(), 'app', Level::Error, 'Test profile log check'));
+TelemetryService::captureUpgradeFailure('7.9.8', 'sql_error');
+Assert::same([], $GLOBALS['identityPayloads']);
+
+// A folder the web server cannot write: the database copy, then the server-scoped fallback hash.
 $usePath($directory . '/missing/SystemID.php');
 Assert::same('restored-database-id', SystemIdentity::ensure('restored-database-id'));
 Assert::null(SystemIdentity::ensure());
@@ -112,38 +148,40 @@ $_SERVER['HTTP_HOST'] = 'grace.example.org:8443';
 $GLOBALS['identityPayloads'] = [];
 TelemetryService::captureInstallFailure('config_not_writable');
 Assert::same($graceId, $GLOBALS['identityPayloads'][0]['distinct_id']);
-$_SERVER['HTTP_HOST'] = 'hope.example.org';
-(new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
-$GLOBALS['identityPayloads'] = [];
-TelemetryService::captureInstallFailure('schema_import_failed');
-$hopeId = $GLOBALS['identityPayloads'][0]['distinct_id'];
-Assert::match('install-%h%', $hopeId);
-Assert::notSame($graceId, $hopeId);
-Assert::notContains('hope.example.org', json_encode($GLOBALS['identityPayloads'], JSON_THROW_ON_ERROR));
+// Varying request Host values cannot mint a new fallback identity or extra daily markers:
+// the fallback scope is server-derived (device, inode, real path), not request metadata.
+foreach (['hope.example.org', '[2001:db8::1]:8080', '[2001:db8::2]', 'evil.example.org:9999'] as $varyingHost) {
+    $_SERVER['HTTP_HOST'] = $varyingHost;
+    (new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
+    $GLOBALS['identityPayloads'] = [];
+    TelemetryService::captureInstallFailure('schema_import_failed');
+    Assert::same($graceId, $GLOBALS['identityPayloads'][0]['distinct_id']);
+    Assert::notContains($varyingHost, json_encode($GLOBALS['identityPayloads'], JSON_THROW_ON_ERROR));
+}
 
-// Bracketed IPv6 hosts keep the full address and strip only a trailing port.
-$_SERVER['HTTP_HOST'] = '[2001:db8::1]:8080';
-(new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
+// Setup requirements reporting keeps its daily limit across varying Host values too.
+$_SERVER['HTTP_HOST'] = 'grace.example.org';
 $GLOBALS['identityPayloads'] = [];
-TelemetryService::captureInstallFailure('schema_import_failed');
-$ipv6First = $GLOBALS['identityPayloads'][0]['distinct_id'];
-$_SERVER['HTTP_HOST'] = '[2001:db8::1]';
-(new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
-$GLOBALS['identityPayloads'] = [];
-TelemetryService::captureInstallFailure('schema_import_failed');
-Assert::same($ipv6First, $GLOBALS['identityPayloads'][0]['distinct_id']);
-$_SERVER['HTTP_HOST'] = '[2001:db8::2]:8080';
-(new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
-$GLOBALS['identityPayloads'] = [];
-TelemetryService::captureInstallFailure('schema_import_failed');
-Assert::notSame($ipv6First, $GLOBALS['identityPayloads'][0]['distinct_id']);
+TelemetryService::captureRequirementsFailure(['cURL']);
+$_SERVER['HTTP_HOST'] = 'evil.example.org';
+TelemetryService::captureRequirementsFailure(['cURL']);
+Assert::same(['requirements_failed'], array_column($GLOBALS['identityPayloads'], 'event'));
+Assert::same([$graceId], array_column($GLOBALS['identityPayloads'], 'distinct_id'));
 
-// Same host with a different install subdirectory produces a distinct fallback ID.
+// A different install subdirectory in the request path does not change the fallback ID,
+// but a different server-side document root (a separate installation) does.
 SystemURLs::init('/churchcrm', [], $pluginRoot);
 (new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 $GLOBALS['identityPayloads'] = [];
 TelemetryService::captureInstallFailure('schema_import_failed');
-Assert::notSame($hopeId, $GLOBALS['identityPayloads'][0]['distinct_id']);
+Assert::same($graceId, $GLOBALS['identityPayloads'][0]['distinct_id']);
+$otherRoot = $directory . '/other-install';
+mkdir($otherRoot);
+SystemURLs::init('', [], $otherRoot);
+$GLOBALS['identityPayloads'] = [];
+TelemetryService::captureInstallFailure('schema_import_failed');
+Assert::match('install-%h%', $GLOBALS['identityPayloads'][0]['distinct_id']);
+Assert::notSame($graceId, $GLOBALS['identityPayloads'][0]['distinct_id']);
 SystemURLs::init('', [], $pluginRoot);
 
 // Once SystemID.php becomes writable, install_observed carries the matching unconfigured_id.
