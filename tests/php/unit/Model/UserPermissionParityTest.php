@@ -286,7 +286,7 @@ function applyModules(array $modules): void
     foreach ($modules as $name => $value) {
         $stored = is_bool($value) ? ($value ? '1' : '0') : (string) $value;
         $bool = is_bool($value) ? $value : false;
-        $configs[$name] = new class($stored, $bool) {
+        $configs[$name] = new readonly class($stored, $bool) {
             public function __construct(private string $stored, private bool $bool)
             {
             }

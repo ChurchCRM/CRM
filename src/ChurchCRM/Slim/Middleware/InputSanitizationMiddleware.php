@@ -152,9 +152,7 @@ class InputSanitizationMiddleware implements MiddlewareInterface
     {
         $body = $request->getParsedBody();
 
-        if ($body === null) {
-            $body = [];
-        }
+        $body ??= [];
 
         if (is_array($body)) {
             foreach ($this->fieldSpecs as $field => $spec) {

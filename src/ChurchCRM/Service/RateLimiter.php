@@ -20,14 +20,14 @@ use Propel\Runtime\Exception\PropelException;
  * Keys are trimmed and lower-cased, then stored only as a SHA-256 hash. A row
  * is deleted once its window has ended. A limit below 1 never throttles.
  */
-final class RateLimiter
+final readonly class RateLimiter
 {
     private const MAX_WRITE_TRIES = 5;
 
     public function __construct(
-        private readonly string $bucket,
-        private readonly int $limit,
-        private readonly int $windowSeconds
+        private string $bucket,
+        private int $limit,
+        private int $windowSeconds
     ) {
         if ($this->windowSeconds < 1) {
             throw new \InvalidArgumentException('A rate limit window must be at least one second');

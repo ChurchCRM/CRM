@@ -22,6 +22,16 @@ class Pledge extends BasePledge
     public const TYPE_PLEDGE = 'Pledge';
     public const TYPE_PAYMENT = 'Payment';
 
+    /**
+     * Whether the payment this row belongs to is flagged as a problem. A payment is one group key, and
+     * one flagged fund row flags all of it; PledgeQuery::markPaymentFlagged() loads the group's flag.
+     */
+    public function isPaymentFlagged(): bool
+    {
+        return (bool) $this->getProblem()
+            || ($this->hasVirtualColumn(PledgeQuery::PAYMENT_FLAGGED) && (bool) $this->getVirtualColumn(PledgeQuery::PAYMENT_FLAGGED));
+    }
+
     public function getFormattedFY(): string
     {
         return FinancialService::formatFiscalYear($this->getFyId());

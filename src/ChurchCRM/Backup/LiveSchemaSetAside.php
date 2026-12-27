@@ -39,9 +39,9 @@ final class LiveSchemaSetAside
     // A rollback reads a trigger's text in UTF-8 and sends it back in the character set it was created with.
     private const array ENCODINGS = ['utf8mb4' => 'UTF-8', 'utf8mb3' => 'UTF-8', 'utf8' => 'UTF-8', 'latin1' => 'Windows-1252', 'ascii' => 'ASCII'];
 
-    private string $database;
+    private readonly string $database;
 
-    private bool $isMariaDb;
+    private readonly bool $isMariaDb;
 
     private bool $recorded = false;
 
