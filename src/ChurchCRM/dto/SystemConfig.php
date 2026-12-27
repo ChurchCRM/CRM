@@ -13,9 +13,9 @@ use Monolog\Level;
 class   SystemConfig
 {
     // Built-in giving statement wording; getStatementWording() translates it when unchanged.
-    private const STATEMENT_OPENING = 'This letter shows our record of your contributions for';
-    private const STATEMENT_CLOSING = 'Thank you for your help in making a difference. We greatly appreciate your gift!';
-    private const STATEMENT_QUESTIONS = 'If you have any questions or corrections for this statement, please contact the church office.';
+    private const string STATEMENT_OPENING = 'This letter shows our record of your contributions for';
+    private const string STATEMENT_CLOSING = 'Thank you for your help in making a difference. We greatly appreciate your gift!';
+    private const string STATEMENT_QUESTIONS = 'If you have any questions or corrections for this statement, please contact the church office.';
 
     /**
      * @var \ChurchCRM\model\ChurchCRM\Config[]|null
@@ -105,7 +105,7 @@ class   SystemConfig
             foreach ($familyRoles as $familyRole) {
                 $roles[] = $familyRole->getOptionName() . ':' . $familyRole->getOptionId();
             }
-        } catch (Exception $e) {
+        } catch (Exception) {
         }
 
         return ['Choices' => $roles];
@@ -131,6 +131,9 @@ class   SystemConfig
         ];
     }
 
+    /**
+     * @return array<string, ConfigItem>
+     */
     private static function buildConfigs(): array
     {
         return [
@@ -420,7 +423,7 @@ class   SystemConfig
                 //don't delete dynamic keys like plugin.* configs - they're managed by plugins
                 // Preserve the pre-rename wording snapshot for downgrades.
                 $downgradeKeys = ['sTaxReport1', 'sTaxReport2', 'sTaxReport3'];
-                if (strpos($config->getName(), 'plugin.') !== 0 && !in_array($config->getName(), $downgradeKeys, true)) {
+                if (!str_starts_with($config->getName(), 'plugin.') && !in_array($config->getName(), $downgradeKeys, true)) {
                     $config->delete();
                 }
             }
@@ -507,31 +510,23 @@ class   SystemConfig
 
     /**
      * Map SystemConfig types to settings panel types
-     * @param string $configType
-     * @return string
      */
     private static function mapConfigTypeToSettingType(string $configType): string
     {
-        switch ($configType) {
-            case 'number':
-                return 'number';
-            case 'boolean':
-                return 'boolean';
-            case 'choice':
-                return 'choice';
-            case 'password':
-                return 'password';
-            case 'text':
-            default:
-                return 'text';
-        }
+        return match ($configType) {
+            'number' => 'number',
+            'boolean' => 'boolean',
+            'choice' => 'choice',
+            'password' => 'password',
+            default => 'text',
+        };
     }
 
     public static function getValue(string $name)
     {
         if (!isset(self::$configs[$name])) {
             // For dynamic config keys (like plugin.*), query the database directly
-            if (strpos($name, 'plugin.') === 0) {
+            if (str_starts_with($name, 'plugin.')) {
                 $dbConfig = \ChurchCRM\model\ChurchCRM\ConfigQuery::create()->findOneByName($name);
                 return $dbConfig ? $dbConfig->getValue() : '';
             }
@@ -624,7 +619,7 @@ class   SystemConfig
 
         if (!isset(self::$configs[$name])) {
             // For dynamic config keys (like plugin.*), handle directly via database
-            if (strpos($name, 'plugin.') === 0) {
+            if (str_starts_with($name, 'plugin.')) {
                 // Find or create the config row by name
                 $dbConfig = ConfigQuery::create()->findOneByName($name);
                 if (!$dbConfig) {

@@ -71,13 +71,14 @@ SystemIdentity::ensure('existing-system-id');
 // Database down: no configuration at all, install failures still carry the file ID.
 $configs = new \ReflectionProperty(SystemConfig::class, 'configs');
 $configs->setValue(null, null);
+(new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 $GLOBALS['identityPayloads'] = [];
 TelemetryService::captureInstallFailure('database_unreachable');
 TelemetryService::captureRequirementsFailure(['cURL']);
 Assert::same(['existing-system-id', 'existing-system-id'], array_column($GLOBALS['identityPayloads'], 'distinct_id'));
 
 // Demo to production: one identity while install_profile changes; the file wins over a different database copy.
-$value = static fn (string $value) => new class($value) {
+$value = static fn (string $value): object => new class($value) {
     public function __construct(private string $value) {}
     public function getValue(): string { return $this->value; }
 };
@@ -101,15 +102,18 @@ Assert::null(SystemIdentity::ensure());
 $configs->setValue(null, null);
 $previousHost = $_SERVER['HTTP_HOST'] ?? null;
 $_SERVER['HTTP_HOST'] = 'grace.example.org';
+(new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 $GLOBALS['identityPayloads'] = [];
 TelemetryService::captureInstallFailure('schema_import_failed');
 $graceId = $GLOBALS['identityPayloads'][0]['distinct_id'];
 Assert::match('install-%h%', $graceId);
 $_SERVER['HTTP_HOST'] = 'grace.example.org:8443';
+(new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 $GLOBALS['identityPayloads'] = [];
 TelemetryService::captureInstallFailure('config_not_writable');
 Assert::same($graceId, $GLOBALS['identityPayloads'][0]['distinct_id']);
 $_SERVER['HTTP_HOST'] = 'hope.example.org';
+(new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 $GLOBALS['identityPayloads'] = [];
 TelemetryService::captureInstallFailure('schema_import_failed');
 $hopeId = $GLOBALS['identityPayloads'][0]['distinct_id'];
@@ -119,20 +123,24 @@ Assert::notContains('hope.example.org', json_encode($GLOBALS['identityPayloads']
 
 // Bracketed IPv6 hosts keep the full address and strip only a trailing port.
 $_SERVER['HTTP_HOST'] = '[2001:db8::1]:8080';
+(new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 $GLOBALS['identityPayloads'] = [];
 TelemetryService::captureInstallFailure('schema_import_failed');
 $ipv6First = $GLOBALS['identityPayloads'][0]['distinct_id'];
 $_SERVER['HTTP_HOST'] = '[2001:db8::1]';
+(new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 $GLOBALS['identityPayloads'] = [];
 TelemetryService::captureInstallFailure('schema_import_failed');
 Assert::same($ipv6First, $GLOBALS['identityPayloads'][0]['distinct_id']);
 $_SERVER['HTTP_HOST'] = '[2001:db8::2]:8080';
+(new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 $GLOBALS['identityPayloads'] = [];
 TelemetryService::captureInstallFailure('schema_import_failed');
 Assert::notSame($ipv6First, $GLOBALS['identityPayloads'][0]['distinct_id']);
 
 // Same host with a different install subdirectory produces a distinct fallback ID.
 SystemURLs::init('/churchcrm', [], $pluginRoot);
+(new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 $GLOBALS['identityPayloads'] = [];
 TelemetryService::captureInstallFailure('schema_import_failed');
 Assert::notSame($hopeId, $GLOBALS['identityPayloads'][0]['distinct_id']);

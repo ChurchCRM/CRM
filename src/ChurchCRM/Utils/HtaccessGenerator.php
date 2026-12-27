@@ -36,12 +36,8 @@ class HtaccessGenerator
     {
         $logger = LoggerUtils::getAppLogger();
 
-        if ($rootPath === null) {
-            $rootPath = SystemURLs::getRootPath() ?? '';
-        }
-        if ($docRoot === null) {
-            $docRoot = SystemURLs::getDocumentRoot() ?? '';
-        }
+        $rootPath ??= SystemURLs::getRootPath() ?? '';
+        $docRoot ??= SystemURLs::getDocumentRoot() ?? '';
 
         if ($docRoot === '' || !is_dir($docRoot)) {
             $logger->warning('HtaccessGenerator: document root not available, skipping');

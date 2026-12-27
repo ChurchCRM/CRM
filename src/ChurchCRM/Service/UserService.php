@@ -59,7 +59,6 @@ class UserService
 
     /**
      * Get user dashboard statistics efficiently with minimal DB queries
-     * @return array
      */
     public function getUserStats(): array
     {
@@ -88,7 +87,6 @@ class UserService
 
     /**
      * Get user by ID (User PK = PersonId)
-     * @param int $userId
      * @return User|null
      */
     public function getUserById(int $userId)
@@ -98,8 +96,6 @@ class UserService
 
     /**
      * Check if a user is locked due to failed login attempts
-     * @param User $user
-     * @return bool
      */
     public function isUserLocked(User $user): bool
     {
@@ -260,6 +256,9 @@ class UserService
         return $query->find();
     }
 
+    /**
+     * @param array<string, mixed> $body
+     */
     public function normalizeAccessMode(array $body): array
     {
         return array_merge(
@@ -271,6 +270,8 @@ class UserService
     /**
      * Reads individual module permissions from the form body.
      * All default to 0 if absent. Adding a new permission only requires adding it here.
+     *
+     * @param array<string, mixed> $body
      */
     private function extractModulePerms(array $body): array
     {
@@ -295,10 +296,10 @@ class UserService
      * account with a random password. Sends a NewAccountEmail when email is
      * configured and $sendWelcomeEmail is true.
      *
-     * @param int    $personId         Person this account belongs to
-     * @param array  $perms            Normalized perms from normalizeAccessMode()
-     * @param string $userName         Desired login name
-     * @param bool   $sendWelcomeEmail False for accounts nobody is told about, such as demo data
+     * @param int                  $personId         Person this account belongs to
+     * @param array<string, mixed> $perms            Normalized perms from normalizeAccessMode()
+     * @param string               $userName         Desired login name
+     * @param bool                 $sendWelcomeEmail False for accounts nobody is told about, such as demo data
      * @return User The newly created user
      * @throws \RuntimeException on validation failure (duplicate username, too short/long)
      */
@@ -385,12 +386,12 @@ class UserService
      * config fails after the account has been updated, the account update is
      * rolled back so the DB is never left in a partial state.
      *
-     * @param int    $personId      Person whose user account to update
-     * @param array  $perms         Normalized perms from normalizeAccessMode()
-     * @param string $userName      New login name
-     * @param array  $newValue      Keyed by ucfg_id — new setting value
-     * @param array  $newPermission Keyed by ucfg_id — 'TRUE' or 'FALSE'
-     * @param array  $types         Keyed by ucfg_id — field type string
+     * @param int                  $personId      Person whose user account to update
+     * @param array<string, mixed> $perms         Normalized perms from normalizeAccessMode()
+     * @param string               $userName      New login name
+     * @param array                $newValue      Keyed by ucfg_id — new setting value
+     * @param array                $newPermission Keyed by ucfg_id — 'TRUE' or 'FALSE'
+     * @param array                $types         Keyed by ucfg_id — field type string
      * @throws \RuntimeException on validation failure
      */
     public function updateUserWithConfig(
@@ -424,9 +425,9 @@ class UserService
      * Validates username length and uniqueness (excluding the user being updated),
      * then persists permission changes.
      *
-     * @param int    $personId Person whose user account to update
-     * @param array  $perms    Normalized perms from normalizeAccessMode()
-     * @param string $userName New login name
+     * @param int                  $personId Person whose user account to update
+     * @param array<string, mixed> $perms    Normalized perms from normalizeAccessMode()
+     * @param string               $userName New login name
      * @return User The updated user
      * @throws \RuntimeException on validation failure
      */
@@ -545,7 +546,6 @@ class UserService
      *   id, name, value, type, tooltip, permission
      *
      * @param int $personId Person ID of the user whose config to fetch
-     * @return array
      */
     public function getUserConfigRows(int $personId): array
     {

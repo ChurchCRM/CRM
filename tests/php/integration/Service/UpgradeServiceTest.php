@@ -117,10 +117,10 @@ try {
     $db = $newDatabase();
     $manifest([['versions' => ['7.8.0'], 'scripts' => ['/scripts/fail.sql'], 'dbVersion' => '7.8.1']]);
     file_put_contents($tempRoot . '/scripts/fail.sql', 'INSERT INTO request_runs VALUES (77); SELECT missing_upgrade_column;');
-    Assert::exception(static fn () => UpgradeService::upgradeDatabaseVersion(true), SQLImportException::class);
+    Assert::exception(static fn (): bool => UpgradeService::upgradeDatabaseVersion(true), SQLImportException::class);
     Assert::same('7.8.0', VersionUtils::getDBVersion(), 'Interrupted file keeps the version');
     $_SESSION = [];
-    $error = Assert::exception(static fn () => UpgradeService::upgradeDatabaseVersion(true), RuntimeException::class);
+    $error = Assert::exception(static fn (): bool => UpgradeService::upgradeDatabaseVersion(true), RuntimeException::class);
     Assert::contains('/scripts/fail.sql', $error->getMessage());
     Assert::same(1, (int) $db->query('SELECT COUNT(*) FROM request_runs')->fetchColumn(), 'Partial DML executes once');
 
@@ -129,7 +129,7 @@ try {
     $lockName = 'churchcrm-rebuild-' . sha1((string) $db->query('SELECT DATABASE()')->fetchColumn());
     $db->query("SELECT GET_LOCK('$lockName', 0)");
     try {
-        Assert::exception(static fn () => UpgradeService::upgradeDatabaseVersion(true), RuntimeException::class, code: 409);
+        Assert::exception(static fn (): bool => UpgradeService::upgradeDatabaseVersion(true), RuntimeException::class, code: 409);
     } finally {
         $db->query("SELECT RELEASE_LOCK('$lockName')");
     }

@@ -161,6 +161,9 @@ function familyEditorBlankMember(int $roleId = 0): array
     ];
 }
 
+/**
+ * @param array<string, mixed> $args
+ */
 function familyEditor(Request $request, Response $response, array $args): Response
 {
     $user = AuthenticationManager::getCurrentUser();

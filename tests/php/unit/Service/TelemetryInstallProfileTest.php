@@ -78,7 +78,7 @@ Assert::same('test', TelemetryService::resolveInstallProfile('production', false
 unset($_SERVER['CI']);
 Assert::same('production', TelemetryService::resolveInstallProfile('production', false));
 
-$value = static fn (string $value) => new class($value) {
+$value = static fn (string $value): object => new class($value) {
     public function __construct(private string $value) {}
     public function getValue(): string { return $this->value; }
 };
@@ -102,7 +102,7 @@ foreach (['production', 'demo', 'test'] as $profile) {
     TelemetryService::capturePageView('/people/person');
     TelemetryService::captureLogEvent(new LogRecord(new \DateTimeImmutable(), 'app', Level::Error, 'Error'));
     TelemetryService::captureUpgradeSqlDuration('7.8.3', 10, true);
-    TelemetryService::captureInstallFailure('schema_import_failed');
+    TelemetryService::captureInstallFailure($profile === 'production' ? 'schema_import_failed' : 'config_not_writable');
     TelemetryService::captureUpgradeFailure('7.8.3', 'RuntimeException');
     TelemetryService::captureUpgradeSqlError('7.8.3', 10, 'Database error');
     TelemetryService::captureUpgradeInterruption('7.8.3', 10);

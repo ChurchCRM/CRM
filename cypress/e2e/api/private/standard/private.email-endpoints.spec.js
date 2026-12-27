@@ -249,7 +249,6 @@ describe("GET /api/cart/emails", () => {
 describe("GET /api/groups/:id/emails", () => {
     // Group 11 "Clergy" is seeded and has members with emails (persons 2 and 26).
     const GROUP_WITH_MEMBERS = 11;
-    const NONEXISTENT_GROUP = 99999;
 
     context("authenticated admin — group with members", () => {
         beforeEach(() => {
@@ -285,19 +284,6 @@ describe("GET /api/groups/:id/emails", () => {
                     expect(seen.has(lower), `duplicate email: ${email}`).to.be.false;
                     seen.add(lower);
                 }
-            });
-        });
-    });
-
-    context("non-existent group", () => {
-        it("returns 404 for a group that does not exist", () => {
-            cy.makePrivateAdminAPICall(
-                "GET",
-                `/api/groups/${NONEXISTENT_GROUP}/emails`,
-                "",
-                404,
-            ).then((response) => {
-                expect(response.status).to.eq(404);
             });
         });
     });

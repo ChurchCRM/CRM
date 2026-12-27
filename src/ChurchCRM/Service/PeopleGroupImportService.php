@@ -7,7 +7,7 @@ use DomainException;
 use League\Csv\Reader;
 use Propel\Runtime\Connection\ConnectionInterface;
 
-final class PeopleGroupImportService
+final readonly class PeopleGroupImportService
 {
     public function __construct(private ConnectionInterface $connection, private GroupImportService $groups)
     {
@@ -121,7 +121,7 @@ final class PeopleGroupImportService
                 $unresolved[] = $line;
                 continue;
             }
-            $names = array_filter(array_map('trim', explode(';', InputUtils::sanitizeText($group))), static fn (string $name): bool => $name !== '');
+            $names = array_filter(array_map(trim(...), explode(';', InputUtils::sanitizeText($group))), static fn (string $name): bool => $name !== '');
             $entries[$line] = ['groups' => $names === [] ? [''] : $names];
             $members[$line] = [
                 'personId' => $personId ?? -$line,

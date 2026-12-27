@@ -166,7 +166,7 @@ $(() => {
         loadRoster(eventId);
       })
       .catch((err) => {
-        window.CRM.notify(err.serverMessage || i18next.t("Check-in failed. Please try again."), {
+        window.CRM.notify(escapeHtml(err.serverMessage || i18next.t("Check-in failed. Please try again.")), {
           type: "danger",
           delay: 5000,
         });
@@ -189,7 +189,7 @@ $(() => {
         loadRoster(eventId);
       })
       .catch((err) => {
-        window.CRM.notify(err.serverMessage || i18next.t("Check-out failed. Please try again."), {
+        window.CRM.notify(escapeHtml(err.serverMessage || i18next.t("Check-out failed. Please try again.")), {
           type: "danger",
           delay: 5000,
         });
@@ -498,7 +498,7 @@ $(document).on("click", ".roster-action-btn", function () {
         checkout: i18next.t("Check-out failed. Please try again."),
         undo: i18next.t("Undo failed. Please try again."),
       };
-      window.CRM.notify(err.serverMessage || fallbacks[action], { type: "danger", delay: 5000 });
+      window.CRM.notify(escapeHtml(err.serverMessage || fallbacks[action]), { type: "danger", delay: 5000 });
     });
 });
 
@@ -563,7 +563,7 @@ $(() => {
       })
       .catch((err) => {
         const msg = err?.message || i18next.t("Check-in failed. Please try again.");
-        window.CRM.notify(msg, { type: "danger", delay: 5000 });
+        window.CRM.notify(escapeHtml(msg), { type: "danger", delay: 5000 });
       });
   });
 
@@ -774,7 +774,7 @@ $(() => {
       })
       .catch((err) => {
         const msg = err?.message || i18next.t("Check-out failed. Please try again.");
-        window.CRM.notify(msg, { type: "danger", delay: 5000 });
+        window.CRM.notify(escapeHtml(msg), { type: "danger", delay: 5000 });
       });
   }
 
@@ -812,7 +812,7 @@ $(() => {
         }
       })
       .catch((err) => {
-        window.CRM.notify(err.serverMessage || i18next.t("Failed to delete. Please try again."), {
+        window.CRM.notify(escapeHtml(err.serverMessage || i18next.t("Failed to delete. Please try again.")), {
           type: "danger",
           delay: 5000,
         });
