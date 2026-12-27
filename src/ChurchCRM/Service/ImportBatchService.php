@@ -572,6 +572,10 @@ final class ImportBatchService
                 continue;
             }
             $items = self::blockerItems($check['type'], array_slice($rows, 0, self::MAX_BLOCKER_ITEMS), $connection);
+            // Fund splits and repeat event contacts share a link, so when every row was read, count the links.
+            if ($total <= self::MAX_BLOCKER_ITEMS) {
+                $total = count($items);
+            }
             $details[] = [
                 'label' => $check['type'] === 'fundraiser'
                     ? sprintf($check['label'], implode(', ', array_column($items, 'name')))
