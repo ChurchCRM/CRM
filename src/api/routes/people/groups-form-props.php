@@ -138,18 +138,19 @@ function deleteGroupFormProp(Request $request, Response $response, array $args):
         throw new HttpNotFoundException($request, gettext('Property not found'));
     }
 
-    // If this field is a custom list type (type 12), delete the associated list
+    // Older numbering could give two properties the same column; keep it while another one uses it
+    $sharing = GroupPropMasterQuery::create()->filterByGrpId($iGroupID)->filterByField($sField)->count();
+    if ($sharing === 1) {
+        (new CustomFieldService())->dropFieldColumn('groupprop_' . $iGroupID, $sField);
+    }
+
+    // If this field is a custom list type (type 12), delete the associated list.
+    // After the drop, so a failed drop keeps the options.
     if ((int) $prop->getTypeId() === 12) {
         $listId = (int) $prop->getSpecial();
         ListOptionQuery::create()
             ->filterById($listId)
             ->delete();
-    }
-
-    // Older numbering could give two properties the same column; keep it while another one uses it
-    $sharing = GroupPropMasterQuery::create()->filterByGrpId($iGroupID)->filterByField($sField)->count();
-    if ($sharing === 1) {
-        (new CustomFieldService())->dropFieldColumn('groupprop_' . $iGroupID, $sField);
     }
 
     GroupPropMasterQuery::create()

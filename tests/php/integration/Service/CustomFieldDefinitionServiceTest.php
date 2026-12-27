@@ -5,6 +5,7 @@ declare(strict_types=1);
 use ChurchCRM\model\ChurchCRM\FamilyCustomMaster;
 use ChurchCRM\model\ChurchCRM\PersonCustomMaster;
 use ChurchCRM\Service\CustomFieldDefinitionService;
+use ChurchCRM\Service\CustomFieldService;
 use Propel\Runtime\Connection\ConnectionManagerSingle;
 use Propel\Runtime\Propel;
 use Tester\Assert;
@@ -290,21 +291,53 @@ try {
     Assert::same(3, $familyOrder($staleDb, 'c1'), 'stale family definition lands at order 3, not 2');
     Assert::same([1, 2, 3], [$familyOrder($staleDb, 'c2'), $familyOrder($staleDb, 'c3'), $familyOrder($staleDb, 'c1')], 'family orders stay a unique contiguous sequence');
 
-    // The value table is gone, so the ALTER TABLE in delete() fails after the
-    // drop-down options were already removed. The definition must survive.
+    // The value table is gone, so the column drop fails. The definition and
+    // its drop-down options must survive.
     $failedDb = $newDatabase();
     $addPersonField($failedDb, 'c1', 1, 12, 'Orphaned Dropdown', 77);
+    $addFamilyField($failedDb, 'c1', 1, 12, 'Orphaned Dropdown', 88);
     $addListOptions($failedDb, 77, ['Red', 'Blue']);
-    $failedDb->exec("INSERT INTO `person_custom` (`per_ID`, `c1`) VALUES (1, '2')");
-    $doomedDefinition = $service->find('person', 'c1');
-    $failedDb->exec('DROP TABLE `person_custom`');
+    $addListOptions($failedDb, 88, ['Small', 'Large']);
+    foreach (['person' => 77, 'family' => 88] as $recordType => $listId) {
+        $doomedDefinition = $service->find($recordType, 'c1');
+        $failedDb->exec('DROP TABLE `' . $recordType . '_custom`');
+        Assert::exception(
+            static fn () => $service->delete($doomedDefinition),
+            RuntimeException::class,
+            'Custom field value table does not exist: ' . $recordType . '_custom',
+        );
+        Assert::same(1, $definitionCount($failedDb, $recordType, 'c1'), "the $recordType definition survives a failed column drop");
+        Assert::same(2, $listOptionCount($failedDb, $listId), "the $recordType drop-down options survive a failed column drop");
+    }
+
+    // The column went in an earlier attempt that stopped there: the retry finishes.
+    $retryDb = $newDatabase();
+    $addPersonField($retryDb, 'c1', 1, 12, 'Half-deleted Dropdown', 77);
+    $addFamilyField($retryDb, 'c1', 1, 12, 'Half-deleted Dropdown', 88);
+    $addListOptions($retryDb, 77, ['Red', 'Blue']);
+    $addListOptions($retryDb, 88, ['Small', 'Large']);
+    foreach (['person' => 77, 'family' => 88] as $recordType => $listId) {
+        $retryDb->exec('ALTER TABLE `' . $recordType . '_custom` DROP COLUMN `c1`');
+        $service->delete($service->find($recordType, 'c1'));
+        Assert::same(0, $definitionCount($retryDb, $recordType, 'c1'), "a $recordType field without its column can still be deleted");
+        Assert::same(0, $listOptionCount($retryDb, $listId), "its $recordType drop-down options go with it");
+    }
+
+    // Only the custom value tables and their cN columns can be altered.
+    $customFieldService = new CustomFieldService();
     Assert::exception(
-        static fn () => $service->delete($doomedDefinition),
-        Throwable::class,
+        static fn () => $customFieldService->dropFieldColumn('person_per', 'c1'),
+        InvalidArgumentException::class,
+        'Unknown custom field table',
     );
-    Assert::notNull($service->find('person', 'c1'), 'a failed column drop leaves the definition in place');
-    Assert::same(1, $definitionCount($failedDb, 'person', 'c1'), 'the definition row survives a failed column drop');
-    Assert::same(0, $listOptionCount($failedDb, 77), 'drop-down options were already removed before the column drop failed');
+    foreach (['person_custom' => 'per_ID', 'family_custom' => 'fam_ID'] as $table => $column) {
+        Assert::exception(
+            static fn () => $customFieldService->dropFieldColumn($table, $column),
+            InvalidArgumentException::class,
+            'Invalid custom field column: ' . $column,
+        );
+        Assert::true($columnExists($retryDb, $table, $column), "the $table key column is untouched");
+    }
 } finally {
     Propel::getServiceContainer()->closeConnections();
     foreach ($schemas as $schema) {
