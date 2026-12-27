@@ -50,6 +50,7 @@ $db->exec('CREATE TABLE pledge_plg (plg_plgID INTEGER PRIMARY KEY, plg_PledgeOrP
 $user = new class extends User {
     public function isFinanceEnabled(): bool { return true; }
     public function isAdmin(): bool { return true; }
+    public function isManageFinanceSettingsEnabled(): bool { return true; }
 };
 $user->setPersonId(7);
 $token = CSRFUtils::generateToken();

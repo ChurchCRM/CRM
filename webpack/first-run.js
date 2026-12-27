@@ -13,13 +13,13 @@ document.addEventListener("click", (e) => {
   confirmAction(
     i18next.t("Start Fresh"),
     `<p>${i18next.t("This erases the demo data and every setting, and returns ChurchCRM to a new install.")}</p>` +
-      `<p class="mb-0">${i18next.t("You will sign in again with the default administrator account and enter your church information.")}</p>`,
+      `<p class="mb-0">${i18next.t("You will sign in again with your own account and enter your church information.")}</p>`,
     () => {
       document.querySelectorAll(".js-start-fresh").forEach((el) => {
         el.disabled = true;
       });
       // The reset ends this session; the page's background calls then get 401 and would
-      // send the page to sign-in before the administrator reads the default credentials.
+      // send the page to sign-in before the administrator reads how to sign back in.
       window.CRM.keepPageOnSignOut = true;
       fetch(buildAdminAPIUrl("database/reset"), { method: "DELETE" })
         .then((response) => {
@@ -27,13 +27,12 @@ document.addEventListener("click", (e) => {
           return response.json();
         })
         .then((data) => {
-          const passwordConfiguredByHost = Boolean(data?.passwordConfiguredByHost);
-          const credentials = passwordConfiguredByHost
-            ? `<strong>${i18next.t("Default admin username")}:</strong> <code>${window.CRM.escapeHtml(data.defaultUsername || "admin")}</code><br>${i18next.t("Use the admin password configured by your host.")}`
-            : `<strong>${i18next.t("Default admin credentials")}:</strong> <code>${window.CRM.escapeHtml(data.defaultUsername)}</code> / <code>${window.CRM.escapeHtml(data.defaultPassword)}</code>`;
+          const credentials =
+            `${i18next.t("Sign back in as")} <code>${window.CRM.escapeHtml(data.signInUserName || "")}</code> ` +
+            `${i18next.t("with the password you were just using. Your account stays as the Owner.")}`;
           alertAction(
             i18next.t("Ready for your church"),
-            `<p>${i18next.t("The demo data is gone. Sign in with the default administrator account to set up your church.")}</p>` +
+            `<p>${i18next.t("The demo data is gone. Sign in with your account to set up your church.")}</p>` +
               `<div class="alert alert-info mb-0">${credentials}</div>`,
             {
               onClose: () => {

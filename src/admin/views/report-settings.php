@@ -49,11 +49,13 @@ $letterheadUrl = LetterheadService::getUrlPath();
     </div>
 </div>
 
+<?php if ($letterSettings !== []): ?>
 <div class="row mt-3">
     <div class="col-12">
         <div id="letter-settings-panel" data-title="<?= InputUtils::escapeAttribute(gettext('Private Storage')) ?>" data-settings="<?= InputUtils::jsonEncodeForAttribute($letterSettings) ?>"></div>
     </div>
 </div>
+<?php endif; ?>
 
 <div class="card mt-3" id="tax-signature-card" data-csrf-token="<?= InputUtils::escapeAttribute($csrfToken) ?>">
     <div class="card-header"><h3 class="card-title"><?= gettext('Signature Image') ?></h3></div>

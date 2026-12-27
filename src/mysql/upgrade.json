@@ -420,17 +420,25 @@
     ],
     "dbVersion": "7.9.2"
   },
-  "current": {
+  "pre-7.9.3": {
     "versions": ["7.9.2"],
     "scripts": [
       "/mysql/upgrade/7.9.3-badge-count-indexes.sql",
       "/mysql/upgrade/7.9.3-device-token-family.sql",
       "/mysql/upgrade/7.9.3-important-dates.sql",
       "/mysql/upgrade/7.9.3-address-suggestions.sql",
-      "/mysql/upgrade/7.9.3-lifecycle-register.sql",
       "/mysql/upgrade/7.9.3-legacy-schema-parity.php",
       "/mysql/upgrade/7.9.3-telemetry-state.php"
     ],
     "dbVersion": "7.9.3"
+  },
+  "current": {
+    "versions": ["7.9.3"],
+    "scripts": [
+      "/mysql/upgrade/7.10.0-builtin-roles.sql",
+      "/mysql/upgrade/7.10.0-owner.sql",
+      "/mysql/upgrade/7.10.0-lifecycle-register.sql"
+    ],
+    "dbVersion": "7.10.0"
   }
 }

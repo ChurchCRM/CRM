@@ -39,6 +39,7 @@ $catalog = [
     ['finance.deposits.manage', 'bEnabledFinance', 'sensitive'],
     ['finance.pledges.manage', 'bEnabledFinance', 'sensitive'],
     ['finance.reports.read', 'bEnabledFinance', 'sensitive'],
+    ['finance.settings.manage', 'bEnabledFinance', 'ordinary'],
     ['fundraisers.manage', 'bEnabledFundraiser', 'ordinary'],
     ['ministries.access', null, 'ordinary'],
     ['ministries.manage', null, 'ordinary'],
@@ -84,7 +85,6 @@ $v1 = [
     'isNotesEnabled' => ['notes', ['notes.read', 'notes.create']],
     'isAddEventEnabled' => ['events.add', ['events.create', 'calendars.manage']],
     'isEmailEnabled' => ['email', ['email.mailto']],
-    'isAdmin' => ['administrator', ['system.admin', 'roles.assign', 'places.manage']],
 ];
 
 foreach ($v1 as $predicate => [$role, $permissions]) {
@@ -112,11 +112,25 @@ foreach (BuiltinRoles::all() as $role => $grants) {
 }
 
 Assert::same(PermissionRegistry::keys(), array_column(BuiltinRoles::grants('legacy-administrator'), 'permission'));
-Assert::same(['places.manage'], array_column(BuiltinRoles::grants(BuiltinRoles::PLACES_MANAGER), 'permission'));
-Assert::notContains(
-    'finance.deposits.manage',
-    array_column(BuiltinRoles::grants('administrator'), 'permission'),
+
+$held = static fn (string $role): array => array_column(BuiltinRoles::grants($role), 'permission');
+foreach (['office-staff', 'pastor'] as $job) {
+    foreach (['system.admin', 'roles.assign', 'export.people', 'notes.private.read', 'finance.deposits.manage', 'people.delete'] as $permission) {
+        Assert::notContains($permission, $held($job), $job);
+    }
+}
+Assert::same(
+    ['finance.deposits.manage', 'finance.pledges.manage', 'finance.reports.read', 'fundraisers.manage', 'notes.read', 'notes.create', 'notes.private.read'],
+    array_values(array_diff(PermissionRegistry::keys(), $held('administrator'))),
+    'an administrator does everything except money and notes',
 );
+Assert::contains('finance.settings.manage', $held('finance-manager'));
+Assert::notContains('finance.settings.manage', $held('finance'));
+Assert::notContains('notes.read', $held('office-staff'));
+Assert::same(['notes.read'], $held('notes.view'));
+Assert::same([], array_diff($held('office-staff'), $held('pastor')), 'in a small church the pastor also runs the office');
+Assert::same(['notes.read', 'notes.create'], array_values(array_diff($held('pastor'), $held('office-staff'))));
+Assert::same(['places.manage'], array_column(BuiltinRoles::grants(BuiltinRoles::PLACES_MANAGER), 'permission'));
 
 $scope = new PortalScope(Scope::TEAM, 8);
 Assert::same(Scope::TEAM, $scope->type);
