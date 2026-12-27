@@ -149,7 +149,7 @@ final class PersonDeletionService
      */
     public static function lockPeople(array $personIds, ?ConnectionInterface $connection = null): void
     {
-        $personIds = array_values(array_unique(array_filter(array_map('intval', $personIds), fn (int $id): bool => $id > 0)));
+        $personIds = array_values(array_unique(array_filter(array_map(intval(...), $personIds), fn (int $id): bool => $id > 0)));
         if ($personIds === [] || $connection === null || !$connection->inTransaction()) {
             return;
         }
@@ -178,7 +178,7 @@ final class PersonDeletionService
     {
         self::lockPeople([...$memberIds, ...$otherPersonIds], $connection);
         $members = PersonQuery::create()->filterByFamId($familyId)->orderById()->lockForUpdate()->find($connection);
-        $expected = array_values(array_unique(array_map('intval', $memberIds)));
+        $expected = array_values(array_unique(array_map(intval(...), $memberIds)));
         sort($expected);
         if (array_map(static fn (Person $member): int => (int) $member->getId(), iterator_to_array($members, false)) !== $expected) {
             throw new \UnexpectedValueException(gettext("This family's members just changed. Try again."));

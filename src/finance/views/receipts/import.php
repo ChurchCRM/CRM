@@ -20,7 +20,7 @@ $base = SystemURLs::getRootPath() . '/finance/receipts/import';
 $thisYear = (int) DateTimeUtils::getToday()->format('Y');
 require __DIR__ . '/_flash.php';
 $answer = static fn (string $key): string => is_scalar($input[$key] ?? null) ? (string) $input[$key] : '';
-$chosen = array_map('intval', array_filter((array) ($input['payments'] ?? []), 'is_scalar'));
+$chosen = array_map(intval(...), array_filter((array) ($input['payments'] ?? []), is_scalar(...)));
 ?>
 
 <div class="card mb-3">

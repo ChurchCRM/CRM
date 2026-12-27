@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
 import { ACCOUNT_VIEWPORTS } from "../../support/account-layout";
+import { IMAGES_ROOT, photoFiles, writeLegacyPhoto } from "../../support/photo-guid-migration";
 
 function captureSetupLayout(page, selector) {
     cy.document().then((document) => {
@@ -231,6 +232,16 @@ describe('01 - Setup Wizard', () => {
             cy.get('#advanced-settings-collapse').should('have.class', 'show');
             cy.get('#URL').should('be.visible');
             cy.get('#ROOT_PATH').should('be.visible');
+        });
+
+        it('pre-fills the site address from the address used to open the wizard', () => {
+            cy.visit('/setup');
+            cy.location().then((location) => {
+                const installPath = new URL(Cypress.config('baseUrl')).pathname.replace(/\/$/, '');
+                const expected = `${location.protocol}//${location.host}${installPath}/`;
+                cy.get('#setup-url-display').should('have.text', expected);
+                cy.get('#URL').should('have.value', expected);
+            });
         });
 
         const fillDatabase = (overrides = {}) => {
@@ -689,6 +700,10 @@ describe('01 - Setup Wizard', () => {
         });
 
         it('installs with the browser locale and opens the localized first login', () => {
+            // Left behind by an earlier install; the new database numbers its records from 1 again.
+            writeLegacyPhoto('Person', 1, 'jpg');
+            writeLegacyPhoto('Family', 1, 'jpg');
+
             // The server checks answer in the language the wizard is rendered in
             // (es_MX here), so the check is reported under its Spanish name.
             const failedCheck = 'La carpeta Images/Family tiene permisos de escritura';
@@ -727,6 +742,8 @@ describe('01 - Setup Wizard', () => {
             cy.contains('#setup-success h3', 'Configuración guardada').should('be.visible');
             cy.contains('#setup-success code', 'admin').should('be.visible');
             cy.contains('#setup-success code', 'changeme').should('be.visible');
+            cy.get('#setup-password-warning').should('be.visible');
+            cy.get('#setup-telemetry-note').should('be.visible').and('contain', 'Admin → Debug');
             
             // Wait for footer with login button to appear and be visible
             cy.get('#setup-footer', { timeout: 10000 }).should('be.visible');
@@ -737,6 +754,12 @@ describe('01 - Setup Wizard', () => {
             cy.get('input[name=User]', { timeout: 10000 }).should('be.visible');
             cy.contains('.login-form-title', '¡Bienvenido de nuevo!').should('be.visible');
             captureSetupLayout('setup-first-sign-in', '#UserBox');
+
+            // The schema is installed on the way to the login page.
+            photoFiles().should('deep.equal', {});
+            for (const type of ['Person', 'Family']) {
+                cy.readFile(`${IMAGES_ROOT}/${type}/.htaccess`).should('contain', 'Require all denied');
+            }
         });
     });
 
@@ -908,6 +931,15 @@ describe('01 - Setup Wizard', () => {
                     expect(response.body.people.length).to.be.lessThan(3);
                 }
             });
+        });
+
+        it('should not show the earlier install photo on the new first person', () => {
+            cy.visit('/login');
+            cy.get('input[name=User]').type(adminCredentials.username);
+            cy.get('input[name=Password]').type(newAdminPassword + '{enter}');
+            cy.expectStaffSignedIn({ timeout: 15000 });
+
+            cy.request('/api/person/1/avatar').its('body.hasPhoto').should('eq', false);
         });
 
         it('should start with the "Other" event type (#10561)', () => {

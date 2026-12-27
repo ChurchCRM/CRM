@@ -41,13 +41,13 @@ use ChurchCRM\Service\DashboardLandingService;
 class PortalExtension extends AbstractExtension implements GlobalsInterface
 {
     /** Session key holding the flash messages the next portal page renders. */
-    private const FLASH_SESSION_KEY = 'aPortalFlash';
+    private const string FLASH_SESSION_KEY = 'aPortalFlash';
 
     /** The stock logo ChurchMetaData::getChurchLogoURL() falls back to, drawn for a light background. */
-    private const STOCK_LOGO = '/Images/churchcrm-logo-ink-blue.svg';
+    private const string STOCK_LOGO = '/Images/churchcrm-logo-ink-blue.svg';
 
     /** ChurchCRM's paper + blue mark, drawn for a dark background. */
-    private const STOCK_LOGO_ON_DARK = '/Images/churchcrm-symbol-paper-blue.svg';
+    private const string STOCK_LOGO_ON_DARK = '/Images/churchcrm-symbol-paper-blue.svg';
 
     public function __construct(
         private readonly string $themeName,
@@ -66,22 +66,28 @@ class PortalExtension extends AbstractExtension implements GlobalsInterface
         $_SESSION[self::FLASH_SESSION_KEY][] = ['type' => $type, 'message' => $message];
     }
 
+    /**
+     * @return TwigFunction[]
+     */
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('url', [$this, 'url']),
-            new TwigFunction('asset', [$this, 'asset']),
-            new TwigFunction('theme_asset', [$this, 'themeAsset']),
-            new TwigFunction('csrf_field', [$this, 'csrfField'], ['is_safe' => ['html']]),
-            new TwigFunction('nonce', [$this, 'nonce']),
-            new TwigFunction('portal_can', [$this, 'portalCan']),
+            new TwigFunction('url', $this->url(...)),
+            new TwigFunction('asset', $this->asset(...)),
+            new TwigFunction('theme_asset', $this->themeAsset(...)),
+            new TwigFunction('csrf_field', $this->csrfField(...), ['is_safe' => ['html']]),
+            new TwigFunction('nonce', $this->nonce(...)),
+            new TwigFunction('portal_can', $this->portalCan(...)),
         ];
     }
 
+    /**
+     * @return TwigFilter[]
+     */
     public function getFilters(): array
     {
         return [
-            new TwigFilter('email_wrap', [$this, 'emailWrap'], ['pre_escape' => 'html', 'is_safe' => ['html']]),
+            new TwigFilter('email_wrap', $this->emailWrap(...), ['pre_escape' => 'html', 'is_safe' => ['html']]),
         ];
     }
 

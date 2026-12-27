@@ -24,7 +24,7 @@ $app->get('/view/{id}', function (Request $request, Response $response, array $a
 
     $event = EventQuery::create()->leftJoinWithEventType()->findOneById($eventId);
     if ($event === null) {
-        LoggerUtils::getAppLogger()->warning('Event not found in view route: ' . $eventId);
+        LoggerUtils::getAppLogger()->warning('Event not found in view route', ['eventId' => $eventId]);
 
         return $response->withHeader('Location', SystemURLs::getRootPath() . '/event/dashboard')->withStatus(302);
     }
@@ -83,7 +83,7 @@ $app->get('/view/{id}', function (Request $request, Response $response, array $a
                     'homePhone' => $person->getHomePhone(),
                 ];
         }
-        usort($nonAttendees, fn ($a, $b) => strcmp($a['fullName'], $b['fullName']));
+        usort($nonAttendees, fn (array $a, array $b): int => strcmp($a['fullName'], $b['fullName']));
     }
 
     $nonAttendeeRecipients = [];

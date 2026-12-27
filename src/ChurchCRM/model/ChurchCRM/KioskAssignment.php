@@ -108,7 +108,7 @@ class KioskAssignment extends BaseKioskAssignment
                     ->select(['PersonId'])
                     ->find()
                     ->toArray();
-                $groupMemberIds = array_merge($groupMemberIds, array_map('intval', $memberIds));
+                $groupMemberIds = array_merge($groupMemberIds, array_map(intval(...), $memberIds));
             }
             $groupMemberIds = array_unique($groupMemberIds);
         }

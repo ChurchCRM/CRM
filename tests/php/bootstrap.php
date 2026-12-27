@@ -43,8 +43,8 @@ putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY=1');
 Environment::setup();
 date_default_timezone_set('UTC');
 
-(new ReflectionProperty(\ChurchCRM\Service\TelemetryService::class, 'milestonePath'))
-    ->setValue(null, sys_get_temp_dir() . '/crm-milestones-' . bin2hex(random_bytes(6)) . '.php');
+(new ReflectionProperty(\ChurchCRM\Service\TelemetryService::class, 'logDedupeDirectory'))
+    ->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 
 /** Writes a gettext `messages.mo` for $locale under $dir, the shape bindtextdomain() reads. */
 function writeMessagesCatalog(string $dir, string $locale, array $translations): void

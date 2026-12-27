@@ -48,9 +48,9 @@ final class PortalSessionMiddleware implements MiddlewareInterface
 {
     use BrowserRequestTrait;
 
-    public const PRINCIPAL_ATTRIBUTE = 'portalPrincipal';
+    public const string PRINCIPAL_ATTRIBUTE = 'portalPrincipal';
 
-    private const ACTIVITY_WRITE_SECONDS = 60;
+    private const int ACTIVITY_WRITE_SECONDS = 60;
 
     /** @var array{personId: int, timedOut: bool}|null */
     private ?array $endedLoginAsPerson = null;

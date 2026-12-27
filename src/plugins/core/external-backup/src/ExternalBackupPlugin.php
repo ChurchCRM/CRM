@@ -56,7 +56,7 @@ class ExternalBackupPlugin extends AbstractPlugin
         try {
             $this->executeAutomaticBackup();
         } catch (\Exception $exc) {
-            LoggerUtils::getAppLogger()->warning('Failure executing backup job: ' . $exc->getMessage());
+            LoggerUtils::getAppLogger()->warning('Failure executing backup job', ['exception' => $exc]);
         }
     }
 
@@ -281,7 +281,7 @@ class ExternalBackupPlugin extends AbstractPlugin
 
             return $result;
         } catch (\Exception $e) {
-            $logger->warning('External Backup Plugin: Automatic backup failed: ' . $e->getMessage());
+            $logger->warning('External Backup Plugin: Automatic backup failed', ['exception' => $e]);
 
             return false;
         }

@@ -21,6 +21,9 @@ $app->group('/property-types', function (RouteCollectorProxy $group): void {
     $group->post('/{propertyTypeId:[0-9]+}/edit', 'adminPropertyTypeEditor')->add(new CSRFMiddleware('property_type_editor'));
 });
 
+/**
+ * @param array<string, mixed> $args
+ */
 function adminPropertyTypeEditor(Request $request, Response $response, array $args): Response
 {
     $propertyTypeId = (int) ($args['propertyTypeId'] ?? 0);
