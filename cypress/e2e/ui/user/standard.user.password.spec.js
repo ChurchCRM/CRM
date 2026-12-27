@@ -102,6 +102,10 @@ describe("Standard User Password", () => {
         cy.get("#NewPassword1").clear().type("Aa1!567");
         cy.get("#PasswordStrengthLabel").should("have.text", "Weak");
         cy.get("#PasswordStrengthBar").should("have.attr", "aria-valuenow", "25");
+        // 6 characters, although JavaScript's .length says 9
+        cy.get("#NewPassword1").clear().type("Aa1😀😀😀");
+        cy.get("#PasswordStrengthLabel").should("have.text", "Weak");
+        cy.get("#PasswordStrengthBar").should("have.attr", "aria-valuenow", "25");
         cy.get("#NewPassword1").clear().type("P@ssw0rd!2026");
         cy.get("#PasswordStrengthLabel").should("have.text", "Strong");
         cy.get("#PasswordStrengthBar").should("have.attr", "aria-valuenow", "100");
