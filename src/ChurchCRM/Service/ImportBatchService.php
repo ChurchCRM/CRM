@@ -25,6 +25,7 @@ use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerScheduleQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerTeamQuery;
+use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
 use DomainException;
@@ -199,6 +200,7 @@ final class ImportBatchService
             'unusedValuesTotal' => (int) ($report['unusedValuesTotal'] ?? count((array) ($report['unusedValues'] ?? []))),
             'families' => self::sampleFamilies($records, $connection),
             'attached' => $summary['attached'],
+            'blockers' => self::blockerDetails($records, $id, $connection),
         ];
     }
 
@@ -514,129 +516,273 @@ final class ImportBatchService
         );
     }
 
+    /** Rows listed per blocker on the batch page; the total is always shown. */
+    private const int MAX_BLOCKER_ITEMS = 50;
+
     /**
      * @param array<string, mixed> $records
      * @return list<string>
      */
     private static function blockers(array $records, int $id, ConnectionInterface $connection): array
     {
+        $labels = [];
+        foreach (self::blockerChecks($records, $id) as $check) {
+            foreach ($check['queries']() as $query) {
+                if ($query->exists($connection)) {
+                    $labels[] = $check['type'] === 'fundraiser'
+                        ? sprintf($check['label'], implode(', ', $query->orderByTitle()->find($connection)->getColumnValues('Title')))
+                        : $check['label'];
+                    break;
+                }
+            }
+        }
+
+        return $labels;
+    }
+
+    /**
+     * What stops this batch being removed, as records a person can open.
+     *
+     * @param array<string, mixed> $records
+     * @return array{
+     *     records: list<array{label: string, items: list<array{name: string, url: string}>, total: int, help: ?string}>,
+     *     batches: list<array{name: string, url: string}>
+     * }
+     */
+    private static function blockerDetails(array $records, int $id, ConnectionInterface $connection): array
+    {
+        $details = [];
+        $batchIds = [];
+        foreach (self::blockerChecks($records, $id) as $check) {
+            $rows = [];
+            $total = 0;
+            foreach ($check['queries']() as $index => $query) {
+                if ($check['fromImports']) {
+                    foreach ((clone $query)->select(['ImportBatchId'])->find($connection) as $value) {
+                        $batchId = (int) (is_array($value) ? $value['ImportBatchId'] : $value);
+                        if ($batchId > 0) {
+                            $batchIds[$batchId] = $batchId;
+                        }
+                    }
+                }
+                $total += (clone $query)->count($connection);
+                array_push($rows, ...$query->limit(self::MAX_BLOCKER_ITEMS)->find($connection)->getData());
+            }
+            if ($total === 0) {
+                continue;
+            }
+            $items = self::blockerItems($check['type'], array_slice($rows, 0, self::MAX_BLOCKER_ITEMS), $connection);
+            $details[] = [
+                'label' => $check['type'] === 'fundraiser'
+                    ? sprintf($check['label'], implode(', ', array_column($items, 'name')))
+                    : $check['label'],
+                'items' => $items,
+                'total' => $total,
+                'help' => $check['type'] === 'email'
+                    ? gettext('These emails are waiting to be sent or are being sent. Remove the batch after they have gone out. Emails that were already sent do not block removal.')
+                    : null,
+            ];
+        }
+
+        $depositIds = [];
+        foreach (['pledges', 'payments'] as $kind) {
+            foreach ($records[$kind] as $row) {
+                if ($row->getDepId()) {
+                    $depositIds[(int) $row->getDepId()] = (int) $row->getDepId();
+                }
+            }
+        }
+        if ($depositIds !== []) {
+            $details[] = [
+                'label' => gettext('deposits that hold payments from this import'),
+                'items' => array_values(array_map(static fn (int $depositId): array => [
+                    'name' => sprintf(gettext('Deposit #%d'), $depositId),
+                    'url' => SystemURLs::getRootPath() . '/finance/deposit/' . $depositId,
+                ], $depositIds)),
+                'total' => count($depositIds),
+                'help' => gettext('Move the payments out of these deposits before removing the batch.'),
+            ];
+        }
+
+        $batches = [];
+        if ($batchIds !== []) {
+            foreach (ImportBatchQuery::create()->filterById(array_values($batchIds))->orderById()->find($connection) as $batch) {
+                $batches[] = [
+                    'name' => $batch->getSourceFile() . ' (' . DateTimeUtils::formatDate($batch->getCreatedAt(), true) . ')',
+                    'url' => SystemURLs::getRootPath() . '/admin/import/batches/' . $batch->getId(),
+                ];
+            }
+        }
+
+        return ['records' => $details, 'batches' => $batches];
+    }
+
+    /**
+     * One entry per kind of record that can hold a batch in place. Both the refusal message and the
+     * batch page read this list, so they cannot disagree.
+     *
+     * @param array<string, mixed> $records
+     * @return list<array{type: string, label: string, fromImports: bool, queries: \Closure}>
+     */
+    private static function blockerChecks(array $records, int $id): array
+    {
         $familyIds = $records['families']->getPrimaryKeys(false);
         $personIds = $records['people']->getPrimaryKeys(false);
         $groupIds = $records['groups']->getPrimaryKeys(false);
         $fundIds = $records['funds']->getPrimaryKeys(false);
         $roleListIds = array_values(array_unique(array_column($records['group_roles']->getPrimaryKeys(false), 0)));
-        $blockers = [];
+        $checks = [];
+        $add = static function (string $type, string $label, bool $fromImports, \Closure ...$queries) use (&$checks): void {
+            $checks[] = [
+                'type' => $type,
+                'label' => $label,
+                'fromImports' => $fromImports,
+                'queries' => static fn (): array => array_map(static fn (\Closure $query): ModelCriteria => $query(), $queries),
+            ];
+        };
+        $gifts = static fn (string $type) => PledgeQuery::create()->filterByPledgeOrPayment($type);
 
         // Sent or failed email history cascades when a person or family is
         // deleted, but queued/sending composer emails are live work and block removal.
         if ($familyIds !== []) {
-            self::recordBlocker(
-                $blockers,
-                self::outsideBatch(PersonQuery::create()->filterByFamId($familyIds), $id)->exists($connection),
-                gettext('people in these families')
-            );
-            self::recordBlocker(
-                $blockers,
-                self::outsideBatch(PledgeQuery::create()->filterByFamId($familyIds)->filterByPledgeOrPayment('Pledge'), $id)->exists($connection),
-                gettext('pledges for these families')
-            );
-            self::recordBlocker(
-                $blockers,
-                self::outsideBatch(PledgeQuery::create()->filterByFamId($familyIds)->filterByPledgeOrPayment('Payment'), $id)->exists($connection),
-                gettext('payments for these families')
-            );
-            self::recordBlocker(
-                $blockers,
-                EmailLogQuery::create()->filterByFamId($familyIds)->filterByStatus(['queued', 'sending'])->exists($connection),
-                gettext('queued emails for these families')
-            );
+            $add('person', gettext('people in these families'), true, static fn () => self::outsideBatch(PersonQuery::create()->filterByFamId($familyIds), $id));
+            $add('gift', gettext('pledges for these families'), true, static fn () => self::outsideBatch($gifts('Pledge')->filterByFamId($familyIds), $id));
+            $add('gift', gettext('payments for these families'), true, static fn () => self::outsideBatch($gifts('Payment')->filterByFamId($familyIds), $id));
+            $add('email', gettext('queued emails for these families'), false, static fn () => EmailLogQuery::create()->filterByFamId($familyIds)->filterByStatus(['queued', 'sending']));
         }
 
         if ($personIds !== []) {
-            self::recordBlocker(
-                $blockers,
-                self::outsideBatch(Person2group2roleP2g2rQuery::create()->filterByPersonId($personIds), $id)->exists($connection),
-                gettext('group memberships for these people')
+            $add('membership', gettext('group memberships for these people'), true, static fn () => self::outsideBatch(Person2group2roleP2g2rQuery::create()->filterByPersonId($personIds), $id));
+            $add(
+                'event',
+                gettext('events that list these people as a contact'),
+                false,
+                static fn () => EventQuery::create()->filterByPrimaryContactPersonId($personIds),
+                static fn () => EventQuery::create()->filterBySecondaryContactPersonId($personIds),
             );
-            self::recordBlocker(
-                $blockers,
-                EventQuery::create()->filterByPrimaryContactPersonId($personIds)->exists($connection)
-                    || EventQuery::create()->filterBySecondaryContactPersonId($personIds)->exists($connection),
-                gettext('events that list these people as a contact')
-            );
-            self::recordBlocker(
-                $blockers,
-                EmailLogQuery::create()->filterByPerId($personIds)->filterByStatus(['queued', 'sending'])->exists($connection),
-                gettext('queued emails for these people')
-            );
+            $add('email', gettext('queued emails for these people'), false, static fn () => EmailLogQuery::create()->filterByPerId($personIds)->filterByStatus(['queued', 'sending']));
         }
 
         if ($groupIds !== []) {
-            self::recordBlocker(
-                $blockers,
-                self::outsideBatch(Person2group2roleP2g2rQuery::create()->filterByGroupId($groupIds), $id)->exists($connection),
-                gettext('group memberships in these groups')
-            );
-            self::recordBlocker(
-                $blockers,
-                EventAudienceQuery::create()->filterByGroupId($groupIds)->exists($connection),
-                gettext('event audiences for these groups')
-            );
-            self::recordBlocker(
-                $blockers,
-                EventTypeQuery::create()->filterByGroupId($groupIds)->exists($connection),
-                gettext('event types linked to these groups')
-            );
-            self::recordBlocker(
-                $blockers,
-                VolunteerScheduleQuery::create()->filterByGroupId($groupIds)->exists($connection),
-                gettext('volunteer schedules for these groups')
-            );
-            self::recordBlocker(
-                $blockers,
-                VolunteerTeamQuery::create()->filterByClassGroupId($groupIds)->exists($connection),
-                gettext('volunteer teams for these groups')
-            );
+            $add('membership', gettext('group memberships in these groups'), true, static fn () => self::outsideBatch(Person2group2roleP2g2rQuery::create()->filterByGroupId($groupIds), $id));
+            $add('audience', gettext('event audiences for these groups'), false, static fn () => EventAudienceQuery::create()->filterByGroupId($groupIds));
+            $add('eventType', gettext('event types linked to these groups'), false, static fn () => EventTypeQuery::create()->filterByGroupId($groupIds));
+            $add('ministry', gettext('volunteer schedules for these groups'), false, static fn () => VolunteerScheduleQuery::create()->filterByGroupId($groupIds));
+            $add('ministry', gettext('volunteer teams for these groups'), false, static fn () => VolunteerTeamQuery::create()->filterByClassGroupId($groupIds));
         }
 
         if ($roleListIds !== []) {
-            self::recordBlocker(
-                $blockers,
-                self::outsideBatch(GroupQuery::create()->filterByRoleListId($roleListIds), $id)->exists($connection),
-                gettext('groups that use these roles')
-            );
+            $add('group', gettext('groups that use these roles'), true, static fn () => self::outsideBatch(GroupQuery::create()->filterByRoleListId($roleListIds), $id));
         }
 
         if ($fundIds !== []) {
-            self::recordBlocker(
-                $blockers,
-                self::outsideBatch(PledgeQuery::create()->filterByFundId($fundIds)->filterByPledgeOrPayment('Pledge'), $id)->exists($connection),
-                gettext('pledges in these funds')
-            );
-            self::recordBlocker(
-                $blockers,
-                self::outsideBatch(PledgeQuery::create()->filterByFundId($fundIds)->filterByPledgeOrPayment('Payment'), $id)->exists($connection),
-                gettext('payments in these funds')
-            );
-            $fundraisers = FundRaiserQuery::create()->filterByFundId($fundIds)->orderByTitle()->find($connection)->getColumnValues('Title');
-            self::recordBlocker(
-                $blockers,
-                $fundraisers !== [],
-                sprintf(gettext('fundraisers that use these funds (%s)'), implode(', ', $fundraisers))
-            );
+            $add('gift', gettext('pledges in these funds'), true, static fn () => self::outsideBatch($gifts('Pledge')->filterByFundId($fundIds), $id));
+            $add('gift', gettext('payments in these funds'), true, static fn () => self::outsideBatch($gifts('Payment')->filterByFundId($fundIds), $id));
+            $add('fundraiser', gettext('fundraisers that use these funds (%s)'), false, static fn () => FundRaiserQuery::create()->filterByFundId($fundIds));
         }
 
-        return $blockers;
+        return $checks;
     }
 
     /**
-     * @param list<string> $blockers
+     * Names and links for blocking rows, looking related records up in bulk.
+     *
+     * @param list<object> $rows
+     * @return list<array{name: string, url: string}>
      */
-    private static function recordBlocker(array &$blockers, bool $blocked, string $label): void
+    private static function blockerItems(string $type, array $rows, ConnectionInterface $connection): array
     {
-        if ($blocked) {
-            $blockers[] = $label;
+        $root = SystemURLs::getRootPath();
+        $byId = static function (ModelCriteria $query, array $ids) use ($connection): array {
+            $found = [];
+            $ids = array_values(array_unique(array_filter(array_map(intval(...), $ids))));
+            if ($ids !== []) {
+                foreach ($query->filterById($ids)->find($connection) as $record) {
+                    $found[(int) $record->getId()] = $record;
+                }
+            }
+
+            return $found;
+        };
+
+        $people = $families = $groups = $events = [];
+        if ($type === 'membership' || $type === 'email') {
+            $people = $byId(PersonQuery::create(), array_map(
+                static fn ($row) => $type === 'email' ? $row->getPerId() : $row->getPersonId(),
+                $rows,
+            ));
         }
+        if ($type === 'membership') {
+            $groups = $byId(GroupQuery::create(), array_map(static fn ($row) => $row->getGroupId(), $rows));
+        }
+        if ($type === 'gift' || $type === 'email') {
+            $families = $byId(FamilyQuery::create(), array_map(static fn ($row) => $row->getFamId(), $rows));
+        }
+        if ($type === 'audience') {
+            $events = $byId(EventQuery::create(), array_map(static fn ($row) => $row->getEventId(), $rows));
+        }
+
+        $items = [];
+        foreach ($rows as $row) {
+            switch ($type) {
+                case 'person':
+                    $item = [$row->getFullName(), $row->getViewURI()];
+                    break;
+                case 'group':
+                    $item = [$row->getName(), $row->getViewURI()];
+                    break;
+                case 'gift':
+                    $family = $families[(int) $row->getFamId()] ?? null;
+                    $item = [
+                        implode(' · ', array_filter([
+                            $family?->getName(),
+                            DateTimeUtils::formatDate($row->getDate()),
+                            CurrencyFormatter::format((float) $row->getAmount()),
+                        ])),
+                        $root . '/finance/' . strtolower($row->getPledgeOrPayment()) . '/' . rawurlencode((string) $row->getGroupKey()),
+                    ];
+                    break;
+                case 'membership':
+                    $person = $people[(int) $row->getPersonId()] ?? null;
+                    $group = $groups[(int) $row->getGroupId()] ?? null;
+                    $item = [
+                        implode(' · ', array_filter([$person?->getFullName(), $group?->getName()])),
+                        $person?->getViewURI() ?? $group?->getViewURI(),
+                    ];
+                    break;
+                case 'event':
+                    $item = [$row->getTitle(), $row->getViewURI()];
+                    break;
+                case 'audience':
+                    $event = $events[(int) $row->getEventId()] ?? null;
+                    $item = [$event?->getTitle(), $event?->getViewURI()];
+                    break;
+                case 'eventType':
+                    $item = [$row->getName(), $root . '/event/types/' . $row->getId()];
+                    break;
+                case 'ministry':
+                    $item = [$row->getName(), $root . '/ministries/' . $row->getMinistryId()];
+                    break;
+                case 'fundraiser':
+                    $item = [$row->getTitle(), $root . '/fundraiser/editor/' . $row->getId()];
+                    break;
+                case 'email':
+                    $owner = $people[(int) $row->getPerId()] ?? null;
+                    $family = $families[(int) $row->getFamId()] ?? null;
+                    $item = [
+                        implode(' · ', array_filter([$owner?->getFullName() ?? $family?->getName(), $row->getSubject()])),
+                        $owner?->getViewURI() ?? $family?->getViewURI(),
+                    ];
+                    break;
+                default:
+                    continue 2;
+            }
+            if ($item[1] !== null) {
+                $items[$item[1] . '|' . $item[0]] = ['name' => (string) $item[0], 'url' => $item[1]];
+            }
+        }
+
+        return array_values($items);
     }
 
     private static function outsideBatch(ModelCriteria $query, int $id): ModelCriteria
