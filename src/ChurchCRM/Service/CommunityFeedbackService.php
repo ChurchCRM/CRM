@@ -23,15 +23,15 @@ use ChurchCRM\Utils\LoggerUtils;
  */
 class CommunityFeedbackService
 {
-    private const MAX_ITEMS = 20;
+    private const int MAX_ITEMS = 20;
 
-    private const CACHE_SECONDS = 300;
+    private const int CACHE_SECONDS = 300;
 
-    private const CACHE_NAME = 'community-feedback';
+    private const string CACHE_NAME = 'community-feedback';
 
-    private const DISCUSSION_URL_PATTERN = '/^https:\/\/github\.com\/ChurchCRM\/CRM\/discussions\/\d+$/';
+    private const string DISCUSSION_URL_PATTERN = '/^https:\/\/github\.com\/ChurchCRM\/CRM\/discussions\/\d+$/';
 
-    private const TRACKING_URL_PATTERN = '/^https:\/\/github\.com\/ChurchCRM\/CRM\/(issues|pull)\/\d+$/';
+    private const string TRACKING_URL_PATTERN = '/^https:\/\/github\.com\/ChurchCRM\/CRM\/(issues|pull)\/\d+$/';
 
     /**
      * @return array{count: int, items: array<int, array{id: string, title: string, summary: string, category: string, discussionUrl: ?string, stage: string, trackingUrl: ?string, statusNote: ?string, expiresAt: ?string}>}

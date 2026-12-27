@@ -76,7 +76,7 @@ Comment volume is not a review topic. Wrong or essay comments can be deleted; th
 
 When a PR fixes a problem that exists on `master`, a gap that would otherwise be a hard block does not block it. List the gap under **Not blocking**, draft a follow-up issue for it, and post the review as Comment. Create the issue when the maintainer says to post, and link it in the review.
 
-Still a hard block: the PR itself introduces a security hole, widens access, or loses or destroys data.
+Harm introduced by the PR still blocks, even in an edge case. A feature or bug fix with no new or updated tests also blocks.
 
 ### Locale-sensitive values
 

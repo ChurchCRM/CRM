@@ -17,6 +17,7 @@ use ChurchCRM\Service\DatabaseBelowMinimumException;
 use ChurchCRM\Service\DatabaseVersionService;
 use ChurchCRM\Service\SystemService;
 use ChurchCRM\Service\LocaleService;
+use ChurchCRM\Service\PhotoStorageService;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Utils\SQLImportException;
 use Ramsey\Uuid\Uuid;
@@ -44,14 +45,14 @@ use Propel\Runtime\ServiceContainer\ServiceContainerInterface;
 class Bootstrapper
 {
     // Constants for magic values
-    private const DEFAULT_MYSQL_PORT = 3306;
-    private const LOCALE_DOMAIN = 'messages';
-    private const SESSION_PREFIX = 'CRM-';
-    private const DEFAULT_CHARSET = 'utf8mb4';
-    private const PROPEL_CONFIG_VERSION = 2; // Perpl ORM configuration version
-    private const LOCALHOST_IDENTIFIER = 'localhost';
-    private const REBUILD_RETRY_SECONDS = 5;
-    private const DATABASE_RETRY_SECONDS = 30;
+    private const int DEFAULT_MYSQL_PORT = 3306;
+    private const string LOCALE_DOMAIN = 'messages';
+    private const string SESSION_PREFIX = 'CRM-';
+    private const string DEFAULT_CHARSET = 'utf8mb4';
+    private const int PROPEL_CONFIG_VERSION = 2; // Perpl ORM configuration version
+    private const string LOCALHOST_IDENTIFIER = 'localhost';
+    private const int REBUILD_RETRY_SECONDS = 5;
+    private const int DATABASE_RETRY_SECONDS = 30;
     
     private static ?ConnectionManagerSingle $manager = null;
     private static ?string $dbClassName = null;
@@ -227,7 +228,8 @@ class Bootstrapper
                         // Issue 2 fix: log the full exception detail but store only a generic
                         // message in session — the error page is unauthenticated, so we must
                         // not expose SQL, table names, or filesystem paths.
-                        self::$bootStrapLogger->error('Database auto-upgrade failed: ' . $e->getMessage(), ['exception' => $e]);
+                        // UpgradeService already reported this failure to telemetry.
+                        self::$bootStrapLogger->error('Database auto-upgrade failed', ['exception' => $e, 'telemetry' => false]);
                         $_SESSION['dbUpgradeError'] = gettext('An automatic database upgrade was attempted but failed. Please check the server logs or contact your system administrator.');
                         RedirectUtils::redirect('external/system/db-upgrade');
                     }
@@ -235,10 +237,10 @@ class Bootstrapper
             } else {
                 // DB version is newer than software — user must upgrade the software
                 $requestUri = $_SERVER['REQUEST_URI'] ?? $_SERVER['SCRIPT_NAME'] ?? '';
-                $isOnUpgradePage = (strpos($requestUri, '/external/system') !== false);
+                $isOnUpgradePage = str_contains($requestUri, '/external/system');
 
                 if (!$isOnUpgradePage) {
-                    self::$bootStrapLogger->warning("Database ($dbVersion) is newer than software ($softwareVersion); redirecting to version mismatch page");
+                    self::$bootStrapLogger->warning('Database is newer than software; redirecting to version mismatch page', ['dbVersion' => $dbVersion, 'softwareVersion' => $softwareVersion]);
                     RedirectUtils::redirect('external/system/db-upgrade');
                 }
             }
@@ -256,17 +258,16 @@ class Bootstrapper
 
         // One-time install provenance: a channel that cannot write config itself
         // (Docker, a hosting panel) names itself via CHURCHCRM_INSTALL_SOURCE.
-        TelemetryService::restorePreservedInstallSource();
         TelemetryService::stampInstallSourceFromEnvironment();
 
         if ($installedByWizard) {
             TelemetryService::stampWizardInstallSource();
         }
 
-        TelemetryService::syncLifecycle();
+        TelemetryService::captureHeartbeat();
 
         if ($schemaInstalled) {
-            TelemetryService::captureSchemaInstalled($installedByWizard);
+            TelemetryService::captureSetupCompleted($installedByWizard);
         }
 
         LoggerUtils::resetAppLoggerLevel();
@@ -307,7 +308,7 @@ class Bootstrapper
     {
         // Log the error if logger is available
         if (self::$bootStrapLogger) {
-            self::$bootStrapLogger->error("Bootstrap failure in {$context}: " . $e->getMessage(), [
+            self::$bootStrapLogger->error('Bootstrap failure', [
                 'exception' => $e,
                 'context' => $context
             ]);
@@ -378,7 +379,7 @@ class Bootstrapper
         $userLocale = "";
         try {
             $userLocale =  AuthenticationManager::getCurrentUser()->getSetting("ui.locale");
-        } catch (\Exception $ex) {
+        } catch (\Exception) {
             //maybe user is logged in
         }
         return new LocaleInfo(SystemConfig::getValue('sLanguage'), $userLocale);
@@ -453,7 +454,7 @@ class Bootstrapper
             self::$bootStrapLogger->debug("Setting local text domain bind to: " . $sLocaleDir);
             
             if (!is_dir($sLocaleDir)) {
-                self::$bootStrapLogger->warning("Locale directory does not exist: " . $sLocaleDir);
+                self::$bootStrapLogger->warning('Locale directory does not exist', ['directory' => $sLocaleDir]);
             }
             
             bind_textdomain_codeset($domain, 'UTF-8');
@@ -462,7 +463,7 @@ class Bootstrapper
             self::$bootStrapLogger->debug("Locale configuration complete");
             
         } catch (\Exception $e) {
-            self::$bootStrapLogger->error("Locale configuration failed: " . $e->getMessage());
+            self::$bootStrapLogger->error('Locale configuration failed', ['exception' => $e]);
             // Continue with default locale settings
         }
     }
@@ -478,7 +479,7 @@ class Bootstrapper
         if (!SystemConfig::isInitialized()) {
             SystemConfig::init();
         }
-        LoggerUtils::getAppLogger()->error("ERROR connecting to database at '" . self::$databaseServerName . "' on port '" . $portDisplay . "' as user '" . self::$databaseUser . "' -  MySQL Error: '" . $error . "'");
+        LoggerUtils::getAppLogger()->error('Database connection failed', ['host' => self::$databaseServerName, 'port' => $portDisplay, 'user' => self::$databaseUser, 'error' => $error]);
         $reason = TelemetryService::databaseFailureReason($errorCode);
         require_once __DIR__ . '/../errors/template.php';
         standaloneActivateLocale();
@@ -518,7 +519,7 @@ class Bootstrapper
                 try {
                     $ready = LiveSchemaSetAside::recoverAbandoned();
                 } catch (\Throwable $e) {
-                    self::$bootStrapLogger->error('Could not finish an interrupted restore: ' . $e->getMessage());
+                    self::$bootStrapLogger->error('Could not finish an interrupted restore', ['exception' => $e]);
                     $ready = false;
                 }
                 if (!$ready) {
@@ -544,7 +545,7 @@ class Bootstrapper
             }
             self::connectionFailure($cause->getMessage(), TelemetryService::databaseErrorCode($cause));
         } catch (\PDOException $e) {
-            self::$bootStrapLogger->error("Database check failed: " . $e->getMessage());
+            self::$bootStrapLogger->error('Database check failed', ['exception' => $e]);
             require_once __DIR__ . '/../errors/template.php';
             standaloneActivateLocale();
             self::systemFailure(InputUtils::escapeHTML(gettext('ChurchCRM could not read the database. Check the database name and user permissions with your web host.')), gettext('Database Access Failed'), 'database_access_failed');
@@ -583,7 +584,7 @@ class Bootstrapper
             $rebuilding = SchemaRebuildLock::isHeld();
         } catch (\Throwable $lockError) {
             try {
-                self::$bootStrapLogger?->warning('Could not check schema rebuild lock: ' . $lockError->getMessage());
+                self::$bootStrapLogger?->warning('Could not check schema rebuild lock', ['exception' => $lockError]);
             } catch (\Throwable $logError) {
                 error_log('Could not check schema rebuild lock: ' . $lockError->getMessage() . ' (log failed: ' . $logError->getMessage() . ')');
             }
@@ -621,7 +622,7 @@ class Bootstrapper
         self::$initialized = true;
     }
 
-    /** Once per blocked session; lifecycle sync keeps the heartbeat going when the config table is readable. */
+    /** Once per blocked session. */
     private static function reportUnsupportedDatabase(string $message): void
     {
         if (PHP_SAPI !== 'cli') {
@@ -633,12 +634,15 @@ class Bootstrapper
             }
         }
         try {
-            TelemetryService::captureInstallFailure('database_below_minimum', SystemService::getDBServerVersion());
             if (SystemConfig::isInitialized()) {
-                TelemetryService::syncLifecycle();
+                // An existing church that cannot move to the new release.
+                TelemetryService::captureUpgradeFailure(VersionUtils::getInstalledVersion(), 'database_below_minimum');
+                TelemetryService::captureHeartbeat();
+            } else {
+                TelemetryService::captureInstallFailure('database_below_minimum', SystemService::getDBServerVersion());
             }
         } catch (\Throwable $e) {
-            self::$bootStrapLogger->warning('Telemetry for the blocked database failed: ' . $e->getMessage());
+            self::$bootStrapLogger->warning('Telemetry for the blocked database failed', ['exception' => $e]);
         }
     }
 
@@ -698,6 +702,8 @@ class Bootstrapper
             $version->setUpdateEnd(new \DateTime());
             $version->save($connection);
         });
+        // Record numbers start again at 1, so a leftover 1.jpg would show on the new person 1.
+        PhotoStorageService::deleteAll();
         self::$bootStrapLogger->info("Installed ChurchCRM Schema version: " . VersionUtils::getInstalledVersion());
     }
     /**
@@ -821,9 +827,7 @@ class Bootstrapper
 
     private static function buildConnectionManagerConfig(): array
     {
-        if (self::$databasePort === null) {
-            self::$databasePort = self::DEFAULT_MYSQL_PORT;
-        }
+        self::$databasePort ??= self::DEFAULT_MYSQL_PORT;
         return [
             'dsn' => Bootstrapper::getDSN(),
             'user' => self::$databaseUser,
@@ -881,10 +885,17 @@ class Bootstrapper
                 . "\n### Log\n\nThe ChurchCRM log records the specific reason. Paste the matching lines here, with names removed: " . standaloneLoggingDocsUrl() . "\n";
             renderErrorPage($rootPath, $title, '❌', 'danger', $content, $issueBody, $refreshSeconds);
         } catch (\Throwable) {
-            echo '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' . gettext('ChurchCRM Error') . '</title></head><body><h1>' . gettext('ChurchCRM Error') . '</h1><p>' . $message . '</p></body></html>';
+            echo self::systemFailureFallbackHtml($message, $refreshSeconds);
         }
         exit();
     }
+    
+        private static function systemFailureFallbackHtml(string $message, int $refreshSeconds): string
+        {
+        $refreshTag = $refreshSeconds > 0 ? '<meta http-equiv="refresh" content="' . $refreshSeconds . '">' : '';
+
+        return '<!DOCTYPE html><html><head><meta charset="utf-8">' . $refreshTag . '<title>' . gettext('ChurchCRM Error') . '</title></head><body><h1>' . gettext('ChurchCRM Error') . '</h1><p>' . $message . '</p></body></html>';
+        }
 
     public static function isDBCurrent(): bool
     {

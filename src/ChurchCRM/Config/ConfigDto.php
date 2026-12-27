@@ -6,19 +6,19 @@ namespace ChurchCRM\Config;
  * Data Transfer Object for configuration values.
  * Provides type-safe access to ChurchCRM configuration.
  */
-final class ConfigDto
+final readonly class ConfigDto
 {
     /** @param string[] $urls All URLs from Config.php — $URL[0] is primary; $URL[1..n] are alternates */
     public function __construct(
-        public readonly string $dbServerName,
-        public readonly string $dbServerPort,
-        public readonly string $dbName,
-        public readonly string $dbUser,
-        public readonly string $dbPassword,
-        public readonly string $rootPath,
-        public readonly array  $urls,
-        public readonly bool $installedByWizard = false,
-        public readonly ?string $setupLocale = null,
+        public string $dbServerName,
+        public string $dbServerPort,
+        public string $dbName,
+        public string $dbUser,
+        public string $dbPassword,
+        public string $rootPath,
+        public array  $urls,
+        public bool $installedByWizard = false,
+        public ?string $setupLocale = null,
     ) {}
 
     public function getDbServerName(): string

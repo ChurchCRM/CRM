@@ -13,7 +13,7 @@ use ChurchCRM\Utils\InputUtils;
  * 'activity' (everything except notes, no Notes chip).
  */
 
-$timelineScope = $timelineScope ?? 'all';
+$timelineScope ??= 'all';
 if ($timelineScope !== 'all') {
     $timeline = array_values(array_filter(
         $timeline,
