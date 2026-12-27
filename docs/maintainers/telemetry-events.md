@@ -28,7 +28,7 @@ The fleet scripts (`fleet_pull.py`, `render_fleet_report.py`) live outside this 
 |-------|---------|----------------------------|-------|--------|
 | `install_observed` | First lifecycle sync of an install with no covered version | lifecycle + `plugins_installed`, `plugins_active`, `plugins_custom_count`, `unconfigured_id` (when it differs from the install ID) | every level | Once per version change; acknowledged send stores `sTelemetryLifecycleVersion` |
 | `upgrade_completed` | Lifecycle sync finds the installed version differs from the covered version | lifecycle + plugin properties + `from_version` | every level | Same as above |
-| `heartbeat` | Lifecycle sync on a request | lifecycle + `telemetry_level`, `active_users_bucket` (`0`, `1`, `2-5`, `6+`; absent when the count is unavailable) | every level | One per UTC day (`sTelemetryHeartbeatDate`), claimed after acknowledgement |
+| `heartbeat` | Lifecycle sync on a request | lifecycle + `telemetry_level`, `active_users_bucket` (`0`, `1`, `2-5`, `6+`; absent when the count is unavailable); on Monday UTC also `plugins_installed`, `plugins_active`, `plugins_custom_count` | every level | One per UTC day (`sTelemetryHeartbeatDate`), claimed after acknowledgement |
 | `setup_started` | Setup wizard first render | lifecycle + `locale` (rendered locale) | every level | Once per install (milestone file) |
 | `setup_completed` | Schema built into an empty database by any install method, except after Start Fresh | lifecycle + `setup_method` (`wizard`, `env`, `installer`) + `unconfigured_id` | every level | Once per install |
 | `start_fresh_completed` | Schema built after Start Fresh | lifecycle | every level | Once per install |

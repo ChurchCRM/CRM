@@ -546,6 +546,8 @@ $prereqRow = static function ($prerequisite) use ($appPrereqs): void {
                                 <tr><td><?= gettext('Time zone and whether installed in a subdirectory') ?></td><td><?= gettext('Understand deployments') ?></td></tr>
                                 <tr><td><?= gettext('People and family counts as ranges, including empty tables') ?></td><td><?= gettext('Understand church size without sending records') ?></td></tr>
                                 <tr><td><?= gettext('Sent on install and upgrade: approved plugin IDs, which are active, and a count of other plugins') ?></td><td><?= gettext('Understand plugin usage') ?></td></tr>
+                                <tr><td><?= gettext('Plugin details are also sent each Monday (UTC) at both sharing levels') ?></td><td><?= gettext('Keep plugin usage current') ?></td></tr>
+                                <tr><td><?= gettext('Telemetry sharing level') ?></td><td><?= gettext('Record whether Default or Full sharing is selected') ?></td></tr>
                                 <tr><td><?= gettext('Install and upgrade problems: failed checks, missing or changed release files, database errors') ?></td><td><?= gettext('Fix installation and upgrade failures') ?></td></tr>
                                 <tr><td><?= gettext('Denied access: page pattern, required permission and permission flags') ?></td><td><?= gettext('Find permission problems') ?></td></tr>
                                 <tr><td><?= gettext('Install source and container engine') ?></td><td><?= gettext('Understand how ChurchCRM is installed and run') ?></td></tr>
