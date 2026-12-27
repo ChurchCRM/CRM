@@ -101,6 +101,9 @@ class SystemURLs
     // check if bLockURL is set and if so if the current page is accessed via an allowed URL
     // including the desired protocol, hostname, and path.
     // An array of authorized URL's is specified in Config.php in the $URL array
+    /**
+     * @param array<int, mixed> $URL
+     */
     public static function checkAllowedURL($bLockURL, array $URL): void
     {
         if (isset($bLockURL) && ($bLockURL === true)) {
@@ -114,7 +117,7 @@ class SystemURLs
             $validURL = false;
             foreach ($URL as $value) {
                 $base = substr($value, 0, -strlen('/'));
-                if (strpos($currentURL, (string) $value) === 0) {
+                if (str_starts_with($currentURL, (string) $value)) {
                     $validURL = true;
                     break;
                 }

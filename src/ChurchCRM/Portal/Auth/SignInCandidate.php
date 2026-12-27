@@ -9,16 +9,16 @@ use ChurchCRM\model\ChurchCRM\Person;
  * design §4, the email rule). Either a person who may sign in, or a refusal
  * for the audit, with the person it concerns when there is exactly one.
  */
-final class SignInCandidate
+final readonly class SignInCandidate
 {
     /**
      * @param int[] $matchedPersonIds everyone whose personal email matched, for the office notice
      */
     private function __construct(
-        public readonly string $email,
-        public readonly ?Person $person,
-        public readonly ?SignInReason $refusal,
-        public readonly array $matchedPersonIds,
+        public string $email,
+        public ?Person $person,
+        public ?SignInReason $refusal,
+        public array $matchedPersonIds,
     ) {
     }
 

@@ -26,6 +26,7 @@ Run `node scripts/dev/pr-review-prepass.js <PR>` first (Token discipline, rule 4
 - Draft in chat first. Do not post until a maintainer says to post.
 - Do not approve. Do not merge.
 - Hard blocks → Request changes. Everything else → Comment.
+- Harm blocks even in an edge case (data loss, wrong money, a workflow a church cannot complete, or a security or permission regression). A feature or bug fix with no new or updated tests also blocks under the [maintainer gates](../churchcrm/maintainer-review-gates.md#hard-blocks--request-changes). Apply the ROI definition in `AGENTS.md` after checking those gates. Low-ROI findings are review notes at most.
 - Every draft includes the church-user impact line from `pr-review.md` Phase 6.
 - UI changes: require a tablet/mobile manual pass. Ask for screenshots if they exist. Do not block only because shots are missing.
 - UI changes: check `playwright/` for anything the diff removes or renames (ids, routes, settings, labels). Request changes if a spec or video would break; a missing new capture is only a follow-up.

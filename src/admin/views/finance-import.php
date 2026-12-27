@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\FinanceImportCsv;
@@ -516,7 +517,7 @@ $revision = $draft['revision'] ?? '';
                     </form>
                 <?php elseif ($step === 7): ?>
                     <div class="btn-list">
-                        <?php if (isset($result['batchId'])): ?>
+                        <?php if (isset($result['batchId']) && AuthenticationManager::getCurrentUser()->isAdmin()): ?>
                             <a class="btn btn-primary" id="finance-import-check" href="<?= $attr(SystemURLs::getRootPath() . '/admin/import/batches/' . (int) $result['batchId']) ?>"><?= gettext('Check Import') ?></a>
                         <?php endif; ?>
                         <a class="btn" href="<?= $attr($url) ?>"><?= gettext('Close Summary') ?></a>

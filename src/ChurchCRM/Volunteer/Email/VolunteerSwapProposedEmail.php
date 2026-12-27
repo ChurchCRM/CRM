@@ -11,10 +11,6 @@ namespace ChurchCRM\Volunteer\Email;
  */
 class VolunteerSwapProposedEmail extends BaseVolunteerEmail
 {
-    private string $proposerName;
-
-    private string $substituteName;
-
     /**
      * @param string[] $toAddresses
      */
@@ -22,12 +18,9 @@ class VolunteerSwapProposedEmail extends BaseVolunteerEmail
         array $toAddresses,
         string $recipientName,
         VolunteerEmailContext $context,
-        string $proposerName,
-        string $substituteName
+        private readonly string $proposerName,
+        private readonly string $substituteName
     ) {
-        $this->proposerName = $proposerName;
-        $this->substituteName = $substituteName;
-
         parent::__construct($toAddresses, $recipientName, $context);
     }
 

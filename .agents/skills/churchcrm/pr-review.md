@@ -233,6 +233,7 @@ Use the output block in `maintainer-review-gates.md`. The GitHub body starts wit
 
 - Hard blocks → `REQUEST_CHANGES`
 - Follow-ups only → `COMMENT`
+- Harm blocks even in an edge case (data loss, wrong money, a workflow a church cannot complete, or a security or permission regression). A feature or bug fix with no new or updated tests also blocks under the [maintainer gates](maintainer-review-gates.md#hard-blocks--request-changes). Apply the ROI definition in `AGENTS.md` after checking those gates. Low-ROI findings are review notes at most.
 - Leave `--approve` and merge to maintainers
 - Be thankful and keep to comments that pay for themselves
 - You may say old PRs with blocking issues may be closed for inactivity, without naming a timeline

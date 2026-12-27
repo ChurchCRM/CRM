@@ -20,7 +20,7 @@ class Burundi extends AbstractProvider
     /**
      * Estimated Gregorian dates for Eid al-Fitr, keyed by year.
      */
-    private const EID_AL_FITR_DATES = [
+    private const array EID_AL_FITR_DATES = [
         2024 => '04-10',
         2025 => '03-31',
         2026 => '03-20',
@@ -37,8 +37,6 @@ class Burundi extends AbstractProvider
 
     /**
      * Initialize all fixed and movable public holidays for Burundi.
-     *
-     * @return void
      */
     public function initialize(): void
     {
@@ -146,7 +144,6 @@ class Burundi extends AbstractProvider
      * Add Eid al-Fitr if an estimated date is available for this year.
      *
      * @param DateTimeZone $tz Timezone instance.
-     * @return void
      */
     private function addEidAlFitr(DateTimeZone $tz): void
     {

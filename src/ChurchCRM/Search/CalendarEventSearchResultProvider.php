@@ -47,7 +47,7 @@ class CalendarEventSearchResultProvider extends BaseSearchResultProvider
                 }
             }
         } catch (\Exception $e) {
-            LoggerUtils::getAppLogger()->warning($e->getMessage());
+            LoggerUtils::getAppLogger()->warning('Calendar event search failed', ['exception' => $e]);
         }
 
         return $searchResults;

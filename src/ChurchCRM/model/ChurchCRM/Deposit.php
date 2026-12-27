@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\model\ChurchCRM;
 
+use ChurchCRM\data\CashDenominations;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\Base\Deposit as BaseDeposit;
 use ChurchCRM\model\ChurchCRM\DepositQuery;
@@ -48,6 +49,8 @@ class Deposit extends BaseDeposit
             ->filterByDepId($this->getId())
             ->filterByPledgeOrPayment(Pledge::TYPE_PLEDGE)
             ->update(['DepId' => null], $con);
+
+        PledgeDenominationQuery::create()->filterByDepId($this->getId())->delete($con);
 
         return true;
     }
@@ -120,7 +123,7 @@ class Deposit extends BaseDeposit
             '<SEVERITY>INFO' . PHP_EOL .
             '</STATUS>' . PHP_EOL .
             '<STMTRS>' . PHP_EOL .
-            '<CURDEF>USD' . PHP_EOL .
+            '<CURDEF>' . CashDenominations::churchCurrencyCode() . PHP_EOL .
             '<BANKACCTFROM>' . PHP_EOL .
             '<BANKID>000000000' . PHP_EOL .
             '<ACCTID>' . $accountId . PHP_EOL .
