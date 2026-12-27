@@ -550,7 +550,7 @@ class VolunteerMinistryService
             $removedAssignments = $occurrenceIds === []
                 ? 0
                 : VolunteerAssignmentQuery::create()
-                    ->filterByOccurrenceId(array_map('intval', $occurrenceIds), Criteria::IN)
+                    ->filterByOccurrenceId(array_map(intval(...), $occurrenceIds), Criteria::IN)
                     ->delete($connection);
 
             $scopeQuery = VolunteerScopeQuery::create()
@@ -1203,7 +1203,7 @@ class VolunteerMinistryService
 
         $team = $position->getTeam();
         $class = $team?->getClassGroup();
-        $qualifiedPersonIds = $class === null ? [] : array_map('intval', VolunteerQualificationQuery::create()
+        $qualifiedPersonIds = $class === null ? [] : array_map(intval(...), VolunteerQualificationQuery::create()
             ->filterByPositionId($positionId)
             ->filterByActive(true)
             ->select(['PersonId'])
@@ -1461,7 +1461,7 @@ class VolunteerMinistryService
         }
 
         $positions = [];
-        foreach (array_unique(array_map('intval', $positionIds)) as $positionId) {
+        foreach (array_unique(array_map(intval(...), $positionIds)) as $positionId) {
             $position = VolunteerPositionQuery::create()->findPk($positionId);
             if ($position === null || (int) $position->getTeamId() !== $teamId) {
                 throw VolunteerException::invalid(gettext('Only positions of this team can be checked'));
@@ -1746,7 +1746,7 @@ class VolunteerMinistryService
      */
     public function countGroupMembers(array $groupIds): array
     {
-        $counts = array_fill_keys(array_map('intval', $groupIds), 0);
+        $counts = array_fill_keys(array_map(intval(...), $groupIds), 0);
         if ($groupIds === []) {
             return $counts;
         }
@@ -2043,7 +2043,7 @@ class VolunteerMinistryService
      */
     public function countPositionsByTeam(array $teamIds): array
     {
-        $counts = array_fill_keys(array_map('intval', $teamIds), 0);
+        $counts = array_fill_keys(array_map(intval(...), $teamIds), 0);
         if ($teamIds === []) {
             return $counts;
         }
@@ -2072,7 +2072,7 @@ class VolunteerMinistryService
      */
     private function tally(array $ministryIds, ModelCriteria $query): array
     {
-        $counts = array_fill_keys(array_map('intval', $ministryIds), 0);
+        $counts = array_fill_keys(array_map(intval(...), $ministryIds), 0);
         if ($ministryIds === []) {
             return $counts;
         }
@@ -2224,7 +2224,7 @@ class VolunteerMinistryService
      */
     private function idsOf(ModelCriteria $query): array
     {
-        return array_map('intval', $query->select('Id')->find()->toArray());
+        return array_map(intval(...), $query->select('Id')->find()->toArray());
     }
 
     /**

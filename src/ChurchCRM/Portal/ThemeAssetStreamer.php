@@ -112,7 +112,7 @@ class ThemeAssetStreamer
         }
 
         $url = SystemURLs::getRootPath() . '/portal/theme/' . rawurlencode($resolvedTheme) . '/'
-            . implode('/', array_map('rawurlencode', explode('/', $path)));
+            . implode('/', array_map(rawurlencode(...), explode('/', $path)));
 
         if ($resolved === null) {
             return $url;

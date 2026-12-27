@@ -81,7 +81,7 @@ class LabelSheetService
      */
     public static function fontStyle(string $fontName): array
     {
-        $words = array_map('mb_strtolower', preg_split('/\s+/', trim($fontName)) ?: []);
+        $words = array_map(mb_strtolower(...), preg_split('/\s+/', trim($fontName)) ?: []);
 
         return [
             'family' => self::CSS_FAMILIES[$words[0] ?? ''] ?? 'sans-serif',
@@ -257,7 +257,7 @@ class LabelSheetService
     public static function fitCell(array $cell, float $labelWidth, float $labelHeight, int $fontSize): array
     {
         $lines = explode("\n", (string) $cell['text']);
-        $longest = max(array_map('mb_strlen', $lines));
+        $longest = max(array_map(mb_strlen(...), $lines));
         $size = self::fitFontSize($cell['size'] ?? $fontSize, $longest, $labelWidth - 5);
         $tallest = (int) floor(($labelHeight - 4) / (count($lines) * 1.2 * 0.3528));
         $cell['size'] = max(4, min($size, $tallest));

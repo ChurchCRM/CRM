@@ -480,7 +480,7 @@ class PeopleReportService
             }
         }
 
-        return array_map('array_values', $entries);
+        return array_map(array_values(...), $entries);
     }
 
     /**
@@ -586,7 +586,7 @@ class PeopleReportService
             ->select('PersonId')
             ->find()
             ->toArray();
-        $attended = array_values(array_unique(array_map('intval', $attended)));
+        $attended = array_values(array_unique(array_map(intval(...), $attended)));
 
         // A follow-up list: deceased people are left out, as mailing labels already do.
         $query = PersonQuery::create()->filterByLiving()->leftJoinWithFamily()->orderByLastName()->orderByFirstName();

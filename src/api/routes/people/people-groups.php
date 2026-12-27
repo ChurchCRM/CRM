@@ -1210,7 +1210,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
         }
         $roleID = (int) $rawRoleId;
         $personIds = array_values(array_unique(array_filter(
-            array_map('intval', $rawPersonIds),
+            array_map(intval(...), $rawPersonIds),
             fn (int $id): bool => $id > 0
         )));
         if ($personIds === []) {

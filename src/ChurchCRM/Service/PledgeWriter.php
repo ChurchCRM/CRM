@@ -214,7 +214,7 @@ final class PledgeWriter
             }
             $input->importBatchId ??= $existing->getFirst()?->getImportBatchId();
             $sourceDeposits = PledgeQuery::create()->filterByGroupKey($groupKey)->lockForUpdate()->select(['DepId'])->find($con)->toArray();
-            $sourceDeposits = array_map('intval', $sourceDeposits);
+            $sourceDeposits = array_map(intval(...), $sourceDeposits);
             if (self::anyDepositClosed($sourceDeposits, $con)) {
                 throw new \DomainException(gettext('Cannot edit a payment in a closed deposit'));
             }
@@ -224,7 +224,7 @@ final class PledgeWriter
                 throw new \DomainException(gettext('Cannot add a payment to a closed deposit'));
             }
 
-            $before = array_map([FinanceAuditService::class, 'snapshotRow'], iterator_to_array($existing));
+            $before = array_map(FinanceAuditService::snapshotRow(...), iterator_to_array($existing));
             $problem = array_any(iterator_to_array($existing), static fn (Pledge $row): bool => (bool) $row->getProblem());
             if (!$input->personGiven) {
                 $this->keepDonor($input, $existing->getFirst());
@@ -561,7 +561,7 @@ final class PledgeWriter
             FinanceAuditService::ENTITY_PLEDGE_GROUP,
             $groupKey,
             null,
-            array_map([FinanceAuditService::class, 'snapshotRow'], $rows),
+            array_map(FinanceAuditService::snapshotRow(...), $rows),
             $this->actorPersonId,
             $con
         );

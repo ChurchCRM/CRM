@@ -160,7 +160,7 @@ class FamilyPledgeReportService
             ->find()
             ->toArray();
 
-        return array_map('intval', $ids);
+        return array_map(intval(...), $ids);
     }
 
     private static function scalar(mixed $value): string

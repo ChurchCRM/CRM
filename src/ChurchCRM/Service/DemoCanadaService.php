@@ -179,7 +179,7 @@ final class DemoCanadaService
      */
     private function receiptInput(int $year, array $familyIds, ?int $ignoreReceiptId = null): array
     {
-        $input = ['calendarYear' => (string) $year, 'family' => array_map('strval', $familyIds),
+        $input = ['calendarYear' => (string) $year, 'family' => array_map(strval(...), $familyIds),
             'signerAuthorized' => '1', 'monetaryOnly' => '1', 'receivedDatesVerified' => '1',
             'donorNames' => [], 'donorVerified' => [], 'mixedDonors' => [], 'snapshot' => []];
         $review = GivingStatementService::canadianReview(['year' => $year, 'familyIds' => $familyIds], $ignoreReceiptId);
@@ -319,7 +319,7 @@ final class DemoCanadaService
             strtolower(sprintf('%s.%s.%d@example.org', iconv('UTF-8', 'ASCII//TRANSLIT', $head), iconv('UTF-8', 'ASCII//TRANSLIT', $fixtureName), $index + 1)),
             strtolower(sprintf('%s.%s.%d@example.org', iconv('UTF-8', 'ASCII//TRANSLIT', $spouse), iconv('UTF-8', 'ASCII//TRANSLIT', $fixtureName), $index + 1)),
         ];
-        $have = array_map('strtolower', $emails);
+        $have = array_map(strtolower(...), $emails);
 
         return $name === $fixtureName
             && $address === $street

@@ -232,7 +232,7 @@ final class SignInAuditService
             return [];
         }
 
-        return array_values(array_filter(array_map('intval', explode(',', substr($detail, strlen('matched:')))), static fn (int $id): bool => $id > 0));
+        return array_values(array_filter(array_map(intval(...), explode(',', substr($detail, strlen('matched:')))), static fn (int $id): bool => $id > 0));
     }
 
     private static function day(?string $value): ?DateTimeImmutable

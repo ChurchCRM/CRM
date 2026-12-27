@@ -345,7 +345,7 @@ final class MemberSignInSettingsService
     {
         $ids = self::idsFrom($value, $message);
         $known = ListOptionQuery::create()->filterById($listId)->select('OptionId')->find()->toArray();
-        $known = array_map('intval', $known);
+        $known = array_map(intval(...), $known);
         $known[] = 0;
         foreach ($ids as $id) {
             if (!in_array($id, $known, true)) {

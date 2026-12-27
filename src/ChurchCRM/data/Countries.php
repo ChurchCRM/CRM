@@ -284,7 +284,7 @@ class Countries
     {
         self::initializeCountries();
 
-        return array_map([self::class, 'getSingleName'], self::$countries);
+        return array_map(self::getSingleName(...), self::$countries);
     }
 
     public static function getAll(): array
