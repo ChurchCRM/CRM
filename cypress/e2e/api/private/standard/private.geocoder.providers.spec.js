@@ -4,20 +4,20 @@
  * Geocoding provider chain (#9848).
  *
  * `sGeocoderProviders` is a comma-separated ranking of geocoding services
- * ("Nominatim" by default; US Census is opt-in). GeoUtils::getLatLong() asks them
- * one by one. US Census only answers for the US, decided from the record's country,
- * else sDefaultCountry, else sChurchCountry; if all are blank it is skipped.
+ * ("PDOK, Nominatim" by default). PDOK covers the Netherlands and US Census
+ * covers the US. Both use the record's country, else sDefaultCountry, else
+ * sChurchCountry. If all are blank both are skipped.
  *
  * These tests drive POST /api/geocoder/address, which sends no country, so the
- * default/church country settings decide. They use a stable public address (the
- * Empire State Building) that both services resolve and assert the result lands
+ * default/church country settings decide. They use public addresses in
+ * Amsterdam and New York and assert the result lands
  * within ~1 km. Every lookup that reaches a service is a live call; the settings
  * are restored afterwards. GeocoderChain retries a service that times out or rate-limits (#10791).
  */
 describe("API Private Geocoder — provider chain (#9848)", () => {
     const CONFIG = (name) => `/admin/api/system/config/${name}`;
     const SETTINGS = ["sGeocoderProviders", "sDefaultCountry", "sChurchCountry"];
-    const DEFAULT_RANKING = "Nominatim";
+    const DEFAULT_RANKING = "PDOK, Nominatim";
     const ADDRESS = "350 5th Avenue, New York, NY 10118";
     const EMPIRE_STATE = { lat: 40.7484, lon: -73.9857 };
     const TOLERANCE = 0.01; // ~1 km
@@ -32,7 +32,7 @@ describe("API Private Geocoder — provider chain (#9848)", () => {
 
     // The live services sometimes time out or rate-limit a CI runner. "unavailable" is
     // the correct answer then, so it passes; a wrong or missing location does not.
-    const expectNear = (body) => {
+    const expectNear = (body, expected = EMPIRE_STATE) => {
         expect(body.Status).to.be.oneOf(["found", "unavailable"]);
         if (body.Status === "unavailable") {
             expect(body.Latitude).to.equal(0);
@@ -41,8 +41,8 @@ describe("API Private Geocoder — provider chain (#9848)", () => {
         }
         expect(body).to.have.property("Latitude").that.is.a("number");
         expect(body).to.have.property("Longitude").that.is.a("number");
-        expect(Math.abs(body.Latitude - EMPIRE_STATE.lat)).to.be.lessThan(TOLERANCE);
-        expect(Math.abs(body.Longitude - EMPIRE_STATE.lon)).to.be.lessThan(TOLERANCE);
+        expect(Math.abs(body.Latitude - expected.lat)).to.be.lessThan(TOLERANCE);
+        expect(Math.abs(body.Longitude - expected.lon)).to.be.lessThan(TOLERANCE);
     };
 
     const expectNotFound = (body) => {
@@ -66,7 +66,7 @@ describe("API Private Geocoder — provider chain (#9848)", () => {
         SETTINGS.forEach((name) => cy.restoreSystemConfig(name, original[name]));
     });
 
-    it("ships with Nominatim alone as the default ranking (US Census is opt-in)", () => {
+    it("tries PDOK before Nominatim by default", () => {
         cy.makePrivateAdminAPICall("GET", CONFIG("sGeocoderProviders"), null, 200).then((response) => {
             expect(response.body.value).to.equal(DEFAULT_RANKING);
         });
@@ -82,9 +82,21 @@ describe("API Private Geocoder — provider chain (#9848)", () => {
     });
 
     it("geocodes with Nominatim alone", () => {
-        setConfig("sGeocoderProviders", DEFAULT_RANKING);
+        setConfig("sGeocoderProviders", "Nominatim");
         cy.wait(1100); // Nominatim usage policy: one request per second
         geocode().then((response) => expectNear(response.body));
+    });
+
+    it("geocodes a Dutch address with PDOK when the default country is NL", () => {
+        setConfig("sGeocoderProviders", "PDOK");
+        setCountries("NL", "");
+        geocode("Dam 1 1012JS Amsterdam").then(({ body }) => expectNear(body, { lat: 52.3733, lon: 4.8937 }));
+    });
+
+    it("skips PDOK when the default country is outside the Netherlands", () => {
+        setConfig("sGeocoderProviders", "PDOK");
+        setCountries("BE", "NL");
+        geocode("Dam 1 1012JS Amsterdam").then(({ body }) => expectNotFound(body));
     });
 
     it("geocodes with the US Census Bureau when the default country is the US", () => {
