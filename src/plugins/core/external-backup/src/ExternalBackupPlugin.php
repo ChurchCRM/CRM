@@ -381,7 +381,7 @@ class ExternalBackupPlugin extends AbstractPlugin
         if (empty($password)) {
             // Only fall back to the saved password when testing the same endpoint.
             // Sending stored credentials to an attacker-controlled endpoint would leak them.
-            $savedEndpoint = (string) $this->getConfigValue('endpoint');
+            $savedEndpoint = $this->getConfigValue('endpoint');
             if ($savedEndpoint !== '' && $endpoint === $savedEndpoint) {
                 $password = $this->getConfigValue('password');
             }

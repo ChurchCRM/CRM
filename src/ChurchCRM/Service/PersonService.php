@@ -425,7 +425,7 @@ class PersonService
         if ($hasClassification) {
             // Get family IDs that have persons with this classification
             $familyIds = PersonQuery::create()
-                ->filterByClsId((int) $classification)
+                ->filterByClsId($classification)
                 ->filterByFamId(null, Criteria::ISNOTNULL)
                 ->select(['FamId'])
                 ->distinct()
