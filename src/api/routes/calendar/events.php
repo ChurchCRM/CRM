@@ -255,7 +255,7 @@ function getEvent(Request $request, Response $response, $args): Response
     $data['MinistryName'] = null;
     if ($ministryId !== null) {
         $ministry = VolunteerMinistryQuery::create()->findPk($ministryId);
-        $data['MinistryName'] = $ministry === null ? null : $ministry->getName();
+        $data['MinistryName'] = $ministry?->getName();
     }
 
     $counts = [];
@@ -309,9 +309,7 @@ function eventVolunteerAuthz(): VolunteerAuthorizationService
 {
     static $authz = null;
 
-    if ($authz === null) {
-        $authz = new VolunteerAuthorizationService();
-    }
+    $authz ??= new VolunteerAuthorizationService();
 
     return $authz;
 }
@@ -323,6 +321,7 @@ function eventVolunteerAuthz(): VolunteerAuthorizationService
  * "No ministry" option, the API accepts an explicit `null`, and neither may be confused
  * with "the key was absent", which means "leave the current value alone".
  *
+ * @param array<string, mixed> $input
  * @return array{0: bool, 1: ?int} [the key was present, the requested ministry id]
  */
 function eventMinistryFromInput(array $input): array
@@ -355,9 +354,7 @@ function eventVolunteerCalendars(): VolunteerCalendarService
 {
     static $calendars = null;
 
-    if ($calendars === null) {
-        $calendars = new VolunteerCalendarService(eventVolunteerAuthz());
-    }
+    $calendars ??= new VolunteerCalendarService(eventVolunteerAuthz());
 
     return $calendars;
 }
@@ -524,6 +521,7 @@ function resolveEventMinistryId(Response $response, array $input, ?int $currentM
  * Runs BEFORE the event is saved, like `eventWriteGuard()`, so a refused audience leaves no row.
  *
  * @param array<int, int> $currentGroupIds the groups now linked (empty for a new event)
+ * @param array<string, mixed> $input
  */
 function eventAudienceGuard(Response $response, array $input, array $currentGroupIds, ?int $ministryId): ?Response
 {
@@ -571,6 +569,8 @@ function eventAudienceGuard(Response $response, array $input, array $currentGrou
  * ministry must leave no event behind, which a post-save hook could not guarantee. See the
  * explicit `setMinistryId()` calls in newEvent/updateEvent — and note that `updateEvent` copies
  * only an explicit field list, so `MinistryId` never reaches the row from the payload.
+ *
+ * @param array<string, mixed> $input
  */
 function applyEventExtendedFields(Event $event, array $input): void
 {
@@ -1098,13 +1098,7 @@ function setEventTime(Request $request, Response $response, array $args): Respon
 
 function eventDatesAreValid(mixed $start, mixed $end): bool
 {
-    foreach ([$start, $end] as $dateTime) {
-        if (!is_string($dateTime) || DateTimeUtils::parseIsoDate(substr($dateTime, 0, 10), 1) === '') {
-            return false;
-        }
-    }
-
-    return true;
+    return array_all([$start, $end], static fn (mixed $dateTime): bool => is_string($dateTime) && DateTimeUtils::parseIsoDate(substr($dateTime, 0, 10), 1) !== '');
 }
 
 /**
@@ -1891,6 +1885,7 @@ function checkinPeople(Request $request, Response $response, array $args): Respo
  *     @OA\Response(response=401, description="Unauthorized"),
  *     @OA\Response(response=403, description="AddEvents role required")
  * )
+ * @param array<string, mixed> $args
  */
 function deleteAttendance(Request $request, Response $response, array $args): Response
 {

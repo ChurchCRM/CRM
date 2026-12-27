@@ -38,6 +38,7 @@ $app->group('/api/system/config/{configName}', function (RouteCollectorProxy $gr
  *     @OA\Response(response=403, description="Admin role required"),
  *     @OA\Response(response=404, description="Configuration item not found")
  * )
+ * @param array<string, mixed> $args
  */
 function getConfigValueByNameAPI(Request $request, Response $response, array $args): Response
 {
@@ -75,6 +76,7 @@ function getConfigValueByNameAPI(Request $request, Response $response, array $ar
  *     @OA\Response(response=403, description="Admin role required"),
  *     @OA\Response(response=404, description="Configuration item not found")
  * )
+ * @param array<string, mixed> $args
  */
 function setConfigValueByNameAPI(Request $request, Response $response, array $args): Response
 {

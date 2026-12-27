@@ -10,14 +10,14 @@ use Closure;
  *
  *     new CallbackPortalRule('plugin.smallgroups.leaders', fn (Person $p): array => [...]);
  */
-final class CallbackPortalRule implements PortalRule
+final readonly class CallbackPortalRule implements PortalRule
 {
     /**
      * @param Closure(Person): iterable<PortalRuleGrant> $grants
      */
     public function __construct(
-        private readonly string $key,
-        private readonly Closure $grants,
+        private string $key,
+        private Closure $grants,
     ) {
     }
 

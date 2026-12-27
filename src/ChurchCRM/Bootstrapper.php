@@ -234,7 +234,7 @@ class Bootstrapper
             } else {
                 // DB version is newer than software — user must upgrade the software
                 $requestUri = $_SERVER['REQUEST_URI'] ?? $_SERVER['SCRIPT_NAME'] ?? '';
-                $isOnUpgradePage = (strpos($requestUri, '/external/system') !== false);
+                $isOnUpgradePage = str_contains($requestUri, '/external/system');
 
                 if (!$isOnUpgradePage) {
                     self::$bootStrapLogger->warning("Database ($dbVersion) is newer than software ($softwareVersion); redirecting to version mismatch page");
@@ -377,7 +377,7 @@ class Bootstrapper
         $userLocale = "";
         try {
             $userLocale =  AuthenticationManager::getCurrentUser()->getSetting("ui.locale");
-        } catch (\Exception $ex) {
+        } catch (\Exception) {
             //maybe user is logged in
         }
         return new LocaleInfo(SystemConfig::getValue('sLanguage'), $userLocale);
@@ -815,9 +815,7 @@ class Bootstrapper
 
     private static function buildConnectionManagerConfig(): array
     {
-        if (self::$databasePort === null) {
-            self::$databasePort = self::DEFAULT_MYSQL_PORT;
-        }
+        self::$databasePort ??= self::DEFAULT_MYSQL_PORT;
         return [
             'dsn' => Bootstrapper::getDSN(),
             'user' => self::$databaseUser,
@@ -869,10 +867,17 @@ class Bootstrapper
                 . "\n### Log\n\nThe ChurchCRM log records the specific reason. Paste the matching lines here, with names removed: " . standaloneLoggingDocsUrl() . "\n";
             renderErrorPage($rootPath, $title, '❌', 'danger', $content, $issueBody, $refreshSeconds);
         } catch (\Throwable) {
-            echo '<!DOCTYPE html><html><head><meta charset="utf-8"><title>' . gettext('ChurchCRM Error') . '</title></head><body><h1>' . gettext('ChurchCRM Error') . '</h1><p>' . $message . '</p></body></html>';
+            echo self::systemFailureFallbackHtml($message, $refreshSeconds);
         }
         exit();
     }
+    
+        private static function systemFailureFallbackHtml(string $message, int $refreshSeconds): string
+        {
+        $refreshTag = $refreshSeconds > 0 ? '<meta http-equiv="refresh" content="' . $refreshSeconds . '">' : '';
+
+        return '<!DOCTYPE html><html><head><meta charset="utf-8">' . $refreshTag . '<title>' . gettext('ChurchCRM Error') . '</title></head><body><h1>' . gettext('ChurchCRM Error') . '</h1><p>' . $message . '</p></body></html>';
+        }
 
     public static function isDBCurrent(): bool
     {

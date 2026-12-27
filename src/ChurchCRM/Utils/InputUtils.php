@@ -171,7 +171,6 @@ class InputUtils
      *
      * @param mixed $data
      * @param int $flags Optional additional JSON_* flags (combined with bitwise OR)
-     * @return string
      * @throws \JsonException
      */
     public static function jsonEncodeForScript($data, int $flags = 0): string
