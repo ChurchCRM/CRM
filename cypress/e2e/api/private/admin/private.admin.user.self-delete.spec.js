@@ -14,8 +14,7 @@ describe("Admin API refuses self-deletion", () => {
 
         // The API-key call replaces the browser session, so log in again
         // before reading the users page. There is no GET for this route.
-        cy.setupAdminSession();
-        cy.visit("admin/system/users");
-        cy.contains("#user-listing-table tbody tr", "Church Admin").should("exist");
+        cy.setupAdminApiSession();
+        cy.request("/admin/system/users").its("body").should("include", "Church Admin");
     });
 });

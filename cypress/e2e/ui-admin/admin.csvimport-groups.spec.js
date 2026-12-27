@@ -1,4 +1,5 @@
 import { checkImportLayout } from "../../support/import-layout";
+import { createPersonInEditor } from "../../support/person-editor";
 
 const selectCsvFile = (csv, fileName) => {
     cy.get("#csvFile").selectFile(
@@ -60,7 +61,7 @@ describe("Import people and their groups", () => {
             `Jordan,${lastName},,${newGroup},`,
         ].join("\n");
 
-        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.adminRequestLogin();
         cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
         cy.intercept("POST", "**/admin/api/import/csv/preview-groups").as("preview");
         cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
@@ -87,7 +88,9 @@ describe("Import people and their groups", () => {
             cy.wrap($row).should("contain.text", `Jordan ${lastName}`).and("contain.text", "Row will be skipped.");
         });
         cy.get("#preview-repeated-name-help").should("be.visible");
-        cy.get("#preview-existing-name-help, #preview-new-namesake-help").should("not.be.visible");
+        cy.get(
+            "#preview-existing-name-help, #preview-shared-external-id-help, #preview-new-namesake-help",
+        ).should("not.be.visible");
         checkImportLayout("#group-preview-card", "#preview-repeated-name-help", "#execute-group-import");
         cy.request("/api/groups/").its("body").should((groups) => {
             expect(groups.some(({ Name }) => Name === newGroup)).to.eq(false);
@@ -118,8 +121,15 @@ describe("Import people and their groups", () => {
         cy.get("#preview-unknown-roles").should("not.be.visible");
         cy.get("#preview-people-review-rows tr").should("have.length", 2)
             .first().should("contain.text", "A new person will be added.");
-        cy.get("#preview-existing-name-help, #preview-new-namesake-help").should("be.visible");
-        cy.get("#preview-repeated-name-help").should("not.be.visible");
+        // Noah is repeated in the file and already saved, so one row carries both
+        // conditions and both pieces of recovery advice.
+        cy.get("#preview-people-review-rows tr").eq(1)
+            .should("contain.text", "Name repeated in the file. Row will be skipped.")
+            .and("contain.text", "Name already in ChurchCRM. Row will be skipped.");
+        cy.get(
+            "#preview-repeated-name-help, #preview-existing-name-help, #preview-new-namesake-help",
+        ).should("be.visible");
+        cy.get("#preview-shared-external-id-help").should("not.be.visible");
         checkImportLayout("#group-preview-card", "#preview-new-namesake-help", "#execute-group-import");
 
         cy.request(`/api/groups/${existingGroupId}/members`).its("body.Person2group2roleP2g2rs").should((members) => {
@@ -139,7 +149,7 @@ describe("Import people and their groups", () => {
 
     it("shows retry guidance for an unresolved group and an already-imported blank-Group row", () => {
         const badGroup = "x".repeat(51);
-        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.adminRequestLogin();
         cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
         cy.intercept("POST", "**/admin/api/import/csv/preview-groups").as("preview");
         cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
@@ -199,7 +209,7 @@ describe("Import people and their groups", () => {
             `Sean,O'${lastName},${lastName}-sean,${newGroup}`,
         ].join("\n");
 
-        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.adminRequestLogin();
         cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
         cy.intercept("POST", "**/admin/api/import/csv/preview-groups").as("preview");
         cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
@@ -228,6 +238,55 @@ describe("Import people and their groups", () => {
     });
 });
 
+describe("Shared saved External Person ID in the group import preview", () => {
+    const lastName = `SharedId${Date.now()}`;
+    const group = `${lastName} Study`;
+    const sharedId = `${lastName}-shared`;
+
+    after(() => {
+        cy.makePrivateAdminAPICall("GET", `/api/persons/search/${lastName}`, null, 200).then(({ body }) => {
+            cy.cleanupImportedPeople(body.map(({ objid }) => objid));
+        });
+    });
+
+    it("shows the shared-ID advice without claiming the CSV name exists", () => {
+        createPersonInEditor({ FirstName: "SharedOne", LastName: lastName, ExternalID: sharedId });
+        createPersonInEditor({ FirstName: "SharedTwo", LastName: lastName, ExternalID: sharedId });
+
+        cy.adminRequestLogin();
+        cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
+        cy.intercept("POST", "**/admin/api/import/csv/preview-groups").as("preview");
+        cy.visit("/admin/import/people");
+        selectCsvFile(
+            [
+                "FirstName,LastName,ExternalPersonID,Group",
+                `Different,${lastName},${sharedId},${group}`,
+            ].join("\n"),
+            "shared-id.csv",
+        );
+        cy.contains("#csv-import-form button", "Upload CSV").click();
+        cy.wait("@upload");
+        cy.get("#mapping-card").should("be.visible");
+        cy.get("#import-group-type").select("Bible Study");
+        cy.get("#preview-import").click();
+        cy.wait("@preview").its("response.statusCode").should("eq", 200);
+
+        cy.get("#preview-people-review-rows tr").should("have.length", 1)
+            .should(
+                "contain.text",
+                "External Person ID matches multiple people in ChurchCRM. Row will be skipped.",
+            )
+            .and("not.contain.text", "Name already in ChurchCRM")
+            .and("not.contain.text", "Name repeated in the file");
+        cy.get("#preview-shared-external-id-help").should("be.visible")
+            .and("contain.text", "correct the External Person IDs stored in ChurchCRM")
+            .and("contain.text", "add the group membership in ChurchCRM");
+        cy.get(
+            "#preview-repeated-name-help, #preview-existing-name-help, #preview-new-namesake-help",
+        ).should("not.be.visible");
+    });
+});
+
 describe("Translated CSV import group types", () => {
     const customName = `CustomImportType${Date.now()}`;
     let customOptionId;
@@ -238,31 +297,14 @@ describe("Translated CSV import group types", () => {
             "POST", "/api/user/1/setting/ui.locale", { value }, 200
         );
 
-    after(() => {
-        if (originalLocale !== undefined) {
-            setAdminLanguage(originalLocale);
-        }
-
-        if (customOptionId !== undefined) {
-            cy.freshAdminFormLogin({ timeout: 10000 });
-            cy.sessionCsrfToken().then((csrf) => {
-                cy.request({
-                    method: "DELETE",
-                    url: `/admin/api/options/3/${customOptionId}`,
-                    headers: { "X-CSRF-Token": csrf },
-                });
-            });
-        }
-    });
-
-    it("translates seeded group types and preserves custom labels and option IDs", () => {
+    before(() => {
         cy.makePrivateAdminAPICall("GET", "/api/user/1/setting/ui.locale", null, 200)
             .then(({ body }) => {
                 originalLocale = body.value;
             });
 
         setAdminLanguage("fr_FR");
-        cy.freshAdminFormLogin({ timeout: 10000 });
+        cy.adminRequestLogin();
 
         cy.sessionCsrfToken().then((csrf) => {
             cy.request({
@@ -275,7 +317,28 @@ describe("Translated CSV import group types", () => {
                 expect(body.optionName).to.eq(customName);
             });
         });
+    });
 
+    after(() => {
+        if (originalLocale !== undefined) {
+            setAdminLanguage(originalLocale);
+        }
+
+        if (customOptionId !== undefined) {
+            cy.adminRequestLogin();
+            cy.sessionCsrfToken().then((csrf) => {
+                cy.request({
+                    method: "DELETE",
+                    url: `/admin/api/options/3/${customOptionId}`,
+                    headers: { "X-CSRF-Token": csrf },
+                });
+            });
+        }
+    });
+
+    it("translates seeded group types and preserves custom labels and option IDs", () => {
+
+        cy.adminRequestLogin();
         cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
         cy.visit("/admin/import/people");
 

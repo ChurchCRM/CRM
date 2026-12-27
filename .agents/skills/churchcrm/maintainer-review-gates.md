@@ -76,7 +76,7 @@ Comment volume is not a review topic. Wrong or essay comments can be deleted; th
 
 When a PR fixes a problem that exists on `master`, a gap that would otherwise be a hard block does not block it. List the gap under **Not blocking**, draft a follow-up issue for it, and post the review as Comment. Create the issue when the maintainer says to post, and link it in the review.
 
-Still a hard block: the PR itself introduces a security hole, widens access, or loses or destroys data.
+Harm introduced by the PR still blocks, even in an edge case. A feature or bug fix with no new or updated tests also blocks.
 
 ### Locale-sensitive values
 
@@ -104,6 +104,8 @@ Applies when the PR lists, searches, exports, prints, contacts, or acts on peopl
 If hard blocks stay open and the author goes quiet, maintainers may close the PR for inactivity.
 
 ## Not blockers — Comment plus follow-up
+
+A follow-up issue is filed for real work a review surfaces but the PR should not carry: a genuine defect at any severity (including a pre-existing gap a PR surfaces under Fixes with gaps), missing work the change depends on, or tests for real behavior. Preferences are never filed (style, naming, taste-driven refactors, speculative cleanup); a finding that is not a defect or missing work stays a note in the review, or is dropped. The standing process follow-ups below (docs tracking, demo values) are not findings and still apply.
 
 - Demo-import values belong in `src/admin/demo/config.json`, which keeps the Cypress seed stable.
 - User manual tracking issue on ChurchCRM/docs.churchcrm.io. The docs pull request uses the same milestone and stays open until that release is published.

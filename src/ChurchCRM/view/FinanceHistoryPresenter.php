@@ -15,7 +15,7 @@ use ChurchCRM\Utils\DateTimeUtils;
  */
 final class FinanceHistoryPresenter
 {
-    private const FIELDS = [
+    private const array FIELDS = [
         'amount', 'date', 'fyId', 'schedule', 'installmentAmount', 'firstInstallment', 'lastInstallment',
         'method', 'checkNo', 'transferReference', 'familyId', 'personId', 'depositId', 'nonDeductible', 'comment',
     ];

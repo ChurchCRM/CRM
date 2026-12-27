@@ -50,9 +50,9 @@ describe("Treasurer checks each gift before attesting to Canadian receipts", () 
         pay("Many", `${year}-11-13`, "CASH", 30, "", undefined);
         pay("One", `${year}-05-01`, "CASH", 45.25, "Mission trip", undefined);
     });
-    beforeEach(() => cy.freshAdminFormLogin({ enabled: true }));
+    beforeEach(() => cy.adminRequestLogin());
     after(() => {
-        cy.freshAdminFormLogin({ enabled: true });
+        cy.adminRequestLogin();
         paymentKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${key}`, null, [200, 404]));
         if (Object.keys(families).length) cy.cleanupFamilies(Object.values(families));
         Object.entries(saved).forEach(([key, value]) => cy.restoreSystemConfig(key, value));
@@ -122,7 +122,7 @@ describe("Treasurer checks each gift before attesting to Canadian receipts", () 
                 type: "Payment", iMethod: "CHECK", iCheckNo: "4472", FYID: 28, FamilyID: String(families.Many), Date: `${year}-02-06`,
                 FundSplit: JSON.stringify([{ FundID: "1", Amount: 120.5, NonDeductible: 0, Comment: "Building appeal" }]),
             }, 200));
-            cy.freshAdminFormLogin({ enabled: true });
+            cy.adminRequestLogin();
             cy.request(`${statements}?template=canadian`).then(({ body: page }) => cy.request({
                 method: "POST", url: `${statements}/issue`, failOnStatusCode: false,
                 body: { ...answers, snapshot, idempotencyKey: `stale${run}`, csrf_token: csrf(page) },

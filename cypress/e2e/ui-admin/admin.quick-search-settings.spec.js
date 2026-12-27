@@ -20,7 +20,7 @@ describe("Administrator configures Quick Search", () => {
 
     it("saves every search source on Settings", () => {
         const before = {};
-        cy.freshAdminFormLogin({ enabled: true });
+        cy.adminRequestLogin();
         cy.intercept("POST", "**/admin/api/system/config/*").as("saveSearch");
         cy.visit("/admin/settings");
         cy.get("#quickSearchSettings .settings-panel-fields").should("not.be.disabled");
@@ -38,7 +38,7 @@ describe("Administrator configures Quick Search", () => {
     });
 
     it("shows family-only options only while family search is on", () => {
-        cy.freshAdminFormLogin({ enabled: true });
+        cy.adminRequestLogin();
         cy.visit("/admin/settings");
         cy.get("#quickSearchSettings .settings-panel-fields").should("not.be.disabled");
         cy.get(field("bSearchIncludeFamilyHOH")).should("be.visible");
@@ -51,7 +51,7 @@ describe("Administrator configures Quick Search", () => {
 
     it("hides sources of modules that are off", () => {
         modules.forEach((key) => cy.restoreSystemConfig(key, "0"));
-        cy.freshAdminFormLogin({ enabled: true });
+        cy.adminRequestLogin();
         cy.visit("/admin/settings");
         cy.get("#quickSearchSettings .settings-panel-fields").should("not.be.disabled");
         ["Deposits", "Payments", "CalendarEvents"].forEach((source) => {

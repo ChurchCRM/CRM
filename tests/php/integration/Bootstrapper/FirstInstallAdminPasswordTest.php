@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use ChurchCRM\Utils\SetupOwner;
 use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/integration/bootstrap.php';
@@ -111,10 +112,18 @@ try {
     $account = $adminAccount();
     Assert::true(password_verify('changeme', $account['usr_Password']), 'a wizard install keeps the seeded default for its first sign-in');
     Assert::same(1, (int) $account['usr_NeedPasswordChange']);
+
+    // A database reset hands over the account of whoever ran it, so it needs no operator password.
+    $resetSchema();
+    Assert::true(SetupOwner::store(['firstName' => 'Olive', 'lastName' => 'Owner', 'email' => 'olive@example.org', 'userName' => 'olive', 'passwordHash' => password_hash($operatorPassword, PASSWORD_BCRYPT)]));
+    [$status, $body] = $serve(null, false);
+    Assert::same(200, $status, $body);
+    Assert::true(password_verify($operatorPassword, $adminAccount()['usr_Password']), 'the reset keeps the Owner password');
 } catch (Throwable $e) {
     fwrite(STDERR, (string) @file_get_contents($temp . '/server.log'));
     throw $e;
 } finally {
+    SetupOwner::clear();
     if (is_file($root . '/Include/Config.php')) {
         unlink($root . '/Include/Config.php');
     }

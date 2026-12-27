@@ -15,7 +15,7 @@
  * session data. `cy.setupAdminSession()` afterward is NOT a reliable fix
  * either — its cache validator only checks that a session cookie exists,
  * not that the underlying PHP session is still alive — so contexts that mix
- * an API call with a browser visit use the local cy.freshAdminFormLogin() helper
+ * an API call with a browser visit use the local cy.adminRequestLogin() helper
  * (real clear + form login) AFTER the API call instead, exactly as
  * documented in the skill. The checkin call accepts both 200 (freshly
  * checked in) and 409 (already checked in from a previous test run) so
@@ -53,7 +53,7 @@ describe("Person Attendance History Tab", () => {
 
     context("Lazy load on tab activation — person with attendance", () => {
         beforeEach(() => {
-            // API setup FIRST, then cy.freshAdminFormLogin() — NOT cy.setupAdminSession(),
+            // API setup FIRST, then cy.adminRequestLogin() — NOT cy.setupAdminSession(),
             // see file header. Accept 200 (fresh checkin) or 409 (already checked
             // in) — tolerate duplicates.
             cy.makePrivateAdminAPICall(
@@ -62,7 +62,7 @@ describe("Person Attendance History Tab", () => {
                 { personId: PERSON_WITH_ATTENDANCE },
                 [200, 409],
             );
-            cy.freshAdminFormLogin({ sessionCookie: true });
+            cy.adminRequestLogin();
             cy.visit(`/people/view/${PERSON_WITH_ATTENDANCE}`);
             // Use **/api/** glob so intercepts work under a subdirectory deployment
             cy.intercept("GET", `**/api/attendance/person/${PERSON_WITH_ATTENDANCE}`).as("attendanceApi");
@@ -125,7 +125,7 @@ describe("Person Attendance History Tab", () => {
 
     context("Filter controls", () => {
         beforeEach(() => {
-            // API setup FIRST, then cy.freshAdminFormLogin() — NOT cy.setupAdminSession(),
+            // API setup FIRST, then cy.adminRequestLogin() — NOT cy.setupAdminSession(),
             // see file header.
             cy.makePrivateAdminAPICall(
                 "POST",
@@ -133,7 +133,7 @@ describe("Person Attendance History Tab", () => {
                 { personId: PERSON_WITH_ATTENDANCE },
                 [200, 409],
             );
-            cy.freshAdminFormLogin({ sessionCookie: true });
+            cy.adminRequestLogin();
             cy.visit(`/people/view/${PERSON_WITH_ATTENDANCE}`);
             cy.intercept("GET", `**/api/attendance/person/${PERSON_WITH_ATTENDANCE}`).as("attendanceApi");
             cy.get("#nav-item-attendance").click();

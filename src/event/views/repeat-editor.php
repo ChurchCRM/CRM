@@ -3,7 +3,7 @@
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\InputUtils;
 
-$sRootPath = $sRootPath ?? SystemURLs::getRootPath();
+$sRootPath ??= SystemURLs::getRootPath();
 
 require_once SystemURLs::getDocumentRoot() . '/Include/QuillEditorHelper.php';
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
@@ -294,6 +294,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     </div>
 </div>
 
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/quill-editor.min.js') ?>"></script>
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/repeat-event-editor.min.js') ?>"></script>
 
 <script nonce="<?= SystemURLs::getCSPNonce() ?>">

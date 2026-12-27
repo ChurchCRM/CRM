@@ -55,6 +55,11 @@ test('ci-schedule.yml holds both schedules and dispatches each tier as a schedul
     assert.equal(tierOfCron(HOURLY), 'quick');
     assert.equal(tierOfCron(FULL_CRON), 'full');
     assert.match(step.run, /gh workflow run build-test-package\.yml --ref master -f tier="\$TIER" -f scheduled=true/);
+    assert.match(step.run, /gh run list --workflow build-test-package\.yml --branch master --commit "\$head"/);
+    assert.match(step.run, /startswith\(\\"CI \(\$TIER\)\\"\)/);
+    assert.match(step.run, /select\(\.status != \\"completed\\" or \.conclusion == \\"success\\"\)/);
+    assert.ok(step.run.indexOf('gh run list') < step.run.indexOf('gh workflow run'));
+    assert.match(step.run, /if \[ "\$existing" -gt 0 \]; then[\s\S]*exit 0/);
     assert.equal(scheduler.jobs.dispatch.permissions.actions, 'write');
 });
 
@@ -176,6 +181,13 @@ test('the tier workflows request no permission a fork or bot pull request token 
     }
     const allowed = ['build-test-package.yml semgrep: security-events'];
     assert.deepEqual(writes.filter((w) => !allowed.includes(w)), []);
+});
+
+test('the release preflight job is read-only and never blocks the full tier', () => {
+    const job = parse('test-full-only.yml').jobs['release-preflight'];
+    assert.equal(job['continue-on-error'], true);
+    assert.deepEqual(job.permissions, { contents: 'read' });
+    assert.ok(job.steps.some((step) => step.run === 'npm run release:preflight'));
 });
 
 test('the bot terms PR branch skips the workflows it cannot start; human branches still run', () => {

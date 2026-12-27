@@ -45,7 +45,7 @@ describe("An administrator sees what else removing an import batch deletes", () 
     });
 
     it("warns about a login, custom field values, and a later property before it deletes them", () => {
-        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.adminRequestLogin();
         cy.visit("/admin/import/people");
         cy.window().should((win) => {
             expect(win.jQuery._data(win.document.querySelector("#csv-import-form"), "events")).to.have.property("submit");
@@ -85,7 +85,6 @@ describe("An administrator sees what else removing an import batch deletes", () 
                                 csrf_token: csrf,
                                 PersonID: personId,
                                 UserName: userName,
-                                accessMode: "custom",
                             },
                         }).its("status").should("eq", 302);
 

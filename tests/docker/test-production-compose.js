@@ -34,6 +34,9 @@ fs.writeFileSync(path.join(directory, 'image.yaml'), [
     '    pull_policy: never',
     '    healthcheck:',
     '      test: ["CMD", "curl", "-sS", "-o", "/dev/null", "http://127.0.0.1:8080/setup/"]',
+    '  scheduler:',
+    `    image: ${JSON.stringify(image)}`,
+    '    pull_policy: never',
     '',
 ].join('\n'));
 fs.writeFileSync(path.join(directory, '.env'), [

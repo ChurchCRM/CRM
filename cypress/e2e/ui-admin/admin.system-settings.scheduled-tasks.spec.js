@@ -10,7 +10,7 @@ describe("Administrator adjusts the scheduled-task warning", () => {
 
     it("auto-saves the warning threshold, keeps 0, and shows no internal timing fields", () => {
         cy.restoreSystemConfig(key, "26");
-        cy.freshAdminFormLogin({ enabled: true });
+        cy.adminRequestLogin();
         cy.intercept("POST", `**/admin/api/system/config/${key}`).as("save");
         cy.visit("/admin/settings");
         cy.get(input).should("have.value", "26");

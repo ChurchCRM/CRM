@@ -52,7 +52,7 @@ describe("System Upgrade Page", () => {
 
         it("lets an admin turn off release reminders and keeps the preference after reload", () => {
             cy.restoreSystemConfig(key, "1");
-            cy.freshAdminFormLogin({ enabled: true });
+            cy.adminRequestLogin();
             cy.intercept("POST", `**/admin/api/system/config/${key}`).as("saveReminder");
             cy.visit("/admin/system/upgrade");
             cy.get("#bReleaseUpdateEmails").should("be.checked").uncheck();

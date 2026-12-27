@@ -36,6 +36,7 @@ function toggle(type, field, label) {
   return `<td class="text-center">
     <label class="form-check form-switch d-inline-block m-0">
       <input class="form-check-input idt-toggle" type="checkbox" data-id="${type.id}" data-field="${field}"${type[field] ? " checked" : ""} aria-label="${esc(`${label}: ${type.name}`)}">
+      <span class="form-check-label d-md-none">${esc(label)}</span>
     </label>
   </td>`;
 }

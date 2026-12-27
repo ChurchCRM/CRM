@@ -1,12 +1,13 @@
 <?php
 
-use ChurchCRM\Bootstrapper;
 use ChurchCRM\Service\AppIntegrityService;
 use ChurchCRM\Service\DatabaseVersionService;
 use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Utils\CSRFUtils;
+use ChurchCRM\Utils\SetupOwner;
 use ChurchCRM\Utils\SystemIdentity;
+use ChurchCRM\Utils\RequestUtils;
 use ChurchCRM\Utils\VersionUtils;
 use ChurchCRM\Utils\URLValidator;
 use ChurchCRM\Slim\SlimUtils;
@@ -34,7 +35,7 @@ $app->group('/', function (RouteCollectorProxy $group): void {
         $view = ['sRootPath' => $GLOBALS['CHURCHCRM_SETUP_ROOT_PATH'] ?? ''];
         if ($renderPage === 'setup-steps.php') {
             $formValues = (array) $request->getParsedBody();
-            unset($formValues['DB_PASSWORD']);
+            unset($formValues['DB_PASSWORD'], $formValues['OWNER_PASSWORD'], $formValues['OWNER_PASSWORD_CONFIRM']);
             $view['formValues'] = $formValues;
             $view['locales'] = setup_locale_catalog();
             $requestedLocale = $formValues['LOCALE'] ?? $request->getQueryParams()['locale'] ?? null;
@@ -133,6 +134,10 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             'DB_PASSWORD'    => [fn ($v): bool => is_valid_db_password($v), $messages['DB_PASSWORD']],
             'URL'            => [fn ($v): bool => URLValidator::isValidConfigURL($v), $messages['URL']],
             'ROOT_PATH'      => [fn ($v): bool => (bool) is_valid_root_path($v), $messages['ROOT_PATH']],
+            'OWNER_FIRST_NAME' => [fn ($v): bool => mb_trim($v) !== '' && mb_strlen($v) <= 50, $messages['OWNER_FIRST_NAME']],
+            'OWNER_EMAIL'      => [fn ($v): bool => is_valid_owner_email($v), $messages['OWNER_EMAIL']],
+            'OWNER_PASSWORD'   => [fn ($v): bool => mb_strlen(mb_trim($v)) >= 8, $messages['OWNER_PASSWORD']],
+            'OWNER_PASSWORD_CONFIRM' => [fn ($v): bool => $v === ($setupData['OWNER_PASSWORD'] ?? null), $messages['OWNER_PASSWORD_CONFIRM']],
         ];
         $checks['LOCALE'] = [fn (): bool => $localeIsSupported, gettext('Select a language.')];
         $setupData['LOCALE'] = $locale;
@@ -200,17 +205,42 @@ $app->group('/', function (RouteCollectorProxy $group): void {
                 . escape_php_single_quoted($locale) . '\';',
         ]);
 
+        // One request at a time, so a request that loses the race cannot replace the winner's SystemID.php.
+        $lock = fopen($docRoot . '/Include/Config.php.example', 'r');
+        flock($lock, LOCK_EX);
+        clearstatcache(true, $configFile);
+        if (file_exists($configFile)) {
+            return SlimUtils::renderJSON($response, ['success' => false, 'reason' => 'setup_already_complete'], 403);
+        }
+
+        // Adopt the retained database's identity before writing Include/Config.php so
+        // bootstrap cannot mirror a provisional SystemID.php into sSystemID if setup
+        // stops between the two writes.
+        if ($connection['systemId'] !== null) {
+            SystemIdentity::adopt($connection['systemId']);
+        }
+
         // Mode 'x' creates the file only if it does not exist, so a second install request racing this one cannot overwrite it.
         $handle = @fopen($configFile, 'x');
         if ($handle === false && file_exists($configFile)) {
             return SlimUtils::renderJSON($response, ['success' => false, 'reason' => 'setup_already_complete'], 403);
         }
-        $written = $handle !== false && fwrite($handle, $template) === strlen($template);
+        // Only the request that created Config.php hands over the Owner, and only to an empty database:
+        // an existing one already has its own logins.
+        $ownerStored = $handle !== false && (!$connection['databaseEmpty'] || SetupOwner::store([
+            'firstName'    => mb_trim($setupData['OWNER_FIRST_NAME']),
+            'lastName'     => is_string($setupData['OWNER_LAST_NAME'] ?? null) ? mb_trim($setupData['OWNER_LAST_NAME']) : '',
+            'email'        => mb_trim($setupData['OWNER_EMAIL']),
+            'userName'     => mb_trim($setupData['OWNER_EMAIL']),
+            'passwordHash' => password_hash($setupData['OWNER_PASSWORD'], PASSWORD_BCRYPT),
+        ]));
+        $written = $ownerStored && fwrite($handle, $template) === strlen($template);
         if ($handle !== false) {
             fclose($handle);
         }
         if (!$written) {
             if ($handle !== false) {
+                SetupOwner::clear();
                 unlink($configFile);
             }
             TelemetryService::captureInstallFailure('config_not_writable', $connection['version']);
@@ -221,13 +251,6 @@ $app->group('/', function (RouteCollectorProxy $group): void {
                 'reason'  => 'config_not_writable',
                 'message' => gettext('ChurchCRM could not save Include/Config.php. Ask your web host to make the Include folder writable.'),
             ]);
-        }
-
-        // Setup completing against a database that already holds an identity adopts it, the way
-        // restore does. The identity file minted during the first setup attempts must not replace
-        // the install's own ID when bootstrap next mirrors the file into sSystemID.
-        if ($connection['systemId'] !== null) {
-            SystemIdentity::adopt($connection['systemId']);
         }
 
         // Generate correct RewriteBase in all routing .htaccess files
@@ -249,14 +272,11 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             }
         }
 
-        $hasConfiguredAdminPassword = Bootstrapper::operatorAdminPassword() !== null;
-
         $result = [
-            'valid'                    => true,
-            'correct'                  => true,
-            'databaseWarning'          => $databaseWarning,
-            'isFreshInstall'           => $connection['databaseEmpty'],
-            'passwordConfiguredByHost' => $connection['databaseEmpty'] && $hasConfiguredAdminPassword,
+            'valid'           => true,
+            'correct'         => true,
+            'databaseWarning' => $databaseWarning,
+            'isFreshInstall'  => $connection['databaseEmpty'],
         ];
         if ($htaccessFailures !== []) {
             $result['htaccessFailures'] = $htaccessFailures;
@@ -282,7 +302,7 @@ function setup_locale_catalog(): array
     if ($catalog === null) {
         try {
             $catalog = LocaleService::getSupportedLocales();
-        } catch (\RuntimeException $e) {
+        } catch (\RuntimeException) {
             $catalog = [
                 'English' => ['localeCode' => 'en-US', 'locale' => LocaleService::DEFAULT_LOCALE, 'languageCode' => 'en', 'countryCode' => 'US', 'nativeName' => 'English', 'isRTL' => false],
             ];
@@ -314,6 +334,26 @@ function activate_setup_locale(string $locale): string
     textdomain('messages');
 
     return $locale;
+}
+
+// A CHURCHCRM_URL that is already a config URL is the address the deployer set.
+// Otherwise the scheme follows RequestUtils::isHttps(), so a trusted proxy counts and port 443 alone does not.
+function setup_detected_url(string $rootPath, array $server, ?string $configuredUrl = null, ?string $trustedProxies = null): string
+{
+    if (is_string($configuredUrl) && $configuredUrl !== '') {
+        if (!str_ends_with($configuredUrl, '/')) {
+            $configuredUrl .= '/';
+        }
+        if (URLValidator::isValidConfigURL($configuredUrl)) {
+            return $configuredUrl;
+        }
+    }
+
+    $scheme = RequestUtils::isHttps($server, $trustedProxies) ? 'https' : 'http';
+    $normalizedRootPath = rtrim($rootPath, '/');
+    $host = $server['HTTP_HOST'] ?? 'localhost';
+
+    return $scheme . '://' . $host . ($normalizedRootPath === '' ? '' : $normalizedRootPath) . '/';
 }
 
 // Config.php.example puts every value in a single-quoted PHP string; strtr() also stops a value containing another placeholder from being re-substituted
@@ -379,7 +419,17 @@ function setup_field_messages(): array
         'DB_PASSWORD'    => gettext('Enter the password for the database user.'),
         'URL'            => gettext('Enter the web address, starting with http:// or https://.') . ' ' . gettext('It must end with /.'),
         'ROOT_PATH'      => gettext('Enter the folder starting with /, like /churchcrm, or leave it empty.'),
+        'OWNER_FIRST_NAME' => gettext('Enter your first name.'),
+        'OWNER_EMAIL'      => gettext('Enter your email address. You will sign in with it.'),
+        'OWNER_PASSWORD'   => gettext('Choose a password of at least 8 characters.'),
+        'OWNER_PASSWORD_CONFIRM' => gettext('Enter the same password again.'),
     ];
+}
+
+// The Owner signs in with their email address, so it also has to fit the user name column.
+function is_valid_owner_email($value)
+{
+    return strlen($value) <= 50 && filter_var($value, FILTER_VALIDATE_EMAIL) !== false;
 }
 
 function sanitize_db_field($value)

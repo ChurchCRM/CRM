@@ -8,8 +8,8 @@ namespace ChurchCRM\Service;
  */
 class FlashService
 {
-    private const MESSAGE_KEY = 'sGlobalMessage';
-    private const CLASS_KEY = 'sGlobalMessageClass';
+    private const string MESSAGE_KEY = 'sGlobalMessage';
+    private const string CLASS_KEY = 'sGlobalMessageClass';
 
     public static function set(string $message, string $class = 'success'): void
     {

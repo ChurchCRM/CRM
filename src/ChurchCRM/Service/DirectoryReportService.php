@@ -34,7 +34,7 @@ use Propel\Runtime\ActiveQuery\Criteria;
  */
 class DirectoryReportService
 {
-    private const CUSTOM_FIELD_PATTERN = '/^c\d+$/';
+    private const string CUSTOM_FIELD_PATTERN = '/^c\d+$/';
 
     /** @var array<string, bool> */
     private array $show = [];
@@ -58,8 +58,8 @@ class DirectoryReportService
         $people = $this->people($options);
         $this->loadCustomFields((array) ($options['customFieldOrders'] ?? []), $people);
 
-        $headRoles = array_map('intval', (array) ($options['headRoles'] ?? []));
-        $spouseRoles = array_map('intval', (array) ($options['spouseRoles'] ?? []));
+        $headRoles = array_map(intval(...), (array) ($options['headRoles'] ?? []));
+        $spouseRoles = array_map(intval(...), (array) ($options['spouseRoles'] ?? []));
 
         $households = [];
         $singles = [];
@@ -89,7 +89,7 @@ class DirectoryReportService
     }
 
     /** Paper name => [mPDF format, width mm, height mm] of one portrait sheet. */
-    private const PAPER = [
+    private const array PAPER = [
         'letter' => ['Letter', 215.9, 279.4],
         'legal' => ['Legal', 215.9, 355.6],
         'a4' => ['A4', 210.0, 297.0],
@@ -109,6 +109,10 @@ class DirectoryReportService
         return Bootstrapper::inChurchLocale(fn (): string => $this->buildPdf($options, $layout));
     }
 
+    /**
+     * @param array<string, mixed> $layout
+     * @param array<string, mixed> $options
+     */
     private function buildPdf(array $options, array $layout): string
     {
         [$format, $sheetWidth, $sheetHeight] = self::PAPER[$layout['paper']] ?? self::PAPER['legal'];
@@ -179,11 +183,11 @@ class DirectoryReportService
             $query->filterByLiving();
         }
         if (($options['classifications'] ?? null) !== null) {
-            $query->filterByClsId(array_map('intval', $options['classifications']), Criteria::IN);
+            $query->filterByClsId(array_map(intval(...), $options['classifications']), Criteria::IN);
         }
         if (!empty($options['groups'])) {
             $memberIds = Person2group2roleP2g2rQuery::create()
-                ->filterByGroupId(array_map('intval', $options['groups']), Criteria::IN)
+                ->filterByGroupId(array_map(intval(...), $options['groups']), Criteria::IN)
                 ->select('PersonId')
                 ->distinct()
                 ->find()
@@ -191,7 +195,7 @@ class DirectoryReportService
             $query->filterById($memberIds, Criteria::IN);
         }
         if (($options['cartIds'] ?? null) !== null) {
-            $query->filterById(array_map('intval', $options['cartIds']), Criteria::IN);
+            $query->filterById(array_map(intval(...), $options['cartIds']), Criteria::IN);
         }
         if (!empty($options['excludeInactive'])) {
             $query->where('Family.DateDeactivated IS NULL');
@@ -214,7 +218,7 @@ class DirectoryReportService
 
         // Only fields the signed-in user may see; a posted order must not widen that.
         foreach ((new CustomFieldService())->getVisiblePersonFields() as $field) {
-            if (in_array((int) $field->getOrder(), array_map('intval', $orders), true) && preg_match(self::CUSTOM_FIELD_PATTERN, (string) $field->getId()) === 1) {
+            if (in_array((int) $field->getOrder(), array_map(intval(...), $orders), true) && preg_match(self::CUSTOM_FIELD_PATTERN, (string) $field->getId()) === 1) {
                 $this->customFields[] = $field;
             }
         }

@@ -119,6 +119,11 @@ describe('Repeat Event Editor', () => {
      */
     it('propagates Description + Additional Information to generated events', () => {
         cy.visit('/event/types');
+        cy.window().then((win) => {
+            expect(win.quillEditors).to.be.undefined;
+            expect(win.initializeQuillEditor).to.be.undefined;
+            expect(win.ApexCharts).to.be.undefined;
+        });
         cy.get('#eventTypesTable tbody tr').first().find('a').first().invoke('attr', 'href').then((href) => {
             const typeId = href.split('/').pop();
             cy.visit('/event/repeat-editor/' + typeId);

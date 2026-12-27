@@ -38,10 +38,10 @@ class GeocoderChain
     public const REST_SECONDS = 60;
 
     /** Longest a single request may take, before the remaining budget shortens it. */
-    private const REQUEST_TIMEOUT_SECONDS = 10;
+    private const int REQUEST_TIMEOUT_SECONDS = 10;
 
     /** Registry of providers that ship with ChurchCRM, keyed by lower-case name. */
-    private const PROVIDERS = [
+    private const array PROVIDERS = [
         'nominatim' => NominatimGeocoder::class,
         'us census' => CensusGeocoder::class,
     ];
@@ -53,9 +53,9 @@ class GeocoderChain
     private static array $restingUntil = [];
 
     /** @var GeocoderProviderInterface[] */
-    private array $providers;
+    private readonly array $providers;
 
-    private LoggerInterface $logger;
+    private readonly LoggerInterface $logger;
 
     /**
      * @param GeocoderProviderInterface[] $providers in order of preference
@@ -117,7 +117,7 @@ class GeocoderChain
                 continue;
             }
             if (!isset(self::PROVIDERS[$key])) {
-                $logger->warning('Geocoding: unknown provider "' . trim($name) . '" in ' . self::CONFIG_KEY . ' ignored');
+                $logger->warning('Geocoding: unknown provider ignored', ['provider' => trim($name)]);
                 continue;
             }
             $seen[$key] = true;
@@ -126,7 +126,7 @@ class GeocoderChain
         }
 
         if ($providers === []) {
-            $logger->warning('Geocoding: ' . self::CONFIG_KEY . ' names no usable provider, falling back to Nominatim');
+            $logger->warning('Geocoding: no usable provider is configured, falling back to Nominatim', ['setting' => self::CONFIG_KEY]);
             $providers[] = new NominatimGeocoder();
         }
 
@@ -205,7 +205,7 @@ class GeocoderChain
 
         foreach ($this->providers as $provider) {
             if (microtime(true) - $startedAt >= static::TIME_BUDGET_SECONDS) {
-                $this->logger->warning('Geocoding: time budget used up, not trying ' . $provider->getName() . ' or later providers');
+                $this->logger->warning('Geocoding: time budget used up, not trying this or later providers', ['provider' => $provider->getName()]);
                 return;
             }
 
@@ -224,7 +224,7 @@ class GeocoderChain
             if ($outcome->isUnavailable()) {
                 $restSeconds = max(static::REST_SECONDS, $outcome->retryAfterSeconds ?? 0);
                 self::$restingUntil[$provider->getName()] = $this->now() + $restSeconds;
-                $this->logger->warning('Geocoding: ' . $provider->getName() . ' still unavailable, not asking it again for ' . $restSeconds . ' s');
+                $this->logger->warning('Geocoding: provider still unavailable, pausing it', ['provider' => $provider->getName(), 'restSeconds' => $restSeconds]);
             }
             if ($outcome->isFound()) {
                 $result = $outcome->result;
@@ -246,7 +246,7 @@ class GeocoderChain
             try {
                 $outcome = $provider->geocode($street, $city, $state, $zip, $country, max(1, min(self::REQUEST_TIMEOUT_SECONDS, (int) ceil($remaining))));
             } catch (\Throwable $exception) {
-                $this->logger->warning('Geocoding: ' . $provider->getName() . ' error: ' . $exception->getMessage());
+                $this->logger->warning('Geocoding: provider error', ['provider' => $provider->getName(), 'exception' => $exception]);
 
                 return GeocodeOutcome::unavailable();
             }
@@ -259,8 +259,8 @@ class GeocoderChain
             $wait = max(1, $outcome->retryAfterSeconds ?? 0) + random_int(0, 500) / 1000;
             $elapsed = microtime(true) - $startedAt;
             $this->logger->warning(
-                'Geocoding: ' . $provider->getName() . ' unavailable (attempt ' . $attempt . ' of ' . (self::MAX_RETRIES + 1)
-                . ', retry-after ' . ($outcome->retryAfterSeconds ?? 'none') . ')'
+                'Geocoding: provider unavailable',
+                ['provider' => $provider->getName(), 'attempt' => $attempt, 'maxAttempts' => self::MAX_RETRIES + 1, 'retryAfterSeconds' => $outcome->retryAfterSeconds]
             );
             if ($attempt > self::MAX_RETRIES || $elapsed + $wait + 1 >= static::TIME_BUDGET_SECONDS) {
                 return $outcome;

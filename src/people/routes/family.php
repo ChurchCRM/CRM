@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Bootstrapper;
 use ChurchCRM\data\Countries;
 use ChurchCRM\dto\PeopleCustomField;
 use ChurchCRM\dto\SystemConfig;
@@ -212,7 +213,7 @@ function viewFamilyWizard(Request $request, Response $response, array $args): Re
             ? PropertyQuery::create()->filterByProClass(PropertyService::CLASS_FAMILY)->orderByProName()->find()
             : [],
         'customFields' => (new CustomFieldService())->getVisibleFamilyFields(),
-        'canAddNotes' => $user->isNotesEnabled(),
+        'canAddNotes' => $user->canWriteNotes(),
         'wizardConfig' => [
             'familyRoles' => $options(FamilyCreateService::FAMILY_ROLE_LIST),
             'classifications' => $options(FamilyCreateService::CLASSIFICATION_LIST),
@@ -228,7 +229,8 @@ function viewFamilyWizard(Request $request, Response $response, array $args): Re
                 'country' => Countries::toISO(AddressDefaults::country()),
             ],
             'formats' => [
-                'date' => DateTimeUtils::datePickerJsFormat(),
+                'date' => DateTimeUtils::datePickerFormat(),
+                'dateLocale' => str_replace('_', '-', Bootstrapper::churchLocale()),
                 'currencySymbol' => SystemConfig::getValue('sCurrencySymbol'),
                 'currencyPosition' => SystemConfig::getValue('sCurrencyPosition'),
                 // Display separators come from the currency settings, as in CurrencyFormatter.
@@ -272,7 +274,7 @@ function viewFamilyNotFound(Request $request, Response $response, array $args): 
  *
  * @param Request $request HTTP request
  * @param Response $response HTTP response
- * @param array $args Route arguments (id = family ID)
+ * @param array<string, mixed> $args Route arguments (id = family ID)
  * @return Response Rendered family profile page or redirect if not found
  */
 function viewFamily(Request $request, Response $response, array $args): Response
@@ -344,7 +346,7 @@ function viewFamily(Request $request, Response $response, array $args): Response
                 ->distinct()
                 ->find()
                 ->toArray();
-            $unique = array_unique(array_map('intval', array_filter($fyids, fn($v) => $v !== null && $v !== 0)));
+            $unique = array_unique(array_map(intval(...), array_filter($fyids, fn($v): bool => $v !== null && $v !== 0)));
             rsort($unique);
             return $unique;
         })(),

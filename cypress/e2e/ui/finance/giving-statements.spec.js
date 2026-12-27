@@ -175,7 +175,7 @@ describe("Canadian statement review form", () => {
         cy.setSystemConfig("sChurchCountry", "CA");
     });
     after(() => cy.restoreSystemConfig("sChurchCountry", previousCountry));
-    beforeEach(() => cy.freshAdminFormLogin({ enabled: true }));
+    beforeEach(() => cy.adminRequestLogin());
     it("requires donor review without selecting members or carrying standard filters", () => {
         cy.visit(`${statementsPath}?template=canadian`);
         cy.get("#calendarYear").clear().type("2025");

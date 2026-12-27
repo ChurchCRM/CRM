@@ -29,9 +29,9 @@ use Psr\Log\LoggerInterface;
  */
 class VolunteerCalendarService
 {
-    private LoggerInterface $logger;
+    private readonly LoggerInterface $logger;
 
-    private VolunteerAuthorizationService $authz;
+    private readonly VolunteerAuthorizationService $authz;
 
     /** @var array<int, int[]> ministry id => ids of the church calendars opened to it */
     private array $grantedCalendarIds = [];
@@ -183,7 +183,7 @@ class VolunteerCalendarService
             throw VolunteerException::conflict(gettext("A ministry's own calendar cannot be opened to other ministries"));
         }
 
-        $ministryIds = array_values(array_unique(array_map('intval', $ministryIds)));
+        $ministryIds = array_values(array_unique(array_map(intval(...), $ministryIds)));
         if ($ministryIds !== []
             && VolunteerMinistryQuery::create()->filterById($ministryIds, Criteria::IN)->count() !== count($ministryIds)) {
             throw VolunteerException::invalid(gettext('Unknown volunteer ministry'));
@@ -224,7 +224,7 @@ class VolunteerCalendarService
     {
         if (!array_key_exists($ministryId, $this->grantedCalendarIds)) {
             $this->grantedCalendarIds[$ministryId] = array_map(
-                'intval',
+                intval(...),
                 VolunteerCalendarGrantQuery::create()
                     ->filterByMinistryId($ministryId)
                     ->select(['CalendarId'])
