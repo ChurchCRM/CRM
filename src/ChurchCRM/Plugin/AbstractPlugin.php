@@ -98,7 +98,7 @@ abstract class AbstractPlugin implements PluginInterface
         try {
             $fullKey = $this->getConfigPrefix() . $key;
             return SystemConfig::getValue($fullKey) ?? '';
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // Config key doesn't exist - return empty string
             return '';
         }
@@ -119,7 +119,7 @@ abstract class AbstractPlugin implements PluginInterface
         try {
             $fullKey = $this->getConfigPrefix() . $key;
             return SystemConfig::getBooleanValue($fullKey);
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // Config key doesn't exist - return false
             return false;
         }
@@ -159,7 +159,7 @@ abstract class AbstractPlugin implements PluginInterface
     {
         try {
             return $this->getBooleanConfigValue('enabled');
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // Config key doesn't exist - plugin is not enabled
             return false;
         }

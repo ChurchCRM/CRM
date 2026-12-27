@@ -110,6 +110,7 @@ module.exports = {
     'import-source-select': './webpack/import-source-select',
     'admin-dashboard': './webpack/admin-dashboard',
     'admin-settings': './webpack/admin-settings',
+    'user-editor': './webpack/user-editor.ts',
     'admin-setup': './webpack/admin-setup',
     'demo-import': './webpack/demo-import',
     'first-run': './webpack/first-run',

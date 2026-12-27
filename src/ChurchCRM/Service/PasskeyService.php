@@ -47,14 +47,14 @@ use Throwable;
  */
 final class PasskeyService
 {
-    public const RECENT_EMAIL_SIGN_IN_MINUTES = 15;
-    public const BUCKET_FAILURES_IP = 'portal-passkey.ip';
+    public const int RECENT_EMAIL_SIGN_IN_MINUTES = 15;
+    public const string BUCKET_FAILURES_IP = 'portal-passkey.ip';
 
-    private const SESSION_KEY = 'PortalPasskeyChallenge';
-    private const OFFER_KEY = 'PortalPasskeyOffer';
-    private const FAILURES_PER_IP_PER_HOUR = 20;
-    private const HOUR = 3600;
-    private const DB_TIME = 'Y-m-d H:i:s';
+    private const string SESSION_KEY = 'PortalPasskeyChallenge';
+    private const string OFFER_KEY = 'PortalPasskeyOffer';
+    private const int FAILURES_PER_IP_PER_HOUR = 20;
+    private const int HOUR = 3600;
+    private const string DB_TIME = 'Y-m-d H:i:s';
 
     /**
      * "A recent email sign-in" (§6.3): this session itself was started by an

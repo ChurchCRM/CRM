@@ -215,6 +215,15 @@ jobs:
         path: temp/php-tests/*.xml
         if-no-files-found: ignore
 
+    - name: Upload PHP application logs
+      if: failure()
+      uses: ./.github/actions/upload-artifact
+      with:
+        name: php-app-logs-mariadb-${{ github.run_id }}
+        path: temp/php-tests/logs/
+        retention-days: 1
+        if-no-files-found: ignore
+
     - name: Stop MariaDB
       if: always()
       run: node scripts/ci/start-service-database.js --stop
@@ -346,6 +355,15 @@ jobs:
       with:
         name: php-tests-integration-${{ github.run_id }}
         path: temp/php-tests/*.xml
+        if-no-files-found: ignore
+
+    - name: Upload PHP application logs
+      if: failure()
+      uses: ./.github/actions/upload-artifact
+      with:
+        name: php-app-logs-integration-${{ github.run_id }}
+        path: temp/php-tests/logs/
+        retention-days: 1
         if-no-files-found: ignore
 
   # Smoke opens every area for every persona in a few minutes. It runs outside the

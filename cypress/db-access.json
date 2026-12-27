@@ -5,6 +5,10 @@
             "kind": "fixture",
             "reason": "Defines the db:query task behind cy.dbQuery(), and the rebuild:* tasks that pause a database rebuild."
         },
+        "cypress/configs/new-system.config.ts": {
+            "kind": "fixture",
+            "reason": "The appDb:* tasks break the installed app's database (revoked grants, missing version row) so the recovery pages can be requested, then restore it (#13267)."
+        },
         "cypress/configs/row-count-guard.ts": {
             "kind": "fixture",
             "reason": "Read-only row counts for the test-database drift guard (#9769)."
@@ -81,6 +85,14 @@
             "kind": "fixture",
             "reason": "Creates stored event contacts without a contact writer, and an assigned kiosk for volunteer deletion tests."
         },
+        "cypress/support/problem-payment-fixtures.js": {
+            "kind": "fixture",
+            "reason": "A payment flagged as a problem (plg_Problem), which older tools and migrations set and no route or screen writes (#13437)."
+        },
+        "cypress/support/user-access.js": {
+            "kind": "fixture",
+            "reason": "Turns legacy permission switches on for a login (#11718): the user editor only removes a switch, so no route turns one on. Also returns a church from roles only, which the app refuses."
+        },
         "cypress/support/places-fixtures.js": {
             "kind": "fixture",
             "reason": "Sets up stored event-to-place references and an events-only account for the Places API spec."
@@ -129,6 +141,10 @@
             "kind": "fixture",
             "reason": "Directory listing (#10869): a directory note's stored English, which no route returns (they show notes in the reader's language). The directory reads and the choices go through HTTP."
         },
+        "cypress/support/owner-fixtures.js": {
+            "kind": "fixture",
+            "reason": "Sets or clears the Owner. The app never leaves a church without one again, so no route can return the seed to that state. Also sets the import ID of a seeded login."
+        },
         "cypress/support/person-merge-fixtures.js": {
             "kind": "fixture",
             "reason": "Person merge (#12115): a volunteer assignment and qualification and a fundraiser paddle number on each duplicate, and their person references after the merge. The test stack seeds no volunteer schedule and these rows have no HTTP read by person; the merge itself, notes, attendance, groups and giving go through HTTP."
@@ -143,7 +159,7 @@
         },
         "cypress/e2e/api/private/finance/finance-deposit-guards.spec.js": {
             "kind": "fixture",
-            "reason": "Puts a legacy pledge row on a deposit, a state only API calls made before the guard could write, to prove deposits ignore it."
+            "reason": "Puts legacy pledge and cash-denomination records on deposits to verify deposit reporting and deletion."
         },
         "cypress/e2e/ui-admin/admin.restore-trigger-charset.spec.js": {
             "kind": "schema",
@@ -188,7 +204,6 @@
         "cypress/e2e/ui-admin/admin.csvimport-email-audit.spec.js": 7,
         "cypress/e2e/ui-admin/admin.member-portal-members.spec.js": 23,
         "cypress/e2e/ui-admin/admin.ministry-settings.spec.js": 6,
-        "cypress/e2e/ui-admin/admin.user-editor.spec.js": 11,
         "cypress/e2e/ui-admin/admin.volunteer-v2.horizon.spec.js": 6,
         "cypress/e2e/ui-admin/admin.volunteer-v2.schedule-defaults.spec.js": 10,
         "cypress/e2e/ui/groups/volunteer-v2.coordinator.spec.js": 44,

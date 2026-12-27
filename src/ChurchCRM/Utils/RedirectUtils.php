@@ -13,7 +13,7 @@ class RedirectUtils
      */
     public static function redirect(string $sRelativeURL): void
     {
-        if (substr($sRelativeURL, 0, 1) != '/') {
+        if (!str_starts_with($sRelativeURL, '/')) {
             $sRelativeURL = '/' . $sRelativeURL;
         }
         if (substr($sRelativeURL, 0, strlen(SystemURLs::getRootPath())) != SystemURLs::getRootPath()) {
@@ -33,7 +33,7 @@ class RedirectUtils
 
     public static function securityRedirect(string $missingRole): void
     {
-        LoggerUtils::getAppLogger()->warning('Security Redirect Request due to Role: ' . $missingRole);
+        LoggerUtils::getAppLogger()->warning('Security redirect: the user lacks a role', ['role' => $missingRole]);
         self::redirect('v2/access-denied?role=' . urlencode($missingRole));
     }
 

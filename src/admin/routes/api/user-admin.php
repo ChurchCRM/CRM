@@ -8,8 +8,11 @@ use ChurchCRM\Emails\users\ResetPasswordEmail;
 use ChurchCRM\Emails\users\UnlockedEmail;
 use ChurchCRM\Exceptions\StaffPasskeyManagementBlockedException;
 use ChurchCRM\model\ChurchCRM\UserConfigQuery;
+use ChurchCRM\model\ChurchCRM\UserQuery;
+use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Service\PersonSignInService;
 use ChurchCRM\Service\StaffPasskeyService;
+use ChurchCRM\Service\UserRoleService;
 use ChurchCRM\Service\UserService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\AdminRoleAuthMiddleware;
@@ -49,6 +52,10 @@ $app->group('/api/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): 
      * )
      */
     $group->post('/password/reset', function (Request $request, Response $response, array $args): Response {
+        $ownerReason = OwnerService::protectedReason($request->getAttribute('user'), AuthenticationManager::getCurrentUser());
+        if ($ownerReason !== null) {
+            return SlimUtils::renderErrorJSON($response, $ownerReason, [], 403);
+        }
         if (!SystemConfig::isEmailEnabled()) {
             // Don't reset if we can't deliver the new credentials — the user
             // would be locked out. Admin should use "Change Password" instead
@@ -67,7 +74,7 @@ $app->group('/api/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): 
             // Password is already rotated in the DB and the user did not receive
             // it — they are effectively locked out. Surface a 500 to the admin
             // UI so it's clear the action failed and manual follow-up is needed.
-            LoggerUtils::getAppLogger()->error('Password reset email failed for user ' . $user->getUserName() . ': ' . $email->getError());
+            LoggerUtils::getAppLogger()->error('Password reset email failed', ['userId' => $user->getId(), 'error' => $email->getError()]);
             return SlimUtils::renderJSON(
                 $response->withStatus(500),
                 ['success' => false, 'error' => gettext('Password was reset but the email could not be sent. The user is locked out — share the new password manually or use Change Password.')]
@@ -89,6 +96,10 @@ $app->group('/api/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): 
      * )
      */
     $group->post('/disableTwoFactor', function (Request $request, Response $response, array $args): Response {
+        $ownerReason = OwnerService::protectedReason($request->getAttribute('user'), AuthenticationManager::getCurrentUser());
+        if ($ownerReason !== null) {
+            return SlimUtils::renderErrorJSON($response, $ownerReason, [], 403);
+        }
         $user = $request->getAttribute('user');
         $user->disableTwoFactorAuthentication();
         $user->createTimeLineNote('2fa-disabled');
@@ -119,6 +130,10 @@ $app->group('/api/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): 
             return SlimUtils::renderErrorJSON($response, gettext('Say whether 2FA is required.'), [], 400);
         }
         $user = $request->getAttribute('user');
+        $ownerReason = OwnerService::protectedReason($user, AuthenticationManager::getCurrentUser());
+        if ($ownerReason !== null) {
+            return SlimUtils::renderErrorJSON($response, $ownerReason, [], 403);
+        }
         $user->setTwoFactorRequirement($required);
 
         return SlimUtils::renderJSON($response, ['required' => (bool) $user->getTwoFactorAuthRequired()]);
@@ -141,7 +156,7 @@ $app->group('/api/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): 
         $user->createTimeLineNote('login-reset');
         $email = new UnlockedEmail($user);
         if (!$email->send()) {
-            LoggerUtils::getAppLogger()->warning($email->getError());
+            LoggerUtils::getAppLogger()->warning('Account unlocked email failed', ['userId' => $user->getId(), 'error' => $email->getError()]);
         }
 
         return SlimUtils::renderSuccessJSON($response);
@@ -195,7 +210,7 @@ $app->group('/api/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): 
         if (SystemConfig::getBooleanValue('bSendUserDeletedEmail')) {
             $email = new AccountDeletedEmail($user);
             if (!$email->send()) {
-                LoggerUtils::getAppLogger()->warning($email->getError());
+                LoggerUtils::getAppLogger()->warning('Account deleted email failed', ['error' => $email->getError()]);
             }
         }
 
@@ -252,6 +267,10 @@ $app->group('/api/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): 
     $group->delete('/passkeys/{passkeyId:[0-9]+}', function (Request $request, Response $response, array $args): Response {
         $user = $request->getAttribute('user');
         $actor = AuthenticationManager::getCurrentUser();
+        $ownerReason = OwnerService::protectedReason($user, $actor);
+        if ($ownerReason !== null) {
+            return SlimUtils::renderJSON($response, ['success' => false, 'message' => $ownerReason], 403);
+        }
         $service = new StaffPasskeyService();
         if ((int) $actor->getId() === (int) $user->getId()) {
             $problem = $service->removeBlock($actor);
@@ -277,3 +296,29 @@ $app->group('/api/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): 
         return SlimUtils::renderJSON($response, ['user' => $user->getName(), 'userId' => $user->getId(), 'addEvent' => $user->isAddEvent()]);
     });
 })->add(AdminRoleAuthMiddleware::class)->add(UserMiddleware::class);
+
+/**
+ * @OA\Get(
+ *     path="/api/users/access-preview",
+ *     summary="What a person could do with an unsaved set of roles (Admin role required)",
+ *     description="Decided by the authorization service, as the app enforces it. Leave out userId for an account not created yet.",
+ *     tags={"Admin"},
+ *     security={{"ApiKeyAuth":{}}},
+ *     @OA\Parameter(name="userId", in="query", required=false, @OA\Schema(type="integer")),
+ *     @OA\Parameter(name="roles[]", in="query", required=false, @OA\Schema(type="array", @OA\Items(type="string"))),
+ *     @OA\Response(response=200, description="Permission rows grouped by area",
+ *         @OA\JsonContent(@OA\Property(property="groups", type="array", @OA\Items(type="object")))
+ *     ),
+ *     @OA\Response(response=403, description="Admin role required")
+ * )
+ */
+$app->get('/api/users/access-preview', function (Request $request, Response $response): Response {
+    $params = $request->getQueryParams();
+    $userId = (int) ($params['userId'] ?? 0);
+    $target = $userId > 0 ? UserQuery::create()->findPk($userId) : null;
+    $roles = new UserRoleService();
+
+    return SlimUtils::renderJSON($response, [
+        'groups' => $roles->preview($target, $roles->selection($params['roles'] ?? []), []),
+    ]);
+})->add(AdminRoleAuthMiddleware::class);

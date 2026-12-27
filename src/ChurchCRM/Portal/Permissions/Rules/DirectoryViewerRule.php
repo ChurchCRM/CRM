@@ -13,7 +13,7 @@ use Propel\Runtime\ActiveQuery\Criteria;
 /** People whose classification the Directory tab lets see the member directory. */
 final class DirectoryViewerRule implements BulkPortalRule
 {
-    public const KEY = 'core.directory-viewers';
+    public const string KEY = 'core.directory-viewers';
 
     public function getKey(): string
     {

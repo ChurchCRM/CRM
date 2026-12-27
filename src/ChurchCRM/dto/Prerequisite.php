@@ -6,7 +6,7 @@ use ChurchCRM\Utils\MiscUtils;
 
 class Prerequisite implements \JsonSerializable
 {
-    private string $name;
+    private readonly string $name;
     private $testFunction;
     private ?bool $savedTestResult = null;
 
@@ -40,9 +40,7 @@ class Prerequisite implements \JsonSerializable
     public function isPrerequisiteMet(): ?bool
     {
         $callable = $this->testFunction;
-        if ($this->savedTestResult === null) {
-            $this->savedTestResult = (bool) $callable();
-        }
+        $this->savedTestResult ??= (bool) $callable();
 
         return $this->savedTestResult;
     }

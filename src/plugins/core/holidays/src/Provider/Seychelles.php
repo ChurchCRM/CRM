@@ -19,8 +19,6 @@ class Seychelles extends AbstractProvider
 
     /**
      * Initialize all fixed and movable public holidays for Seychelles.
-     *
-     * @return void
      */
     public function initialize(): void
     {
