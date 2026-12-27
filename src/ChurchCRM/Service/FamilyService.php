@@ -73,8 +73,6 @@ class FamilyService
      *
      * "Missing coordinates" means latitude IS NULL or equals 0.
      * Families without an Address1 are excluded because they cannot be geocoded.
-     *
-     * @return FamilyQuery
      */
     private function buildMissingCoordinatesQuery(): FamilyQuery
     {
@@ -94,8 +92,6 @@ class FamilyService
 
     /**
      * Get count of active families that are missing usable coordinate data.
-     *
-     * @return int
      */
     public function getMissingCoordinatesCount(): int
     {
@@ -167,7 +163,8 @@ class FamilyService
         $zip   = trim($family->getZip() ?? '');
         if ($city === '' && $state === '' && $zip === '') {
             $this->logger->warning(
-                'geocodeWithReason: incomplete address (no city/state/zip) for family ' . $family->getId()
+                'geocodeWithReason: incomplete address (no city/state/zip)',
+                ['familyId' => $family->getId()]
             );
             $family->recordGeocode(null);
             $family->saveWithoutUpdateNote();
@@ -182,7 +179,8 @@ class FamilyService
             $outcome = GeoUtils::lookup($street, $city, $state, $zip, $country);
             if ($outcome->isUnavailable()) {
                 $this->logger->warning(
-                    'geocodeWithReason: geocoding unavailable for family ' . $family->getId()
+                    'geocodeWithReason: geocoding unavailable',
+                    ['familyId' => $family->getId()]
                 );
                 return ['success' => false, 'reason' => 'unavailable'];
             }
@@ -193,7 +191,8 @@ class FamilyService
 
             if ($lat === 0.0 && $lng === 0.0) {
                 $this->logger->warning(
-                    'geocodeWithReason: no result from any geocoding provider for family ' . $family->getId()
+                    'geocodeWithReason: no result from any geocoding provider',
+                    ['familyId' => $family->getId()]
                 );
                 $family->recordGeocode(null);
                 $family->saveWithoutUpdateNote();
@@ -202,6 +201,7 @@ class FamilyService
 
             $family->recordGeocode(['Latitude' => $lat, 'Longitude' => $lng]);
             $family->saveWithoutUpdateNote();
+            (new AddressSuggestionService())->record($family, $outcome->result);
 
             $this->logger->info(
                 'geocodeWithReason: geocoded family ' . $family->getId() . ' -> ' . $lat . ', ' . $lng
@@ -209,7 +209,8 @@ class FamilyService
             return ['success' => true, 'reason' => null];
         } catch (\Throwable $e) {
             $this->logger->warning(
-                'geocodeWithReason: exception for family ' . $family->getId() . ': ' . $e->getMessage()
+                'geocodeWithReason: exception',
+                ['familyId' => $family->getId(), 'exception' => $e]
             );
             return ['success' => false, 'reason' => 'error'];
         }
@@ -233,7 +234,8 @@ class FamilyService
      *   remaining: int,
      *   remainingNotFound: int,
      *   failures: list<array{id:int,name:string,address:string,editUrl:string,reason:string}>,
-     *   failuresTruncated: bool
+     *   failuresTruncated: bool,
+     *   addressSuggestions: int
      * }
      */
     public function geocodeAllMissingFamilies(int $skip = 0): array
@@ -331,6 +333,7 @@ class FamilyService
             'remainingNotFound' => $this->getGeocodeStatusCounts()['not_found'],
             'failures'          => $failures,
             'failuresTruncated' => $failed > count($failures),
+            'addressSuggestions' => count((new AddressSuggestionService())->pending()),
         ];
     }
 
@@ -351,7 +354,7 @@ class FamilyService
      *
      * The model's postInsert hook fires FAMILY_CREATED events automatically.
      *
-     * @param array                    $fields Associative array of POST field names => values
+     * @param array<string, mixed>     $fields Associative array of POST field names => values
      * @param int                      $userId ID of the user performing the action
      * @param ConnectionInterface|null $con    Optional Propel connection (participate in caller transaction)
      * @return Family                          The newly persisted Family

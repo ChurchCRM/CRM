@@ -94,7 +94,7 @@ describe("Email needs attention: Fix shared emails and Confirm selected", () => 
         setPersonEmails({ 79: "cooper.home@example.com", 80: "cooper.home@example.com" });
         setPersonEmails({ 48: "diaz.children@example.com", 49: "diaz.children@example.com" });
 
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.visit("/admin/member-portal#portal-signin");
         cy.get("#memberSignInSharedEmails").should("be.visible");
         cy.get("#memberSignInSharedEmails [data-shared-address-count]").invoke("text").then(Number).should("be.at.least", 3);
@@ -204,7 +204,7 @@ describe("Email needs attention: Fix shared emails and Confirm selected", () => 
         const shared = "robertson.dixon.hernandez.craig.gordon.household@example.com";
         setPersonEmails({ 26: shared, 28: shared, 48: shared, 49: shared, 50: shared });
         cy.viewport(1400, 900);
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.visit("/people/sign-in-email");
         cy.get("#memberListTable_wrapper input[type=search]").type("robertson.dixon");
         cy.get('#memberListTable [data-cy=attention-fix][data-person-id="26"]')

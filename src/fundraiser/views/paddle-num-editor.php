@@ -4,7 +4,7 @@ use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\MiscUtils;
 
-$sRootPath = $sRootPath ?? SystemURLs::getRootPath();
+$sRootPath ??= SystemURLs::getRootPath();
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
 <div class="card mb-3">

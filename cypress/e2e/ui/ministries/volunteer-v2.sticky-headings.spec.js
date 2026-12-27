@@ -146,7 +146,7 @@ describe("Volunteer v2: the Volunteers grid keeps its headings in view (#10527)"
 
     it("admin ministry page, desktop: the headings stay below the top bar", () => {
         cy.viewport(1400, 900);
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.visit(`/ministries/${ministryId}`);
         openVolunteersTab("overview");
         scrollPastFirstRows();
@@ -156,7 +156,7 @@ describe("Volunteer v2: the Volunteers grid keeps its headings in view (#10527)"
 
     it("admin ministry page, phone: the headings stay in view and follow the grid sideways", () => {
         cy.viewport(500, 900);
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.visit(`/ministries/${ministryId}`);
         openVolunteersTab("overview");
         scrollPastFirstRows();

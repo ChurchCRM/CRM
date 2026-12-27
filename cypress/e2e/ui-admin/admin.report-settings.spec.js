@@ -32,7 +32,7 @@ const hasLetterhead = () => cy.makePrivateAdminAPICall("GET", LETTERHEAD_API_URL
 describe("Admin - Report Settings page", () => {
     beforeEach(() => {
         removeStoredLetterhead();
-        cy.freshAdminFormLogin({ enabled: true });
+        cy.adminRequestLogin();
     });
 
     after(() => {
@@ -100,7 +100,7 @@ describe("Admin - Report Settings page", () => {
 
     it("keeps the letterhead when the removal is cancelled, and removes it when confirmed", () => {
         storeLetterhead();
-        cy.freshAdminFormLogin({ enabled: true });
+        cy.adminRequestLogin();
         cy.visit("/admin/system/report-settings");
         cy.get("#church-letterhead-preview").should("be.visible");
 
@@ -137,7 +137,7 @@ describe("Admin - Report Settings page", () => {
                 .then((response) => (response.body.match(/\/Subtype \/Image/g) || []).length);
 
         storeLetterhead();
-        cy.freshAdminFormLogin({ enabled: true });
+        cy.adminRequestLogin();
         countImages("none").then((without) => {
             countImages("graphic").then((withLetterhead) => {
                 expect(withLetterhead).to.be.greaterThan(without);
@@ -224,7 +224,7 @@ describe("Private Canadian giving-statement signature", () => {
     });
 
     it("accepts JPEG and the PNG dimension boundary", () => {
-        cy.freshAdminFormLogin({ enabled: true });
+        cy.adminRequestLogin();
         cy.visit("/admin/system/report-settings");
         cy.document().then((document) => {
             const canvas = document.createElement("canvas");
@@ -269,7 +269,7 @@ describe("Private Canadian giving-statement signature", () => {
     });
 
     it("rejects session writes without CSRF and denies finance-only access", () => {
-        cy.freshAdminFormLogin({ enabled: true });
+        cy.adminRequestLogin();
         for (const method of ["POST", "DELETE"]) {
             cy.request({ method, url: endpoint, body: { imgBase64: `data:image/png;base64,${LETTERHEAD_PNG_BASE64}` }, failOnStatusCode: false }).its("status").should("eq", 403);
         }
@@ -284,7 +284,7 @@ describe("Private Canadian giving-statement signature", () => {
 describe("Admin - Tax signature control", () => {
     beforeEach(() => {
         cy.makePrivateAdminAPICall("DELETE", "/admin/api/system/tax-signature", null, 200);
-        cy.freshAdminFormLogin({ enabled: true });
+        cy.adminRequestLogin();
     });
     after(() => cy.makePrivateAdminAPICall("DELETE", "/admin/api/system/tax-signature", null, 200));
     it("uploads, replaces and removes the private signature through Report Settings", () => {

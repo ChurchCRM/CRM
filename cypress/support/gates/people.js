@@ -1,4 +1,4 @@
-const allow = ["church-admin", "staff-all-but-admin", "office-staff"];
+const allow = ["church-admin", "core-administrator", "staff-all-but-admin", "office-staff"];
 const deny = ["finance-only", "finance-no-fundraisers", "groups-only", "notes-only-staff", "zero-permission-staff"];
 
 const row = (id, url) => ({
@@ -20,9 +20,9 @@ export const PEOPLE_GATES = [
 // Per-route record gates. A refused call stops in the middleware, so every refusal is safe to
 // send to a seeded record. A route that mutates is denyOnly: the runner sends it to the refused
 // personas and leaves the allowed ones to the functional specs.
-const editAllow = ["church-admin", "staff-all-but-admin", "office-staff"];
+const editAllow = ["church-admin", "core-administrator", "staff-all-but-admin", "office-staff"];
 const editDeny = ["finance-no-fundraisers", "groups-only", "zero-permission-staff"];
-const deleteAllow = ["church-admin", "staff-all-but-admin", "finance-no-fundraisers"];
+const deleteAllow = ["church-admin", "core-administrator", "staff-all-but-admin", "finance-no-fundraisers"];
 const deleteDeny = ["office-staff", "zero-permission-staff"];
 
 const recordRow = (id, method, url, gate, body = {}) => ({
@@ -35,8 +35,8 @@ const recordRow = (id, method, url, gate, body = {}) => ({
     deny: gate === "delete" ? deleteDeny : editDeny,
 });
 
-// Email needs attention (member sign-in): Edit Records on the API group and on the page.
-const signInEmailRow = (id, probe) => ({
+// Edit Records on an API group and on its page (Email needs attention, address suggestions).
+const editRecordsRow = (id, probe) => ({
     id,
     audience: "standard",
     classification: "people-records",
@@ -46,8 +46,13 @@ const signInEmailRow = (id, probe) => ({
 });
 
 export const SIGN_IN_EMAIL_GATES = [
-    signInEmailRow("sign-in-email-api", { api: { method: "GET", url: "/api/persons/sign-in-email/attention/counts" } }),
-    signInEmailRow("sign-in-email-page", { page: "/people/sign-in-email" }),
+    editRecordsRow("sign-in-email-api", { api: { method: "GET", url: "/api/persons/sign-in-email/attention/counts" } }),
+    editRecordsRow("sign-in-email-page", { page: "/people/sign-in-email" }),
+];
+
+export const ADDRESS_SUGGESTION_GATES = [
+    editRecordsRow("address-suggestions-api", { api: { method: "GET", url: "/api/address-suggestions" } }),
+    editRecordsRow("address-suggestions-page", { page: "/people/address-suggestions" }),
 ];
 
 export const STATUS_MISMATCH_GATES = [
@@ -62,7 +67,7 @@ export const STATUS_MISMATCH_GATES = [
 ];
 
 // Adding a family is its own gate: Add Records, not Edit Records.
-const addAllow = ["church-admin", "staff-all-but-admin", "office-staff"];
+const addAllow = ["church-admin", "core-administrator", "staff-all-but-admin", "office-staff"];
 const addDeny = ["finance-only", "finance-no-fundraisers", "groups-only", "notes-only-staff", "zero-permission-staff"];
 
 export const FAMILY_CREATE_GATES = [
@@ -111,6 +116,8 @@ export const RECORD_GATES = [
     recordRow("family-relationship-create-api", "POST", "/api/family/1/relationships", "edit", { relatedFamilyId: 2, type: "sibling" }),
     recordRow("family-relationship-delete-api", "DELETE", "/api/family/1/relationships/1", "edit"),
     recordRow("geocoder-address-api", "POST", "/api/geocoder/address", "edit", { address: "1 Main St" }),
+    recordRow("address-suggestion-accept-api", "POST", "/api/address-suggestions/1/accept", "edit"),
+    recordRow("address-suggestion-dismiss-api", "POST", "/api/address-suggestions/1/dismiss", "edit"),
     recordRow("family-delete-api", "DELETE", "/api/family/1", "delete"),
     recordRow("persons-duplicate-emails-api", "GET", "/api/persons/duplicate/emails", "edit", null),
     recordRow("persons-self-register-approve-api", "POST", "/api/persons/self-register/approve", "edit"),
@@ -118,7 +125,7 @@ export const RECORD_GATES = [
     recordRow("families-verify-email-preview-api", "GET", "/api/families/verify-email-preview", "edit", null),
 ];
 
-const emailAllow = ["church-admin", "staff-all-but-admin", "office-staff"];
+const emailAllow = ["church-admin", "core-administrator", "staff-all-but-admin", "office-staff"];
 const emailDeny = ["finance-no-fundraisers", "groups-only", "zero-permission-staff"];
 
 const emailRow = (id, probe) => ({

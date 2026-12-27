@@ -10,13 +10,16 @@ use ChurchCRM\model\ChurchCRM\GroupPropMasterQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\VolunteerAssignment;
 use ChurchCRM\model\ChurchCRM\VolunteerPositionQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerQualification;
 use ChurchCRM\Portal\Auth\LoginAsPerson;
+use ChurchCRM\Service\AddressSuggestionService;
 use ChurchCRM\Service\CustomFieldService;
 use ChurchCRM\Service\DirectoryListingService;
 use ChurchCRM\Service\EmailLogService;
 use ChurchCRM\Service\LoginAsPersonHistoryService;
+use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Service\PersonPortalAccessService;
 use ChurchCRM\Service\PersonSignInService;
 use ChurchCRM\Service\PortalGrantService;
@@ -32,6 +35,7 @@ use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\model\ChurchCRM\VolunteerMinistryQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerOccurrenceQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerScheduleQuery;
+use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\view\PageHeader;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
@@ -110,7 +114,9 @@ $app->get('/view/{personID:[0-9]+}', function (Request $request, Response $respo
         if (!$person->isUser()) {
             $headerButtons[] = ['label' => gettext('Make User'), 'url' => '/admin/system/users/new?personId=' . $iPersonID, 'icon' => 'fa-person-chalkboard'];
         } else {
-            $headerButtons[] = ['label' => gettext('Edit User'), 'url' => '/admin/system/users/' . $iPersonID . '/edit', 'icon' => 'fa-user-secret'];
+            if (OwnerService::protectedReason(UserQuery::create()->findPk($iPersonID), $currentUser) === null) {
+                $headerButtons[] = ['label' => gettext('Edit User'), 'url' => '/admin/system/users/' . $iPersonID . '/edit', 'icon' => 'fa-user-secret'];
+            }
             $headerButtons[] = ['label' => gettext('View User'), 'url' => '/admin/system/users/' . $iPersonID, 'icon' => 'fa-eye'];
         }
     } elseif ($person->isUser() && $person->getId() === $currentUser->getId()) {
@@ -207,7 +213,7 @@ $app->get('/view/{personID:[0-9]+}', function (Request $request, Response $respo
 
     $upcoming = $assignmentService->listAssignmentsForPerson($iPersonID);
     $occurrenceIds = array_values(array_unique(array_map(
-        static fn ($assignment): int => (int) $assignment->getOccurrenceId(),
+        static fn (VolunteerAssignment $assignment): int => (int) $assignment->getOccurrenceId(),
         $upcoming
     )));
 
@@ -277,7 +283,7 @@ $app->get('/view/{personID:[0-9]+}', function (Request $request, Response $respo
             'positionId' => $positionId,
             'positionName' => $positionNames[$positionId]
                 ?? (VolunteerPositionQuery::create()->findPk($positionId)?->getName()),
-            'scheduleName' => $schedule === null ? null : $schedule->getName(),
+            'scheduleName' => $schedule?->getName(),
             'ministryId' => $ministryId,
             'ministryName' => $ministryId === null ? null : ($ministryNames[$ministryId] ?? null),
             'status' => $assignment->getStatus(),
@@ -372,8 +378,11 @@ $app->get('/view/{personID:[0-9]+}', function (Request $request, Response $respo
 
     // ── Render ───────────────────────────────────────────────────────────────
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
+    $mayEditAddress = AuthenticationManager::getCurrentUser()->isEditRecordsEnabled();
 
     $pageArgs = [
+        'addressSuggestion'      => $mayEditAddress ? (new AddressSuggestionService())->pendingFor($person) : null,
+        'addressSuggestionToken' => $mayEditAddress ? CSRFUtils::generateToken() : '',
         'sRootPath'              => SystemURLs::getRootPath(),
         'sPageTitle'             => $sPageTitle,
         'sPageSubtitle'          => $sPageSubtitle,

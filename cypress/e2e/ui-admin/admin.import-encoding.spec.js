@@ -44,7 +44,7 @@ describe("Import CSV encoding at the shared upload step", () => {
     const utf8WithBom = (csv) => Cypress.Buffer.concat([Cypress.Buffer.from([0xef, 0xbb, 0xbf]), Cypress.Buffer.from(csv, "utf8")]);
 
     beforeEach(() => {
-        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.adminRequestLogin();
     });
 
     after(() => {

@@ -214,7 +214,11 @@ class Note extends BaseNote
     /**
      * Returns true if the given user may see this note.
      *
-     * Public notes, the author's own notes, and private notes covered by notes.private.read are visible.
+     * Rules:
+     * - Public notes are visible to all authenticated users with Notes access.
+     * - The note's author always sees their own private note.
+     * - Anyone else needs canReadPrivateNotes(); being an administrator is not enough.
+     *   Without it the note is filtered out, not 403.
      *
      * Note-level visibility is enforced here; Notes role access is enforced at
      * the route/middleware layer (NotesReadAuthMiddleware / NotesRoleAuthMiddleware).

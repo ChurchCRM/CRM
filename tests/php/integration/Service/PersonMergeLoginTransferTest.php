@@ -50,7 +50,7 @@ try {
     Assert::same([], $plan['blockers']);
     $merge->merge(20, 21, [], true, $plan['planHash'], 1);
 
-    $owners = static fn (string $sql): array => array_map('intval', $db->query($sql)->fetchAll(PDO::FETCH_COLUMN));
+    $owners = static fn (string $sql): array => array_map(intval(...), $db->query($sql)->fetchAll(PDO::FETCH_COLUMN));
     Assert::false(PersonQuery::create()->filterById(21)->exists());
     Assert::same([20], $owners("SELECT usr_per_ID FROM user_usr WHERE usr_UserName = 'jordan'"));
     Assert::same([20], $owners('SELECT user_id FROM user_settings WHERE user_id IN (20, 21)'));

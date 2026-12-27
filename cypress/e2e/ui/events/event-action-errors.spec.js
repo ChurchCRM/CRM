@@ -74,7 +74,7 @@ describe("Event actions show the server's reason (#10131)", () => {
     it("Event editor: Delete an event with someone checked in", () => {
         cy.intercept("DELETE", `**/api/events/${checkedInEventId}`).as("deleteEvent");
         cy.visit(`/event/editor/${checkedInEventId}`);
-        cy.get("#event-editor-delete").click();
+        cy.get("#event-editor-delete", { timeout: 15000 }).should("be.visible").click();
         cy.get(".bootbox .btn-danger").click();
         expectServerReason("@deleteEvent");
     });
@@ -83,7 +83,7 @@ describe("Event actions show the server's reason (#10131)", () => {
         cy.intercept("DELETE", `**/api/events/${checkedInEventId}`).as("deleteEvent");
         cy.visit("/event/calendars");
         cy.window().then((win) => win.showEventForm({ id: checkedInEventId }));
-        cy.get("#eventDeleteBtn").click();
+        cy.get("#eventDeleteBtn", { timeout: 15000 }).click();
         cy.get(".bootbox .btn-danger").click();
         expectServerReason("@deleteEvent");
     });
@@ -91,7 +91,7 @@ describe("Event actions show the server's reason (#10131)", () => {
     it("Event editor: Save an event deleted elsewhere", () => {
         cy.intercept("POST", `**/api/events/${saveEventId}`).as("saveEvent");
         cy.visit(`/event/editor/${saveEventId}`);
-        cy.get("#event-editor-save").should("be.visible");
+        cy.get("#event-editor-save", { timeout: 15000 }).should("be.visible");
         fromPage("DELETE", `events/${saveEventId}`);
         cy.get("#event-editor-save").click();
         expectServerReason("@saveEvent");
@@ -128,5 +128,24 @@ describe("Event actions show the server's reason (#10131)", () => {
         cy.get('.delete-attendance-btn[data-person-id="2"]').click();
         cy.get(".bootbox .btn-danger").click();
         expectServerReason("@deleteAttendance");
+    });
+
+    it("escapes HTML in a server error toast instead of rendering it", () => {
+        const payload = '<img src=x onerror="window.__notifyXss=1">Blocked';
+        cy.intercept("GET", `**/api/events/${checkedInEventId}`).as("loadEvent");
+        cy.intercept("DELETE", `**/api/events/${checkedInEventId}`, {
+            statusCode: 400,
+            body: { message: payload },
+        }).as("deleteEvent");
+
+        cy.visit(`/event/editor/${checkedInEventId}`);
+        cy.wait("@loadEvent");
+        cy.get("#event-editor-delete", { timeout: 15000 }).should("be.visible").click();
+        cy.get(".bootbox .btn-danger").click();
+
+        cy.wait("@deleteEvent");
+        cy.get("#crm-toasts .toast", { timeout: 15000 }).should("be.visible").and("contain.text", payload);
+        cy.get("#crm-toasts .toast img").should("not.exist");
+        cy.window().its("__notifyXss").should("be.undefined");
     });
 });

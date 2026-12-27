@@ -46,6 +46,7 @@ test('translation, docs and agent changes skip every test group', () => {
     assert.deepEqual(skipGroups(result), [
         'build',
         'php-integration',
+        'smoke',
         'cypress',
     ]);
 });
@@ -72,6 +73,7 @@ test('PHP test changes skip Cypress; integration runs only for integration tests
     assert.equal(unit.runIntegration, false);
     assert.deepEqual(skipGroups(unit), [
         'php-integration',
+        'smoke',
         'cypress',
     ]);
 
@@ -79,6 +81,7 @@ test('PHP test changes skip Cypress; integration runs only for integration tests
     assert.equal(integration.class, 'php-tests');
     assert.equal(integration.runIntegration, true);
     assert.deepEqual(skipGroups(integration), [
+        'smoke',
         'cypress',
     ]);
 });
@@ -127,14 +130,14 @@ test('a finance-only pull request runs the finance UI specs', () => {
     assert.equal(result.scope, 'areas');
     assert.deepEqual(result.areas, ['finance']);
     assert.ok(result.staff.split(',').every((spec) => spec.startsWith('cypress/e2e/ui/finance/') || spec === 'cypress/e2e/ui/security/finance-page-guards.spec.js'));
-    assert.equal(result.admin, 'cypress/e2e/ui-admin/admin.finance-import.spec.js');
+    assert.equal(result.admin, 'cypress/e2e/ui-admin/admin.finance-import.spec.js,cypress/e2e/ui-admin/admin.import-batches.spec.js');
 });
 
 test('an admin-only pull request runs the admin UI specs of its area', () => {
     const finance = selectUiSpecs(['src/admin/routes/finance-import.php', 'src/admin/views/finance-import.php']);
     assert.equal(finance.scope, 'areas');
     assert.equal(finance.staff, '');
-    assert.equal(finance.admin, 'cypress/e2e/ui-admin/admin.finance-import.spec.js');
+    assert.equal(finance.admin, 'cypress/e2e/ui-admin/admin.finance-import.spec.js,cypress/e2e/ui-admin/admin.import-batches.spec.js');
 
     const settings = selectUiSpecs(['src/admin/views/settings.php']);
     assert.equal(settings.scope, 'areas');
@@ -215,15 +218,15 @@ test('the changes job writes the tier plan, and a scheduled full run that skips 
     const out = runQuickChanges({ EVENT: 'schedule', SCHEDULE_RUN: 'true', TIER: 'pr' });
     const suites = JSON.parse(out.match(/^suites=(.*)$/m)[1]);
     assert.ok(suites.some((cell) => cell.name.startsWith('Staff UI')));
-    assert.match(out, /^required_groups=build,php-integration,cypress$/m);
+    assert.match(out, /^required_groups=build,php-integration,smoke,cypress$/m);
     assert.match(out, /^run_full_only=false$/m);
     const full = runQuickChanges({ EVENT: 'workflow_dispatch', TIER: 'full' });
     assert.match(full, /^class=full$/m);
     assert.match(full, /^run_full_only=true$/m);
     assert.match(full, /^images=8\.4 8\.5$/m);
-    assert.match(full, /^required_groups=build,php-integration,cypress,full-only$/m);
+    assert.match(full, /^required_groups=build,php-integration,smoke,cypress,full-only$/m);
     const skipped = runQuickChanges({ EVENT: 'schedule', SCHEDULE_RUN: 'false', SCHEDULE_REASON: 'already passed', TIER: 'full' });
-    assert.match(skipped, /^skip_groups=build,php-integration,cypress,full-only$/m);
+    assert.match(skipped, /^skip_groups=build,php-integration,smoke,cypress,full-only$/m);
     assert.match(skipped, /^run_full_only=false$/m);
 });
 

@@ -21,7 +21,6 @@ export const COVERAGE = {
     "src/admin/routes/api/import.php": APP_GATE,
     "src/admin/routes/api/people-export.php": { rows: ["chmeetings-export"] },
     "src/admin/routes/api/system/system-config.php": APP_GATE,
-    "src/admin/routes/api/system/tax-signature.php": APP_GATE,
     "src/admin/routes/api/user-admin.php": APP_GATE,
     "src/admin/routes/import.php": { rows: ["import-batches"] },
     "src/admin/routes/finance-import.php": { rows: ["finance-import"] },
@@ -57,6 +56,10 @@ export const COVERAGE = {
         ],
     },
     "src/api/routes/people/people-families.php": { rows: ["families-self-verify-api", "families-verify-email-preview-api", "family-create-api"] },
+    "src/api/routes/people/address-suggestions.php": {
+        rows: ["address-suggestions-api", "address-suggestion-accept-api", "address-suggestion-dismiss-api"],
+    },
+    "src/people/routes/address-suggestions.php": { rows: ["address-suggestions-page"] },
     "src/api/routes/people/people-family.php": { rows: ["family-photo-upload-api", "family-photo-delete-api", "family-verify-api", "family-verify-now-api", "family-activate-api", "family-approve-review-api", "family-geocode-api", "family-relationship-create-api", "family-relationship-delete-api", "family-delete-api"] },
     "src/api/routes/people/people-groups.php": RECORD_ROUTES,
     "src/api/routes/people/people-important-dates.php": { rows: ["person-important-date-add-api", "person-important-date-update-api", "person-important-date-remove-api", "family-important-date-add-api", "family-important-date-update-api", "family-important-date-remove-api"] },

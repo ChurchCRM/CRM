@@ -47,7 +47,7 @@ describe("Review likely duplicates in a people import", () => {
     });
 
     beforeEach(() => {
-        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.adminRequestLogin();
         cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
         cy.intercept("POST", "**/admin/api/import/csv/preview-groups").as("preview");
         cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");

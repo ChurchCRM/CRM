@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 use ChurchCRM\Backup\RestoreDatabaseStatementException;
 use ChurchCRM\Backup\RestoreJob;
+use ChurchCRM\Backup\RestoreMissingTablesException;
 use ChurchCRM\Backup\RestoreNewerBackupException;
 use ChurchCRM\Backup\RestoreRolledBackException;
+use ChurchCRM\Backup\RestoreTriggerCharsetException;
 use ChurchCRM\Utils\SQLImportException;
 use Tester\Assert;
 
@@ -30,3 +32,14 @@ Assert::contains('complete ChurchCRM backup', $message(new RestoreRolledBackExce
 $newer = $message(new RestoreRolledBackException('Import failed', 0, new RestoreNewerBackupException('7.9.4', '7.9.3')));
 Assert::contains('backup is from ChurchCRM 7.9.4, and this server runs ChurchCRM 7.9.3', $newer);
 Assert::contains('Upgrade ChurchCRM to 7.9.4 or later', $newer);
+
+$trigger = $message(new RestoreRolledBackException('Could not set the live schema aside', 0, new RestoreTriggerCharsetException('family_cyrillic', 'cp1251')));
+foreach (['"family_cyrillic"', 'character set cp1251', 'this database, not the backup file', 'database was not changed'] as $words) {
+    Assert::contains($words, $trigger);
+}
+Assert::false(str_contains($trigger, 'complete ChurchCRM backup'));
+
+$partial = $message(new RestoreRolledBackException('Import failed', 0, new RestoreMissingTablesException(['family_fam', 'pledge_plg'])));
+Assert::match('Restore failed: the backup does not have these tables: family_fam, pledge_plg. It looks like only part of the database was exported. Your previous data was put back, so ChurchCRM works as before. Make the backup again with every table (Admin → Backup Database, or export the whole database in phpMyAdmin), then try again.', $partial);
+$tables = array_map(static fn (int $n): string => "table_$n", range(1, 12));
+Assert::contains('table_1, table_2, table_3, table_4, table_5, table_6, table_7, table_8, table_9, table_10 and 2 more.', $message(new RestoreRolledBackException('Import failed', 0, new RestoreMissingTablesException($tables))));

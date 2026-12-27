@@ -8,7 +8,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Service\DashboardLandingService;
 use ChurchCRM\Slim\MvcAppFactory;
-use ChurchCRM\Slim\Middleware\Request\Auth\AdminRoleAuthMiddleware;
+use ChurchCRM\Slim\Middleware\Request\Auth\AdminAppRoleAuthMiddleware;
 use ChurchCRM\Portal\Auth\LoginAsPerson;
 use Slim\Routing\RouteCollectorProxy;
 // A signed-in person who is not an administrator has no Admin Dashboard.
@@ -69,6 +69,7 @@ $app->group('', function (RouteCollectorProxy $app): void {
     require __DIR__ . '/routes/finance-import.php';
     require __DIR__ . '/routes/export.php';
     require __DIR__ . '/routes/system.php';
+    require __DIR__ . '/routes/access.php';
     require __DIR__ . '/routes/settings.php';
     require __DIR__ . '/routes/people.php';
     require __DIR__ . '/routes/people/custom-fields.php';
@@ -80,7 +81,7 @@ $app->group('', function (RouteCollectorProxy $app): void {
     require __DIR__ . '/routes/member-portal.php';
     require __DIR__ . '/routes/ministry-settings.php';
     require __DIR__ . '/routes/property-types.php';
-})->add(AdminRoleAuthMiddleware::class);
+})->add(AdminAppRoleAuthMiddleware::class);
 
 RouteCache::configure($app);
 $app->run();

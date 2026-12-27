@@ -9,7 +9,7 @@ describe(
         // Same PHP-session hazard as admin.csvimport.spec.js: bypass cy.session()
         // with a direct form login.
         beforeEach(() => {
-            cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+            cy.adminRequestLogin();
         });
 
         // Each test imports the fixture under its own last name: a second import

@@ -16,7 +16,7 @@ export const ADMIN_GATES = [
         audience: "admin",
         classification: "people-records",
         page: "/admin/export/csv",
-        allow: ["church-admin"],
+        allow: ["church-admin", "core-administrator"],
         deny: except(STAFF, "church-admin"),
     },
     {
@@ -24,7 +24,7 @@ export const ADMIN_GATES = [
         audience: "admin",
         classification: "people-records",
         api: { method: "GET", url: "/admin/api/database/people/export/chmeetings" },
-        allow: ["church-admin"],
+        allow: ["church-admin", "core-administrator"],
         deny: except(STAFF, "church-admin"),
     },
     {
@@ -32,7 +32,7 @@ export const ADMIN_GATES = [
         audience: "admin",
         classification: "email",
         page: "/admin/email/log",
-        allow: ["church-admin"],
+        allow: ["church-admin", "core-administrator"],
         deny: except(STAFF, "church-admin"),
     },
     {

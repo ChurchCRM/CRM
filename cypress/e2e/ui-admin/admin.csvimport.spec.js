@@ -19,7 +19,7 @@ describe(
         // clearCookies → POST /session/begin → verify we landed past login.
 
         beforeEach(() => {
-            cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+            cy.adminRequestLogin();
         });
 
         // The importer creates real people and families, and nothing used to
@@ -316,6 +316,26 @@ describe(
             cy.get(
                 '#mapping-tbody select.mapping-select[data-header="Single Parent (Family Property)"]',
             ).should(($sel) => expect($sel.val()).to.equal("fprop_2"));
+        });
+
+        it("Verify CSV Import matches spaced street headers without doubling a field", () => {
+            visitPeopleImport();
+            cy.get("#dropzone").selectFile("cypress/fixtures/test_spaced_address_import.csv", { action: "drag-drop" });
+            cy.get("#csv-import-form").submit();
+            cy.get("#mapping-card").should("be.visible");
+
+            const matched = (header, field) =>
+                cy.get(`#mapping-tbody select.mapping-select[data-header="${header}"]`).should("have.value", field);
+            matched("Address1", "Address1");
+            matched("Address 1", "");
+            matched("Address 2", "Address2");
+
+            visitPeopleImport();
+            cy.get("#dropzone").selectFile("cypress/fixtures/test_street_address_import.csv", { action: "drag-drop" });
+            cy.get("#csv-import-form").submit();
+            cy.get("#mapping-card").should("be.visible");
+            matched("Street Address 1", "Address1");
+            matched("Address 1", "");
         });
 
         it("Verify CSV Import rejects duplicate column headers with a 400", () => {

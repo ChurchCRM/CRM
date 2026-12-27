@@ -11,7 +11,6 @@ use Monolog\LogRecord;
 use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
-(new \ReflectionProperty(\ChurchCRM\Service\TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 
 // Inspect serialized requests without opening a network connection.
 function curl_init(string $url): object
@@ -32,9 +31,9 @@ function curl_getinfo(object $handle, int $option): int { return 200; }
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 putenv('PHP_TEST_DISPOSABLE_DB');
 (new \ReflectionProperty(TelemetryService::class, 'gitCheckoutOverride'))->setValue(null, false);
-SystemURLs::init('', [], APP_ROOT);
+useFixturePluginRegistry();
 $GLOBALS['telemetryPayloads'] = [];
-$value = static fn (string $value) => new class($value) {
+$value = static fn (string $value): object => new class($value) {
     public function __construct(private string $value) {}
     public function getValue(): string { return $this->value; }
 };
@@ -47,14 +46,8 @@ $configs->setValue(null, [
 
 TelemetryService::capturePageView('/people/person');
 TelemetryService::captureLogEvent(new LogRecord(new \DateTimeImmutable(), 'app', Level::Error, 'Error'));
-$capture = new \ReflectionMethod(TelemetryService::class, 'capture');
-foreach (['' => 'install_observed', '7.8.2' => 'upgrade_completed'] as $coveredVersion => $event) {
-    $lifecycle = TelemetryService::buildLifecycleEvent('full', 'install-id', $coveredVersion, '7.8.3');
-    Assert::same($event, $lifecycle['event']);
-    Assert::true($capture->invoke(null, $event, $lifecycle['properties']));
-}
-TelemetryService::captureUpgradeSqlDuration('7.8.3', 10, true);
-TelemetryService::captureUpgradeSqlDuration('7.8.3', 10, false);
+TelemetryService::captureHeartbeat();
+TelemetryService::captureUpgradeCompleted('7.8.2', '7.8.3');
 
 $configs->setValue(null, [
     'sLanguage' => $value('en_US'),
@@ -63,11 +56,11 @@ $configs->setValue(null, [
 ]);
 TelemetryService::captureInstallFailure('schema_import_failed');
 TelemetryService::captureUpgradeFailure('7.8.3', 'RuntimeException');
-TelemetryService::captureUpgradeSqlError('7.8.3', 10, 'Database error');
-TelemetryService::captureUpgradeInterruption('7.8.3', 10);
+TelemetryService::captureInstallGaps(['index.php'], [], []);
+TelemetryService::captureUpdateNoticeShown('9.9.9', true);
 
 $payloads = $GLOBALS['telemetryPayloads'];
-Assert::same(['page_view', 'log_error', 'install_observed', 'upgrade_completed', 'upgrade_sql_completed', 'upgrade_sql_failed', 'install_failed', 'upgrade_failed', 'upgrade_failed', 'upgrade_sql_failed', 'upgrade_failed', 'upgrade_script_interrupted'], array_column($payloads, 'event'));
+Assert::same(['page_view', 'log_error', 'heartbeat', 'upgrade_completed', 'install_failed', 'upgrade_failed', 'install_gaps', 'update_notice_shown'], array_column($payloads, 'event'));
 foreach ($payloads as $payload) {
     Assert::true($payload['properties']['$geoip_disable']);
     Assert::false(array_key_exists('$ip', $payload['properties']));
@@ -75,4 +68,6 @@ foreach ($payloads as $payload) {
 }
 foreach ($payloads as $payload) {
     Assert::same('install-id', $payload['distinct_id']);
+    Assert::type('string', $payload['properties']['crm_version'], $payload['event']);
+    Assert::same('production', $payload['properties']['install_profile'], $payload['event']);
 }

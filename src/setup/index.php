@@ -61,6 +61,13 @@ if (file_exists(__DIR__ . '/../Include/Config.php')) {
     exit;
 }
 
+// Show a friendly page instead of a blank fatal when the upload is missing vendor/.
+if (!is_file(__DIR__ . '/../vendor/autoload.php')) {
+    $errorRootPath = $rootPath;
+    require __DIR__ . '/../errors/missing-vendor.php';
+    exit;
+}
+
 require_once __DIR__ . '/../vendor/autoload.php';
 
 // The identity exists before any configuration or database, so every install attempt reports as one system.
@@ -100,21 +107,71 @@ $errorMiddleware->setDefaultErrorHandler(function (
     } elseif ($exception instanceof HttpMethodNotAllowedException) {
         $statusCode = 405;
     }
-    
-    // Build error response with request details for debugging
-    $errorData = [
-        'error' => $exception->getMessage(),
-        'code' => $exception->getCode(),
-        'request' => [
-            'method' => $request->getMethod(),
-            'path' => $request->getUri()->getPath()
-        ]
-    ];
-    
+
+    $method = strtoupper($request->getMethod());
+    $accept = strtolower($request->getHeaderLine('Accept'));
+    $contentType = strtolower($request->getHeaderLine('Content-Type'));
+    $requestedWith = strtolower($request->getHeaderLine('X-Requested-With'));
+    $wantsJson = ($method !== 'GET' && $method !== 'HEAD')
+        || str_contains($accept, 'application/json')
+        || str_contains($contentType, 'application/json')
+        || $requestedWith === 'xmlhttprequest';
+
+    if ($wantsJson) {
+        // Build error response with request details for debugging
+        $errorData = [
+            'error' => $exception->getMessage(),
+            'code' => $exception->getCode(),
+            'request' => [
+                'method' => $request->getMethod(),
+                'path' => $request->getUri()->getPath(),
+            ],
+        ];
+
+        // Never include file/line/trace in setup responses to avoid leaking internals
+        $response->getBody()->write(json_encode($errorData, JSON_PRETTY_PRINT));
+        return $response->withStatus($statusCode)->withHeader('Content-Type', 'application/json');
+    }
+
+    $locales = [];
+    $selectedLocale = 'en_US';
+    $renderedLocale = 'en_US';
+    try {
+        if (function_exists('setup_locale_catalog') && function_exists('activate_setup_locale')) {
+            $locales = setup_locale_catalog();
+            $requestedLocale = $request->getQueryParams()['locale'] ?? null;
+            $selectedLocale = function_exists('is_supported_setup_locale') && is_supported_setup_locale($requestedLocale)
+                ? $requestedLocale
+                : (\ChurchCRM\Service\LocaleService::preferredLocale($request->getHeaderLine('Accept-Language'), $locales)
+                    ?? \ChurchCRM\Service\LocaleService::DEFAULT_LOCALE);
+            $renderedLocale = activate_setup_locale($selectedLocale);
+        }
+    } catch (\Throwable) {
+        // Never let locale activation mask the original setup error page.
+    }
+
+    $errorTitle = match ($statusCode) {
+        404 => gettext('Page Not Found'),
+        405 => gettext('Method Not Allowed'),
+        default => gettext('Something went wrong'),
+    };
+    $errorMessage = match ($statusCode) {
+        404 => gettext('That setup address does not exist. Check the address or return to the setup wizard.'),
+        405 => gettext('That action is not supported at this setup address. Return to the setup wizard and try again.'),
+        default => gettext('ChurchCRM setup ran into an unexpected error. Return to the setup wizard and try again.'),
+    };
+    $requestedPath = $statusCode === 404 ? $request->getUri()->getPath() : '';
+
     // Never include file/line/trace in setup responses to avoid leaking internals
-    
-    $response->getBody()->write(json_encode($errorData, JSON_PRETTY_PRINT));
-    return $response->withStatus($statusCode)->withHeader('Content-Type', 'application/json');
+    ob_start();
+    include __DIR__ . '/templates/error.php';
+    $html = ob_get_clean();
+
+    $response->getBody()->write($html === false ? '' : $html);
+    return $response
+        ->withStatus($statusCode)
+        ->withHeader('Content-Type', 'text/html; charset=UTF-8')
+        ->withAddedHeader('Vary', 'Accept-Language');
 });
 
 // CORS and version middleware

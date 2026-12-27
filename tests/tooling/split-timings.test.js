@@ -107,6 +107,7 @@ test('jobArea maps the quick CI root Cypress jobs to their spec folder', () => {
     assert.equal(jobArea('cypress / API / root / PHP 8.4 / shard 0 / Cypress'), 'api');
     assert.equal(jobArea('cypress / Admin UI / root / PHP 8.4 / shard 1 / Cypress'), 'ui-admin');
     assert.equal(jobArea('cypress / Smoke / root / PHP 8.4 / shard 0 / Cypress smoke (root, PHP 8.4)'), 'smoke');
+    assert.equal(jobArea('Smoke (root, PHP 8.4)'), 'smoke');
     assert.equal(jobArea('cypress / Staff UI / root / PHP 8.4 / shard 2 / Cypress'), 'ui');
     assert.equal(jobArea('cypress / Admin UI / root / PHP 8.4 / shard 0 / Cypress admin-ui-shard-0 (root, PHP 8.4)'), 'ui-admin');
     assert.equal(jobArea('cypress / test-new-system (8.4)'), null);

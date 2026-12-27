@@ -134,8 +134,8 @@ function readCypressFailures(directory) {
     return failures.sort((a, b) => `${a.spec} ${a.test}`.localeCompare(`${b.spec} ${b.test}`));
 }
 
-const required = ['build', 'php-integration', 'cypress'];
-const cypressGroups = ['cypress'];
+const required = ['build', 'php-integration', 'smoke', 'cypress'];
+const cypressGroups = ['smoke', 'cypress'];
 
 function check(needs, skipGroups = [], draftPR = false, requiredGroups = required, unselected = []) {
     const gated = name => needs[name]?.result === 'skipped' && skipGroups.includes(name);
@@ -177,10 +177,19 @@ function retrySync(fn, attempts = 3, delayMs = 5000, sleepFn = sleep) {
 }
 
 function main() {
-    if (process.argv[2] === 'junit') {
+    const command = process.argv[2];
+    if (command === 'junit' || command === 'junit-log') {
         const files = fs.globSync(process.argv[3]);
+        const failures = files.flatMap(file => parseJUnitFailures(fs.readFileSync(file, 'utf8')));
+        if (command === 'junit-log') {
+            for (const failure of failures) {
+                console.log('Cypress failure %j', failure);
+            }
+            if (!failures.length) console.log('No failing Cypress tests were reported in JUnit.');
+            return;
+        }
         const lines = files.length
-            ? renderCypressFailures(files.flatMap(file => parseJUnitFailures(fs.readFileSync(file, 'utf8'))))
+            ? renderCypressFailures(failures)
             : ['No Cypress JUnit report files were found.'];
         fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `\n## ${cell(process.argv[4])}\n\n${lines.join('\n')}\n`);
         return;

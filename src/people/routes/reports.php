@@ -246,7 +246,7 @@ function postPeopleDirectory(Request $request, Response $response): Response
 
     $ids = fn (string $key): array => array_values(array_map(
         fn ($value): int => InputUtils::filterInt($value),
-        array_filter((array) ($post[$key] ?? []), 'is_scalar')
+        array_filter((array) ($post[$key] ?? []), is_scalar(...))
     ));
     $flag = fn (string $key): bool => isset($post[$key]);
 
@@ -278,7 +278,7 @@ function postPeopleDirectory(Request $request, Response $response): Response
     $options = [
         'classifications' => $classifications === [] ? null : $classifications,
         'groups' => $ids('GroupID'),
-        'cartIds' => $cartDirectory ? array_map('intval', array_filter(explode(',', Cart::getCartIdString()))) : null,
+        'cartIds' => $cartDirectory ? array_map(intval(...), array_filter(explode(',', Cart::getCartIdString()))) : null,
         'excludeInactive' => $flag('bExcludeInactive'),
         'headRoles' => $ids('sDirRoleHead'),
         'spouseRoles' => $ids('sDirRoleSpouse'),
@@ -323,6 +323,7 @@ function peopleDirectoryBadRequest(Response $response): Response
 }
 
 /**
+ * @param array<string, mixed> $args
  * @return array{service: PeopleReportService, slug: string, report: array, values: array, missing: string[]}
  */
 function resolvePeopleReport(Request $request, array $args): array
@@ -406,6 +407,7 @@ function getPeopleReportCsv(Request $request, Response $response, array $args): 
  * The resolved parameters as query-string values, so the CSV link and the
  * labels run the same report the page shows.
  *
+ * @param array<string, mixed> $report
  * @return array<string, mixed>
  */
 function peopleReportQueryParams(array $report, array $values): array

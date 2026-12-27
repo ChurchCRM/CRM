@@ -1,3 +1,5 @@
+import { clearRecordGuid, recordGuid, storedGuid } from '../../support/photo-guid-fixtures';
+
 const sqlBackup = (backupType = 2) =>
     cy.request({ method: 'POST', url: '/admin/api/database/backup', body: { BackupType: backupType }, timeout: 60000 }).then((response) => {
         const backupName = response.body.BackupDownloadFileName.replace(/^.*[\\/]/, '');
@@ -28,14 +30,14 @@ const submitRestore = (contents, fileName) => {
 const keepsLiveDataAfter = (fromBackup, ...messages) => {
     cy.request('/api/deposits').its('body.Deposits').should('be.an', 'array').and('not.be.empty').as('depositsBefore', { type: 'static' });
     sqlBackup().then((backup) => {
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         submitRestore(fromBackup(backup), 'Church Backup.sql');
     });
     messages.reduce((error, message) => error.and('contain', message), cy.get('#errorMessage', { timeout: 60000 }).should('be.visible'));
     cy.get('@depositsBefore').then((depositsBefore) => {
         cy.request('/api/deposits').its('body.Deposits').should('deep.equal', depositsBefore);
     });
-    cy.freshAdminFormLogin();
+    cy.adminRequestLogin();
     cy.visit('/dashboard');
     cy.expectStaffSignedIn();
 };
@@ -116,7 +118,7 @@ describe('Admin Restore Database', () => {
 
     it('refuses gzip content named .sql before the database changes', () => {
         cy.request('/api/deposits').its('body.Deposits').should('be.an', 'array').and('not.be.empty').as('depositsBefore', { type: 'static' });
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.visit('/admin/system/restore');
         cy.get('#restoreFile').should(($input) => {
             const win = $input[0].ownerDocument.defaultView;
@@ -129,7 +131,7 @@ describe('Admin Restore Database', () => {
         cy.get('@depositsBefore').then((depositsBefore) => {
             cy.request('/api/deposits').its('body.Deposits').should('deep.equal', depositsBefore);
         });
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.visit('/dashboard');
         cy.expectStaffSignedIn();
     });
@@ -147,6 +149,20 @@ describe('Admin Restore Database', () => {
             (backup) => backup.subarray(0, backup.lastIndexOf(';\n', Math.floor(backup.length / 2)) + 2),
             'backup file is incomplete',
             'database was not changed',
+        );
+    });
+
+    it('puts the previous data back when the backup has only some of the tables, and names the missing ones', () => {
+        keepsLiveDataAfter(
+            (backup) =>
+                Cypress.Buffer.from(
+                    backup
+                        .toString('utf8')
+                        .replace(/^(\/\*!\d+ )?(DROP TABLE IF EXISTS|CREATE TABLE|INSERT INTO|LOCK TABLES|ALTER TABLE) `(family_fam|pledge_plg)`[\s\S]*?;$/gm, ''),
+                    'utf8',
+                ),
+            'does not have these tables: family_fam, pledge_plg',
+            'previous data was put back',
         );
     });
 
@@ -208,6 +224,74 @@ describe('Admin Restore Database', () => {
         cy.get('#submitRestore').should('be.visible');
     });
 
+    describe('SQL-only photo reconciliation', () => {
+        const records = [
+            { type: 'Person', dir: 'cypress/data/images/people', url: '/api/person/31/photo', id: 31 },
+            { type: 'Family', dir: 'cypress/data/images/family', url: '/api/family/9/photo', id: 9 },
+        ];
+        const testFiles = new Set();
+        const expectPhoto = (url) => cy.request(url).its('headers.content-type').should('include', 'image/png');
+
+        after(() => {
+            for (const path of testFiles) {
+                cy.shell(`node -e "require('node:fs').rmSync(process.argv[1], { force: true })" ${path}`);
+            }
+        });
+
+        it('removes GUID copies made after the backup and still serves the legacy photos', () => {
+            const png = Cypress.Buffer.from(
+                'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+                'base64',
+            );
+            for (const { type, dir, id } of records) {
+                clearRecordGuid(type, id);
+                const legacyFile = `${dir}/${id}.png`;
+                testFiles.add(legacyFile);
+                cy.writeFile(legacyFile, png, null);
+            }
+            let referencedPhoto;
+            expectPhoto('/api/person/10/photo');
+            recordGuid('Person', 10).then((guid) => {
+                referencedPhoto = `cypress/data/images/people/${guid}.png`;
+                cy.readFile(referencedPhoto, null).should('exist');
+            });
+            sqlBackup().as('beforeHeal', { type: 'static' });
+
+            const orphanFiles = [];
+            for (const { type, dir, url, id } of records) {
+                expectPhoto(url);
+                recordGuid(type, id).then((guid) => {
+                    const copy = `${dir}/${guid}.png`;
+                    testFiles.add(copy);
+                    orphanFiles.push(copy);
+                    cy.readFile(copy, null).should('exist');
+                });
+            }
+
+            cy.get('@beforeHeal').then((backup) => {
+                cy.adminRequestLogin();
+                submitRestore(backup, 'Before photo heal.sql');
+            });
+            cy.get('#restoreSuccessModal', { timeout: 120000 }).should('be.visible');
+            cy.location('pathname', { timeout: 30000 }).should('match', /\/session(\/begin)?\/?$/);
+            cy.then(() => {
+                cy.readFile(referencedPhoto, null).should('exist');
+                for (const copy of orphanFiles) {
+                    cy.readFile(copy, null).should('not.exist');
+                }
+            });
+            cy.adminRequestLogin();
+            for (const { type, dir, url, id } of records) {
+                storedGuid(type, id).should('eq', null);
+                cy.readFile(`${dir}/${id}.png`, null).should('exist');
+                expectPhoto(url);
+                recordGuid(type, id).then((guid) => {
+                    testFiles.add(`${dir}/${guid}.png`);
+                });
+            }
+        });
+    });
+
     [
         [2, 'Church Backup.sql'],
         [0, 'Church Backup.sql.gz'],
@@ -215,16 +299,16 @@ describe('Admin Restore Database', () => {
         it(`restores a complete ${fileName.replace('Church Backup', '')} backup`, () => {
             cy.request('/api/deposits').its('body.Deposits').should('be.an', 'array').and('not.be.empty').as('depositsBefore', { type: 'static' });
             sqlBackup(backupType).then((backup) => {
-                cy.freshAdminFormLogin();
+                cy.adminRequestLogin();
                 submitRestore(backup, fileName);
             });
             cy.get('#restoreSuccessModal', { timeout: 120000 }).should('be.visible');
             cy.location('pathname', { timeout: 30000 }).should('match', /\/session(\/begin)?\/?$/);
-            cy.freshAdminFormLogin();
+            cy.adminRequestLogin();
             cy.get('@depositsBefore').then((depositsBefore) => {
                 cy.request('/api/deposits').its('body.Deposits').should('deep.equal', depositsBefore);
             });
-            cy.freshAdminFormLogin();
+            cy.adminRequestLogin();
             cy.visit('/dashboard');
             cy.expectStaffSignedIn();
         }),

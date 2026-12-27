@@ -2,7 +2,7 @@ import { visitPeopleImport } from "../../support/people-import";
 
 describe("Import upload limit", () => {
     beforeEach(() => {
-        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.adminRequestLogin();
     });
 
     it("states the server's limit on the people and roster imports and names size when a file is too big", () => {

@@ -25,7 +25,7 @@ function uploadPeopleCsv(csv, fileName) {
 
 describe("Staff sees the same import navigation", () => {
     beforeEach(() => {
-        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.adminRequestLogin();
     });
 
     it("counts three people-import steps under the setup breadcrumb", () => {

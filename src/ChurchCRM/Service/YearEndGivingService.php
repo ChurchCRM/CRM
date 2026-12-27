@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\model\ChurchCRM\DepositQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Person;
@@ -79,11 +80,12 @@ class YearEndGivingService
     /**
      * Open deposits dated in the period, and open deposits of any date that hold a gift dated in it:
      * statements select gifts by their own date, so a later-dated deposit can still hold one.
+     * The year in progress counts through today, as its statements do.
      */
     public static function openDeposits(int $year, ?string $coveredThrough = null): int
     {
         $period = GivingStatementService::periodForYear($year);
-        $dates = ['min' => $period['startDate'], 'max' => $coveredThrough ?? $period['endDate']];
+        $dates = ['min' => $period['startDate'], 'max' => $coveredThrough ?? min($period['endDate'], DateTimeUtils::getTodayDate())];
 
         $dated = DepositQuery::create()
             ->filterByClosed(false)
@@ -114,8 +116,9 @@ class YearEndGivingService
      *   emailable: int,
      *   mailOnly: int,
      *   openDeposits: int,
-     *   undeposited: int,
-     *   unassigned: int
+     *   toConfirm: array<string, array{count: int, allocations: int, total: string, text: string, statements: array<int, array<string, mixed>>, more: int}>,
+     *   unassigned: int,
+     *   csvAnonymous: int
      * }
      */
     public static function overview(int $year): array
@@ -151,15 +154,9 @@ class YearEndGivingService
             'emailable' => $emailable,
             'mailOnly' => count($groups) - $emailable,
             'openDeposits' => self::openDeposits($year, $coveredThrough),
-            'undeposited' => PledgeQuery::create()
-                ->filterByPledgeOrPayment('Payment')
-                ->filterByDate(['min' => $dateStart, 'max' => $coveredThrough])
-                // A payment saved with no deposit has a NULL deposit id; 0 is the legacy form.
-                ->condition('noDeposit', 'Pledge.DepId IS NULL')
-                ->condition('zeroDeposit', 'Pledge.DepId = ?', 0)
-                ->where(['noDeposit', 'zeroDeposit'], Criteria::LOGICAL_OR)
-                ->count(),
+            'toConfirm' => GivingStatementService::paymentsToConfirm($criteria, $groups),
             'unassigned' => $unassigned,
+            'csvAnonymous' => GivingStatementService::csvAnonymousPaymentCount($criteria),
         ];
     }
 }

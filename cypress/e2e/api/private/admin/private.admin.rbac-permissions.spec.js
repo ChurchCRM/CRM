@@ -1,6 +1,6 @@
 import {
-    assignCoreAdministratorWithNotes,
-    removeCoreAdministratorWithNotes,
+    assignSystemAdministratorWithNotes,
+    removeSystemAdministratorWithNotes,
 } from "../../../../support/rbac-fixtures";
 
 describe("Administrator with Notes and no sensitive read or export grants", () => {
@@ -8,10 +8,10 @@ describe("Administrator with Notes and no sensitive read or export grants", () =
     let ownNote;
 
     before(() => {
-        assignCoreAdministratorWithNotes();
+        assignSystemAdministratorWithNotes();
         cy.makePrivateAdminAPICall("POST", "/api/family/2/note", { text: "Legacy administrator private note", private: true }, 201)
             .then(({ body }) => { legacyNote = body.note.id; });
-        cy.makePrivateNoPermAPICall("POST", "/api/family/2/note", { text: "Core administrator private note", private: true }, 201)
+        cy.makePrivateNoPermAPICall("POST", "/api/family/2/note", { text: "System administrator private note", private: true }, 201)
             .then(({ body }) => { ownNote = body.note.id; });
     });
 
@@ -22,16 +22,15 @@ describe("Administrator with Notes and no sensitive read or export grants", () =
         if (ownNote !== undefined) {
             cy.makePrivateAdminAPICall("DELETE", `/api/note/${ownNote}`, null, 200);
         }
-        removeCoreAdministratorWithNotes();
+        removeSystemAdministratorWithNotes();
     });
 
     it("retains system administration while refusing bulk export and the whole email log", () => {
         cy.makePrivateNoPermAPICall("GET", "/admin/api/user/901/permissions", null, 200);
         cy.makePrivateNoPermAPICall("GET", "/admin/api/database/people/export/chmeetings", null, 403);
         cy.makePrivateNoPermAPICall("GET", "/api/email/log", null, 403);
-        cy.setupLoginSession("core-administrator", "noperm.user", "changeme");
-        cy.visit("/people/reports/birthdays?month=7");
-        cy.get("#downloadCsv").should("not.exist");
+        cy.setupPersonaApiSession("zero-permission-staff");
+        cy.request("/people/reports/birthdays?month=7").its("body").should("include", "reportResults").and("not.include", "downloadCsv");
         cy.request({ url: "/people/reports/birthdays/csv?month=7", failOnStatusCode: false }).its("status").should("eq", 403);
         for (const url of ["/admin/export/csv", "/admin/email/log"]) {
             cy.request({ url, followRedirect: false }).its("headers.location").should("include", "/v2/access-denied");
@@ -45,8 +44,8 @@ describe("Administrator with Notes and no sensitive read or export grants", () =
         cy.makePrivateNoPermAPICall("PUT", `/api/note/${legacyNote}`, { text: "Unauthorized" }, 403);
         cy.makePrivateNoPermAPICall("DELETE", `/api/note/${legacyNote}`, null, 403);
         cy.makePrivateNoPermAPICall("GET", `/api/note/${ownNote}`, null, 200)
-            .its("body.note.text").should("include", "Core administrator private note");
+            .its("body.note.text").should("include", "System administrator private note");
         cy.makePrivateAdminAPICall("GET", `/api/note/${ownNote}`, null, 200)
-            .its("body.note.text").should("include", "Core administrator private note");
+            .its("body.note.text").should("include", "System administrator private note");
     });
 });

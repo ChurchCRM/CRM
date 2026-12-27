@@ -14,9 +14,8 @@
  *
  * Preconditions (left by 04-system-reset.spec.js):
  * - DB has just been reset
- * - admin / changeme credentials are valid again
- * - NeedPasswordChange=true on admin (forced flow)
- * - sChurchName is empty (sign-in lands on the Setup Dashboard)
+ * - The Owner who ran the reset signs back in with the same password
+ * - sChurchName is empty (ChurchInfoRequiredMiddleware will redirect)
  */
 
 describe('05 - Post-Reset Verification', () => {
@@ -26,35 +25,35 @@ describe('05 - Post-Reset Verification', () => {
         });
     });
 
-    const adminCredentials = {
-        username: 'admin',
-        password: 'changeme'
+    // The Owner created by the wizard in spec 01, kept across the reset.
+    const ownerCredentials = {
+        username: 'owner@testchurch.org',
+        password: 'OwnerP@ss1234!'
     };
 
-    // Helper to manually login, handling forced password-change redirect after a DB reset.
+    // Helper to manually login as the Owner after a DB reset.
     // Kept local to this spec because it is tightly coupled to the new-system reset flow.
     const manualLogin = () => {
         cy.clearCookies();
         cy.clearLocalStorage();
-        const password = adminCredentials.password;
+        const password = ownerCredentials.password;
         cy.waitUntilAppReady();
         cy.visit('/login');
-        cy.get('input[name=User]', { timeout: 15000 }).type(adminCredentials.username);
-        cy.get('input[name=Password]').type(password);
+        cy.get('input[name=User]', { timeout: 15000 }).type(ownerCredentials.username);
+        cy.get('input[name=Password]').type(password, { log: false });
         cy.get('input[name=Password]').type('{enter}');
-        // Signed in: the forced password change, or a page with the user menu
-        // (the dashboard or Set Up Your Data).
-        cy.get('#OldPassword, a[href$="/session/end"]', { timeout: 30000 }).should('exist');
+        // Signed in: a page with the user menu (the dashboard or Set Up Your Data).
+        // No forced password change: the reset kept the Owner's own password.
+        cy.get('a[href$="/session/end"]', { timeout: 30000 }).should('exist');
         cy.get('#UserBox, #PasswordBox').should('not.exist');
 
         cy.url().then((url) => {
-            if (url.includes('/account/password')) {
-                cy.get('#OldPassword').type(password);
-                cy.get('#NewPassword1').type('Cypress@01!');
-                cy.get('#NewPassword2').type('Cypress@01!');
-                cy.get('button[type=submit]').click();
-                cy.location('pathname', { timeout: 15000 }).should('match', /\/admin\/setup$/);
-                cy.visit('/admin/system/church-info');
+            if (url.includes('/admin/setup')) {
+                cy.request('/admin/api/system/config/sChurchName').its('body.value').then((churchName) => {
+                    if (!churchName) {
+                        cy.visit('/admin/system/church-info');
+                    }
+                });
             }
         });
 
@@ -93,20 +92,11 @@ describe('05 - Post-Reset Verification', () => {
             cy.get('.login-form-title h1').should('contain.text', 'Iniciar sesión en su cuenta');
         });
 
-        it('should login with default credentials after reset', () => {
-            // manualLogin() uses 'changeme', detects forced /account/password redirect,
-            // and completes it — leaving password as 'Cypress@01!' with NeedPasswordChange=false.
+        it('should login as the Owner after reset', () => {
+            // The reset kept the Owner's account and password, so Steps 10d/10e
+            // sign in with exactly the credentials the wizard set in spec 01.
             manualLogin();
             cy.request('/admin/api/system/config/sSetupLocale').its('body.value').should('eq', 'es_MX');
-
-            // Change it back to 'changeme' so Steps 10d/10e can login cleanly.
-            // NeedPasswordChange=false so this shows the voluntary form (input[type=submit]).
-            cy.visit('/account/password');
-            cy.get('#OldPassword').type('Cypress@01!');
-            cy.get('#NewPassword1').type('changeme');
-            cy.get('#NewPassword2').type('changeme');
-            cy.get('input[type=submit]').click();
-            cy.contains('Cambio de contraseña exitoso', { timeout: 10000 }).should('be.visible');
         });
     });
 
@@ -115,7 +105,7 @@ describe('05 - Post-Reset Verification', () => {
             manualLogin();
         });
 
-        it('should verify no people exist (except admin)', () => {
+        it('should verify no people exist (except the Owner)', () => {
             cy.request({
                 method: 'GET',
                 url: '/api/persons/latest',
@@ -124,7 +114,7 @@ describe('05 - Post-Reset Verification', () => {
                 expect(response.status).to.equal(200);
                 expect(response.body).to.have.property('people');
 
-                // Should only have admin user (1 person max)
+                // Should only have the Owner (1 person max)
                 const people = response.body.people;
                 expect(people.length).to.be.lessThan(2);
                 cy.log(`Found ${people.length} people after reset (expected 0-1)`);

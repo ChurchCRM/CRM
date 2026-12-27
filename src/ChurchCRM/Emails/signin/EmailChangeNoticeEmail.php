@@ -16,8 +16,8 @@ use DateTimeInterface;
  */
 final class EmailChangeNoticeEmail extends BaseEmail
 {
-    public const BY_MEMBER = 'member';
-    public const BY_SOMEONE_ELSE = 'someone_else';
+    public const string BY_MEMBER = 'member';
+    public const string BY_SOMEONE_ELSE = 'someone_else';
 
     public function __construct(
         string $toAddress,

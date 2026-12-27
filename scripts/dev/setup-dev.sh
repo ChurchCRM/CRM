@@ -5,11 +5,12 @@ cd "$(dirname "$0")/../.."
 integration=false
 case "${1:-}" in
   --help|-h)
-    echo 'Usage: bash scripts/dev/setup-dev.sh [--docker|--integration]'
+    echo 'Usage: bash scripts/dev/setup-dev.sh [--docker|--docker-prebuilt|--integration]'
     echo 'Default: native dependencies/build. --docker: provision tools in the existing dev image.'
+    echo '--docker-prebuilt: provision tools using the public GHCR dev image.'
     echo '--integration: native build plus Cypress, test images, and running test services.'
     exit 0 ;;
-  --docker)
+  --docker|--docker-prebuilt)
     [ "$#" -eq 1 ] || { echo 'Use one setup mode.' >&2; exit 2; }
     docker info >/dev/null
     docker compose version
@@ -20,7 +21,13 @@ case "${1:-}" in
       echo "Stop it, or set WEBSERVER_PORT to a free port, then run setup again." >&2
       exit 1
     fi
-    docker compose -f docker/docker-compose.dev.yaml up -d --build --wait
+    if [ "$1" = --docker-prebuilt ]; then
+      docker pull ghcr.io/churchcrm/crm-dev:latest
+      docker tag ghcr.io/churchcrm/crm-dev:latest churchcrm/crm:php8-debian-dev
+      docker compose -f docker/docker-compose.dev.yaml up -d --no-build --wait
+    else
+      docker compose -f docker/docker-compose.dev.yaml up -d --build --wait
+    fi
     # Run as the host user so node_modules, vendor and the build output stay
     # owned by you. The image has node, npm and Composer on PATH; the host needs none.
     # TMPDIR keeps CLI temp files out of /tmp: Apache's fallback log lives there,
@@ -34,7 +41,7 @@ case "${1:-}" in
     exit 0 ;;
   --integration) integration=true ;;
   '') ;;
-  *) echo 'Usage: bash scripts/dev/setup-dev.sh [--docker|--integration]' >&2; exit 2 ;;
+  *) echo 'Usage: bash scripts/dev/setup-dev.sh [--docker|--docker-prebuilt|--integration]' >&2; exit 2 ;;
 esac
 [ "$#" -le 1 ] || { echo 'Use one setup mode.' >&2; exit 2; }
 

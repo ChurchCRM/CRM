@@ -127,6 +127,12 @@ class User extends BaseUser
         return $this->can('finance.deposits.manage');
     }
 
+    /** Finance settings, statement wording and the finance import. */
+    public function isManageFinanceSettingsEnabled(): bool
+    {
+        return $this->can('finance.settings.manage');
+    }
+
     public function isManageFundraisersEnabled(): bool
     {
         return $this->can('fundraisers.manage');
@@ -288,9 +294,8 @@ class User extends BaseUser
     /**
      * Returns true if the current user may read private notes authored by other users.
      *
-     * Users with notes.private.read may read any private note. Other users may read their own;
-     * that author-equality check is handled in Note::isVisibleTo(), so this method
-     * governs only the "read someone else's private note" case.
+     * Being an administrator is not enough: private notes need their own permission.
+     * Everyone reads the private notes they wrote; Note::isVisibleTo() handles that.
      *
      * $personId / $familyId are reserved for future ABAC extensions (e.g. a future
      * per-record delegate granted read access to specific private notes).
@@ -303,6 +308,11 @@ class User extends BaseUser
         return $this->can('notes.private.read');
     }
 
+    public function canWriteNotes(): bool
+    {
+        return $this->can('notes.create');
+    }
+
     /**
      * Returns true if the current user may create a note on the given family.
      * The notes create permission grants cross-family write.
@@ -312,7 +322,7 @@ class User extends BaseUser
      */
     public function canWriteNoteOnFamily(?int $familyId = null): bool
     {
-        return $this->can('notes.create');
+        return $this->canWriteNotes();
     }
 
     /**
@@ -778,7 +788,7 @@ class User extends BaseUser
         }
         try {
             return explode(',', Crypto::decryptWithPassword($encrypted, KeyManagerUtils::getTwoFASecretKey()));
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return [];
         }
     }
@@ -947,7 +957,7 @@ class User extends BaseUser
             }
 
             return false;
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return false;
         }
     }

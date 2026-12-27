@@ -42,6 +42,11 @@ $canSendEmail = AuthenticationManager::getCurrentUser()->isEmailEnabled() && Sys
 <div id="person-deactivated" class="alert alert-warning d-none">
     <strong><?= gettext("This Person is Inactive") ?> </strong>
 </div>
+<?php
+if (!empty($addressSuggestion)) {
+    require __DIR__ . '/partials/address-suggestion-banner.php';
+}
+?>
 
 <?php
 $genderClass = "fa-question";
@@ -168,7 +173,7 @@ if ($person->isMale()) {
             <?php } ?>
             <button class="btn btn-ghost-secondary" id="printPerson" title="<?= gettext("Print") ?>"><i class="fa-solid fa-print me-1"></i><?= gettext("Print") ?></button>
             <button class="btn btn-ghost-success AddToCart" id="AddPersonToCart" data-cart-id="<?= $iPersonID ?>" data-cart-type="person" title="<?= gettext("Add to Cart") ?>"><i class="fa-solid fa-cart-plus me-1"></i><span class="cartActionDescription"><?= gettext("Cart") ?></span></button>
-            <?php if (AuthenticationManager::getCurrentUser()->isNotesEnabled()) { ?>
+            <?php if (AuthenticationManager::getCurrentUser()->canWriteNotes()) { ?>
             <button type="button" class="btn btn-ghost-info" data-open-note-person="<?= (int) $iPersonID ?>">
                 <i class="fa-solid fa-note-sticky me-1"></i><?= gettext("Add Note") ?>
             </button>
@@ -704,8 +709,8 @@ if ($person->isMale()) {
                         <?php } ?>
                     </div>
                     <?php
-                    $volunteerQualifications = $volunteerQualifications ?? [];
-                    $volunteerAssignments    = $volunteerAssignments ?? [];
+                    $volunteerQualifications ??= [];
+                    $volunteerAssignments    ??= [];
                     $volunteerEmpty          = count($volunteerQualifications) === 0
                                               && count($volunteerAssignments) === 0;
                     $volunteerStatusBadges   = [

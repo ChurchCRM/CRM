@@ -35,17 +35,19 @@ const ISOLATED_SETUP_DIR = 'cypress-isolated-setup'
 const srcRoot = resolve(__dirname, '../../src')
 const isolatedRoot = join(srcRoot, ISOLATED_SETUP_DIR)
 const isolatedCatalog = join(isolatedRoot, 'locale/locales.json')
+const isolatedVendor = join(isolatedRoot, 'vendor')
 
 const isolatedSetupTasks = {
   'isolatedSetup:create'() {
     rmSync(isolatedRoot, { recursive: true, force: true })
     mkdirSync(isolatedRoot)
     for (const entry of readdirSync(srcRoot)) {
-      if (entry === ISOLATED_SETUP_DIR || entry.startsWith('.') || ['Include', 'locale', 'setup'].includes(entry)) {
+      if (entry === ISOLATED_SETUP_DIR || entry.startsWith('.') || ['Include', 'index.php', 'locale', 'setup'].includes(entry)) {
         continue
       }
       symlinkSync(join('..', entry), join(isolatedRoot, entry))
     }
+    copyFileSync(join(srcRoot, 'index.php'), join(isolatedRoot, 'index.php'))
     // Setup must stay unlocked here even after the shared install wrote Config.php.
     cpSync(join(srcRoot, 'Include'), join(isolatedRoot, 'Include'), {
       recursive: true,
@@ -69,6 +71,13 @@ const isolatedSetupTasks = {
     if (state !== 'missing') {
       copyFileSync(join(srcRoot, 'locale/locales.json'), isolatedCatalog)
       chmodSync(isolatedCatalog, state === 'unreadable' ? 0o000 : 0o644)
+    }
+    return null
+  },
+  'isolatedSetup:vendor'(state: 'missing' | 'restored') {
+    rmSync(isolatedVendor, { force: true })
+    if (state === 'restored') {
+      symlinkSync('../vendor', isolatedVendor)
     }
     return null
   },
@@ -130,6 +139,56 @@ const setupDatabaseTasks = {
   },
 }
 
+// Breaks the installed app's database the way a host does; each task has a restore pair.
+const APP_DB_USER = process.env.MYSQL_USER || 'churchcrm'
+const APP_DB_NAME = process.env.MYSQL_DATABASE || 'churchcrm'
+let removedVersionRows: Record<string, unknown>[] = []
+
+async function withSetupRoot<T>(run: (connection: any) => Promise<T>) {
+  const connection = await openSetupRootConnection()
+  try {
+    return await run(connection)
+  } finally {
+    await connection.end()
+  }
+}
+
+const appDatabaseTasks = {
+  'appDb:revokeAccess'() {
+    return withSetupRoot(async (connection) => {
+      await connection.query(`REVOKE ALL PRIVILEGES ON \`${APP_DB_NAME}\`.* FROM '${APP_DB_USER}'@'%'`)
+      await connection.query('FLUSH PRIVILEGES')
+      return null
+    })
+  },
+  'appDb:restoreAccess'() {
+    return withSetupRoot(async (connection) => {
+      await connection.query(`GRANT ALL PRIVILEGES ON \`${APP_DB_NAME}\`.* TO '${APP_DB_USER}'@'%'`)
+      await connection.query('FLUSH PRIVILEGES')
+      return null
+    })
+  },
+  'appDb:removeVersionRows'() {
+    return withSetupRoot(async (connection) => {
+      const [rows] = await connection.query(`SELECT * FROM \`${APP_DB_NAME}\`.version_ver`)
+      if (rows.length > 0) {
+        removedVersionRows = rows
+      }
+      await connection.query(`DELETE FROM \`${APP_DB_NAME}\`.version_ver`)
+      return null
+    })
+  },
+  'appDb:restoreVersionRows'() {
+    return withSetupRoot(async (connection) => {
+      for (const row of removedVersionRows) {
+        await connection.query(`INSERT IGNORE INTO \`${APP_DB_NAME}\`.version_ver SET ?`, row)
+      }
+      removedVersionRows = []
+      return null
+    })
+  },
+}
+
 export default defineConfig({
   ...base,
   allowCypressEnv: false,
@@ -163,7 +222,7 @@ export default defineConfig({
         const cypressSplit = require('cypress-split');
         cypressSplit(on, config);
       }
-      return setupCommonNodeEvents(on, config, { ...restoreTasks, ...isolatedSetupTasks, ...setupDatabaseTasks });
+      return setupCommonNodeEvents(on, config, { ...restoreTasks, ...isolatedSetupTasks, ...setupDatabaseTasks, ...appDatabaseTasks });
     }
   }
 })

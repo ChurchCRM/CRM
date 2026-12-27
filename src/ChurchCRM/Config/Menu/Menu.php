@@ -57,9 +57,9 @@ class Menu
             // Member Portal now (#9867, Member Portal design P16). "Ministries"
             // below is the administration surface and is unchanged.
             'Ministries'   => self::getMinistriesMenu($currentUser, $isVolunteerCoordinator),
-            'Deposits'     => self::getDepositsMenu($isAdmin, $currentUser->isFinanceEnabled()),
+            'Deposits'     => self::getDepositsMenu($currentUser->isManageFinanceSettingsEnabled(), $currentUser->isFinanceEnabled()),
             'Fundraiser'   => self::getFundraisersMenu($currentUser->isManageFundraisersEnabled()),
-            'Reports'      => self::getReportsMenu($isAdmin, $currentUser->isFinanceEnabled()),
+            'Reports'      => self::getReportsMenu($isAdmin || $currentUser->isManageFinanceSettingsEnabled(), $currentUser->isFinanceEnabled()),
         ];
 
         // Backward compatibility: plugins that declare parent 'Email' still attach to Communication
@@ -274,13 +274,7 @@ class Menu
 
             foreach ($pluginMenuItems as $parentKey => $items) {
                 // Find the parent menu (case-insensitive match)
-                $parentMenu = null;
-                foreach ($menus as $menuKey => $menu) {
-                    if (strtolower($menuKey) === $parentKey) {
-                        $parentMenu = $menu;
-                        break;
-                    }
-                }
+                $parentMenu = array_find($menus, static fn (MenuItem $menu, string $menuKey): bool => strtolower($menuKey) === $parentKey);
 
                 if ($parentMenu === null) {
                     // Parent menu not found, skip these items
@@ -303,7 +297,7 @@ class Menu
                     }
                 }
             }
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // Don't let plugin errors break the menu
             // Silently fail - plugins may not be initialized yet
         }
@@ -448,7 +442,7 @@ class Menu
         return $ministryId === null ? null : (int) $ministryId;
     }
 
-    private static function getDepositsMenu(bool $isAdmin, bool $isFinanceEnabled): MenuItem
+    private static function getDepositsMenu(bool $canChangeSettings, bool $isFinanceEnabled): MenuItem
     {
         $depositsMenu = new MenuItem(gettext('Finance'), '', $isFinanceEnabled, 'fa-cash-register');
 
@@ -468,10 +462,10 @@ class Menu
 
         if ($isFinanceEnabled) {
             $adminMenu = new MenuItem(gettext('Admin'), '', $isFinanceEnabled, 'fa-screwdriver-wrench');
-            $adminMenu->addSubMenu(new MenuItem(gettext('Finance Settings'), 'admin/finance', $isAdmin, 'fa-sliders'));
+            $adminMenu->addSubMenu(new MenuItem(gettext('Finance Settings'), 'admin/finance', $canChangeSettings, 'fa-sliders'));
             $adminMenu->addSubMenu(new MenuItem(gettext('Envelope Manager'), 'finance/envelopes', $isFinanceEnabled, 'fa-envelope'));
             $adminMenu->addSubMenu(new MenuItem(gettext('Donation Funds'), 'finance/funds', $isFinanceEnabled, 'fa-piggy-bank'));
-            $adminMenu->addSubMenu(new MenuItem(gettext('Statement Settings'), 'finance/statements/settings', $isAdmin, 'fa-file-invoice'));
+            $adminMenu->addSubMenu(new MenuItem(gettext('Statement Settings'), 'finance/statements/settings', $canChangeSettings, 'fa-file-invoice'));
 
             $depositsMenu->addSubMenu($adminMenu);
         }
@@ -497,17 +491,17 @@ class Menu
         return $fundraiserMenu;
     }
 
-    private static function getReportsMenu(bool $isAdmin, bool $isFinanceEnabled): MenuItem
+    private static function getReportsMenu(bool $canChangeSettings, bool $isFinanceEnabled): MenuItem
     {
         $reports = ReportCatalog::forUser(AuthenticationManager::getCurrentUser());
-        $reportsMenu = new MenuItem(gettext('Reports'), '', $reports !== [] || $isAdmin || $isFinanceEnabled, 'fa-database');
+        $reportsMenu = new MenuItem(gettext('Reports'), '', $reports !== [] || $canChangeSettings || $isFinanceEnabled, 'fa-database');
         foreach ($reports as $report) {
             $reportsMenu->addSubMenu(new MenuItem($report['title'], $report['url'], true, $report['icon']));
         }
 
-        if ($isAdmin) {
+        if ($canChangeSettings) {
             $adminMenu = new MenuItem(gettext('Admin'), '', true, 'fa-screwdriver-wrench');
-            $adminMenu->addSubMenu(new MenuItem(gettext('Report Settings'), 'admin/system/report-settings', $isAdmin, 'fa-file-lines'));
+            $adminMenu->addSubMenu(new MenuItem(gettext('Report Settings'), 'admin/system/report-settings', true, 'fa-file-lines'));
             $reportsMenu->addSubMenu($adminMenu);
         }
 
@@ -547,7 +541,7 @@ class Menu
         $menu->addSubMenu(new MenuItem(gettext('Church Information'), 'admin/system/church-info', $isAdmin, 'fa-church'));
         $menu->addSubMenu(new MenuItem(gettext('Localization & Formats'), 'admin/system/localization', $isAdmin, 'fa-globe'));
         $menu->addSubMenu(new MenuItem(gettext('Set Up Your Data'), 'admin/setup', $isAdmin, 'fa-rocket'));
-        $menu->addSubMenu(new MenuItem(gettext('System Users'), 'admin/system/users', $isAdmin, 'fa-user-gear'));
+        $menu->addSubMenu(new MenuItem(gettext('Users & Roles'), 'admin/system/access', $isAdmin, 'fa-user-gear'));
         $menu->addSubMenu(new MenuItem(gettext('Feature Toggles'), 'admin/system/feature-toggles', $isAdmin, 'fa-toggle-on'));
         $menu->addSubMenu(new MenuItem(gettext('Plugins'), 'plugins/management', $isAdmin, 'fa-plug'));
         $menu->addSubMenu(new MenuItem(gettext('Export'), 'admin/export', $isAdmin, 'fa-file-export'));

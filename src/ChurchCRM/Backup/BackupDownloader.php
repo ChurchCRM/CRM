@@ -10,7 +10,7 @@ class BackupDownloader
     {
         if ($filename === '') {
             $message = 'filename must be non-empty: ' . $filename;
-            LoggerUtils::getAppLogger()->error($message);
+            LoggerUtils::getAppLogger()->error('Backup download without a file name');
 
             throw new \Exception($message, 500);
         }
@@ -20,7 +20,7 @@ class BackupDownloader
         $allowed = $_SESSION['backup_job_files'] ?? [];
         if (!is_array($allowed) || !in_array($basename, $allowed, true)) {
             $message = 'Requested download is not from this session\'s backup job: ' . $basename;
-            LoggerUtils::getAppLogger()->error($message);
+            LoggerUtils::getAppLogger()->error('Backup download is not from this session', ['file' => $basename]);
             throw new \Exception($message, 403);
         }
 
@@ -30,7 +30,7 @@ class BackupDownloader
         LoggerUtils::getAppLogger()->info('Download requested for :' . $path);
         if (!file_exists($path) || !is_file($path)) {
             $message = 'Requested download does not exist: ' . $path;
-            LoggerUtils::getAppLogger()->error($message);
+            LoggerUtils::getAppLogger()->error('Backup download does not exist', ['path' => $path]);
 
             throw new \Exception($message, 500);
         }
