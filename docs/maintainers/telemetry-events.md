@@ -31,6 +31,7 @@ The fleet scripts (`fleet_pull.py`, `render_fleet_report.py`) live outside this 
 
 - **every level** — sent at `default` and `full`.
 - **full** — only when the admin opts in to the `full` tier.
+- Lifecycle events at both levels include `people_bucket` and `families_bucket` when available. Each is a range (`0`, `1-50`, `51-200`, `201-500`, `501-1000`, `1001-5000`, `5000+`); no individual person or family record is sent.
 
 ## Events
 

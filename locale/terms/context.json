@@ -5,8 +5,19 @@
   "Ask whoever added the trigger to re-create it from a utf8mb4 connection, or to remove it, then try again.": [
     "src/ChurchCRM/Backup/RestoreJob.php:415"
   ],
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": [
+    "src/ChurchCRM/dto/SystemConfig.php:376",
+    "src/admin/views/debug.php:520",
+    "src/setup/templates/setup-steps.php:245"
+  ],
   "ChurchCRM could not put its text back unchanged if the restore stopped part way, so it did not start.": [
     "src/ChurchCRM/Backup/RestoreJob.php:415"
+  ],
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": [
+    "src/setup/templates/setup-steps.php:248"
+  ],
+  "People and family counts as ranges, including empty tables": [
+    "src/admin/views/debug.php:547"
   ],
   "Restore failed: this database has a custom trigger, \"%s\", created with the character set %s.": [
     "src/ChurchCRM/Backup/RestoreJob.php:415"
@@ -19,5 +30,8 @@
   ],
   "The column matches or parsing settings changed, or these records were not listed yet. Review the updated list of records that cannot be read before skipping them.": [
     "src/admin/routes/finance-import.php:129"
+  ],
+  "Understand church size without sending records": [
+    "src/admin/views/debug.php:547"
   ]
 }
