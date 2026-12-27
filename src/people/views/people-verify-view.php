@@ -358,7 +358,7 @@ if ($emailErrorReason !== '') {
                 '<div class="alert alert-' + alertClass + ' alert-dismissible fade show mt-0 mb-0 rounded-0" ' +
                 'data-cy="modal-result-banner">' +
                 '<i class="fa-solid ' + icon + ' me-2" aria-hidden="true"></i>' +
-                escapeHtml(data.message || '') +
+                window.CRM.escapeHtml(data.message || '') +
                 '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>' +
                 '</div>';
             banner.classList.remove('d-none');
@@ -385,12 +385,6 @@ if ($emailErrorReason !== '') {
                 }
             };
             modal.addEventListener('hidden.bs.modal', _pendingHiddenListener, { once: true });
-        }
-
-        function escapeHtml(str) {
-            var d = document.createElement('div');
-            d.appendChild(document.createTextNode(str));
-            return d.innerHTML;
         }
 
         /* ---- DataTables ---- */

@@ -42,3 +42,7 @@ $localeInfo = Bootstrapper::getCurrentLocale(); // always returns a LocaleInfo o
         'localeConfig' => $localeInfo->getLocaleConfigArray(),
     ]) ?>);
   </script>
+
+<?php
+// Page-view telemetry for the public-facing pages (same include Header.php runs).
+require __DIR__ . '/PageTelemetry.php';

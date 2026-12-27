@@ -3,6 +3,9 @@
  * skin-core.js installs applyPageConfig. Header calls it after moment.js loads.
  */
 
+import { adminApiRequest, apiRequestV1 } from "./common/api-request";
+import { pageLengths } from "./common/page-lengths";
+
 function formatCurrency(amount, decimals) {
   if (decimals === undefined) {
     decimals = 2;
@@ -18,12 +21,13 @@ function formatCurrency(amount, decimals) {
   return this.position === "after" ? `${formatted}\u00A0${sym}` : `${sym}\u00A0${formatted}`;
 }
 
-function dataTableConfig(pageLength, languageUrl) {
+function dataTableConfig(pageLength, languageUrl, allLabel = "All") {
+  const sizes = pageLengths(pageLength);
   return {
     pageLength,
     lengthMenu: [
-      [10, 25, 50, 100, -1],
-      [10, 25, 50, 100, "All"],
+      [...sizes, -1],
+      [...sizes, allLabel],
     ],
     language: { url: languageUrl },
     responsive: true,
@@ -55,19 +59,26 @@ export function installPageConfig() {
   window.CRM.applyPageConfig = (config) => {
     const pageLength = config.dataTablePageLength;
     const languageUrl = config.dataTableLanguageUrl;
+    const allLabel = config.dataTableAllLabel;
     const localeConfig = config.localeConfig;
     delete config.dataTablePageLength;
     delete config.dataTableLanguageUrl;
+    delete config.dataTableAllLabel;
     delete config.localeConfig;
 
     Object.assign(window.CRM, config);
+
+    if (config.userId) {
+      window.CRM.APIRequest = apiRequestV1;
+      window.CRM.AdminAPIRequest = adminApiRequest;
+    }
 
     if (config.currency) {
       window.CRM.currency.format = formatCurrency;
     }
     if (pageLength !== undefined) {
       window.CRM.plugin = window.CRM.plugin || {};
-      window.CRM.plugin.dataTable = dataTableConfig(pageLength, languageUrl);
+      window.CRM.plugin.dataTable = dataTableConfig(pageLength, languageUrl, allLabel);
     }
     if (window.moment && window.CRM.shortLocale) {
       window.moment.locale(window.CRM.shortLocale);

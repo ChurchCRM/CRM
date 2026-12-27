@@ -19,13 +19,13 @@ use InvalidArgumentException;
 class ReportPresetService
 {
     public const MAX_PER_REPORT = 50;
-    private const MAX_NAME = 100;
-    private const MAX_LIST = 20000;
-    private const MAX_TEXT = 2000;
+    private const int MAX_NAME = 100;
+    private const int MAX_LIST = 20000;
+    private const int MAX_TEXT = 2000;
 
-    private const FINANCE_REPORTS = [
+    private const array FINANCE_REPORTS = [
         'giving-statements', 'zero-givers', 'family-pledge-summary', 'pledge-comparison',
-        'missing-pledges', 'pledge-reminders', 'voting-members', 'deposits',
+        'missing-pledges', 'pledge-reminders', 'voting-members', 'deposits', 'year-end',
     ];
 
     /**
@@ -65,6 +65,9 @@ class ReportPresetService
         $name = trim($name);
         if ($name === '' || mb_strlen($name) > self::MAX_NAME) {
             throw new InvalidArgumentException(gettext('Enter a preset name of up to 100 characters.'));
+        }
+        if ($report === 'directory') {
+            (new CustomFieldService())->refuseDirectoryPresetSaveWhenFieldsSkipped();
         }
         $options = $this->validate($report, $input);
 
@@ -148,7 +151,7 @@ class ReportPresetService
             return mb_strlen($value) <= self::MAX_TEXT ? $value : null;
         }
         if ($type === 'choice') {
-            return in_array($value, array_map('strval', $rule[1]), true) ? $value : null;
+            return in_array($value, array_map(strval(...), $rule[1]), true) ? $value : null;
         }
         if ($value === '') {
             return '';
@@ -185,6 +188,7 @@ class ReportPresetService
                 'remittance' => ['choice', ['yes', 'no']],
             ],
             'zero-givers' => $dates + ['letterhead' => $letterhead],
+            'year-end' => ['year' => ['int']],
             'family-pledge-summary' => ['FYID' => ['int']] + $filters,
             'pledge-comparison' => ['firstFY' => ['int'], 'secondFY' => ['int']],
             'missing-pledges' => ['pledgedFY' => ['int'], 'missingFY' => ['int']],
@@ -206,7 +210,7 @@ class ReportPresetService
                 'output' => ['choice', ['pdf', 'csv']],
                 'sort' => ['choice', ['deposit', 'fund', 'family']],
                 'detail_level' => ['choice', ['detail', 'medium', 'summary']],
-                'method' => ['choices', ['CHECK', 'CASH', 'CREDITCARD', 'BANKDRAFT']],
+                'method' => ['choices', ['CHECK', 'CASH', 'CREDITCARD', 'BANKDRAFT', 'TRANSFER']],
             ],
             'directory' => $this->directoryFields(),
             'letters-and-labels' => [

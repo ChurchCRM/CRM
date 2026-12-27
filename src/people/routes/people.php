@@ -94,7 +94,7 @@ function generateVerifyReport(Request $request, Response $response, array $args)
 
         return PdfResponse::create($response, $result['bytes'], $result['label']);
     } catch (\Throwable $e) {
-        LoggerUtils::getAppLogger()->error('generateVerifyReport error: ' . $e->getMessage(), ['exception' => $e]);
+        LoggerUtils::getAppLogger()->error('generateVerifyReport error', ['exception' => $e]);
         $response->getBody()->write('An error occurred while generating the PDF. Please check the application logs.');
         return $response->withStatus(500)->withHeader('Content-Type', 'text/plain');
     }
@@ -135,7 +135,7 @@ function sendVerifyReportEmail(Request $request, Response $response, array $args
         $service = new ConfirmReportService();
         $result  = $service->sendFamilyEmails($familyId, $updated);
     } catch (\Throwable $e) {
-        LoggerUtils::getAppLogger()->error('sendVerifyReportEmail error: ' . $e->getMessage(), ['exception' => $e]);
+        LoggerUtils::getAppLogger()->error('sendVerifyReportEmail error', ['exception' => $e]);
         if ($isAjax) {
             return SlimUtils::renderErrorJSON($response, gettext('Unexpected error while sending emails. Please check logs.'), [], 500, $e, $request);
         }
@@ -306,9 +306,7 @@ function listPeople(Request $request, Response $response, array $args): Response
         ]),
         'members'                         => $members,
         'personActiveStatus'              => $personActiveStatus,
-        'filterByClsId'                   => $filterByClsId,
         'filterByClsOptionId'             => $filterByClsOptionId,
-        'filterByFmrId'                   => $filterByFmrId,
         'filterByFmrOptionId'             => $filterByFmrOptionId,
         'filterByGender'                  => $filterByGender,
         'filterByGradeId'                 => $filterByGradeId,

@@ -7,74 +7,6 @@ if (!$) {
   console.warn("[Footer.js] jQuery not available. DOM functions will be deferred.");
 }
 
-function runTimerJobs() {
-  window.CRM.APIRequest?.({
-    method: "POST",
-    path: "background/timerjobs",
-    suppressErrorDialog: true,
-  });
-}
-
-function loadEventCounters() {
-  const birthdays = document.getElementById("BirthdateNumber");
-  const anniversaries = document.getElementById("AnniversaryNumber");
-  const events = document.getElementById("EventsNumber");
-  if (!birthdays && !anniversaries && !events) return;
-  // Pass the browser's local date so the counter matches the calendar's "today" cell.
-  // FullCalendar highlights today using the browser local date, not the server timezone.
-  const today = new Date().toLocaleDateString("en-CA"); // yields YYYY-MM-DD
-  window.CRM.APIRequest({
-    method: "GET",
-    path: "calendar/events-counters?date=" + today,
-    suppressErrorDialog: true,
-  }).done((data) => {
-    if (birthdays) birthdays.innerText = data.Birthdays;
-    if (anniversaries) anniversaries.innerText = data.Anniversaries;
-    if (events) events.innerText = data.Events;
-  });
-}
-
-function loadOpenDepositCount() {
-  const el = document.getElementById("openDeposits");
-  if (!el) return; // Finance menu not present for this user
-  window.CRM.APIRequest({
-    method: "GET",
-    path: "deposits/open-count",
-    suppressErrorDialog: true,
-  }).done((data) => {
-    el.innerText = data.count;
-  });
-}
-
-function loadSelfRegisterPendingCount() {
-  const badge = document.getElementById("selfRegisterPending");
-  const dashboardCount = document.getElementById("selfRegisterDashboardCount");
-  if (!badge && !dashboardCount) return;
-  window.CRM.APIRequest({
-    method: "GET",
-    path: "persons/self-register/count",
-    suppressErrorDialog: true,
-  }).done((data) => {
-    if (badge) {
-      badge.innerText = data.count;
-      badge.classList.toggle("d-none", !data.count);
-    }
-    if (dashboardCount) dashboardCount.innerText = data.count;
-  });
-}
-
-function loadFundraiserCount() {
-  const el = document.getElementById("activeFundraisers");
-  if (!el) return; // Fundraiser menu badge not present for this user (feature disabled or no permission)
-  window.CRM.APIRequest({
-    method: "GET",
-    path: "fundraisers/active-count",
-    suppressErrorDialog: true,
-  }).done((data) => {
-    el.innerText = data.count;
-  });
-}
-
 // Wait for both DOM ready AND locales loaded before initializing
 function initializeApp() {
   // Guard against jQuery not being available
@@ -243,8 +175,6 @@ function initializeApp() {
     });
   })();
 
-  runTimerJobs();
-
   $(".date-picker").datepicker({
     format: window.CRM.datePickerformat,
     language: window.CRM.lang,
@@ -257,23 +187,6 @@ function initializeApp() {
 
   // Initialize just-validate for all forms with data-validate attribute
   initializeFormValidation();
-
-  // Pages refresh these after a change. Assigned here because CRMJSOM.js creates the object after this bundle loads.
-  if (window.CRM.dashboard) {
-    Object.assign(window.CRM.dashboard, { loadEventCounters, loadSelfRegisterPendingCount });
-  }
-
-  // Load event counters once on page load (no polling needed - values only change at midnight)
-  loadEventCounters();
-
-  // Load open deposit count once on page load (replaces session-cached badge)
-  loadOpenDepositCount();
-  window.CRM.dashboard?.loadCommunityFeedback();
-
-  loadSelfRegisterPendingCount();
-
-  // Load fundraiser count once on page load (replaces session-cached badge)
-  loadFundraiserCount();
 
   // "Read more" fills the shared right-side panel with the full notice.
   document.querySelectorAll(".js-notification-more").forEach((btn) => {
@@ -500,10 +413,10 @@ function initializeFAB() {
 }
 
 // CSP-safe replacements for inline handlers (the policy blocks inline attributes).
-document.addEventListener("change", function (e) {
+document.addEventListener("change", (e) => {
   var el = e.target;
   if (el.matches && el.matches("select[data-auto-submit]") && el.form) {
-    (el.getAttribute("data-clear") || "").split(",").forEach(function (n) {
+    (el.getAttribute("data-clear") || "").split(",").forEach((n) => {
       if (n && el.form.elements[n]) {
         el.form.elements[n].value = "";
       }
@@ -511,7 +424,7 @@ document.addEventListener("change", function (e) {
     el.form.submit();
   }
 });
-document.addEventListener("click", function (e) {
+document.addEventListener("click", (e) => {
   if (e.target.closest && e.target.closest("[data-print]")) {
     window.print();
   }

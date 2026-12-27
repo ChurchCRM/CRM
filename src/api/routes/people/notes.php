@@ -25,7 +25,7 @@ function noteToArray(Note $note): array
         'id'             => $note->getId(),
         'perId'          => $note->getPerId(),
         'famId'          => $note->getFamId(),
-        'text'           => $note->getText(),
+        'text'           => $note->getDisplayText(),
         'private'        => $note->isPrivate(),
         'type'           => $note->getType(),
         'dateEntered'    => $note->getDateEntered('Y-m-d H:i:s'),
@@ -51,7 +51,7 @@ $app->group('/person/{personId:[0-9]+}', function (RouteCollectorProxy $group): 
      *                 @OA\Items(type="object",
      *                     @OA\Property(property="id", type="integer"),
      *                     @OA\Property(property="perId", type="integer"),
-     *                     @OA\Property(property="famId", type="integer"),
+     *                     @OA\Property(property="famId", type="integer", nullable=true),
      *                     @OA\Property(property="text", type="string"),
      *                     @OA\Property(property="private", type="boolean"),
      *                     @OA\Property(property="type", type="string"),
@@ -136,7 +136,6 @@ $app->group('/person/{personId:[0-9]+}', function (RouteCollectorProxy $group): 
 
         $note = new Note();
         $note->setPerId($person->getId());
-        $note->setFamId(0);
         $note->setText($text);
         $note->setPrivate($private);
         $note->setType('note');
@@ -167,6 +166,7 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
      *             @OA\Property(property="notes", type="array",
      *                 @OA\Items(type="object",
      *                     @OA\Property(property="id", type="integer"),
+     *                     @OA\Property(property="perId", type="integer", nullable=true),
      *                     @OA\Property(property="famId", type="integer"),
      *                     @OA\Property(property="text", type="string"),
      *                     @OA\Property(property="private", type="boolean"),
@@ -249,7 +249,6 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
         $private = !empty($input['private']) ? 1 : 0;
 
         $note = new Note();
-        $note->setPerId(0);
         $note->setFamId($family->getId());
         $note->setText($text);
         $note->setPrivate($private);
@@ -400,7 +399,7 @@ $app->group('/note/{noteId:[0-9]+}', function (RouteCollectorProxy $group): void
         $authorId = $note->getEnteredBy();
 
         $authorPerson = PersonQuery::create()->findPk($authorId);
-        $authorName   = $authorPerson !== null ? $authorPerson->getFullName() : gettext('Unknown');
+        $authorName   = $authorPerson !== null ? (string) $authorPerson->getFullName() : ['Unknown'];
 
         try {
             $note->delete();
@@ -414,7 +413,7 @@ $app->group('/note/{noteId:[0-9]+}', function (RouteCollectorProxy $group): void
                 $audit->setFamId($famId);
             }
             $audit->setType('delete-note');
-            $audit->setText(sprintf(gettext('Note by %s deleted'), $authorName));
+            $audit->setSystemText(Note::NOTE_DELETED, $authorName);
             $audit->setEntered($currentUser->getId());
             $audit->save();
 

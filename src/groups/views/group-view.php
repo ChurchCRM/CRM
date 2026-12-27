@@ -172,7 +172,7 @@ $sManagedTitle = $bIsMinistryPool
                 </button>
                 <div class="dropdown-menu">
                     <a class="dropdown-item" id="reportPhotoBook" href="<?= $sRootPath ?>/groups/reports/photo-book?GroupID=<?= (int) $iGroupID ?>" target="_blank" rel="noopener">
-                        <i class="fa-solid fa-book me-2"></i><?= gettext('PhotoBook') ?>
+                        <i class="fa-solid fa-book me-2"></i><?= gettext('Photo Book') ?>
                     </a>
                     <form method="POST" action="<?= $sRootPath ?>/groups/reports">
                         <input type="hidden" name="GroupID" value="<?= (int) $iGroupID ?>">

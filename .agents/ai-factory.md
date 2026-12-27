@@ -67,6 +67,16 @@ Grouped work ships as one PR:
 - The comment names every issue in the group.
 - One PR closes the whole group. Do not split it into per-issue PRs.
 
+Sequential work is not grouped work. When parts must land in order
+because each part needs the previous part's code, they ship as a
+stack: the dispatch declares it (`Stack: <name>, part N of M, base:
+<part N-1's branch>`), each part branches from its parent part's
+branch, and its PR targets that branch, never `master`. The rules
+live in `.agents/skills/churchcrm/git-workflow.md` (Stacked pull
+requests); the canonical spec is
+[`agent-queue/specs/stacked-prs.md`](https://github.com/ChurchCRM/ai-tooling/blob/main/agent-queue/specs/stacked-prs.md)
+in ai-tooling.
+
 If you cannot proceed, end with one line in this exact form:
 
 ```text
@@ -81,7 +91,7 @@ pauses the lane until its reset.
 
 ## PR contract
 
-- CI quick (`build-test-package`) is the shipping gate.
+- Pull request CI (`build-test-package.yml`, check `test-summary`) is the shipping gate.
 - The lane watches its own PR after opening it. On red CI it makes at
   most two fix attempts on the same branch; after that the issue goes
   `agent:blocked` with the failing checks named.

@@ -8,7 +8,7 @@ high-school,Sunday School,Sunday School - High School Class,High school class,<p
 youth,Youth,Youth Group Night,"Games, worship, and small groups",<p>Youth ministry weekly gathering.</p>,,18:30:00,90,Youth Meeting,0.62,false,,cal-2,Friday,true,
 boys-scouts,Small Group,Boys Scouts Troop Meeting,Weekly troop meeting,<p>Skills practice and service project planning.</p>,,18:00:00,75,Boys Scouts,0.74,false,,cal-2,Tuesday,true,
 girl-scouts,Small Group,Girl Scouts Troop Meeting,Weekly troop meeting,<p>Badge work and community service planning.</p>,,18:00:00,75,Girl Scouts,0.74,false,,cal-2,Thursday,true,
-adult-study,Study,Adult Bible Study,Weekly small-group Bible study,<p>Bring a Bible and join the discussion.</p>,,19:00:00,75,,0,false,,cal-1,Wednesday,true,
+adult-study,Study,Adult Bible Study,Weekly small-group Bible study,<p>Bring a Bible and join the discussion.</p>,,19:00:00,75,Adult Bible Study,0.68,false,,cal-1,Wednesday,true,
 food-drive,Outreach,Neighborhood Food Drive,Volunteer food collection and distribution,<p>Community outreach event.</p>,-14,09:00:00,240,Boys Scouts;Girl Scouts,0.55,false,,cal-1,,,
 prayer,Prayer,Midday Prayer Meeting,Midday prayer,<p>Come as you are.</p>,0,12:00:00,45,,0,false,,cal-1,,,
 choir,Music,Choir Rehearsal,Practice for Sunday service,<p>All voices welcome.</p>,+5,19:00:00,120,,0,false,,cal-1,,,

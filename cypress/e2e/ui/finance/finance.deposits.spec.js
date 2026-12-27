@@ -3,8 +3,21 @@
 import { basePath } from "../../../support/urls";
 
 describe("Finance Deposits", () => {
+    const createdKeys = [];
+    const createdDepositIds = [];
+
     beforeEach(() => {
         cy.setupAdminSession();
+    });
+
+    // The payment tests below record gifts dated today on family 1, which the portal
+    // specs expect to have none this year, so the payments are removed again, along
+    // with the deposit created to hold one of them. Deposit 5 is seeded and stays;
+    // only the payment added to it goes.
+    after(() => {
+        cy.setupAdminSession();
+        createdKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404]));
+        cy.then(() => createdDepositIds.forEach((id) => cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${id}`, null, [200, 404])));
     });
 
     for (const [format, path, text] of [
@@ -81,6 +94,31 @@ describe("Finance Deposits", () => {
         cy.get("@createDeposit.all").should("have.length", 0);
     });
 
+    describe("in a church time zone where the date is not the UTC date", () => {
+        const timeZone = new Date().getUTCHours() < 11 ? "Pacific/Pago_Pago" : "Pacific/Kiritimati";
+        let savedTimeZone;
+
+        before(() => {
+            cy.getSystemConfig("sTimeZone").then((zone) => {
+                savedTimeZone = zone;
+            });
+            cy.setSystemConfig("sTimeZone", timeZone);
+        });
+
+        after(() => {
+            cy.restoreSystemConfig("sTimeZone", savedTimeZone);
+        });
+
+        it("The New Deposit dialog pre-fills today's date in the church time zone", () => {
+            cy.visit("/finance/deposit/search");
+            cy.get("[data-bs-target='#newDepositModal']").click();
+            cy.get("#newDepositModal").should("be.visible");
+            cy.get("#depositDate").should(($input) => {
+                expect($input.val()).to.eq(new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date()));
+            });
+        });
+    });
+
     it("The New Deposit dialog shows the server message when a deposit is refused", () => {
         cy.intercept("POST", `${basePath()}/api/deposits`, {
             statusCode: 400,
@@ -122,17 +160,21 @@ describe("Finance Deposits", () => {
         cy.get("#depositComment").type(name);
         cy.get("#addNewDeposit").click();
 
-        cy.location("pathname").should("match", /\/finance\/deposit\/\d+$/);
+        cy.location("pathname")
+            .should("match", /\/finance\/deposit\/\d+$/)
+            .then((path) => createdDepositIds.push(path.split("/").pop()));
 
         cy.get(".btn-success").click();
-        cy.url().should("contain", "/finance/pledge/new");
+        cy.url().should("contain", "/finance/payment/new");
 
         cy.get(".fund-select").first().select(1);
         cy.get(".fund-amount").first().type("1000");
         cy.get("#CheckNo").type(uniqueSeed);
         cy.get("#FamilyID").invoke("val", "1");
 
+        cy.intercept("POST", "**/api/payments/pledges").as("createDepositPayment");
         cy.get("#savePledgeBtn").click();
+        cy.wait("@createDepositPayment").then(({ response }) => createdKeys.push(response.body.groupKey));
         cy.location("pathname").should("match", /\/finance\/deposit\/\d+$/);
     });
 
@@ -142,14 +184,16 @@ describe("Finance Deposits", () => {
         cy.contains("Payments");
 
         cy.get(".btn-success").click();
-        cy.url().should("contain", "/finance/pledge/new");
+        cy.url().should("contain", "/finance/payment/new");
 
         cy.get(".fund-select").first().select(1);
         cy.get(".fund-amount").first().type("1000");
         cy.get("#CheckNo").type("111");
         cy.get("#FamilyID").invoke("val", "1");
 
+        cy.intercept("POST", "**/api/payments/pledges").as("deposit5Payment");
         cy.get("#savePledgeBtn").click();
+        cy.wait("@deposit5Payment").then(({ response }) => createdKeys.push(response.body.groupKey));
         cy.location("pathname").should("match", /\/finance\/deposit\/\d+$/);
     });
 

@@ -42,6 +42,11 @@ $canSendEmail = AuthenticationManager::getCurrentUser()->isEmailEnabled() && Sys
 <div id="person-deactivated" class="alert alert-warning d-none">
     <strong><?= gettext("This Person is Inactive") ?> </strong>
 </div>
+<?php
+if (!empty($addressSuggestion)) {
+    require __DIR__ . '/partials/address-suggestion-banner.php';
+}
+?>
 
 <?php
 $genderClass = "fa-question";
@@ -112,7 +117,7 @@ if ($person->isMale()) {
                     <?php if ((string) $person->getExternalId() !== '') : ?>
                     <span id="personExternalId" class="text-break"><i class="fa-solid fa-barcode me-1"></i><?= gettext('External ID') ?>: <?= InputUtils::escapeHTML($person->getExternalId()) ?></span>
                     <?php endif; ?>
-                    <?php if ($sEnvelope !== gettext('Not assigned')) : ?>
+                    <?php if ($sEnvelope !== gettext('Not assigned') && AuthenticationManager::getCurrentUser()->isFinanceEnabled()) : ?>
                     <span><i class="fa-solid fa-envelope me-1"></i><?= gettext('Envelope') ?> #<?= $sEnvelope ?></span>
                     <?php endif; ?>
                 </div>
@@ -164,7 +169,7 @@ if ($person->isMale()) {
     <div class="card-footer py-2 d-print-none">
         <div class="d-flex flex-wrap align-items-center gap-1">
             <?php if ($bOkToEdit) { ?>
-            <a class="btn btn-ghost-primary" href="<?= SystemURLs::getRootPath() ?>/PersonEditor.php?PersonID=<?= $iPersonID ?>" title="<?= gettext("Edit Person") ?>"><i class="fa-solid fa-pen me-1"></i><?= gettext("Edit") ?></a>
+            <a class="btn btn-ghost-primary" href="<?= SystemURLs::getRootPath() ?>/people/person/<?= $iPersonID ?>/edit" title="<?= gettext("Edit Person") ?>"><i class="fa-solid fa-pen me-1"></i><?= gettext("Edit") ?></a>
             <?php } ?>
             <button class="btn btn-ghost-secondary" id="printPerson" title="<?= gettext("Print") ?>"><i class="fa-solid fa-print me-1"></i><?= gettext("Print") ?></button>
             <button class="btn btn-ghost-success AddToCart" id="AddPersonToCart" data-cart-id="<?= $iPersonID ?>" data-cart-type="person" title="<?= gettext("Add to Cart") ?>"><i class="fa-solid fa-cart-plus me-1"></i><span class="cartActionDescription"><?= gettext("Cart") ?></span></button>
@@ -191,7 +196,7 @@ if ($person->isMale()) {
                     <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/finance/pledge/new?type=Pledge&amp;personId=<?= (int) $iPersonID ?>">
                         <i class="fa-solid fa-hand-holding-dollar me-2"></i><?= gettext('Add Pledge') ?>
                     </a>
-                    <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/finance/pledge/new?type=Payment&amp;personId=<?= (int) $iPersonID ?>">
+                    <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/finance/payment/new?personId=<?= (int) $iPersonID ?>">
                         <i class="fa-solid fa-money-bill-wave me-2"></i><?= gettext('Add Payment') ?>
                     </a>
                     <?php } ?>
@@ -205,7 +210,7 @@ if ($person->isMale()) {
                 <div class="dropdown-menu dropdown-menu-end">
                     <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/people/view/<?= (int) $iPersonID ?>/emails"><i class="fa-solid fa-envelope-open-text me-2"></i><?= gettext('Email History') ?></a>
                     <?php if ($bOkToEdit && $fam_ID !== '') { ?>
-                        <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/FamilyEditor.php?FamilyID=<?= $fam_ID ?>"><i class="fa-solid fa-people-roof me-2"></i><?= gettext("Edit Family") ?></a>
+                        <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/people/family/<?= $fam_ID ?>/edit"><i class="fa-solid fa-people-roof me-2"></i><?= gettext("Edit Family") ?></a>
                         <a class="dropdown-item" id="edit-role-btn" data-person_id="<?= $person->getId() ?>" data-family_role="<?= InputUtils::escapeAttribute($person->getFamilyRoleName()) ?>" data-family_role_id="<?= $person->getFmrId() ?>"><i class="fa-solid fa-user-tag me-2"></i><?= gettext("Change Family Role") ?></a>
                     <?php } ?>
                     <?php if (AuthenticationManager::getCurrentUser()->isManageGroupsEnabled()) { ?>
@@ -219,6 +224,9 @@ if ($person->isMale()) {
                     <?php } ?>
                     <?php if ($fam_ID !== '' && $familyHasCoords) { ?>
                         <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/people/map/neighbors?familyId=<?= $fam_ID ?>"><i class="fa-solid fa-people-roof me-2"></i><?= gettext("Find Neighbors") ?></a>
+                    <?php } ?>
+                    <?php if ($directoryListing['csrfToken'] !== null) { ?>
+                        <a class="dropdown-item" href="#" id="person-directory-edit" data-bs-toggle="modal" data-bs-target="#person-directory-modal"><i class="fa-solid fa-address-book me-2"></i><?= gettext('Directory Listing') ?></a>
                     <?php } ?>
                     <?php if ($bOkToEdit) { ?>
                         <div class="dropdown-divider"></div>
@@ -300,7 +308,7 @@ if ($person->isMale()) {
                 <h3 class="card-title m-0"><i class="fa-solid fa-people-roof me-1"></i><?= InputUtils::escapeHTML($fam_Name) ?> <?= gettext('Family') ?></h3>
                 <div class="ms-auto d-flex gap-1">
                     <?php if ($bOkToEdit) { ?>
-                    <a href="<?= SystemURLs::getRootPath() ?>/FamilyEditor.php?FamilyID=<?= $fam_ID ?>" class="btn btn-sm btn-ghost-secondary" title="<?= gettext('Edit Family') ?>"><i class="fa-solid fa-pen"></i></a>
+                    <a href="<?= SystemURLs::getRootPath() ?>/people/family/<?= $fam_ID ?>/edit" class="btn btn-sm btn-ghost-secondary" title="<?= gettext('Edit Family') ?>"><i class="fa-solid fa-pen"></i></a>
                     <?php } ?>
                     <a href="<?= $person->getFamily()->getViewURI() ?>" class="btn btn-sm btn-ghost-primary"><i class="fa-solid fa-arrow-up-right-from-square me-1"></i><?= gettext('View') ?></a>
                 </div>
@@ -361,7 +369,7 @@ if ($person->isMale()) {
                                         <button class="btn btn-sm btn-ghost-secondary" data-bs-toggle="dropdown" data-bs-display="static"><i class="fa-solid fa-ellipsis-vertical"></i></button>
                                         <div class="dropdown-menu dropdown-menu-end">
                                             <?php if ($bOkToEdit) { ?>
-                                            <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/PersonEditor.php?PersonID=<?= $tmpPersonId ?>"><i class="fa-solid fa-pen me-2"></i><?= gettext('Edit') ?></a>
+                                            <a class="dropdown-item" href="<?= SystemURLs::getRootPath() ?>/people/person/<?= $tmpPersonId ?>/edit"><i class="fa-solid fa-pen me-2"></i><?= gettext('Edit') ?></a>
                                             <?php } ?>
                                             <button class="dropdown-item AddToCart" data-cart-id="<?= $tmpPersonId ?>" data-cart-type="person"><i class="fa-solid fa-cart-plus me-2"></i><?= gettext('Add to Cart') ?></button>
                                             <?php if (AuthenticationManager::getCurrentUser()->isDeleteRecordsEnabled()) { ?>
@@ -457,6 +465,8 @@ if ($person->isMale()) {
         </div>
         <?php endif; ?>
 
+        <?php include __DIR__ . '/partials/person-directory-dialog.php'; ?>
+
         <!--
             person-view.js bundle (map, refresh-coordinates, group manager, timeline
             filter, attendance history) — loaded unconditionally. It must NOT be
@@ -512,6 +522,8 @@ if ($person->isMale()) {
         <?php if ($canSendEmail) : ?>
         <script src="<?= SystemURLs::assetVersioned('/skin/v2/email-composer.min.js') ?>" defer nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
         <?php endif; ?>
+
+        <?php $importantDatesOwner = 'person'; $importantDatesOwnerId = (int) $person->getId(); include __DIR__ . '/partials/important-dates-card.php'; ?>
 
         <!-- Tabbed Content -->
         <div class="card">
@@ -669,7 +681,7 @@ if ($person->isMale()) {
                                             <div class="me-auto">
                                                 <a href="<?= InputUtils::escapeAttribute($aRow['viewUri']) ?>" class="fw-bold"><?= InputUtils::escapeHTML($grp_Name) ?></a>
                                                 <?php if ((int)$grp_Type !== 0) { ?>
-                                                <span class="badge bg-info-lt text-info ms-2"><?= InputUtils::escapeHTML($groupTypeName) ?></span>
+                                                <span class="badge bg-info-lt text-info ms-2"><?= InputUtils::escapeHTML(gettext($groupTypeName)) ?></span>
                                                 <?php } ?>
                                                 <span class="badge bg-secondary-lt text-secondary ms-1"><?= InputUtils::escapeHTML(gettext($roleName)) ?></span>
                                                 <?php foreach ($aRow['specialProps'] as $specialProp) { ?>
@@ -697,8 +709,8 @@ if ($person->isMale()) {
                         <?php } ?>
                     </div>
                     <?php
-                    $volunteerQualifications = $volunteerQualifications ?? [];
-                    $volunteerAssignments    = $volunteerAssignments ?? [];
+                    $volunteerQualifications ??= [];
+                    $volunteerAssignments    ??= [];
                     $volunteerEmpty          = count($volunteerQualifications) === 0
                                               && count($volunteerAssignments) === 0;
                     $volunteerStatusBadges   = [

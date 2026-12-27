@@ -12,9 +12,71 @@
  * Seed data: event 3 ("Summer Camp") has primary contact per_ID 1 and
  * secondary contact per_ID 2. Events 1 and 2 have neither.
  */
+import { assignEventContacts } from "../../../../support/event-reference-fixtures";
+
 describe("API Private Calendar Event Contacts", () => {
+    let eventId;
+    let personId;
+
+    after(() => {
+        if (eventId) cy.cleanupEvents([eventId]);
+        if (personId) cy.cleanupPeople([personId]);
+    });
+
+    it("clears both optional references when their contact is deleted", () => {
+        cy.setupAdminApiSession();
+        cy.createPersonWithBirthday({ name: "EventContact", lastName: "FK13867" }).then((id) => { personId = id; });
+        cy.makePrivateAdminAPICall("POST", "/api/events", {
+            Title: "Contact FK13867", Type: 1, Start: "2030-02-03T09:00:00", End: "2030-02-03T10:00:00", PinnedCalendars: [],
+        }, 200).then(({ body }) => {
+            eventId = body.eventId;
+            assignEventContacts(eventId, personId);
+            cy.makePrivateAdminAPICall("GET", `/api/events/${eventId}/primarycontact`, null, 200).its("body.Id").should("eq", personId);
+            cy.makePrivateAdminAPICall("POST", `/api/events/${eventId}/checkin`, { personId }, 200);
+            cy.makePrivateAdminAPICall("DELETE", `/api/person/${personId}`, null, 403);
+            cy.makePrivateAdminAPICall("GET", `/api/events/${eventId}/primarycontact`, null, 200).its("body.Id").should("eq", personId);
+            cy.makePrivateAdminAPICall("DELETE", `/api/events/${eventId}/attendance/${personId}`, null, 200);
+            cy.makePrivateAdminAPICall("DELETE", `/api/person/${personId}`, null, 200);
+            cy.makePrivateAdminAPICall("GET", `/api/events/${eventId}`, null, 200).its("body").should("include", { PrimaryContactPersonId: null, SecondaryContactPersonId: null });
+            cy.makePrivateAdminAPICall("GET", `/api/events/${eventId}/primarycontact`, null, 404);
+            cy.makePrivateAdminAPICall("GET", `/api/events/${eventId}/secondarycontact`, null, 404);
+            cy.then(() => { personId = null; });
+        });
+    });
+
     const EVENT_WITH_CONTACTS = 3;
     const EVENT_WITHOUT_CONTACTS = 1;
+
+    describe("Event contact birth years", () => {
+        let privacyEventId;
+
+        before(() => {
+            cy.makePrivateAdminAPICall("POST", "/api/events", {
+                Title: "Event contact birth year privacy", Type: 1, Start: "2030-02-04T09:00:00", End: "2030-02-04T10:00:00", PinnedCalendars: [],
+            }, 200).then(({ body }) => {
+                privacyEventId = body.eventId;
+                assignEventContacts(privacyEventId, 105);
+            });
+        });
+
+        after(() => {
+            if (privacyEventId) cy.cleanupEvents([privacyEventId]);
+        });
+
+        it("matches the person API for both contact lookups", () => {
+            for (const [request, birthYear] of [
+                [cy.makePrivateNoPermAPICall, null],
+                [cy.makePrivateEditRecordsAPICall, 1985],
+            ]) {
+                for (const contact of ["primarycontact", "secondarycontact"]) {
+                    request("GET", `/api/events/${privacyEventId}/${contact}`, null, 200).its("body").should("include", {
+                        Id: 105, BirthMonth: 3, BirthDay: 30, BirthYear: birthYear,
+                    });
+                }
+                request("GET", "/api/person/105", null, 200).its("body.BirthYear").should("eq", birthYear);
+            }
+        });
+    });
 
     describe("GET /api/events/{id}/primarycontact", () => {
         it("Returns 200 with the person JSON when a primary contact is set", () => {

@@ -7,9 +7,12 @@ use ChurchCRM\model\ChurchCRM\DepositQuery;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Service\DepositService;
+use ChurchCRM\Service\FinanceAuditService;
 use ChurchCRM\Service\FinanceSessionService;
 use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Utils\FiscalYearUtils;
+use ChurchCRM\Utils\InputUtils;
+use ChurchCRM\view\FinanceHistoryPresenter;
 use ChurchCRM\view\PageHeader;
 use Propel\Runtime\Propel;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -74,7 +77,7 @@ $app->group('/deposit', function (RouteCollectorProxy $group): void {
         $con        = Propel::getConnection();
         $stmt       = $con->prepare('SELECT DISTINCT dep_EnteredBy FROM deposit_dep WHERE dep_EnteredBy IS NOT NULL AND dep_EnteredBy > 0 ORDER BY dep_EnteredBy');
         $stmt->execute();
-        $tellerIds  = array_map('intval', $stmt->fetchAll(\PDO::FETCH_COLUMN));
+        $tellerIds  = array_map(intval(...), $stmt->fetchAll(\PDO::FETCH_COLUMN));
         $stmt->closeCursor();
         $tellerList = [];
         if (!empty($tellerIds)) {
@@ -105,6 +108,26 @@ $app->group('/deposit', function (RouteCollectorProxy $group): void {
         ];
 
         return $renderer->render($response, 'deposits/search.php', $pageArgs);
+    });
+
+    $group->get('/deleted', function (Request $request, Response $response): Response {
+        $depositId = InputUtils::filterInt($request->getQueryParams()['depositId'] ?? '');
+        $removed = (new FinanceAuditService())->paymentsRemovedWithDeletedDeposits($depositId > 0 ? $depositId : null);
+
+        $renderer = new PhpRenderer(__DIR__ . '/../views/');
+
+        return $renderer->render($response, 'deposits/deleted.php', [
+            'sRootPath'     => SystemURLs::getRootPath(),
+            'sPageTitle'    => gettext('Deleted Deposits'),
+            'sPageSubtitle' => gettext('Payments removed when their deposit was deleted'),
+            'aBreadcrumbs'  => PageHeader::breadcrumbs([
+                [gettext('Finance'), '/finance/'],
+                [gettext('Deposits'), '/finance/deposit/search'],
+                [gettext('Deleted Deposits')],
+            ]),
+            'depositId'     => $depositId > 0 ? $depositId : null,
+            'deposits'      => (new FinanceHistoryPresenter())->presentRemovedDeposits($removed),
+        ]);
     });
 
     /**
@@ -147,7 +170,10 @@ $app->group('/deposit', function (RouteCollectorProxy $group): void {
             'prevDeposit'   => Deposit::getPreviousDeposit($depositId),
             'nextDeposit'   => Deposit::getNextDeposit($depositId),
             'fundLabels'    => array_column($fundTotals, 'Name'),
-            'fundData'      => array_map(static fn ($fund): float => (float) $fund['Total'], $fundTotals),
+            'fundData'      => array_map(static fn (array $fund): float => (float) $fund['Total'], $fundTotals),
+            'history'       => (new FinanceHistoryPresenter())->presentDeposit(
+                (new FinanceAuditService())->history(FinanceAuditService::ENTITY_DEPOSIT, (string) $depositId)
+            ),
         ]);
     });
 

@@ -15,6 +15,7 @@ import { formatTimeElements } from "../ministries/components/ui";
 import { initAttendanceHistory } from "./attendance-history";
 import { initRefreshCoordinatesBtn } from "./geo-refresh";
 import { initConvertToFamily } from "./person-convert-to-family";
+import { initDirectoryListing } from "./person-directory-listing";
 import { initPersonGivingCard } from "./person-giving-card";
 import { initGroupManager } from "./person-group-manager";
 import { initLoginAsPerson } from "./person-login-as-person";
@@ -29,6 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initPortalAccess();
   initLoginAsPerson();
   initConvertToFamily();
+  initDirectoryListing();
   initPersonPage();
   window.CRM.onLocalesReady(initPersonGivingCard);
   // The Volunteer v2 pane's dates (#9711), in ChurchCRM's locale.

@@ -13,7 +13,7 @@ use Propel\Runtime\ActiveQuery\Criteria;
 /** The baseline every signed-in person has (member sign-in design §8.3, source 1). */
 final class EveryoneRule implements BulkPortalRule
 {
-    public const KEY = 'core.everyone';
+    public const string KEY = 'core.everyone';
 
     public function getKey(): string
     {
@@ -33,6 +33,7 @@ final class EveryoneRule implements BulkPortalRule
     public function getCapabilityKeys(): array
     {
         return [
+            // Also lets every member leave the church directories; keep it ungated.
             CorePortalCapabilities::PROFILE_EDIT,
             CorePortalCapabilities::DEVICES_MANAGE,
             CorePortalCapabilities::FAMILY_VIEW,

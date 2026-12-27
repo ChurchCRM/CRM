@@ -41,7 +41,12 @@ class APITokenAuthentication implements IAuthenticationProvider
         $authenticationResult = new AuthenticationResult();
         $authenticationResult->isAuthenticated = false;
         $authenticationResult->preventRedirect = true;
-        $this->currentUser = UserQuery::create()->findOneByApiKey($AuthenticationRequest->APIToken);
+        $token = (string) $AuthenticationRequest->APIToken;
+        $hash = User::hashApiKey($token);
+        $this->currentUser = $token === '' ? null : UserQuery::create()->findOneByApiKey($hash);
+        if ($this->currentUser !== null && !hash_equals((string) $this->currentUser->getApiKey(), $hash)) {
+            $this->currentUser = null;
+        }
 
         $blockedReason = $this->currentUser?->getSignInBlockedReason();
         if ($blockedReason !== null) {
@@ -49,6 +54,16 @@ class APITokenAuthentication implements IAuthenticationProvider
                 'username' => $this->currentUser->getUserName(),
                 'reason' => $blockedReason,
             ]);
+            $this->currentUser = null;
+        }
+
+        $forcedStep = $this->currentUser === null ? null : LocalAuthentication::forcedStepPath($this->currentUser);
+        if ($forcedStep !== null) {
+            LoggerUtils::getAuthLogger()->warning('API Key authentication refused: account must finish a forced step', [
+                'username' => $this->currentUser->getUserName(),
+                'step' => $forcedStep,
+            ]);
+            $authenticationResult->message = LocalAuthentication::forcedStepMessage($forcedStep);
             $this->currentUser = null;
         }
 

@@ -649,7 +649,7 @@ function performDownload() {
       $("#updateFileName").text(data.fileName);
       $("#updateFullPath").text(data.fullPath);
       $("#releaseNotes").html(marked.parse(data.releaseNotes || ""));
-      $("#updateSHA1").text(data.sha1);
+      $("#updateSHA256").text(data.sha256);
       $("#updateDetails").removeClass("d-none");
       $("#applyButtonContainer").removeClass("d-none");
     })
@@ -711,7 +711,7 @@ function setupApplyStep() {
       path: "upgrade/do-upgrade",
       data: JSON.stringify({
         fullPath: window.CRM.updateFile.fullPath,
-        sha1: window.CRM.updateFile.sha1,
+        version: window.CRM.updateFile.version,
       }),
     })
       .done((_data) => {

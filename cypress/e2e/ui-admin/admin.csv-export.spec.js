@@ -143,7 +143,7 @@ describe("CSV Export Page", () => {
         // America/Detroit), so read the dates off the form the way a submit would.
         cy.get("#EnterDate2").invoke("val").should("match", /^\d{4}-\d{2}-\d{2}$/).as("serverToday", { type: "static" });
 
-        cy.visit("/FamilyEditor.php");
+        cy.visit("/people/family/new");
         cy.contains("Family Info");
         cy.get("#FamilyName").type(familyName);
         cy.get('input[name="Address1"]').type("11 Primary Street");
@@ -160,7 +160,7 @@ describe("CSV Export Page", () => {
         cy.get('input[name="FirstName2"]').type(members[1]);
         cy.get('select[name="Classification2"]').select("1", { force: true });
         cy.get('button[name="FamilySubmit"]').click();
-        cy.location("pathname").should("include", "/people/family/");
+        cy.location("pathname").should("match", /\/people\/family\/\d+$/);
 
         cy.location("pathname").then((pathname) => {
             const familyId = Number(pathname.split("/").pop());
@@ -232,7 +232,7 @@ describe("CSV Export Page", () => {
 
     it("exports each person's grade name in the Grade column (#10189)", () => {
         cy.get("#EnterDate2").invoke("val").should("match", /^\d{4}-\d{2}-\d{2}$/).as("serverToday", { type: "static" });
-        cy.visit("/PersonEditor.php");
+        cy.visit("/people/person/new");
         cy.get("#FirstName").type("Greta");
         cy.get("#LastName").type("CsvGrade");
         cy.get("#Grade").select("8");

@@ -13,7 +13,8 @@ concurrency:
   cancel-in-progress: false
 
 on:
-  pull_request:
+  # Fork PRs need a write token. Safe while the job reads only the base branch.
+  pull_request_target:
     types: [closed]
   workflow_dispatch:
     inputs:

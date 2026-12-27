@@ -4,6 +4,9 @@ use ChurchCRM\Service\AppIntegrityService;
 use ChurchCRM\Service\DatabaseVersionService;
 use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Service\TelemetryService;
+use ChurchCRM\Utils\CSRFUtils;
+use ChurchCRM\Utils\SystemIdentity;
+use ChurchCRM\Utils\RequestUtils;
 use ChurchCRM\Utils\VersionUtils;
 use ChurchCRM\Utils\URLValidator;
 use ChurchCRM\Slim\SlimUtils;
@@ -17,28 +20,31 @@ $app->group('/', function (RouteCollectorProxy $group): void {
     $renderHandler = function (Request $request, Response $response): Response {
         $renderer = new PhpRenderer('templates/');
         $renderPage = 'setup-steps.php';
-        
+        $errorRoot = ($GLOBALS['CHURCHCRM_SETUP_ROOT_PATH'] ?? '') . '/errors';
+
         try {
             if (version_compare(phpversion(), VersionUtils::getRequiredPhpVersion(), '<')) {
-                $renderPage = 'setup-error.php';
+                return $response->withHeader('Location', $errorRoot . '/php-error.php')->withStatus(302);
             }
-        } catch (\RuntimeException $e) {
-            // System cannot determine PHP requirements during setup - show error
-            $renderPage = 'setup-error.php';
+        } catch (\RuntimeException) {
+            return $response->withHeader('Location', $errorRoot . '/config-error.php')->withStatus(302);
         }
 
         // Use GLOBALS instead of SystemURLs (Config.php doesn't exist during setup)
         $view = ['sRootPath' => $GLOBALS['CHURCHCRM_SETUP_ROOT_PATH'] ?? ''];
         if ($renderPage === 'setup-steps.php') {
             $formValues = (array) $request->getParsedBody();
+            unset($formValues['DB_PASSWORD']);
             $view['formValues'] = $formValues;
-            $view['locales'] = LocaleService::getSupportedLocales();
+            $view['locales'] = setup_locale_catalog();
             $requestedLocale = $formValues['LOCALE'] ?? $request->getQueryParams()['locale'] ?? null;
             $view['selectedLocale'] = is_supported_setup_locale($requestedLocale)
                 ? $requestedLocale
                 : (LocaleService::preferredLocale($request->getHeaderLine('Accept-Language'), $view['locales'])
                     ?? LocaleService::DEFAULT_LOCALE);
             $view['renderedLocale'] = activate_setup_locale($view['selectedLocale']);
+            $view['setupToken'] = CSRFUtils::generateToken();
+            TelemetryService::captureSetupStarted($view['renderedLocale']);
         }
 
         $response = $response->withAddedHeader('Vary', 'Accept-Language');
@@ -80,7 +86,7 @@ $app->group('/', function (RouteCollectorProxy $group): void {
     })->add($activateCheckLocale);
 
     $group->get('SystemLocaleCheck', function (Request $request, Response $response, array $args): Response {
-        $localeInfo = LocaleService::getLocaleSetupInfo();
+        $localeInfo = LocaleService::getLocaleSetupInfo(setup_locale_catalog());
 
         return SlimUtils::renderJSON($response, $localeInfo);
     })->add($activateCheckLocale);
@@ -90,25 +96,45 @@ $app->group('/', function (RouteCollectorProxy $group): void {
         $docRoot = $GLOBALS['CHURCHCRM_SETUP_DOC_ROOT'] ?? dirname(__DIR__, 2);
         $configFile = $docRoot . '/Include/Config.php';
         if (file_exists($configFile)) {
-            return $response->withStatus(403, 'Setup is already complete.');
+            return SlimUtils::renderJSON($response, ['success' => false, 'reason' => 'setup_already_complete'], 403);
         }
 
         $setupData = (array) $request->getParsedBody();
+        if (!CSRFUtils::verifyRequest($setupData)) {
+            return SlimUtils::renderJSON($response, [
+                'valid'   => false,
+                'correct' => false,
+                'reason'  => 'setup_token_invalid',
+                'message' => gettext('Security token missing. Please refresh the page.'),
+            ], 403);
+        }
         $locale = $setupData['LOCALE'] ?? LocaleService::DEFAULT_LOCALE;
-        $localeIsSupported = is_supported_setup_locale($locale);
+        try {
+            $catalog = LocaleService::getSupportedLocales();
+        } catch (\RuntimeException $e) {
+            activate_setup_locale(LocaleService::DEFAULT_LOCALE);
+
+            return SlimUtils::renderJSON($response, [
+                'valid'   => true,
+                'correct' => false,
+                'reason'  => 'locale_catalog_unavailable',
+                'message' => gettext('Files may be modified or missing. Consider re-deploying from an official release.'),
+            ]);
+        }
+        $localeIsSupported = in_array($locale, array_column($catalog, 'locale'), true);
         activate_setup_locale($localeIsSupported ? $locale : LocaleService::DEFAULT_LOCALE);
 
-        // One plain sentence per field the installer has to fix.
+        $messages = setup_field_messages();
         $checks = [
-            'DB_SERVER_NAME' => [fn ($v): bool => (bool) is_valid_hostname($v), gettext('Enter the database host, like localhost or mysql.example.com. Use only letters, numbers, dots and dashes.')],
-            'DB_SERVER_PORT' => [fn ($v): bool => (bool) is_valid_port($v), gettext('Enter the database port as a number. It is usually 3306.')],
-            'DB_NAME'        => [fn ($v): bool => (bool) is_valid_db_name($v), gettext('Enter the database name. Use only letters, numbers, underscores, dashes and dots.')],
-            'DB_USER'        => [fn ($v): bool => (bool) is_valid_db_user($v), gettext('Enter the database user. Use only letters, numbers, underscores, dashes, dots and @.')],
-            'DB_PASSWORD'    => [fn ($v): bool => is_valid_db_password($v), gettext('Enter the password for the database user.')],
-            'URL'            => [fn ($v): bool => URLValidator::isValidConfigURL($v), gettext('Enter the web address, starting with http:// or https://.')],
-            'ROOT_PATH'      => [fn ($v): bool => (bool) is_valid_root_path($v), gettext('Enter the folder starting with /, like /churchcrm, or leave it empty.')],
+            'DB_SERVER_NAME' => [fn ($v): bool => (bool) is_valid_hostname($v), $messages['DB_SERVER_NAME']],
+            'DB_SERVER_PORT' => [fn ($v): bool => (bool) is_valid_port($v), $messages['DB_SERVER_PORT']],
+            'DB_NAME'        => [fn ($v): bool => (bool) is_valid_db_name($v), $messages['DB_NAME']],
+            'DB_USER'        => [fn ($v): bool => (bool) is_valid_db_user($v), $messages['DB_USER']],
+            'DB_PASSWORD'    => [fn ($v): bool => is_valid_db_password($v), $messages['DB_PASSWORD']],
+            'URL'            => [fn ($v): bool => URLValidator::isValidConfigURL($v), $messages['URL']],
+            'ROOT_PATH'      => [fn ($v): bool => (bool) is_valid_root_path($v), $messages['ROOT_PATH']],
         ];
-        $checks['LOCALE'] = [fn ($value): bool => is_supported_setup_locale($value), gettext('Select a language.')];
+        $checks['LOCALE'] = [fn (): bool => $localeIsSupported, gettext('Select a language.')];
         $setupData['LOCALE'] = $locale;
 
         $errors = [];
@@ -148,6 +174,8 @@ $app->group('/', function (RouteCollectorProxy $group): void {
 
         $databaseBlock = DatabaseVersionService::getBlockMessage($connection['version']);
         if ($databaseBlock !== null) {
+            TelemetryService::captureInstallFailure('database_below_minimum', $connection['version']);
+
             return SlimUtils::renderJSON($response, [
                 'valid'   => true,
                 'correct' => false,
@@ -172,10 +200,25 @@ $app->group('/', function (RouteCollectorProxy $group): void {
                 . escape_php_single_quoted($locale) . '\';',
         ]);
 
+        // One request at a time, so a request that loses the race cannot replace the winner's SystemID.php.
+        $lock = fopen($docRoot . '/Include/Config.php.example', 'r');
+        flock($lock, LOCK_EX);
+        clearstatcache(true, $configFile);
+        if (file_exists($configFile)) {
+            return SlimUtils::renderJSON($response, ['success' => false, 'reason' => 'setup_already_complete'], 403);
+        }
+
+        // Adopt the retained database's identity before writing Include/Config.php so
+        // bootstrap cannot mirror a provisional SystemID.php into sSystemID if setup
+        // stops between the two writes.
+        if ($connection['systemId'] !== null) {
+            SystemIdentity::adopt($connection['systemId']);
+        }
+
         // Mode 'x' creates the file only if it does not exist, so a second install request racing this one cannot overwrite it.
         $handle = @fopen($configFile, 'x');
         if ($handle === false && file_exists($configFile)) {
-            return $response->withStatus(403, 'Setup is already complete.');
+            return SlimUtils::renderJSON($response, ['success' => false, 'reason' => 'setup_already_complete'], 403);
         }
         $written = $handle !== false && fwrite($handle, $template) === strlen($template);
         if ($handle !== false) {
@@ -197,11 +240,12 @@ $app->group('/', function (RouteCollectorProxy $group): void {
 
         // Generate correct RewriteBase in all routing .htaccess files
         // now that $sRootPath is known. See #10563.
+        $htaccessFailures = [];
         try {
-            \ChurchCRM\Utils\HtaccessGenerator::generateAll($rootPath, $docRoot);
+            $htaccessFailures = \ChurchCRM\Utils\HtaccessGenerator::generateAll($rootPath, $docRoot);
         } catch (\Throwable $e) {
-            // Non-fatal during setup
             error_log('HtaccessGenerator failed during setup: ' . $e->getMessage());
+            $htaccessFailures = ['.htaccess'];
         }
 
         $failedChecks = $setupData['FAILED_SYSTEM_CHECKS'] ?? null;
@@ -213,7 +257,22 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             }
         }
 
-        return SlimUtils::renderJSON($response, ['valid' => true, 'correct' => true, 'databaseWarning' => $databaseWarning]);
+        $configuredAdminPassword = getenv('CHURCHCRM_ADMIN_PASSWORD');
+        $hasConfiguredAdminPassword = $configuredAdminPassword !== false && trim($configuredAdminPassword) !== '' && $configuredAdminPassword !== 'changeme';
+
+        $result = [
+            'valid'                    => true,
+            'correct'                  => true,
+            'databaseWarning'          => $databaseWarning,
+            'isFreshInstall'           => $connection['databaseEmpty'],
+            'passwordConfiguredByHost' => $connection['databaseEmpty'] && $hasConfiguredAdminPassword,
+        ];
+        if ($htaccessFailures !== []) {
+            $result['htaccessFailures'] = $htaccessFailures;
+            $result['htaccessWarning'] = gettext('ChurchCRM could not set RewriteBase in the .htaccess files below, so pages will return 404 errors. Ask your web host to make them writable, or add RewriteBase with your install path to each file.');
+        }
+
+        return SlimUtils::renderJSON($response, $result);
     };
 
     $group->post('', $postHandler);
@@ -222,7 +281,24 @@ $app->group('/', function (RouteCollectorProxy $group): void {
 
 function is_supported_setup_locale(mixed $locale): bool
 {
-    return in_array($locale, array_column(LocaleService::getSupportedLocales(), 'locale'), true);
+    return in_array($locale, array_column(setup_locale_catalog(), 'locale'), true);
+}
+
+/** English only when locales.json is missing or unreadable, so the wizard and its checks still run. */
+function setup_locale_catalog(): array
+{
+    static $catalog = null;
+    if ($catalog === null) {
+        try {
+            $catalog = LocaleService::getSupportedLocales();
+        } catch (\RuntimeException) {
+            $catalog = [
+                'English' => ['localeCode' => 'en-US', 'locale' => LocaleService::DEFAULT_LOCALE, 'languageCode' => 'en', 'countryCode' => 'US', 'nativeName' => 'English', 'isRTL' => false],
+            ];
+        }
+    }
+
+    return $catalog;
 }
 
 function activate_setup_locale(string $locale): string
@@ -249,6 +325,26 @@ function activate_setup_locale(string $locale): string
     return $locale;
 }
 
+// A CHURCHCRM_URL that is already a config URL is the address the deployer set.
+// Otherwise the scheme follows RequestUtils::isHttps(), so a trusted proxy counts and port 443 alone does not.
+function setup_detected_url(string $rootPath, array $server, ?string $configuredUrl = null, ?string $trustedProxies = null): string
+{
+    if (is_string($configuredUrl) && $configuredUrl !== '') {
+        if (!str_ends_with($configuredUrl, '/')) {
+            $configuredUrl .= '/';
+        }
+        if (URLValidator::isValidConfigURL($configuredUrl)) {
+            return $configuredUrl;
+        }
+    }
+
+    $scheme = RequestUtils::isHttps($server, $trustedProxies) ? 'https' : 'http';
+    $normalizedRootPath = rtrim($rootPath, '/');
+    $host = $server['HTTP_HOST'] ?? 'localhost';
+
+    return $scheme . '://' . $host . ($normalizedRootPath === '' ? '' : $normalizedRootPath) . '/';
+}
+
 // Config.php.example puts every value in a single-quoted PHP string; strtr() also stops a value containing another placeholder from being re-substituted
 function escape_php_single_quoted($value)
 {
@@ -269,16 +365,30 @@ function connect_to_database(string $host, string $port, string $name, string $u
             [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 5]
         );
 
+        $hasTables = $pdo->query('SHOW TABLES')->fetchColumn() !== false;
+
+        // A database that already belongs to an install carries that install's identity. A fresh
+        // database has no config table yet, so a failed read simply means there is nothing to adopt.
+        $storedSystemId = null;
+        try {
+            $value = $pdo->query("SELECT cfg_value FROM config_cfg WHERE cfg_name = 'sSystemID'")->fetchColumn();
+            $storedSystemId = is_string($value) && $value !== '' ? $value : null;
+        } catch (\Throwable) {
+            $storedSystemId = null;
+        }
+
         return [
-            'version' => (string) $pdo->getAttribute(PDO::ATTR_SERVER_VERSION),
-            'reason'  => null,
-            'message' => null,
+            'version'       => (string) $pdo->getAttribute(PDO::ATTR_SERVER_VERSION),
+            'systemId'      => $storedSystemId,
+            'databaseEmpty' => !$hasTables,
+            'reason'        => null,
+            'message'       => null,
         ];
     } catch (\Throwable $e) {
         $code = TelemetryService::databaseErrorCode($e);
         $reason = TelemetryService::databaseFailureReason($code);
 
-        return ['version' => null, 'reason' => $reason, 'message' => database_connection_message($reason), 'code' => $code];
+        return ['version' => null, 'reason' => $reason, 'message' => DatabaseVersionService::connectionMessage($reason), 'code' => $code];
     } finally {
         if ($previousReadTimeout !== false) {
             ini_set('mysqlnd.net_read_timeout', $previousReadTimeout);
@@ -286,14 +396,19 @@ function connect_to_database(string $host, string $port, string $name, string $u
     }
 }
 
-function database_connection_message(string $reason): string
+// One plain sentence per field the installer has to fix. The wizard shows the same
+// sentence when the browser finds the problem before sending the form.
+function setup_field_messages(): array
 {
-    return match ($reason) {
-        'database_host_unreachable' => gettext('ChurchCRM could not find the database server. Check the database server address and port with your web host.'),
-        'database_login_rejected' => gettext('The database user name or password is wrong. Check both with your web host; they are not your hosting sign-in.'),
-        'database_not_found' => gettext('The user name and password worked, but there is no database with that name. Check the database name, or create the database first.'),
-        default => gettext('ChurchCRM could not connect to the database. Check every field with your web host, or ask for help on Discord.'),
-    };
+    return [
+        'DB_SERVER_NAME' => gettext('Enter the database host, like localhost or mysql.example.com. Use only letters, numbers, dots and dashes.'),
+        'DB_SERVER_PORT' => gettext('Enter the database port as a number. It is usually 3306.'),
+        'DB_NAME'        => gettext('Enter the database name. Use only letters, numbers, underscores, dashes and dots.'),
+        'DB_USER'        => gettext('Enter the database user. Use only letters, numbers, underscores, dashes, dots and @.'),
+        'DB_PASSWORD'    => gettext('Enter the password for the database user.'),
+        'URL'            => gettext('Enter the web address, starting with http:// or https://.') . ' ' . gettext('It must end with /.'),
+        'ROOT_PATH'      => gettext('Enter the folder starting with /, like /churchcrm, or leave it empty.'),
+    ];
 }
 
 function sanitize_db_field($value)

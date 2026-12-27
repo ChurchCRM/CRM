@@ -1,5 +1,6 @@
 /// <reference types="cypress" />
 
+import { inOwnCookieJar } from "../../../support/cookie-jar";
 import { pdfDrawing, pdfFillCount, pdfText } from "../../../support/pdf-text";
 import { buildBlankPng } from "../../../support/synthetic-png";
 
@@ -58,7 +59,12 @@ describe("Sunday School class attendance sheet", () => {
 describe("Attendance month headings follow the church's language", () => {
     const CLOSED_SHADE = "0.784 0.784 0.784";
     const range = "FirstSunday=2027-01-03&LastSunday=2027-05-30";
-    const post = (url, value) => cy.makePrivateAPICall(Cypress.testEnv("admin.api.key"), "POST", url, { value }, 200);
+    // The setters use the admin API key, whose response carries a session cookie
+    // of its own; run them in their own cookie jar so they cannot replace the
+    // admin session setupAdminSession() put in the browser, which the sheet
+    // request below relies on for the staff (personal) locale (cookie-jar.js).
+    const post = (url, value) =>
+        inOwnCookieJar(() => cy.makePrivateAPICall(Cypress.testEnv("admin.api.key"), "POST", url, { value }, 200));
     const setChurchLocale = (value) => post("/admin/api/system/config/sLanguage", value);
     const setUserLocale = (value) => post("/api/user/1/setting/ui.locale", value);
     const sheet = (noSchool) => cy.request({
@@ -90,6 +96,29 @@ describe("Attendance month headings follow the church's language", () => {
             );
         });
     });
+
+    it("fr_FR church: Juin and Juillet each head their own Sundays", () => {
+        setChurchLocale("fr_FR");
+        setUserLocale("en_US");
+        cy.request({
+            url: attendance(`GroupID=${ANGELS_CLASS_GROUP_ID}&FirstSunday=2027-06-06&LastSunday=2027-07-25&NoSchool1=2027-07-04`),
+            encoding: "binary",
+        })
+            .then((response) => Promise.all([pdfDrawing(response.body), pdfFillCount(response.body, CLOSED_SHADE)]))
+            .then(([drawing, shaded]) => {
+                const juin = drawing.findIndex((item) => item.text === "Juin");
+                expect(juin, "Juin heading").to.be.at.least(0);
+                const header = drawing.slice(juin);
+                const juil = header.find((item) => item.text === "Juil");
+                const days = header.filter((item) => /^\d\d$/.test(item.text)).slice(0, 8);
+                expect(juil, "Juil heading").to.exist;
+                expect(days.map((day) => day.text)).to.deep.eq(["06", "13", "20", "27", "04", "11", "18", "25"]);
+                expect(header[0].x).to.be.within(days[0].x, days[3].x);
+                expect(juil.x).to.be.within(days[4].x, days[7].x);
+                expect(juil.x - days[4].x, "both headings centred over four Sundays").to.be.closeTo(header[0].x - days[0].x, 3);
+                expect(shaded).to.be.greaterThan(3);
+            });
+    });
 });
 
 describe("Attendance portraits and configured initials", () => {
@@ -107,7 +136,7 @@ describe("Attendance portraits and configured initials", () => {
         cy.setupAdminSession();
         cy.request("POST", "/admin/api/system/config/iPersonNameStyle", { value: "0" });
         ["Xenia", "Perry"].forEach((firstName) => {
-            cy.visit("/PersonEditor.php");
+            cy.visit("/people/person/new");
             cy.get("#FirstName").type(firstName);
             cy.get("#LastName").type(`Yarrow${marker}`);
             cy.get("#Gender").select("1");

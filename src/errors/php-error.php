@@ -1,20 +1,22 @@
 <?php
-// This is a hard blocking error - application cannot continue
-http_response_code(503);
+use ChurchCRM\Utils\PhpRequirement;
 
 require_once __DIR__ . '/template.php';
-standaloneReportInstallFailure('php_unsupported');
+standaloneActivateLocale();
 
 $errorRootPath = isset($errorRootPath) ? $errorRootPath : standaloneRootPath();
 
-// Get required PHP version from composer.json (at root)
-$requiredPhpVersion = '8.4';
-if (file_exists(__DIR__ . '/../../composer.json')) {
-    $composer = json_decode(@file_get_contents(__DIR__ . '/../../composer.json'), true);
-    if (is_array($composer) && !empty($composer['config']['platform']['php'])) {
-        $requiredPhpVersion = $composer['config']['platform']['php'];
-    }
+require_once __DIR__ . '/../ChurchCRM/Utils/PhpRequirement.php';
+
+try {
+    $requiredPhpVersion = PhpRequirement::fromManifest();
+} catch (\RuntimeException $e) {
+    header('Location: ' . $errorRootPath . '/errors/config-error.php');
+    exit;
 }
+
+http_response_code(503);
+standaloneReportInstallFailure('php_unsupported');
 $currentVersion = phpversion();
 
 // Build custom sections for this error
@@ -26,11 +28,11 @@ $customSections .= "Contact your hosting provider and request an immediate upgra
 
 $issueBody = buildGitHubIssueBody('PHP Version Not Supported (Hard Error)', $customSections);
 
-$content = '<p class="text-secondary">Your web server is running an unsupported PHP version. ChurchCRM <strong>cannot run</strong> on the installed PHP version. <strong>This is a hard blocking error.</strong></p>'
+$content = '<p class="text-secondary">' . gettext('Your web server runs a PHP version that ChurchCRM does not support, so ChurchCRM cannot start.') . '</p>'
     . '<div class="alert alert-danger border-2 mt-3">'
-    . '<strong>Current PHP Version:</strong> <code>' . htmlspecialchars($currentVersion) . '</code><br>'
-    . '<strong>Minimum Required:</strong> <code>PHP ' . htmlspecialchars($requiredPhpVersion) . ' or later</code>'
+    . '<strong>' . gettext('Current PHP version:') . '</strong> <code>' . htmlspecialchars($currentVersion) . '</code><br>'
+    . '<strong>' . gettext('Required PHP version:') . '</strong> <code>PHP ' . htmlspecialchars($requiredPhpVersion) . '+</code>'
     . '</div>'
-    . '<p class="text-secondary small mt-3"><strong>Contact your hosting provider immediately</strong> and request an upgrade to PHP ' . htmlspecialchars($requiredPhpVersion) . ' or later. ChurchCRM will not function until this requirement is met. If you manage your own server, upgrade PHP directly.</p>';
+    . '<p class="text-secondary small mt-3">' . sprintf(gettext('Ask your web host to switch this site to PHP %s or later. If you manage the server yourself, upgrade PHP.'), htmlspecialchars($requiredPhpVersion)) . '</p>';
 
-renderErrorPage($errorRootPath, 'PHP Version Not Supported', '❌', 'danger', $content, $issueBody);
+renderErrorPage($errorRootPath, gettext('PHP Version Not Supported'), '❌', 'danger', $content, $issueBody);

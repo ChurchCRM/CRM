@@ -95,7 +95,7 @@ $(document).ready(function() {
                 data: 'Name',
                 render: function(data, type, row) {
                     if (type === 'display') {
-                        return $('<div>').text(data).html();
+                        return window.CRM.escapeHtml(data);
                     }
                     return data;
                 }
@@ -105,8 +105,9 @@ $(document).ready(function() {
                 data: 'Uri',
                 render: function(data, type, row) {
                     if (type === 'display') {
-                        var escaped = $('<div>').text(data).html();
-                        return '<a href="' + escaped + '" target="_blank" rel="noopener">' + escaped + ' <i class="fa-solid fa-arrow-up-right-from-square fa-xs"></i></a>';
+                        var escapedHref = window.CRM.escapeAttribute(data);
+                        var escapedText = window.CRM.escapeHtml(data);
+                        return '<a href="' + escapedHref + '" target="_blank" rel="noopener">' + escapedText + ' <i class="fa-solid fa-arrow-up-right-from-square fa-xs"></i></a>';
                     }
                     return data;
                 }
@@ -143,7 +144,7 @@ $(document).ready(function() {
         
         window.CRM.confirmAction(
           "",
-          i18next.t("Are you sure you want to delete the link") + ': <strong>' + $('<div>').text(name).html() + '</strong>?',
+          i18next.t("Are you sure you want to delete the link") + ': <strong>' + window.CRM.escapeHtml(name) + '</strong>?',
           () => {
             fetch(window.CRM.root + '/plugins/custom-links/api/links/' + id, {
                 method: 'DELETE',

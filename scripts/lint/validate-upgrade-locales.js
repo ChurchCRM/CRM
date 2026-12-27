@@ -3,11 +3,21 @@
 /**
  * The 7.8.3 upgrade copies a self-service account's language to the person
  * only when it is a language ChurchCRM ships. That list is written out in the
- * SQL, so it must equal the `locale` codes in src/locale/locales.json; a locale
- * added or removed there without the SQL would be dropped or kept by mistake.
+ * SQL. The script shipped with 7.8.3 and is frozen (see
+ * validate-upgrade-script-version.js): installs that ran it never run it
+ * again, and no account from before a locale existed can hold that locale, so
+ * the list is never edited again. A locale added after the freeze is recorded
+ * in POST_FREEZE_LOCALES below instead of in the SQL. This check guards what
+ * can still go wrong: a duplicate in the list, or a code the list names that
+ * src/locale/locales.json no longer ships.
  *
  *   node scripts/lint/validate-upgrade-locales.js
  */
+
+// Locales added after the 7.8.3 upgrade script froze. They are not in the
+// script's language list, by design: no install running that step can hold
+// one. Add a new locale's code here when it is added to locales.json.
+const POST_FREEZE_LOCALES = ['fr_CA'];
 
 const fs = require('node:fs');
 const path = require('node:path');
@@ -30,7 +40,7 @@ function shippedLocaleCodes(locales) {
 }
 
 /** @returns {string[]} one line per problem; empty when the lists agree */
-function compare(upgradeCodes, shippedCodes) {
+function compare(upgradeCodes, shippedCodes, postFreezeCodes = POST_FREEZE_LOCALES) {
     if (upgradeCodes === null) {
         return [`${UPGRADE_SQL}: the ui.locale language list was not found`];
     }
@@ -42,10 +52,14 @@ function compare(upgradeCodes, shippedCodes) {
         }
         seen.add(code);
     }
+    const postFreeze = new Set(postFreezeCodes);
     const shipped = new Set(shippedCodes);
     for (const code of shipped) {
-        if (!seen.has(code)) {
-            problems.push(`${UPGRADE_SQL}: '${code}' is in ${LOCALES_JSON} but missing from the language list`);
+        if (!seen.has(code) && !postFreeze.has(code)) {
+            problems.push(
+                `${UPGRADE_SQL}: '${code}' is in ${LOCALES_JSON} but missing from the language list. ` +
+                    `The script is frozen: if '${code}' was added after 7.8.3 shipped, record it in POST_FREEZE_LOCALES in scripts/lint/validate-upgrade-locales.js instead of editing the SQL.`,
+            );
         }
     }
     for (const code of seen) {
@@ -64,11 +78,11 @@ function main() {
         console.error(problems.join('\n'));
         process.exit(1);
     }
-    console.log(`${UPGRADE_SQL}: the language list matches ${LOCALES_JSON}`);
+    console.log(`${UPGRADE_SQL}: the language list matches ${LOCALES_JSON} (post-freeze locales exempt)`);
 }
 
 if (require.main === module) {
     main();
 }
 
-module.exports = { compare, shippedLocaleCodes, upgradeLocaleCodes };
+module.exports = { compare, shippedLocaleCodes, upgradeLocaleCodes, POST_FREEZE_LOCALES };

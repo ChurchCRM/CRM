@@ -1,13 +1,9 @@
 function UpdateRoles() {
   var group_ID = $("#GroupID option:selected").val(); // get the selected group ID
-  $.ajax({
-    method: "GET",
-    url: window.CRM.root + "/api/groups/" + group_ID + "/roles",
-    dataType: "json",
-  }).done(function (data) {
+  window.CRM.groups.getRoles(group_ID, { suppressErrorDialog: true }).done((data) => {
     // i18next-disable-next-line
     var html = '<option value="">' + i18next.t("All Roles") + "</option>";
-    $.each(data, function (index, value) {
+    $.each(data, (index, value) => {
       html += '<option value="' + value.OptionId + '"';
       // i18next-disable-next-line
       html += ">" + window.CRM.escapeHtml(i18next.t(value.OptionName)) + "</option>";
@@ -16,10 +12,10 @@ function UpdateRoles() {
   });
 }
 
-$(document).ready(function (e, confirmed) {
+$(document).ready((e, confirmed) => {
   $("#GroupID").on("change", UpdateRoles);
-  $("#addToGroup").click(function () {
-    window.CRM.groups.addGroup(function (data) {
+  $("#addToGroup").click(() => {
+    window.CRM.groups.addGroup((data) => {
       $("#GroupID").append(new Option(data.Name, data.Id, true, true));
       $("#GroupRole")
         .empty()

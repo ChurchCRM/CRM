@@ -3,6 +3,7 @@
 /**
  * Verifies every `*.api.key` Cypress env value in cypress/configs/*.ts is a key
  * that cypress/data/seed.sql actually seeds into user_usr.usr_ApiKey.
+ * The database stores the SHA-256 of each key, so a config key matches when its hash is seeded.
  *
  * A config key that matches no seeded user does not fail loudly — the API just
  * answers 401 "Invalid API key" instead of the authorization status the test
@@ -13,6 +14,7 @@
  * Run: `npm run lint`
  */
 
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -74,7 +76,7 @@ console.log(`Configs scanned: ${configFiles.length}`);
 console.log(`Seeded user_usr literals: ${seededUserLiterals.size}`);
 console.log(`*.api.key entries declared: ${declaredKeys.length}\n`);
 
-const dead = declaredKeys.filter((entry) => !seededUserLiterals.has(entry.value));
+const dead = declaredKeys.filter((entry) => !seededUserLiterals.has(crypto.createHash('sha256').update(entry.value).digest('hex')));
 
 // The same logical role must resolve to the same key everywhere, otherwise a
 // spec asserts a different user's permissions depending on which suite runs it.

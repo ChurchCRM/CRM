@@ -66,14 +66,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 </div>
 
 <script nonce="<?= SystemURLs::getCSPNonce() ?>">
-    // Helper to escape HTML and prevent XSS
-    function escapeHtml(text) {
-        if (text === null || text === undefined) return '';
-        var div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
-    }
-
     function initializeMissingTable() {
         var dataTableConfig = {
             ajax: {
@@ -91,7 +83,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     title: i18next.t('Name'),
                     data: 'last',
                     render: function (data, type, row) {
-                        return '<i class="fa-solid fa-user text-body-secondary me-2"></i>' + escapeHtml(row.first || '') +"" + escapeHtml(row.last || '');
+                        return '<i class="fa-solid fa-user text-body-secondary me-2"></i>' + window.CRM.escapeHtml(row.first || '') +"" + window.CRM.escapeHtml(row.last || '');
                     },
                     searchable: true
                 },
@@ -99,7 +91,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     title: i18next.t('Email'),
                     data: 'email',
                     render: function(data) {
-                        var escaped = escapeHtml(data);
+                        var escaped = window.CRM.escapeHtml(data);
                         return '<a href="mailto:' + encodeURIComponent(data) + '" target="_blank" rel="noopener noreferrer">' + escaped + '</a>';
                     }
                 },
@@ -108,7 +100,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     data: 'status',
                     render: function(data) {
                         var badgeClass = 'bg-secondary';
-                        var status = escapeHtml(data);
+                        var status = window.CRM.escapeHtml(data);
                         if (data === 'subscribed') badgeClass = 'bg-success';
                         else if (data === 'unsubscribed') badgeClass = 'bg-warning';
                         else if (data === 'cleaned') badgeClass = 'bg-danger';

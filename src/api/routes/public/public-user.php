@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationProviders\LocalAuthentication;
 use ChurchCRM\Authentication\SignInThrottle;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Service\UserService;
@@ -22,7 +23,7 @@ $app->group('/public/user', function (RouteCollectorProxy $group): void {
  *     path="/public/user/login",
  *     operationId="userLogin",
  *     summary="Log in and retrieve an API key",
- *     description="Authenticates a user by username and password and returns their API key for use in subsequent authenticated requests.",
+ *     description="Authenticates a user by username and password and returns a newly issued API key for use in subsequent authenticated requests. Each successful login issues a new key and revokes the previous one.",
  *     tags={"Auth"},
  *     @OA\RequestBody(
  *         required=true,
@@ -41,6 +42,7 @@ $app->group('/public/user', function (RouteCollectorProxy $group): void {
  *         )
  *     ),
  *     @OA\Response(response=401, description="Invalid username or password. Unknown, locked and throttled accounts get the same answer."),
+ *     @OA\Response(response=403, description="Credentials are valid, but the account must first change its password or set up two-factor authentication. No key is returned."),
  *     @OA\Response(
  *         response=202,
  *         description="Password valid but 2FA verification required",
@@ -126,7 +128,21 @@ function userLogin(Request $request, Response $response, array $args): Response
     $user->setFailedLogins(0);
     $user->save();
 
-    return SlimUtils::renderJSON($response, ['apiKey' => $user->getApiKey()]);
+    // A refused login keeps the key other clients of the account already hold.
+    $forcedStep = LocalAuthentication::forcedStepPath($user);
+    if ($forcedStep !== null) {
+        $logger->warning('API login refused: account must finish a forced step', $logCtx + ['step' => $forcedStep]);
+
+        return SlimUtils::renderErrorJSON($response, LocalAuthentication::forcedStepMessage($forcedStep), [], 403, null, $request);
+    }
+
+    $key = $user->issueApiKeyForVerifiedPassword();
+    if ($key === null) {
+        $logger->warning('API login refused: password changed during sign-in', $logCtx);
+        throw new HttpUnauthorizedException($request, $genericError);
+    }
+
+    return SlimUtils::renderJSON($response, ['apiKey' => $key]);
 }
 
 /**

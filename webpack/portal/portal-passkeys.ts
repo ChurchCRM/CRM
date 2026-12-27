@@ -88,6 +88,11 @@ function addFailureMessage(error: unknown): string {
 }
 
 async function addPasskey(container: HTMLElement, button: HTMLButtonElement): Promise<void> {
+  // Chrome does not cancel a ceremony when the document goes away, and a
+  // leftover one blocks the next page from creating or using a passkey.
+  const controller = new AbortController();
+  const onLeave = (): void => controller.abort();
+  window.addEventListener("pagehide", onLeave);
   showError(container, "");
   button.disabled = true;
   try {
@@ -96,6 +101,9 @@ async function addPasskey(container: HTMLElement, button: HTMLButtonElement): Pr
       {},
       csrfToken(),
     );
+    if (controller.signal.aborted) {
+      return;
+    }
     const json = options.data.publicKey;
     if (!options.ok || !json) {
       showError(container, options.data.message || t("The passkey could not be added. Please try again."));
@@ -111,9 +119,16 @@ async function addPasskey(container: HTMLElement, button: HTMLButtonElement): Pr
           user: { ...json.user, id: fromBase64Url(json.user.id) },
           excludeCredentials: descriptors(json.excludeCredentials),
         },
+        signal: controller.signal,
       });
     } catch (error) {
+      if (controller.signal.aborted) {
+        return;
+      }
       showError(container, addFailureMessage(error));
+      return;
+    }
+    if (controller.signal.aborted) {
       return;
     }
     if (!(credential instanceof PublicKeyCredential)) {
@@ -137,9 +152,14 @@ async function addPasskey(container: HTMLElement, button: HTMLButtonElement): Pr
     }
     window.location.reload();
   } catch {
-    showError(container, t("The passkey could not be added. Please try again."));
+    if (!controller.signal.aborted) {
+      showError(container, t("The passkey could not be added. Please try again."));
+    }
   } finally {
-    button.disabled = false;
+    window.removeEventListener("pagehide", onLeave);
+    if (!controller.signal.aborted) {
+      button.disabled = false;
+    }
   }
 }
 
@@ -208,8 +228,18 @@ function wireSignIn(container: HTMLElement): void {
   const button = document.getElementById("portalPasskeySignInButton") as HTMLButtonElement | null;
   let pending: AbortController | null = null;
   let renewTimer: number | undefined;
+  let left = false;
+
+  const stop = (): void => {
+    left = true;
+    pending?.abort();
+    window.clearTimeout(renewTimer);
+  };
 
   const ask = async (autofill: boolean): Promise<void> => {
+    if (left) {
+      return;
+    }
     pending?.abort();
     window.clearTimeout(renewTimer);
     const controller = new AbortController();
@@ -217,7 +247,7 @@ function wireSignIn(container: HTMLElement): void {
 
     const options = await postPortalJSON<OptionsAnswer<RequestOptionsJSON>>(optionsUrl, {}, csrfToken());
     const json = options.data.publicKey;
-    if (controller.signal.aborted) {
+    if (left || controller.signal.aborted) {
       return;
     }
     if (!options.ok || !json) {
@@ -227,6 +257,9 @@ function wireSignIn(container: HTMLElement): void {
       return;
     }
 
+    if (left || controller.signal.aborted) {
+      return;
+    }
     if (autofill) {
       renewTimer = window.setTimeout(() => void ask(true), AUTOFILL_RENEW_MS);
     }
@@ -256,10 +289,13 @@ function wireSignIn(container: HTMLElement): void {
   };
 
   const startAutofill = async (): Promise<void> => {
+    if (left) {
+      return;
+    }
     const available =
       typeof PublicKeyCredential.isConditionalMediationAvailable === "function" &&
       (await PublicKeyCredential.isConditionalMediationAvailable().catch(() => false));
-    if (available) {
+    if (available && !left) {
       await ask(true);
     }
   };
@@ -267,6 +303,16 @@ function wireSignIn(container: HTMLElement): void {
   button?.addEventListener("click", () => {
     showError(container, "");
     void ask(false);
+  });
+  // Chrome leaves a conditional request running after navigation, and that
+  // request blocks the next page's ceremony. A back-forward restore starts it again.
+  window.addEventListener("pagehide", stop);
+  window.addEventListener("pageshow", (event: PageTransitionEvent) => {
+    if (!event.persisted) {
+      return;
+    }
+    left = false;
+    void startAutofill();
   });
   void startAutofill();
 }

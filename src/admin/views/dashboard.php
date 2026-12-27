@@ -206,7 +206,7 @@ $counts = [
     [gettext('Locked'), $userStats['locked'], '/admin/system/users', 'fa-lock', 'bg-warning'],
     [gettext('2FA Enabled'), $userStats['twoFactor'], '/admin/system/users', 'fa-shield-halved', 'bg-success'],
 ];
-$address = implode(', ', array_filter(array_map([SystemConfig::class, 'getValue'], ['sChurchAddress', 'sChurchCity', 'sChurchState', 'sChurchZip'])));
+$address = implode(', ', array_filter(array_map(SystemConfig::getValue(...), ['sChurchAddress', 'sChurchCity', 'sChurchState', 'sChurchZip'])));
 $today = DateTimeUtils::getToday();
 // title => [edit path, [label => value]]
 $summaries = [
@@ -238,7 +238,7 @@ $taskGroups = [
 $statusRows = [
     [gettext('Email'), $root . '/admin/email', $hasEmail, gettext('OK'), gettext('Not set up')],
     ['HTTPS', SystemURLs::attributed('https://docs.churchcrm.io/installation/ssl-https', 'admin_health_https'), $hasHttps, gettext('OK'), gettext('Off')],
-    [gettext('Admin Contact'), $root . '/PersonEditor.php?PersonID=' . AuthenticationManager::getCurrentUser()->getId(), $adminHasEmail, gettext('OK'), gettext('No email')],
+    [gettext('Admin Contact'), $root . '/people/person/' . AuthenticationManager::getCurrentUser()->getId() . '/edit', $adminHasEmail, gettext('OK'), gettext('No email')],
     [gettext('File Integrity'), $root . '/admin/system/debug#debug-integrity', $integrityPassed, gettext('OK'), gettext('Failed')],
     [gettext('Orphaned Files'), $root . '/admin/system/orphaned-files', !$hasOrphanedFiles, gettext('None'), count($orphanedFiles) . ' ' . gettext('found')],
     [gettext('Configuration'), $root . '/admin/system/debug', !$hasWarnings, gettext('OK'), count($systemWarnings) . ' ' . gettext('issues')],
@@ -327,6 +327,17 @@ $statusRows = [
         </div>
 
         <div class="col-lg-4">
+            <div class="card mb-4" id="admin-setup">
+                <div class="card-status-top bg-primary"></div>
+                <div class="card-header">
+                    <h3 class="card-title"><i class="fa-solid fa-rocket"></i> <?= gettext('Set Up Your Data') ?></h3>
+                </div>
+                <div class="card-body">
+                    <p class="text-body-secondary"><?= gettext('Step-by-step setup for your church, plus things to customize as you go.') ?></p>
+                    <a href="<?= $root ?>/admin/setup" class="btn btn-primary w-100"><?= gettext('Open setup') ?></a>
+                </div>
+            </div>
+
             <div class="card mb-4" id="system-status">
                 <div class="card-status-top <?= $healthStatus ? 'bg-success' : 'bg-warning' ?>"></div>
                 <div class="card-header">
@@ -377,7 +388,7 @@ $statusRows = [
 
 <!-- Load admin dashboard JavaScript -->
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/admin-dashboard.min.js') ?>"></script>
-<script src="<?= SystemURLs::assetVersioned('/skin/js/importDemoData.js') ?>"></script>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/demo-import.min.js') ?>"></script>
 
 
 <?php include SystemURLs::getDocumentRoot() . '/Include/Footer.php'; ?>

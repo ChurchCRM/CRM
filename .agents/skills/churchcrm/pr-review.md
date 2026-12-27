@@ -23,7 +23,7 @@ Reviews are a top token cost (measured Nov 2026: `/pr-review` was ~20% of the ma
 1. **Model routing.** Exploration and context-gathering subagents run on the cheapest model (Haiku-class). The review pass runs on the mid model (Sonnet-class). Escalate to the top model (Opus-class) only for security-sensitive changes, architectural changes, or findings disputed between reviewers. A subagent never silently inherits the session's most expensive model — set its model explicitly.
 2. **Delta reviews.** A review records the head SHA it covered (Phase 1 fetches `headRefOid`; state the SHA in the draft). A re-review covers only the commits and diff since that SHA, never the whole branch again. After a rebase or force-push, say so and fall back to a full review.
 3. **Diff-scoped context.** Start from the changed-file list. Read changed hunks plus their immediate callers and callees. No open-ended exploration of unrelated code. Skip noise files — lock files, locale JSON, generated or vendored files — unless the PR is about them.
-4. **Deterministic pre-pass first.** CI, linters and CodeRabbit run before the model review; CodeRabbit already reviews every PR. The model review adjudicates CodeRabbit's unresolved findings plus the diff — it does not re-discover what the deterministic pass already reported. A full model review is for security-sensitive or architectural PRs and disputed findings, not a default pass over every PR.
+4. **Deterministic pre-pass first.** Run `node scripts/dev/pr-review-prepass.js <PR>`: it prints the opening line, linked issue, tests, UI-pass statement, unresolved threads, touched hard-block areas and added-line signals with no model calls. Use its facts; do not re-derive them. CI, linters and CodeRabbit run before the model review; CodeRabbit already reviews every PR. The model review adjudicates CodeRabbit's unresolved findings plus the diff — it does not re-discover what the deterministic pass already reported. A full model review is for security-sensitive or architectural PRs and disputed findings, not a default pass over every PR.
 5. **Session hygiene.** One fresh session per PR review. Do not carry a long-lived session's unrelated history into a review.
 6. **Never poll with an agent loop.** Do not loop an agent on CI or check status — one such loop cost ~6.1M tokens per run (Nov 2026). Read CI status with a single `gh pr checks` or API call, or leave it to branch protection (gates: CI status stays out of the review anyway).
 7. **Output.** Verdict and findings only, in the gates format. Do not narrate the exploration.
@@ -208,7 +208,7 @@ Rules live in `frontend-development.md`; check the diff against it.
 
 | Change | Follow-up, not a merge gate |
 |--------|-----------------------------|
-| User-visible feature that could trip a non-technical user, or a complex workflow | Tracking issue on **ChurchCRM/CRM**. Open the docs pull request on `docs.churchcrm.io` with the same release milestone and leave it open. It merges only after that release is published, CI is green, and CodeRabbit has approved. |
+| User-visible feature that could trip a non-technical user, or a complex workflow | Docs tracking issue in ChurchCRM/docs.churchcrm.io (link it from the CRM issue when one exists). Open the docs pull request on `docs.churchcrm.io` with the same release milestone and leave it open. It merges only after that release is published, CI is green, and CodeRabbit has approved. |
 | Demo-worthy feature | Follow-up to add `src/admin/demo/config.json` values |
 | Full end-to-end feature | Flag "ask George if this is a campaign item". George decides. Skip for bug fixes and security-only PRs. |
 | Storage-only admin setting | Say so. Open a consumer follow-up. |
@@ -233,6 +233,7 @@ Use the output block in `maintainer-review-gates.md`. The GitHub body starts wit
 
 - Hard blocks → `REQUEST_CHANGES`
 - Follow-ups only → `COMMENT`
+- Harm blocks even in an edge case (data loss, wrong money, a workflow a church cannot complete, or a security or permission regression). A feature or bug fix with no new or updated tests also blocks under the [maintainer gates](maintainer-review-gates.md#hard-blocks--request-changes). Apply the ROI definition in `AGENTS.md` after checking those gates. Low-ROI findings are review notes at most.
 - Leave `--approve` and merge to maintainers
 - Be thankful and keep to comments that pay for themselves
 - You may say old PRs with blocking issues may be closed for inactivity, without naming a timeline
@@ -261,8 +262,8 @@ gh pr review <NUMBER> --comment --body "..."
 When implementing review feedback on a branch you were asked to fix:
 
 1. Confirm each thread is still true on the current HEAD
-2. Fix, show the diff, wait for push approval
-3. After the approved push, resolve the threads that push fixed (`git-workflow.md` → After push)
+2. Fix every thread, commit, and push once under the task approval: no separate push approval (`pr-review-fix.md`)
+3. After the push, resolve the threads it fixed (`git-workflow.md` → After push)
 
 ---
 

@@ -1,14 +1,14 @@
 # RFC: Person-level giving — donations tracked to a person, not only a family
 
 > **BLUF**
-> In ChurchCRM today, giving is recorded against a **family**. A person can only be a donor by creating a family for them — including the artificial one-person family — and envelopes, pledges, statements and giving history all inherit that family grain. Churches keep asking for the alternative: two giving units in one household, an adult child giving independently from home, a single member whose giving should be *theirs*. The asks are old and recurring (#4133 "Assign donations per individual", #2972 "Donations by Individual"), and the family requirement leaks into unrelated flows (anonymous deposit payments forced to pick a family, #9615). This RFC proposes deciding the donor model for ChurchCRM giving. It is a **full finance impact** decision — deposits, pledges, envelopes, statements, reports, dashboards and portal giving all consume the donor grain — so it is decided here, once, rather than patched flow by flow.
+> Until 7.9.0, giving in ChurchCRM was recorded against a **family** only. Gifts and pledges can now be credited to a specific person in the family, with per-person statements and a Giving by Person report, so duplicate families are no longer needed for separate records within a household. What remains undecided is the general donor model beyond that: a person can still only be a donor through a family record — including the artificial one-person family — and envelopes, pledges, statements and giving history still largely inherit that family grain. Churches keep asking for the alternative: two giving units in one household, an adult child giving independently from home, a single member whose giving should be *theirs*. The asks are old and recurring (#4133 "Assign donations per individual", #2972 "Donations by Individual"), and the family requirement leaks into unrelated flows (anonymous deposit payments forced to pick a family, #9615). This RFC proposes deciding the donor model for ChurchCRM giving. It is a **full finance impact** decision — deposits, pledges, envelopes, statements, reports, dashboards and portal giving all consume the donor grain — so it is decided here, once, rather than patched flow by flow.
 
-**Status:** Draft for maintainer review (no decision yet); no release commitment
+**Status:** Partially implemented — core per-person crediting shipped in 7.9.0 under RFC 0004 (epic #12367); wider donor-model decision still open; no release commitment
 **Audience:** Workflow feature — community feedback via its Feature Proposal discussion.
+**Community feedback:** [Discussion #11654](https://github.com/ChurchCRM/CRM/discussions/11654)
 **Date:** 2026-11-05
 **Owner:** @dawoudio
-**Proposal issues:** [#4133](https://github.com/ChurchCRM/CRM/issues/4133) (anchor, reopened Nov 5, 2026), [#2972](https://github.com/ChurchCRM/CRM/issues/2972) (folded in) · **Friction evidence:** [#9615](https://github.com/ChurchCRM/CRM/issues/9615) (deposit flow requires a family even for anonymous donors), [#367](https://github.com/ChurchCRM/CRM/issues/367) (deposit entry is family-grained) · **Related:** [RFC 0004](0004-portal-giving-pledges.md) (portal giving & pledges), [RFC 0010](0010-organisations-as-contacts.md) (organisations — a third donor kind if adopted), [#2398](https://github.com/ChurchCRM/CRM/issues/2398) (pledge reporting & staff workflows), [#2933](https://github.com/ChurchCRM/CRM/issues/2933) (envelope reports)
-**Numbering:** `0012` is provisional. A maintainer assigns the final number on merge.
+**Proposal issues:** [#4133](https://github.com/ChurchCRM/CRM/issues/4133) (anchor, reopened Nov 5, 2026), [#2972](https://github.com/ChurchCRM/CRM/issues/2972) (folded in) · **Friction evidence:** [#9615](https://github.com/ChurchCRM/CRM/issues/9615) (deposit flow requires a family even for anonymous donors; closed), [#367](https://github.com/ChurchCRM/CRM/issues/367) (deposit entry is family-grained; closed) · **Related:** [RFC 0004](0004-portal-giving-pledges.md) (portal giving & pledges), [RFC 0010](0010-organisations-as-contacts.md) (organisations — a third donor kind if adopted), [#2398](https://github.com/ChurchCRM/CRM/issues/2398) (pledge reporting & staff workflows), [#2933](https://github.com/ChurchCRM/CRM/issues/2933) (envelope reports)
 
 ## Summary
 
@@ -42,12 +42,12 @@
 
 ## Open questions (maintainer decisions)
 
-1. **Donor model.** (a) Donor is *either* a person *or* a family on each record; (b) a distinct "giving unit" entity that wraps a person or a family; (c) giving always lands on a person, with family giving as a roll-up view. Which grain owns the record?
-2. **Statements.** Per-person statements only at the person's grain, or can a household elect one combined statement covering both grains? Whose name(s) print?
-3. **Envelopes.** Do envelope assignments follow the donor model per record, or stay family-level with person-level as an override?
-4. **Household totals.** Where family totals appear today (dashboards, reports, family page), do they sum both grains, and is a person-grain gift to "the family fund" counted once, visibly?
-5. **Portal reconciliation.** Under RFC 0004, a signed-in member's online gift attributes to — the person, their family, or their choice at gift time?
+1. **Donor model.** (a) Donor is *either* a person *or* a family on each record; (b) a distinct "giving unit" entity that wraps a person or a family; (c) giving always lands on a person, with family giving as a roll-up view. Which grain owns the record? **Update (7.9.0):** implementation settled on family record + optional person credit; a person with no family wrapper is still undecided.
+2. **Statements.** Per-person statements only at the person's grain, or can a household elect one combined statement covering both grains? Whose name(s) print? **Update (7.9.0):** settled for credited records — statements can be issued per household, per person, or both.
+3. **Envelopes.** Do envelope assignments follow the donor model per record, or stay family-level with person-level as an override? **Update (7.9.0):** untouched by the 7.9.0 set; still open.
+4. **Household totals.** Where family totals appear today (dashboards, reports, family page), do they sum both grains, and is a person-grain gift to "the family fund" counted once, visibly? **Update (7.9.0):** the Giving by Person report shipped; dashboard and family-page totals across both grains still open.
+5. **Portal reconciliation.** Under RFC 0004, a signed-in member's online gift attributes to — the person, their family, or their choice at gift time? **Update (7.9.0):** settled by the shipped portal Pledges and Giving tabs.
 
 ## Linked issues
 
-Recurring asks consolidated for this decision: #4133 (anchor), #2972 (folded). Friction at the current grain: #9615, #367. Consumers that must be designed with the grain, not after it: envelope reports (#2933), pledge reporting and staff workflows (#2398), portal giving (RFC 0004).
+Recurring asks consolidated for this decision: #4133 (anchor), #2972 (folded). Friction at the current grain: #9615, #367 (both closed). Consumers that must be designed with the grain, not after it: envelope reports (#2933), pledge reporting and staff workflows (#2398), portal giving (RFC 0004).

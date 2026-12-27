@@ -39,9 +39,7 @@ export function byId<T extends HTMLElement>(id: string): T | null {
 }
 
 /** All escaping goes through the skin's single implementation (U-shared). */
-export function escapeHtml(value: string): string {
-  return window.CRM?.escapeHtml?.(value) ?? value;
-}
+export { escapeHtml } from "../utils/escape-html";
 
 /**
  * "Sunday, September 13 at 10:30 AM" — the line §5.6 puts at the top of every card: the

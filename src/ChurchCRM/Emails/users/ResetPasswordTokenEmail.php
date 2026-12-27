@@ -7,11 +7,8 @@ use ChurchCRM\model\ChurchCRM\User;
 
 class ResetPasswordTokenEmail extends BaseUserEmail
 {
-    protected string $token;
-
-    public function __construct(User $user, string $tokenString)
+    public function __construct(User $user, protected string $token)
     {
-        $this->token = $tokenString;
         parent::__construct($user);
     }
 

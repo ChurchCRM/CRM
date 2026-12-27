@@ -16,6 +16,7 @@ enum SignInAuditEvent: string
     case SESSION_ENDED = 'session_ended';
     case DEVICE_ADDED = 'device_added';
     case DEVICE_REMOVED = 'device_removed';
+    case DEVICE_TOKEN_REUSED = 'device_token_reused';
     case PASSKEY_ADDED = 'passkey_added';
     case PASSKEY_REMOVED = 'passkey_removed';
     case EMAIL_CHANGED = 'email_changed';
@@ -40,6 +41,7 @@ enum SignInAuditEvent: string
             self::SESSION_ENDED => gettext('Session ended'),
             self::DEVICE_ADDED => gettext('Device remembered'),
             self::DEVICE_REMOVED => gettext('Remembered device removed'),
+            self::DEVICE_TOKEN_REUSED => gettext('Remembered device signed out: its sign-in was used twice'),
             self::PASSKEY_ADDED => gettext('Passkey added'),
             self::PASSKEY_REMOVED => gettext('Passkey removed'),
             self::EMAIL_CHANGED => gettext('Email changed'),

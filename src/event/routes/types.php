@@ -126,7 +126,7 @@ $app->post('/types/new', function (Request $request, Response $response) {
     $eDOM = InputUtils::sanitizeText($body['newEvtRecurDOM'] ?? '');
     $eDOY = InputUtils::sanitizeText($body['newEvtRecurDOY'] ?? '');
     $eCntLst = $body['newEvtTypeCntLst'] ?? '';
-    $eCntArray = array_filter(array_map('trim', explode(',', $eCntLst)));
+    $eCntArray = array_filter(array_map(trim(...), explode(',', $eCntLst)));
 
     $eventType = new EventType();
     $eventType->setName($eName);
@@ -215,6 +215,8 @@ $app->get('/types/{id}', function (Request $request, Response $response, array $
 
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
+    $flash = FlashService::take();
+
     return $renderer->render($response, 'types-edit.php', [
         'sRootPath'        => SystemURLs::getRootPath(),
         'sPageTitle'       => gettext('Edit Event Type'),
@@ -229,6 +231,8 @@ $app->get('/types/{id}', function (Request $request, Response $response, array $
         'recurText'        => $recurText,
         'counts'           => $countsArray,
         'groups'           => $groups,
+        'sGlobalMessage'      => $flash['message'] ?? '',
+        'sGlobalMessageClass' => $flash['class'] ?? 'success',
     ]);
 })->add(new AddEventsRoleAuthMiddleware());
 
@@ -239,14 +243,14 @@ $app->post('/types/{id}', function (Request $request, Response $response, array 
     $action = $body['Action'] ?? '';
 
     // Handle DELETE_<countId> action for removing a count
-    if (strpos($action, 'DELETE_') === 0) {
+    if (str_starts_with($action, 'DELETE_')) {
         $ctid = (int) mb_substr($action, 7);
         EventCountNameQuery::create()->filterById($ctid)->delete();
         return $response->withHeader('Location', SystemURLs::getRootPath() . '/event/types/' . $tyid)->withStatus(302);
     }
 
     // Handle RENAME_<countId> action for renaming an existing count category
-    if (strpos($action, 'RENAME_') === 0) {
+    if (str_starts_with($action, 'RENAME_')) {
         $ctid = (int) mb_substr($action, 7);
         $newName = trim(InputUtils::sanitizeText($body['countName_' . $ctid] ?? ''));
         if ($ctid > 0 && $newName !== '') {
@@ -298,8 +302,12 @@ $app->post('/types/{id}', function (Request $request, Response $response, array 
         case 'SAVE':
             $active = isset($body['type_active']) ? 1 : 0;
             $groupId = (int) ($body['type_grpid'] ?? 0);
+            if ($groupId !== 0 && GroupQuery::create()->findPk($groupId) === null) {
+                FlashService::set(gettext('The selected Linked Group no longer exists. Choose another group or No Group.'), 'danger');
+                break;
+            }
             $eventType->setActive($active);
-            $eventType->setGroupId($groupId);
+            $eventType->setGroupId($groupId ?: null);
             $eventType->save();
             break;
     }

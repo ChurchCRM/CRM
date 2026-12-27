@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
-const { gates, injections, orphanedCaptureIds, propelOnlyChange, seedValuesOnlyChange } = require('../../scripts/lint/validate-pr-gates');
+const { gates, injections, installOnlyChange, orphanedCaptureIds, propelOnlyChange, seedValuesOnlyChange } = require('../../scripts/lint/validate-pr-gates');
 
 test('fails a schema change without an upgrade script and upgrade.json', () => {
     assert.equal(gates(['orm/schema.xml']).fail.length, 1);
@@ -40,9 +40,37 @@ test('warns on behavior without a spec and accepts a covering spec', () => {
     assert.equal(gates(['src/mysql/upgrade/7.9.0.sql']).warn.length, 0);
 });
 
+test('requires a Cypress spec for route, page, template and webpack changes', () => {
+    const phpTest = 'tests/php/unit/Service/ExampleTest.php';
+    for (const file of ['src/people/routes/people.php', 'src/people/views/list.php', 'src/FamilyEditor.php', 'src/v2/templates/a.twig', 'webpack/event-checkin.js']) {
+        assert.equal(gates([file, phpTest]).warn.some((m) => m.startsWith('Behavior changed') && m.includes('Cypress spec')), true, file);
+        assert.equal(gates([file, 'tests/tooling/a.test.js']).warn.some((m) => m.startsWith('Behavior changed')), true, file);
+        assert.equal(gates([file, 'cypress/e2e/ui/x.spec.js']).warn.some((m) => m.startsWith('Behavior changed')), false, file);
+    }
+});
+
+test('accepts a Cypress spec as coverage for a PHP-only change', () => {
+    assert.equal(gates(['src/ChurchCRM/Service/Example.php', 'cypress/e2e/api/x.spec.js']).warn.some((m) => m.startsWith('Behavior changed')), false);
+});
+
 test('warns on a workflow without a script test', () => {
     assert.equal(gates(['.github/workflows/a.yml']).warn.some((m) => m.startsWith('Workflow')), true);
     assert.equal(gates(['.github/workflows/a.yml', 'tests/tooling/a.test.js']).warn.some((m) => m.startsWith('Workflow')), false);
+});
+
+test('allows install-only foreign keys that name a follow-up and leave tables and columns alone', () => {
+    const marker = '+-- install-only: #14521 adds the keys to existing installs';
+    const retype = ['-  `plg_FamID` mediumint(9) default NULL,', '+  `plg_FamID` mediumint(9) unsigned default NULL,'];
+    const key = '+  CONSTRAINT `fk_plg_family` FOREIGN KEY (`plg_FamID`) REFERENCES `family_fam` (`fam_ID`)';
+    assert.equal(installOnlyChange([marker, ...retype, key]), true);
+    assert.equal(installOnlyChange([...retype, key]), false);
+    assert.equal(installOnlyChange(['+-- install-only: later', ...retype, key]), false);
+    assert.equal(installOnlyChange([marker, key, '+  `plg_New` int(11) default NULL,']), false);
+    assert.equal(installOnlyChange([marker, retype[0], key]), false);
+    assert.equal(installOnlyChange([marker, '+CREATE TABLE `new_table` (']), false);
+    const files = ['orm/schema.xml', 'src/mysql/install/Install.sql'];
+    assert.equal(gates(files, undefined, true).fail.length, 0);
+    assert.equal(gates(files).fail.length, 1);
 });
 
 test('recognizes discovered PHP suites as behavior coverage', () => {

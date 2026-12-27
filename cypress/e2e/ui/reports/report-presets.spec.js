@@ -51,6 +51,33 @@ describe("Saved report presets", () => {
         cy.get("#reportPresetSelect option").should("have.length", 1);
     });
 
+    it("a treasurer saves a Year-End Giving year and re-runs it", () => {
+        cy.setupPersonaSession("finance-only");
+        deleteAll("year-end");
+        cy.visit("/finance/reports/year-end?year=2017");
+        cy.get("#year").select("2018");
+        cy.get("#reportPresetName").type(name);
+        cy.get("#reportPresetSave").click();
+        cy.get("#reportPresetSelect option").should("contain", name);
+
+        cy.visit("/finance/reports/year-end?year=2017");
+        cy.get("#reportPresetSelect").select(name);
+        cy.get("#reportPresetLoad").click();
+        cy.get("#year").should("have.value", "2018");
+        cy.get("#showYear").click();
+        cy.location("search").should("eq", "?year=2018");
+        cy.get("#yearPdf").should("have.attr", "href").and("include", "DateStart=2018-01-01");
+        cy.get("#yearGifts")
+            .invoke("text")
+            .then((text) => expect(Number(text)).to.be.greaterThan(0));
+
+        cy.makePrivateNoFinanceAPICall("GET", "/api/report-presets/year-end", null, 403);
+        cy.get("#reportPresetSelect").select(name);
+        cy.get("#reportPresetDelete").click();
+        cy.get(".bootbox .btn-danger").click();
+        cy.get("#reportPresetSelect option").should("have.length", 1);
+    });
+
     it("restores multi-select filters and radios", () => {
         cy.setupPersonaSession("finance-only");
         deleteAll("pledge-reminders");

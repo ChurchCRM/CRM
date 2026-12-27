@@ -150,7 +150,7 @@ describe("Standard Calendar", () => {
         cy.get("#eventAdvancedFields").should("have.class", "show");
         cy.get("#eventAdvancedLabel").should("contain", "Hide advanced options");
         cy.get('input[name="eventInActive"]').should("have.length", 2);
-        cy.get("#linkedGroupSelect").should("be.visible");
+        cy.get("#linkedGroupSelect").scrollIntoView().should("be.visible");
     });
 });
 

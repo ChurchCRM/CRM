@@ -32,7 +32,7 @@ describe("Directory report - uploaded letterhead (#11645)", () => {
     // cy.request() with the API key replaces the PHP session's authentication, so sign in
     // with a fresh form login after the letterhead calls and before the session requests.
     const signInWithFamilyInCart = () => {
-        cy.freshAdminFormLogin({ enabled: true });
+        cy.adminRequestLogin();
         cartRequest("DELETE", {});
         cartRequest("POST", { Family: familyId });
     };
@@ -76,7 +76,7 @@ describe("Directory report - uploaded letterhead (#11645)", () => {
     });
 
     after(() => {
-        cy.freshAdminFormLogin({ enabled: true });
+        cy.adminRequestLogin();
         cartRequest("DELETE", {});
     });
 

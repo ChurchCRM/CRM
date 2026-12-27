@@ -46,6 +46,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      statuses: write
       packages: read
     steps:
       - name: Checkout master
@@ -55,6 +56,8 @@ jobs:
           ref: master
           # The terms report walks history back to the last commit that changed locale/messages.po.
           fetch-depth: 0
+          # Commits and trees only: the report reads two messages.po blobs, fetched on demand.
+          filter: blob:none
 
       - name: Set up Node.js and install dependencies
         uses: ./.github/actions/checkout-node-npm
@@ -83,6 +86,11 @@ jobs:
       - name: Stop CI Docker containers
         if: always()
         run: npm run docker:ci:root:down
+
+      - name: Validate the generated locale files
+        run: |
+          npm run locale:test
+          npm run locale:compile
 
       - name: Check plugin help extraction
         run: |
@@ -147,7 +155,17 @@ jobs:
             echo "Nothing publishable in the terms PR paths; the terms PR step is skipped."
           fi
 
+      - name: Prepare Git for the rolling terms branch
+        if: steps.check_publishable.outputs.publishable == 'true'
+        run: |
+          git restore -- cypress/data/seed.sql
+          # Historical branches can contain CRLF blobs under LF attributes.
+          # Preserve the stored bytes during create-pull-request's branch switches.
+          git config core.autocrlf false
+          echo '* -text !eol' >> "$(git rev-parse --git-path info/attributes)"
+
       - name: Open or update the terms PR
+        id: terms_pr
         if: steps.check_publishable.outputs.publishable == 'true'
         uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8
         with:
@@ -165,3 +183,20 @@ jobs:
           title: ${{ steps.report.outputs.title }}
           commit-message: ${{ steps.report.outputs.title }}
           body-path: locale-terms-report/pr-body.md
+
+      # A PR opened with the workflow token starts no pull_request workflows,
+      # so pull request CI never reports test-summary on it. That CI skips a
+      # translations-only locale branch anyway; this run extracted and checked
+      # the terms, so it reports that verdict itself.
+      - name: Report test-summary on the terms PR
+        if: steps.terms_pr.outputs.pull-request-head-sha != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ steps.terms_pr.outputs.pull-request-head-sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: >-
+          gh api "repos/$REPO/statuses/$SHA"
+          -f state=success -f context=test-summary
+          -f description="Translations only: extracted and checked by the terms run"
+          -f target_url="$RUN_URL"

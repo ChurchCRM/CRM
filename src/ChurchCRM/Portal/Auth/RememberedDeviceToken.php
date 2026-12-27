@@ -9,12 +9,12 @@ use DateTimeImmutable;
  * after a sign-in with the token the device just replaced: the browser already
  * holds the current one.
  */
-final class RememberedDeviceToken
+final readonly class RememberedDeviceToken
 {
     public function __construct(
-        public readonly int $deviceId,
-        public readonly ?string $value,
-        public readonly DateTimeImmutable $expiresAt,
+        public int $deviceId,
+        public ?string $value,
+        public DateTimeImmutable $expiresAt,
     ) {
     }
 }

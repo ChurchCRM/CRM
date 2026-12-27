@@ -5,7 +5,9 @@ use ChurchCRM\dto\Photo;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\SystemService;
 use ChurchCRM\Utils\LoggerUtils;
+use ChurchCRM\Utils\TransactionConflict;
 use Exception;
+use Monolog\Level;
 use Propel\Runtime\Exception\PropelException;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -32,7 +34,7 @@ class SlimUtils
      * Each pattern here requires credential-like *context* — an assignment, a
      * connection string, key material, or a full address (#9737).
      */
-    private const SENSITIVE_VALUE_PATTERNS = [
+    private const array SENSITIVE_VALUE_PATTERNS = [
         // password=…, api_key: …, Authorization: Bearer …, {"password":"…"},
         // ['token' => '…'] — a credential name, optionally quoted as a JSON or
         // map key, followed by a separator and a value, with whitespace
@@ -71,13 +73,7 @@ class SlimUtils
      */
     public static function containsSensitiveValue(string $message): bool
     {
-        foreach (self::SENSITIVE_VALUE_PATTERNS as $pattern) {
-            if (preg_match($pattern, $message) === 1) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(self::SENSITIVE_VALUE_PATTERNS, static fn (string $pattern): bool => preg_match($pattern, $message) === 1);
     }
 
     /**
@@ -129,6 +125,10 @@ class SlimUtils
      */
     public static function renderErrorJSON(Response $response, ?string $message = null, array $extra = [], int $status = 500, ?\Throwable $exception = null, ?Request $request = null): Response
     {
+        if ($status >= 500 && $exception !== null && TransactionConflict::is($exception)) {
+            $status = 409;
+            $message = TransactionConflict::message();
+        }
         $default = gettext('An error occurred. Please contact your system administrator.');
         $msg = $message ?: $default;
 
@@ -161,11 +161,11 @@ class SlimUtils
             // not failures: log them at info, matching the MVC error handler,
             // so they stay out of the error stream.
             if ($status >= 500) {
-                $logger->error($msg, $logContext);
+                $logger->error('API request failed', ['response' => $msg] + $logContext);
             } else {
                 $logger->info($msg, $logContext);
             }
-        } catch (\Throwable $logEx) {
+        } catch (\Throwable) {
             // If logging fails, do not expose details to the client; fail silently
         }
 
@@ -230,7 +230,7 @@ class SlimUtils
             // If root is empty string (installed at /), just return endpoint
             // If root is /churchcrm, return /churchcrm/api or /churchcrm/v2
             return $rootPath . $endpoint;
-        } catch (Exception $e) {
+        } catch (Exception) {
             // If SystemURLs not initialized yet, fall back to endpoint only
             // This shouldn't happen in normal operation but provides safety
             return $endpoint;
@@ -239,7 +239,6 @@ class SlimUtils
 
     /**
      * Get Slim error middleware config from environment
-     * @return array
      */
     public static function getErrorMiddlewareConfig(): array
     {
@@ -280,6 +279,8 @@ class SlimUtils
                 $statusCode = 403;
             } elseif ($exception instanceof HttpBadRequestException) {
                 $statusCode = 400;
+            } elseif (TransactionConflict::is($exception)) {
+                $statusCode = 409;
             }
 
             // Log full error details to disk for debugging (includes sensitive info)
@@ -294,11 +295,7 @@ class SlimUtils
                 'ip' => $request->getServerParams()['REMOTE_ADDR'] ?? 'unknown',
                 'user_agent' => $request->getHeaderLine('User-Agent')
             ];
-            if ($statusCode >= 500) {
-                $logger->error('Uncaught exception: ' . $exception->getMessage(), $requestContext);
-            } else {
-                $logger->info('Uncaught exception: ' . $exception->getMessage(), $requestContext);
-            }
+            $logger->log($statusCode >= 500 ? Level::Error : Level::Info, 'Uncaught exception', $requestContext);
 
             $response = new Psr7Response();
 
@@ -410,6 +407,8 @@ class SlimUtils
                 $statusCode = 403;
             } elseif ($exception instanceof HttpBadRequestException) {
                 $statusCode = 400;
+            } elseif (TransactionConflict::is($exception)) {
+                $statusCode = 409;
             }
 
             // Log: info for 4xx, error for 5xx
@@ -536,6 +535,9 @@ class SlimUtils
         // set by route handlers — pass through as-is without redaction.
         if ($exception instanceof \Slim\Exception\HttpException) {
             return $exception->getMessage();
+        }
+        if (TransactionConflict::is($exception)) {
+            return TransactionConflict::message();
         }
 
         $message = $exception->getMessage();

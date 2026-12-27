@@ -14,12 +14,10 @@ use Propel\Runtime\Collection\ObjectCollection;
 
 class iCal
 {
-    private string $icsHeader;
-    private ObjectCollection $eventsArray;
+    private readonly string $icsHeader;
 
-    public function __construct(ObjectCollection $Events, string $CalendarName)
+    public function __construct(private readonly ObjectCollection $eventsArray, string $CalendarName)
     {
-        $this->eventsArray = $Events;
         $this->icsHeader = "BEGIN:VCALENDAR\r\n" .
                     "VERSION:2.0\r\n" .
                     'PRODID:-//ChurchCRM/CRM//NONSGML v' . VersionUtils::getInstalledVersion() . "//EN\r\n" .
@@ -48,6 +46,7 @@ class iCal
             return '';
         }
         $end = $event->getEnd();
+        $location = $event->getFeedLocation();
 
         return "BEGIN:VEVENT\r\n" .
           'UID:' . $event->getId() . '@' . self::escapeText(ChurchMetaData::getChurchName()) . "\r\n" .
@@ -55,6 +54,7 @@ class iCal
           'DTSTART:' . $start->setTimezone($UTC)->format('Ymd\THis\Z') . "\r\n" .
           ($end === null ? '' : 'DTEND:' . $end->setTimezone($UTC)->format('Ymd\THis\Z') . "\r\n") .
           'SUMMARY:' . self::escapeText((string) $event->getTitle()) . "\r\n" .
+          ($location === '' ? '' : 'LOCATION:' . self::escapeText($location) . "\r\n") .
           "END:VEVENT\r\n";
     }
 

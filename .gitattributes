@@ -18,6 +18,7 @@
 *.sh   text eol=lf whitespace=space-before-tab,tab-in-indent,trailing-space,tabwidth=2
 *.sql  text eol=lf whitespace=space-before-tab,tab-in-indent,trailing-space,tabwidth=2
 *.svg  text eol=lf whitespace=space-before-tab,tab-in-indent,trailing-space,tabwidth=2
+*.ts   text eol=lf whitespace=space-before-tab,tab-in-indent,trailing-space,tabwidth=2
 *.twig text eol=lf whitespace=space-before-tab,tab-in-indent,trailing-space,tabwidth=4
 *.xml  text eol=lf whitespace=space-before-tab,tab-in-indent,trailing-space,tabwidth=4
 *.yml  text eol=lf whitespace=space-before-tab,tab-in-indent,trailing-space,tabwidth=2

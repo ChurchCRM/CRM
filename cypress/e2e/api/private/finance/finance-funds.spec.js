@@ -16,7 +16,7 @@ const BASE = "/finance/api/funds";
 
 describe("API Finance Funds - POST (create)", () => {
     beforeEach(() => {
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
     });
 
     it("Creates a fund and returns 201", () => {
@@ -52,7 +52,7 @@ describe("API Finance Funds - POST (create)", () => {
 
 describe("API Finance Funds - PUT (update)", () => {
     beforeEach(() => {
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
     });
 
     it("Returns 404 for non-existent fund", () => {
@@ -116,7 +116,7 @@ describe("API Finance Funds - PUT (update)", () => {
 
 describe("API Finance Funds - DELETE", () => {
     beforeEach(() => {
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
     });
 
     it("Returns 404 for non-existent fund", () => {
@@ -129,6 +129,21 @@ describe("API Finance Funds - DELETE", () => {
             expect(resp.body).to.have.property("success", false);
             expect(resp.body).to.have.property("message");
             expect(resp.body.message).to.match(/pledge/i);
+        });
+    });
+
+    it("protects a fund linked to a fundraiser until the fundraiser is removed", () => {
+        cy.makePrivateAdminAPICall("POST", BASE, { name: `Fundraiser fund ${Date.now()}` }, 201).then((created) => {
+            const fundId = created.body.fund.id;
+            cy.makePrivateAdminAPICall("POST", "/api/fundraisers", { title: "Linked fundraiser", fundId }, 201).then((response) => {
+                const id = response.body.fundraiser.id;
+                cy.makePrivateAdminAPICall("DELETE", `${BASE}/${fundId}`, null, 409)
+                    .its("body.message").should("include", "Fundraisers");
+                cy.makePrivateAdminAPICall("GET", `/api/fundraisers/${id}`, null, 200)
+                    .its("body.fundraiser.fundId").should("eq", fundId);
+                cy.makePrivateAdminAPICall("DELETE", `/api/fundraisers/${id}`, null, 200);
+                cy.makePrivateAdminAPICall("DELETE", `${BASE}/${fundId}`, null, 200);
+            });
         });
     });
 
@@ -145,7 +160,7 @@ describe("API Finance Funds - DELETE", () => {
 
 describe("API Finance Funds - PATCH order (reorder)", () => {
     beforeEach(() => {
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
     });
 
     it("Returns 400 for invalid direction", () => {
@@ -222,11 +237,11 @@ describe("API Finance Funds - categories", () => {
     const created = [];
 
     beforeEach(() => {
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
     });
 
     after(() => {
-        cy.setupAdminSession();
+        cy.setupAdminApiSession();
         created.forEach((id) => cy.makePrivateAdminAPICall("DELETE", `${BASE}/${id}`, null, [200, 404]));
     });
 

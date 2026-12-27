@@ -24,7 +24,7 @@ describe("An administrator records the church's own household numbers", () => {
     const family = (familyId) => cy.request(`/api/family/${familyId}`).its("body");
 
     const createFamily = (firstName, externalId) => {
-        cy.visit("FamilyEditor.php");
+        cy.visit("/people/family/new");
         cy.get("#FamilyName").type(lastName);
         cy.get("#ExternalID").type(externalId);
         cy.get('input[name="FirstName1"]').type(firstName);
@@ -45,7 +45,7 @@ describe("An administrator records the church's own household numbers", () => {
     };
 
     beforeEach(() => {
-        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.adminRequestLogin();
     });
 
     after(() => {
@@ -103,8 +103,8 @@ describe("An administrator records the church's own household numbers", () => {
                 family(people.LateFirst.FamId).its("ExternalId").should("eq", lateId);
             });
 
-            cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
-            cy.visit(`FamilyEditor.php?FamilyID=${editedFamilyId}`);
+            cy.adminRequestLogin();
+            cy.visit(`/people/family/${editedFamilyId}/edit`);
             cy.get("#ExternalID").should("have.value", editedId).clear();
             cy.get('button[name="FamilySubmit"]').click();
             cy.get("#family-profile-header").should("be.visible");
@@ -130,7 +130,7 @@ describe("An administrator records the church's own household numbers", () => {
         createFamily("Dormant", inactiveId).then((familyId) => {
             cy.makePrivateAdminAPICall("POST", `/api/family/${familyId}/activate/false`, null, 200);
 
-            cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+            cy.adminRequestLogin();
             uploadCsv("deactivated-family.csv", `FirstName,LastName,Household Number\nArrival,${lastName},${inactiveId}\n`);
             cy.get('.mapping-select[data-header="Household Number"]').select("ExternalFamilyID");
             cy.get("#execute-import").click();
@@ -145,14 +145,22 @@ describe("An administrator records the church's own household numbers", () => {
     it("rejects an External Family ID over 50 characters in the editor and the import", () => {
         const fifty = "名".repeat(50);
         const tooLong = `${fifty}名`;
+        // 50 characters, but 100 UTF-16 code units: an HTML maxlength would cut it short.
+        const astralFifty = "😀".repeat(50);
 
         createFamily("Limited", `09${run}`).then((familyId) => {
-            cy.visit(`FamilyEditor.php?FamilyID=${familyId}`);
-            // Types past the input's maxlength so the server check is what stops it.
-            cy.get("#ExternalID").invoke("removeAttr", "maxlength").invoke("val", tooLong);
+            cy.visit(`/people/family/${familyId}/edit`);
+            cy.get("#ExternalID").should("not.have.attr", "maxlength");
+            cy.get("#ExternalID").invoke("val", astralFifty);
+            cy.get('button[name="FamilySubmit"]').click();
+            cy.get("#family-profile-header").should("be.visible");
+            family(familyId).its("ExternalId").should("eq", astralFifty);
+
+            cy.visit(`/people/family/${familyId}/edit`);
+            cy.get("#ExternalID").invoke("val", tooLong);
             cy.get('button[name="FamilySubmit"]').click();
             cy.get("#ExternalIDError").should("contain.text", "at most 50 characters").and("contain.text", "51");
-            family(familyId).its("ExternalId").should("eq", `09${run}`);
+            family(familyId).its("ExternalId").should("eq", astralFifty);
         });
 
         cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");

@@ -58,12 +58,12 @@ class FinancePaymentSearchResultProvider extends BaseSearchResultProvider
                     // I can't seem to get the SQL HAVING clause to work through Propel ORM to use
                     // both MIN and MAX value.  Just filter it in PHP
                     if ($Payment->getVirtualColumn('GroupAmount') >= $min && $Payment->getVirtualColumn('GroupAmount') <= $max) {
-                        $searchResults[] = new SearchResult('finance-payment-' . $id, CurrencyFormatter::format($Payment->getVirtualColumn('GroupAmount') ?? 0.0) . ' Payment' . $this->depositSuffix($Payment), $this->paymentUri($Payment));
+                        $searchResults[] = new SearchResult('finance-payment-' . $id, $this->amountLabel($Payment), $this->paymentUri($Payment));
                     }
                 }
             }
         } catch (\Exception $e) {
-            LoggerUtils::getAppLogger()->warning($e->getMessage());
+            LoggerUtils::getAppLogger()->warning('Payment search failed', ['exception' => $e]);
         }
 
         return array_slice($searchResults, 0, SystemConfig::getIntValue('bSearchIncludePaymentsMax')); // since Propel ORM won't handle limit() nicely, do it in PHP
@@ -89,25 +89,36 @@ class FinancePaymentSearchResultProvider extends BaseSearchResultProvider
             if ($Payments->count() > 0) {
                 $id++;
                 foreach ($Payments as $Payment) {
-                    $searchResults[] = new SearchResult('finance-payment-' . $id, 'Check ' . $Payment->getCheckNo() . $this->depositSuffix($Payment), $this->paymentUri($Payment));
+                    $searchResults[] = new SearchResult('finance-payment-' . $id, $this->checkLabel($Payment), $this->paymentUri($Payment));
                 }
             }
         } catch (\Exception $e) {
-            LoggerUtils::getAppLogger()->warning($e->getMessage());
+            LoggerUtils::getAppLogger()->warning('Payment search failed', ['exception' => $e]);
         }
 
         return $searchResults;
     }
 
-    private function depositSuffix(Pledge $payment): string
+    private function checkLabel(Pledge $payment): string
     {
-        return $payment->getDepId() ? ' on Deposit ' . $payment->getDepId() : '';
+        return $payment->getDepId()
+            ? sprintf(gettext('Check %1$s on Deposit %2$s'), $payment->getCheckNo(), $payment->getDepId())
+            : sprintf(gettext('Check %s'), $payment->getCheckNo());
+    }
+
+    private function amountLabel(Pledge $payment): string
+    {
+        $amount = CurrencyFormatter::format($payment->getVirtualColumn('GroupAmount') ?? 0.0);
+
+        return $payment->getDepId()
+            ? sprintf(gettext('%1$s Payment on Deposit %2$s'), $amount, $payment->getDepId())
+            : sprintf(gettext('%s Payment'), $amount);
     }
 
     private function paymentUri(Pledge $payment): string
     {
         return $payment->getDepId()
             ? SystemURLs::getRootPath() . '/finance/deposit/' . $payment->getDepId()
-            : (new FinancialService())->getPaymentViewURI($payment->getGroupKey());
+            : FinancialService::viewUrl($payment->getGroupKey(), Pledge::TYPE_PAYMENT);
     }
 }

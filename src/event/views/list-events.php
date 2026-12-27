@@ -4,7 +4,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 
-$sRootPath = $sRootPath ?? SystemURLs::getRootPath();
+$sRootPath ??= SystemURLs::getRootPath();
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
@@ -163,6 +163,57 @@ include SystemURLs::getDocumentRoot() . '/Include/partials/dashboard-switch.php'
     </form>
   </div>
 </div>
+
+<?php if ($canEditEvents && ($hasAnyEvents = !empty($undatedEvents) || !empty($monthlyData))): ?>
+<div class="card mb-3" id="eventBulkBar">
+  <div class="card-body py-2 d-flex align-items-center gap-3">
+    <label class="form-check mb-0">
+      <input type="checkbox" class="form-check-input" id="eventSelectAll">
+      <span class="form-check-label"><?= gettext('Select All') ?></span>
+    </label>
+    <span class="text-body-secondary" id="eventSelectedCount" aria-live="polite"></span>
+    <button type="button" class="btn btn-sm btn-outline-danger ms-auto" id="eventBulkDelete" disabled>
+      <i class="fa-solid fa-trash me-1"></i><?= gettext('Delete Selected') ?>
+    </button>
+  </div>
+</div>
+<?php endif; ?>
+
+<?php if (!empty($undatedEvents)): ?>
+<div class="card mb-3" id="undated-events">
+  <div class="card-header d-flex align-items-center">
+    <h3 class="card-title mb-0">
+      <i class="fa-solid fa-calendar-xmark me-2 text-body-secondary"></i>
+      <?= gettext('Date') ?>: <?= gettext('Not set') ?>
+    </h3>
+    <span class="badge bg-yellow-lt ms-auto"><?= count($undatedEvents) ?></span>
+  </div>
+  <div class="card-body p-0 overflow-visible">
+    <div class="overflow-visible">
+      <table class="table table-hover table-vcenter mb-0">
+        <thead>
+          <tr>
+            <th><?= gettext('Event') ?></th>
+            <th><?= gettext('Type') ?></th>
+            <th class="text-center"><?= gettext('Attendance') ?></th>
+            <th><?= gettext('Headcount') ?></th>
+            <th><?= gettext('Date') ?></th>
+            <th class="text-center"><?= gettext('Status') ?></th>
+            <?php if ($canEditEvents): ?>
+              <th class="text-center no-export"><?= gettext('Actions') ?></th>
+            <?php endif; ?>
+          </tr>
+        </thead>
+        <tbody>
+          <?php foreach ($undatedEvents as $event): ?>
+            <?php include __DIR__ . '/partials/event-row.php'; ?>
+          <?php endforeach; ?>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+<?php endif; ?>
 
 <?php
 $hasEvents = !empty($monthlyData);
@@ -447,6 +498,10 @@ foreach ($monthlyData as $monthData):
     });
   })();
 </script>
+
+<?php if ($canEditEvents): ?>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/event-bulk-delete.min.js') ?>"></script>
+<?php endif; ?>
 
 <?php
 require SystemURLs::getDocumentRoot() . '/Include/Footer.php';

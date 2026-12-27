@@ -17,9 +17,9 @@ describe("Cart mailing labels", () => {
         cy.request({ method, url: "/api/cart/", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
 
     before(() => {
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
 
-        cy.visit("/FamilyEditor.php");
+        cy.visit("/people/family/new");
         cy.contains("Family Info");
         cy.get("#FamilyName").type(familyName);
         cy.get('input[name="Address1"]').type(street);
@@ -31,7 +31,7 @@ describe("Cart mailing labels", () => {
         cy.get('button[name="FamilySubmit"]').click();
 
         cy.location("pathname")
-            .should("include", "/people/family/")
+            .should("match", /\/people\/family\/\d+$/)
             .then((pathname) => {
                 familyId = Number(pathname.split("/").pop());
                 expect(familyId).to.be.greaterThan(0);
@@ -49,7 +49,7 @@ describe("Cart mailing labels", () => {
     });
 
     beforeEach(() => {
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cart("DELETE");
         cart("POST", { Family: familyId });
         cy.visit("/people/cart");
@@ -100,7 +100,7 @@ describe("Cart mailing labels", () => {
         const child = "Cal" + stamp;
         const householdStreet = "9 Household Way";
 
-        cy.visit("/FamilyEditor.php");
+        cy.visit("/people/family/new");
         cy.contains("Family Info");
         cy.get("#FamilyName").type(household);
         cy.get('input[name="Address1"]').type(householdStreet);
@@ -122,7 +122,7 @@ describe("Cart mailing labels", () => {
         cy.get('button[name="FamilySubmit"]').click();
 
         cy.location("pathname")
-            .should("include", "/people/family/")
+            .should("match", /\/people\/family\/\d+$/)
             .then((pathname) => {
                 const householdId = Number(pathname.split("/").pop());
                 cart("DELETE");

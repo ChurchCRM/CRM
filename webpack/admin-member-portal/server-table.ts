@@ -5,6 +5,9 @@
  * not sortable: each list has one order, chosen on the server.
  */
 
+import { pageLengths } from "../common/page-lengths";
+import { escapeHtml } from "../utils/escape-html";
+
 export interface PageResult<T> {
   total: number;
   filtered: number;
@@ -46,13 +49,7 @@ export function t(key: string, options?: Record<string, unknown>): string {
   return translated === undefined || translated === "" ? key : String(translated);
 }
 
-export function escapeHtml(value: unknown): string {
-  return window.CRM?.escapeHtml ? window.CRM.escapeHtml(String(value ?? "")) : String(value ?? "");
-}
-
-export function escapeAttribute(value: unknown): string {
-  return window.CRM?.escapeAttribute ? window.CRM.escapeAttribute(String(value ?? "")) : String(value ?? "");
-}
+export { escapeAttribute, escapeHtml } from "../utils/escape-html";
 
 export const root = (): string => window.CRM?.root ?? "";
 
@@ -143,7 +140,7 @@ export function serverTable<T>(
     searching,
     searchDelay: 400,
     autoWidth: false,
-    lengthMenu: [10, 25, 50, 100],
+    lengthMenu: pageLengths(preferredLength, MAX_PAGE),
     pageLength: preferredLength > 0 && preferredLength <= MAX_PAGE ? preferredLength : 25,
     // Export buttons would print only the page on screen.
     buttons: [],

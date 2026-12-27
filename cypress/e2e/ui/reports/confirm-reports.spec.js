@@ -28,7 +28,7 @@ describe("Confirmation Reports - MVC Routes", () => {
      */
 
     beforeEach(() => {
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.visit("/people/reports/letters-and-labels");
     });
 
@@ -285,7 +285,7 @@ describe("Confirmation Reports - MVC Routes", () => {
     // Part 2: Send Confirmation Preview Modal
     // ================================================================
     describe("People Verify — send confirmation modal", () => {
-        // The outer beforeEach already calls cy.freshAdminFormLogin(). This inner beforeEach
+        // The outer beforeEach already calls cy.adminRequestLogin(). This inner beforeEach
         // only navigates to the verify page — no second login needed.
         beforeEach(() => {
             cy.visit("people/verify");

@@ -1,3 +1,4 @@
+import { createAssignedKiosk, removeAssignedKiosk } from "../../../../support/event-reference-fixtures";
 /// <reference types="cypress" />
 
 /**
@@ -156,6 +157,7 @@ function cleanupFixtures() {
         `DELETE k FROM kioskassginment_kasm k JOIN events_event e ON e.event_id = k.kasm_EventId WHERE e.event_title LIKE ?`,
         like,
     );
+    removeAssignedKiosk(`${PREFIX} Kiosk`);
     dbOk("DELETE FROM events_event WHERE event_title LIKE ?", like);
     dbOk(
         `DELETE r FROM person2group2role_p2g2r r JOIN group_grp g ON g.grp_ID = r.p2g2r_grp_ID WHERE g.grp_Name LIKE ?`,
@@ -394,7 +396,7 @@ describe("Volunteer v2 D28 — a class's events when its team's class changes or
             });
             ownedEvent("At the kiosk", 8).then((id) => {
                 kiosked = id;
-                dbOk("INSERT INTO kioskassginment_kasm (kasm_AssignmentType, kasm_EventId) VALUES (1, ?)", [id]);
+                createAssignedKiosk(id, `${PREFIX} Kiosk`);
             });
             unownedEvent("Coffee Bar's own", classes.keep, null).then((id) => {
                 dbOk("UPDATE events_event SET event_ministry_id = ? WHERE event_id = ?", [otherMinistryId, id]);

@@ -1,6 +1,8 @@
 /// <reference types="cypress" />
 
-import { pdfText } from "../../../support/pdf-text";
+import { pdfReadingText } from "../../../support/pdf-text";
+import { savePersonEditor } from "../../../support/person-editor";
+import { isCurrentYearInProgress } from "../../../support/statement-period";
 import { absoluteUrl } from "../../../support/urls";
 
 // Links are browser paths and already include the install root. Cypress
@@ -18,7 +20,7 @@ const pdfLines = (selector) =>
     download(selector).then((response) => {
         expect(response.status).to.equal(200);
         expect(response.headers["content-type"]).to.contain("application/pdf");
-        return pdfText(response.body);
+        return pdfReadingText(response.body);
     });
 
 const statementRequest = (year) => {
@@ -26,6 +28,15 @@ const statementRequest = (year) => {
     cy.get('[data-cy="household-statement"]').should("have.attr", "href").and("match", new RegExp(`/portal/giving/statement\\?year=${year}$`));
     return download('[data-cy="household-statement"]');
 };
+
+// The household name opens the address, printed in the envelope window under the letterhead.
+const householdName = (lines) => lines[lines.indexOf("Instagram") + 1];
+
+const statementAt = (year) =>
+    cy.request({ url: absoluteUrl(`/portal/giving/statement?year=${year}`), encoding: "binary" }).then((response) => {
+        expect(response.headers["content-type"]).to.contain("application/pdf");
+        return pdfReadingText(response.body);
+    });
 
 const statementLines = (year) => {
     cy.visit(`/portal/giving?year=${year}`);
@@ -40,10 +51,12 @@ describe("Member chooses a contribution statement year", () => {
             savedShowGiving = value;
         });
         cy.setSystemConfig("bPortalShowGiving", "0");
+        cy.useChurchTimeZone();
     });
 
     after(() => {
         cy.restoreSystemConfig("bPortalShowGiving", savedShowGiving);
+        cy.useHostTimeZone();
     });
 
     beforeEach(() => {
@@ -65,9 +78,9 @@ describe("Member chooses a contribution statement year", () => {
         cy.get('#history-year option:selected').should("have.value", String(new Date().getFullYear() - 1));
 
         statementLines(2018).then((lines) => {
-            const title = lines.indexOf("Giving Statement");
+            const name = lines.indexOf("Black");
             // mPDF may split one letterhead line across several text runs.
-            const letterhead = lines.slice(lines.indexOf("Main St. Cathedral"), title).join("");
+            const letterhead = lines.slice(lines.indexOf("Main St. Cathedral"), name).join("");
             expect(letterhead, "church letterhead").to.equal(
                 [
                     "Main St. Cathedral",
@@ -77,15 +90,13 @@ describe("Member chooses a contribution statement year", () => {
                     "https://churchcrm.io · X · YouTube · Facebook · Instagram",
                 ].join(""),
             );
-            expect(lines[title + 2], "household name").to.equal("Black");
+            expect(lines.indexOf("Giving Statement"), "title below the address").to.be.above(name);
             const gifts = lines.indexOf("AMOUNT") + 1;
-            expect(lines.slice(gifts, gifts + 24), "family 20 payments on 2018-03-04").to.deep.equal([
-                "March 04 2018", "General Fund", "CHECK #100", "$ 500.00",
-                "March 04 2018", "New Building Fund", "CHECK #100", "$ 100.00",
-                "March 04 2018", "Music Ministry", "CHECK #100", "$ 100.00",
-                "March 04 2018", "General Fund", "CHECK #5532", "$ 25.00",
-                "March 04 2018", "New Building Fund", "CHECK #5532", "$ 25.00",
-                "March 04 2018", "Music Ministry", "CHECK #5532", "$ 25.00",
+            expect(lines.slice(gifts, gifts + 20), "family 20 payments on 2018-03-04, each split payment once").to.deep.equal([
+                "March 04 2018", "Split across 3 funds", "Check Payment #100", "$ 700.00",
+                "General Fund", "$ 500.00", "New Building Fund", "$ 100.00", "Music Ministry", "$ 100.00",
+                "March 04 2018", "Split across 3 funds", "Check Payment #5532", "$ 75.00",
+                "General Fund", "$ 25.00", "New Building Fund", "$ 25.00", "Music Ministry", "$ 25.00",
             ]);
             const total = lines.indexOf("Total contributions", gifts);
             expect(lines.slice(total, total + 6), "statement totals").to.deep.equal([
@@ -96,8 +107,7 @@ describe("Member chooses a contribution statement year", () => {
         });
 
         statementLines(2025).then((lines) => {
-            const name = lines.indexOf("Black");
-            expect(lines[name + 4]).to.equal("No contributions were recorded for this period.");
+            expect(lines[lines.indexOf("Giving Statement") + 3]).to.equal("No contributions were recorded for this period.");
         });
     });
 
@@ -109,7 +119,7 @@ describe("Member chooses a contribution statement year", () => {
 
     it("prints a check number, the non-deductible amount and the adjusted totals, without the no-goods disclosure", () => {
         statementLines(2017).then((lines) => {
-            expect(lines).to.include("CHECK #2041");
+            expect(lines).to.include("Check Payment #2041");
             const total = lines.indexOf("Total contributions");
             expect(lines.slice(total, total + 6), "totals").to.deep.equal([
                 "Total contributions", "$ 200.00",
@@ -126,6 +136,10 @@ describe("Member chooses a contribution statement year", () => {
         cy.get('[data-cy="no-statement"]').should("contain", "Contribution statements are issued to the adults of a household");
         cy.get('[data-cy="household-statement"]').should("not.exist");
         cy.get('[data-cy="history-statement"]').should("not.exist");
+        cy.request({ url: absoluteUrl("/portal/giving/statement?year=2018"), followRedirect: false }).then((response) => {
+            expect(response.status).to.equal(303);
+            expect(response.headers.location).to.match(/\/portal\/giving$/);
+        });
     });
 });
 
@@ -136,6 +150,7 @@ describe("Member downloads statements from the Giving tab while pledges are on",
     const fund = { name: `Statement Spec ${stamp}` };
     const thisYear = () => cy.get("#history-year option:selected").invoke("val");
     let today;
+    const thisYearPage = () => `/portal/giving?year=${today.slice(0, 4)}`;
 
     const recordPayment = (giver, amount) =>
         cy
@@ -167,10 +182,12 @@ describe("Member downloads statements from the Giving tab while pledges are on",
             fund.id = body.fund.id;
             recordPayment({ FamilyID: 1 }, 40);
             recordPayment({ PersonID: 100 }, 15);
+            recordPayment({ PersonID: 4 }, 12.34);
         });
     });
 
     after(() => {
+        savePersonEditor(4, { Family: 1, FamilyRole: 4 }).its("status").should("eq", 302);
         createdKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404]));
         cy.then(() => cy.makePrivateAdminAPICall("DELETE", `/finance/api/funds/${fund.id}`, null, [200, 404]));
         Object.entries(saved).forEach(([name, value]) => cy.restoreSystemConfig(name, value));
@@ -178,7 +195,7 @@ describe("Member downloads statements from the Giving tab while pledges are on",
 
     it("gives the head of household master's household statement once, and Pledges holds only pledges", () => {
         cy.signInAsMember(901);
-        cy.visit("/portal/giving");
+        cy.visit(thisYearPage());
         cy.get('[data-cy="history-statement"]').should("not.exist");
         thisYear().then((year) => {
             cy.get('[data-cy="household-statement"]')
@@ -187,7 +204,7 @@ describe("Member downloads statements from the Giving tab while pledges are on",
                 .and("match", new RegExp(`/portal/giving/statement\\?year=${year}$`));
         });
         pdfLines('[data-cy="household-statement"]').then((lines) => {
-            expect(lines[lines.indexOf("Giving Statement") + 2], "household name").to.equal("Campbell");
+            expect(householdName(lines), "household name").to.equal("Campbell");
             expect(lines.join(" ")).to.contain("40.00");
         });
         cy.visit("/portal/giving/pledges");
@@ -198,27 +215,28 @@ describe("Member downloads statements from the Giving tab while pledges are on",
 
     it("gives a spouse the household statement and a summary of the gifts credited to her", () => {
         cy.signInAsMember(100);
-        cy.visit("/portal/giving");
+        cy.visit(thisYearPage());
         cy.get('[data-cy="household-statement"]').should("contain", "Household statement");
         cy.get('[data-cy="history-statement"]').should("contain", "My gifts");
         pdfLines('[data-cy="history-statement"]').then((lines) => {
-            expect(lines).to.include("Giving summary (not a tax statement)");
+            const title = isCurrentYearInProgress(today) ? "Year-to-date giving summary as of" : "Giving summary (not a tax statement)";
+            expect(lines.join(" ")).to.contain(title);
             expect(lines.join(" ")).to.contain("15.00");
         });
         statementLines(2018).then((lines) => {
-            expect(lines[lines.indexOf("Giving Statement") + 2], "household name").to.equal("Black");
+            expect(householdName(lines), "household name").to.equal("Black");
         });
     });
 
     it("gives a household adult both statements when statements go to each person", () => {
         cy.setSystemConfig("sGivingStatementMode", "individual");
         cy.signInAsMember(2);
-        cy.visit("/portal/giving");
+        cy.visit(thisYearPage());
         cy.get('[data-cy="household-statement"]').should("exist");
         cy.get('[data-cy="history-statement"]').should("contain", "My gifts");
         pdfLines('[data-cy="history-statement"]').then((lines) => {
-            expect(lines).to.include("Giving Statement");
-            expect(lines.join(" ")).to.contain("40.00");
+            const title = isCurrentYearInProgress(today) ? "Year-to-date giving statement as of" : "Giving Statement";
+            expect(lines.join(" ")).to.contain(title).and.contain("40.00");
         });
         cy.setSystemConfig("sGivingStatementMode", "household");
     });
@@ -231,7 +249,7 @@ describe("Member downloads statements from the Giving tab while pledges are on",
             cy.get(".portal-tabs").should("not.exist");
             cy.get('[data-cy="history-statement"]').should("not.exist");
             statementLines(2018).then((lines) => {
-                expect(lines[lines.indexOf("Giving Statement") + 2], "household name").to.equal("Black");
+                expect(householdName(lines), "household name").to.equal("Black");
             });
             cy.visit("/portal/giving/pledges");
             cy.location("pathname").should("match", /\/portal\/giving$/);
@@ -244,6 +262,67 @@ describe("Member downloads statements from the Giving tab while pledges are on",
         cy.visit("/portal/giving");
         cy.get('[data-cy="household-statement"]').should("not.exist");
         cy.get('[data-cy="no-statement"]').should("not.exist");
+    });
+
+    it("serves a member who is not a household adult their credited gifts, and an empty statement only for a year without any", () => {
+        cy.signInAsMember(4);
+        cy.visit("/portal/giving");
+        thisYear().then((year) =>
+            statementAt(year).then((lines) => {
+                const title = isCurrentYearInProgress(today) ? "Year-to-date giving summary as of" : "Giving summary (not a tax statement)";
+                expect(lines.join(" ")).to.contain(title);
+                expect(lines.join(" ")).to.contain("12.34");
+                expect(lines).not.to.include("No contributions were recorded for this period.");
+            }),
+        );
+        statementAt(2005).then((lines) => {
+            expect(lines).to.include("No contributions were recorded for this period.");
+        });
+    });
+
+    it("adds up every gift credited to a member who gave both before and after joining the family", () => {
+        // A gift entered while they have no family is on a statement of their own, 12.34 on the household's.
+        savePersonEditor(4, { Family: 0 }).its("status").should("eq", 302);
+        recordPayment({ PersonID: 4 }, 7.89);
+        savePersonEditor(4, { Family: 1, FamilyRole: 4 }).its("status").should("eq", 302);
+        cy.signInAsMember(4);
+        cy.visit("/portal/giving");
+        thisYear().then((year) =>
+            statementAt(year).then((lines) => {
+                const title = isCurrentYearInProgress(today) ? "Year-to-date giving summary as of" : "Giving summary (not a tax statement)";
+                expect(lines.join(" ")).to.contain(title);
+                expect(lines.join(" ")).to.contain("12.34").and.to.contain("7.89").and.to.contain("20.23");
+            }),
+        );
+    });
+
+    describe("as a head of household under 18", () => {
+        // The only head of family 6, born in 1990 in the seed.
+        const head = { personId: 28, familyId: 6, birthYear: 1990 };
+
+        before(() => {
+            recordPayment({ FamilyID: head.familyId }, 61.25);
+            savePersonEditor(head.personId, { BirthYear: new Date().getFullYear() - 16 }).its("status").should("eq", 302);
+        });
+
+        after(() => {
+            savePersonEditor(head.personId, { BirthYear: head.birthYear }).its("status").should("eq", 302);
+            cy.setSystemConfig("sGivingStatementMode", "household");
+        });
+
+        ["household", "individual"].forEach((mode) => {
+            it(`leaves the family's gifts off their statement when the statement mode is ${mode}`, () => {
+                cy.setSystemConfig("sGivingStatementMode", mode);
+                cy.signInAsMember(head.personId);
+                cy.visit("/portal/giving");
+                thisYear().then((year) =>
+                    statementAt(year).then((lines) => {
+                        expect(lines).to.include("No contributions were recorded for this period.");
+                        expect(lines.join(" ")).not.to.contain("61.25");
+                    }),
+                );
+            });
+        });
     });
 });
 
@@ -265,7 +344,7 @@ describe("A church theme that overrides My Giving with the 7.8 template keeps th
 
     after(() => {
         Object.entries(saved).forEach(([name, value]) => cy.restoreSystemConfig(name, value));
-        cy.exec(`rm -rf ${themeDir}`, { failOnNonZeroExit: false });
+        cy.shell(`rm -rf ${themeDir}`, { failOnNonZeroExit: false });
     });
 
     ["0", "1"].forEach((showGiving) => {

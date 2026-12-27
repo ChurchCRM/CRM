@@ -62,11 +62,11 @@ describe("Recurring pledge commitment", () => {
         // test against a family created here so the summary and reminder
         // figures are exactly this test's pledge and payment.
         const familyName = "RecurringSummary" + Cypress._.random(0, 1e6);
-        cy.visit("/FamilyEditor.php");
+        cy.visit("/people/family/new");
         cy.contains("Family Info");
         cy.get("#FamilyName").type(familyName);
         cy.get('button[name="FamilySubmit"]').click();
-        cy.location("pathname").should("include", "/people/family/");
+        cy.location("pathname").should("match", /\/people\/family\/\d+$/);
         cy.location("pathname").then((pathname) => {
             const familyId = Number(pathname.split("/").pop());
             createdFamilies.push(familyId);

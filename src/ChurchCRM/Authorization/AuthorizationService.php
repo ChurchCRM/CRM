@@ -31,7 +31,6 @@ final class AuthorizationService
         $module = $definition->module;
         $modules = match ($module) {
             null => [],
-            'sVolunteerVersion' => [$module => 'v2'], // V2 is the only installed volunteer system.
             default => [$module => SystemConfig::getBooleanValue($module)],
         };
         $staffDefault = $permission === 'directory.read' || $permission === 'events.read';
@@ -173,9 +172,6 @@ final class AuthorizationService
             return true;
         }
         $value = $principal->modules[$module] ?? false;
-        if ($module === 'sVolunteerVersion') {
-            return $value === 'v2' || $value === 'both';
-        }
 
         return $value === true;
     }

@@ -40,7 +40,39 @@ const db = (sql, params = []) =>
 const restoreLegacyColumn = () => db("ALTER TABLE user_usr ADD COLUMN usr_EditSelf tinyint(1) unsigned NOT NULL DEFAULT 0");
 const dropLegacyColumn = () =>
     cy.task("db:upgradeBlock", { script: "7.8.5-drop-editself.sql", block: "drop retired Edit Self column" }).its("error").should("be.null");
-const runCutover = () => cy.task("db:upgradeBlock", CUTOVER).its("error").should("be.null");
+// The 7.8.3 and 7.9.0 blocks store a missing note owner as 0, as installs did before
+// the note keys existed. New installs carry the keys from Install.sql, and legacy
+// upgrades no longer add them (the 7.9.1 note script was retired by the foreign-key
+// rollback), so this spec restores the keys itself after running an older block.
+const restoreNoteKeys = () => {
+    cy.dbQuery("UPDATE note_nte SET nte_per_ID = NULL WHERE nte_per_ID = 0").its("error").should("be.null");
+    cy.dbQuery("UPDATE note_nte SET nte_fam_ID = NULL WHERE nte_fam_ID = 0").its("error").should("be.null");
+    // Idempotent: a key that is already back is left alone, so a second call
+    // does not fail on the duplicate constraint name.
+    cy.dbQuery(
+        "SELECT CONSTRAINT_NAME FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = 'note_nte'",
+    ).then((result) => {
+        const present = result.rows.map((row) => row.CONSTRAINT_NAME);
+        const adds = [];
+        if (!present.includes("fk_nte_person")) {
+            adds.push("ADD CONSTRAINT fk_nte_person FOREIGN KEY (nte_per_ID) REFERENCES person_per (per_ID) ON DELETE RESTRICT");
+        }
+        if (!present.includes("fk_nte_family")) {
+            adds.push("ADD CONSTRAINT fk_nte_family FOREIGN KEY (nte_fam_ID) REFERENCES family_fam (fam_ID) ON DELETE RESTRICT");
+        }
+        if (adds.length) {
+            cy.dbQuery(`ALTER TABLE note_nte ${adds.join(", ")}`).its("error").should("be.null");
+        }
+    });
+};
+const beforeNoteKeys = (run) => {
+    cy.dbQuery("ALTER TABLE note_nte DROP FOREIGN KEY fk_nte_person, DROP FOREIGN KEY fk_nte_family").its("error").should("be.null");
+    run();
+    restoreNoteKeys();
+};
+const runCutover = () => beforeNoteKeys(() => cy.task("db:upgradeBlock", CUTOVER).its("error").should("be.null"));
+const HASH_TOKENS = { script: "7.9.1-portal-calendar-token-hash.sql", block: "portal calendar feed tokens stored as hashes" };
+const storedHash = (value) => db("SELECT CONCAT('sha256:', SHA2(?, 256)) AS hash", [value]).its("0.hash");
 const config = (name) => cy.makePrivateAdminAPICall("GET", `${CONFIG_URL}/${name}`, null, 200).its("body.value");
 const setConfig = (name, value) => cy.makePrivateAdminAPICall("POST", `${CONFIG_URL}/${name}`, { value }, 200);
 const feedStatus = (feedToken) => cy.request({ url: feedUrl(feedToken), failOnStatusCode: false }).its("status");
@@ -51,15 +83,15 @@ const addAccount = (key, { editSelf, admin, notes, addRecords }, index) => {
     feeds[key] = token(index);
     db(
         "INSERT INTO person_per (per_FirstName, per_LastName, per_Email, per_fmr_ID, per_cls_ID, per_fam_ID, per_DateEntered, per_EnteredBy) " +
-            "VALUES (?, ?, ?, 1, 1, 0, NOW(), 1)",
+            "VALUES (?, ?, ?, 1, 1, NULL, NOW(), 1)",
         [key, tag, `${key}.${tag}@example.com`],
     ).then(({ insertId }) => {
         per[key] = insertId;
         db(
-            "INSERT INTO user_usr (usr_per_ID, usr_Password, usr_NeedPasswordChange, usr_UserName, usr_apiKey, usr_EditSelf, usr_Admin, " +
+            "INSERT INTO user_usr (usr_per_ID, usr_Password, usr_NeedPasswordChange, usr_UserName, usr_apiKey, usr_apiKeyPrefix, usr_EditSelf, usr_Admin, " +
                 "usr_Notes, usr_AddRecords, usr_PortalCalendarToken, usr_PortalCalendarSelection, usr_LastPortalActivity) " +
-                "VALUES (?, ?, 0, ?, ?, ?, ?, ?, ?, ?, ?, '2026-03-04 05:06:07')",
-            [insertId, SHARED_CHANGEME_HASH, `${key}.${tag}`, `${key}${tag}ApiKey`, editSelf, admin, notes, addRecords, feeds[key], '["calendar:1"]'],
+                "VALUES (?, ?, 0, ?, SHA2(?, 256), LEFT(?, 8), ?, ?, ?, ?, ?, ?, '2026-03-04 05:06:07')",
+            [insertId, SHARED_CHANGEME_HASH, `${key}.${tag}`, `${key}${tag}ApiKey`, `${key}${tag}ApiKey`, editSelf, admin, notes, addRecords, feeds[key], '["calendar:1"]'],
         );
     });
 };
@@ -98,9 +130,12 @@ describe("7.8.3 upgrade: the release-day cutover", () => {
             });
         });
         runCutover();
+        // An upgrade from before 7.8.3 goes on to 7.9.0, which stores the copied tokens as hashes.
+        cy.task("db:upgradeBlock", HASH_TOKENS).its("error").should("be.null");
     });
 
     after(() => {
+        restoreNoteKeys();
         dropLegacyColumn();
         const ids = Object.values(per);
         db(`DELETE FROM user_usr WHERE usr_per_ID IN (${ids.map(() => "?").join(",")})`, ids);
@@ -122,8 +157,8 @@ describe("7.8.3 upgrade: the release-day cutover", () => {
 
     it("moves every account's feed, selection and last portal activity to the sign-in row", () => {
         Object.keys(ACCOUNTS).forEach((key) => {
+            storedHash(feeds[key]).then((hash) => signInRowOf(key).its("psi_CalendarToken").should("eq", hash));
             signInRowOf(key).then((row) => {
-                expect(row.psi_CalendarToken, key).to.eq(feeds[key]);
                 expect(row.psi_CalendarSelection, key).to.eq('["calendar:1"]');
                 expect(row.psi_LastActivity, key).to.eq("2026-03-04 05:06:07");
             });
@@ -187,7 +222,7 @@ describe("7.8.3 upgrade: the release-day cutover", () => {
         config("iMemberSignInFormerAccounts").then((value) => expect(Number(value)).to.eq(formerBefore + REMOVED));
         accountOf("administrator").should("have.length", 1);
         accountOf("readOnly").should("have.length", 1);
-        signInRowOf("selfService").its("psi_CalendarToken").should("eq", feeds.selfService);
+        storedHash(feeds.selfService).then((hash) => signInRowOf("selfService").its("psi_CalendarToken").should("eq", hash));
         signInRowOf("selfService").its("psi_Language").should("eq", "fr_FR");
         signInRowOf("unconfirmed").its("psi_UnconfirmedEmail").should("eq", `unconfirmed.${tag}@example.com`);
         cy.makePrivateAdminAPICall("GET", `/api/timeline/person/${per.selfService}`, null, 200)
@@ -214,7 +249,7 @@ describe("7.8.3 upgrade: the release-day cutover", () => {
     it("serves the member's subscription from the sign-in row in the portal", () => {
         cy.signInAsMember(per.selfService);
         cy.request("/api/portal/calendar/subscription").then(({ body }) => {
-            expect(body.url).to.include(feedUrl(feeds.selfService));
+            expect(body.subscribed).to.eq(true);
             expect(body.choices.find((choice) => choice.id === "calendar:1").selected).to.eq(true);
         });
     });
@@ -257,7 +292,7 @@ describe("7.8.3 upgrade: what the removed self-service account leaves behind", (
     const addPerson = (key) =>
         db(
             "INSERT INTO person_per (per_FirstName, per_LastName, per_Email, per_fmr_ID, per_cls_ID, per_fam_ID, per_DateEntered, per_EnteredBy) " +
-                "VALUES (?, ?, ?, 1, 1, 0, NOW(), 1)",
+                "VALUES (?, ?, ?, 1, 1, NULL, NOW(), 1)",
             [key, prefix, `${key}.${prefix}@example.com`],
         ).then(({ insertId }) => {
             id[key] = insertId;
@@ -326,9 +361,9 @@ describe("7.8.3 upgrade: what the removed self-service account leaves behind", (
         addPerson("subject");
         cy.then(() =>
             db(
-                "INSERT INTO user_usr (usr_per_ID, usr_Password, usr_NeedPasswordChange, usr_UserName, usr_apiKey, usr_EditSelf, usr_Admin) " +
-                    "VALUES (?, ?, 0, ?, ?, 1, 0)",
-                [id.author, SHARED_CHANGEME_HASH, `author.${prefix}`, `${prefix}ApiKey`],
+                "INSERT INTO user_usr (usr_per_ID, usr_Password, usr_NeedPasswordChange, usr_UserName, usr_apiKey, usr_apiKeyPrefix, usr_EditSelf, usr_Admin) " +
+                    "VALUES (?, ?, 0, ?, SHA2(?, 256), LEFT(?, 8), 1, 0)",
+                [id.author, SHARED_CHANGEME_HASH, `author.${prefix}`, `${prefix}ApiKey`, `${prefix}ApiKey`],
             ),
         );
 
@@ -376,12 +411,12 @@ describe("7.8.3 upgrade: what the removed self-service account leaves behind", (
         cy.then(() => {
             db(
                 "INSERT INTO note_nte (nte_per_ID, nte_fam_ID, nte_Private, nte_Text, nte_DateEntered, nte_EnteredBy, nte_EditedBy, nte_Type) " +
-                    "VALUES (?, 0, 0, 'Written by the account', '2026-02-01 10:00:00', ?, 0, 'note')",
+                    "VALUES (?, NULL, 0, 'Written by the account', '2026-02-01 10:00:00', ?, 0, 'note')",
                 [id.subject, id.author],
             );
             db(
                 "INSERT INTO note_nte (nte_per_ID, nte_fam_ID, nte_Private, nte_Text, nte_DateEntered, nte_DateLastEdited, nte_EnteredBy, nte_EditedBy, nte_Type) " +
-                    "VALUES (?, 0, 0, 'Edited by the account', '2026-02-01 11:00:00', '2026-02-02 11:00:00', 1, ?, 'note')",
+                    "VALUES (?, NULL, 0, 'Edited by the account', '2026-02-01 11:00:00', '2026-02-02 11:00:00', 1, ?, 'note')",
                 [id.subject, id.author],
             );
             db(
@@ -457,6 +492,7 @@ describe("7.8.3 upgrade: what the removed self-service account leaves behind", (
     });
 
     after(() => {
+        restoreNoteKeys();
         dropLegacyColumn();
         cy.clearCookies();
         if (id.ministry) {

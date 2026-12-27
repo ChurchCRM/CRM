@@ -61,10 +61,10 @@ describe("State-changing actions need a POST with a CSRF token", () => {
         const convert = `/admin/api/person/${PERSON_ID}/convert-to-family`;
         const familyId = () => cy.request(`/api/person/${PERSON_ID}`).its("body.FamId");
 
-        familyId().should("eq", 0);
+        familyId().should("be.null");
         cy.request({ url: convert, failOnStatusCode: false }).its("status").should("eq", 405);
         postForm(convert, {}).its("status").should("eq", 403);
-        familyId().should("eq", 0);
+        familyId().should("be.null");
     });
 
     it("upgrade release download refuses GET and a POST without a token", () => {

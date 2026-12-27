@@ -18,7 +18,7 @@ Maintainers refine readiness; reporters do not need to complete this checklist a
 
 ## When to use an epic
 
-Use an epic when work has multiple meaningful outcomes, crosses subsystems, or needs coordinated design/security decisions. Use GitHub's native sub-issues and the existing `Epic` label.
+Use an epic when work has multiple meaningful outcomes, crosses subsystems, or needs coordinated design/security decisions. Use GitHub's native sub-issues and the native `Epic` issue type.
 
 - Prefer vertical, end-to-end outcomes that can be tested and reviewed independently.
 - Use a bounded foundation task when needed for safety or to unblock later outcomes; state its consumers and safety gates.
@@ -32,11 +32,12 @@ Two checks make "bounded" concrete:
 
 - **One task.** The issue is a single outcome that lands in one PR. If the body needs three or more distinct tasks, it is not one issue — split it first (native sub-issues when the parts are independent) and apply the label to the split issues, not the bundle.
 - **Spec'd enough to start cold.** The body states the current behavior, the wanted behavior, and a starting path (where the work lives). A one-line feature wish is not a good first issue until a maintainer writes it up.
+- **Checkable on the seeded stack.** "How to check" names the page route, who signs in (`admin` / `changeme`, or the seeded user with the needed role), and the Cypress spec to add or change. The contributor then runs `bash scripts/dev/pr-check.sh --spec <that spec> --page <that route>` and pastes the result.
 
 `good first issue` sits inside a wider label, `help wanted`. Help wanted is the umbrella: it marks agreed work the project wants outside help on, where some experience helps and a maintainer will shepherd the pull request. A good first issue is the newcomer end of that umbrella, bounded and spec'd to start cold, and it carries both labels.
 
 - An issue with `help wanted` alone is open to any contributor with the experience the task needs; claim it the normal way.
-- An epic can carry `help wanted` too. One contributor may claim the whole epic and work its child issues in order; until then, the children stay claimable one by one.
+- An epic carries both labels, `good first issue` and `help wanted`, and is claimed as a whole: one contributor takes the epic and works its child issues in order. The child issues carry neither label, so the pieces are never offered separately from the epic.
 
 ## Review for church value and simple UX
 

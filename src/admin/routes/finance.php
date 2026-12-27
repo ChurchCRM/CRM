@@ -60,6 +60,7 @@ $financeEditors = [
         'bRequireCheckNumber' => gettext('Require check number on check payments'),
         'bEnableNonDeductible' => gettext('Enable non-deductible payments'),
         'bUseDonationEnvelopes' => gettext('Enable use of donation envelopes'),
+        'bPersonEnvelopeNumbers' => gettext('Assign envelope numbers to people'),
         'bFinanceShowGivenBy' => gettext('Show Given by in pledge and payment entry'),
     ]],
 ];
@@ -74,6 +75,9 @@ foreach ($financeEditors as $slug => [$panelId, $title, $icon, $labels]) {
             }
             if (in_array($setting['name'], $textareaKeys, true)) {
                 $setting['type'] = 'textarea';
+            }
+            if ($setting['name'] === 'bPersonEnvelopeNumbers') {
+                $setting['dependsOn'] = 'bUseDonationEnvelopes';
             }
 
             return $setting;

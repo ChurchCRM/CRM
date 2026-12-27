@@ -260,3 +260,47 @@ tbody.past-events-body {
   }
 }
 .field-max-w-160 { max-width: 160px; }
+
+// Roster columns can be narrow even when the viewport is wide.
+.roster-member-info {
+  flex: 1 1 10rem;
+  min-width: 0;
+
+  .avatar, > i {
+    flex-shrink: 0;
+  }
+}
+
+.roster-member-details {
+  min-width: 0;
+  overflow-wrap: anywhere;
+
+  .badge {
+    max-width: 100%;
+    white-space: normal;
+    text-align: start;
+  }
+}
+
+#rosterCheckin {
+  .btn-list {
+    max-width: 100%;
+  }
+
+  .btn {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  @media (max-width: 767.98px) {
+    .btn {
+      min-height: 44px;
+    }
+  }
+}
+
+@media (max-width: 767.98px) {
+  body:has(#rosterCheckin:not(.d-none)) .fab-container {
+    display: none;
+  }
+}

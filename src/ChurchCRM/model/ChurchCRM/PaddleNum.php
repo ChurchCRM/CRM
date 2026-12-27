@@ -9,6 +9,9 @@
 namespace ChurchCRM\model\ChurchCRM;
 
 use ChurchCRM\model\ChurchCRM\Base\PaddleNum as BasePaddleNum;
+use ChurchCRM\model\ChurchCRM\Map\PaddleNumTableMap;
+use ChurchCRM\Service\FundRaiserService;
+use Propel\Runtime\Connection\ConnectionInterface;
 
 /**
  * Skeleton subclass for representing a row from the 'paddlenum_pn' table.
@@ -21,5 +24,16 @@ use ChurchCRM\model\ChurchCRM\Base\PaddleNum as BasePaddleNum;
  */
 class PaddleNum extends BasePaddleNum
 {
+    /**
+     * Holds the fundraiser's row for the rest of the save, so a delete of that
+     * fundraiser waits for this paddle number and then sees it.
+     */
+    public function preSave(?ConnectionInterface $con = null): bool
+    {
+        if ($this->isNew() || $this->isColumnModified(PaddleNumTableMap::COL_PN_FR_ID)) {
+            FundRaiserService::lockForItemWrite((int) $this->getPnFrId(), $con);
+        }
 
+        return parent::preSave($con);
+    }
 }

@@ -1,3 +1,5 @@
+import { absoluteUrl } from '../../../support/urls';
+
 /**
  * Community Plugin Lifecycle
  *
@@ -7,28 +9,35 @@
  *   3. Create a person (fires PERSON_CREATED hook)
  *   4. Uninstall via the management UI confirm modal
  *
- * Uses hello-world from the approved plugin registry.
- * No local files are required — the plugin is downloaded from GitHub during the test.
- * before() cleans up any leftover install from a previous run via the API.
+ * The test server serves the approved registry and ZIP from local fixtures.
  */
 describe('Community Plugin Lifecycle', { retries: 2 }, () => {
     const PLUGIN_ID = 'hello-world';
+    const PLUGIN_VERSION = '1.0.0';
     const uniqueSeed = Date.now().toString();
     let createdPersonId = null;
 
     before(() => {
+        cy.task('pluginFixtures:write', { id: PLUGIN_ID, version: PLUGIN_VERSION, source: PLUGIN_ID });
         cy.setupAdminSession();
         // Remove any leftover install from a previous partial run (400 = not installed = fine)
         cy.makePrivateAdminAPICall('DELETE', `/plugins/api/plugins/${PLUGIN_ID}`, null, [200, 400]);
+        cy.makePrivateAdminAPICall('POST', '/plugins/api/registry/refresh');
+    });
+
+    beforeEach(() => {
+        cy.intercept('GET', absoluteUrl('/plugins/api/approved')).as('approvedPlugins');
     });
 
     after(() => {
+        cy.setupAdminSession();
+        cy.makePrivateAdminAPICall('DELETE', `/plugins/api/plugins/${PLUGIN_ID}`, null, [200, 400]);
         if (createdPersonId) {
-            cy.setupAdminSession();
             // /api/person/{id} — not /api/people/{id}, which does not exist and
             // silently 404ed, leaving the person behind on every run (#9769).
             cy.makePrivateAdminAPICall('DELETE', `/api/person/${createdPersonId}`, null, [200, 404]);
         }
+        cy.task('pluginFixtures:clear');
     });
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -40,11 +49,14 @@ describe('Community Plugin Lifecycle', { retries: 2 }, () => {
         cy.get('#btn-browse-approved').should('be.visible').click();
         cy.get('#approvedPluginsModal').should('be.visible');
 
-        // Wait for the registry to load (spinner gone, Install buttons rendered)
-        cy.get('#approvedPluginsList .btn-install-approved', { timeout: 15000 }).should('be.visible');
-
-        // Target hello-world by its plugin id — adding more approved plugins won't break this test
-        cy.get(`#approvedPluginsList .btn-install-approved[data-plugin-id="${PLUGIN_ID}"]`).click();
+        cy.wait('@approvedPlugins').then(({ response }) => {
+            expect(response.statusCode).to.equal(200);
+            const entry = response.body.data.find((plugin) => plugin.id === PLUGIN_ID);
+            expect(entry, 'approved hello-world entry').to.include({ version: PLUGIN_VERSION, installedVersion: null });
+        });
+        cy.get(`#approvedPluginsList .btn-install-approved[data-plugin-id="${PLUGIN_ID}"]`)
+            .should('be.visible')
+            .click();
 
         // Modal closes and page reloads after install — wait for hello-world card to appear
         cy.get(`.card[data-plugin-id="${PLUGIN_ID}"]`, { timeout: 30000 }).should('exist');
@@ -54,7 +66,7 @@ describe('Community Plugin Lifecycle', { retries: 2 }, () => {
             const plugin = response.body.data.find((p) => p.id === PLUGIN_ID);
             expect(plugin, 'hello-world in plugin list').to.exist;
             expect(plugin.isActive, 'not yet enabled after install').to.be.false;
-            expect(plugin.cspCompatible, 'hello-world 1.0.1 does not declare cspCompatible').to.be.false;
+            expect(plugin.cspCompatible, 'fixture omits cspCompatible').to.be.false;
         });
         cy.get(`.card[data-plugin-id="${PLUGIN_ID}"]`).contains('.badge', 'Not CSP-ready').should('exist');
         cy.get('#core-plugins-section').contains('.badge', 'Not CSP-ready').should('not.exist');
@@ -65,15 +77,22 @@ describe('Community Plugin Lifecycle', { retries: 2 }, () => {
         cy.setupAdminSession({ forceLogin: true });
         cy.visit('/plugins/management');
         cy.get('#btn-browse-approved').click();
-        cy.get('#approvedPluginsList [data-approved-plugin-id]', { timeout: 15000 }).should('be.visible');
+        cy.wait('@approvedPlugins').then(({ response }) => {
+            expect(response.statusCode).to.equal(200);
+            const entry = response.body.data.find((plugin) => plugin.id === PLUGIN_ID);
+            expect(entry, 'installed hello-world entry').to.include({
+                installedVersion: PLUGIN_VERSION,
+                upgradeAvailable: false,
+            });
+            cy.wrap(entry.downloadUrl).as('approvedDownloadUrl');
+        });
         cy.get(`#approvedPluginsList [data-approved-plugin-id="${PLUGIN_ID}"]`).within(() => {
             cy.get('.btn-install-approved').should('not.exist');
             cy.contains('.badge', 'Installed').should('be.visible');
         });
 
-        cy.makePrivateAdminAPICall('GET', '/plugins/api/approved').then((response) => {
-            const entry = response.body.data.find((p) => p.id === PLUGIN_ID);
-            cy.makePrivateAdminAPICall('POST', '/plugins/api/plugins/install', { downloadUrl: entry.downloadUrl }, 409);
+        cy.get('@approvedDownloadUrl').then((downloadUrl) => {
+            cy.makePrivateAdminAPICall('POST', '/plugins/api/plugins/install', { downloadUrl }, 409);
         });
     });
 
@@ -105,7 +124,7 @@ describe('Community Plugin Lifecycle', { retries: 2 }, () => {
         const lastName = `Spec${uniqueSeed}`;
 
         cy.setupAdminSession({ forceLogin: true });
-        cy.visit('PersonEditor.php');
+        cy.visit('/people/person/new');
 
         cy.get('#FirstName').type(firstName);
         cy.get('#LastName').type(lastName);

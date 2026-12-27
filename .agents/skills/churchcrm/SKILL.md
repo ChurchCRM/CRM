@@ -56,6 +56,7 @@ Row actions: [`table-action-menu.md`](./table-action-menu.md). Settings UI: copy
 | [Locale Translation](./locale-translation-workflow.md) | Translation agents |
 | [Currency Localization](./currency-localization.md) | Money display |
 | [Error Reporting & Issue Filing](./error-reporting.md) | Error pages |
+| [Telemetry](./telemetry.md) | Any event, property or log message sent to the project |
 
 ## Security
 
@@ -110,7 +111,7 @@ Community feedback policy (Feature Proposals and RFC Reviews Discussions): [`doc
 | [Church Review](./church-review.md) | Review an issue from the church user's workflow |
 | [Stale Issue Triage](./stale-issue-triage.md) | Re-triage stale-closed issues |
 | [Dependabot PR Review](./dependabot-review.md) | `/dependabot-review <PR>`: npm or Composer upgrade review |
-| [PR Review Fix](../pr-review-fix.md) | Address review comments |
+| [PR Review Fix](../pr-review-fix.md) | Address review comments; `/pr-merge-status <PR>`: get a PR to CodeRabbit approval |
 | [Skill architecture](./skill-architecture.md) | Edit a skill |
 | [PR Description Guidelines](../pr-description-guidelines.md) | Title / body |
 | [Development Workflows](./development-workflows.md) | Local setup commands |
@@ -121,4 +122,5 @@ Community feedback policy (Feature Proposals and RFC Reviews Discussions): [`doc
 - **Review a PR**: `maintainer-review-gates.md` → `pr-review.md`. Draft only.
 - **Church-review an issue**: `church-review.md`. Draft only.
 - **Address PR comments**: `../pr-review-fix.md` → `git-workflow.md`
+- **Get a PR to green**: `/pr-merge-status <PR>` → `../pr-review-fix.md`, "Getting a PR to fully green"
 - **Add UI text**: `i18n-localization.md`. `locale:build` runs on merge to `master`.

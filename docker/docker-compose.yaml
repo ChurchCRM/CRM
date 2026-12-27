@@ -12,8 +12,11 @@ services:
     hostname: crm-database
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
       timeout: 20s
       retries: 10
+      start_period: 60s
+      start_interval: 1s
 
   mailserver:
     # Also part of the CI profiles: the seeded SMTP host is mailserver:1025, so without it
@@ -48,6 +51,7 @@ services:
       - .env
     environment:
       CHURCHCRM_PLUGIN_FIXTURES: /home/ChurchCRM/cypress/fixtures/plugin-registry
+      CHURCHCRM_CENTRAL_SERVICES_FIXTURES: /home/ChurchCRM/cypress/fixtures/central-services
       CHURCHCRM_DISABLE_POSTHOG_TELEMETRY: "1"
     depends_on:
       database:

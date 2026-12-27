@@ -24,8 +24,8 @@ use Propel\Runtime\ActiveQuery\Criteria;
  */
 final class SignInAuditService
 {
-    public const DEFAULT_PAGE_SIZE = 25;
-    public const MAX_PAGE_SIZE = 100;
+    public const int DEFAULT_PAGE_SIZE = 25;
+    public const int MAX_PAGE_SIZE = 100;
 
     /**
      * @param string|null $from    first day, Y-m-d, in the church's time zone
@@ -183,6 +183,12 @@ final class SignInAuditService
         if ($rawDetail === RememberedDeviceService::AUDIT_PREVIOUS_TOKEN) {
             return gettext('With the token the device replaced moments ago');
         }
+        if ($rawDetail === RememberedDeviceService::AUDIT_NO_EMAIL) {
+            return gettext('No personal email');
+        }
+        if ($rawDetail === RememberedDeviceService::AUDIT_NOTICE_THROTTLED) {
+            return gettext('No email was sent: too many today.');
+        }
         $matched = self::matchedPersonIds($rawDetail);
         if ($matched !== []) {
             return sprintf(
@@ -226,7 +232,7 @@ final class SignInAuditService
             return [];
         }
 
-        return array_values(array_filter(array_map('intval', explode(',', substr($detail, strlen('matched:')))), static fn (int $id): bool => $id > 0));
+        return array_values(array_filter(array_map(intval(...), explode(',', substr($detail, strlen('matched:')))), static fn (int $id): bool => $id > 0));
     }
 
     private static function day(?string $value): ?DateTimeImmutable

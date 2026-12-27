@@ -397,7 +397,7 @@ class SundaySchoolService
         $kidsQuery = PersonQuery::create()
             ->filterByClsId([1, 2], Criteria::IN)
             ->filterByFmrId(3)
-            ->useFamilyQuery()
+            ->useFamilyQuery(null, Criteria::INNER_JOIN)
                 ->filterByDateDeactivated(null, Criteria::ISNULL)
             ->endUse();
 

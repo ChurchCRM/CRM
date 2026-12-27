@@ -1,6 +1,8 @@
 <?php
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Bootstrapper;
+use ChurchCRM\data\Countries;
 use ChurchCRM\dto\PeopleCustomField;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
@@ -8,15 +10,25 @@ use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyCustomMasterQuery;
 use ChurchCRM\model\ChurchCRM\FamilyCustomQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\GroupQuery;
+use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\model\ChurchCRM\PropertyQuery;
+use ChurchCRM\Service\AddressSuggestionService;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
 use ChurchCRM\Service\CustomFieldService;
+use ChurchCRM\Service\FamilyCreateService;
 use ChurchCRM\Service\FinancialService;
+use ChurchCRM\Service\GradeService;
 use ChurchCRM\Service\PersonSignInService;
+use ChurchCRM\Service\PropertyService;
 use ChurchCRM\Service\TimelineService;
+use ChurchCRM\Slim\Middleware\Request\Auth\AddRecordsRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
+use ChurchCRM\Utils\AddressDefaults;
+use ChurchCRM\Utils\CSRFUtils;
+use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\view\PageHeader;
@@ -28,7 +40,8 @@ use Slim\Views\PhpRenderer;
 
 $app->group('/family', function (RouteCollectorProxy $group): void {
     $group->get('/not-found', 'viewFamilyNotFound');
-    $group->get('/{id}', 'viewFamily');
+    $group->get('/wizard', 'viewFamilyWizard')->add(AddRecordsRoleAuthMiddleware::class);
+    $group->get('/{id:[0-9]+}', 'viewFamily');
     $group->get('/', 'listFamilies');
     $group->get('', 'listFamilies');
 });
@@ -156,6 +169,86 @@ function listFamilies(Request $request, Response $response, array $args): Respon
 }
 
 /**
+ * The guided Add Family wizard: family details, address, members, group assignments,
+ * properties, custom fields and a first note, saved together by POST /api/families.
+ */
+function viewFamilyWizard(Request $request, Response $response, array $args): Response
+{
+    $renderer = new PhpRenderer(__DIR__ . '/../views/');
+    $moneyLocale = is_array($GLOBALS['aLocaleInfo'] ?? null) ? $GLOBALS['aLocaleInfo'] : [];
+    $user = AuthenticationManager::getCurrentUser();
+
+    $options = static fn (int $listId): array => array_map(
+        static fn ($option): array => ['id' => (int) $option->getOptionId(), 'name' => $option->getOptionName()],
+        iterator_to_array(ListOptionQuery::create()->filterById($listId)->orderByOptionSequence()->find())
+    );
+
+    $groups = [];
+    if ($user->isManageGroupsEnabled()) {
+        foreach (GroupQuery::create()->filterByActive(true)->orderByName()->find() as $group) {
+            $groups[] = [
+                'id' => (int) $group->getId(),
+                'name' => $group->getName(),
+                'defaultRoleId' => (int) $group->getDefaultRole(),
+                'roles' => $options((int) $group->getRoleListId()),
+            ];
+        }
+    }
+
+    $grades = [];
+    foreach (GradeService::names() as $gradeId => $gradeName) {
+        $grades[] = ['id' => (int) $gradeId, 'name' => $gradeName];
+    }
+
+    $pageArgs = [
+        'sRootPath' => SystemURLs::getRootPath(),
+        'sPageTitle' => gettext('Add New Family'),
+        'sPageSubtitle' => gettext('Add a household and its members step by step'),
+        'aBreadcrumbs' => PageHeader::breadcrumbs([
+            [gettext('People'), '/people/dashboard'],
+            [gettext('Families'), '/people/family'],
+            [gettext('Add New Family')],
+        ]),
+        'familyProperties' => $user->isEditRecordsEnabled()
+            ? PropertyQuery::create()->filterByProClass(PropertyService::CLASS_FAMILY)->orderByProName()->find()
+            : [],
+        'customFields' => (new CustomFieldService())->getVisibleFamilyFields(),
+        'canAddNotes' => $user->isNotesEnabled(),
+        'wizardConfig' => [
+            'familyRoles' => $options(FamilyCreateService::FAMILY_ROLE_LIST),
+            'classifications' => $options(FamilyCreateService::CLASSIFICATION_LIST),
+            'grades' => $grades,
+            'groups' => $groups,
+            'headRoleId' => (int) SystemConfig::getValue('sDirRoleHead'),
+            'spouseRoleId' => (int) SystemConfig::getValue('sDirRoleSpouse'),
+            'childRoleId' => (int) SystemConfig::getValue('sDirRoleChild'),
+            'defaults' => [
+                'city' => AddressDefaults::city(),
+                'state' => AddressDefaults::state(),
+                'zip' => AddressDefaults::zip(),
+                'country' => Countries::toISO(AddressDefaults::country()),
+            ],
+            'formats' => [
+                'date' => DateTimeUtils::datePickerFormat(),
+                'dateLocale' => str_replace('_', '-', Bootstrapper::churchLocale()),
+                'currencySymbol' => SystemConfig::getValue('sCurrencySymbol'),
+                'currencyPosition' => SystemConfig::getValue('sCurrencyPosition'),
+                // Display separators come from the currency settings, as in CurrencyFormatter.
+                'currencyThousandsSeparator' => (string) SystemConfig::getValue('sThousandsSeparator'),
+                'currencyDecimalSeparator' => (string) SystemConfig::getValue('sDecimalSeparator'),
+                // Save parses money with localeconv (CustomFieldUtils::parseMoney), not the currency display separators.
+                'thousandsSeparator' => (string) ($moneyLocale['mon_thousands_sep'] ?? ''),
+                'decimalPoint' => (string) ($moneyLocale['mon_decimal_point'] ?? '.'),
+                'moneyGrouping' => $moneyLocale['mon_grouping'] ?? [],
+            ],
+            'csrfToken' => CSRFUtils::generateToken('family_wizard'),
+        ],
+    ];
+
+    return $renderer->render($response, 'family-wizard.php', $pageArgs);
+}
+
+/**
  * Display a "family not found" error page for an invalid family ID.
  *
  * @param Request $request HTTP request
@@ -181,7 +274,7 @@ function viewFamilyNotFound(Request $request, Response $response, array $args): 
  *
  * @param Request $request HTTP request
  * @param Response $response HTTP response
- * @param array $args Route arguments (id = family ID)
+ * @param array<string, mixed> $args Route arguments (id = family ID)
  * @return Response Rendered family profile page or redirect if not found
  */
 function viewFamily(Request $request, Response $response, array $args): Response
@@ -253,12 +346,17 @@ function viewFamily(Request $request, Response $response, array $args): Response
                 ->distinct()
                 ->find()
                 ->toArray();
-            $unique = array_unique(array_map('intval', array_filter($fyids, fn($v) => $v !== null && $v !== 0)));
+            $unique = array_unique(array_map(intval(...), array_filter($fyids, fn($v): bool => $v !== null && $v !== 0)));
             rsort($unique);
             return $unique;
         })(),
         'taxYears' => [],
     ];
+
+    if (AuthenticationManager::getCurrentUser()->isEditRecordsEnabled()) {
+        $pageArgs['addressSuggestion'] = (new AddressSuggestionService())->pendingFor($family);
+        $pageArgs['addressSuggestionToken'] = CSRFUtils::generateToken();
+    }
 
     // Sign-in status under each member, for staff who edit records
     if (AuthenticationManager::getCurrentUser()->isEditRecordsEnabled() && SystemConfig::getBooleanValue('bMemberSignIn')) {

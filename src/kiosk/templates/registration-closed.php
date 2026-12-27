@@ -2,6 +2,11 @@
 
 use ChurchCRM\dto\SystemURLs;
 
+// This page renders before the kiosk app (and any routing) exists, so pin the
+// route instead of letting PageTelemetry fall back to the server-derived path.
+$_telemetryRoute = '/kiosk/registration-closed';
+require_once __DIR__ . '/../../Include/PageTelemetry.php';
+
 ?>
 <!DOCTYPE html>
 <html lang="en">

@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { removeCalendarFeed } from "../../../support/member-sign-in-fixtures";
+
 /**
  * Member Portal — the calendar page (MP5, #9866).
  *
@@ -164,6 +166,10 @@ describe("Member Portal calendar", () => {
     });
 
     describe("Subscribing to the calendar", () => {
+        before(() => {
+            removeCalendarFeed(100);
+        });
+
         it("Offers a Subscribe button above the calendar, one checkbox per shared calendar, and a feed address after saving", () => {
             setVisibleCalendars([
                 { type: "calendar", id: CHURCH_CALENDAR_ID },
@@ -195,6 +201,8 @@ describe("Member Portal calendar", () => {
                 });
 
             cy.get("#portal-calendar-subscribe-copy").should("be.visible");
+            cy.contains("Copy this address now. It cannot be shown again.").should("be.visible");
+            cy.get("#portal-calendar-subscribe-hidden-hint").should("not.be.visible");
 
             // Over plain http there is no one-tap link: macOS and iOS Calendar
             // rewrite webcal:// to https:// and never fall back, so the link
@@ -210,6 +218,13 @@ describe("Member Portal calendar", () => {
             );
 
             cy.get("#portal-calendar-subscribe-reset").should("be.visible");
+
+            cy.get("#portal-calendar-subscribe-url").invoke("val").then((issued) => {
+                cy.intercept("PUT", "**/api/portal/calendar/subscription").as("saveAgain");
+                cy.get("#portal-calendar-subscribe-save").click();
+                cy.wait("@saveAgain").its("response.body.url").should("be.null");
+                cy.get("#portal-calendar-subscribe-url").should("be.visible").and("have.value", issued);
+            });
         });
 
         it("Remembers the calendars that were ticked", () => {
@@ -223,12 +238,37 @@ describe("Member Portal calendar", () => {
             cy.get("#portal-calendar-subscribe").click();
             cy.get(`#portal-calendar-subscribe-choices input[value="system:${BIRTHDAYS_CALENDAR_ID}"]`).uncheck();
             cy.get("#portal-calendar-subscribe-save").click();
-            cy.get("#portal-calendar-subscribe-url", { timeout: 10000 }).should("be.visible");
+            cy.contains("#portal-calendar-subscribe-notice", "Your calendar subscription was saved.", { timeout: 10000 }).should("be.visible");
 
             cy.reload();
             cy.get("#portal-calendar-subscribe").click();
             cy.get(`#portal-calendar-subscribe-choices input[value="calendar:${CHURCH_CALENDAR_ID}"]`).should("be.checked");
             cy.get(`#portal-calendar-subscribe-choices input[value="system:${BIRTHDAYS_CALENDAR_ID}"]`).should("not.be.checked");
+        });
+
+        it("Does not show a saved address again, and gives a new one on Reset link", () => {
+            setVisibleCalendars([{ type: "calendar", id: CHURCH_CALENDAR_ID }]);
+            loginAsMember();
+
+            cy.visit("/portal/calendar");
+            cy.get("#portal-calendar-subscribe").click();
+            cy.get("#portal-calendar-subscribe-save").click();
+            cy.contains("#portal-calendar-subscribe-notice", "Your calendar subscription was saved.", { timeout: 10000 }).should("be.visible");
+
+            cy.get("#portal-calendar-subscribe-url").should("not.be.visible").and("have.value", "");
+            cy.contains(
+                "#portal-calendar-subscribe-hidden-hint",
+                "Your calendar address cannot be shown again. To get a new one, reset the link. The old address stops working right away.",
+            ).should("be.visible");
+
+            cy.get("#portal-calendar-subscribe-reset").should("be.visible").click();
+            cy.get("#portal-calendar-reset-confirm").should("be.visible").click();
+            cy.contains("#portal-calendar-subscribe-notice", "You have a new calendar address. The old one no longer works.").should("be.visible");
+            cy.get("#portal-calendar-subscribe-url")
+                .should("be.visible")
+                .invoke("val")
+                .should("match", /\/api\/public\/portal-calendar\/[0-9a-f]{64}\/calendar\.ics$/);
+            cy.get("#portal-calendar-subscribe-hidden-hint").should("not.be.visible");
         });
     });
 

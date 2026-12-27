@@ -18,6 +18,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
 /**
  * Render a plugin card with inline settings.
+ *
+ * @param array<string, mixed> $plugin
  */
 function renderPluginCard(array $plugin, string $rootPath, string $nonce): void {
     $pluginId = htmlspecialchars($plugin['id']);
@@ -276,7 +278,7 @@ function renderPluginCard(array $plugin, string $rootPath, string $nonce): void 
                                     <?php endforeach; ?>
                                 </select>
                             <?php elseif ($settingType === 'multiselect' && !empty($setting['options'])): ?>
-                                <?php $selectedValues = !empty($settingValue) ? array_map('trim', explode(',', $settingValue)) : []; ?>
+                                <?php $selectedValues = !empty($settingValue) ? array_map(trim(...), explode(',', $settingValue)) : []; ?>
                                 <select class="form-select plugin-setting"
                                         id="<?= $pluginId ?>-<?= $settingKey ?>"
                                         data-setting-key="<?= $settingKey ?>"
@@ -295,7 +297,7 @@ function renderPluginCard(array $plugin, string $rootPath, string $nonce): void 
                             <?php elseif ($settingType === 'checkboxes' && !empty($setting['options'])): ?>
                                 <?php
                                     $defaultValues = (!empty($setting['default']) && is_array($setting['default'])) ? $setting['default'] : [];
-                                    $selectedValues = !empty($settingValue) ? array_map('trim', explode(',', $settingValue)) : $defaultValues;
+                                    $selectedValues = !empty($settingValue) ? array_map(trim(...), explode(',', $settingValue)) : $defaultValues;
                                 ?>
                                 <div class="d-flex flex-wrap gap-3 mt-1">
                                     <?php foreach ($setting['options'] as $idx => $opt):
@@ -626,15 +628,15 @@ $(document).ready(function() {
         
         // Summary - translate via i18next
         if (helpData.summary) {
-            contentHtml += '<p class="lead">' + escapeHtml(i18next.t(helpData.summary)) + '</p>';
+            contentHtml += '<p class="lead">' + window.CRM.escapeHtml(i18next.t(helpData.summary)) + '</p>';
         }
         
         // Sections - translate titles and content
         if (helpData.sections && helpData.sections.length > 0) {
             helpData.sections.forEach(function(section) {
                 contentHtml += '<div class="card-secondary mb-3">';
-                contentHtml += '<div class="card-header"><h6 class="mb-0">' + escapeHtml(i18next.t(section.title)) + '</h6></div>';
-                contentHtml += '<div class="card-body"><p class="mb-0 admin-pre-line">' + escapeHtml(i18next.t(section.content)) + '</p></div>';
+                contentHtml += '<div class="card-header"><h6 class="mb-0">' + window.CRM.escapeHtml(i18next.t(section.title)) + '</h6></div>';
+                contentHtml += '<div class="card-body"><p class="mb-0 admin-pre-line">' + window.CRM.escapeHtml(i18next.t(section.content)) + '</p></div>';
                 contentHtml += '</div>';
             });
         }
@@ -643,8 +645,8 @@ $(document).ready(function() {
         if (helpData.links && helpData.links.length > 0) {
             contentHtml += '<div class="mt-3"><strong>' + i18next.t('Helpful Links') + ':</strong><ul class="mb-0">';
             helpData.links.forEach(function(link) {
-                contentHtml += '<li><a href="' + escapeHtml(link.url) + '" target="_blank" rel="noopener noreferrer">';
-                contentHtml += escapeHtml(i18next.t(link.label)) + ' <i class="fa-solid fa-arrow-up-right-from-square fa-xs"></i></a></li>';
+                contentHtml += '<li><a href="' + window.CRM.escapeAttribute(link.url) + '" target="_blank" rel="noopener noreferrer">';
+                contentHtml += window.CRM.escapeHtml(i18next.t(link.label)) + ' <i class="fa-solid fa-arrow-up-right-from-square fa-xs"></i></a></li>';
             });
             contentHtml += '</ul></div>';
         }
@@ -658,14 +660,6 @@ $(document).ready(function() {
         $('#pluginHelpModal').modal('show');
     });
     
-    // Helper function to escape HTML
-    function escapeHtml(text) {
-        if (!text) return '';
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
-    }
-
     // Enable/Disable plugin
     $('.btn-plugin-toggle').on('click', function(e) {
         e.stopPropagation();
@@ -804,7 +798,7 @@ $(document).ready(function() {
         resultDiv
             .removeClass('alert-success alert-danger')
             .addClass('alert ' + alertClass)
-            .html('<i class="fa-solid ' + icon + ' me-1"></i>' + escapeHtml(message))
+            .html('<i class="fa-solid ' + icon + ' me-1"></i>' + window.CRM.escapeHtml(message))
             .show();
     }
 
@@ -970,8 +964,8 @@ $(document).ready(function() {
     // ─────────────────────────────────────────────────────────────
     function approvedActionHtml(entry) {
         const installed = entry.installedVersion;
-        const id = $('<div>').text(entry.id || '').html();
-        const url = $('<div>').text(entry.downloadUrl || '').html();
+        const id = window.CRM.escapeAttribute(entry.id || '');
+        const url = window.CRM.escapeAttribute(entry.downloadUrl || '');
         if (installed && !entry.upgradeAvailable) {
             return '<span class="badge bg-green-lt text-green"><?= addslashes(gettext('Installed')) ?></span>';
         }
@@ -996,7 +990,7 @@ $(document).ready(function() {
             const perms = entry.permissions || [];
             const permsHtml = perms.length
                 ? '<div class="mt-2">' + perms.map(function(p) {
-                      return '<span class="badge bg-secondary-lt text-secondary me-1">' + $('<div>').text(p).html() + '</span>';
+                      return '<span class="badge bg-secondary-lt text-secondary me-1">' + window.CRM.escapeHtml(p) + '</span>';
                   }).join('') + '</div>'
                 : '';
             const author = (entry.author || '').trim();
@@ -1004,24 +998,24 @@ $(document).ready(function() {
             const homepageLink = /^https:\/\//i.test(homepageUrl)
                 ? $('<a target="_blank" rel="noopener noreferrer"></a>').attr('href', homepageUrl).text('<?= addslashes(gettext('Homepage')) ?>').prop('outerHTML')
                 : '';
-            const metaParts = [author ? $('<div>').text(author).html() : '', homepageLink].filter(Boolean);
+            const metaParts = [author ? window.CRM.escapeHtml(author) : '', homepageLink].filter(Boolean);
             const metaHtml = metaParts.length
                 ? '<div class="mt-1 small text-body-secondary">' + metaParts.join(' · ') + '</div>'
                 : '';
             const notesHtml = entry.notes
-                ? '<div class="mt-2 small text-body-secondary fst-italic">' + $('<div>').text(entry.notes).html() + '</div>'
+                ? '<div class="mt-2 small text-body-secondary fst-italic">' + window.CRM.escapeHtml(entry.notes) + '</div>'
                 : '';
             return '' +
-                '<div class="card" data-approved-plugin-id="' + $('<div>').text(entry.id || '').html() + '">' +
+                '<div class="card" data-approved-plugin-id="' + window.CRM.escapeAttribute(entry.id || '') + '">' +
                 '  <div class="card-body">' +
                 '    <div class="d-flex align-items-start gap-3">' +
                 '      <div class="flex-grow-1">' +
                 '        <div class="d-flex align-items-center flex-wrap gap-1 mb-1">' +
-                '          <strong>' + $('<div>').text(entry.name || entry.id).html() + '</strong>' +
-                '          <span class="badge bg-azure-lt text-azure">v' + $('<div>').text(entry.version || '').html() + '</span>' +
-                '          <span class="badge ' + riskClass + '">' + $('<div>').text(risk).html() + ' <?= addslashes(gettext('risk')) ?></span>' +
+                '          <strong>' + window.CRM.escapeHtml(entry.name || entry.id) + '</strong>' +
+                '          <span class="badge bg-azure-lt text-azure">v' + window.CRM.escapeHtml(entry.version || '') + '</span>' +
+                '          <span class="badge ' + riskClass + '">' + window.CRM.escapeHtml(risk) + ' <?= addslashes(gettext('risk')) ?></span>' +
                 '        </div>' +
-                '        <div>' + $('<div>').text(entry.riskSummary || '').html() + '</div>' +
+                '        <div>' + window.CRM.escapeHtml(entry.riskSummary || '') + '</div>' +
                 permsHtml +
                 metaHtml +
                 notesHtml +
@@ -1144,7 +1138,7 @@ $(document).ready(function() {
                 const msg = (xhr.responseJSON && xhr.responseJSON.message)
                     ? xhr.responseJSON.message
                     : "<?= addslashes(gettext('Install failed')) ?>";
-                $('#installFromUrlResult').html('<div class="alert alert-danger">' + $('<div>').text(msg).html() + '</div>');
+                $('#installFromUrlResult').html('<div class="alert alert-danger">' + window.CRM.escapeHtml(msg) + '</div>');
                 $btn.prop('disabled', false).html('<i class="fa-solid fa-download me-1"></i><?= addslashes(gettext('Install Unverified')) ?>');
             }
         });

@@ -114,13 +114,20 @@ function writeChangelogFile(tag, title, body, publishedAt, force) {
     return;
   }
 
+  const content = formatReleaseNotes(title, body, publishedAt);
+  fs.writeFileSync(dest, content); // lgtm[js/file-system-race] Only runs in GitHub Actions; race/symlink risk accepted in trusted CI environment
+  console.log(`Wrote changelog/${tag}.md`);
+}
+
+function formatReleaseNotes(title, body, publishedAt) {
+  const notes = body.replace(/\r\n?/g, '\n').trim();
   const dt          = new Date(publishedAt);
   const releaseDate = dt.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 
   // Skill-written notes already open with their own H1 and release date;
   // prepending another pair duplicated both (see changelog/7.7.0.md).
-  const content = /^#\s/.test(body.trim())
-    ? `${body.trim()}\n`
+  return /^#\s/.test(notes)
+    ? `${notes}\n`
     : [
         `# ${title}`,
         '',
@@ -128,12 +135,9 @@ function writeChangelogFile(tag, title, body, publishedAt, force) {
         '',
         '---',
         '',
-        body.trim(),
+        notes,
         '',
       ].join('\n');
-
-  fs.writeFileSync(dest, content); // lgtm[js/file-system-race] Only runs in GitHub Actions; race/symlink risk accepted in trusted CI environment
-  console.log(`Wrote changelog/${tag}.md`);
 }
 
 function updateChangelogIndex(tag, publishedAt, highlights) {
@@ -188,4 +192,8 @@ async function main() {
   console.log('Done.');
 }
 
-main().catch(err => { console.error(err.message); process.exit(1); });
+if (require.main === module) {
+  main().catch(err => { console.error(err.message); process.exit(1); });
+}
+
+module.exports = { formatReleaseNotes };

@@ -38,6 +38,7 @@ enum SignInReason: string
     case TOO_MANY_CODES = 'too_many_codes';
     case DEVICE_REMOVED = 'device_removed';
     case DEVICE_EXPIRED = 'device_expired';
+    case DEVICE_TOKEN_REUSED = 'device_token_reused';
     case PASSKEY_UNKNOWN = 'passkey_unknown';
     case PASSKEY_INVALID = 'passkey_invalid';
     case STAFF_ACCOUNT = 'staff_account';
@@ -75,6 +76,7 @@ enum SignInReason: string
             self::TOO_MANY_CODES => gettext('Too many wrong codes'),
             self::DEVICE_REMOVED => gettext('Their remembered device was signed out'),
             self::DEVICE_EXPIRED => gettext('Their remembered device had expired'),
+            self::DEVICE_TOKEN_REUSED => gettext('Its remembered device was used twice'),
             self::PASSKEY_UNKNOWN => gettext('The passkey is not on record, or was removed'),
             self::PASSKEY_INVALID => gettext('The passkey could not be verified'),
             self::STAFF_ACCOUNT => gettext('They have a staff account'),

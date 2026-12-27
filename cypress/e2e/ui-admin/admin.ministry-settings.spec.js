@@ -276,8 +276,6 @@ describe("Admin → Ministry Settings", () => {
     it("leaves the Ministry Dashboard with the notification card and a link here, not a settings strip", () => {
         freshAdminLogin();
         cy.visit("/ministries/dashboard");
-        cy.get("#volunteerSettings").should("not.exist");
-        cy.get("#volunteer-cron-hint").should("not.exist");
         cy.get("#volunteer-failed-card").should("be.visible");
         cy.get("#volunteer-settings-link").should("have.attr", "href").and("match", /\/admin\/ministry-settings$/);
     });

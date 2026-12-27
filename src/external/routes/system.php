@@ -2,6 +2,7 @@
 
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\DatabaseVersionService;
+use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Utils\VersionUtils;
 use Slim\Routing\RouteCollectorProxy;
@@ -60,6 +61,12 @@ $app->get('/limited-access', function (Request $request, Response $response): Re
         $dbVersion = VersionUtils::getDBVersion();
         $softwareVersion = VersionUtils::getInstalledVersion();
 
+        if (empty($errorMessage) && $softwareVersion === $dbVersion && !empty($_SESSION[InstallSetupService::CHURCHINFO_MOVE_SESSION_KEY])) {
+            $counts = InstallSetupService::getChurchInfoMoveCounts();
+            unset($_SESSION[InstallSetupService::CHURCHINFO_MOVE_SESSION_KEY], $_SESSION['dbUpgradePending']);
+            return $renderer->render($response, 'churchinfo-move-complete.php', ['counts' => $counts]);
+        }
+
         if (empty($errorMessage) && !empty($_SESSION['dbUpgradePending']) && version_compare($softwareVersion, $dbVersion, '>')) {
             $response = $response->withHeader('Cache-Control', 'no-store')
                 ->withHeader('Refresh', '1; url=' . SystemURLs::getRootPath() . '/external/system/db-upgrade');
@@ -76,10 +83,12 @@ $app->get('/limited-access', function (Request $request, Response $response): Re
             return $response->withHeader('Location', SystemURLs::getRootPath() . '/')->withStatus(302);
         }
 
-        try {
-            TelemetryService::captureVersionMismatch($dbVersion, empty($errorMessage) ? 'database_newer' : 'upgrade_failed');
-        } catch (\Throwable) {
-            // Reporting must never hide this page.
+        if (empty($errorMessage)) {
+            try {
+                TelemetryService::captureVersionMismatch($dbVersion);
+            } catch (\Throwable) {
+                // Reporting must never hide this page.
+            }
         }
 
         $pageArgs = [

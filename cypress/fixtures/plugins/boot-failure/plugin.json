@@ -1,0 +1,14 @@
+{
+  "id": "boot-failure",
+  "name": "Boot Failure",
+  "description": "Cypress fixture plugin: boots at 1.x and throws while booting from 2.0.0.",
+  "version": "1.0.0",
+  "author": "ChurchCRM Team",
+  "type": "community",
+  "minimumCRMVersion": "7.0.0",
+  "mainClass": "ChurchCRM\\Plugins\\BootFailure\\BootFailurePlugin",
+  "dependencies": [],
+  "settings": [],
+  "menuItems": [],
+  "hooks": []
+}

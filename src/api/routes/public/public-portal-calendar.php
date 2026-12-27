@@ -20,7 +20,8 @@ use Slim\Routing\RouteCollectorProxy;
  * --------
  * The token is a **bearer secret**: 32 random bytes as hex, minted when the
  * member first saves a selection and rotated by "Reset link" on the portal
- * calendar page, which retires the old address at once. Holding it is
+ * calendar page, which retires the old address at once. Only its SHA-256 is
+ * stored, so a copy of the database opens no feed. Holding it is
  * equivalent to read access to the calendars that member ticked — including
  * the virtual Birthdays and Anniversaries calendars when an administrator has
  * chosen to share those, which is exactly why that choice is deliberate and
@@ -74,6 +75,7 @@ $app->group('/public/portal-calendar', function (RouteCollectorProxy $group): vo
  *     ),
  *     @OA\Response(response=404, description="Unknown token, a token that has been reset, or a person who may no longer sign in")
  * )
+ * @param array<string, mixed> $args
  */
 function getPortalCalendarFeed(Request $request, Response $response, array $args): Response
 {

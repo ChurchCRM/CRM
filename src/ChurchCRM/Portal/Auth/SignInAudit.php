@@ -25,8 +25,8 @@ use Throwable;
  */
 final class SignInAudit
 {
-    private const TEXT_LIMIT = 255;
-    private const IP_LIMIT = 45;
+    private const int TEXT_LIMIT = 255;
+    private const int IP_LIMIT = 45;
 
     /**
      * @return int|null the new row's id, or null when it could not be written

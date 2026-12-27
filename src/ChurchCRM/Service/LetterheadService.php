@@ -24,7 +24,11 @@ class LetterheadService
 
     public static function getPath(): string
     {
-        return SystemURLs::getImagesRoot() . '/' . self::FILENAME;
+        $path = SystemURLs::getImagesRoot() . '/' . self::FILENAME;
+        // Write through a symlink so the atomic rename keeps the link.
+        $target = is_link($path) ? readlink($path) : false;
+
+        return is_string($target) && str_starts_with($target, '/') ? $target : $path;
     }
 
     public static function hasUploaded(): bool

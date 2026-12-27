@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { createPersonInEditor } from "../../../../support/person-editor";
+
 /**
  * Volunteer v2 — a team linked to a Sunday School class (D23, design §2.4, §2.7).
  *
@@ -44,6 +46,7 @@ let plainGroup = 0;
 let positionLead = 0;
 let positionHelper = 0;
 let otherTeamPosition = 0;
+let deletedTeacher = 0;
 
 function dbOk(sql, params = []) {
     return cy.dbQuery(sql, params).then((result) => {
@@ -181,6 +184,9 @@ describe("Volunteer v2 — a team linked to a Sunday School class (D23)", () => 
 
     after(() => {
         cleanupFixtures();
+        if (deletedTeacher) {
+            cy.cleanupPeople([deletedTeacher]);
+        }
     });
 
     describe("linking", () => {
@@ -336,6 +342,17 @@ describe("Volunteer v2 — a team linked to a Sunday School class (D23)", () => 
             });
             roleOf(classA, PERSON_TEACHER).should("eq", TEACHER);
             roleOf(classA, PERSON_STUDENT).should("eq", STUDENT);
+        });
+
+        it("still deletes a person who teaches the class", () => {
+            createPersonInEditor({ FirstName: "Deleted", LastName: `${PREFIX} Teacher`, Gender: 1, Classification: 1, Family: 0 }).then((personId) => {
+                deletedTeacher = personId;
+                const members = () => admin("GET", `${GROUPS_URL}/${classA}/members`).its("body.Person2group2roleP2g2rs");
+                grant(positionLead, personId);
+                members().should((rows) => expect(rows.find((m) => m.PersonId === personId)).to.include({ RoleId: TEACHER }));
+                admin("DELETE", `/api/person/${personId}`, null);
+                members().should((rows) => expect(rows.map((m) => m.PersonId)).to.not.include(personId));
+            });
         });
 
         it("refuses to rename or delete the Teacher role, or to change the class's type", () => {

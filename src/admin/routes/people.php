@@ -30,7 +30,7 @@ $app->get('/people', function (Request $request, Response $response): Response {
             'iGradePromotionMonth', 'iGradePromotionDay',
         ]],
         'peopleMap' => [gettext('Map Settings'), 'fa-solid fa-map', [
-            'iMapZoom', 'bHideLatLon', 'sGeocoderProviders',
+            'iMapZoom', 'bHideLatLon', 'sGeocoderProviders', 'bSuggestAddressCorrections',
         ]],
         'peopleDirectory' => [gettext('Directory'), 'fa-solid fa-address-book', [
             'sDirectoryDisclaimer1', 'sDirectoryDisclaimer2',
@@ -64,6 +64,7 @@ $app->get('/people', function (Request $request, Response $response): Response {
         'iMapZoom'                             => gettext('Default Map View'),
         'bHideLatLon'                          => gettext('Hide Latitude/Longitude'),
         'sGeocoderProviders'                   => gettext('Geocoding services'),
+        'bSuggestAddressCorrections'           => gettext('Suggest address corrections from geocoding'),
         'sDear'                                => gettext('Greeting'),
         'sConfirmSincerely'                    => gettext('Closing'),
         'sConfirmSigner'                       => gettext('Signer'),
@@ -110,10 +111,10 @@ $app->get('/people', function (Request $request, Response $response): Response {
                 );
             }
             if ($setting['name'] === 'sNewPersonNotificationRecipientIDs') {
-                $ids = array_filter(explode(',', SystemConfig::getValue($setting['name'])), 'is_numeric');
+                $ids = array_filter(explode(',', SystemConfig::getValue($setting['name'])), is_numeric(...));
                 $setting['type'] = 'persons';
                 $setting['selected'] = array_map(
-                    fn ($person) => ['id' => $person->getId(), 'text' => $person->getFullName()],
+                    fn ($person): array => ['id' => $person->getId(), 'text' => $person->getFullName()],
                     iterator_to_array(PersonQuery::create()->filterById($ids)->find()),
                 );
             }
@@ -156,6 +157,7 @@ $app->get('/people', function (Request $request, Response $response): Response {
             [gettext('Person Classifications'), '/admin/system/options?mode=classes', 'fa-tags'],
             [gettext('Person Properties'), '/people/properties/p', 'fa-person-half-dress'],
             [gettext('Person Custom Fields'), '/admin/people/custom-fields', 'fa-sliders'],
+            [gettext('Important Date Types'), '/admin/people/important-dates', 'fa-calendar-day'],
             [gettext('Grades'), '/admin/system/options?mode=grades', 'fa-graduation-cap'],
             [gettext('Family Roles'), '/admin/system/options?mode=famroles', 'fa-people-roof'],
             [gettext('Family Properties'), '/people/properties/f', 'fa-people-roof'],
@@ -164,6 +166,21 @@ $app->get('/people', function (Request $request, Response $response): Response {
     ];
 
     return $renderer->render($response, 'people.php', $pageArgs);
+});
+
+$app->get('/people/important-dates', function (Request $request, Response $response): Response {
+    $renderer = new PhpRenderer(__DIR__ . '/../views/');
+
+    return $renderer->render($response, 'important-date-types.php', [
+        'sRootPath'     => SystemURLs::getRootPath(),
+        'sPageTitle'    => gettext('Important Date Types'),
+        'sPageSubtitle' => gettext('Yearly dates your church records on people and families, such as baptisms and dedications'),
+        'aBreadcrumbs'  => PageHeader::breadcrumbs([
+            [gettext('People'), '/people/dashboard'],
+            [gettext('People Settings'), '/admin/people'],
+            [gettext('Important Date Types')],
+        ]),
+    ]);
 });
 
 /**

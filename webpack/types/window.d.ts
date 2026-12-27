@@ -146,10 +146,14 @@ interface CRMPersonActionMenuOptions {
   extraItems?: CRMActionMenuItem[];
   /** Leave out Delete, for lists that manage a relationship rather than the person. */
   omitDelete?: boolean;
+  /** Prepend an Approve item (needs the editRecords permission). */
+  needsReview?: boolean;
 }
 
 interface CRMFamilyActionMenuOptions {
   inCart?: boolean;
+  /** Prepend an Approve item (needs the editRecords permission). */
+  needsReview?: boolean;
 }
 
 interface CRMEventActionMenuOptions {
@@ -314,6 +318,9 @@ interface CRMNamespace {
         },
   ) => void;
   root?: string;
+  timerJobsMinIntervalMinutes?: number;
+  permissions?: { editRecords?: boolean };
+  localesLoaded?: boolean;
   /** ChurchCRM's configured locale, e.g. `en_US` (src/Include/Header.php). */
   locale?: string;
   /** A fresh panel per container, for pages with several. */
@@ -373,6 +380,14 @@ interface CRMNamespace {
    * "CRM.localesReady" event — the ordering hook other modules should use before
    * calling i18next.t() on page load. */
   onLocalesReady?: (callback: () => void) => void;
+  /** Created by src/skin/js/cart.js on DOM ready. */
+  cartManager?: {
+    updateCartDropdown(personIds: number[]): void;
+    animateCartIcon(): void;
+    refreshCartCount(): PromiseLike<unknown>;
+  };
+  /** Header badge loaders, installed by webpack/common/header-badges.ts. */
+  dashboard?: { loadEventCounters?: () => unknown; loadSelfRegisterPendingCount?: () => unknown };
   comm?: {
     emailSendingEnabled?: boolean;
     /** Closing pre-filled at the end of a new composer message ("Sincerely,\nSigner"). */

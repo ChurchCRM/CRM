@@ -18,6 +18,10 @@ jobs:
       cancel-in-progress: false
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts/maintainer
+          filter: blob:none
+          persist-credentials: false
       - name: Delete branches without open PRs
         env:
           GH_TOKEN: ${{ github.token }}

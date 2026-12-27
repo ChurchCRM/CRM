@@ -49,6 +49,10 @@ class AuthMiddleware implements MiddlewareInterface
                         'path' => $request->getUri()->getPath(),
                         'method' => $request->getMethod()
                     ]);
+                    // A valid key whose user must finish a forced step carries that step's message.
+                    if (isset($authenticationResult->message)) {
+                        return SlimUtils::renderErrorJSON(new Response(), $authenticationResult->message, [], 403);
+                    }
                     $response = new Response();
                     $errorBody = json_encode(SlimUtils::buildErrorPayload(gettext('Invalid API key'), 401));
                     $response->getBody()->write($errorBody);
@@ -96,7 +100,9 @@ class AuthMiddleware implements MiddlewareInterface
                 $logger = LoggerUtils::getAppLogger();
                 $logger->warning('No authenticated user or session', [
                     'path' => $request->getUri()->getPath(),
-                    'method' => $request->getMethod()
+                    'method' => $request->getMethod(),
+                    // Every signed-out visit logs this; it is not a fault.
+                    'telemetry' => false,
                 ]);
 
                 // Check if this is a browser request - redirect to login instead of JSON error

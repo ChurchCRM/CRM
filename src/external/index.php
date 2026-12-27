@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../Include/LoadConfigs.php';
 
+use ChurchCRM\Slim\RouteCache;
 use ChurchCRM\Slim\Middleware\CorsMiddleware;
 use ChurchCRM\Slim\Middleware\VersionMiddleware;
 use ChurchCRM\Slim\SlimUtils;
@@ -13,7 +14,7 @@ use Slim\Factory\AppFactory;
 //           '/churchcrm' + '/external' = '/churchcrm/external' (subdirectory install)
 $basePath = SlimUtils::getBasePath('/external');
 
-$app = AppFactory::create();
+$GLOBALS['app'] = $app = AppFactory::create();
 $app->setBasePath($basePath);
 
 $app->addBodyParsingMiddleware();
@@ -32,4 +33,5 @@ require __DIR__ . '/routes/calendar.php';
 require __DIR__ . '/routes/system.php';
 
 // Run app
+RouteCache::configure($app);
 $app->run();

@@ -67,7 +67,7 @@ class CsvExportService
     /** Limits the hand-built person_per query to the ids the ORM calls active. */
     private static function activePeopleSql(): string
     {
-        $ids = array_map('intval', PersonQuery::create()->filterByActive()->select('Id')->find()->toArray());
+        $ids = array_map(intval(...), PersonQuery::create()->filterByActive()->select('Id')->find()->toArray());
 
         return $ids === [] ? ' AND 1 = 0 ' : ' AND per_ID IN (' . implode(',', $ids) . ') ';
     }
@@ -430,9 +430,9 @@ class CsvExportService
             if ($sFormat === 'rollup') {
                 // UNION query uses $sWhereExt three times → bind params three times in sequence
                 $rsLabelsToWrite = self::select(
-                    "(SELECT *, 0 AS memberCount, per_LastName AS SortMe FROM $sPerTable $sJoinFamTable WHERE per_fam_ID = 0 $sWhereExt)
-                UNION (SELECT *, COUNT(*) AS memberCount, fam_Name AS SortMe FROM $sPerTable $sJoinFamTable WHERE per_fam_ID > 0 $sWhereExt GROUP BY per_fam_ID HAVING memberCount = 1)
-                UNION (SELECT *, COUNT(*) AS memberCount, fam_Name AS SortMe FROM $sPerTable $sJoinFamTable WHERE per_fam_ID > 0 $sWhereExt GROUP BY per_fam_ID HAVING memberCount > 1) ORDER BY SortMe",
+                    "(SELECT *, 0 AS memberCount, per_LastName AS SortMe FROM $sPerTable $sJoinFamTable WHERE per_fam_ID IS NULL $sWhereExt)
+                UNION (SELECT *, COUNT(*) AS memberCount, fam_Name AS SortMe FROM $sPerTable $sJoinFamTable WHERE per_fam_ID IS NOT NULL $sWhereExt GROUP BY per_fam_ID HAVING memberCount = 1)
+                UNION (SELECT *, COUNT(*) AS memberCount, fam_Name AS SortMe FROM $sPerTable $sJoinFamTable WHERE per_fam_ID IS NOT NULL $sWhereExt GROUP BY per_fam_ID HAVING memberCount > 1) ORDER BY SortMe",
                     array_merge($whereParams, $whereParams, $whereParams)
                 );
             } else {

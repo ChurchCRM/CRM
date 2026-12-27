@@ -15,20 +15,21 @@ use ChurchCRM\Utils\InputUtils;
  */
 class AdvancedDepositService
 {
-    private const SORTS = ['deposit', 'fund', 'family'];
-    private const DETAIL_LEVELS = ['detail', 'medium', 'summary'];
+    private const array SORTS = ['deposit', 'fund', 'family'];
+    private const array DETAIL_LEVELS = ['detail', 'medium', 'summary'];
 
     /** Check-column text for non-check payments; one entry per method that differs from its code. */
-    private const METHOD_LABELS = ['CREDITCARD' => 'CREDIT', 'BANKDRAFT' => 'DRAFT'];
+    private const array METHOD_LABELS = ['CREDITCARD' => 'CREDIT', 'BANKDRAFT' => 'DRAFT'];
 
     /** Grouping levels per sort: the outer group, then the group inside it. */
-    private const LEVELS = [
+    private const array LEVELS = [
         'deposit' => ['depId', 'fundId'],
         'fund' => ['fundId', 'famId'],
         'family' => ['famId', 'fundId'],
     ];
 
     /**
+     * @param array<string, mixed> $query
      * @return array{sort: string, detail: string, datetype: string, dateStart: string, dateEnd: string, depositId: int, fundIds: int[], familyIds: int[], classIds: int[], methods: string[]}
      */
     public static function criteriaFromQuery(array $query): array
@@ -69,6 +70,7 @@ class AdvancedDepositService
     /**
      * One entry per payment, in the order the sort asks for.
      *
+     * @param array<string, mixed> $criteria
      * @return array<int, array<string, int|string>>
      */
     public static function records(array $criteria): array
@@ -107,6 +109,7 @@ class AdvancedDepositService
                 'depId' => (int) $pledge->getDepId(),
                 'depDate' => $depositDate,
                 'checkNo' => (string) $pledge->getCheckNo(),
+                'transferReference' => (string) $pledge->getTransferReference(),
                 'fundId' => (int) $pledge->getFundId(),
                 'fundName' => (string) ($pledge->getVirtualColumn('FundName') ?? '') ?: gettext('Undesignated'),
             ];
@@ -119,6 +122,7 @@ class AdvancedDepositService
      * Template data: groups with preformatted rows and totals.
      *
      * @param array<int, array<string, int|string>> $records
+     * @param array<string, mixed> $criteria
      */
     public static function document(array $records, array $criteria): array
     {
@@ -171,12 +175,12 @@ class AdvancedDepositService
      */
     public static function csv(array $records): array
     {
-        $headers = ['fam_ID', 'fam_Name', 'fam_Address1', 'fam_Address2', 'fam_City', 'fam_State', 'fam_Zip', 'fam_Country', 'plg_date', 'plg_amount', 'plg_method', 'plg_comment', 'plg_depID', 'plg_CheckNo', 'fun_ID', 'fun_Name', 'dep_Date'];
+        $headers = ['fam_ID', 'fam_Name', 'fam_Address1', 'fam_Address2', 'fam_City', 'fam_State', 'fam_Zip', 'fam_Country', 'plg_date', 'plg_amount', 'plg_method', 'plg_comment', 'plg_depID', 'plg_CheckNo', 'fun_ID', 'fun_Name', 'dep_Date', 'plg_TransferReference'];
         $rows = [];
         foreach ($records as $r) {
             $rows[] = [
                 $r['famId'], $r['famName'], $r['address1'], $r['address2'], $r['city'], $r['state'], $r['zip'], $r['country'],
-                $r['date'], number_format($r['cents'] / 100, 2, '.', ''), $r['method'], $r['memo'], $r['depId'] ?: '', $r['checkNo'], $r['fundId'], $r['fundName'], $r['depDate'],
+                $r['date'], number_format($r['cents'] / 100, 2, '.', ''), $r['method'], $r['memo'], $r['depId'] ?: '', $r['checkNo'], $r['fundId'], $r['fundName'], $r['depDate'], $r['transferReference'],
             ];
         }
 
@@ -201,7 +205,7 @@ class AdvancedDepositService
             }
         }
         foreach (['funds', 'family', 'classList', 'method'] as $key) {
-            if (isset($input[$key]) && (!is_array($input[$key]) || count(array_filter($input[$key], 'is_scalar')) !== count($input[$key]))) {
+            if (isset($input[$key]) && (!is_array($input[$key]) || count(array_filter($input[$key], is_scalar(...))) !== count($input[$key]))) {
                 return gettext('Invalid report filters.');
             }
             foreach ($input[$key] ?? [] as $value) {
@@ -273,10 +277,12 @@ class AdvancedDepositService
      */
     private static function row(array $r): array
     {
-        $isCheck = $r['method'] === 'CHECK';
-
         return [
-            'check' => $isCheck ? (string) $r['checkNo'] : (self::METHOD_LABELS[$r['method']] ?? (string) $r['method']),
+            'check' => match ($r['method']) {
+                'CHECK' => (string) $r['checkNo'],
+                'TRANSFER' => trim(gettext('Bank Transfer') . ' ' . $r['transferReference']),
+                default => self::METHOD_LABELS[$r['method']] ?? (string) $r['method'],
+            },
             'fund' => (string) $r['fundName'],
             'deposit' => $r['depId'] > 0 ? sprintf(gettext('Deposit #%d'), $r['depId']) . ' ' . DateTimeUtils::formatDate($r['depDate']) : '',
             'family' => self::label('famId', $r),
@@ -316,6 +322,7 @@ class AdvancedDepositService
     }
 
     /**
+     * @param array<string, mixed> $criteria
      * @return string[]
      */
     private static function summaryLines(array $criteria): array
@@ -356,6 +363,9 @@ class AdvancedDepositService
         return CurrencyFormatter::format($cents / 100);
     }
 
+    /**
+     * @param array<string, mixed> $query
+     */
     private static function scalar(array $query, string $key): string
     {
         return is_scalar($query[$key] ?? null) ? (string) $query[$key] : '';

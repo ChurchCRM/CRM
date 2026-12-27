@@ -40,21 +40,26 @@ class Photo
     // Heals that copy a file are capped per request, so the first render of a big list after
     // an upgrade cannot run past max_execution_time; the rest keep serving from their legacy
     // names and heal on a later request.
-    private const MAX_HEALS_PER_REQUEST = 50;
+    private const int MAX_HEALS_PER_REQUEST = 50;
 
     private static int $healsThisRequest = 0;
 
     /** @var array<string, array<int, string>> legacy {id}.Ext files with a non-lowercase extension, per photo type */
     private static array $mixedCaseLegacy = [];
 
-    private const GUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
+    private const string GUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD';
 
-    private string $photoType;
-    private int $id;
+    private readonly string $photoType;
+    private readonly int $id;
     private ?string $guid;
     private ?string $photoURI = null;
     private ?string $photoContentType = null;
     private bool $hasUploadedPhoto = false;
+
+    /** @var list<array{0: string, 1: string}>|null backup path, original path */
+    private ?array $stagedBackups = null;
+
+    private ?string $stagedDest = null;
 
     /**
      * Photos are stored as Images/{Person|Family}/{guid}.ext (#10195). There is no bulk
@@ -132,7 +137,7 @@ class Photo
                 'Family' => Family::storeGuidIfMissing($this->id),
                 default => null,
             };
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             return null;
         }
 
@@ -154,7 +159,7 @@ class Photo
                 'Family' => FamilyQuery::create()->filterById($id)->select('Guid')->findOne(),
                 default => null,
             };
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // A schema from before the GUID columns (mid-upgrade) still finds legacy-named photos.
             return null;
         }
@@ -517,26 +522,9 @@ class Photo
             unlink($this->photoURI);
         }
 
-        // A half-migrated or lazily healed install can hold the photo under both names,
-        // including more than one mixed-case extension (1.JPG and 1.Png) and a mixed-case
-        // GUID name. Scan the directory so every matching stem is removed; leaving one
-        // behind would let a later backup restore bring the deleted photo back (#12712).
-        $dir = SystemURLs::getImagesRoot() . '/' . $this->photoType;
-        $stems = $this->guid !== null ? [$this->guid, (string) $this->id] : [(string) $this->id];
-        if (is_dir($dir)) {
-            foreach (scandir($dir) ?: [] as $entry) {
-                if ($entry === '.' || $entry === '..') {
-                    continue;
-                }
-                $stem = pathinfo($entry, PATHINFO_FILENAME);
-                $ext = (string) pathinfo($entry, PATHINFO_EXTENSION);
-                if (in_array($stem, $stems, true) && ImageSupportUtils::isAllowedExtension($ext)) {
-                    $candidate = $dir . '/' . $entry;
-                    if (is_file($candidate)) {
-                        unlink($candidate);
-                    }
-                }
-            }
+        // Leaving one name behind would let a later backup restore bring the deleted photo back (#12712).
+        foreach ($this->photoFiles() as $file) {
+            unlink($file);
         }
         unset(self::$mixedCaseLegacy[$this->photoType][$this->id]);
 
@@ -557,6 +545,29 @@ class Photo
     }
 
     /**
+     * Every file holding this record's photo: a half-migrated or lazily healed install can
+     * hold it under the GUID and the record-number name, in more than one letter case.
+     *
+     * @return string[]
+     */
+    private function photoFiles(): array
+    {
+        $dir = SystemURLs::getImagesRoot() . '/' . $this->photoType;
+        $stems = $this->guid !== null ? [$this->guid, (string) $this->id] : [(string) $this->id];
+        $files = [];
+        foreach (@scandir($dir) ?: [] as $entry) {
+            $file = $dir . '/' . $entry;
+            if (in_array(pathinfo($entry, PATHINFO_FILENAME), $stems, true)
+                && ImageSupportUtils::isAllowedExtension((string) pathinfo($entry, PATHINFO_EXTENSION))
+                && is_file($file)) {
+                $files[] = $file;
+            }
+        }
+
+        return $files;
+    }
+
+    /**
      * Gives the uploaded photo to another record of the same type when that record has none,
      * then removes this record's photo files. Returns false, and removes nothing, when the
      * photo could not be moved.
@@ -568,7 +579,7 @@ class Photo
             $extension = pathinfo($this->photoURI, PATHINFO_EXTENSION);
             try {
                 $targetPath = $target->getStoragePath($extension);
-            } catch (\RuntimeException $e) {
+            } catch (\RuntimeException) {
                 return false;
             }
             if (!rename($this->photoURI, $targetPath)) {
@@ -577,6 +588,78 @@ class Photo
         }
 
         return $this->delete();
+    }
+
+    /**
+     * Copies this photo onto another record, setting aside a photo that record already has.
+     * The source file stays. restoreStagedCopy() undoes the copy; discardStagedBackup()
+     * drops the photo that was set aside once the copy should be kept.
+     */
+    public function stageCopyOnto(int $id): bool
+    {
+        if ($this->photoURI === null || !is_file($this->photoURI)) {
+            return false;
+        }
+
+        $target = new self($this->photoType, $id);
+        try {
+            $dest = $target->getStoragePath(pathinfo($this->photoURI, PATHINFO_EXTENSION));
+        } catch (\RuntimeException) {
+            return false;
+        }
+        $backups = [];
+        foreach ($target->photoFiles() as $existing) {
+            $backup = $existing . '.merge-bak';
+            if (!@rename($existing, $backup)) {
+                $this->restoreBackupList($backups);
+
+                return false;
+            }
+            $backups[] = [$backup, $existing];
+        }
+        if (!@copy($this->photoURI, $dest)) {
+            $this->restoreBackupList($backups);
+
+            return false;
+        }
+
+        $this->stagedBackups = $backups;
+        $this->stagedDest = $dest;
+
+        return true;
+    }
+
+    public function restoreStagedCopy(): void
+    {
+        if ($this->stagedDest !== null && is_file($this->stagedDest)) {
+            @unlink($this->stagedDest);
+        }
+        $this->restoreBackupList($this->stagedBackups ?? []);
+        $this->stagedBackups = null;
+        $this->stagedDest = null;
+    }
+
+    public function discardStagedBackup(): void
+    {
+        foreach ($this->stagedBackups ?? [] as [$backup]) {
+            if (is_file($backup)) {
+                @unlink($backup);
+            }
+        }
+        $this->stagedBackups = null;
+        $this->stagedDest = null;
+    }
+
+    /**
+     * @param list<array{0: string, 1: string}> $backups
+     */
+    private function restoreBackupList(array $backups): void
+    {
+        foreach ($backups as [$backup, $original]) {
+            if (is_file($backup)) {
+                @rename($backup, $original);
+            }
+        }
     }
 
     /**

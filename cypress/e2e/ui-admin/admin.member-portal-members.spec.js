@@ -104,7 +104,7 @@ describe("Admin → Member Portal members, audit, permissions and the person car
     });
 
     it("lists who may sign in and whose email needs attention, a page at a time", () => {
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.visit("/admin/member-portal#portal-members");
         cy.get("#portal-members").should("have.class", "active");
         cy.get('[data-count-for="may-sign-in"]').invoke("text").should("match", /^\d+$/);
@@ -132,7 +132,7 @@ describe("Admin → Member Portal members, audit, permissions and the person car
 
     it("confirms an unconfirmed moved address from the Email needs attention list", () => {
         markEmailUnconfirmed(14, "family_email");
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.visit("/admin/member-portal#portal-members");
         cy.get("#memberList-email-attention").click();
         cy.get('#memberListProblems [data-problem="email_unconfirmed"]').click();
@@ -154,7 +154,7 @@ describe("Admin → Member Portal members, audit, permissions and the person car
         cy.get("#portal-confirm-submit").click();
         cy.get(".portal-flash-success", { timeout: 10000 }).should("be.visible");
 
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.visit("/admin/member-portal#portal-members");
         cy.get("#memberList-families-confirmed").click();
         cy.get("#memberListTable tbody tr").first().should("contain.text", "Black").and("contain.text", "Lena Black").and("contain.text", "No Changes");
@@ -171,7 +171,7 @@ describe("Admin → Member Portal members, audit, permissions and the person car
     it("filters the audit by event and person", () => {
         cy.makePrivateAdminAPICall("POST", "/admin/api/person/92/sign-in/disable", { reason: "UI audit spec" }, 200);
         cy.makePrivateAdminAPICall("POST", "/admin/api/person/92/sign-in/enable", null, 200);
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.visit("/admin/member-portal#portal-audit");
         cy.get("#portalAuditEvent").select("sign_in_disabled");
         cy.get("#portalAuditTable tbody tr").first().should("contain.text", "Sign-in disabled").and("contain.text", "Bruce Kennedy");
@@ -192,7 +192,7 @@ describe("Admin → Member Portal members, audit, permissions and the person car
     });
 
     it("lists the permissions with their holders, and the Statistics tab reads the sign-in rows", () => {
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.visit("/admin/member-portal#portal-permissions");
         cy.get("#portalPermissionsLead").should("contain.text", '"Admin overrides" then shows here');
         cy.get("#portalPermissionsTable thead th").then(($headers) => {
@@ -229,7 +229,7 @@ describe("Admin → Member Portal members, audit, permissions and the person car
         cy.signInAsMember(PORTAL_PERSON);
         portalNavLabels().should("not.include", "My Teams");
 
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.visit(`/people/view/${PORTAL_PERSON}#portal-signin-card`);
         cy.get("#portal-signin-permissions-section").should("not.be.visible");
         cy.get("#portal-signin-disable").should("be.visible");
@@ -285,7 +285,7 @@ describe("Admin → Member Portal members, audit, permissions and the person car
         cy.visit("/portal/teams");
         cy.get(".portal-team-card").should("contain.text", `${PREFIX} Hospitality`);
 
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.visit(`/people/view/${PORTAL_PERSON}#portal-signin-card`);
         cy.get("#portal-signin-permissions-section").should("not.be.visible");
         cy.get("#portal-signin-permissions-toggle").click();
@@ -310,7 +310,7 @@ describe("Admin → Member Portal members, audit, permissions and the person car
             ).then(({ body: grant }) => {
                 cy.makePrivateAdminAPICall("DELETE", `/api/ministries/teams/${created.team.id}`, null, [200, 204]);
 
-                cy.freshAdminFormLogin();
+                cy.adminRequestLogin();
                 cy.visit(`/people/view/${PORTAL_PERSON}#portal-signin-card`);
                 cy.get("#portal-signin-permissions-toggle").click();
                 cy.get(`#portal-signin-permissions [data-grant-id="${grant.grantId}"]`).should("not.exist");
@@ -337,7 +337,7 @@ describe("Admin → Member Portal members, audit, permissions and the person car
             leaderScopeId = body.scope.id;
         });
 
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.visit(`/people/view/${PORTAL_PERSON}#portal-signin-card`);
         cy.get("#portal-signin-permissions-toggle").click();
         cy.get('#portal-signin-permissions [data-source="rule"]').should("contain.text", "Manage a team");
@@ -386,7 +386,7 @@ describe("Admin → Member Portal members, audit, permissions and the person car
     it("lists a person's remembered devices and lets an administrator sign one out", () => {
         addRememberedDevice(PORTAL_PERSON, { label: `${MARK} laptop`, expiresInDays: 20 });
         addRememberedDevice(PORTAL_PERSON, { label: `${MARK} signed out`, expiresInDays: 20, signedOut: true });
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         cy.visit(`/people/view/${PORTAL_PERSON}#portal-signin-card`);
         cy.get("#portal-signin-device-list [data-cy=portal-device]").should("have.length", 1).and("be.visible").and("contain.text", `${MARK} laptop`);
         cy.get("#portal-signin-device-list").should("not.contain.text", `${MARK} signed out`);
@@ -416,7 +416,7 @@ describe("Admin → Member Portal members, audit, permissions and the person car
     });
 
     it("fits phone and tablet widths", () => {
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
         [
             [390, 844],
             [820, 1180],

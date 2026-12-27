@@ -33,13 +33,8 @@ function initializeGroupList() {
       ...(groupTypeVal > 0 ? { groupType: groupTypeVal } : {}),
     };
 
-    $.ajax({
-      method: "POST",
-      url: `${window.CRM.root}/api/groups/`,
-      data: JSON.stringify(newGroup),
-      contentType: "application/json; charset=utf-8",
-      dataType: "json",
-    })
+    window.CRM.groups
+      .create(newGroup, { suppressErrorDialog: true })
       .done((data) => {
         // Redirect to the GroupEditor page for the newly created group
         window.location.href = `${window.CRM.root}/groups/editor/${data.Id}`;
@@ -52,17 +47,18 @@ function initializeGroupList() {
 
   const dataTableConfig = {
     autoWidth: false,
-    ajax: {
-      url: `${window.CRM.root}/api/groups/`,
-      type: "GET",
-      dataSrc: "",
-      error: (xhr, error, thrown) => {
-        console.error("Failed to load groups:", thrown);
-        window.CRM.notify(i18next.t("Failed to load groups. Please refresh the page."), {
-          type: "danger",
-          delay: 5000,
+    ajax: (_data, callback) => {
+      window.CRM.groups
+        .get({ suppressErrorDialog: true })
+        .done((groups) => callback({ data: groups }))
+        .fail((_xhr, _status, thrown) => {
+          console.error("Failed to load groups:", thrown);
+          callback({ data: [] });
+          window.CRM.notify(i18next.t("Failed to load groups. Please refresh the page."), {
+            type: "danger",
+            delay: 5000,
+          });
         });
-      },
     },
     columns: [
       {

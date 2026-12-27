@@ -16,13 +16,24 @@ const scriptsFrom = (version) => {
     return scripts;
 };
 
-const atLeast783 = (version) => {
+const versionValue = (version) => {
     const [a, b, c] = version.split('.').map(Number);
-    return a * 1e6 + b * 1e3 + (c || 0) >= 7008003;
+    return a * 1e6 + b * 1e3 + (c || 0);
 };
+
+const atLeast783 = (version) => versionValue(version) >= 7008003;
+
+const dropStep = steps.find((s) => s.scripts.includes(DROP));
 
 test('every upgrade path from before 7.8.3 runs the 7.8.3 move before fam_Email is dropped', () => {
     for (const version of steps.flatMap((s) => s.versions)) {
+        // A database already at or past the drop step's version has run the drop;
+        // only older starting versions must still reach it. Keying this on the drop
+        // step's dbVersion (not a step name) keeps the check valid across the
+        // release-start bump, which renames steps every cycle.
+        if (versionValue(version) >= versionValue(dropStep.dbVersion)) {
+            continue;
+        }
         const scripts = scriptsFrom(version);
         assert.ok(scripts.includes(DROP), `${version} never reaches ${DROP}`);
         if (!atLeast783(version)) {

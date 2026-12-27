@@ -7,22 +7,27 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\SystemService;
 use ChurchCRM\Utils\ExecutionTime;
 use ChurchCRM\Utils\LoggerUtils;
+use ChurchCRM\Utils\SchemaRebuildLock;
 use ChurchCRM\Utils\VersionUtils;
 use Exception;
+use FilesystemIterator;
 use Ifsnop\Mysqldump\Mysqldump;
 use PharData;
+use Propel\Runtime\Propel;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;
 
 class BackupJob extends JobBase
 {
-    private string $BackupFileBaseName;
+    public const array DUMP_SETTINGS = ['add-drop-table' => true];
+
+    private readonly string $BackupFileBaseName;
     private ?\SplFileInfo $BackupFile = null;
     public string $BackupDownloadFileName;
     public bool $ExceedsUploadLimit = false;
 
-    private string $tempDir;
+    private readonly string $tempDir;
 
     public function __construct(string $BaseName, string $BackupType)
     {
@@ -104,10 +109,28 @@ class BackupJob extends JobBase
 
             return true;
         } catch (\Exception $e) {
-            LoggerUtils::getAppLogger()->error('Error copying backup: ' . $e);
+            LoggerUtils::getAppLogger()->error('Error copying backup', ['exception' => $e]);
 
             throw $e;
         }
+    }
+
+    /**
+     * Dump the database while no restore can move its tables. A restore that stopped part
+     * way is finished first, so the dump holds the previous database or the restored one.
+     * Copies it could not drop yet are left out.
+     *
+     * @throws \RuntimeException code 409 while a restore or upgrade runs
+     */
+    public static function dumpDatabase(string $dsn, string $user, string $password, string $path): void
+    {
+        SchemaRebuildLock::runBackup(static function () use ($dsn, $user, $password, $path): void {
+            if (!LiveSchemaSetAside::recoverAbandoned()) {
+                throw new \RuntimeException(gettext('Another database rebuild is already running. Try again shortly.'), 409);
+            }
+            $exclude = LiveSchemaSetAside::recordedNames(Propel::getConnection());
+            (new Mysqldump($dsn, $user, $password, self::DUMP_SETTINGS + ['exclude-tables' => $exclude]))->start($path);
+        });
     }
 
     private function captureSQLFile(\SplFileInfo $SqlFilePath): void
@@ -116,12 +139,14 @@ class BackupJob extends JobBase
         LoggerUtils::getAppLogger()->debug('Beginning to backup database to: ' . $SqlFilePath->getPathname());
 
         try {
-            $dump = new Mysqldump(Bootstrapper::getDSN(), $sUSER, $sPASSWORD, ['add-drop-table' => true]);
-            $dump->start($SqlFilePath->getPathname());
+            self::dumpDatabase(Bootstrapper::getDSN(), (string) $sUSER, (string) $sPASSWORD, $SqlFilePath->getPathname());
             LoggerUtils::getAppLogger()->debug('Finished backing up database to ' . $SqlFilePath->getPathname());
         } catch (\Exception $e) {
+            if ($e->getCode() === 409) {
+                throw $e;
+            }
             $message = 'Failed to backup database to: ' . $SqlFilePath->getPathname() . ' Exception: ' . $e;
-            LoggerUtils::getAppLogger()->error($message);
+            LoggerUtils::getAppLogger()->error('Database backup failed', ['exception' => $e]);
 
             throw new Exception($message, 500);
         }
@@ -130,10 +155,14 @@ class BackupJob extends JobBase
     private function shouldBackupImageFile(SplFileInfo $ImageFile): bool
     {
         // Always exclude extraneous files (can be regenerated): initials or remote images
-        $isExtraneousFile = strpos($ImageFile->getFileName(), '-initials') !== false ||
-            strpos($ImageFile->getFileName(), '-remote') !== false;
+        $isExtraneousFile = str_contains($ImageFile->getFileName(), '-initials') ||
+            str_contains($ImageFile->getFileName(), '-remote');
 
-        return $ImageFile->isFile() && !$isExtraneousFile;
+        // A photo heal publishes {guid}.ext through a {guid}.ext.{pid}.tmp file that vanishes
+        // once renamed; archiving it would fail the backup or capture a half-written copy.
+        $isInFlightCopy = str_ends_with($ImageFile->getFileName(), '.tmp');
+
+        return $ImageFile->isFile() && !$isExtraneousFile && !$isInFlightCopy;
     }
 
     // Entries keep their Images/ path, so a linked file or folder restores where the app reads it.
@@ -141,15 +170,15 @@ class BackupJob extends JobBase
     {
         $imagesAddedToArchive = [];
         $directoriesAddedToArchive = [];
-        $imageFiles = new RecursiveIteratorIterator(new RecursiveDirectoryIterator(SystemURLs::getImagesRoot()), RecursiveIteratorIterator::SELF_FIRST);
+        $imageFiles = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator(SystemURLs::getImagesRoot(), FilesystemIterator::SKIP_DOTS | FilesystemIterator::FOLLOW_SYMLINKS),
+            RecursiveIteratorIterator::SELF_FIRST
+        );
         foreach ($imageFiles as $imageFile) {
             $localName = substr(str_replace(SystemURLs::getDocumentRoot(), '', $imageFile->getPathname()), 1);
             if ($imageFile->isDir()) {
-                // Add directories to preserve structure, even if empty
-                if ($imageFile->getFilename() != '.' && $imageFile->getFilename() != '..') {
-                    $phar->addEmptyDir($localName);
-                    $directoriesAddedToArchive[] = $localName;
-                }
+                $phar->addEmptyDir($localName);
+                $directoriesAddedToArchive[] = $localName;
             } elseif ($this->shouldBackupImageFile($imageFile)) {
                 $phar->addFile($imageFile->getRealPath(), $localName);
                 $imagesAddedToArchive[] = $localName;
@@ -211,7 +240,7 @@ class BackupJob extends JobBase
         LoggerUtils::getAppLogger()->info('Completed backup job.  Took : ' . $time->getMilliseconds() . 'ms. ' . $percentExecutionTime . '% of max_execution_time');
         if ($percentExecutionTime > 80) {
             // if the backup took more than 80% of the max_execution_time, then write a warning to the log
-            LoggerUtils::getAppLogger()->warning('Backup task took more than 80% of max_execution_time (' . ini_get('max_execution_time') . ').  Consider increasing this time to avoid a failure');
+            LoggerUtils::getAppLogger()->warning('Backup task took more than 80% of max_execution_time. Consider increasing this time to avoid a failure', ['maxExecutionTime' => ini_get('max_execution_time')]);
         }
         $this->BackupDownloadFileName = $this->BackupFile->getFilename();
         $this->ExceedsUploadLimit = filesize($this->BackupFile->getPathname()) > SystemService::getMaxUploadFileSize(false);

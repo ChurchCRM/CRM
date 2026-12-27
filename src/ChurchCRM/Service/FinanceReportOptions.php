@@ -6,6 +6,7 @@ use ChurchCRM\dto\Classification;
 use ChurchCRM\model\ChurchCRM\DepositQuery;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\MiscUtils;
 
@@ -28,7 +29,7 @@ class FinanceReportOptions
     }
 
     /**
-     * @return array<int, array{id: int, label: string}>
+     * @return array<int, array{id: int, label: string, inactive: bool}>
      */
     public static function families(): array
     {
@@ -37,10 +38,33 @@ class FinanceReportOptions
             $families[] = [
                 'id' => (int) $family->getId(),
                 'label' => $family->getName() . MiscUtils::formatAddressLine((string) $family->getAddress1(), (string) $family->getCity(), (string) $family->getState()),
+                'inactive' => !$family->isActive(),
             ];
         }
 
         return $families;
+    }
+
+    /**
+     * @return array<int, array{id: int, label: string, deceased: bool}>
+     */
+    public static function people(): array
+    {
+        $people = [];
+        foreach (PersonQuery::create()->orderByLastName()->orderByFirstName()->find() as $person) {
+            $deceased = $person->isDeceased();
+            $label = $person->getFullName();
+            if ($deceased) {
+                $label .= ' — ' . gettext('Deceased');
+            }
+            $people[] = [
+                'id' => (int) $person->getId(),
+                'label' => $label,
+                'deceased' => $deceased,
+            ];
+        }
+
+        return $people;
     }
 
     /**
@@ -69,7 +93,7 @@ class FinanceReportOptions
     /**
      * The most recent deposits, newest first.
      *
-     * @return array<int, array{id: int, label: string}>
+     * @return array<int, array{id: int, label: string, inactive: bool}>
      */
     public static function deposits(int $limit = 200): array
     {

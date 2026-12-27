@@ -15,6 +15,7 @@
 
 require_once __DIR__ . '/../Include/LoadConfigs.php';
 
+use ChurchCRM\Slim\RouteCache;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Slim\Middleware\AuthMiddleware;
@@ -54,7 +55,7 @@ $app->group('/api', function (RouteCollectorProxy $group): void {
 
 // Public plugin status endpoint - no admin required
 // Used by PersonView.js/FamilyView.js to check if MailChimp tab should be shown
-$app->get('/status/{pluginId}', function (Request $request, Response $response, array $args) {
+$app->get('/status/{pluginId}', function (Request $request, Response $response, array $args): Response {
     $pluginId = $args['pluginId'];
     $plugin = PluginManager::getPlugin($pluginId);
 
@@ -116,4 +117,5 @@ $app->add(new LoginAsPersonMiddleware());
 $app->add(AuthMiddleware::class);
 $app->add(new CorsMiddleware());
 
+RouteCache::configure($app);
 $app->run();

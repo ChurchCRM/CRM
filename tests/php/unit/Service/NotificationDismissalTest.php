@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use ChurchCRM\Service\NotificationService;
 use ChurchCRM\Authentication\AuthenticationProviders\LocalAuthentication;
+use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\User;
 use Tester\Assert;
 
@@ -37,7 +38,7 @@ $user = new class extends User {
 };
 $_SESSION = [
     'AuthenticationProvider' => new class($user) extends LocalAuthentication {
-        public function __construct(private User $user) {}
+        public function __construct(private readonly User $user) {}
 
         public function getCurrentUser(): ?User
         {
@@ -49,6 +50,7 @@ $_SESSION = [
         'title' => 'Community feedback',
     ]]],
 ];
+SystemURLs::init('', [], sys_get_temp_dir() . '/notification-dismissal-' . bin2hex(random_bytes(4)));
 $load = new ReflectionMethod(NotificationService::class, 'loadRemoteNotifications');
 $registry = new ReflectionProperty(NotificationService::class, 'notifications');
 $load->invoke(null);

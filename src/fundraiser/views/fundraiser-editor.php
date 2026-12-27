@@ -5,7 +5,7 @@ use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 
-$sRootPath = $sRootPath ?? SystemURLs::getRootPath();
+$sRootPath ??= SystemURLs::getRootPath();
 // Normalise dates to strings for form display
 $dateValue    = ($dDate instanceof \DateTime) ? $dDate->format('Y-m-d') : (string) $dDate;
 $isoOrRaw     = fn (string $v): string => preg_match('/^\d{4}-\d{2}-\d{2}$/', $v) ? DateTimeUtils::formatForDatePicker($v) : $v;
@@ -164,8 +164,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
           <?php foreach ($donatedItems as $item): ?>
             <?php
               $itemName = $item->getItem() ?: '~';
-              $donor = $item->getDonorId() ? ($personMap[(int) $item->getDonorId()] ?? null) : null;
-              $buyer = $item->getBuyerId() ? ($personMap[(int) $item->getBuyerId()] ?? null) : null;
+              $donor = $item->getDonorId() !== null ? ($personMap[(int) $item->getDonorId()] ?? null) : null;
+              $buyer = $item->getBuyerId() !== null ? ($personMap[(int) $item->getBuyerId()] ?? null) : null;
               $donorFirstName = $donor ? $donor->getFirstName() : '';
               $donorLastName  = $donor ? $donor->getLastName() : '';
               $buyerFirstName = $buyer ? $buyer->getFirstName() : '';

@@ -22,7 +22,6 @@ const excludes = [
   /^composer\.lock$/,
   /^Include\/Config\.php$/,
   /^Include\/SystemID\.php$/,
-  /^Include\/TelemetryMilestones\.php$/,
   /^propel\/propel\.php$/,
   /^integrityCheck\.json$/,
   /^Images\/Person\/thumbnails\//,
@@ -72,7 +71,7 @@ function walkDir(dir, base) {
       out = out.concat(walkDir(full, rel));
     } else if (e.isFile()) {
       const ext = path.extname(e.name).toLowerCase();
-      if (ext !== '.php' && ext !== '.js' && rel !== 'Include/Config.php.example') continue;
+      if (ext !== '.php' && ext !== '.js' && rel !== 'Include/Config.php.example' && rel !== 'locale/locales.json') continue;
       if (isExcluded(rel)) continue;
       out.push(rel);
     }

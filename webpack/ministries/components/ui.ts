@@ -157,13 +157,7 @@ export function actionMenu(items: Array<CRMActionMenuItem | false>): string {
   return build(items);
 }
 
-export function escapeHtml(value: string): string {
-  return window.CRM?.escapeHtml?.(value) ?? value;
-}
-
-export function escapeAttribute(value: string): string {
-  return window.CRM?.escapeAttribute?.(value) ?? "";
-}
+export { escapeAttribute, escapeHtml } from "../../utils/escape-html";
 
 /** Is DataTables actually on this page? The Member Portal does not load it. */
 function hasDataTables(): boolean {
@@ -416,6 +410,7 @@ const LONG_DAY: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", 
 
 const TIME_FORMATS = new Map<string, (value: string) => string>([
   ["date", shortDate],
+  ["longdate", (value) => formatWallClock(value, { year: "numeric", month: "long", day: "numeric" })],
   ["datetime", shortDateTime],
   ["time", shortTime],
   ["day", (value) => formatWallClock(value, LONG_DAY)],
@@ -423,7 +418,7 @@ const TIME_FORMATS = new Map<string, (value: string) => string>([
 ]);
 
 /**
- * Server-rendered dates: `<time datetime="…" data-format="date|datetime|time|day|daytime">` with the raw
+ * Server-rendered dates: `<time datetime="…" data-format="date|longdate|datetime|time|day|daytime">` with the raw
  * value as its text. The server has no `intl`, so the page's bundle formats them here, with
  * the same helpers as everything the bundle draws itself.
  */

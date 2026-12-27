@@ -36,6 +36,8 @@ jobs:
         with:
           fetch-depth: 1
           persist-credentials: false
+          sparse-checkout: .github/issue-comments
+          filter: blob:none
 
       - name: Redirect vulnerability reports to private disclosure
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9

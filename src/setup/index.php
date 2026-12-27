@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Slim\RouteCache;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Slim\Middleware\VersionMiddleware;
 use ChurchCRM\Slim\Middleware\CorsMiddleware;
@@ -25,19 +26,17 @@ if ($rootPath === '/' || $rootPath === '.') {
     $rootPath = '';
 }
 
+$requestPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? '';
+
 // Fallback: SCRIPT_NAME sometimes lacks the subdir prefix on some server configs
 if ($rootPath === '') {
-    $requestUri = $_SERVER['REQUEST_URI'] ?? '';
-    $requestPath = parse_url($requestUri, PHP_URL_PATH) ?? '';
-    if ($requestPath !== '') {
-        $requestPath = rtrim($requestPath, '/');
-        if ($requestPath !== '') {
-            $candidate = preg_replace('#/setup(?:/.*)?$#', '', $requestPath);
-            if ($candidate !== null && $candidate !== $requestPath) {
-                $candidate = rtrim($candidate, '/');
-                if ($candidate !== '') {
-                    $rootPath = $candidate;
-                }
+    $trimmedPath = rtrim($requestPath, '/');
+    if ($trimmedPath !== '') {
+        $candidate = preg_replace('#/setup(?:/.*)?$#', '', $trimmedPath);
+        if ($candidate !== null && $candidate !== $trimmedPath) {
+            $candidate = rtrim($candidate, '/');
+            if ($candidate !== '') {
+                $rootPath = $candidate;
             }
         }
     }
@@ -47,11 +46,25 @@ if ($rootPath !== '' && $rootPath[0] !== '/') {
     $rootPath = '/' . $rootPath;
 }
 
-// If Config.php already exists the app is configured — redirect to the app root.
 // Use __DIR__ so the check resolves against the script path, not the server CWD
 // (CWD-relative paths fail under PHP-FPM where CWD is the document root).
 if (file_exists(__DIR__ . '/../Include/Config.php')) {
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST'
+        && in_array($requestPath, ["{$rootPath}/setup", "{$rootPath}/setup/"], true)
+    ) {
+        http_response_code(403);
+        header('Content-Type: application/json');
+        echo json_encode(['success' => false, 'reason' => 'setup_already_complete']);
+        exit;
+    }
     header("Location: {$rootPath}/");
+    exit;
+}
+
+// Show a friendly page instead of a blank fatal when the upload is missing vendor/.
+if (!is_file(__DIR__ . '/../vendor/autoload.php')) {
+    $errorRootPath = $rootPath;
+    require __DIR__ . '/../errors/missing-vendor.php';
     exit;
 }
 
@@ -94,21 +107,71 @@ $errorMiddleware->setDefaultErrorHandler(function (
     } elseif ($exception instanceof HttpMethodNotAllowedException) {
         $statusCode = 405;
     }
-    
-    // Build error response with request details for debugging
-    $errorData = [
-        'error' => $exception->getMessage(),
-        'code' => $exception->getCode(),
-        'request' => [
-            'method' => $request->getMethod(),
-            'path' => $request->getUri()->getPath()
-        ]
-    ];
-    
+
+    $method = strtoupper($request->getMethod());
+    $accept = strtolower($request->getHeaderLine('Accept'));
+    $contentType = strtolower($request->getHeaderLine('Content-Type'));
+    $requestedWith = strtolower($request->getHeaderLine('X-Requested-With'));
+    $wantsJson = ($method !== 'GET' && $method !== 'HEAD')
+        || str_contains($accept, 'application/json')
+        || str_contains($contentType, 'application/json')
+        || $requestedWith === 'xmlhttprequest';
+
+    if ($wantsJson) {
+        // Build error response with request details for debugging
+        $errorData = [
+            'error' => $exception->getMessage(),
+            'code' => $exception->getCode(),
+            'request' => [
+                'method' => $request->getMethod(),
+                'path' => $request->getUri()->getPath(),
+            ],
+        ];
+
+        // Never include file/line/trace in setup responses to avoid leaking internals
+        $response->getBody()->write(json_encode($errorData, JSON_PRETTY_PRINT));
+        return $response->withStatus($statusCode)->withHeader('Content-Type', 'application/json');
+    }
+
+    $locales = [];
+    $selectedLocale = 'en_US';
+    $renderedLocale = 'en_US';
+    try {
+        if (function_exists('setup_locale_catalog') && function_exists('activate_setup_locale')) {
+            $locales = setup_locale_catalog();
+            $requestedLocale = $request->getQueryParams()['locale'] ?? null;
+            $selectedLocale = function_exists('is_supported_setup_locale') && is_supported_setup_locale($requestedLocale)
+                ? $requestedLocale
+                : (\ChurchCRM\Service\LocaleService::preferredLocale($request->getHeaderLine('Accept-Language'), $locales)
+                    ?? \ChurchCRM\Service\LocaleService::DEFAULT_LOCALE);
+            $renderedLocale = activate_setup_locale($selectedLocale);
+        }
+    } catch (\Throwable) {
+        // Never let locale activation mask the original setup error page.
+    }
+
+    $errorTitle = match ($statusCode) {
+        404 => gettext('Page Not Found'),
+        405 => gettext('Method Not Allowed'),
+        default => gettext('Something went wrong'),
+    };
+    $errorMessage = match ($statusCode) {
+        404 => gettext('That setup address does not exist. Check the address or return to the setup wizard.'),
+        405 => gettext('That action is not supported at this setup address. Return to the setup wizard and try again.'),
+        default => gettext('ChurchCRM setup ran into an unexpected error. Return to the setup wizard and try again.'),
+    };
+    $requestedPath = $statusCode === 404 ? $request->getUri()->getPath() : '';
+
     // Never include file/line/trace in setup responses to avoid leaking internals
-    
-    $response->getBody()->write(json_encode($errorData, JSON_PRETTY_PRINT));
-    return $response->withStatus($statusCode)->withHeader('Content-Type', 'application/json');
+    ob_start();
+    include __DIR__ . '/templates/error.php';
+    $html = ob_get_clean();
+
+    $response->getBody()->write($html === false ? '' : $html);
+    return $response
+        ->withStatus($statusCode)
+        ->withHeader('Content-Type', 'text/html; charset=UTF-8')
+        ->withAddedHeader('Vary', 'Accept-Language');
 });
 
 // CORS and version middleware
@@ -118,4 +181,5 @@ $app->add(new CorsMiddleware());
 
 require __DIR__ . '/routes/setup.php';
 
+RouteCache::configure($app);
 $app->run();

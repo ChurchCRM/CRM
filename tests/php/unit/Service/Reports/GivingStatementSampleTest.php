@@ -14,8 +14,11 @@ use Propel\Runtime\Propel;
 use Slim\Factory\AppFactory;
 use Slim\Psr7\Factory\ServerRequestFactory;
 use Tester\Assert;
+use Tester\Environment;
 
 require dirname(__DIR__, 3) . '/bootstrap.php';
+
+Environment::lock('mpdf-font-cache', sys_get_temp_dir());
 
 $_SESSION = [];
 SystemURLs::init('', ['http://localhost'], APP_ROOT);
@@ -26,7 +29,7 @@ foreach ([
     'sChurchName' => 'Sample Test Church', 'sChurchTaxId' => 'TEST-TAX-ID',
 ] as $name => $value) {
     $settings[] = new class($name, $value) {
-        public function __construct(private string $name, private string $value) {}
+        public function __construct(private readonly string $name, private string $value) {}
         public function getName(): string { return $this->name; }
         public function getValue(): string { return $this->value; }
     };

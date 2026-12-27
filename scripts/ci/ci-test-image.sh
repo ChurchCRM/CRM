@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
-# CI test image: the Dockerfile "test" target. Application code is bind-mounted
-# over it, so the image is only the PHP runtime plus xdebug, Composer, and Node.
+# CI test image: the Dockerfile "ci" target. Application code is bind-mounted
+# over it, so the image is only the PHP runtime plus xdebug: CI builds the app
+# outside the container and nothing runs Node, Composer, python3 or make in it.
 #
-# Quick CI stays on PHP 8.4, digest-pinned, while the Dockerfile default is 8.5.
+# PHP 8.4 (every tier) stays digest-pinned, while the Dockerfile default is 8.5.
 # PHP 8.5 passes no PHP_IMAGE build-arg, so it is that default.
 #
 # Consumers pull ghcr.io/churchcrm/ci-test-image:<version>-<hash>. The hash
@@ -46,17 +47,29 @@ local_tag() {
   printf 'churchcrm/crm:php%s-test' "$1"
 }
 
+# Empty client config: the hosted runner's Docker Hub login is rejected, and
+# the PHP base-image pull must not send it. ghcr.io credentials stay in the
+# default config.
+with_anonymous_docker_config() {
+  local dir status=0
+  dir=$(mktemp -d)
+  printf '%s\n' '{"auths":{}}' > "$dir/config.json"
+  DOCKER_CONFIG="$dir" "$@" || status=$?
+  rm -rf "$dir"
+  return "$status"
+}
+
 build() {
   local version=$1 php_image_arg
   php_image_arg=$(php_image "$version")
   if [[ -n "$php_image_arg" ]]; then
-    docker build --target test --build-arg "PHP_IMAGE=$php_image_arg" \
+    with_anonymous_docker_config docker build --target ci --build-arg "PHP_IMAGE=$php_image_arg" \
       -t "$(local_tag "$version")" \
       -f "$root/docker/Dockerfile.churchcrm-apache-php8" \
       "$root/docker"
-    return 0
+    return
   fi
-  docker build --target test \
+  with_anonymous_docker_config docker build --target ci \
     -t "$(local_tag "$version")" \
     -f "$root/docker/Dockerfile.churchcrm-apache-php8" \
     "$root/docker"

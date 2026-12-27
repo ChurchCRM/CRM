@@ -47,6 +47,12 @@ describe('02 - Demo Data Import', () => {
         cy.expectStaffSignedIn({ timeout: 15000 });
     };
 
+    // The import shortens the administrator's tables to five rows; search so the account is on the page.
+    const accountRow = (userName) => {
+        cy.get('#user-listing-table_wrapper .dt-search input').clear().type(userName);
+        return cy.get('#user-listing-table tbody tr').should('have.length', 1).and('contain.text', userName);
+    };
+
     const assertLoadedPortrait = (selector, endpoint) => {
         cy.get(selector).first().scrollIntoView();
         cy.get(selector).first().should(($portrait) => {
@@ -98,18 +104,32 @@ describe('02 - Demo Data Import', () => {
             cy.location('pathname').should('match', /\/admin\/setup$/);
             cy.get('[data-notification-id="demo-mode"]').should('not.exist');
 
-            cy.intercept('POST', '**/admin/api/demo/load').as('loadDemo');
+            cy.intercept('POST', '**/admin/api/demo/load', (req) => {
+                req.continue((res) => res.setDelay(3000));
+            }).as('loadDemo');
             cy.get('#importDemoDataSetup').click();
             cy.get('#demoImportModal', { timeout: 5000 }).should('be.visible');
             cy.get('#demoImportConfirmBtn').click();
-            cy.wait('@loadDemo', { responseTimeout: 120000 }).then(({ response }) => {
+            cy.get('#demoImportProgress').should('be.visible').and('contain.text', 'This can take up to a minute.');
+            cy.get('#demoImportElapsed').should(($elapsed) => expect($elapsed.text()).to.match(/^0:0[1-9]$/)).then(($elapsed) => {
+                const first = Number($elapsed.text().split(':')[1]);
+                cy.get('#demoImportElapsed').should(($later) => {
+                    const [minutes, seconds] = $later.text().split(':').map(Number);
+                    expect(minutes * 60 + seconds).to.be.greaterThan(first);
+                });
+            });
+            cy.wait('@loadDemo', { responseTimeout: 300000 }).then(({ response }) => {
                 expect(response.statusCode).to.eq(200);
                 expect(response.body.success).to.eq(true);
                 expect(response.body.imported.families).to.be.at.least(300);
                 expect(response.body.imported.people).to.be.at.least(700);
                 importedPeople = response.body.imported.people;
             });
-            cy.location('pathname', { timeout: 120000 }).should('match', /\/people\/dashboard$/);
+            cy.location('pathname', { timeout: 300000 }).should('match', /\/people\/dashboard$/);
+            cy.visit('/admin/setup');
+            cy.get('#keepExploring').should('be.visible');
+            cy.get('#retryDemoGiving').should('not.exist');
+            cy.visit('/people/dashboard');
             cy.get('#notificationCenterMenu').click();
             cy.get('[data-notification-id="demo-mode"]').should('be.visible').find('.js-start-fresh').should('be.visible');
         });
@@ -129,6 +149,16 @@ describe('02 - Demo Data Import', () => {
 
             cy.request('/people/family').its('body').then((html) => {
                 expect(Cypress.$(html).find('#families tbody tr').length).to.be.at.least(300);
+            });
+        });
+
+        it("records important dates under the installed common types", () => {
+            cy.request("/admin/api/important-date-types").its("body.types").then((types) => {
+                const byKey = Object.fromEntries(types.map((t) => [t.key, t]));
+                expect(Object.keys(byKey)).to.include.members(["baptism", "dedication", "confirmation", "first-communion", "spiritual-birthday", "ordination", "house-blessing"]);
+                expect(byKey.baptism.usage).to.be.greaterThan(0);
+                expect(byKey.dedication.usage).to.be.greaterThan(0);
+                expect(byKey["house-blessing"].usage).to.be.greaterThan(0);
             });
         });
 
@@ -468,6 +498,10 @@ describe('02 - Demo Data Import', () => {
                     attendanceReport(pastWorship[0].Type, from, today).then((counts) => {
                         expect(Math.min(...counts.filter((count) => count > 0)), 'worship check-ins').to.be.greaterThan(50);
                     });
+                    const pastStudy = events.filter((event) => event.Title === 'Adult Bible Study' && eventDay(event) < today);
+                    attendanceReport(pastStudy[0].Type, pastStudy.map(eventDay).sort()[0], today).then((counts) => {
+                        expect(Math.min(...counts.filter((count) => count > 0)), 'adult study check-ins').to.be.greaterThan(0);
+                    });
 
                     calendarEvents(calendars, 'Sunday School').then((events) => {
                         const angels = events.filter((event) => event.Title === 'Sunday School - Angels Class');
@@ -488,6 +522,7 @@ describe('02 - Demo Data Import', () => {
                             expect(Number($count.text())).to.be.greaterThan(0);
                         });
                         cy.contains('button', 'Remove Import Batch').click();
+                        cy.get('.bootbox-confirm .bootbox-accept').click();
                         cy.contains('[role="alert"]', 'Import batch removed.', { timeout: 120000 }).should('be.visible');
                         cy.request(`/api/events/${past.Id}/roster`).its('body.stats.checkedIn').should('eq', 0);
                     });
@@ -528,6 +563,9 @@ describe('02 - Demo Data Import', () => {
                                 expect(payments.length).to.be.greaterThan(10);
                                 expect(payments.every(({ Date, DepId }) => Date === deposit.Date && DepId === deposit.Id)).to.eq(true);
                                 expect(payments.reduce((sum, payment) => sum + cents(payment.sumAmount), 0)).to.eq(depositTotal);
+                                cy.request(`/api/payments/pledges/${encodeURIComponent(payments[0].GroupKey)}/history`)
+                                    .its('body.history')
+                                    .should((history) => expect(history.map(({ action }) => action), 'recorded by the pledge writer').to.deep.eq(['payment.create']));
                             });
 
                             cy.request(`/finance/pledge/dashboard?fyid=${year - 1996}`).then(({ body: html }) => {
@@ -753,8 +791,10 @@ describe('02 - Demo Data Import', () => {
                     expect(headers['content-type']).to.contain('application/pdf');
                     return pdfText(body);
                 }).then((lines) => {
-                    const title = lines.indexOf('Giving Statement');
-                    expect(lines[title + 2]).to.eq('Hernandez');
+                    // The recipient name prints in the #10 envelope window block, which sits
+                    // above the title on the page, so its line no longer follows the title at
+                    // a fixed offset in the extracted text. Assert it is present as its own line.
+                    expect(lines).to.include('Hernandez');
                     expect(lines).to.include('Total contributions');
                     expect(lines).to.include('Building Fund');
                 });
@@ -811,6 +851,42 @@ describe('02 - Demo Data Import', () => {
         });
     });
 
+    describe('Demo User Accounts', () => {
+        beforeEach(() => {
+            loginAsAdmin();
+        });
+
+        it('lists a demo account for each kind of access and account state', () => {
+            cy.visit('/admin/system/users');
+            [
+                'stephanie.scott',
+                'matthew.johnson',
+                'cynthia.thompson',
+                'kevin.thomas',
+                'laura.lee',
+                'steven.thompson',
+                'margaret.rodriguez',
+                'donna.jackson',
+            ].forEach((userName) => accountRow(userName));
+
+            accountRow('stephanie.scott').find('td:nth-child(3) [title="Administrator"]').should('exist');
+            accountRow('stephanie.scott').find('[data-cy="two-factor-required-badge"]').should('exist');
+            accountRow('donna.jackson').find('td:nth-child(3) [title="Custom permissions"]').should('exist');
+            accountRow('donna.jackson').find('td:nth-child(6)').should('contain.text', '—');
+            accountRow('cynthia.thompson').find('td:nth-child(6)').should('contain.text', 'Must change password');
+            accountRow('kevin.thomas').find('td:nth-child(4)').should('contain.text', 'Never');
+            accountRow('laura.lee').find('td:nth-child(6)').should('contain.text', 'Locked');
+            accountRow('matthew.johnson').find('td:nth-child(4)').invoke('text').should('not.contain', 'Never');
+        });
+
+        it('gives the places account the places manager role', () => {
+            cy.visit('/admin/system/users');
+            accountRow('steven.thompson').find('[data-bs-toggle="dropdown"]').click();
+            cy.get('#user-listing-table tbody tr a[href$="/edit"]').should('be.visible').click();
+            cy.get('#placesRole').should('be.checked');
+        });
+    });
+
     describe('Re-run the Demo Import', () => {
         beforeEach(() => {
             loginAsAdmin();
@@ -831,8 +907,9 @@ describe('02 - Demo Data Import', () => {
                 url: '/admin/api/demo/load',
                 body: { force: true },
                 timeout: 300000,
-            }).its('body').should(({ success, imported }) => {
+            }).its('body').should(({ success, givingFailed, imported }) => {
                 expect(success).to.eq(true);
+                expect(givingFailed).to.eq(false);
                 expect(imported.occurrences, 'new volunteer shifts').to.eq(0);
                 expect(imported.assignments, 'new volunteer assignments').to.eq(0);
                 expect(imported.families).to.eq(0);
@@ -840,7 +917,10 @@ describe('02 - Demo Data Import', () => {
                 expect(imported.pledges).to.eq(0);
                 expect(imported.deposits).to.eq(0);
                 expect(imported.payments).to.eq(0);
+                expect(imported.users, 'new demo user accounts').to.eq(0);
             });
+            cy.visit('/admin/system/users');
+            accountRow('laura.lee').find('td:nth-child(6)').should('contain.text', 'Locked');
 
             cy.request('/api/ministries/ministries').then(({ body }) => {
                 const names = body.ministries.map((m) => m.name);

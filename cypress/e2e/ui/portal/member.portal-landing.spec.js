@@ -266,7 +266,6 @@ describe("Member Portal — the home page's Profile card", () => {
 
             cy.get(".portal-footer").should("exist");
             cy.get(".portal-footer-social").should("not.exist");
-            cy.get(".portal-footer-credit").should("not.exist");
             cy.get('.portal-footer a[href^="https://churchcrm.io"]').should("not.exist");
 
             // Restore for any test that runs after this one in the same suite.

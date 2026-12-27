@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { savePersonEditor } from "../../../../support/person-editor";
+
 /**
  * API tests for Person endpoints
  * Tests validate that person phone fields (per_CellPhone, per_WorkPhone) still work
@@ -90,6 +92,32 @@ describe("API Private Person", () => {
     });
 
     describe("GET /api/persons/self-register - Self-Registered People", () => {
+        let registeredId;
+
+        after(() => {
+            if (registeredId) cy.cleanupPeople([registeredId]);
+        });
+
+        it("returns a registered person's hidden birth year only to records editors", () => {
+            cy.request("POST", "/api/public/register/person", {
+                firstName: "Privacy", lastName: "Registration", gender: 1,
+            }).then(({ body }) => {
+                registeredId = body.Id;
+                savePersonEditor(registeredId, { BirthMonth: 3, BirthDay: 30, BirthYear: 1985, HideAge: true })
+                    .its("status").should("eq", 302);
+            });
+            for (const [request, birthYear] of [
+                [cy.makePrivateNoPermAPICall, null],
+                [cy.makePrivateEditRecordsAPICall, 1985],
+            ]) {
+                request("GET", "/api/persons/self-register", null, 200).then(({ body }) => {
+                    expect(body.people.find(({ Id }) => Id === registeredId)).to.include({
+                        BirthMonth: 3, BirthDay: 30, BirthYear: birthYear,
+                    });
+                });
+            }
+        });
+
         it("Returns 200 with the seeded self-registered people", () => {
             cy.makePrivateAdminAPICall(
                 "GET",
@@ -238,7 +266,7 @@ describe("API Private Person", () => {
 
         it("Clears the needs-review flag for a family-less person", () => {
             // seed.sql person 229 (Jordan Casey) is self-registered
-            // (per_EnteredBy = -1) with no family (per_fam_ID = 0)
+            // (per_EnteredBy = -1) with no family (per_fam_ID IS NULL)
 
             // Pre-condition: person 229 must be in the pending list
             cy.makePrivateAdminAPICall(

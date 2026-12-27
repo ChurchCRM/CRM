@@ -14,6 +14,141 @@ if (is_file(dirname(__FILE__) . '/../Include/PostHogProject.php')) {
 }
 
 /**
+ * getenv, then $_ENV, then $_SERVER. This file cannot load TelemetryService, which reads
+ * environment values in that order. Empty and whitespace are absent.
+ */
+function standaloneEnvironmentValue($name)
+{
+    $value = getenv($name);
+    if (!is_string($value)) {
+        if (isset($_ENV[$name]) && is_string($_ENV[$name])) {
+            $value = $_ENV[$name];
+        } elseif (isset($_SERVER[$name]) && is_string($_SERVER[$name])) {
+            $value = $_SERVER[$name];
+        }
+    }
+    if (!is_string($value)) {
+        return null;
+    }
+    $value = trim($value);
+
+    return $value === '' ? null : $value;
+}
+
+function standaloneInstallProfile($root, $distinctId = null, $gitCheckout = null)
+{
+    if (getenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY') === '1' || getenv('PHP_TEST_DISPOSABLE_DB') === '1') {
+        return 'test';
+    }
+    if ($distinctId === 'dev-churchcrm-testing') {
+        return 'test';
+    }
+    $isGit = $gitCheckout !== null ? (bool) $gitCheckout : file_exists(dirname($root) . '/.git');
+    if ($isGit) {
+        return 'test';
+    }
+    foreach (array('CI', 'CONTINUOUS_INTEGRATION') as $name) {
+        $value = standaloneEnvironmentValue($name);
+        // Empty, 0 and false are not a CI runner. Any other set value is.
+        if ($value !== null && !in_array(strtolower($value), array('0', 'false'), true)) {
+            return 'test';
+        }
+    }
+    $hostParts = explode(':', isset($_SERVER['HTTP_HOST']) ? (string) $_SERVER['HTTP_HOST'] : '', 2);
+    $host = strtolower($hostParts[0]);
+    if ($host === 'softaculous.com' || (strlen($host) > 16 && substr($host, -16) === '.softaculous.com')) {
+        return 'demo';
+    }
+
+    return 'production';
+}
+
+function standaloneUnconfiguredInstallId($root)
+{
+    $stat = @stat($root);
+    if ($stat === false) {
+        return null;
+    }
+    // Server-derived scope only, matching TelemetryService: device, inode and real path.
+    // Request metadata (Host, script name, URI) must not mint extra daily markers.
+    $realRoot = realpath($root);
+    $scope = $realRoot === false ? $root : $realRoot;
+
+    return 'install-' . substr(hash('sha256', $stat['dev'] . '|' . $stat['ino'] . '|' . $scope), 0, 32);
+}
+
+/** Docker or Podman from the runtime marker files, or null on a normal host. */
+function standaloneContainer($inDocker = null, $inPodman = null)
+{
+    if ($inDocker === null) {
+        $inDocker = is_file('/.dockerenv');
+    }
+    if ($inPodman === null) {
+        $inPodman = is_file('/run/.containerenv');
+    }
+    if ($inDocker) {
+        return 'docker';
+    }
+    if ($inPodman) {
+        return 'podman';
+    }
+
+    return null;
+}
+
+function standaloneInstallFailureProperties($reason, $installProfile, $databaseErrorCode = null, $inDocker = null, $inPodman = null)
+{
+    $properties = array(
+        'failure_reason' => $reason,
+        'php_version' => PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION,
+        'crm_version' => getChurchCRMVersion(),
+        'install_profile' => $installProfile,
+        '$lib' => 'churchcrm-php',
+        '$geoip_disable' => true,
+        '$process_person_profile' => false,
+    );
+    $installSource = standaloneEnvironmentValue('CHURCHCRM_INSTALL_SOURCE');
+    if ($installSource !== null) {
+        $properties['install_source'] = $installSource;
+    }
+    $container = standaloneContainer($inDocker, $inPodman);
+    if ($container !== null) {
+        $properties['container'] = $container;
+    }
+    if ($databaseErrorCode !== null) {
+        $properties['database_error_code'] = (int) $databaseErrorCode;
+    }
+
+    return $properties;
+}
+
+/** Path of the marker this request created, or null when it was already claimed today or no folder can hold it. */
+function standaloneClaimDailyMarker($directories, $name)
+{
+    foreach ($directories as $directory) {
+        if (@file_exists($directory . '/' . $name)) {
+            return null;
+        }
+    }
+    foreach ($directories as $directory) {
+        if (!@is_dir($directory) && !@mkdir($directory, 0700, true) && !@is_dir($directory)) {
+            continue;
+        }
+        $marker = @fopen($directory . '/' . $name, 'x');
+        if ($marker !== false) {
+            fclose($marker);
+
+            return $directory . '/' . $name;
+        }
+        if (@file_exists($directory . '/' . $name)) {
+            return null;
+        }
+    }
+
+    return null;
+}
+
+/**
  * Report that a blocking error page was shown, as a telemetry event.
  *
  * Pages on an install that never got configured (php_unsupported, config_invalid) report as
@@ -25,10 +160,15 @@ if (is_file(dirname(__FILE__) . '/../Include/PostHogProject.php')) {
  * The page cannot load the autoloader, configuration or telemetry settings, so like install_failed in
  * TelemetryService this is sent at every level. Fixed reason codes only, once per UTC day, one second at
  * most, and every failure is swallowed: reporting must never change what the page shows.
+ *
+ * crm_version is read from composer.json. install_profile uses the same test, CI, git checkout,
+ * development system ID and demo-host rules as TelemetryService::installProfile(). install_source is
+ * the CHURCHCRM_INSTALL_SOURCE value an image or panel sets before bootstrap can record one, and
+ * container is docker or podman when this process is inside a container.
  */
 function standaloneReportInstallFailure($reason, $databaseErrorCode = null)
 {
-    if (!defined('POSTHOG_PROJECT_KEY') || getenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY') === '1' || getenv('PHP_TEST_DISPOSABLE_DB') === '1') {
+    if (!defined('POSTHOG_PROJECT_KEY')) {
         return false;
     }
     try {
@@ -37,40 +177,26 @@ function standaloneReportInstallFailure($reason, $databaseErrorCode = null)
         if (is_string($identity) && preg_match("/'([A-Za-z0-9-]{1,64})'/", $identity, $match) === 1) {
             $distinctId = $match[1];
         } else {
-            $stat = @stat($root);
-            if ($stat === false) {
+            $distinctId = standaloneUnconfiguredInstallId($root);
+            if ($distinctId === null) {
                 return false;
             }
-            $distinctId = 'install-' . substr(sha1($stat['dev'] . '|' . $stat['ino']), 0, 32);
         }
-        // The shared development system ID is a dev/CI system, never a church install.
-        if ($distinctId === 'dev-churchcrm-testing') {
+        $installProfile = standaloneInstallProfile($root, $distinctId);
+        if ($installProfile === 'test') {
             return false;
         }
-        $directory = sys_get_temp_dir() . '/churchcrm-telemetry';
-        if (!is_dir($directory) && !@mkdir($directory, 0700, true) && !is_dir($directory)) {
+        $properties = standaloneInstallFailureProperties($reason, $installProfile, $databaseErrorCode);
+        $marker = standaloneClaimDailyMarker(
+            array(sys_get_temp_dir() . '/churchcrm-telemetry', $root . '/Include/cache/telemetry'),
+            sha1(gmdate('Y-m-d') . '|standalone|' . $distinctId . '|' . (isset($properties['crm_version']) ? $properties['crm_version'] : '') . '|' . $reason)
+        );
+        if ($marker === null) {
             return false;
         }
-        $marker = @fopen($directory . '/' . sha1(gmdate('Y-m-d') . '|standalone|' . $reason), 'x');
-        if ($marker === false) {
-            return false;
-        }
-        fclose($marker);
 
         // A configured install whose database broke is not an install failure.
         $event = strpos($reason, 'database_') === 0 ? 'database_failed' : 'install_failed';
-
-        $properties = array(
-            'failure_reason' => $reason,
-            'php_version' => PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION,
-            'install_profile' => 'production',
-            '$lib' => 'churchcrm-php',
-            '$geoip_disable' => true,
-            '$process_person_profile' => false,
-        );
-        if ($databaseErrorCode !== null) {
-            $properties['database_error_code'] = (int) $databaseErrorCode;
-        }
 
         $payload = json_encode(array(
             'api_key' => POSTHOG_PROJECT_KEY,
@@ -79,17 +205,80 @@ function standaloneReportInstallFailure($reason, $databaseErrorCode = null)
             'properties' => $properties,
         ));
 
-        return @file_get_contents(POSTHOG_PROJECT_HOST . '/i/v0/e/?ip=0', false, stream_context_create(array('http' => array(
+        // Without ignore_errors a rejected response is false too, like a network error.
+        $sent = @file_get_contents(POSTHOG_PROJECT_HOST . '/i/v0/e/?ip=0', false, stream_context_create(array('http' => array(
             'method' => 'POST',
             'header' => "Content-Type: application/json\r\n",
             'content' => $payload,
             'timeout' => 1,
-            'ignore_errors' => true,
         )))) !== false;
+        if (!$sent) {
+            // Only the request that created the marker gets here, so another request's claim is never released.
+            @unlink($marker);
+        }
+
+        return $sent;
     } catch (Exception $e) {
         return false;
     } catch (Throwable $e) {
         return false;
+    }
+}
+
+// Without the gettext extension the English source text is shown. Pages call gettext() with a literal so the string enters the catalog.
+if (!function_exists('gettext')) {
+    function gettext($text)
+    {
+        return $text;
+    }
+}
+
+/** Select a browser language using only the shipped locale metadata and catalog. */
+function standaloneActivateLocale()
+{
+    $GLOBALS['standaloneLocale'] = array('locale' => 'en_US', 'isRTL' => false);
+    // disable_functions can remove any of these with the extension still loaded.
+    $callable = function_exists('textdomain') && function_exists('bindtextdomain') && function_exists('bind_textdomain_codeset') && function_exists('putenv');
+    if (PHP_VERSION_ID < 70400 || !extension_loaded('gettext') || !$callable || !defined('LC_MESSAGES')) {
+        return;
+    }
+
+    // A separate domain keeps English source text available even in a reused worker.
+    textdomain('churchcrm-error-source');
+    $localeRoot = dirname(__DIR__) . '/locale';
+    $service = dirname(__DIR__) . '/ChurchCRM/Service/LocaleService.php';
+    if (!is_file($service) || !is_readable($localeRoot . '/locales.json')) {
+        return;
+    }
+    $locales = json_decode(@file_get_contents($localeRoot . '/locales.json'), true);
+    if (!is_array($locales)) {
+        return;
+    }
+    try {
+        require_once $service;
+        $locale = \ChurchCRM\Service\LocaleService::preferredLocale(
+            isset($_SERVER['HTTP_ACCEPT_LANGUAGE']) ? $_SERVER['HTTP_ACCEPT_LANGUAGE'] : '',
+            $locales
+        );
+    } catch (\Throwable $e) {
+        return;
+    }
+    if ($locale !== null && is_readable($localeRoot . '/textdomain/' . $locale . '/LC_MESSAGES/messages.mo')) {
+        $messagesLocale = setlocale(LC_MESSAGES, $locale . '.UTF-8', $locale . '.utf8', $locale);
+        if ($messagesLocale === false) {
+            // GNU gettext can use LANGUAGE with an installed non-C message locale.
+            $messagesLocale = setlocale(LC_MESSAGES, 'en_US.UTF-8', 'en_US.utf8', 'en_GB.UTF-8', 'en_GB.utf8');
+        }
+        if ($messagesLocale !== false) {
+            putenv('LC_ALL');
+            putenv('LC_MESSAGES=' . $messagesLocale);
+            putenv('LANGUAGE=' . $locale);
+            bindtextdomain('messages', $localeRoot . '/textdomain');
+            bind_textdomain_codeset('messages', 'UTF-8');
+            textdomain('messages');
+            $GLOBALS['standaloneLocale'] = array('locale' => $locale, 'isRTL' => \ChurchCRM\Service\LocaleService::isRightToLeft($locale, $locales));
+            return;
+        }
     }
 }
 
@@ -200,9 +389,13 @@ function buildGitHubIssueBody($title, $customSections = '')
 function renderStandaloneHeader($rootPath, $title, $bodyClass = '', $refreshSeconds = 0)
 {
     $skin = $rootPath . '/skin/v2/';
+    global $localeInfo, $standaloneLocale;
+    $language = isset($standaloneLocale) ? $standaloneLocale['locale'] : (isset($localeInfo) ? $localeInfo->getLocale() : 'en_US');
+    $rtl = isset($standaloneLocale) ? $standaloneLocale['isRTL'] : (isset($localeInfo) && $localeInfo->isRTL());
+    $language = $language === 'en_US' ? 'en' : str_replace('_', '-', $language);
     ?>
 <!DOCTYPE html>
-<html lang="en" data-theme-mode="auto">
+<html lang="<?= standaloneEscape($language) ?>" dir="<?= $rtl ? 'rtl' : 'ltr' ?>" data-theme-mode="auto">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -223,10 +416,9 @@ function renderStandaloneHeader($rootPath, $title, $bodyClass = '', $refreshSeco
  */
 function renderStandaloneLinks()
 {
-    $hasGettext = function_exists('gettext');
     $links = array(
-        array('https://docs.churchcrm.io/', $hasGettext ? gettext('Documentation') : 'Documentation'),
-        array('https://github.com/ChurchCRM/CRM/issues', $hasGettext ? gettext('Support') : 'Support'),
+        array('https://docs.churchcrm.io/', gettext('Documentation')),
+        array('https://github.com/ChurchCRM/CRM/issues', gettext('Support')),
         array('https://github.com/ChurchCRM/CRM', 'GitHub'),
         array('https://discord.gg/tuWyFzj3Nj', 'Discord'),
     );
@@ -274,13 +466,14 @@ function standaloneLoggingDocsUrl()
  * @param string $variant   Tabler colour for the status bar: danger, warning or secondary
  * @param string $content   HTML built by the page, with request values already escaped
  * @param string $issueBody Markdown body for the prefilled GitHub issue
+ * @param int    $refreshSeconds seconds between reloads, 0 disables refresh
  */
-function renderErrorPage($rootPath, $title, $icon, $variant, $content, $issueBody)
+function renderErrorPage($rootPath, $title, $icon, $variant, $content, $issueBody, $refreshSeconds = 0)
 {
     $issueUrl = 'https://github.com/ChurchCRM/CRM/issues/new?title=' . rawurlencode('[Error] ' . $title)
         . '&body=' . rawurlencode($issueBody);
 
-    renderStandaloneHeader($rootPath, $title);
+    renderStandaloneHeader($rootPath, $title, '', $refreshSeconds);
     ?>
     <main id="main-content" class="page page-center">
         <div class="container container-tight py-4">
@@ -294,14 +487,14 @@ function renderErrorPage($rootPath, $title, $icon, $variant, $content, $issueBod
                     </div>
                     <?= $content ?>
                     <p class="text-secondary small mt-3 mb-0">
-                        <?= standaloneEscape(function_exists('gettext') ? gettext('The ChurchCRM log records the specific reason. Remove names before you share it.') : 'The ChurchCRM log records the specific reason. Remove names before you share it.') ?>
-                        <a href="<?= standaloneEscape(standaloneLoggingDocsUrl()) ?>" target="_blank" rel="noopener noreferrer"><?= standaloneEscape(function_exists('gettext') ? gettext('How to find the log') : 'How to find the log') ?></a>
+                        <?= standaloneEscape(gettext('The ChurchCRM log records the specific reason. Remove names before you share it.')) ?>
+                        <a href="<?= standaloneEscape(standaloneLoggingDocsUrl()) ?>" target="_blank" rel="noopener noreferrer"><?= standaloneEscape(gettext('How to find the log')) ?></a>
                     </p>
                 </div>
                 <div class="card-footer">
                     <div class="d-flex gap-2 flex-wrap">
-                        <a href="<?= standaloneEscape($rootPath . '/') ?>" class="btn btn-primary flex-grow-1"><?= standaloneEscape(function_exists('gettext') ? gettext('Return Home') : 'Return Home') ?></a>
-                        <a href="<?= standaloneEscape($issueUrl) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary flex-grow-1"><?= standaloneEscape(function_exists('gettext') ? gettext('Report Issue') : 'Report Issue') ?></a>
+                        <a href="<?= standaloneEscape($rootPath . '/') ?>" class="btn btn-primary flex-grow-1"><?= standaloneEscape(gettext('Return Home')) ?></a>
+                        <a href="<?= standaloneEscape($issueUrl) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary flex-grow-1"><?= standaloneEscape(gettext('Report Issue')) ?></a>
                     </div>
                 </div>
             </div>
@@ -321,8 +514,8 @@ function renderErrorPage($rootPath, $title, $icon, $variant, $content, $issueBod
  */
 function renderGettingReadyPage($rootPath, $refreshSeconds)
 {
-    $title = function_exists('gettext') ? gettext('ChurchCRM is getting ready') : 'ChurchCRM is getting ready';
-    $message = function_exists('gettext') ? gettext('This takes a moment. This page will continue on its own.') : 'This takes a moment. This page will continue on its own.';
+    $title = gettext('ChurchCRM is getting ready');
+    $message = gettext('This takes a moment. This page will continue on its own.');
 
     renderStandaloneHeader($rootPath, $title, '', $refreshSeconds);
     ?>

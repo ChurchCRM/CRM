@@ -40,7 +40,7 @@ describe("Person editor keeps custom fields the user cannot see", () => {
 
     const saveEditedField = (persona, value) => {
         cy.setupPersonaSession(persona);
-        cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+        cy.visit(`/people/person/${personId}/edit`);
         cy.get(editedSelector).clear();
         if (value !== "") {
             cy.get(editedSelector).type(value);
@@ -57,7 +57,7 @@ describe("Person editor keeps custom fields the user cannot see", () => {
 
             it("does not show the fields of other security classes", () => {
                 cy.setupPersonaSession(persona);
-                cy.visit(`/PersonEditor.php?PersonID=${personId}`);
+                cy.visit(`/people/person/${personId}/edit`);
                 cy.get(editedSelector).should("exist");
                 hidden.forEach((field) => {
                     cy.get(`[name="${field}"]`).should("not.exist");

@@ -7,6 +7,7 @@ use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\PersonCustomMasterQuery;
 use ChurchCRM\Service\CustomFieldDefinitionService;
+use ChurchCRM\Service\CustomFieldService;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\CustomFieldUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -22,13 +23,19 @@ use Slim\Views\PhpRenderer;
  */
 class CustomFieldsController
 {
-    private const SECURITY_LIST_ID = 5;
+    private const int SECURITY_LIST_ID = 5;
 
+    /**
+     * @param array<string, mixed> $args
+     */
     public static function show(Request $request, Response $response, array $args): Response
     {
         return self::render($response, $args['recordType']);
     }
 
+    /**
+     * @param array<string, mixed> $args
+     */
     public static function submit(Request $request, Response $response, array $args): Response
     {
         $recordType = $args['recordType'];
@@ -127,6 +134,7 @@ class CustomFieldsController
                 'name' => (string) $field->getName(),
                 'special' => (int) ($field instanceof FamilyCustomMaster ? $field->getCustomSpecial() : $field->getSpecial()),
                 'fieldSecurity' => (int) $field->getFieldSecurity(),
+                'invalidColumn' => !CustomFieldService::isValidColumnName($id),
             ];
         }
 

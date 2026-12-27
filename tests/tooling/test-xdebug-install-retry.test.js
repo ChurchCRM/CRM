@@ -6,7 +6,7 @@ const root = resolve(__dirname, "../..");
 
 const xdebugInstall = /for i in 1 2 3; do pecl install xdebug[^\n]*/;
 
-test("Xdebug install retries and fails the build after three failed attempts", () => {
+test("Xdebug install retries and fails the build after three failed attempts", { skip: process.platform === "win32" && "fake shell binaries need a POSIX shell" }, () => {
   const { spawnSync } = require("node:child_process");
   const { mkdtempSync, writeFileSync, chmodSync, readFileSync, rmSync } = require("node:fs");
   const { tmpdir } = require("node:os");

@@ -5,7 +5,7 @@ use ChurchCRM\Utils\InputUtils;
 
 $tiles = [
     'attendanceEvents' => [gettext('Total Events'), $attendance['totalEvents']],
-    'attendanceAttendedOnce' => [gettext('Attended at Least Once'), sprintf('%d / %d', $attendance['attendedOnce'], count($attendance['rows']))],
+    'attendanceAttendedOnce' => [gettext('Attended at Least Once'), sprintf('%d / %d', $attendance['attendedOnce'], $attendance['people'])],
     'attendanceAverage' => [gettext('Average Attendance'), $attendance['average'] . '%'],
     'attendanceBelow' => [gettext('Below Threshold'), $attendance['belowThreshold']],
 ];

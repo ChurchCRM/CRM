@@ -112,6 +112,16 @@ try {
     Assert::true($portal(102)->end($card['id'], '')['pledged'] <= 30.0);
     Assert::true($portal(102)->end($card['id'], null)['pledged'] <= 30.0);
 
+    // A non-deductible amount outside the pledge sends the member to the office and leaves the pledge as it was.
+    $db->exec("UPDATE pledge_plg SET plg_NonDeductible = -5 WHERE plg_plgID = {$card['id']}");
+    $before = $row($card['id']);
+    foreach ([fn () => $portal(102)->update($card['id'], $monthly(1, 20.0, $month(2))), fn () => $portal(102)->end($card['id'], $month(1))] as $write) {
+        $outside = $refusal($write);
+        Assert::same(409, $outside->getStatus());
+        Assert::same('Contact the church office to change this pledge', $outside->getMessage());
+        Assert::same($before, $row($card['id']));
+    }
+
     // A member's edit keeps what the office entered on the allocation.
     $db->exec("UPDATE pledge_plg SET plg_NonDeductible = 5, plg_comment = 'Office note' WHERE plg_plgID = {$card['id']}");
     $portal(102)->update($card['id'], $monthly(1, 20.0, $month(2)));

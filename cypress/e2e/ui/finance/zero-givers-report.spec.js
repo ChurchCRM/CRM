@@ -21,7 +21,7 @@ describe("Zero Givers report", () => {
     before(() => {
         cy.setupAdminSession();
         [activeName, inactiveName].forEach((name) => {
-            cy.visit("/FamilyEditor.php");
+            cy.visit("/people/family/new");
             cy.get("#FamilyName").type(name);
             ["Ann", "Ben"].forEach((firstName, index) => {
                 cy.get(`input[name="FirstName${index + 1}"]`).type(firstName);

@@ -45,5 +45,5 @@ export function deleteDemoDeposit(browser: Browser, depositId: number): Promise<
 
 export function addPaymentUrl(depositId: number): string {
   const linkBack = `/finance/deposit/${depositId}`;
-  return `/finance/pledge/new?type=Payment&depositId=${depositId}&linkBack=${encodeURIComponent(linkBack)}`;
+  return `/finance/payment/new?depositId=${depositId}&linkBack=${encodeURIComponent(linkBack)}`;
 }

@@ -8,6 +8,7 @@
 
 import { confirmAction } from "./common/confirm-action";
 import { deleteEvent, renderEventEditor, renderEventViewer, saveEvent, toWallClockString } from "./event-form.js";
+import { getGroups } from "./groups/group-api";
 import { escapeHtml } from "./utils/escape-html";
 
 // ---------------------------------------------------------------------------
@@ -233,7 +234,9 @@ function showEditContent(event, calendars, eventTypes, groups = []) {
       .then(() => closeModal())
       .catch((err) => {
         if (window.CRM?.notify) {
-          window.CRM.notify(err.serverMessage || t("Failed to save event. Please try again."), { type: "danger" });
+          window.CRM.notify(escapeHtml(err.serverMessage || t("Failed to save event. Please try again.")), {
+            type: "danger",
+          });
         }
       });
   });
@@ -283,7 +286,7 @@ function bindDeleteHandler(event) {
           .then(() => closeModal())
           .catch((err) => {
             if (window.CRM?.notify) {
-              window.CRM.notify(err.serverMessage || t("Failed to delete event. Please try again."), {
+              window.CRM.notify(escapeHtml(err.serverMessage || t("Failed to delete event. Please try again.")), {
                 type: "danger",
               });
             }
@@ -340,7 +343,7 @@ window.showEventForm = (eventArg) => {
     fetchJSON(`${CRMRoot}/api/events/${eventArg.id}`),
     fetchJSON(`${CRMRoot}/api/calendars`),
     fetchJSON(`${CRMRoot}/api/events/types`),
-    fetchJSON(`${CRMRoot}/api/groups/`).catch(() => []),
+    Promise.resolve(getGroups({ suppressErrorDialog: true })).catch(() => []),
   ])
     .then(([eventData, calData, typeData, groups]) => {
       if (thisRequest !== activeRequestId) return;
@@ -385,7 +388,7 @@ window.showNewEventForm = (info) => {
   Promise.all([
     fetchJSON(`${CRMRoot}/api/calendars`),
     fetchJSON(`${CRMRoot}/api/events/types`),
-    fetchJSON(`${CRMRoot}/api/groups/`).catch(() => []),
+    Promise.resolve(getGroups({ suppressErrorDialog: true })).catch(() => []),
   ])
     .then(([calData, typeData, groups]) => {
       if (thisRequest !== activeRequestId) return;

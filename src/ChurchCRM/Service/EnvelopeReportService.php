@@ -7,48 +7,57 @@ use ChurchCRM\model\ChurchCRM\FamilyQuery;
 class EnvelopeReportService
 {
     /**
-     * Families that have an envelope number, in the Envelope Manager's order.
+     * Envelope assignments in the Envelope Manager's order.
      *
      * The family set and the name order are the manager's own (EnvelopeService::
-     * familyEnvelopes()): a classification limits the list to families with at least
-     * one member in it, and the name sort is the manager's label order. The envelope
-     * sort is numeric by envelope number, as the manager sorts it. The printed family
-     * text stays the salutation, as before.
+     * holderRows()): a classification limits the list, and the name sort is the
+     * manager's label order. The envelope sort is numeric by envelope number.
+     * The printed family text stays the salutation. Person rows use the manager's
+     * person label. With person envelopes off, or with the families list, the
+     * report is families only.
      *
-     * @return array<int, array{envelope: int, family: string}>
+     * @return list<array{envelope: int, family: string}>
      */
-    public static function assignments(int $classificationId = 0, string $sortBy = 'envelope'): array
+    public static function assignments(int $classificationId = 0, string $sortBy = 'envelope', string $show = 'families'): array
     {
-        $families = EnvelopeService::familyEnvelopes($classificationId);
-        $orderedIds = [];
-        foreach ($families as $familyId => $family) {
-            if ($family['envelope'] > 0) {
-                $orderedIds[] = $familyId;
+        if (!EnvelopeService::personEnvelopesEnabled() || ($show !== 'people' && $show !== 'everyone')) {
+            $show = 'families';
+        }
+
+        $holders = EnvelopeService::holderRows($classificationId, $show);
+        $familyIds = [];
+        foreach ($holders as $holder) {
+            if ($holder['kind'] === 'family' && $holder['envelope'] > 0) {
+                $familyIds[] = $holder['id'];
             }
         }
-        if ($orderedIds === []) {
-            return [];
+
+        $salutations = [];
+        if ($familyIds !== []) {
+            foreach (FamilyQuery::create()->filterById($familyIds)->find() as $family) {
+                $salutations[(int) $family->getId()] = (string) $family->getSalutation();
+            }
         }
 
         $rows = [];
-        foreach (FamilyQuery::create()->filterById($orderedIds)->find() as $family) {
-            $rows[(int) $family->getId()] = ['envelope' => (int) $family->getEnvelope(), 'family' => (string) $family->getSalutation()];
-        }
-
-        if ($sortBy === 'name') {
-            $sorted = [];
-            foreach ($orderedIds as $familyId) {
-                if (isset($rows[$familyId])) {
-                    $sorted[] = $rows[$familyId];
-                }
+        foreach ($holders as $holder) {
+            if ($holder['envelope'] <= 0) {
+                continue;
             }
-
-            return $sorted;
+            if ($holder['kind'] === 'family') {
+                if (!isset($salutations[$holder['id']])) {
+                    continue;
+                }
+                $rows[] = ['envelope' => $holder['envelope'], 'family' => $salutations[$holder['id']]];
+                continue;
+            }
+            $rows[] = ['envelope' => $holder['envelope'], 'family' => $holder['label']];
         }
 
-        $sorted = array_values($rows);
-        usort($sorted, static fn (array $a, array $b): int => $a['envelope'] <=> $b['envelope']);
+        if ($sortBy !== 'name') {
+            usort($rows, static fn (array $a, array $b): int => $a['envelope'] <=> $b['envelope']);
+        }
 
-        return $sorted;
+        return $rows;
     }
 }

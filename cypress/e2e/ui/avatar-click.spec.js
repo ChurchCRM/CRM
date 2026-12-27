@@ -32,13 +32,13 @@ describe("Avatar Click Behavior", () => {
   const initialsFamilyName = "AvatarInitials" + Cypress._.random(0, 1e6);
 
   const createFamily = (familyName) => {
-    cy.visit("/FamilyEditor.php");
+    cy.visit("/people/family/new");
     cy.contains("Family Info");
     cy.get("#FamilyName").type(familyName);
     cy.get('input[name="FirstName1"]').type("Avatar");
     cy.get('select[name="Classification1"]').select("1", { force: true });
     cy.get('button[name="FamilySubmit"]').click();
-    cy.location("pathname").should("include", "/people/family/");
+    cy.location("pathname").should("match", /\/people\/family\/\d+$/);
     return cy.location("pathname").then((pathname) => {
       const familyId = Number(pathname.split("/").pop());
       createdFamilyIds.push(familyId);
@@ -169,7 +169,7 @@ describe("Avatar Click Behavior", () => {
 
       cy.get("#uploadImageButton").click();
 
-      cy.get(".uppy-Dashboard--modal", { timeout: 10000 }).should("be.visible");
+      cy.get(".uppy-Dashboard--modal .uppy-Dashboard-inner", { timeout: 10000 }).should("be.visible");
 
       cy.get(".uppy-Dashboard-close").click();
       cy.get(".uppy-Dashboard--modal").should("not.be.visible");
@@ -217,7 +217,7 @@ describe("Avatar Click Behavior", () => {
 
       cy.get("#uploadImageTrigger").click();
 
-      cy.get(".uppy-Dashboard--modal", { timeout: 10000 }).should("be.visible");
+      cy.get(".uppy-Dashboard--modal .uppy-Dashboard-inner", { timeout: 10000 }).should("be.visible");
 
       cy.get(".uppy-Dashboard-close").click();
       cy.get(".uppy-Dashboard--modal").should("not.be.visible");

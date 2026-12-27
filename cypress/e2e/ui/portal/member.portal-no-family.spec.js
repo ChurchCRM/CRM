@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-// Judith Kennedy (person 95, the nofinance login) has per_fam_ID = 0: she belongs to no family (#10932).
+// Judith Kennedy (person 95, the nofinance login) has per_fam_ID IS NULL: she belongs to no family (#10932).
 const JUDITH = 95;
 const PUBLIC_CALENDAR = { type: "calendar", id: 1 };
 
@@ -67,7 +67,7 @@ describe("Staff editor for a person without a family", () => {
     });
 
     it("opens the staff editor for her record", () => {
-        cy.request("/PersonEditor.php?PersonID=95").then((response) => {
+        cy.request("/people/person/95/edit").then((response) => {
             expect(response.status).to.equal(200);
             expect(response.body).to.contain("Judith");
             expect(response.body).not.to.match(/Fatal error|Uncaught|Warning:|Stack trace/);

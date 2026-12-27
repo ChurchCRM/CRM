@@ -106,28 +106,32 @@ describe("event-checkin.js openCheckoutByDialog TomSelect dropdownParent:body (#
     let testEventId;
 
     before(() => {
-        // Create a fresh event and pre-check-in person 1 so the checkout button appears
-        cy.makePrivateAdminAPICall("POST", "/api/events/quick-create", { eventTypeId: 1 }, 200).then(
-            (resp) => {
-                testEventId = resp.body.eventId;
-                cy.makePrivateAdminAPICall(
-                    "POST",
-                    `/api/events/${testEventId}/checkin`,
-                    { personId: 1 },
-                    200,
-                );
+        cy.makePrivateAdminAPICall(
+            "POST",
+            "/api/events",
+            {
+                Title: "Checkout dialog spec event",
+                Type: 1,
+                Start: "2030-06-02T09:00:00",
+                End: "2030-06-02T10:00:00",
+                InActive: 0,
+                PinnedCalendars: [1],
             },
-        );
+            200,
+        ).then((resp) => {
+            testEventId = resp.body.eventId;
+            expect(testEventId).to.be.a("number").and.be.greaterThan(0);
+            cy.makePrivateAdminAPICall(
+                "POST",
+                `/api/events/${testEventId}/checkin`,
+                { personId: 1 },
+                200,
+            );
+        });
     });
 
     after(() => {
-        if (testEventId) {
-            // Person 1 was checked in but not checked out (test cancelled the dialog).
-            // checkout-all first so the event has no checked-in attendees,
-            // then delete (delete is blocked while active attendees remain).
-            cy.makePrivateAdminAPICall("POST", `/api/events/${testEventId}/checkout-all`, {}, 200);
-            cy.makePrivateAdminAPICall("DELETE", `/api/events/${testEventId}`, {}, 200);
-        }
+        cy.cleanupEvents([testEventId]);
     });
 
     beforeEach(() => {

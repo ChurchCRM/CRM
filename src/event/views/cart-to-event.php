@@ -3,7 +3,7 @@
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\InputUtils;
 
-$sRootPath = $sRootPath ?? SystemURLs::getRootPath();
+$sRootPath ??= SystemURLs::getRootPath();
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
@@ -37,7 +37,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                                             </a>
                                         </div>
                                     </td>
-                                    <td><?= $person->getClsid() ? InputUtils::escapeHTML($person->getClassification()->getOptionName()) : '<em class="text-body-secondary">' . gettext('Unclassified') . '</em>' ?></td>
+                                    <td><?= $person->getClsid() ? InputUtils::escapeHTML(gettext($person->getClassification()->getOptionName())) : '<em class="text-body-secondary">' . gettext('Unclassified') . '</em>' ?></td>
                                 </tr>
                             <?php } ?>
                         </tbody>
@@ -71,6 +71,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
                     <!-- Event Selection Form -->
                     <form name="CartToEvent" action="<?= $sRootPath ?>/event/cart-to-event" method="POST">
+                        <input type="hidden" name="typeId" value="<?= (int) $selectedEventType ?>">
                         <div class="mb-3">
                             <label class="form-label" for="eventId"><?= gettext('Select Event') ?></label>
                             <select id="eventId" name="eventId" class="form-select" required>
@@ -82,7 +83,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                         </div>
                         <div class="card-footer text-end">
                             <a href="<?= $sRootPath ?>/event/editor" class="btn btn-outline-secondary me-2"><?= gettext('Create New Event') ?></a>
-                            <button type="submit" name="Submit" class="btn btn-primary"><?= gettext('Check In to Event') ?></button>
+                            <button type="submit" class="btn btn-primary"><?= gettext('Check In to Event') ?></button>
                         </div>
                     </form>
                 </div>

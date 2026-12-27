@@ -44,8 +44,9 @@ function selectLocales(list, arg) {
     return picked;
 }
 
-function paths(target) {
-    const dir = path.join(config.srcRoot, 'locale/textdomain', target.locale, 'LC_MESSAGES');
+/** Files of a locale. The .po/.mo go under `textdomain` (default src/locale/textdomain). */
+function paths(target, textdomain = path.join(config.srcRoot, 'locale/textdomain')) {
+    const dir = path.join(textdomain, target.locale, 'LC_MESSAGES');
     return {
         json: path.join(config.i18nDir, `${target.locale}.json`),
         po: path.join(dir, 'messages.po'),
@@ -59,8 +60,8 @@ function loadSource() {
 }
 
 /** Everything needed to work on one locale. */
-function loadLocale(target, entries) {
-    const p = paths(target);
+function loadLocale(target, entries, textdomain) {
+    const p = paths(target, textdomain);
     const translations = readJSON(p.json, {});
     const forms = files.localePluralForms(entries, translations, target.languageCode);
     return {

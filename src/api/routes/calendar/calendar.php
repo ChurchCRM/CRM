@@ -15,6 +15,7 @@ use ChurchCRM\Slim\Middleware\InputSanitizationMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\AddEventsRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\CalendarWriteRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
+use ChurchCRM\Service\LocationService;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\MiscUtils;
@@ -88,6 +89,7 @@ function getSystemCalendars(Request $request, Response $response, array $args): 
  *     @OA\Response(response=401, description="Unauthorized"),
  *     @OA\Response(response=404, description="System calendar not found")
  * )
+ * @param array<string, mixed> $args
  */
 function getSystemCalendarEvents(Request $request, Response $response, array $args): Response
 {
@@ -117,6 +119,7 @@ function getSystemCalendarEvents(Request $request, Response $response, array $ar
  *     @OA\Response(response=401, description="Unauthorized"),
  *     @OA\Response(response=404, description="Calendar or event not found")
  * )
+ * @param array<string, mixed> $args
  */
 function getSystemCalendarEventById(Request $request, Response $response, array $args): Response
 {
@@ -147,6 +150,7 @@ function getSystemCalendarEventById(Request $request, Response $response, array 
  *     @OA\Response(response=401, description="Unauthorized"),
  *     @OA\Response(response=404, description="Calendar or events not found")
  * )
+ * @param array<string, mixed> $args
  */
 function getSystemCalendarFullCalendarEvents(Request $request, Response $response, array $args): Response
 {
@@ -193,6 +197,7 @@ function getSystemCalendarFullCalendarEvents(Request $request, Response $respons
  *     @OA\Response(response=401, description="Unauthorized"),
  *     @OA\Response(response=404, description="Calendar not found")
  * )
+ * @param array<string, mixed> $args
  */
 function getUserCalendars(Request $request, Response $response, array $args): Response
 {
@@ -297,7 +302,7 @@ function getUserCalendarEvents(Request $request, Response $response, array $args
     return SlimUtils::renderJSON($response, $query->find()->toArray());
 }
 
-function EventsObjectCollectionToFullCalendar(ObjectCollection $events, Calendar $calendar): array
+function EventsObjectCollectionToFullCalendar(ObjectCollection $events, Calendar $calendar, bool $publicFeed = false): array
 {
     // Volunteer v2 staffing for the whole feed in ONE call (#9713, design §3.5). Resolving
     // it per event would turn a month of calendar into one query per row, and the scoping
@@ -306,6 +311,8 @@ function EventsObjectCollectionToFullCalendar(ObjectCollection $events, Calendar
     foreach ($events as $event) {
         $eventIds[] = (int) $event->getId();
     }
+
+    (new LocationService())->preloadPlaces($events);
 
     $staffing = [];
     if (AuthenticationManager::isUserAuthenticated()) {
@@ -320,7 +327,8 @@ function EventsObjectCollectionToFullCalendar(ObjectCollection $events, Calendar
         $fce = FullCalendarEvent::createFromEvent(
             $event,
             $calendar,
-            $staffing[(int) $event->getId()] ?? null
+            $staffing[(int) $event->getId()] ?? null,
+            $publicFeed
         );
         $formattedEvents[] = $fce;
     }
@@ -480,7 +488,7 @@ function putCalendarMinistryGrants(Request $request, Response $response, array $
     try {
         $ministries = (new VolunteerCalendarService())->replaceGrants(
             $calendar,
-            array_map('intval', $ministryIds),
+            array_map(intval(...), $ministryIds),
             AuthenticationManager::getCurrentUser()
         );
     } catch (VolunteerException $e) {

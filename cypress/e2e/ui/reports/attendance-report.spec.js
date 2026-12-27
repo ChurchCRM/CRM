@@ -1,5 +1,8 @@
 /// <reference types="cypress" />
 
+import { deactivateFamilyOnly, reactivateFamilyOnly } from "../../../support/people-status-fixtures";
+import { inOwnCookieJar } from "../../../support/cookie-jar";
+
 // Event type 3 "Other" has no seed events in 2001, so every count below is exact.
 const EVENT_TYPE = 3;
 const CHURCH_SERVICE_TYPE = 1;
@@ -116,6 +119,17 @@ describe("church leader reviews attendance over a date range (#8650)", () => {
 
     beforeEach(() => cy.setupStandardSession());
 
+    // The family the inactive-family test deactivates. Restored in afterEach so a
+    // failed assertion cannot leave the seed household inactive for later specs.
+    let inactiveFamilyId;
+
+    afterEach(() => {
+        if (inactiveFamilyId !== undefined) {
+            reactivateFamilyOnly(inactiveFamilyId);
+            inactiveFamilyId = undefined;
+        }
+    });
+
     it("shows each member's percentage, highlights those below the threshold and exports the same rows", () => {
         runReport({ groupId });
 
@@ -167,6 +181,49 @@ describe("church leader reviews attendance over a date range (#8650)", () => {
         belowThreshold().should("deep.equal", [ONCE, NEVER]);
         cy.get("#attendanceChart .apexcharts-bar-area").should(($bars) => {
             expect([...$bars].map((bar) => bar.getAttribute("val"))).to.deep.equal(["0", "4", "2", "1", "1"]);
+        });
+    });
+
+    it("shows only the rows below the threshold, keeping the totals and the exports in step", () => {
+        runReport({ groupId });
+        cy.get("#belowOnly").check();
+        cy.get("#runReport").click();
+        cy.location("search").should("include", "belowOnly=1");
+
+        cy.get("#belowOnly").should("be.checked");
+        cy.get("#reportResults tbody tr[data-person-id]").should("have.length", 2);
+        belowThreshold().should("deep.equal", [ONCE, NEVER]);
+        cy.get("#resultCount").should("have.text", "2");
+        cy.get("#attendanceAttendedOnce").should("have.text", "3 / 4");
+        cy.get("#attendanceAverage").should("have.text", "43%");
+        cy.get('#labelsForm input[name="belowOnly"]').should("have.value", "1");
+        cy.get("#downloadCsv")
+            .invoke("prop", "href")
+            .then((href) => cy.request(href))
+            .then(({ body }) => {
+                expect(body.trim().split(/\r?\n/)).to.have.length(3);
+            });
+    });
+
+    it("marks the people whose family is inactive", () => {
+        // The fixture read uses the admin API key, whose response carries a session
+        // cookie of its own; run it in its own cookie jar so it cannot replace the
+        // staff session setupStandardSession() put in the browser (cookie-jar.js).
+        let familyId;
+        inOwnCookieJar(() =>
+            api("GET", `/api/person/${NEVER}`).then(({ body }) => {
+                familyId = body.FamId;
+            }),
+        ).then(() => {
+            inactiveFamilyId = familyId;
+            deactivateFamilyOnly(familyId);
+            runReport({ groupId });
+
+            row(NEVER).find(".inactive-family").should("be.visible");
+            cy.get("#inactiveFamilyNotice").should("be.visible");
+            reactivateFamilyOnly(familyId);
+            cy.reload();
+            row(NEVER).find(".inactive-family").should("not.exist");
         });
     });
 

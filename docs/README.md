@@ -4,7 +4,7 @@ Hand-written guides for maintainers and contributors. Agent rules live in `.agen
 
 | Folder | Audience | Holds |
 |--------|----------|-------|
-| [`maintainers/`](maintainers/) | Maintainers | Runbooks: [release process](maintainers/release-process.md), [locale pipeline](maintainers/locale-pipeline.md), [GitHub Actions](maintainers/github-actions.md) |
+| [`maintainers/`](maintainers/) | Maintainers | Runbooks: [release process](maintainers/release-process.md), [locale pipeline](maintainers/locale-pipeline.md), [telemetry events](maintainers/telemetry-events.md), [GitHub Actions](maintainers/github-actions.md) |
 | [`contributing/`](contributing/) | Contributors | [Issue readiness](contributing/issue-readiness.md), [PR review gates](contributing/pr-review.md) |
 | [`decisions/`](decisions/) | Anyone | Numbered RFCs and ADRs (`NNNN-slug.md`) |
 | [`design/`](design/) | Implementers | One design per epic |

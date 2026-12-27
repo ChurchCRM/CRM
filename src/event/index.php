@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../Include/LoadConfigs.php';
 
+use ChurchCRM\Slim\RouteCache;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Slim\MvcAppFactory;
@@ -36,4 +37,5 @@ require __DIR__ . '/routes/editor.php';
 require __DIR__ . '/routes/view.php';
 require __DIR__ . '/routes/audit.php';
 
+RouteCache::configure($app);
 $app->run();

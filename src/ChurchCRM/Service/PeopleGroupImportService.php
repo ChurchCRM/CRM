@@ -7,7 +7,7 @@ use DomainException;
 use League\Csv\Reader;
 use Propel\Runtime\Connection\ConnectionInterface;
 
-final class PeopleGroupImportService
+final readonly class PeopleGroupImportService
 {
     public function __construct(private ConnectionInterface $connection, private GroupImportService $groups)
     {
@@ -32,6 +32,7 @@ final class PeopleGroupImportService
             throw new DomainException(gettext('Map the first and last name columns before previewing groups.'));
         }
 
+        $people = new ImportPersonMatcher($this->connection);
         $rows = [];
         $namesWithoutId = [];
         $unresolved = [];
@@ -40,18 +41,22 @@ final class PeopleGroupImportService
             $line = $offset + 1;
             $group = trim((string) ($row[$columns['Group']] ?? ''));
             $hasGroups = $hasGroups || $group !== '';
-            $first = InputUtils::sanitizeText(trim((string) ($row[$columns['FirstName']] ?? '')));
-            $last = InputUtils::sanitizeText(trim((string) ($row[$columns['LastName']] ?? '')));
-            if (empty($first) || empty($last)) {
+            $externalId = isset($columns['ExternalPersonID'])
+                ? InputUtils::sanitizeText((string) ($row[$columns['ExternalPersonID']] ?? ''))
+                : '';
+            $cells = [
+                'FirstName' => InputUtils::sanitizeText(trim((string) ($row[$columns['FirstName']] ?? ''))),
+                'LastName' => InputUtils::sanitizeText(trim((string) ($row[$columns['LastName']] ?? ''))),
+                'ExternalPersonID' => $externalId,
+            ];
+            if ($people->lacksName($cells)) {
                 if ($group !== '') {
                     $unresolved[] = $line;
                 }
                 continue;
             }
-            $name = $first . ' ' . $last;
-            $externalId = isset($columns['ExternalPersonID'])
-                ? InputUtils::sanitizeText((string) ($row[$columns['ExternalPersonID']] ?? ''))
-                : '';
+            ['FirstName' => $first, 'LastName' => $last] = $people->withSavedName($cells);
+            $name = trim($first . ' ' . $last);
             if ($externalId === '') {
                 $key = ImportPersonMatcher::nameKey($name);
                 $namesWithoutId[$key] = ($namesWithoutId[$key] ?? 0) + 1;
@@ -60,13 +65,18 @@ final class PeopleGroupImportService
             $rows[$line] = ['group' => $group, 'name' => $name, 'externalId' => $externalId, 'role' => $role];
         }
 
+        $nameCounts = [];
+        foreach ($rows as ['name' => $name]) {
+            $key = ImportPersonMatcher::nameKey($name);
+            $nameCounts[$key] = ($nameCounts[$key] ?? 0) + 1;
+        }
+
         $entries = [];
         $members = [];
         $personMatches = [];
         $reusedPeople = [];
         $ambiguousPeople = [];
         $newNamesakes = [];
-        $people = new ImportPersonMatcher($this->connection);
         foreach ($rows as $line => ['group' => $group, 'name' => $name, 'externalId' => $externalId]) {
             if ($group === '' && $externalId === '' && $people->hasSavedName($name)) {
                 $newNamesakes[] = ['line' => $line, 'name' => $name];
@@ -88,9 +98,22 @@ final class PeopleGroupImportService
                 default => $people->byName($name),
             };
             if ($personId === 0) {
-                // A shared External Person ID is only ambiguous between saved people.
-                $inChurchCRM = $externalId !== '' || $people->hasSavedName($name);
-                $ambiguousPeople[] = ['line' => $line, 'name' => $name, 'inChurchCRM' => $inChurchCRM];
+                // Each condition is reported on its own: one row can repeat a name in
+                // the file, match a saved name, and carry a shared saved External
+                // Person ID in any combination, and the preview advises on each.
+                $existingName = $people->hasSavedName($name);
+                $sharedExternalId = $externalId !== '' && $people->hasSharedSavedExternalId($externalId);
+                $ambiguousPeople[] = [
+                    'line' => $line,
+                    'name' => $name,
+                    'repeatedName' => ($nameCounts[ImportPersonMatcher::nameKey($name)] ?? 0) > 1,
+                    'existingName' => $existingName,
+                    'sharedExternalId' => $sharedExternalId,
+                    // Compatibility for an already-open older import page, which
+                    // reads only this flag: true keeps its advice pointed at
+                    // ChurchCRM (saved name or shared saved ID), false at the CSV.
+                    'inChurchCRM' => $existingName || $sharedExternalId,
+                ];
             }
             if ($personId !== null && !$people->isLiving($personId)) {
                 $personId = 0;
@@ -117,7 +140,7 @@ final class PeopleGroupImportService
                 $unresolved[] = $line;
                 continue;
             }
-            $names = array_filter(array_map('trim', explode(';', InputUtils::sanitizeText($group))), static fn (string $name): bool => $name !== '');
+            $names = array_filter(array_map(trim(...), explode(';', InputUtils::sanitizeText($group))), static fn (string $name): bool => $name !== '');
             $entries[$line] = ['groups' => $names === [] ? [''] : $names];
             $members[$line] = [
                 'personId' => $personId ?? -$line,

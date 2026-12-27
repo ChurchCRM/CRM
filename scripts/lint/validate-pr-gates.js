@@ -7,10 +7,13 @@
  * Fails (exit 1):
  *   - the Propel schema or Install.sql changed without a src/mysql/upgrade/ script that upgrade.json lists
  *     (a schema.xml change to lazyLoad, phpName or description alone is not a schema change, nor is an
- *     Install.sql change that only rewrites values in existing seed rows, keeping their ids)
+ *     Install.sql change that only rewrites values in existing seed rows, keeping their ids;
+ *     foreign keys for new installs only pass with a `-- install-only: #<follow-up issue>` line
+ *     in Install.sql, as long as no table or column is added or dropped)
  *   - a workflow or action passes untrusted GitHub context straight into a `run:` script
  *   - a removed element id is still a Playwright selector (`#id` under playwright/) and is no longer rendered
- * Warns (exit 0, printed): behavior changes without a Cypress spec or script test, a changed
+ * Warns (exit 0, printed): route, page, template or webpack changes without a Cypress spec
+ * (a PHP test does not cover those), other behavior changes without any test, a changed
  * workflow without a script test, and UI files that need the light/dark, tablet/phone pass.
  *
  * Mark a deliberate `run:` interpolation with  # inject-ok: <reason>
@@ -30,11 +33,16 @@ const UNTRUSTED =
 const isSchema = (file) => file === 'orm/schema.xml' || file === 'src/mysql/install/Install.sql';
 const isUpgrade = (file) => file.startsWith('src/mysql/upgrade/') || file === 'src/mysql/upgrade.json';
 const isWorkflow = (file) => /^\.github\/(workflows|actions)\//.test(file);
+const isCypress = (file) => file.startsWith('cypress/');
 const isTest = (file) => file.startsWith('cypress/') || /^tests\/php\/(unit|integration)\/.*Test\.php$/.test(file) || /^tests\/tooling\/.*\.test\.m?js$/.test(file) || /^locale\/scripts\/.*\.test\.js$/.test(file);
 const isBehavior = (file) =>
     (/^src\/.*\.(php|twig)$/.test(file) && !/^src\/(vendor|mysql|locale)\//.test(file)) ||
     (/^webpack\/.*\.(js|ts|tsx)$/.test(file) && !file.endsWith('.test.js'));
 const isUi = (file) => /^src\/skin\/|^webpack\/|\.(twig)$/.test(file) || /^src\/.*\/(views|templates)\//.test(file);
+/** Behavior a person reaches through the browser: a route, a page, a template or a webpack bundle. Only a Cypress spec covers it; a PHP test does not. */
+const isWebBehavior = (file) =>
+    isBehavior(file) &&
+    (/^webpack\//.test(file) || /\.twig$/.test(file) || /^src\/[^/]+\.php$/.test(file) || /^src\/.*\/(routes|views|templates|controllers)\//.test(file));
 
 function injections(source) {
     let runIndent = -1;
@@ -87,17 +95,40 @@ function seedValuesOnlyChange(diffLines) {
     return removed !== null && added !== null && removed.length > 0 && removed.join('\n') === added.join('\n');
 }
 
-function gates(files, isListed = upgradeJsonLists) {
+/** True when Install.sql names the follow-up issue for existing installs and both schemas keep the same tables and columns. */
+function installOnlyChange(diffLines) {
+    const added = diffLines.filter((line) => line.startsWith('+') && !line.startsWith('+++')).map((line) => line.slice(1));
+    const removed = diffLines.filter((line) => line.startsWith('-') && !line.startsWith('---')).map((line) => line.slice(1));
+    const columns = (lines) =>
+        lines
+            .flatMap((line) => /^\s*`(\w+)`\s/.exec(line)?.[1] ?? [])
+            .sort()
+            .join();
+    return (
+        added.some((line) => /^\s*-- install-only: #\d+\b/.test(line)) &&
+        ![...added, ...removed].some((line) => /^\s*(?:CREATE|DROP|ALTER)\b/i.test(line)) &&
+        columns(added) === columns(removed)
+    );
+}
+
+function gates(files, isListed = upgradeJsonLists, installOnly = false) {
     const fail = [];
     const warn = [];
     const scripts = files.filter((f) => f.startsWith('src/mysql/upgrade/'));
     const hasEntry = files.includes('src/mysql/upgrade.json') || scripts.some(isListed);
-    if (files.some(isSchema) && !(scripts.length && hasEntry)) {
+    if (files.some(isSchema) && !installOnly && !(scripts.length && hasEntry)) {
         fail.push('Schema changed without a src/mysql/upgrade/ script and an upgrade.json entry.');
     }
     const behavior = files.filter(isBehavior);
-    if (behavior.length && !files.some(isTest)) {
-        warn.push(`Behavior changed (${behavior[0]}${behavior.length > 1 ? ` +${behavior.length - 1}` : ''}) with no PHP, Cypress or script test. Name the test that covers it in the PR body.`);
+    const web = behavior.filter(isWebBehavior);
+    if (web.length && !files.some(isCypress)) {
+        warn.push(
+            `Behavior changed (${web[0]}${web.length > 1 ? ` +${web.length - 1}` : ''}) on a route, page, template or webpack file with no Cypress spec. A PHP test does not cover it; add the spec in this PR.`,
+        );
+    }
+    const inner = behavior.filter((file) => !isWebBehavior(file));
+    if (inner.length && !files.some(isTest)) {
+        warn.push(`Behavior changed (${inner[0]}${inner.length > 1 ? ` +${inner.length - 1}` : ''}) with no PHP, Cypress or script test. Name the test that covers it in the PR body.`);
     }
     const workflows = files.filter(isWorkflow);
     if (workflows.length && !files.some((f) => /^tests\/tooling\/.*\.test\.m?js$/.test(f))) {
@@ -181,7 +212,7 @@ if (require.main === module) {
             !(file === 'orm/schema.xml' && propelOnlyChange(schemaDiffLines(file))) &&
             !(file === 'src/mysql/install/Install.sql' && seedValuesOnlyChange(schemaDiffLines(file))),
     );
-    const { fail, warn } = files ? gates(files) : { fail: [], warn: [] };
+    const { fail, warn } = files ? gates(files, upgradeJsonLists, installOnlyChange(schemaDiffLines('src/mysql/install/Install.sql'))) : { fail: [], warn: [] };
     problems.push(...fail);
     if (files) {
         try {
@@ -208,4 +239,4 @@ if (require.main === module) {
     process.exit(problems.length ? 1 : 0);
 }
 
-module.exports = { gates, injections, orphanedCaptureIds, propelOnlyChange, seedValuesOnlyChange };
+module.exports = { gates, injections, installOnlyChange, orphanedCaptureIds, propelOnlyChange, seedValuesOnlyChange };

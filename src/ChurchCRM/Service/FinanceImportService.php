@@ -20,6 +20,9 @@ use UnexpectedValueException;
 
 final class FinanceImportService
 {
+    // Increment when the duplicate-review policy changes so pending drafts require a new review.
+    public const int DUPLICATE_REVIEW_VERSION = 2;
+
     public function families(): array
     {
         return FamilyQuery::create()->orderByName()->orderById()->select(['Id', 'Name', 'Envelope', 'ExternalId', 'DateDeactivated'])->find()->getData();
@@ -43,6 +46,9 @@ final class FinanceImportService
 
         $matches = [];
         foreach ($records as $number => $record) {
+            if (($record['skip'] ?? null) !== null) {
+                continue;
+            }
             $value = $record['family'];
             $envelope = ctype_digit($value) ? ltrim($value, '0') : '';
             $found = array_filter([
@@ -123,28 +129,58 @@ final class FinanceImportService
         return $mapped;
     }
 
-    public function preview(array $records, array $matches, array $funds, array $overrides = [], ?ConnectionInterface $connection = null): array
+    /**
+     * A match names what a row repeats: 'record' is the CSV record number, or 0 with 'payments' listing the ids of every
+     * recorded payment it matches; 'check' is the check match of a row whose gift also matches.
+     *
+     * @param array<int, array> $overrides CSV record number => the match the reviewer saw when including it; a row that
+     *                                     matches anything else at commit is skipped
+     * @param array<int, array> $reviewed  the matches the reviewer was shown; a row among them that was not included stays
+     *                                     skipped even when it no longer matches; a match marked 'gone' is a row an
+     *                                     upgrade refresh kept for review after its match disappeared, skipped until a
+     *                                     new choice includes it
+     */
+    public function preview(array $records, array $matches, array $funds, array $overrides = [], ?ConnectionInterface $connection = null, array $reviewed = []): array
     {
         $familyIds = array_values(array_unique(array_filter($matches)));
         $fundIds = array_values(array_unique(array_filter(array_column($funds, 'id'))));
-        $seen = [];
+        $seen = $seenChecks = [];
         if ($familyIds !== [] && $fundIds !== []) {
             $query = PledgeQuery::create()
                 ->filterByFamId($familyIds)
                 ->filterByFundId($fundIds)
-                ->filterByDate(array_values(array_unique(array_column($records, 'date'))));
+                ->filterByDate(array_values(array_unique(array_filter(array_column($records, 'date')))));
             if ($connection !== null) {
                 $query->lockForUpdate();
             }
-            foreach ($query->select(['PledgeOrPayment', 'FamId', 'Date', 'Amount', 'FundId'])->find($connection) as $existing) {
+            foreach ($query->orderById()->select(['Id', 'PledgeOrPayment', 'FamId', 'Date', 'Amount', 'FundId'])->find($connection) as $existing) {
                 $key = self::duplicateKey($existing['PledgeOrPayment'], (int) $existing['FamId'], (string) $existing['Date'], (int) round((float) $existing['Amount'] * 100), 'id:' . $existing['FundId']);
-                $seen[$key] = true;
+                $seen[$key] ??= ['record' => 0, 'payments' => []];
+                $seen[$key]['payments'][] = (int) $existing['Id'];
+            }
+        }
+        $checks = array_values(array_unique(array_filter(array_column($records, 'check'))));
+        if ($familyIds !== [] && $checks !== []) {
+            $query = PledgeQuery::create()->filterByFamId($familyIds)->filterByPledgeOrPayment('Payment')->filterByCheckNo($checks);
+            if ($connection !== null) {
+                $query->lockForUpdate();
+            }
+            foreach ($query->orderById()->select(['Id', 'FamId', 'CheckNo'])->find($connection) as $existing) {
+                $checkKey = self::checkKey((int) $existing['FamId'], (int) $existing['CheckNo']);
+                $seenChecks[$checkKey] ??= ['record' => 0, 'payments' => []];
+                $seenChecks[$checkKey]['payments'][] = (int) $existing['Id'];
             }
         }
 
-        $overrideRows = array_fill_keys($overrides, true);
-        $result = ['matched' => 0, 'unmatched' => 0, 'imported' => 0, 'skipped' => [], 'duplicates' => [], 'included' => [], 'byFund' => [], 'byYear' => []];
+        $result = ['matched' => 0, 'unmatched' => 0, 'imported' => 0, 'skipped' => [], 'invalidReasons' => [], 'duplicates' => [], 'matches' => [], 'overridden' => [], 'included' => [], 'byFund' => [], 'byFiscalYear' => [], 'byYear' => []];
         foreach ($records as $number => $record) {
+            if (($record['skip'] ?? null) !== null) {
+                $result['skipped'][$number] = $record['skip'];
+                if ($record['skip'] === 'invalid') {
+                    $result['invalidReasons'][$number] = $record['error'];
+                }
+                continue;
+            }
             $familyId = $matches[$number];
             if ($familyId === null) {
                 $result['unmatched']++;
@@ -155,25 +191,62 @@ final class FinanceImportService
             $fund = $funds[$record['fund']];
             $fundKey = $fund['id'] === null ? 'new:' . mb_strtolower($fund['name']) : 'id:' . $fund['id'];
             $key = self::duplicateKey($record['type'], $familyId, $record['date'], $record['cents'], $fundKey);
-            if (isset($seen[$key])) {
+            $checkKey = $record['type'] === 'Payment' && $record['check'] > 0 ? self::checkKey($familyId, $record['check']) : null;
+            $checkMatch = $checkKey !== null ? ($seenChecks[$checkKey] ?? null) : null;
+            $match = match (true) {
+                isset($seen[$key]) => ['reason' => 'duplicate', ...$seen[$key], 'check' => $checkMatch],
+                $checkMatch !== null => ['reason' => 'duplicateCheck', ...$checkMatch, 'check' => null],
+                default => null,
+            };
+            // A refresh kept this row for review after the match it was reviewed against disappeared.
+            // It stays listed and skipped until the reviewer makes a new row-level choice.
+            $goneMatch = $match === null && ($reviewed[$number]['gone'] ?? false) === true ? $reviewed[$number] : null;
+            if ($goneMatch !== null) {
                 $result['duplicates'][] = $number;
-                if (!isset($overrideRows[$number])) {
-                    $result['skipped'][$number] = 'duplicate';
+                $result['matches'][$number] = $goneMatch;
+                if (($overrides[$number] ?? null) !== $goneMatch) {
+                    $result['skipped'][$number] = $goneMatch['reason'];
                     continue;
                 }
             }
-            $seen[$key] = true;
+            if ($goneMatch === null && $match === null && isset($overrides[$number])) {
+                $result['skipped'][$number] = $overrides[$number]['reason'];
+                continue;
+            }
+            if ($goneMatch === null && $match === null && isset($reviewed[$number])) {
+                $result['skipped'][$number] = $reviewed[$number]['reason'];
+                continue;
+            }
+            if ($match !== null) {
+                $result['duplicates'][] = $number;
+                $result['matches'][$number] = $match;
+                if (($overrides[$number] ?? null) !== $match) {
+                    $result['skipped'][$number] = $match['reason'];
+                    continue;
+                }
+                $result['overridden'][$number] = $match['check'] === null ? [$match['reason']] : [$match['reason'], 'duplicateCheck'];
+            }
+            $seen[$key] ??= ['record' => $number, 'payments' => []];
+            if ($checkKey !== null) {
+                $seenChecks[$checkKey] ??= ['record' => $number, 'payments' => []];
+            }
             $result['included'][] = $number;
             $result['imported']++;
             $year = substr($record['date'], 0, 4);
+            $fiscalYearId = FiscalYearUtils::getFiscalYearIdForDate($record['date']);
             self::addTotal($result['byFund'][$record['type']][$fundKey], $fund['name'], $record['cents']);
+            self::addTotal(
+                $result['byFiscalYear'][$record['type']][$fiscalYearId],
+                FiscalYearUtils::getFiscalYearDatesById($fiscalYearId)['label'],
+                $record['cents'],
+            );
             self::addTotal($result['byYear'][$record['type']][$year], $year, $record['cents']);
         }
 
         return $result;
     }
 
-    public function commit(string $id, array $records, array $matches, array $funds, array $overrides, string $filename): array
+    public function commit(string $id, array $records, array $matches, array $funds, array $overrides, array $reviewed, string $filename): array
     {
         AuthService::requireUserGroupMembership('bAdmin');
         AuthService::requireUserGroupMembership('bFinance');
@@ -197,7 +270,7 @@ final class FinanceImportService
             if ($fundIds !== [] && DonationFundQuery::create()->filterById($fundIds)->orderById()->lockForUpdate()->select(['Id'])->find($connection)->count() !== count($fundIds)) {
                 throw new InvalidArgumentException(gettext('A selected fund was removed. Map the funds again before importing.'));
             }
-            $result = $this->preview($records, $matches, $funds, $overrides, $connection);
+            $result = $this->preview($records, $matches, $funds, $overrides, $connection, $reviewed);
             $fundService = new DonationFundService();
             $financialService = new FinancialService();
             $batchId = ImportBatchService::start($filename, $connection);
@@ -216,6 +289,7 @@ final class FinanceImportService
                         'DepositID' => null,
                         'iMethod' => $record['method'],
                         'iCheckNo' => $record['check'],
+                        'transferReference' => $record['transferReference'] ?? null,
                         'schedule' => $record['schedule'],
                         'firstInstallment' => $record['date'],
                         'lastInstallment' => $record['end'],
@@ -233,12 +307,13 @@ final class FinanceImportService
                     throw new InvalidArgumentException(sprintf(gettext('CSV record %d could not be saved. Check its fund and payment details.'), $number), previous: $error);
                 }
             }
-            unset($result['included'], $result['duplicates']);
+            unset($result['included'], $result['duplicates'], $result['matches']);
             $result['fundsCreated'] = count($created);
             $result['batchId'] = $batchId;
             $this->saveReceipt($id, $userId, $result, $connection);
             ImportBatchService::finish($batchId, $connection, self::batchReport($result, count($records)));
             $connection->commit();
+            TelemetryService::captureImportCompleted('finance');
 
             return $result;
         } catch (Throwable $error) {
@@ -249,6 +324,9 @@ final class FinanceImportService
         }
     }
 
+    /**
+     * @param array<string, mixed> $preview
+     */
     public function recordRefusal(array $preview, string $reason): string
     {
         $id = bin2hex(random_bytes(16));
@@ -261,7 +339,9 @@ final class FinanceImportService
             'imported' => 0,
             'fundsCreated' => 0,
             'skipped' => $skipped,
+            'invalidReasons' => $preview['invalidReasons'] ?? [],
             'byFund' => [],
+            'byFiscalYear' => [],
             'byYear' => [],
             'refusal' => $reason,
         ]);
@@ -292,6 +372,9 @@ final class FinanceImportService
             ->save($connection);
     }
 
+    /**
+     * @param array<string, mixed> $result
+     */
     private static function batchReport(array $result, int $rows): array
     {
         $report = ['rows' => $rows, 'expected' => ['funds' => $result['fundsCreated']], 'cents' => []];
@@ -304,6 +387,15 @@ final class FinanceImportService
         $report['skipped'] = [
             'unmatchedFamily' => $reasons['unmatched'] ?? 0,
             'duplicateGift' => $reasons['duplicate'] ?? 0,
+            'duplicateCheck' => $reasons['duplicateCheck'] ?? 0,
+            'refundGift' => $reasons['refund'] ?? 0,
+            'zeroGift' => $reasons['zero'] ?? 0,
+            'invalidRow' => $reasons['invalid'] ?? 0,
+        ];
+        $overridden = array_count_values(array_merge([], ...array_values($result['overridden'])));
+        $report['notes'] = [
+            'includedDuplicateGift' => $overridden['duplicate'] ?? 0,
+            'includedDuplicateCheck' => $overridden['duplicateCheck'] ?? 0,
         ];
 
         return $report;
@@ -312,6 +404,11 @@ final class FinanceImportService
     private static function duplicateKey(string $type, int $familyId, string $date, int $cents, string $fund): string
     {
         return implode('|', [$type, $familyId, $date, $cents, $fund]);
+    }
+
+    private static function checkKey(int $familyId, int $check): string
+    {
+        return $familyId . '|' . $check;
     }
 
     private static function addTotal(?array &$total, string $label, int $cents): void

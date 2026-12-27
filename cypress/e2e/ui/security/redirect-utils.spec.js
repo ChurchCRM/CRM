@@ -55,7 +55,7 @@ describe('RedirectUtils Security - linkBack Parameter', () => {
         maliciousUrls.forEach((maliciousUrl) => {
             it(`should reject: ${maliciousUrl.substring(0, 40)}...`, () => {
                 // Visit a page that honors linkBack with a malicious value
-                cy.visit(`/finance/pledge/new?linkBack=${encodeURIComponent(maliciousUrl)}`, {
+                cy.visit(`/finance/payment/new?linkBack=${encodeURIComponent(maliciousUrl)}`, {
                     failOnStatusCode: false
                 });
 
@@ -103,7 +103,7 @@ describe('RedirectUtils Security - linkBack Parameter', () => {
 
         validUrls.forEach((validUrl) => {
             it(`should accept: ${validUrl}`, () => {
-                cy.visit(`/finance/pledge/new?linkBack=${encodeURIComponent(validUrl)}`, {
+                cy.visit(`/finance/payment/new?linkBack=${encodeURIComponent(validUrl)}`, {
                     failOnStatusCode: false
                 });
 
@@ -151,7 +151,7 @@ describe('RedirectUtils Security - linkBack Parameter', () => {
 
         controlCharUrls.forEach((maliciousUrl) => {
             it(`should reject control characters: ${maliciousUrl.substring(0, 30)}...`, () => {
-                cy.visit(`/finance/pledge/new?linkBack=${maliciousUrl}`, {
+                cy.visit(`/finance/payment/new?linkBack=${maliciousUrl}`, {
                     failOnStatusCode: false
                 });
 

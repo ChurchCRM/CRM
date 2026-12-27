@@ -95,7 +95,7 @@ describe('Plugin Management UI', () => {
 
             // Reload page
             cy.visit('/plugins/management');
-            
+
             // Find and click disable button within the card
             cy.get('.card[data-plugin-id="custom-links"]').within(() => {
                 cy.get('[data-action="disable"]').click();
@@ -123,12 +123,12 @@ describe('Plugin Management UI', () => {
 
         it('should display settings form when plugin is expanded', () => {
             cy.visit('/plugins/management');
-            
+
             // Expand mailchimp plugin card
             cy.get('.card[data-plugin-id="mailchimp"]').within(() => {
                 cy.get('.btn-expand-plugin').click();
                 cy.get('.card-body').should('be.visible');
-                
+
                 // Should have a settings form
                 cy.get('.plugin-settings-form').should('exist');
             });
@@ -136,13 +136,13 @@ describe('Plugin Management UI', () => {
 
         it('should have save and reset buttons for settings', () => {
             cy.visit('/plugins/management');
-            
+
             cy.get('.card[data-plugin-id="mailchimp"]').within(() => {
                 cy.get('.btn-expand-plugin').click();
-                
+
                 // Should have Save Settings button
                 cy.get('button[type="submit"]').should('contain', 'Save Settings');
-                
+
                 // Should have Reset button
                 cy.get('.btn-reset-settings').should('contain', 'Reset');
             });
@@ -150,10 +150,10 @@ describe('Plugin Management UI', () => {
 
         it('should save settings when form is submitted', () => {
             cy.visit('/plugins/management');
-            
+
             cy.get('.card[data-plugin-id="mailchimp"]').within(() => {
                 cy.get('.btn-expand-plugin').click();
-                
+
                 // Submit the form (even with empty values, it should succeed)
                 cy.get('button[type="submit"]').click();
             });
@@ -163,6 +163,7 @@ describe('Plugin Management UI', () => {
 
         it('should reset settings when reset button is clicked', () => {
             cy.visit('/plugins/management');
+            cy.intercept('POST', '**/plugins/api/plugins/mailchimp/reset').as('resetSettings');
 
             cy.get('.card[data-plugin-id="mailchimp"]').within(() => {
                 cy.get('.btn-expand-plugin').click();
@@ -173,6 +174,7 @@ describe('Plugin Management UI', () => {
             cy.get('#pluginConfirmModal').should('be.visible');
             cy.get('#pluginConfirmOk').click();
 
+            cy.wait('@resetSettings').its('response.statusCode').should('eq', 200);
             cy.waitForNotification('Settings reset');
         });
     });
@@ -198,11 +200,50 @@ describe('Plugin Management UI', () => {
         });
     });
 
+    describe('Approved Plugins Escaping', () => {
+        it('should attribute-escape double quotes in approved plugin metadata', () => {
+            const payloadId = 'demo"data-x="1';
+            const payloadUrl = 'https://example.com/plugin.zip"data-y="2';
+
+            cy.intercept('GET', '**/plugins/api/approved', {
+                statusCode: 200,
+                body: {
+                    data: [
+                        {
+                            id: payloadId,
+                            name: 'Quote Escape Plugin',
+                            version: '1.0.0',
+                            risk: 'low',
+                            riskSummary: 'Test summary',
+                            downloadUrl: payloadUrl,
+                            permissions: ['read'],
+                        },
+                    ],
+                },
+            }).as('approvedPlugins');
+
+            cy.get('#btn-browse-approved').click();
+            cy.wait('@approvedPlugins');
+
+            cy.get('#approvedPluginsList .card').should(($card) => {
+                expect($card).to.have.attr('data-approved-plugin-id', payloadId);
+                expect($card).to.not.have.attr('data-x');
+            });
+
+            cy.get('#approvedPluginsList .btn-install-approved').should(($btn) => {
+                expect($btn).to.have.attr('data-plugin-id', payloadId);
+                expect($btn).to.have.attr('data-download-url', payloadUrl);
+                expect($btn).to.not.have.attr('data-x');
+                expect($btn).to.not.have.attr('data-y');
+            });
+        });
+    });
+
     describe('Access Control', () => {
         it('should not allow standard user to access plugin management', () => {
             cy.setupStandardSession();
             cy.visit('/plugins/management', { failOnStatusCode: false });
-            
+
             // Standard user should either:
             // 1. Be redirected to an "access denied" page
             // 2. See an "access denied" message
@@ -210,14 +251,14 @@ describe('Plugin Management UI', () => {
             cy.get('body').then(($body) => {
                 const bodyText = $body.text().toLowerCase();
                 // Should NOT see the plugin management content
-                const hasPluginContent = bodyText.includes('core plugins') || 
-                                         bodyText.includes('plugin management');
-                
+                const hasPluginContent = bodyText.includes('core plugins') ||
+                    bodyText.includes('plugin management');
+
                 // Should see access denied or login
                 const hasAccessDenied = bodyText.includes('access denied') ||
-                                        bodyText.includes('not authorized') ||
-                                        bodyText.includes('login');
-                
+                    bodyText.includes('not authorized') ||
+                    bodyText.includes('login');
+
                 // Either no plugin content OR access denied message
                 expect(hasPluginContent && !hasAccessDenied).to.be.false;
             });

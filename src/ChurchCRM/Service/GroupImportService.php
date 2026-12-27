@@ -13,14 +13,14 @@ use Propel\Runtime\Connection\ConnectionInterface;
 
 final class GroupImportService
 {
-    private const GROUP_TYPE_LIST = 3;
-    private const LOCK_NAME = 'churchcrm-group-import';
+    private const int GROUP_TYPE_LIST = 3;
+    private const string LOCK_NAME = 'churchcrm-group-import';
 
-    private GroupService $groupService;
+    private readonly GroupService $groupService;
     private array $existing = [];
     private array $roles = [];
 
-    public function __construct(private ConnectionInterface $connection, private ?int $groupType)
+    public function __construct(private readonly ConnectionInterface $connection, private readonly ?int $groupType)
     {
         if ($groupType !== null && !isset(self::groupTypes()[$groupType])) {
             throw new DomainException(gettext('Select a valid group type.'));
@@ -36,7 +36,7 @@ final class GroupImportService
     {
         $types = [];
         foreach (ListOptionQuery::create()->filterById(self::GROUP_TYPE_LIST)->orderByOptionSequence()->find() as $type) {
-            $types[$type->getOptionId()] = $type->getOptionName();
+            $types[$type->getOptionId()] = gettext($type->getOptionName());
         }
         return $types;
     }
@@ -101,10 +101,12 @@ final class GroupImportService
 
     /**
      * Sorts each planned membership into an addition, a duplicate, or a Teacher
-     * row that only Ministries may write.
+     * row that only Ministries may write, and lists the rows whose role the group
+     * does not have, whoever they match, so a new membership gets the default role.
      *
      * @param array<int, array{personId: int, name: string, role: string}> $members keyed by CSV row;
      *        a negative personId stands for a person the file will create
+     * @param array<string, mixed> $plan
      */
     public function planMemberships(array $plan, array $members): array
     {
@@ -123,11 +125,15 @@ final class GroupImportService
         }
 
         $plan['additions'] = [];
+        $plan['unknownRoles'] = [];
         foreach ($plan['rows'] as $line => $keys) {
             ['personId' => $personId, 'name' => $name, 'role' => $role] = $members[$line];
             foreach ($keys as $key) {
                 $plannedGroup = $plan['groups'][$key];
                 $seenKey = $plannedGroup['id'] === null ? $key : 'id:' . $plannedGroup['id'];
+                if (!$this->knowsRole($this->existing[$key][0] ?? null, $role)) {
+                    $plan['unknownRoles'][] = ['line' => $line, 'name' => $name, 'group' => $plannedGroup['name'], 'role' => $role];
+                }
                 if (isset($seen[$seenKey][$personId])) {
                     continue;
                 }
@@ -156,6 +162,9 @@ final class GroupImportService
         return $plan;
     }
 
+    /**
+     * @param array<string, mixed> $plannedGroup
+     */
     public function add(array $plannedGroup, int $personId, string $roleName, array &$summary, int $batchId): bool
     {
         $name = $plannedGroup['name'];
@@ -175,6 +184,25 @@ final class GroupImportService
 
     private function roleId(Group $group, string $roleName): int
     {
+        return (int) ($this->roleIds($group)[self::key($roleName)] ?? $group->getDefaultRole());
+    }
+
+    /** A blank role means the default role; a group the import creates has its type's starting roles. */
+    private function knowsRole(?Group $group, string $roleName): bool
+    {
+        if (trim($roleName) === '') {
+            return true;
+        }
+        $keys = $group === null
+            ? array_map(self::key(...), (new Group())->setType($this->groupType)->defaultRoleNames())
+            : array_keys($this->roleIds($group));
+
+        return in_array(self::key($roleName), $keys, true);
+    }
+
+    /** @return array<string, int> the group's role option IDs by role name key */
+    private function roleIds(Group $group): array
+    {
         $listId = $group->getRoleListId();
         if (!isset($this->roles[$listId])) {
             $this->roles[$listId] = [];
@@ -183,9 +211,12 @@ final class GroupImportService
             }
         }
 
-        return (int) ($this->roles[$listId][self::key($roleName)] ?? $group->getDefaultRole());
+        return $this->roles[$listId];
     }
 
+    /**
+     * @param array<string, mixed> $plan
+     */
     public static function summary(array $plan): array
     {
         return [
@@ -197,6 +228,9 @@ final class GroupImportService
         ];
     }
 
+    /**
+     * @param array<string, mixed> $summary
+     */
     public static function skipReasons(array $summary): array
     {
         return [

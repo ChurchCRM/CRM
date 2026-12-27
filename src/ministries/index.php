@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../Include/LoadConfigs.php';
 
+use ChurchCRM\Slim\RouteCache;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\MvcAppFactory;
 use Slim\Routing\RouteCollectorProxy;
@@ -23,4 +24,5 @@ $app->group('', function (RouteCollectorProxy $group): void {
     require __DIR__ . '/routes/occurrence.php';
 })->add(new CSRFMiddleware());
 
+RouteCache::configure($app);
 $app->run();

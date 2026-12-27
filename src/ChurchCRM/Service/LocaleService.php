@@ -18,9 +18,9 @@ class LocaleService
 {
     public const DEFAULT_LOCALE = 'en_US';
 
-    private const LANGUAGE_ALIASES = ['fil' => 'tl', 'iw' => 'he', 'no' => 'nb'];
+    private const array LANGUAGE_ALIASES = ['fil' => 'tl', 'iw' => 'he', 'no' => 'nb'];
 
-    private const TRADITIONAL_CHINESE_REGIONS = ['tw', 'hk', 'mo'];
+    private const array TRADITIONAL_CHINESE_REGIONS = ['tw', 'hk', 'mo'];
 
     /**
      * Resolve the document root even when SystemURLs has not been
@@ -100,7 +100,7 @@ class LocaleService
             throw new \RuntimeException('locales.json not found at ' . $localesFile . ' — installation is broken.');
         }
 
-        $localesContent = file_get_contents($localesFile);
+        $localesContent = @file_get_contents($localesFile);
         if ($localesContent === false) {
             throw new \RuntimeException('Failed to read locales.json at ' . $localesFile . '.');
         }
@@ -180,15 +180,16 @@ class LocaleService
      * installed, plus `nativeName` / `region` from locales.json for
      * grouped rendering.
      *
+     * @param array<string, array<string, mixed>>|null $supportedLocales Catalog to use instead of reading locales.json
      * @return array{supportedLocales: array<int, array<string, mixed>>, availableSystemLocales: array<int, string>, systemLocaleSupportSummary: string, systemLocaleDetected: bool}
      */
-    public static function getLocaleSetupInfo(): array
+    public static function getLocaleSetupInfo(?array $supportedLocales = null): array
     {
         $logger = LoggerUtils::getAppLogger();
-        $supportedLocales = self::getSupportedLocales();
+        $supportedLocales ??= self::getSupportedLocales();
         $availableLocales = self::getAvailableSystemLocales();
 
-        $availableNormalized = array_map(static function ($locale) {
+        $availableNormalized = array_map(static function (string $locale) {
             return preg_replace('/(\.[^.]*)?(@.*)?$/', '', $locale);
         }, $availableLocales);
         $availableNormalized = array_unique($availableNormalized);

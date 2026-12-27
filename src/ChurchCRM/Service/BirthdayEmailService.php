@@ -18,7 +18,7 @@ class BirthdayEmailService
     /**
      * Config key holding the date (Y-m-d) birthday emails last went out.
      */
-    private const LAST_RUN_CONFIG_NAME = 'sLastBirthdayEmailRunDate';
+    private const string LAST_RUN_CONFIG_NAME = 'sLastBirthdayEmailRunDate';
 
     /**
      * Sends birthday greeting emails to everyone whose birthday is today,
@@ -31,15 +31,17 @@ class BirthdayEmailService
      *
      * The guard is per-run, not per-recipient: an individual send that fails
      * is logged as a warning and is not retried by a later run today.
+     *
+     * @param \DateTimeImmutable|null $now the moment to treat as now; defaults to the current time
      */
-    public static function run(): void
+    public static function run(?\DateTimeImmutable $now = null): void
     {
         if (!SystemConfig::getBooleanValue('bEnableBirthdayEmails')) {
             return;
         }
 
         $tz = DateTimeUtils::getConfiguredTimezone();
-        $today = new \DateTime('now', $tz);
+        $today = $now !== null ? $now->setTimezone($tz) : new \DateTimeImmutable('now', $tz);
         $todayString = $today->format('Y-m-d');
 
         // Claim the day before sending, so a crash cannot result in duplicate
@@ -53,7 +55,9 @@ class BirthdayEmailService
         $skippedCount = 0;
         $excludedCount = 0;
 
+        // Same recipient rule as the member mailing list and cart email: no Needs Review people, no Inactive classifications.
         $people = PersonQuery::create()
+            ->filterByActive()
             ->filterByBirthMonth((int) $today->format('n'))
             ->filterByBirthDay((int) $today->format('j'))
             ->find();
@@ -81,10 +85,10 @@ class BirthdayEmailService
                 if ($birthdayEmail->send()) {
                     $sentCount++;
                 } else {
-                    $logger?->warning('BirthdayEmailService: failed to send to person ID ' . $person->getId() . ': ' . $birthdayEmail->getError());
+                    $logger?->warning('BirthdayEmailService: failed to send', ['personId' => $person->getId(), 'error' => $birthdayEmail->getError()]);
                 }
             } catch (\Exception $e) {
-                $logger?->warning('BirthdayEmailService: exception sending to person ID ' . $person->getId() . ': ' . $e->getMessage());
+                $logger?->warning('BirthdayEmailService: exception while sending', ['personId' => $person->getId(), 'exception' => $e]);
             }
         }
 

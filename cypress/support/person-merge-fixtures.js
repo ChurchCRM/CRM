@@ -42,7 +42,7 @@ export const recordVolunteerRole = (personId) =>
     );
 
 export const recordPaddleNumber = (personId) =>
-    query("INSERT INTO paddlenum_pn (pn_Num, pn_per_ID) VALUES (?, ?)", [personId, personId]);
+    query("INSERT INTO paddlenum_pn (pn_fr_ID, pn_Num, pn_per_ID) VALUES (1, ?, ?)", [personId, personId]);
 
 // These stored relationships have no complete HTTP read surface.
 export const readMergeReferences = (personId) =>

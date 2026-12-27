@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../Include/LoadConfigs.php';
 
+use ChurchCRM\Slim\RouteCache;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\KioskDevice;
@@ -87,7 +88,7 @@ $getKioskFromCookie = function () use ($Kiosk): ?KioskDevice {
 };
 
 // Create app (no container needed - Slim 4 works fine without one)
-$app = AppFactory::create();
+$GLOBALS['app'] = $app = AppFactory::create();
 $app->setBasePath($basePath);
 
 $app->addBodyParsingMiddleware();
@@ -146,4 +147,5 @@ require __DIR__ . '/routes/admin.php';
 require __DIR__ . '/routes/api/kiosks.php';
 
 // Run app
+RouteCache::configure($app);
 $app->run();

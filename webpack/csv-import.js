@@ -20,6 +20,9 @@ $(document).ready(() => {
   const mode = $form.data("import-mode");
   const isRoster = mode === "roster";
   const headers = { "X-CSRF-Token": $form.data("csrf") };
+  let lastUploadHeaders = [];
+  let lastUploadSource = "";
+  let pendingExecuteMapping = null;
 
   // --- Uppy ---
   const uppy = new Uppy({
@@ -41,7 +44,11 @@ $(document).ready(() => {
       return;
     }
     setStatus("idle");
-    showMappingStep(data.token, data.headers, data.mappings, data.fields, data.sample);
+    lastUploadHeaders = data.headers;
+    const savedMappings = loadSavedMapping(mode, lastUploadSource, lastUploadHeaders, data.fields);
+    const mergedMappings = { ...data.mappings, ...savedMappings };
+    showMappingStep(data.token, data.headers, mergedMappings, data.fields, data.sample, data.samples);
+    updateGroupMapping();
     const $groupType = $("#import-group-type").val("").find("option:not(:first)").remove().end();
     for (const [id, name] of Object.entries(data.groupTypes ?? {})) {
       $groupType.append($("<option>").val(id).text(name));
@@ -121,12 +128,17 @@ $(document).ready(() => {
       return;
     }
     uppy.cancelAll();
+    if (file.size > Number($form.data("max-bytes"))) {
+      setStatus("error", $form.data("too-large"));
+      return;
+    }
+    lastUploadSource = isRoster ? "roster" : String($source.val() || "");
     $("#people-import-source-name").text($source.find(":selected").text());
     uppy.addFile({
       name: file.name,
       type: file.type || "text/csv",
       data: file,
-      meta: isRoster ? {} : { source: $source.val() },
+      meta: isRoster ? {} : { source: lastUploadSource },
     });
     setStatus("running");
     uppy.upload();
@@ -150,6 +162,24 @@ $(document).ready(() => {
         .filter((select) => select.value)
         .map((select) => [select.dataset.header, select.value]),
     );
+    if (action === "execute") {
+      // Capture the submitted snapshot now, but persist it only when the
+      // execute request succeeds (see executeImport), so a failed import
+      // does not overwrite a usable remembered mapping.
+      pendingExecuteMapping =
+        lastUploadHeaders.length > 0
+          ? {
+              mode,
+              source: lastUploadSource,
+              headers: [...lastUploadHeaders],
+              mapping: Object.fromEntries(
+                $(mappingSelects)
+                  .toArray()
+                  .map((select) => [select.dataset.header, select.value]),
+              ),
+            }
+          : null;
+    }
     const groupType = $("#import-group-type").val();
     const resolutions = Object.fromEntries(
       $("#roster-match-rows select")
@@ -172,6 +202,17 @@ $(document).ready(() => {
       headers,
       data: JSON.stringify({ token, mapping, groupType, resolutions, reviewUnmatched, duplicateDecisions }),
     });
+  }
+
+  // Start Over or a new upload changes the token, so a preview sent before that never settles.
+  function previewRequest(action, reviewUnmatched) {
+    const token = $("#mapping-token").val();
+    const isCurrent = () => $("#mapping-token").val() === token;
+    const preview = $.Deferred();
+    importRequest(action, reviewUnmatched)
+      .done((data) => isCurrent() && preview.resolve(data))
+      .fail((xhr) => isCurrent() && preview.reject(xhr));
+    return preview.promise();
   }
 
   function clearRosterMatches() {
@@ -199,10 +240,12 @@ $(document).ready(() => {
     $("#roster-match-card").removeClass("d-none");
   }
 
-  function showPeopleReview({ reusedPeople, ambiguousPeople, newNamesakes }) {
+  function showPeopleReview({ reusedPeople, ambiguousPeople, newNamesakes, hasUnresolvedGroups = false }) {
     const $rows = $("#preview-people-review-rows").empty();
     const repeatedName = i18next.t("Name repeated in the file. Row will be skipped.");
-    const existingName = i18next.t("Ambiguous match in ChurchCRM. Row will be skipped.");
+    const existingName = i18next.t("Name already in ChurchCRM. Row will be skipped.");
+    const sharedExternalId = i18next.t("External Person ID matches multiple people in ChurchCRM. Row will be skipped.");
+    const ambiguousMatch = i18next.t("Ambiguous match in ChurchCRM. Row will be skipped.");
     const newNamesake = i18next.t("Name already in ChurchCRM. A new person will be added.");
     const people = [
       ...reusedPeople.map(({ line, name, matchedName, personId, matchedLine }) => ({
@@ -210,13 +253,28 @@ $(document).ready(() => {
         name,
         match:
           matchedLine === null
-            ? i18next.t("{{name}} (person ID {{id}})", { name: matchedName, id: personId })
-            : i18next.t("{{name}} (CSV row {{row}})", { name: matchedName, row: matchedLine }),
+            ? i18next.t("{{name}} (person ID {{id}})", {
+                name: matchedName,
+                id: personId,
+                interpolation: { escapeValue: false },
+              })
+            : i18next.t("{{name}} (CSV row {{row}})", {
+                name: matchedName,
+                row: matchedLine,
+                interpolation: { escapeValue: false },
+              }),
       })),
-      ...ambiguousPeople.map(({ line, name, inChurchCRM }) => ({
-        line,
-        name,
-        match: inChurchCRM ? existingName : repeatedName,
+      ...ambiguousPeople.map((person) => ({
+        line: person.line,
+        name: person.name,
+        match:
+          [
+            person.repeatedName ? repeatedName : null,
+            person.existingName ? existingName : null,
+            person.sharedExternalId ? sharedExternalId : null,
+          ]
+            .filter(Boolean)
+            .join(" ") || ambiguousMatch,
       })),
       ...newNamesakes.map(({ line, name }) => ({ line, name, match: newNamesake })),
     ];
@@ -227,27 +285,38 @@ $(document).ready(() => {
       }
       $rows.append($row);
     }
-    $("#preview-people-review").toggleClass("d-none", people.length === 0);
-    $("#preview-ambiguous-people-help").toggleClass("d-none", ambiguousPeople.length === 0);
+    const hasRetryGuidance = ambiguousPeople.length > 0 || newNamesakes.length > 0 || hasUnresolvedGroups;
+    $("#preview-people-review").toggleClass("d-none", people.length === 0 && !hasRetryGuidance);
+    $("#preview-people-review-table").toggleClass("d-none", people.length === 0);
+    $("#preview-ambiguous-people-help").toggleClass("d-none", !hasRetryGuidance);
     $("#preview-repeated-name-help").toggleClass(
       "d-none",
-      ambiguousPeople.every(({ inChurchCRM }) => inChurchCRM),
+      !ambiguousPeople.some(({ repeatedName: repeated }) => repeated),
     );
-    $("#preview-existing-name-help").toggleClass("d-none", !ambiguousPeople.some(({ inChurchCRM }) => inChurchCRM));
+    $("#preview-existing-name-help").toggleClass(
+      "d-none",
+      !ambiguousPeople.some(({ existingName: existing }) => existing),
+    );
+    $("#preview-shared-external-id-help").toggleClass(
+      "d-none",
+      !ambiguousPeople.some(({ sharedExternalId: shared }) => shared),
+    );
     $("#preview-new-namesake-help").toggleClass("d-none", newNamesakes.length === 0);
   }
 
-  function showBlockedTeachers(selector, blockedTeachers = []) {
+  function showRowTable(selector, rows, fields) {
     const $rows = $(`${selector} tbody`).empty();
-    for (const { line, name, group, ministryName, teamName } of blockedTeachers) {
+    for (const row of rows) {
       const $row = $("<tr>");
-      for (const text of [line, name, group, ministryName, teamName]) {
-        $row.append($("<td>").addClass("text-break").text(text));
+      for (const field of fields) {
+        $row.append($("<td>").addClass("text-break").text(row[field]));
       }
       $rows.append($row);
     }
-    $(selector).toggleClass("d-none", blockedTeachers.length === 0);
+    $(selector).toggleClass("d-none", rows.length === 0);
   }
+
+  const teacherFields = ["line", "name", "group", "ministryName", "teamName"];
 
   function updateDuplicateReview() {
     const incomplete = $("#duplicate-review-rows select")
@@ -258,7 +327,7 @@ $(document).ready(() => {
 
   function showDuplicateReview(duplicates) {
     const $rows = $("#duplicate-review-rows").empty();
-    for (const { line, name, exact, candidates } of duplicates) {
+    for (const { line, name, exact, nameFromSaved, candidates } of duplicates) {
       const $row = $("<tr>");
       for (const value of [line, name]) {
         $row.append($("<td>").addClass("text-break").text(value));
@@ -271,15 +340,30 @@ $(document).ready(() => {
         .attr("aria-label", i18next.t("Choose an action for row {{row}}", { row: line }))
         .append($("<option>").val("").text(i18next.t("Select an Action")));
       const actions = [];
-      for (const { id, name: matchedName, evidence } of candidates) {
-        const person = i18next.t("{{name}} (person ID {{id}})", { name: matchedName, id });
-        $matches.append($("<li>").addClass("text-break").text(`${person} · ${evidence}`));
+      for (const { id, name: matchedName, evidence, matchedOn } of candidates) {
+        const person = i18next.t("{{name}} (person ID {{id}})", {
+          name: matchedName,
+          id,
+          interpolation: { escapeValue: false },
+        });
+        // Literal keys so translation extraction finds each one.
+        const options = { value: evidence, interpolation: { escapeValue: false } };
+        const reasons = {
+          externalId: () => i18next.t("Same External Person ID: {{value}}", options),
+          email: () => i18next.t("Same email address: {{value}}", options),
+          phone: () => i18next.t("Same phone number: {{value}}", options),
+        };
+        const reason = reasons[matchedOn]?.() ?? evidence;
+        $matches.append($("<li>").addClass("text-break").text(`${person} · ${reason}`));
         actions.push([
           String(id),
           exact ? i18next.t("Update Existing Record") : i18next.t("Use existing record (person ID {{id}})", { id }),
         ]);
       }
-      actions.push(["both", i18next.t("Keep Both")]);
+      // A row with a blank name cell can only update the person its ID names.
+      if (!nameFromSaved) {
+        actions.push(["both", i18next.t("Keep Both")]);
+      }
       for (const [value, action] of actions) {
         const label = value === recommendation ? i18next.t("{{action}} (recommended)", { action }) : action;
         $select.append($("<option>").val(value).text(label));
@@ -287,6 +371,7 @@ $(document).ready(() => {
       $row.append($("<td>").append($matches), $("<td>").append($select));
       $rows.append($row);
     }
+    $("#duplicate-update-warning").toggleClass("d-none", !duplicates.some((duplicate) => duplicate.exact));
     $("#duplicate-review").toggleClass("d-none", duplicates.length === 0);
     updateDuplicateReview();
   }
@@ -302,7 +387,8 @@ $(document).ready(() => {
   function showGroupPreview(data) {
     const newGroups = data.newGroups ?? [];
     const unresolved = data.unresolved ?? [];
-    showBlockedTeachers("#preview-blocked-teachers", data.blockedTeachers);
+    showRowTable("#preview-blocked-teachers", data.blockedTeachers ?? [], teacherFields);
+    showRowTable("#preview-unknown-roles", data.unknownRoles ?? [], ["line", "name", "group", "role"]);
     const $names = $("#preview-group-names").empty();
     for (const name of newGroups) {
       $names.append($("<li>").text(name));
@@ -337,6 +423,7 @@ $(document).ready(() => {
         reusedPeople: (data.reusedPeople ?? []).filter(({ line }) => !exactLines.has(line)),
         ambiguousPeople: data.ambiguousPeople ?? [],
         newNamesakes: data.newNamesakes ?? [],
+        hasUnresolvedGroups: unresolved.length > 0,
       });
       showDuplicateReview(duplicates);
     }
@@ -349,7 +436,7 @@ $(document).ready(() => {
     const $button = $(this).prop("disabled", true);
     const resolved = this.id === "preview-resolved-roster";
     if (!resolved) clearRosterMatches();
-    importRequest(isRoster ? "preview" : "preview-groups", resolved)
+    previewRequest(isRoster ? "preview" : "preview-groups", resolved)
       .done((data) => {
         if (isRoster && !resolved && data.unmatched.length > 0) {
           showRosterMatches(data.unmatched);
@@ -380,10 +467,19 @@ $(document).ready(() => {
       notifyError(i18next.t("Please map at least one column before importing"));
       return;
     }
+    const fields = $(mappingSelects)
+      .toArray()
+      .map((select) => select.value);
+    if (!isRoster && !(fields.includes("FirstName") && fields.includes("LastName"))) {
+      notifyError(
+        i18next.t("Map a column to First Name and a column to Last Name. Rows without both names cannot be imported."),
+      );
+      return;
+    }
 
     const $button = $(this).prop("disabled", true);
     if (this.id === "execute-import") {
-      importRequest("preview-groups")
+      previewRequest("preview-groups")
         .done((data) => {
           if (data.duplicates?.length) {
             showGroupPreview(data);
@@ -404,10 +500,20 @@ $(document).ready(() => {
   function executeImport($button) {
     importRequest("execute")
       .done((data) => {
+        if (pendingExecuteMapping) {
+          saveMapping(
+            pendingExecuteMapping.mode,
+            pendingExecuteMapping.source,
+            pendingExecuteMapping.headers,
+            pendingExecuteMapping.mapping,
+          );
+          pendingExecuteMapping = null;
+        }
         $("#mapping-card, #group-preview-card").addClass("d-none");
         setStatus("idle");
         $("#summary-imported").text(data.imported);
         $("#summary-updated").text(data.updated ?? 0);
+        $("#summary-household-notice").toggleClass("d-none", !(data.updated > 0));
         $("#summary-families").text(data.families);
         $("#summary-skipped").text(data.skipped ?? 0);
         $("#group-summary").toggleClass("d-none", data.membershipsAdded === undefined);
@@ -416,16 +522,29 @@ $(document).ready(() => {
         $("#summary-groups-created").text(data.groupsCreated);
         $("#summary-unresolved-groups").text(data.unresolvedGroupRows);
         $("#summary-unmatched-people").text(data.unmatchedPeopleRows?.length);
-        showBlockedTeachers("#summary-blocked-teachers", data.blockedTeachers);
+        showRowTable("#summary-blocked-teachers", data.blockedTeachers ?? [], teacherFields);
         $("#duplicate-summary").toggleClass("d-none", data.duplicatesFound === undefined);
         $("#summary-duplicates-found").text(data.duplicatesFound);
         $("#summary-duplicates-existing").text(data.duplicatesUsedExisting);
         $("#summary-duplicates-kept").text(data.duplicatesKeptBoth);
+        const unusedValues = data.unusedValues ?? [];
+        const unusedTotal = Number(data.unusedValuesTotal ?? unusedValues.length);
+        if ($("#summary-unused-values").length) {
+          $("#summary-unused-notice").text(
+            unusedTotal === 1
+              ? i18next.t("This import could not use 1 value from the file. It is listed below.")
+              : i18next.t("This import could not use {{count}} values from the file. They are listed below.", {
+                  count: unusedTotal,
+                }),
+          );
+          showRowTable("#summary-unused-values", unusedValues, ["line", "name", "field", "value", "problem"]);
+        }
         const $check = $("#summary-check-import");
         $check.attr("href", $check.data("batch-url") + Number(data.batchId));
         $("#summary-card").removeClass("d-none");
       })
       .fail((xhr) => {
+        pendingExecuteMapping = null;
         if (Array.isArray(xhr.responseJSON?.rowErrors) && xhr.responseJSON.rowErrors.length > 0) {
           // The file has to be corrected and uploaded again, so keep the row list
           // on screen until it is dismissed and return to the upload step.
@@ -441,7 +560,10 @@ $(document).ready(() => {
 
   // --- Start Over ---
   function resetImport() {
+    $.ajax({ url: buildAdminAPIUrl(`import/${mode}/discard`), type: "POST", headers });
     uppy.cancelAll();
+    $("#mapping-token").val("");
+    $("#execute-import, #preview-import, #preview-resolved-roster").prop("disabled", false);
     clearRosterMatches();
     $("#duplicate-review-rows").empty();
     $fileInput.val("");
@@ -459,8 +581,39 @@ function showImportError(xhr) {
   notifyError(window.CRM.escapeHtml(xhr.responseJSON?.message || i18next.t("Import failed. Please try again.")));
 }
 
+function mappingStorageKey(mode, source, csvHeaders) {
+  const normalizedHeaders = [...csvHeaders].map((h) => String(h)).sort();
+  return `churchcrm.csvImportMapping.${mode}.${source}.${JSON.stringify(normalizedHeaders)}`;
+}
+
+function loadSavedMapping(mode, source, csvHeaders, fields) {
+  try {
+    const raw = window.localStorage.getItem(mappingStorageKey(mode, source, csvHeaders));
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const validFields = new Set(fields.map((f) => (typeof f === "string" ? f : f.key)));
+    const headerSet = new Set(csvHeaders);
+    return Object.fromEntries(
+      Object.entries(parsed).filter(
+        ([header, field]) => headerSet.has(header) && (field === "" || validFields.has(field)),
+      ),
+    );
+  } catch {
+    return {};
+  }
+}
+
+function saveMapping(mode, source, csvHeaders, mapping) {
+  try {
+    window.localStorage.setItem(mappingStorageKey(mode, source, csvHeaders), JSON.stringify(mapping));
+  } catch {
+    // Ignore storage quota or disabled-storage errors; mapping recall is optional.
+  }
+}
+
 // --- Mapping step ---
-function showMappingStep(token, headers, mappings, fields, sample) {
+function showMappingStep(token, headers, mappings, fields, sample, samples) {
   $("#upload-card").addClass("d-none");
   $("#mapping-card").removeClass("d-none");
 
@@ -481,11 +634,11 @@ function showMappingStep(token, headers, mappings, fields, sample) {
 
   headers.forEach((header) => {
     const mapped = mappings[header] || null;
-    const sampleValue = sample ? (sample[header] ?? "") : "";
+    const sampleValues = samples?.[header] ?? (sample?.[header] ? [sample[header]] : []);
     const rowClass = mapped ? "bg-success-lt" : "bg-warning-lt";
     const badge = mapped
-      ? `<span class="badge bg-success-lt text-success"><i class="fa-solid fa-check me-1"></i>${i18next.t("Auto-mapped")}</span>`
-      : `<span class="badge bg-warning-lt text-warning"><i class="fa-solid fa-triangle-exclamation me-1"></i>${i18next.t("Unmapped")}</span>`;
+      ? `<span class="badge bg-success-lt text-success"><i class="fa-solid fa-check me-1"></i>${i18next.t("Matched")}</span>`
+      : `<span class="badge bg-warning-lt text-warning"><i class="fa-solid fa-triangle-exclamation me-1"></i>${i18next.t("Needs a Match")}</span>`;
 
     const $select = $('<select class="form-control form-control-sm mapping-select">').attr("data-header", header);
     $select.append(
@@ -508,7 +661,9 @@ function showMappingStep(token, headers, mappings, fields, sample) {
 
     const $row = $(`<tr class="${rowClass}">`);
     $("<td>").append($("<code>").text(header)).appendTo($row);
-    $("<td>").append($("<small>").addClass("text-muted").text(sampleValue)).appendTo($row);
+    $("<td>")
+      .append(sampleValues.map((value) => $("<small>").addClass("text-muted d-block text-break").text(value)))
+      .appendTo($row);
     $("<td>").html(badge).appendTo($row);
     $("<td>").append($select).appendTo($row);
 
@@ -527,13 +682,13 @@ function showMappingStep(token, headers, mappings, fields, sample) {
         $row
           .find(".badge")
           .replaceWith(
-            `<span class="badge bg-primary-lt text-primary"><i class="fa-solid fa-pen me-1"></i>${i18next.t("Manual")}</span>`,
+            `<span class="badge bg-primary-lt text-primary"><i class="fa-solid fa-pen me-1"></i>${i18next.t("Chosen by You")}</span>`,
           );
       } else {
         $row.addClass("bg-secondary-lt");
         $row
           .find(".badge")
-          .replaceWith(`<span class="badge bg-secondary-lt text-secondary">${i18next.t("Ignored")}</span>`);
+          .replaceWith(`<span class="badge bg-secondary-lt text-secondary">${i18next.t("Skipped")}</span>`);
       }
     });
 

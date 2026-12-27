@@ -15,6 +15,9 @@ use Monolog\Processor\PsrLogMessageProcessor;
 
 class LoggerUtils
 {
+    /** Log context flag: leave the request URL out of this record, for a URL that carries personal data. */
+    public const OMIT_URL = 'omitUrl';
+
     /** Number of daily log files to retain before the oldest is deleted. */
     public const LOG_RETENTION_DAYS = 3;
 
@@ -44,7 +47,7 @@ class LoggerUtils
         try {
             $level = SystemConfig::getValue('sLogLevel');
             return Level::tryFrom(intval($level)) ?? Level::Info;
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             // Config not initialized (e.g., during setup) - use INFO level
             return Level::Info;
         }
@@ -86,7 +89,7 @@ class LoggerUtils
             if ($docRoot && is_dir($docRoot . '/logs') && is_writable($docRoot . '/logs')) {
                 return $docRoot . '/logs/' . date('Y-m-d') . '-' . $type . '.log';
             }
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             // Config not initialized or logs directory not accessible
         }
         
@@ -107,7 +110,7 @@ class LoggerUtils
             if ($docRoot && is_dir($docRoot . '/logs') && is_writable($docRoot . '/logs')) {
                 return $docRoot . '/logs/' . $type . '.log';
             }
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             // Config not initialized or logs directory not accessible
         }
         
@@ -174,8 +177,12 @@ class LoggerUtils
             self::$appLogger->pushProcessor(new IntrospectionProcessor(Level::Emergency->value, ['ChurchCRM\\']));
             
             self::$appLogger->pushProcessor(function (LogRecord $record): LogRecord {
-                return $record->with(extra: array_merge($record->extra, [
-                    'url'            => $_SERVER['REQUEST_URI'] ?? '',
+                $context = $record->context;
+                $omitUrl = ($context[self::OMIT_URL] ?? false) === true;
+                unset($context[self::OMIT_URL]);
+
+                return $record->with(context: $context, extra: array_merge($record->extra, [
+                    'url'            => $omitUrl ? '' : ($_SERVER['REQUEST_URI'] ?? ''),
                     'remote_ip'      => $_SERVER['REMOTE_ADDR'] ?? '',
                     'correlation_id' => self::getCorrelationId(),
                 ]));

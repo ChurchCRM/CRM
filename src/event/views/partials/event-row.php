@@ -17,6 +17,9 @@ $_eventRowId = (int) $event['id'];
 ?>
 <tr>
   <td>
+    <?php if ($canEditEvents): ?>
+      <input type="checkbox" class="form-check-input me-2 event-select" value="<?= $_eventRowId ?>" aria-label="<?= InputUtils::escapeAttribute(sprintf(gettext('Select %s'), $event['title'])) ?>">
+    <?php endif; ?>
     <a href="<?= $sRootPath ?>/event/view/<?= $_eventRowId ?>" class="fw-medium text-reset text-decoration-none">
       <?= InputUtils::escapeHTML($event['title']) ?>
     </a>
@@ -58,7 +61,7 @@ $_eventRowId = (int) $event['id'];
     <?php endif; ?>
   </td>
   <td>
-    <span class="small"><?= DateTimeUtils::formatDate($event['start'], 1) ?></span>
+    <span class="small"><?= $event['start'] === null ? gettext('Not set') : DateTimeUtils::formatDate($event['start'], 1) ?></span>
   </td>
   <td class="text-center">
     <?php if ($event['inactive']): ?>

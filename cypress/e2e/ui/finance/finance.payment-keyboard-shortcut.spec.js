@@ -17,7 +17,7 @@ describe("Payment editor Ctrl+Enter shortcut (#8942)", { defaultCommandTimeout: 
         });
 
         cy.get(".btn-success").click();
-        cy.location("pathname").should("include", "/finance/pledge/new");
+        cy.location("pathname").should("include", "/finance/payment/new");
         cy.get("#FamilyName-ts-control").should("exist");
         cy.get(".fund-amount").first().should("be.visible");
     });
@@ -52,7 +52,7 @@ describe("Payment editor Ctrl+Enter shortcut (#8942)", { defaultCommandTimeout: 
         cy.get("@depositId").then((depositId) => {
             cy.location("search").should("include", `depositId=${depositId}`);
         });
-        cy.location("pathname").should("include", "/finance/pledge/new");
+        cy.location("pathname").should("include", "/finance/payment/new");
         cy.get(".fund-amount").first().should("have.value", "");
         cy.wait("@resolveFiscalYear").its("response.body.fyId").then((fyId) => {
             cy.get("#FYID").should("have.value", String(fyId));
@@ -83,7 +83,7 @@ describe("Payment editor Ctrl+Enter shortcut (#8942)", { defaultCommandTimeout: 
             lookupReady.then(() => req.reply({ body: { fyId: 29 } })),
         ).as("restoredFiscalYear");
         cy.get("@depositId").then((depositId) => {
-            cy.visit(`/finance/pledge/new?type=Payment&depositId=${depositId}`, {
+            cy.visit(`/finance/payment/new?depositId=${depositId}`, {
                 onBeforeLoad(win) {
                     win.sessionStorage.setItem(`churchcrm_deposit_payment_defaults_${depositId}`,
                         JSON.stringify({ date: "2025-02-12", method: "CASH" }));
@@ -103,7 +103,7 @@ describe("Payment editor Ctrl+Enter shortcut (#8942)", { defaultCommandTimeout: 
             expect(request.body.Date).to.eq("2025-02-12");
             expect(request.body.FYID).to.eq(29);
         });
-        cy.location("pathname").should("include", "/finance/pledge/new");
+        cy.location("pathname").should("include", "/finance/payment/new");
         cy.get(".fund-amount").first().should("have.value", "");
     });
 
@@ -114,7 +114,7 @@ describe("Payment editor Ctrl+Enter shortcut (#8942)", { defaultCommandTimeout: 
         cy.get("#FYID").invoke("val").then((value) => { originalFiscalYear = value; });
         cy.intercept("GET", "**/api/fiscalyear?date=2025-02-12", { statusCode: 503 }).as("failedFiscalYear");
         cy.get("@depositId").then((depositId) => {
-            cy.visit(`/finance/pledge/new?type=Payment&depositId=${depositId}`, {
+            cy.visit(`/finance/payment/new?depositId=${depositId}`, {
                 onBeforeLoad(win) {
                     win.sessionStorage.setItem(`churchcrm_deposit_payment_defaults_${depositId}`,
                         JSON.stringify({ date: "2025-02-12", method: "CASH" }));
@@ -133,7 +133,7 @@ describe("Payment editor Ctrl+Enter shortcut (#8942)", { defaultCommandTimeout: 
             expect(request.body.Date).to.eq(originalDate);
             expect(request.body.FYID).to.eq(Number(originalFiscalYear));
         });
-        cy.location("pathname").should("match", /\/finance\/pledge\/[^/]+$/);
+        cy.location("pathname").should("match", /\/finance\/payment\/[^/]+$/);
     });
 
     it("does nothing on plain Enter", () => {

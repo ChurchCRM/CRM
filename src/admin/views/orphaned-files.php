@@ -228,7 +228,7 @@ $hasOrphanedFiles = $orphanedCount > 0;
             html += '<h6>' + i18next.t('Deleted Files') + ':</h6>';
             html += '<ul class="list-group mb-3">';
             result.deleted.forEach(function(file) {
-                html += '<li class="list-group-item list-group-item-success py-1"><code>' + escapeHtml(file) + '</code></li>';
+                html += '<li class="list-group-item list-group-item-success py-1"><code>' + window.CRM.escapeHtml(file) + '</code></li>';
             });
             html += '</ul>';
         } else if (deletedCount > 20) {
@@ -240,7 +240,7 @@ $hasOrphanedFiles = $orphanedCount > 0;
             html += '<h6 class="text-danger">' + i18next.t('Failed Files') + ':</h6>';
             html += '<ul class="list-group mb-3">';
             result.failed.forEach(function(file) {
-                html += '<li class="list-group-item list-group-item-danger py-1"><code>' + escapeHtml(file) + '</code></li>';
+                html += '<li class="list-group-item list-group-item-danger py-1"><code>' + window.CRM.escapeHtml(file) + '</code></li>';
             });
             html += '</ul>';
         }
@@ -250,7 +250,7 @@ $hasOrphanedFiles = $orphanedCount > 0;
             html += '<h6 class="text-danger">' + i18next.t('Errors') + ':</h6>';
             html += '<ul class="list-group">';
             result.errors.forEach(function(error) {
-                html += '<li class="list-group-item list-group-item-warning py-1">' + escapeHtml(error) + '</li>';
+                html += '<li class="list-group-item list-group-item-warning py-1">' + window.CRM.escapeHtml(error) + '</li>';
             });
             html += '</ul>';
         }
@@ -264,12 +264,6 @@ $hasOrphanedFiles = $orphanedCount > 0;
 
         $('#resultsModalBody').html(html);
         $('#resultsModal').modal('show');
-    }
-
-    function escapeHtml(text) {
-        var div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
     }
 
     // Initialize when CRM locales are ready

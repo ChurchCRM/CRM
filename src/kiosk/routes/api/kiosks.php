@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\model\ChurchCRM\EventQuery;
 use ChurchCRM\model\ChurchCRM\KioskAssignmentQuery;
 use ChurchCRM\model\ChurchCRM\KioskDeviceQuery;
 use ChurchCRM\Slim\Middleware\Api\KioskDeviceMiddleware;
@@ -45,7 +46,7 @@ $app->group('/api', function (RouteCollectorProxy $group): void {
         try {
             $Kiosks = KioskDeviceQuery::create()
                 ->joinWithKioskAssignment(Criteria::LEFT_JOIN)
-                ->useKioskAssignmentQuery()
+                ->useKioskAssignmentQuery(null, Criteria::LEFT_JOIN)
                 ->joinWithEvent(Criteria::LEFT_JOIN)
                 ->endUse()
                 ->find();
@@ -185,7 +186,10 @@ $app->group('/api', function (RouteCollectorProxy $group): void {
             return SlimUtils::renderErrorJSON($response, gettext('Invalid assignment type'), [], 400);
         }
 
-        $request->getAttribute('kioskDevice')->setAssignment($assignmentType, $eventId);
+        if ($eventId !== null && $eventId !== 0 && !EventQuery::create()->filterById($eventId)->exists()) {
+            return SlimUtils::renderErrorJSON($response, gettext('Assigned event not found'), [], 400);
+        }
+        $request->getAttribute('kioskDevice')->setAssignment($assignmentType, $eventId ?: null);
 
         return SlimUtils::renderSuccessJSON($response);
     })->add(KioskDeviceMiddleware::class);

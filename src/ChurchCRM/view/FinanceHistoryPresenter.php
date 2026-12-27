@@ -15,9 +15,9 @@ use ChurchCRM\Utils\DateTimeUtils;
  */
 final class FinanceHistoryPresenter
 {
-    private const FIELDS = [
+    private const array FIELDS = [
         'amount', 'date', 'fyId', 'schedule', 'installmentAmount', 'firstInstallment', 'lastInstallment',
-        'method', 'checkNo', 'familyId', 'personId', 'depositId', 'nonDeductible', 'comment',
+        'method', 'checkNo', 'transferReference', 'familyId', 'personId', 'depositId', 'nonDeductible', 'comment',
     ];
 
     /** @var array<int, string> */
@@ -43,6 +43,72 @@ final class FinanceHistoryPresenter
         ], $history);
     }
 
+    /**
+     * Deposit status changes, with the reason given for a reopen.
+     *
+     * @param array<int, array<string, mixed>> $history FinanceAuditService::history() for one deposit
+     *
+     * @return array<int, array{date: string, actor: string, label: string, lines: string[]}>
+     */
+    public function presentDeposit(array $history): array
+    {
+        return array_map(fn (array $entry): array => [
+            'date'  => DateTimeUtils::formatDate(new \DateTimeImmutable($entry['date']), true),
+            'actor' => $entry['actor']['name'],
+            'label' => $this->label($entry['action']),
+            'lines' => isset($entry['after']['reason']) ? [sprintf(gettext('Reason: %s'), $entry['after']['reason'])] : [],
+        ], $history);
+    }
+
+    /**
+     * @param array<int, array<string, mixed>> $deposits FinanceAuditService::paymentsRemovedWithDeletedDeposits()
+     *
+     * @return array<int, array{depositId: int, date: string, actor: string, total: string, payments: array<int, array{givenBy: string, date: string, method: string, funds: string[], total: string}>}>
+     */
+    public function presentRemovedDeposits(array $deposits): array
+    {
+        $payments = array_merge(...array_column($deposits, 'payments'));
+        $this->loadNames(array_map(static fn (array $payment): array => ['before' => $payment['rows']], $payments));
+
+        return array_map(function (array $deposit): array {
+            $depositTotal = 0.0;
+            $payments = [];
+            foreach ($deposit['payments'] as $payment) {
+                $first = $payment['rows'][0];
+                $total = array_sum(array_map(static fn (array $row): float => (float) $row['amount'], $payment['rows']));
+                $depositTotal += $total;
+                $method = self::methodLabel((string) $first['method']);
+                $payments[] = [
+                    'givenBy' => $this->givenBy($first),
+                    'date'    => $this->value('date', $first['date']),
+                    'method'  => empty($first['checkNo']) ? $method : $method . ' #' . $first['checkNo'],
+                    'funds'   => array_map(fn (array $row): string => $this->fundName($row['fundId']) . ': ' . CurrencyFormatter::format((float) $row['amount']), $payment['rows']),
+                    'total'   => CurrencyFormatter::format($total),
+                ];
+            }
+
+            return [
+                'depositId' => $deposit['depositId'],
+                'date'      => DateTimeUtils::formatDate(new \DateTimeImmutable($deposit['date']), true),
+                'actor'     => $deposit['actor']['name'],
+                'total'     => CurrencyFormatter::format($depositTotal),
+                'payments'  => $payments,
+            ];
+        }, $deposits);
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     */
+    private function givenBy(array $row): string
+    {
+        if (!empty($row['personId'])) {
+            return $this->value('personId', $row['personId']);
+        }
+
+        return empty($row['familyId']) ? gettext('Anonymous') : $this->value('familyId', $row['familyId']);
+    }
+
     private function label(string $action): string
     {
         return match ($action) {
@@ -50,6 +116,8 @@ final class FinanceHistoryPresenter
             'attribution.family-merge'   => gettext('Moved with a family merge'),
             'attribution.family-change'  => gettext("Moved to the giver's new family"),
             'attribution.person-deleted' => gettext('Giver deleted'),
+            'deposit.reopen'             => gettext('Reopened'),
+            'deposit.close'              => gettext('Closed'),
             default                      => match (substr($action, strpos($action, '.') + 1)) {
                 'create' => gettext('Recorded'),
                 'update' => gettext('Edited'),
@@ -83,8 +151,13 @@ final class FinanceHistoryPresenter
                 continue;
             }
             foreach (self::FIELDS as $field) {
-                if (($old[$field] ?? null) != ($new[$field] ?? null)) {
-                    $lines[] = sprintf('%s, %s: %s → %s', $fund, $this->fieldLabel($field), $this->value($field, $old[$field] ?? null), $this->value($field, $new[$field] ?? null));
+                $oldValue = $old[$field] ?? null;
+                $newValue = $new[$field] ?? null;
+                $changed = $field === 'transferReference'
+                    ? (string) $oldValue !== (string) $newValue
+                    : $oldValue != $newValue;
+                if ($changed) {
+                    $lines[] = sprintf('%s, %s: %s → %s', $fund, $this->fieldLabel($field), $this->value($field, $oldValue), $this->value($field, $newValue));
                 }
             }
         }
@@ -104,6 +177,7 @@ final class FinanceHistoryPresenter
             'lastInstallment'   => gettext('Last installment on or before'),
             'method'            => gettext('Method'),
             'checkNo'           => gettext('Check #'),
+            'transferReference' => gettext('Transfer Reference'),
             'familyId'          => gettext('Family'),
             'personId'          => gettext('Given by'),
             'depositId'         => gettext('Deposit'),
@@ -133,10 +207,11 @@ final class FinanceHistoryPresenter
     private static function methodLabel(string $method): string
     {
         return match ($method) {
-            'CHECK'      => gettext('Check'),
+            'CHECK'      => gettext('Check Payment'),
             'CASH'       => gettext('Cash'),
             'CREDITCARD' => gettext('Credit Card'),
             'BANKDRAFT'  => gettext('Bank Draft'),
+            'TRANSFER'   => gettext('Bank Transfer'),
             default      => $method,
         };
     }

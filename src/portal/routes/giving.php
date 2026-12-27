@@ -18,15 +18,14 @@ use ChurchCRM\Service\GivingStatementService;
 use ChurchCRM\Service\MpdfRenderer;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
-use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\PdfResponse;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Exception\HttpNotFoundException;
 
 // Member-facing year-end statement.
-// A household adult sees the family's gifts. Anyone else sees an empty
-// statement: a pledge row does not record which person gave.
+// A household adult sees the family's gifts. Anyone else sees the gifts credited
+// to them, or an empty statement when there are none.
 
 $portalGivingActor = static function (Request $request): ?Person {
     $person = $request->getAttribute(PortalSelfService::ACTOR_ATTRIBUTE);
@@ -38,6 +37,22 @@ $portalGivingActor = static function (Request $request): ?Person {
 $portalGivingTabs = static fn (?Person $actor): bool => $actor !== null
     && (new PortalAuthorizationService())->decideForPerson((int) $actor->getId(), CorePortalCapabilities::GIVING_PLEDGES)->allowed
     && (!LoginAsPerson::isActive() || LoginAsPerson::administrator()?->isFinanceEnabled() === true);
+
+// The member's own statement for the year, or the giving summary PortalGivingHistoryService::statement() found.
+$portalOwnStatement = static function (Response $response, array $found, int $year): Response {
+    $statements = GivingStatementService::families($found['groups']);
+    $pdf = (new MpdfRenderer())->renderToString('tax-report', static function () use ($statements, $found): array {
+        $document = GivingStatementService::document($statements, $found['dateStart'], $found['dateEnd'], false, $found['asOf']);
+        if ($found['summary']) {
+            $document['title'] = $document['as_of'] === null ? gettext('Giving summary (not a tax statement)') : sprintf(gettext('Year-to-date giving summary as of %s (not a tax statement)'), $document['as_of']);
+            $document['summary'] = true;
+        }
+
+        return $document;
+    });
+
+    return PdfResponse::create($response, $pdf, GivingStatementService::fileLabel($year, $statements[0]['salutation']));
+};
 
 // The Pledges tab (RFC 0004 §2.1). The cards are drawn here so a theme can override
 // giving/partials/pledge-card.html.twig; the page's bundle opens the add, edit and end dialogs
@@ -98,8 +113,11 @@ $portalPledgesPage = static function (Response $response, Person $actor): Respon
     ], PortalNav::GIVING);
 };
 
-$group->get('/giving/statement', function (Request $request, Response $response) use ($portalGivingActor): Response {
+$group->get('/giving/statement', function (Request $request, Response $response) use ($portalGivingActor, $portalGivingTabs, $portalOwnStatement): Response {
     $actor = $portalGivingActor($request);
+    if (LoginAsPerson::isActive() && !$portalGivingTabs($actor)) {
+        throw new HttpNotFoundException($request);
+    }
     if (!$actor || !$actor->getFamily()) {
         return PortalTwig::render(
             $response,
@@ -114,18 +132,36 @@ $group->get('/giving/statement', function (Request $request, Response $response)
         );
     }
 
-    $previousEndYear = FiscalYearUtils::endYearForId(FiscalYearUtils::getCurrentFiscalYearId() - 1);
+    if (GivingStatementService::statementsBlocked()) {
+        throw new HttpNotFoundException($request);
+    }
+
+    $previousEndYear = GivingStatementService::currentYear() - 1;
     $year = (int) ($request->getQueryParams()['year'] ?? $previousEndYear);
-    if ($year < 1990 || $year > 9999) {
+    if ($year > GivingStatementService::currentYear()) {
+        throw new HttpNotFoundException($request);
+    }
+    if ($year < 1990) {
         $year = $previousEndYear;
     }
-    $period = FiscalYearUtils::getFiscalYearDatesForCalendarYear($year);
+    $period = GivingStatementService::periodForYear($year);
 
     $family = $actor->getFamily();
     $isHousehold = PortalSelfService::isAdultOf($family, $actor);
+    if (!$isHousehold) {
+        // My Giving explains who receives statements when the member's own gifts are hidden.
+        if (!$portalGivingTabs($actor)) {
+            return $response->withStatus(303)->withHeader('Location', SystemURLs::getRootPath() . '/portal/giving');
+        }
+        // A head of household under 18 holds the household grant but is not a household adult.
+        $own = (new PortalGivingHistoryService($actor, GivingScope::forPortal($actor)))->statement($year, creditedOnly: true);
+        if ($own !== null) {
+            return $portalOwnStatement($response, $own, $year);
+        }
+    }
     $criteria = ['dateStart' => $period['startDate'], 'dateEnd' => $period['endDate']] + GivingStatementService::criteriaFromQuery(['familyId' => $family->getId()]);
 
-    // A pledge row has no donor. Only a household adult receives the family's gifts.
+    // Only a household adult receives the family's gifts.
     $statements = $isHousehold
         ? GivingStatementService::families(GivingStatementService::paymentsByStatement($criteria, GivingStatementService::MODE_HOUSEHOLD))
         : [];
@@ -135,46 +171,50 @@ $group->get('/giving/statement', function (Request $request, Response $response)
 
     $fileLabel = GivingStatementService::fileLabel($year, $family->getName());
 
-    $pdf = (new MpdfRenderer())->renderToString('tax-report', fn (): array => GivingStatementService::document($statements, $criteria['dateStart'], $criteria['dateEnd']));
+    $pdf = (new MpdfRenderer())->renderToString('tax-report', fn (): array => GivingStatementService::document($statements, $criteria['dateStart'], $criteria['dateEnd'], false, $criteria['asOf']));
     return PdfResponse::create($response, $pdf, $fileLabel);
 });
 
 // My Giving: the Giving tab, and the whole page while the tabs are off. The gifts and the
 // member's own statement (RFC 0004 GIV-30, D3) follow the tabs; master's household statement
-// stays with every household adult, head and spouse, whatever the tabs.
+// stays with every household adult, head and spouse, whatever the tabs, except during Login as
+// Person, where it follows the tabs too.
 $portalGivingPage = static function (Request $request, Response $response, ?Person $actor) use ($portalGivingTabs): Response {
     $showGifts = $portalGivingTabs($actor);
     $family = $actor?->getFamily();
-    $householdStatement = $family !== null && PortalSelfService::isAdultOf($family, $actor);
-    $currentYear = FiscalYearUtils::endYearForId(FiscalYearUtils::getCurrentFiscalYearId());
-    $previousYear = FiscalYearUtils::endYearForId(FiscalYearUtils::getCurrentFiscalYearId() - 1);
+    $givingHidden = LoginAsPerson::isActive() && !$showGifts;
+    $householdStatement = !$givingHidden && $family !== null && PortalSelfService::isAdultOf($family, $actor);
+    $currentYear = GivingStatementService::currentYear();
+    $previousYear = $currentYear - 1;
     $history = $showGifts ? new PortalGivingHistoryService($actor, GivingScope::forPortal($actor)) : null;
 
     $yearValues = [$currentYear => true];
     $givingYears = [];
     if ($householdStatement) {
-        $firstYear = min($currentYear, FiscalYearUtils::getEndYearForDate($family->getDateEntered('Y-m-d') ?: date('Y-m-d')));
+        $firstYear = min($currentYear, GivingStatementService::yearForDate($family->getDateEntered('Y-m-d') ?: date('Y-m-d')));
         for ($value = $currentYear; $value >= $firstYear; --$value) {
             $yearValues[$value] = true;
         }
-        foreach (PledgeQuery::create()->filterByFamId((int) $family->getId())->filterByPledgeOrPayment('Payment')->find() as $gift) {
-            $givingYears[FiscalYearUtils::getEndYearForDate($gift->getDate('Y-m-d'))] = true;
-        }
     }
-    foreach ($history?->giftYears() ?? [] as $value) {
+    $familyGiftYears = $householdStatement
+        ? GivingStatementService::giftYears(PledgeQuery::create()->filterByFamId((int) $family->getId())->filterByPledgeOrPayment('Payment'))
+        : [];
+    // A gift can be dated before the family record was created, so its year joins the choices.
+    foreach (array_merge($familyGiftYears, $history?->giftYears() ?? []) as $value) {
         $yearValues[$value] = true;
         $givingYears[$value] = true;
     }
     krsort($yearValues);
+    $yearValues = array_filter($yearValues, static fn (int $value): bool => $value <= $currentYear, ARRAY_FILTER_USE_KEY);
     $years = array_map(static fn (int $value): array => [
         'value'     => $value,
-        'label'     => FiscalYearUtils::getFiscalYearDatesForCalendarYear($value)['label'],
+        'label'     => GivingStatementService::yearLabel($value),
         'noGiving'  => ($householdStatement || $showGifts) && !isset($givingYears[$value]),
         'hasGiving' => isset($givingYears[$value]),
     ], array_keys($yearValues));
 
-    // A statement for the year just ended, as master's page did; with the gifts list, this year.
-    $default = !$showGifts && isset($yearValues[$previousYear]) ? $previousYear : $currentYear;
+    // The last completed year, whose statement is final; the year in progress when it is the only one.
+    $default = isset($yearValues[$previousYear]) ? $previousYear : $currentYear;
     $year = (int) ($request->getQueryParams()['year'] ?? $default);
     if (!isset($yearValues[$year])) {
         $year = $default;
@@ -199,7 +239,9 @@ $portalGivingPage = static function (Request $request, Response $response, ?Pers
             'isHousehold'        => $householdStatement,
             'householdGifts'     => $history?->isHousehold() ?? false,
             'householdStatement' => $householdStatement,
+            'givingHidden'       => $givingHidden,
             'ownStatement'       => $own !== null && !$ownIsHousehold,
+            'statementsBlocked'  => GivingStatementService::statementsBlocked(),
             'rows'               => array_map(static fn (array $row): array => $row + ['amountText' => $money($row['amount'])], $data['rows'] ?? []),
             'funds'              => array_map(static fn (array $fund): array => $fund + ['totalText' => $money($fund['total'])], $data['funds'] ?? []),
             'totalText'          => $money($data['total'] ?? 0.0),
@@ -225,26 +267,16 @@ $group->get('/giving/pledges', function (Request $request, Response $response) u
 
 // GET /portal/giving/{year}/statement — the member's statement for the year as a PDF,
 // or a giving summary of their own gifts when sGivingStatementMode gives them none.
-$group->get('/giving/{year:[0-9]{4}}/statement', function (Request $request, Response $response, array $args) use ($portalGivingActor, $portalGivingTabs): Response {
+$group->get('/giving/{year:[0-9]{4}}/statement', function (Request $request, Response $response, array $args) use ($portalGivingActor, $portalGivingTabs, $portalOwnStatement): Response {
     $actor = $portalGivingActor($request);
     if (!$portalGivingTabs($actor)) {
         throw new HttpNotFoundException($request);
     }
     $year = (int) $args['year'];
-    $found = (new PortalGivingHistoryService($actor, GivingScope::forPortal($actor)))->statement($year);
+    $found = GivingStatementService::statementsBlocked() || $year > GivingStatementService::currentYear() ? null : (new PortalGivingHistoryService($actor, GivingScope::forPortal($actor)))->statement($year);
     if ($found === null) {
         throw new HttpNotFoundException($request);
     }
-    $statements = GivingStatementService::families($found['groups']);
-    $pdf = (new MpdfRenderer())->renderToString('tax-report', static function () use ($statements, $found): array {
-        $document = GivingStatementService::document($statements, $found['dateStart'], $found['dateEnd']);
-        if ($found['summary']) {
-            $document['title'] = gettext('Giving summary (not a tax statement)');
-            $document['summary'] = true;
-        }
 
-        return $document;
-    });
-
-    return PdfResponse::create($response, $pdf, GivingStatementService::fileLabel($year, $statements[0]['salutation']));
+    return $portalOwnStatement($response, $found, $year);
 })->add(RequirePortalCapability::any(CorePortalCapabilities::GIVING_PLEDGES));

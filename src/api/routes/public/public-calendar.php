@@ -2,6 +2,7 @@
 
 use ChurchCRM\dto\ChurchMetaData;
 use ChurchCRM\dto\iCal;
+use ChurchCRM\Service\LocationService;
 use ChurchCRM\Slim\Middleware\Api\PublicCalendarMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -38,7 +39,8 @@ $app->group('/public/calendar', function (RouteCollectorProxy $group): void {
  *                 @OA\Property(property="Id", type="integer"),
  *                 @OA\Property(property="Title", type="string"),
  *                 @OA\Property(property="Start", type="string", format="date-time"),
- *                 @OA\Property(property="End", type="string", format="date-time")
+ *                 @OA\Property(property="End", type="string", format="date-time"),
+ *                 @OA\Property(property="Location", type="string", description="Place, room and address, or a note to contact the leader when the place hides its address")
  *             )
  *         )
  *     ),
@@ -48,8 +50,16 @@ $app->group('/public/calendar', function (RouteCollectorProxy $group): void {
 function getJSON(Request $request, Response $response): Response
 {
     $events = $request->getAttribute('events');
+    (new LocationService())->preloadPlaces($events);
+    $rows = [];
+    foreach ($events as $event) {
+        $row = $event->toArray();
+        unset($row['PlaceName'], $row['PlaceLabel'], $row['Room'], $row['URL']);
+        $row['Location'] = $event->getFeedLocation();
+        $rows[] = $row;
+    }
 
-    return SlimUtils::renderJSON($response, $events->toArray());
+    return SlimUtils::renderJSON($response, $rows);
 }
 
 /**
@@ -77,6 +87,7 @@ function getICal($request, $response)
 {
     $calendar = $request->getAttribute('calendar');
     $events = $request->getAttribute('events');
+    (new LocationService())->preloadPlaces($events);
     $calendarName = $calendar->getName() . ': ' . ChurchMetaData::getChurchName();
     $CalendarICS = new iCal($events, $calendarName);
     $body = $response->getBody();
@@ -121,5 +132,5 @@ function getPublicCalendarFullCalendarEvents($request, Response $response): Resp
     $calendar = $request->getAttribute('calendar');
     $events = $request->getAttribute('events');
 
-    return SlimUtils::renderJSON($response, EventsObjectCollectionToFullCalendar($events, $calendar));
+    return SlimUtils::renderJSON($response, EventsObjectCollectionToFullCalendar($events, $calendar, true));
 }

@@ -4,6 +4,7 @@ namespace ChurchCRM\Service;
 
 use ChurchCRM\model\ChurchCRM\FamilyCustomMaster;
 use ChurchCRM\model\ChurchCRM\FamilyCustomMasterQuery;
+use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOption;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Map\FamilyCustomMasterTableMap;
@@ -28,12 +29,12 @@ class CustomFieldDefinitionService
 {
     public const DIRECTIONS = ['up', 'down'];
 
-    private const GROUP_MEMBER_TYPE_ID = 9;
+    private const int GROUP_MEMBER_TYPE_ID = 9;
 
-    private const CUSTOM_LIST_TYPE_ID = 12;
+    private const int CUSTOM_LIST_TYPE_ID = 12;
 
     // List ids 0-9 are reserved for the built-in lists.
-    private const LAST_RESERVED_LIST_ID = 9;
+    private const int LAST_RESERVED_LIST_ID = 9;
 
     /**
      * @param string $recordType 'person' or 'family'
@@ -83,8 +84,28 @@ class CustomFieldDefinitionService
     }
 
     /**
+     * True for a Person from Group field that still has no group (never chosen, or the group was
+     * deleted) and whose name and security the administrator left unchanged. Such a field is not
+     * saved and does not block the save; editing it, or clearing a group that exists, still does.
+     *
+     * @param array{name: string, fieldSecurity: int, special?: int} $values submitted, name already sanitized
+     */
+    private function isUntouchedWithoutGroup(array $values, int $storedGroupId, string $storedName, int $storedSecurity): bool
+    {
+        if (($values['special'] ?? null) !== 0) {
+            return false;
+        }
+        if ($storedGroupId > 0 && GroupQuery::create()->findPk($storedGroupId) !== null) {
+            return false;
+        }
+
+        return $values['name'] === $storedName && $values['fieldSecurity'] === $storedSecurity;
+    }
+
+    /**
      * Saves the name, security option and group of the submitted person custom fields.
-     * Nothing is saved when any of them is refused.
+     * Nothing is saved when any of them is refused. A Person from Group field with no group is
+     * left as it is when the administrator did not change it, so it does not block other edits.
      *
      * @param array<string, array{name: string, fieldSecurity: int, special?: int}> $submitted keyed by field id
      *
@@ -104,6 +125,9 @@ class CustomFieldDefinitionService
                 unset($values['special']);
             }
             $values['name'] = InputUtils::sanitizeText($values['name']);
+            if ($this->isUntouchedWithoutGroup($values, (int) $field->getSpecial(), (string) $field->getName(), (int) $field->getFieldSecurity())) {
+                continue;
+            }
             if ($values['name'] === '') {
                 $errors[$id]['name'] = gettext('You must enter a name');
             }
@@ -165,7 +189,8 @@ class CustomFieldDefinitionService
 
     /**
      * Saves the name, security option and group of the submitted family custom fields.
-     * Nothing is saved when any of them is refused.
+     * Nothing is saved when any of them is refused. A Person from Group field with no group is
+     * left as it is when the administrator did not change it, so it does not block other edits.
      *
      * @param array<string, array{name: string, fieldSecurity: int, special?: int}> $submitted keyed by field id
      *
@@ -185,6 +210,9 @@ class CustomFieldDefinitionService
                 unset($values['special']);
             }
             $values['name'] = InputUtils::sanitizeText($values['name']);
+            if ($this->isUntouchedWithoutGroup($values, (int) $field->getCustomSpecial(), (string) $field->getName(), (int) $field->getFieldSecurity())) {
+                continue;
+            }
             if ($values['name'] === '') {
                 $errors[$id]['name'] = gettext('You must enter a name');
             }
@@ -271,6 +299,68 @@ class CustomFieldDefinitionService
         $definition->setOrder($neighbourOrder);
 
         return true;
+    }
+
+    /**
+     * Repairs a definition whose stored column name is not a `cN` value: renames it to the next
+     * free `cN`, adds that column to the values table and, when the old column physically exists
+     * there, copies its values across. The old column stays in place. A failure leaves the
+     * definition as it was.
+     *
+     * @return array{column: string, carriedOver: bool} the new column, and whether stored values were copied
+     */
+    public function repair(PersonCustomMaster|FamilyCustomMaster $definition): array
+    {
+        $oldColumn = (string) $definition->getPrimaryKey();
+        if (CustomFieldService::isValidColumnName($oldColumn)) {
+            throw new \InvalidArgumentException('The custom field is not damaged: ' . $oldColumn);
+        }
+
+        $isPerson = $definition instanceof PersonCustomMaster;
+        $valuesMap = $this->valuesTableMap($definition);
+        $definitionMap = $this->definitionTableMap($definition);
+        $table = $valuesMap::TABLE_NAME;
+        $masterTable = $definitionMap::TABLE_NAME;
+        $fieldColumn = $isPerson ? 'custom_Field' : 'fam_custom_Field';
+        $connection = Propel::getWriteConnection($valuesMap::DATABASE_NAME);
+
+        $physical = $connection->query('SHOW COLUMNS FROM `' . $table . '`')->fetchAll(\PDO::FETCH_COLUMN);
+        $highest = 0;
+        foreach ($physical as $name) {
+            if (preg_match('/\Ac([0-9]+)\z/i', (string) $name, $match) === 1) {
+                $highest = max($highest, (int) $match[1]);
+            }
+        }
+        foreach ($this->createQuery($definition)->find() as $other) {
+            if (preg_match('/\Ac([0-9]+)\z/i', (string) $other->getPrimaryKey(), $match) === 1) {
+                $highest = max($highest, (int) $match[1]);
+            }
+        }
+        $newColumn = 'c' . ($highest + 1);
+
+        $oldPhysical = null;
+        foreach ($physical as $name) {
+            if ((string) $name === $oldColumn) {
+                $oldPhysical = (string) $name;
+                break;
+            }
+        }
+
+        (new CustomFieldService())->addFieldColumn($table, $newColumn, (int) $definition->getTypeId());
+        try {
+            if ($oldPhysical !== null) {
+                $quotedOld = '`' . str_replace('`', '``', $oldPhysical) . '`';
+                $connection->exec('UPDATE `' . $table . '` SET `' . $newColumn . '` = ' . $quotedOld); // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
+            }
+            $statement = $connection->prepare('UPDATE `' . $masterTable . '` SET `' . $fieldColumn . '` = ? WHERE `' . $fieldColumn . '` = ?'); // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
+            $statement->execute([$newColumn, $oldColumn]);
+        } catch (\Throwable $e) {
+            $connection->exec('ALTER TABLE `' . $table . '` DROP COLUMN `' . $newColumn . '`'); // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
+            throw $e;
+        }
+        $definitionMap::removeInstanceFromPool($definition);
+
+        return ['column' => $newColumn, 'carriedOver' => $oldPhysical !== null];
     }
 
     /**

@@ -58,6 +58,22 @@ describe('Custom Links Plugin UI - Security & Functionality', () => {
             cy.get('#LINK_NAME').should('have.value', '');
         });
 
+        let createdLinkId;
+
+        afterEach(() => {
+            if (!createdLinkId) {
+                return;
+            }
+            const idToDelete = createdLinkId;
+            createdLinkId = undefined;
+            cy.request({
+                method: 'DELETE',
+                url: `/plugins/custom-links/api/links/${idToDelete}`,
+                headers: { 'Content-Type': 'application/json' },
+                failOnStatusCode: false
+            });
+        });
+
         it('should reject HTML tags in URL', () => {
             cy.get('#LINK_NAME').type('Valid Link');
             cy.get('#LINK_URL').type('<script>alert(1)</script>');
@@ -65,6 +81,33 @@ describe('Custom Links Plugin UI - Security & Functionality', () => {
 
             cy.waitForNotification('URL cannot contain HTML tags');
             cy.get('#LINK_URL').should('have.value', '');
+        });
+
+        it('should attribute-escape double quotes in stored link URLs', () => {
+            const payloadUrl = 'https://example.com/"onmouseover="alert(1)';
+
+            cy.request({
+                method: 'POST',
+                url: '/plugins/custom-links/api/links',
+                headers: { 'Content-Type': 'application/json' },
+                body: {
+                    Name: 'Quote Escape Test',
+                    Uri: payloadUrl,
+                    Order: 0
+                }
+            }).then((response) => {
+                expect(response.status).to.eq(200);
+                expect(response.body.success).to.eq(true);
+                createdLinkId = response.body.data.Id;
+            });
+
+            cy.intercept('GET', '**/plugins/custom-links/api/links*').as('loadLinks');
+            cy.visit('/plugins/custom-links/manage');
+            cy.wait('@loadLinks').its('response.statusCode').should('eq', 200);
+            cy.contains('#links-table tbody tr', 'Quote Escape Test')
+                .find('a')
+                .should('have.attr', 'href', payloadUrl)
+                .and('not.have.attr', 'onmouseover');
         });
     });
 

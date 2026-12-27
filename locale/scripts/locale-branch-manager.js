@@ -230,9 +230,11 @@ function commitAndPush(localeCodes, label, termCount) {
         : `locale: translate ${codes.length} locales (${label}, ${termCount} terms)\n\nLocales: ${codes.join(', ')}`;
 
     const targets = repo.selectLocales(allTargets, codes.join(','));
-    const allowed = targets.map((t) => path.relative(config.projectRoot, repo.paths(t).json));
+    // git prints staged paths with forward slashes on every platform.
+    const gitPath = (file) => path.relative(config.projectRoot, file).split(path.sep).join('/');
+    const allowed = targets.map((t) => gitPath(repo.paths(t).json));
     allowed.push('locale/terms/context.json');
-    const queues = targets.map((t) => path.relative(config.projectRoot, repo.paths(t).batches));
+    const queues = targets.map((t) => gitPath(repo.paths(t).batches));
     const staged = run('git', ['diff', '--cached', '--name-only', '-z']).split('\0').filter(Boolean);
     if (staged.some((f) => !allowed.includes(f) && !queues.some((q) => f.startsWith(q + '/')))) {
         throw new Error('Commit or unstage unrelated staged files before committing translations.');

@@ -19,10 +19,15 @@ services:
       - ../src/mysql/install/Install.sql:/docker-entrypoint-initdb.d/00-install.sql:ro
       - ../cypress/data/seed.sql:/docker-entrypoint-initdb.d/10-seed.sql:ro
     hostname: crm-database-root
+    # Throwaway CI database: no binary log, no flush to disk on every commit.
+    command: ["--skip-log-bin", "--innodb-flush-log-at-trx-commit=2"]
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
       timeout: 20s
       retries: 10
+      start_period: 60s
+      start_interval: 1s
 
   # Subdirectory path database (separate from root)
   database-subdir:
@@ -39,10 +44,14 @@ services:
       - ../src/mysql/install/Install.sql:/docker-entrypoint-initdb.d/00-install.sql:ro
       - ../cypress/data/seed.sql:/docker-entrypoint-initdb.d/10-seed.sql:ro
     hostname: crm-database-subdir
+    command: ["--skip-log-bin", "--innodb-flush-log-at-trx-commit=2"]
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
       timeout: 20s
       retries: 10
+      start_period: 60s
+      start_interval: 1s
 
   # Root path webserver
   webserver-root:
@@ -50,7 +59,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.churchcrm-apache-php8
-      target: test
+      target: ci
     image: churchcrm/crm:php8-debian
     ports:
       - ${DOCKER_BIND_ADDRESS:-127.0.0.1}:${WEBSERVER_PORT:-80}:80
@@ -64,6 +73,7 @@ services:
       - .env
     environment:
       - CHURCHCRM_PLUGIN_FIXTURES=/home/ChurchCRM/cypress/fixtures/plugin-registry
+      - CHURCHCRM_CENTRAL_SERVICES_FIXTURES=/home/ChurchCRM/cypress/fixtures/central-services
       - CHURCHCRM_DISABLE_POSTHOG_TELEMETRY=1
     depends_on:
       database-root:
@@ -85,7 +95,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.churchcrm-apache-php8
-      target: test
+      target: ci
     image: churchcrm/crm:php8-debian
     ports:
       - ${DOCKER_BIND_ADDRESS:-127.0.0.1}:${WEBSERVER_SUBDIR_PORT:-8080}:80
@@ -99,6 +109,7 @@ services:
       - .env
     environment:
       - CHURCHCRM_PLUGIN_FIXTURES=/home/ChurchCRM/cypress/fixtures/plugin-registry
+      - CHURCHCRM_CENTRAL_SERVICES_FIXTURES=/home/ChurchCRM/cypress/fixtures/central-services
       - CHURCHCRM_DISABLE_POSTHOG_TELEMETRY=1
       - CHURCHCRM_SUBDIR=churchcrm
       - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:-changeme}
@@ -132,10 +143,15 @@ services:
       - MYSQL_PASSWORD=${MYSQL_PASSWORD:-changeme}
     # No volume mount for demo data - database starts empty
     hostname: crm-database-new-system
+    # The MySQL and MariaDB upgrade overrides inherit these flags.
+    command: ["--skip-log-bin", "--innodb-flush-log-at-trx-commit=2"]
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
       timeout: 20s
       retries: 10
+      start_period: 60s
+      start_interval: 1s
 
   # New system test webserver (no Config.php - runs setup wizard)
   webserver-new-system:
@@ -143,7 +159,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile.churchcrm-apache-php8
-      target: test
+      target: ci
     image: churchcrm/crm:php8-debian
     ports:
       - ${DOCKER_BIND_ADDRESS:-127.0.0.1}:${WEBSERVER_NEW_SYSTEM_PORT:-8081}:80

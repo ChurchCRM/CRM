@@ -6,6 +6,8 @@ use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Plugin\AbstractPlugin;
 use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
+use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Collection\ObjectCollection;
 
 /**
  * MailChimp Integration Plugin.
@@ -134,6 +136,23 @@ class MailChimpPlugin extends AbstractPlugin
     }
 
     /**
+     * People staff may add to a list from "People not in <list>": living, with a personal or
+     * work email, and not in a deactivated family. People with no family are included.
+     */
+    public static function subscribeCandidates(): ObjectCollection
+    {
+        return PersonQuery::create()
+            ->filterByEmail(null, Criteria::NOT_EQUAL)
+            ->_or()
+            ->filterByWorkEmail(null, Criteria::NOT_EQUAL)
+            ->filterByLiving()
+            ->useFamilyQuery(null, Criteria::LEFT_JOIN)
+                ->filterByDateDeactivated(null, Criteria::ISNULL)
+            ->endUse()
+            ->find();
+    }
+
+    /**
      * Convenience method to check email status.
      */
     public function isEmailInMailChimp(?string $email): array
@@ -233,7 +252,7 @@ class MailChimpPlugin extends AbstractPlugin
                 ),
                 'details' => $accountInfo,
             ];
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             return [
                 'success' => false,
                 'message' => gettext('MailChimp connection failed.'),

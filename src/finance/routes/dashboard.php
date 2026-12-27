@@ -4,6 +4,7 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\FinanceSessionService;
 use ChurchCRM\Service\FinancialService;
+use ChurchCRM\Service\GivingStatementService;
 use ChurchCRM\Service\YearEndGivingService;
 use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\view\PageHeader;
@@ -51,7 +52,7 @@ $app->get('/', function (Request $request, Response $response) {
     $statementYear = YearEndGivingService::selectedYear();
     $dashboardData['yearEnd'] = [
         'year' => $statementYear,
-        'label' => FiscalYearUtils::getFiscalYearDatesForCalendarYear($statementYear)['label'],
+        'label' => GivingStatementService::periodForYear($statementYear)['label'],
         'openDeposits' => YearEndGivingService::openDeposits($statementYear),
     ];
 

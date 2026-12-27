@@ -9,7 +9,7 @@ $phpPrerequisites = AppIntegrityService::getPhpPrerequisites();
 $failedRequirements = array_values(array_filter($phpPrerequisites, fn (Prerequisite $check): bool => !$check->isPrerequisiteMet()));
 if ($failedRequirements !== []) {
     try {
-        TelemetryService::captureRequirementsFailure(array_map(fn (Prerequisite $check): string => $check->getName(), $failedRequirements));
+        TelemetryService::captureRequirementsFailure(array_map(fn (Prerequisite $check): string => $check->getTelemetryName(), $failedRequirements));
     } catch (\Throwable) {
         // Reporting must never hide the checklist.
     }

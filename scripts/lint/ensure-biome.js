@@ -46,5 +46,7 @@ try {
     console.warn(`[ensure-biome] ${pkg} not found for this platform — installing ${pkg}@${biomeVersion}...`);
     execFileSync('npm', ['install', `${pkg}@${biomeVersion}`, '--no-save', '--no-audit', '--no-fund'], {
         stdio: 'inherit',
+        // npm is npm.cmd on Windows, which only a shell can start.
+        shell: platform === 'win32',
     });
 }

@@ -66,7 +66,7 @@ function initPrintView() {
   const calendar = new Calendar(document.getElementById("calendarPrintGrid"), {
     plugins: [formaTheme],
     ...strictMonthOptions(args.strict),
-    initialView: "dayGridMonth",
+    initialView: args.view === "list" ? "listMonth" : "dayGridMonth",
     initialDate: `${args.month}-01`,
     // A printed sheet has no "today": keep the marker off every month.
     now: "1900-01-01",

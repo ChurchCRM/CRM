@@ -133,6 +133,26 @@ describe("Finance Statement Settings", () => {
                 .its("status")
                 .should("be.oneOf", [401, 403]);
         });
+
+        describe("Receipt Register button on Giving Statements", () => {
+            const receiptRegister = ".btn-list a[href$='/finance/receipts']";
+            let previousCountry;
+            before(() => cy.getSystemConfig("sChurchCountry").then((value) => { previousCountry = value; }));
+            after(() => cy.restoreSystemConfig("sChurchCountry", previousCountry));
+
+            it("shows it for a Canadian church", () => {
+                cy.setSystemConfig("sChurchCountry", "CA");
+                cy.visit("/finance/reports/giving-statements");
+                cy.get(receiptRegister).should("be.visible");
+            });
+
+            it("leaves it out for a church outside Canada", () => {
+                cy.setSystemConfig("sChurchCountry", "US");
+                cy.visit("/finance/reports/giving-statements");
+                cy.get(".btn-list").should("exist");
+                cy.get(receiptRegister).should("not.exist");
+            });
+        });
     });
 
     describe("Non-finance user", () => {

@@ -55,9 +55,7 @@ function changeOwnPassword(Request $request, Response $response): Response
         try {
             PortalAccountPages::applyPasswordChange($user, $request->getParsedBody());
             if ($isForced) {
-                // The dashboard runs ChurchInfoRequiredMiddleware, which sends an
-                // administrator of a fresh install to church-info first.
-                return $response->withStatus(302)->withHeader('Location', DashboardLandingService::urlFor($user));
+                return $response->withStatus(302)->withHeader('Location', SystemURLs::getRootPath() . DashboardLandingService::signInPathFor($user));
             }
 
             return $renderer->render($response, 'password-changed.php', $pageArgs);

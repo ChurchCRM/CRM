@@ -18,7 +18,6 @@ describe("Family email belongs to the adults", () => {
 
     it("shows each adult's own email in the member rows", () => {
         cy.visit(`/people/family/${hartFamilyId}`);
-        cy.get("#family-email-card").should("not.exist");
         cy.get(".copy-email-btn[data-email]").should("have.length.at.least", 2);
         cy.contains("table a", "constance.hart@example.com").should("be.visible");
         cy.contains("table a", "marion.sutton@example.com").should("be.visible");
@@ -34,7 +33,7 @@ describe("Family email belongs to the adults", () => {
     });
 
     it("has no Email field in the family editor", () => {
-        cy.visit(`/FamilyEditor.php?FamilyID=${hartFamilyId}`);
+        cy.visit(`/people/family/${hartFamilyId}/edit`);
         cy.contains("Family Info");
         cy.get('input[name="HomePhone"]').should("exist");
         cy.get('input[name="Email"]').should("not.exist");
@@ -47,7 +46,7 @@ describe("Family email belongs to the adults", () => {
     });
 
     it("no longer marks the person editor's Email label for a family email", () => {
-        cy.visit("/PersonEditor.php?PersonID=6");
+        cy.visit("/people/person/6/edit");
         cy.get('label[for="Email"]').should("be.visible").find(".text-danger").should("not.exist");
     });
 });

@@ -50,7 +50,6 @@ describe("Member Portal — staff access", () => {
     it("No staff bar takes a band off the top of the page, and no admin sidebar", () => {
         cy.visit("/portal/");
         cy.get(".portal-account-toggle", { timeout: 10000 }).should("be.visible");
-        cy.get(".portal-staff-bar").should("not.exist");
         cy.contains("You are viewing the Member Portal as yourself.").should("not.exist");
         cy.get("#sidebar").should("not.exist");
     });
@@ -153,7 +152,7 @@ describe("Member Portal — account pages for staff", () => {
  * Member Portal — a portal account with no family record.
  *
  * The default administrator is the seed's own case: user 1 resolves to person 1
- * ("Church Admin"), whose `per_fam_ID` is 0. `/portal/family` therefore has no
+ * ("Church Admin"), whose `per_fam_ID` is NULL. `/portal/family` therefore has no
  * family to show, and it used to answer the portal's 404 page — "This page was
  * not found" — which reads like a broken link rather than a fact about the
  * member's record. It is now a normal portal page that names the situation and

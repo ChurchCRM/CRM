@@ -195,6 +195,21 @@ class DateTimeUtils
     }
 
     /**
+     * The same day $months months away, or the last day of that month when it is shorter.
+     * PHP's "-1 month" from March 31 overflows into March 3.
+     */
+    public static function addMonthsClamped(\DateTimeImmutable $date, int $months): \DateTimeImmutable
+    {
+        $target = $date->modify('first day of this month')->modify(sprintf('%+d months', $months));
+
+        return $target->setDate(
+            (int) $target->format('Y'),
+            (int) $target->format('n'),
+            min((int) $date->format('j'), (int) $target->format('t'))
+        );
+    }
+
+    /**
      * Returns the system datetime format converted to Moment.js syntax,
      * JSON-encoded and ready for embedding in a JavaScript literal.
      *
@@ -341,7 +356,7 @@ class DateTimeUtils
             } else {
                 $dateObj = new \DateTime($dDate);
             }
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             return '';
         }
 
@@ -356,7 +371,10 @@ class DateTimeUtils
         $dateFormat = str_replace("F", $monthName, $dateFormat);
 
         if ($bWithTime) {
-            return $dateObj->format($dateFormat . ' g:i A');
+            $dateTimeFormat = preg_replace('/\\\\./s', '', (string) SystemConfig::getValue('sDateTimeFormat'));
+            $timeFormat = $dateTimeFormat !== null && preg_match('/[HG]/', $dateTimeFormat) === 1 ? ' H:i' : ' g:i A';
+
+            return $dateObj->format($dateFormat . $timeFormat);
         }
 
         return $dateObj->format($dateFormat);

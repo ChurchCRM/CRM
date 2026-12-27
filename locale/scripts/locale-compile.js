@@ -12,10 +12,22 @@
  * JSON and writes only .po/.mo: no queue batch is consumed and no JSON is
  * rewritten. A locale that ends without a non-empty .mo fails the run, so a
  * missed compile cannot ship as a silent English fallback.
+ *
+ * --out-dir <dir> writes the catalogs under <dir> instead. The catalog test
+ * uses it, so it never reads a catalog that the parallel "locale files in
+ * sync" lint check is rewriting.
  */
 
 const fs = require('fs');
+const path = require('path');
 const repo = require('./lib/locale-repo');
+
+const outIndex = process.argv.indexOf('--out-dir');
+if (outIndex !== -1 && !process.argv[outIndex + 1]) {
+    console.error('❌ --out-dir needs a directory');
+    process.exit(1);
+}
+const textdomain = outIndex === -1 ? undefined : path.resolve(process.argv[outIndex + 1]);
 
 try {
     require.resolve('gettext-parser');
@@ -32,8 +44,8 @@ if (entries.length === 0) {
 const targets = repo.targetLocales();
 const missing = [];
 for (const target of targets) {
-    repo.writeCatalogs(repo.loadLocale(target, entries), entries);
-    const mo = repo.paths(target).mo;
+    repo.writeCatalogs(repo.loadLocale(target, entries, textdomain), entries);
+    const mo = repo.paths(target, textdomain).mo;
     if (!fs.existsSync(mo) || fs.statSync(mo).size === 0) missing.push(target.code);
 }
 if (missing.length) {

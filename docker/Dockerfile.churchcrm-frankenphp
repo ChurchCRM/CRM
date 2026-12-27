@@ -1,11 +1,12 @@
 # FrankenPHP Dockerfile for ChurchCRM
 #
 # FrankenPHP bundles Caddy and PHP in a single binary, so no separate
-# web server container is needed. Use this image with the Caddyfile in
-# docker/frankenphp/Caddyfile.
+# web server container is needed. See docker/examples/README.md for the
+# compiled release context and the Caddyfile used by the Compose build.
 #
 # Build:
-#   docker build -f Dockerfile.churchcrm-frankenphp -t churchcrm/crm:frankenphp .
+#   docker build --target prod --build-context caddy=docker/examples/frankenphp \
+#     -f docker/Dockerfile.churchcrm-frankenphp temp/docker-reference
 #
 # Required PHP extensions for ChurchCRM:
 #   bcmath, curl, exif, gd, gettext, iconv, intl, mbstring,
@@ -51,20 +52,34 @@ RUN install-php-extensions \
 
 # Configure PHP settings
 RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" && \
-    sed -i 's/^upload_max_filesize.*$/upload_max_filesize = 2M/g' $PHP_INI_DIR/php.ini && \
+    sed -i 's/^upload_max_filesize.*$/upload_max_filesize = 64M/g' $PHP_INI_DIR/php.ini && \
     sed -i 's/^post_max_size.*$/post_max_size = 2G/g' $PHP_INI_DIR/php.ini && \
     sed -i 's/^memory_limit.*$/memory_limit = 256M/g' $PHP_INI_DIR/php.ini && \
-    sed -i 's/^max_execution_time.*$/max_execution_time = 120/g' $PHP_INI_DIR/php.ini
+    sed -i 's/^max_execution_time.*$/max_execution_time = 120/g' $PHP_INI_DIR/php.ini && \
+    sed -i 's/^expose_php.*$/expose_php = Off/g' $PHP_INI_DIR/php.ini
 
-# Create non-root user
-RUN groupadd -r www && useradd -r -g www www
+# Caddy saves its running configuration and runtime data as this user.
+RUN groupadd -r www && useradd -r -g www www && chown -R www:www /config /data
 
 # Copy the Caddyfile that routes ChurchCRM's Slim sub-applications correctly
-COPY ./frankenphp/Caddyfile /etc/caddy/Caddyfile
+COPY --from=caddy Caddyfile /etc/frankenphp/Caddyfile
 
 
 # Production stage - minimal runtime
 FROM base AS prod
+
+# Install provenance only: read once at install time and stamped into config
+# as sInstallSource (see TelemetryService). Not application configuration.
+ENV CHURCHCRM_INSTALL_SOURCE=docker
+ENV CHURCHCRM_CONTAINER=1
+
+# Copy ChurchCRM release code root-owned so the web user cannot rewrite it.
+COPY . /var/www/html/
+RUN cd /var/www/html && mkdir -p Include/cache && \
+    chown www:www Images/Person Images/Family Images/TaxSignatures plugins/community logs Include/cache && \
+    chgrp www Include Images Include/themes plugins && \
+    chmod 3775 Include Images Include/themes plugins && \
+    chown www:www Images/*.png Images/*.svg
 
 # Use non-root user
 USER www
@@ -72,6 +87,9 @@ USER www
 
 # Dev stage - includes build tools for local development inside the container
 FROM base AS dev
+
+# Non-production image: its installs never send telemetry to the production PostHog project.
+ENV CHURCHCRM_DISABLE_POSTHOG_TELEMETRY=1
 
 # Install development tools and NVM + Node.js
 RUN apt-get update && \

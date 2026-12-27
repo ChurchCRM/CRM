@@ -26,11 +26,11 @@ describe("CSV import and the sign-in email audit (§9)", () => {
     });
 
     after(() => {
-        cy.cleanupPeople(personIds);
+        cy.cleanupImportedPeople(personIds);
     });
 
     it("makes each imported address the address on record, with no email change audited", () => {
-        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.adminRequestLogin();
         cy.visit("admin/import/people");
         cy.get("#csvFile").selectFile("cypress/fixtures/test_import_email_audit.csv", { force: true });
         cy.get("#csv-import-form").submit();

@@ -23,9 +23,10 @@ use Propel\Runtime\ActiveQuery\Criteria;
 class ZeroGiversService
 {
     /** Voting Members / Member classification. Hard-coded to match legacy report. */
-    private const MEMBER_CLASSIFICATION_ID = 1;
+    private const int MEMBER_CLASSIFICATION_ID = 1;
 
     /**
+     * @param array<string, mixed> $query
      * @return array{dateStart: string, dateEnd: string, letterhead: string}
      */
     public static function criteriaFromQuery(array $query): array
@@ -62,7 +63,7 @@ class ZeroGiversService
      */
     public static function families(string $dateStart, string $dateEnd): array
     {
-        $memberFamilyIds = array_map('intval', PersonQuery::create()
+        $memberFamilyIds = array_map(intval(...), PersonQuery::create()
             ->filterByClsId(self::MEMBER_CLASSIFICATION_ID)
             ->filterByLiving()
             ->filterByFamId(0, Criteria::GREATER_THAN)
@@ -71,7 +72,7 @@ class ZeroGiversService
             ->find()
             ->toArray());
 
-        $paidFamilyIds = array_map('intval', PledgeQuery::create()
+        $paidFamilyIds = array_map(intval(...), PledgeQuery::create()
             ->filterForZeroGivers($dateStart, $dateEnd)
             ->select('FamId')
             ->distinct()
@@ -116,7 +117,7 @@ class ZeroGiversService
         return [
             'letterhead' => $graphic !== null ? 'graphic' : ($letterhead === 'none' ? 'none' : 'address'),
             'letterhead_image' => $graphic,
-            'opening' => trim(SystemConfig::getValue('sGivingStatementOpening') . ' ' . ($dateStart === $dateEnd ? $start : $start . ' – ' . $end) . ' ' . SystemConfig::getValue('sZeroGivers')),
+            'opening' => trim(SystemConfig::getStatementWording('sGivingStatementOpening') . ' ' . ($dateStart === $dateEnd ? $start : $start . ' – ' . $end) . ' ' . SystemConfig::getValue('sZeroGivers')),
             'thanks' => SystemConfig::getValue('sZeroGivers2'),
             'questions' => SystemConfig::getValue('sZeroGivers3'),
             'sincerely' => SystemConfig::getValue('sConfirmSincerely'),

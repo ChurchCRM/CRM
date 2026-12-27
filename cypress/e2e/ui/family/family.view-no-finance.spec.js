@@ -31,7 +31,7 @@ describe("Family view with no financial data", () => {
             Object.entries({ ...fields, FamilySubmit: "" }).forEach(([key, value]) => body.set(key, value));
             return cy.request({
                 method: "POST",
-                url: $form.attr("action"),
+                url: $form[0].action,
                 headers: { "content-type": "application/x-www-form-urlencoded" },
                 body: body.toString(),
                 followRedirect: false,
@@ -46,7 +46,7 @@ describe("Family view with no financial data", () => {
     };
 
     it("renders a brand-new family with no financial records, and survives an edit + save", () => {
-        cy.visit("/FamilyEditor.php");
+        cy.visit("/people/family/new");
         cy.get("#FamilyName").type(familyName);
         postEditorForm({
             Address1: street,
@@ -63,7 +63,7 @@ describe("Family view with no financial data", () => {
 
             assertFamilyView(familyId, street);
 
-            cy.visit(`/FamilyEditor.php?FamilyID=${familyId}`);
+            cy.visit(`/people/family/${familyId}/edit`);
             cy.get("#FamilyName").should("have.value", familyName);
             postEditorForm({ Address1: newStreet }).its("status").should("eq", 302);
             assertFamilyView(familyId, newStreet);

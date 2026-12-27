@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../Include/LoadConfigs.php';
 
+use ChurchCRM\Slim\RouteCache;
 use ChurchCRM\Slim\MvcAppFactory;
 use ChurchCRM\Slim\Middleware\Request\Auth\FinanceRoleAuthMiddleware;
 
@@ -33,4 +34,5 @@ require __DIR__ . '/routes/receipts.php';
 require __DIR__ . '/routes/api/funds-api.php';
 require __DIR__ . '/routes/api/statement-config-api.php';
 
+RouteCache::configure($app);
 $app->run();

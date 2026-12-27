@@ -56,7 +56,7 @@ $sRootPath = SystemURLs::getRootPath();
                 </div>
                 <div class="h2 mb-0"><?= CurrencyFormatter::formatHtml($currentDeposit->getVirtualColumn('totalAmount') ?? 0) ?></div>
             </div>
-            <a href="<?= $sRootPath ?>/finance/pledge/new?type=Payment&depositId=<?= (int) $currentDepositId ?>" class="btn btn-primary">
+            <a href="<?= $sRootPath ?>/finance/payment/new?depositId=<?= (int) $currentDepositId ?>" class="btn btn-primary">
                 <i class="fa-solid fa-hand-holding-dollar me-1"></i><?= gettext('Add Payment') ?>
             </a>
             <a href="<?= $sRootPath ?>/finance/deposit/<?= (int) $currentDepositId ?>" class="btn btn-outline-secondary">

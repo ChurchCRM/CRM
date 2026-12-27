@@ -73,7 +73,7 @@ describe("API — Convert a person without a family into a family", () => {
             });
 
             readPerson(personId).then((person) => {
-                expect(Number(person.FamId)).to.equal(0);
+                expect(person.FamId).to.be.null;
                 expect(person.Address1).to.equal(ADDRESS.Address1);
                 expect(person.HomePhone).to.contain("555");
             });

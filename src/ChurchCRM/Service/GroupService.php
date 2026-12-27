@@ -12,6 +12,7 @@ use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2r;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\Service\AuthService;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\LoggerUtils;
@@ -26,7 +27,6 @@ class GroupService
      *
      * @param int $groupID  Group ID
      * @param int $personID Person ID to add to group properties
-     * @return void
      */
     private function addPersonToGroupProperties(int $groupID, int $personID, $connection = null): void
     {
@@ -39,28 +39,41 @@ class GroupService
         }
     }
 
-    /**
-     *  removeUserFromGroup.
-     *
-     * @param int $groupID  Group ID from which  to remove the user
-     * @param int $personID UserID to remove from the group
-     */
-    public function removeUserFromGroup(int $groupID, int $personID): void
+    public function removeUserFromGroup(int $groupID, int $personID, ?ConnectionInterface $connection = null): void
     {
         AuthService::requireUserGroupMembership('bManageGroups');
-        Person2group2roleP2g2rQuery::create()
-            ->filterByPersonId($personID)
-            ->filterByGroupId($groupID)
-            ->delete();
+        $connection ??= Propel::getWriteConnection(GroupTableMap::DATABASE_NAME);
 
-        $group = GroupQuery::create()->findPk($groupID);
-        if ($group !== null && $group->getHasSpecialProps()) {
-            $statement = Propel::getConnection()->prepare('DELETE FROM groupprop_' . $groupID . ' WHERE per_ID = ?');
-            $statement->bindValue(1, $personID, \PDO::PARAM_INT);
-            $statement->execute();
+        $connection->transaction(function () use ($groupID, $personID, $connection): void {
+            // A bulk delete skips the row hooks, so deleting a person is never refused by the volunteer teacher lock.
+            Person2group2roleP2g2rQuery::create()
+                ->filterByPersonId($personID)
+                ->filterByGroupId($groupID)
+                ->delete($connection);
+
+            $group = GroupQuery::create()->findPk($groupID, $connection);
+            if ($group !== null && $group->getHasSpecialProps()) {
+                $statement = $connection->prepare('DELETE FROM groupprop_' . $groupID . ' WHERE per_ID = ?');
+                $statement->bindValue(1, $personID, \PDO::PARAM_INT);
+                $statement->execute();
+            }
+
+            (new CustomFieldService())->clearGroupMemberReferences($groupID, $personID, $connection);
+        });
+    }
+
+    public function deleteGroup(Group $group, ConnectionInterface $connection): void
+    {
+        $groupId = (int) $group->getId();
+        Person2group2roleP2g2rQuery::create()->filterByGroupId($groupId)->delete($connection);
+        GroupPropMasterQuery::create()->filterByGrpId($groupId)->delete($connection);
+        PropertyService::deleteAssignments(PropertyService::CLASS_GROUP, $groupId, $connection);
+        $group->delete($connection);
+
+        $roleListId = $group->getRoleListId();
+        if ($roleListId >= 10 && !GroupQuery::create()->filterByRoleListId($roleListId)->exists($connection)) {
+            ListOptionQuery::create()->filterById($roleListId)->delete($connection);
         }
-
-        (new CustomFieldService())->clearGroupMemberReferences((int) $groupID, (int) $personID);
     }
 
     /**
@@ -69,7 +82,6 @@ class GroupService
      * @param int $iGroupID Group ID to add the user to
      * @param int $iPersonID User ID to add to the group
      * @param int $iRoleID Role ID to set for the person
-     * @return array|false
      */
     public function addUserToGroup(int $iGroupID, int $iPersonID, int $iRoleID): array|false
     {
@@ -141,11 +153,6 @@ class GroupService
     /**
      * Add a user to a group without performing Auth checks. Intended for trusted imports.
      * Reuses the same internal behavior as addUserToGroup (special props handling).
-     *
-     * @param int $iGroupID
-     * @param int $iPersonID
-     * @param int $iRoleID
-     * @return array
      */
     public function addUserToGroupInternal(int $iGroupID, int $iPersonID, int $iRoleID): array
     {
@@ -383,7 +390,7 @@ class GroupService
         }
     }
 
-    public function getGroupMemberDetails(int $groupId): array
+    public function getGroupMemberDetails(int $groupId, User $viewer): array
     {
         $memberships = Person2group2roleP2g2rQuery::create()
             ->filterByGroupId($groupId)
@@ -396,7 +403,13 @@ class GroupService
         $members = [];
         foreach ($memberships as $membership) {
             $person = $membership->getPerson();
-            $member = $membership->toArray(includeForeignObjects: true);
+            $member = $membership->toArray();
+            $member['Person'] = $person->toArray(includeLazyLoadColumns: false);
+            $family = $person->getFamily();
+            if ($family !== null) {
+                $member['Person']['Family'] = $family->toArray(includeLazyLoadColumns: false);
+            }
+            $member['Person']['BirthYear'] = $person->getVisibleBirthYear($viewer);
             $member['Person']['Address1'] = $person->getResolvedAddress1();
             $member['Person']['Address2'] = $person->getResolvedAddress2();
             $member['Person']['City'] = $person->getResolvedCity();

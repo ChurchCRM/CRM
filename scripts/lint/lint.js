@@ -44,11 +44,17 @@ const checks = {
     'agent config secrets': npx('gglint', 'secrets'),
     'cypress api keys': script('lint/validate-cypress-api-keys.js'),
     'cypress commands': script('lint/validate-cypress-commands.js'),
+    'cypress ui-admin naming': script('lint/validate-ui-admin-specs.js'),
+    'api specs api-only': script('lint/validate-api-specs-api-only.js'),
+    'cypress smoke budget': script('lint/validate-smoke-budget.js'),
+    'cypress force true': script('lint/validate-cypress-force-true.js'),
     'cypress spec coverage': script('lint/validate-cypress-spec-coverage.js'),
     'subdir-safe urls': script('lint/validate-subdir-urls.js'),
     'pr gates': script('lint/validate-pr-gates.js'),
     'cypress split timings': script('ci/split-timings.js', 'check'),
+    'ui area map': script('ci/quick-changes.js', 'check-area-map'),
     'custom field access': script('lint/validate-custom-field-access.js'),
+    'telemetry logs': script('lint/validate-telemetry-logs.js'),
     'date input': script('lint/validate-date-input.js'),
     'cypress db access': script('lint/validate-cypress-db-access.js'),
     'capture used-in': script('lint/validate-capture-used-in.js'),
@@ -62,13 +68,25 @@ const checks = {
     'supported databases': script('ci/sync-supported-databases.js', '--check'),
     'locale script tests': [node, ['--test', ...localeTests]],
     'locale files in sync': [node, [path.join(root, 'locale', 'scripts', 'locale-compile.js')]],
+    'locale terms extracted': script('lint/validate-locale-terms.js'),
     'tooling script tests': [node, ['--test', ...scriptTests]],
 };
+
+// The Windows CI job passes --node-only: these need Composer or the PHP build. The tooling script tests run there:
+// the ones that need a POSIX shell skip themselves on Windows.
+const beyondNode = ['composer lock', 'PHP regression tests'];
+if (process.argv.includes('--node-only')) {
+    for (const name of beyondNode) {
+        delete checks[name];
+    }
+    console.log(`--node-only: not running ${beyondNode.join(', ')}.`);
+}
 
 function run(name, [command, args]) {
     const started = Date.now();
     return new Promise((resolve) => {
-        const child = spawn(command, args, { cwd: root, shell: isWindows });
+        // Only npx.cmd needs a shell on Windows; a shell would split node's path at "Program Files".
+        const child = spawn(command, args, { cwd: root, shell: isWindows && command !== node });
         let output = '';
         child.stdout.on('data', (chunk) => {
             output += chunk;
@@ -94,6 +112,9 @@ function run(name, [command, args]) {
             console.log(`${result.ok ? '✓' : '✖'} ${name} (${result.seconds.toFixed(1)}s)`);
             if (!result.ok) {
                 failed.push(result);
+            } else {
+                const tips = result.output.split('\n').filter((line) => line.startsWith('  Tip:'));
+                for (const tip of tips) console.log(tip);
             }
         }),
     );

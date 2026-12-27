@@ -11,6 +11,7 @@ use ChurchCRM\Service\CanadianReceiptArchiveService;
 use ChurchCRM\Service\FinanceReportOptions;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Service\GivingStatementService;
+use ChurchCRM\Service\SystemService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -21,6 +22,7 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Psr\Http\Message\UploadedFileInterface;
+use Psr\Http\Server\RequestHandlerInterface;
 use Slim\Psr7\Stream;
 use Slim\Routing\RouteCollectorProxy;
 use Slim\Views\PhpRenderer;
@@ -41,6 +43,7 @@ $app->group('/receipts', function (RouteCollectorProxy $group): void {
         return $back($response, $path);
     };
     $key = static fn (array $body): string => is_string($body['idempotencyKey'] ?? null) ? $body['idempotencyKey'] : '';
+    $tooLarge = static fn (): string => sprintf(gettext('This export is larger than the server upload limit of %s. Raise the limit, or export and restore one gift year at a time.'), SystemService::getMaxUploadFileSize());
 
     $group->get('', function (Request $request, Response $response) use ($breadcrumbs): Response {
         $query = $request->getQueryParams();
@@ -92,7 +95,7 @@ $app->group('/receipts', function (RouteCollectorProxy $group): void {
             $year = InputUtils::filterInt($body['year'] ?? '');
             CanadianDonationReceiptService::reconcileYear($year, (string) ($body['note'] ?? ''));
             FlashService::set(sprintf(gettext('%d is reconciled. Annual receipts can now be issued for it.'), $year));
-        } catch (InvalidArgumentException $error) {
+        } catch (InvalidArgumentException | UnexpectedValueException $error) {
             return $failed($response, $error);
         }
 
@@ -100,8 +103,9 @@ $app->group('/receipts', function (RouteCollectorProxy $group): void {
     })->add(new CSRFMiddleware('canadian_receipts'));
 
     $group->get('/export', function (Request $request, Response $response) use ($failed): Response {
+        $year = InputUtils::filterInt($request->getQueryParams()['year'] ?? '');
         try {
-            $path = CanadianDonationReceiptService::export();
+            $path = CanadianDonationReceiptService::export($year > 0 ? $year : null);
         } catch (RuntimeException $error) {
             return $failed($response, $error);
         }
@@ -112,12 +116,15 @@ $app->group('/receipts', function (RouteCollectorProxy $group): void {
             ->withHeader('Content-Type', 'application/zip')
             ->withHeader('Cache-Control', 'private, no-store')
             ->withHeader('X-Content-Type-Options', 'nosniff')
-            ->withHeader('Content-Disposition', 'attachment; filename="CanadianReceiptRegister-' . DateTimeUtils::getTodayDate() . '.zip"');
+            ->withHeader('Content-Disposition', 'attachment; filename="CanadianReceiptRegister-' . ($year > 0 ? $year . '-' : '') . DateTimeUtils::getTodayDate() . '.zip"');
     });
 
-    $group->post('/restore', function (Request $request, Response $response) use ($back, $failed): Response {
+    $group->post('/restore', function (Request $request, Response $response) use ($back, $failed, $tooLarge): Response {
         $file = $request->getUploadedFiles()['archive'] ?? null;
         try {
+            if ($file instanceof UploadedFileInterface && in_array($file->getError(), [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true)) {
+                throw new InvalidArgumentException($tooLarge());
+            }
             if (!$file instanceof UploadedFileInterface || $file->getError() !== UPLOAD_ERR_OK) {
                 throw new InvalidArgumentException(gettext('Upload a receipt register export (.zip).'));
             }
@@ -134,49 +141,63 @@ $app->group('/receipts', function (RouteCollectorProxy $group): void {
         }
 
         return $back($response);
-    })->add(new CSRFMiddleware('canadian_receipts'));
+    })->add(new CSRFMiddleware('canadian_receipts'))->add(function (Request $request, RequestHandlerInterface $handler) use ($back, $tooLarge): Response {
+        if (SlimUtils::isBodyDiscardedForSize($request)) {
+            FlashService::set($tooLarge(), 'danger');
 
-    $group->get('/import', function (Request $request, Response $response) use ($breadcrumbs): Response {
-        $query = $request->getQueryParams();
-        $familyId = InputUtils::filterInt($query['familyId'] ?? '');
-        $year = InputUtils::filterInt($query['year'] ?? '');
+            return $back(new \Slim\Psr7\Response());
+        }
+
+        return $handler->handle($request);
+    });
+
+    $renderImport = function (Response $response, array $input, string $error = '', int $status = 200) use ($breadcrumbs): Response {
+        $familyId = InputUtils::filterInt($input['familyId'] ?? '');
+        $year = InputUtils::filterInt($input['year'] ?? '');
         $payments = $familyId > 0 && $year >= 1991
             ? iterator_to_array(PledgeQuery::create()->filterForTaxReport($year . '-01-01', $year . '-12-31', [], [$familyId])->find())
             : [];
 
-        return (new PhpRenderer(__DIR__ . '/../views/'))->render($response, 'receipts/import.php', [
+        return (new PhpRenderer(__DIR__ . '/../views/'))->render($response->withStatus($status), 'receipts/import.php', [
             'sRootPath' => SystemURLs::getRootPath(),
             'sPageTitle' => gettext('Import a Receipt'),
-            'sPageSubtitle' => gettext('Record a receipt made before the register, so its number is never reused and its gifts are never receipted again.'),
+            'sPageSubtitle' => gettext('Record a receipt made before the register, so its number is never reused and its gifts are never receipted again.') . ' ' . gettext('Importing a receipt creates its register entry; uploading a register export only repairs the PDFs of entries that already exist, and moving the entries themselves needs a database restore.'),
             'aBreadcrumbs' => $breadcrumbs([[gettext('Import a Receipt')]]),
             'families' => FinanceReportOptions::families(),
             'familyId' => $familyId,
             'year' => $year,
             'payments' => $payments,
-            'flash' => FlashService::take(),
-            'idempotencyKey' => bin2hex(random_bytes(16)),
+            'input' => $input,
+            'flash' => $error === '' ? FlashService::take() : ['message' => $error, 'class' => 'danger'],
+            'idempotencyKey' => is_string($input['idempotencyKey'] ?? null) ? $input['idempotencyKey'] : bin2hex(random_bytes(16)),
         ]);
+    };
+
+    $group->get('/import', function (Request $request, Response $response) use ($renderImport): Response {
+        $query = $request->getQueryParams();
+
+        return $renderImport($response, ['familyId' => $query['familyId'] ?? '', 'year' => $query['year'] ?? '']);
     });
 
-    $group->post('/import', function (Request $request, Response $response) use ($back, $failed, $key): Response {
+    $group->post('/import', function (Request $request, Response $response) use ($renderImport, $back, $key): Response {
         $body = (array) $request->getParsedBody();
         $file = $request->getUploadedFiles()['original'] ?? null;
-        $retry = '/import?' . http_build_query(['familyId' => $body['familyId'] ?? '', 'year' => $body['year'] ?? '']);
+        $attached = $file instanceof UploadedFileInterface && $file->getError() !== UPLOAD_ERR_NO_FILE;
         try {
             $pdf = null;
-            if ($file instanceof UploadedFileInterface && $file->getError() !== UPLOAD_ERR_NO_FILE) {
+            if ($attached) {
                 if ($file->getError() !== UPLOAD_ERR_OK || $file->getSize() > 20 * 1024 * 1024) {
                     throw new InvalidArgumentException(gettext('The attached original must be a PDF file no larger than 20 MB.'));
                 }
                 $pdf = (string) $file->getStream();
             }
-            $payments = array_map('intval', array_filter((array) ($body['payments'] ?? []), 'is_scalar'));
+            $payments = array_map(intval(...), array_filter((array) ($body['payments'] ?? []), is_scalar(...)));
             $receipt = CanadianDonationReceiptService::import($body, $payments, $pdf, $key($body));
             FlashService::set(sprintf(gettext('Receipt No. %s is in the register.'), $receipt->getSerial()));
 
             return $back($response, '/' . $receipt->getId());
         } catch (InvalidArgumentException | RuntimeException $error) {
-            return $failed($response, $error, $retry);
+            return $renderImport($response, $body, $error->getMessage() . ($attached ? ' ' . gettext('Choose the PDF again.') : ''), 400);
         }
     })->add(new CSRFMiddleware('canadian_receipts'));
 
@@ -196,10 +217,12 @@ $app->group('/receipts', function (RouteCollectorProxy $group): void {
             'chain' => CanadianDonationReceiptService::chain($receipt),
             'replacement' => CanadianDonationReceiptService::replacement($receipt),
             'events' => CanadianDonationReceiptService::events($receipt),
+            'unmatched' => CanadianDonationReceiptService::needsMatching($receipt) ? CanadianDonationReceiptService::unreceiptedPayments($receipt) : null,
             'flags' => CanadianDonationReceiptService::reviewFlags([$receipt])[$receipt->getId()] ?? [],
             'family' => $receipt->getFamId() !== null ? FamilyQuery::create()->findPk($receipt->getFamId()) : null,
             'originalIntact' => $receipt->hasRetainedOriginal() && CanadianReceiptArchiveService::isConfigured()
                 && CanadianReceiptArchiveService::isIntact((string) $receipt->getPdfRef(), (string) $receipt->getPdfSha256()),
+            'copyAvailable' => CanadianDonationReceiptService::copyAvailable($receipt),
             'flash' => FlashService::take(),
             'idempotencyKey' => bin2hex(random_bytes(16)),
         ]);
@@ -217,12 +240,24 @@ $app->group('/receipts', function (RouteCollectorProxy $group): void {
         return PdfResponse::create($response, $original['bytes'], $original['filename']);
     });
 
+    $group->get('/{id:[0-9]+}/copy', function (Request $request, Response $response, array $args): Response {
+        try {
+            $copy = CanadianDonationReceiptService::copy((int) $args['id']);
+        } catch (InvalidArgumentException $error) {
+            return SlimUtils::renderErrorJSON($response, $error->getMessage(), [], 404);
+        } catch (RuntimeException $error) {
+            return SlimUtils::renderErrorJSON($response, $error->getMessage(), [], 409);
+        }
+
+        return PdfResponse::create($response, $copy['bytes'], $copy['filename']);
+    });
+
     $group->post('/{id:[0-9]+}/cancel', function (Request $request, Response $response, array $args) use ($back, $failed, $key): Response {
         $body = (array) $request->getParsedBody();
         try {
             $receipt = CanadianDonationReceiptService::cancel((int) $args['id'], (string) ($body['reason'] ?? ''), $key($body));
             FlashService::set(sprintf(gettext('Receipt No. %s is cancelled. Its number is never reused.'), $receipt->getSerial()));
-        } catch (InvalidArgumentException $error) {
+        } catch (InvalidArgumentException | UnexpectedValueException $error) {
             return $failed($response, $error, '/' . (int) $args['id']);
         }
 
@@ -234,6 +269,19 @@ $app->group('/receipts', function (RouteCollectorProxy $group): void {
             $result = CanadianDonationReceiptService::finish((int) $args['id']);
             FlashService::set($result['message'], $result['ok'] ? 'success' : 'danger');
         } catch (InvalidArgumentException $error) {
+            return $failed($response, $error, '/' . (int) $args['id']);
+        }
+
+        return $back($response, '/' . (int) $args['id']);
+    })->add(new CSRFMiddleware('canadian_receipts'));
+
+    $group->post('/{id:[0-9]+}/match', function (Request $request, Response $response, array $args) use ($back, $failed): Response {
+        $body = (array) $request->getParsedBody();
+        try {
+            $payments = array_map(intval(...), array_filter((array) ($body['payments'] ?? []), is_scalar(...)));
+            CanadianDonationReceiptService::matchGifts((int) $args['id'], $payments, ($body['noneMatch'] ?? '') === '1');
+            FlashService::set(gettext('The gifts on this receipt are matched. Receipts can be issued for this family and year again.'));
+        } catch (InvalidArgumentException | UnexpectedValueException $error) {
             return $failed($response, $error, '/' . (int) $args['id']);
         }
 

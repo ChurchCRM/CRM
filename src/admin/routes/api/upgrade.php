@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\Service\UpgradeAPIService;
+use ChurchCRM\Service\UpgradeService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\LoggerUtils;
@@ -61,16 +62,21 @@ $app->group('/api/upgrade', function (RouteCollectorProxy $group): void {
      *             @OA\Property(property="fileName", type="string"),
      *             @OA\Property(property="fullPath", type="string"),
      *             @OA\Property(property="releaseNotes", type="string"),
-     *             @OA\Property(property="sha1", type="string")
+     *             @OA\Property(property="version", type="string"),
+     *             @OA\Property(property="sha256", type="string", description="SHA-256 of the archive, matching the digest published with the release")
      *         )
      *     ),
-     *     @OA\Response(response=400, description="Error downloading release"),
+     *     @OA\Response(response=400, description="Error downloading release, the release is older than the installed version, or the archive does not match its published digest"),
      *     @OA\Response(response=401, description="Unauthorized"),
-     *     @OA\Response(response=403, description="Forbidden — Admin role required, or the CSRF token is missing")
+     *     @OA\Response(response=403, description="Forbidden — Admin role required, or the CSRF token is missing"),
+     *     @OA\Response(response=409, description="This installation runs in a container; update by replacing the image")
      * )
      */
     $group->post('/download-latest-release', function (Request $request, Response $response, array $args): Response {
         try {
+            if (UpgradeService::isContainerInstall()) {
+                return SlimUtils::renderErrorJSON($response, gettext('This installation runs in a container. Pull the new image instead of upgrading in place.'), [], 409, null, $request);
+            }
             $queryParams = $request->getQueryParams();
             $version = isset($queryParams['version']) ? trim((string) $queryParams['version']) : null;
             // Basic version format validation to prevent path traversal / injection
@@ -95,22 +101,30 @@ $app->group('/api/upgrade', function (RouteCollectorProxy $group): void {
      *         required=true,
      *         @OA\JsonContent(type="object",
      *             @OA\Property(property="fullPath", type="string", description="Full path to the upgrade file"),
-     *             @OA\Property(property="sha1", type="string", description="SHA1 hash for verification")
+     *             @OA\Property(property="version", type="string", description="Version the administrator chose; must match the version this session downloaded")
      *         )
      *     ),
      *     @OA\Response(response=200, description="Upgrade applied successfully"),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Forbidden — Admin role required, or the CSRF token is missing"),
+     *     @OA\Response(response=409, description="This installation runs in a container; update by replacing the image"),
      *     @OA\Response(response=500, description="Error applying upgrade")
      * )
      */
     $group->post('/do-upgrade', function (Request $request, Response $response, array $args): Response {
         try {
+            if (UpgradeService::isContainerInstall()) {
+                return SlimUtils::renderErrorJSON($response, gettext('This installation runs in a container. Pull the new image instead of upgrading in place.'), [], 409, null, $request);
+            }
             $input = $request->getParsedBody();
             $fullPath = $input['fullPath'] ?? null;
-            $sha1 = $input['sha1'] ?? null;
-            if (!$fullPath || !$sha1) {
-                return SlimUtils::renderErrorJSON($response, gettext('Missing required fields: fullPath and sha1'), [], 400, null, $request);
+            $version = $input['version'] ?? null;
+            $missing = array_keys(array_filter(
+                ['fullPath' => $fullPath, 'version' => $version],
+                static fn ($value): bool => !is_string($value) || $value === ''
+            ));
+            if ($missing !== []) {
+                return SlimUtils::renderErrorJSON($response, sprintf(gettext('Missing required field: %s'), implode(', ', $missing)), [], 400, null, $request);
             }
             // Prevent path traversal: ensure the file is inside the system temp directory
             $realPath = PathUtils::resolveRealPathWithin($fullPath, sys_get_temp_dir());
@@ -124,7 +138,7 @@ $app->group('/api/upgrade', function (RouteCollectorProxy $group): void {
             // captured here is logged, never sent to the client.
             ob_start();
             try {
-                UpgradeAPIService::doUpgrade($realPath, $sha1);
+                UpgradeAPIService::doUpgrade($realPath, $version);
             } finally {
                 $strayOutput = ob_get_clean();
                 if ($strayOutput !== false && trim($strayOutput) !== '') {

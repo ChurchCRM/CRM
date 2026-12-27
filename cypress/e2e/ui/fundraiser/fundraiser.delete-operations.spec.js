@@ -104,6 +104,58 @@ describe("Fundraiser delete routes use the shared ManageFundraisers gate", () =>
 describe("Fundraiser delete confirmation", () => {
     let fundraiserId;
 
+    const form = () => cy.get(`form[action$="/fundraiser/${fundraiserId}/delete"]`);
+
+    const confirmDelete = () => {
+        form().closest(".dropdown").find('[data-bs-toggle="dropdown"]').click();
+        form().find('button[type="submit"]').click();
+        cy.get(".bootbox-confirm").should("be.visible").find(".bootbox-accept").click();
+    };
+
+    const addItem = (title) => {
+        const url = `/fundraiser/${fundraiserId}/donated-items/editor`;
+        cy.request(url).then(({ body }) => {
+            const token = Cypress.$(body).find('input[name="csrf_token"]').val();
+            cy.request({ method: "POST", url, form: true, body: { csrf_token: token, Item: "A1", Title: title } });
+        });
+    };
+
+    const removeItems = () => {
+        cy.request(`/fundraiser/editor/${fundraiserId}`).then(({ body }) => {
+            const token = Cypress.$(body).find('input[name="csrf_token"]').val();
+            [...body.matchAll(/donated-items\/(\d+)\/delete/g)].forEach(([, itemId]) => {
+                cy.request({
+                    method: "POST",
+                    url: `/fundraiser/${fundraiserId}/donated-items/${itemId}/delete`,
+                    form: true,
+                    body: { csrf_token: token },
+                });
+            });
+        });
+    };
+
+    const addBuyer = () => {
+        const url = `/fundraiser/${fundraiserId}/paddle-numbers/editor`;
+        cy.request(url).then(({ body }) => {
+            const token = Cypress.$(body).find('input[name="csrf_token"]').val();
+            cy.request({ method: "POST", url, form: true, followRedirect: false, body: { csrf_token: token, Num: "1", PerID: "2", PaddleNumSubmit: "Save" } });
+        });
+    };
+
+    const removeBuyers = () => {
+        cy.request(`/fundraiser/${fundraiserId}/paddle-numbers`).then(({ body }) => {
+            const token = Cypress.$(body).find('input[name="csrf_token"]').val();
+            [...body.matchAll(/paddle-numbers\/(\d+)\/delete/g)].forEach(([, paddleId]) => {
+                cy.request({
+                    method: "POST",
+                    url: `/fundraiser/${fundraiserId}/paddle-numbers/${paddleId}/delete`,
+                    form: true,
+                    body: { csrf_token: token },
+                });
+            });
+        });
+    };
+
     beforeEach(() => {
         cy.setupAdminSession();
         cy.request("/fundraiser/editor").then(({ body }) => {
@@ -128,6 +180,8 @@ describe("Fundraiser delete confirmation", () => {
     });
 
     afterEach(() => {
+        removeItems();
+        removeBuyers();
         cy.request("/fundraiser/").then(({ body }) => {
             const form = Cypress.$(body).find(`form[action$="/fundraiser/${fundraiserId}/delete"]`);
             if (form.length) {
@@ -143,7 +197,6 @@ describe("Fundraiser delete confirmation", () => {
 
     it("keeps the fundraiser on cancel and submits its CSRF-protected form on accept", () => {
         cy.visit("/fundraiser/");
-        const form = () => cy.get(`form[action$="/fundraiser/${fundraiserId}/delete"]`);
         cy.intercept("POST", `**/fundraiser/${fundraiserId}/delete`).as("deleteFundraiser");
         form().closest(".dropdown").find('[data-bs-toggle="dropdown"]').click();
         form().find('button[type="submit"]').click();
@@ -152,13 +205,57 @@ describe("Fundraiser delete confirmation", () => {
         cy.get("@deleteFundraiser.all").should("have.length", 0);
         form().should("exist");
 
-        form().closest(".dropdown").find('[data-bs-toggle="dropdown"]').click();
-        form().find('button[type="submit"]').click();
-        cy.get(".bootbox-confirm").should("be.visible").find(".bootbox-accept").click();
+        confirmDelete();
         cy.wait("@deleteFundraiser").then(({ request, response }) => {
             expect(request.body).to.include("csrf_token=");
             expect(response.statusCode).to.eq(302);
         });
+        form().should("not.exist");
+    });
+
+    it("refuses to delete a fundraiser with a donated item until the item is removed", () => {
+        addItem("CY Guarded Quilt");
+        cy.intercept("POST", `**/fundraiser/${fundraiserId}/delete`).as("deleteFundraiser");
+
+        cy.visit("/fundraiser/");
+        confirmDelete();
+        cy.wait("@deleteFundraiser");
+        cy.waitForNotification(
+            "Cannot delete fundraiser: 1 donated items are still associated. Remove the items first.",
+        );
+        form().should("exist");
+        cy.request(`/api/fundraisers/${fundraiserId}`).its("body.fundraiser.title").should("eq", "CY Confirm Fundraiser");
+        cy.request(`/fundraiser/editor/${fundraiserId}`).its("body").should("include", "CY Guarded Quilt");
+
+        removeItems();
+        cy.visit("/fundraiser/");
+        cy.get("#crm-global-message").should("not.exist");
+        confirmDelete();
+        cy.wait("@deleteFundraiser");
+        form().should("not.exist");
+        cy.request({ url: `/api/fundraisers/${fundraiserId}`, failOnStatusCode: false }).its("status").should("eq", 404);
+    });
+
+    it("refuses to delete a fundraiser with buyer numbers until they are cleared", () => {
+        addBuyer();
+        cy.intercept("POST", `**/fundraiser/${fundraiserId}/delete`).as("deleteFundraiser");
+
+        cy.visit("/fundraiser/");
+        confirmDelete();
+        cy.wait("@deleteFundraiser");
+        cy.waitForNotification(
+            "Cannot delete fundraiser: 1 buyer numbers are still assigned. Clear the buyer numbers first.",
+        );
+        form().should("exist");
+        cy.request({ url: `/api/fundraisers/${fundraiserId}`, failOnStatusCode: false })
+            .its("body.fundraiser.title")
+            .should("eq", "CY Confirm Fundraiser");
+
+        removeBuyers();
+        cy.visit("/fundraiser/");
+        cy.get("#crm-global-message").should("not.exist");
+        confirmDelete();
+        cy.wait("@deleteFundraiser");
         form().should("not.exist");
     });
 });

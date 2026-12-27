@@ -2,7 +2,9 @@
 
 namespace ChurchCRM\dto;
 
-class ChurchCRMRelease
+use ChurchCRM\Utils\DateTimeUtils;
+
+class ChurchCRMRelease implements \Stringable
 {
     public int $MAJOR = 0;
     public int $MINOR = 0;
@@ -12,8 +14,11 @@ class ChurchCRMRelease
     private string $versionString = '0.0.0';
     private bool $hasVersion = false;
 
-    private const VERSION_PATTERN = '/^\d+\.\d+\.\d+/';
+    private const string VERSION_PATTERN = '/^\d+\.\d+\.\d+/';
 
+    /**
+     * @param array<string, mixed> $releaseArray
+     */
     public function __construct(array $releaseArray)
     {
         $this->rawRelease = $releaseArray;
@@ -62,6 +67,21 @@ class ChurchCRMRelease
 
     public function getDownloadURL(): string
     {
+        return $this->getDownloadAsset()['browser_download_url'] ?? '';
+    }
+
+    /**
+     * The SHA-256 digest GitHub publishes with the release archive, or null when the release has none.
+     */
+    public function getPublishedSha256(): ?string
+    {
+        $digest = (string) ($this->getDownloadAsset()['digest'] ?? '');
+
+        return preg_match('/^sha256:([0-9a-f]{64})$/Di', $digest, $matches) === 1 ? strtolower($matches[1]) : null;
+    }
+
+    private function getDownloadAsset(): array
+    {
         $expectedFileNames = [];
 
         if (isset($this->rawRelease['name'])) {
@@ -84,12 +104,19 @@ class ChurchCRMRelease
 
             foreach ($expectedFileNames as $expectedFileName) {
                 if ($assetName === $expectedFileName) {
-                    return $asset['browser_download_url'] ?? '';
+                    return $asset;
                 }
             }
         }
 
         throw new \Exception('Download URL not found for ChurchCRM release ' . $this->__toString());
+    }
+
+    public function getPublishedDate(): ?string
+    {
+        $published = $this->rawRelease['published_at'] ?? '';
+        $date = DateTimeUtils::parseIsoDate(substr($published, 0, 10));
+        return $date !== '' ? $date : null;
     }
 
     public function getReleaseNotes(): string

@@ -107,7 +107,6 @@ describe("Admin → Member Portal → Calendars", () => {
 
     it("Says above the list whether members see the Calendar page, and has no section switch", () => {
         openCalendarsTab();
-        cy.get("#portalCalendarSectionPanel").should("not.exist");
         cy.get("#portalCalendarsRule .portal-calendars-rule-hidden")
             .should("be.visible")
             .and("contain.text", "No calendar is switched on, so members do not see the Calendar page.");

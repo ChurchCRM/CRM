@@ -1,4 +1,5 @@
 import { confirmAction } from "../common/confirm-action";
+import { escapeHtml } from "../utils/escape-html";
 /**
  * S1 — the coordinator dashboard (#9711, design §5.2).
  *
@@ -60,10 +61,6 @@ function byId<T extends HTMLElement>(id: string): T | null {
 
 function show(el: Element | null, visible: boolean): void {
   el?.classList.toggle("d-none", !visible);
-}
-
-function escapeHtml(value: string): string {
-  return window.CRM?.escapeHtml?.(value) ?? value;
 }
 
 function root(): string {

@@ -33,6 +33,7 @@
  */
 
 import { buildAPIUrl } from "../api-utils";
+import { escapeAttribute, escapeHtml } from "../utils/escape-html";
 import { copyText } from "./copy-to-clipboard";
 
 /** Response shape from /api/people/emails, /api/cart/emails and /api/groups/{id}/emails */
@@ -214,10 +215,6 @@ function makeBtn(id: string, cls: string, iconCls: string, label: string): HTMLB
   btn.appendChild(icon);
   btn.appendChild(document.createTextNode(label));
   return btn;
-}
-
-function escapeHtml(s: string): string {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 }
 
 // ─────────────────────────────────────────────
@@ -402,11 +399,11 @@ function ensurePreviewModal(): void {
     '  <div class="modal-content">',
     '    <div class="modal-header">',
     '      <h5 class="modal-title" id="crm-email-preview-title"></h5>',
-    `      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="${escapeHtml(i18next.t("Close"))}"></button>`,
+    `      <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="${escapeAttribute(i18next.t("Close"))}"></button>`,
     "    </div>",
     '    <div class="modal-body">',
     '      <div class="alert alert-danger d-none" id="crm-email-preview-error"></div>',
-    `      <iframe id="crm-email-preview-frame" class="w-100 border rounded email-preview-frame" sandbox="" title="${escapeHtml(i18next.t("Email preview"))}"></iframe>`,
+    `      <iframe id="crm-email-preview-frame" class="w-100 border rounded email-preview-frame" sandbox="" title="${escapeAttribute(i18next.t("Email preview"))}"></iframe>`,
     "    </div>",
     '    <div class="modal-footer">',
     `      <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">${escapeHtml(i18next.t("Back to editing"))}</button>`,
@@ -723,7 +720,7 @@ function ensureModalExists(): void {
     '    <div class="modal-header">',
     '      <h5 class="modal-title" id="crm-email-composer-title"></h5>',
     '      <button type="button" class="btn-close" data-bs-dismiss="modal"',
-    `        aria-label="${escapeHtml(i18next.t("Close"))}"></button>`,
+    `        aria-label="${escapeAttribute(i18next.t("Close"))}"></button>`,
     "    </div>",
     '    <div class="modal-body" id="crm-email-composer-body"></div>',
     '    <div class="modal-footer flex-wrap gap-2" id="crm-email-composer-footer">',

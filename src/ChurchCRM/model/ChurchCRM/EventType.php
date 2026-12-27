@@ -16,6 +16,11 @@ use ChurchCRM\model\ChurchCRM\GroupQuery;
  */
 class EventType extends BaseEventType
 {
+    public function setGroupId($v)
+    {
+        return parent::setGroupId((int) $v === 0 ? null : $v);
+    }
+
     public function isSundaySchool(): bool
     {
         $groupId = $this->getGroupId();

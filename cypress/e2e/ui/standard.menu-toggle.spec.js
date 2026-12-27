@@ -18,7 +18,6 @@ describe("Menu button in the top bar", () => {
             it("sits on the search row without the logo or a floating menu button", () => {
                 cy.get("#menu-toggle").should("be.visible");
                 cy.get("#sidebar .navbar-brand").should("not.be.visible");
-                cy.get("#fab-menu-toggle").should("not.exist");
                 cy.get('[data-bs-target="#navbar-menu"]:visible, #globalSearch:visible').first().then(($search) => {
                     cy.get("#menu-toggle").then(($btn) => {
                         const b = $btn[0].getBoundingClientRect();

@@ -165,6 +165,6 @@ describe("03b - Photo GUID lazy heal after restore", () => {
     });
 
     after(() => {
-        cy.exec(`rm -f ${orphans.map((file) => `${IMAGES_ROOT}/${file}`).join(" ")}`);
+        cy.shell(`rm -f ${orphans.map((file) => `${IMAGES_ROOT}/${file}`).join(" ")}`);
     });
 });

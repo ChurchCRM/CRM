@@ -62,7 +62,6 @@ const ignore = [
   'composer.lock',
   'Include/Config.php',
   'Include/SystemID.php',
-  'Include/TelemetryMilestones.php',
   'Include/cache/**',
   'vendor/mpdf/mpdf/tmp/**',
   'integrityCheck.json',

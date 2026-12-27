@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../Include/LoadConfigs.php';
 
+use ChurchCRM\Slim\RouteCache;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Portal\Auth\PortalSessionMiddleware;
@@ -18,7 +19,7 @@ use Slim\Routing\RouteCollectorProxy;
 // a self-service account lands here and can reach nothing else, while staff
 // open it from their user menu and get back out through the header's account
 // menu ("Admin Console").
-$app = MvcAppFactory::create('/portal', [
+$GLOBALS['app'] = $app = MvcAppFactory::create('/portal', [
     'dashboardUrl' => '/portal/',
     'dashboardText' => gettext('Back to the Member Portal'),
     // The shared MVC error page is the admin shell; the portal draws its own
@@ -65,4 +66,5 @@ $app->group('', function (RouteCollectorProxy $group): void {
     PluginManager::registerPortalRoutes($group, PluginManager::PORTAL_PAGES);
 })->add(new CSRFMiddleware())->add(new PortalAccessMiddleware())->add(new PortalSessionMiddleware());
 
+RouteCache::configure($app);
 $app->run();

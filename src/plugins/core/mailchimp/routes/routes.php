@@ -140,7 +140,7 @@ $app->group('/mailchimp/api', function (RouteCollectorProxy $group) use ($mailch
         }
 
         // Filter MailChimp members once - keep those NOT in CRM
-        $missingMembers = array_filter($mailchimpListMembers, function ($member) use ($crmEmails) {
+        $missingMembers = array_filter($mailchimpListMembers, function (array $member) use ($crmEmails): bool {
             $email = strtolower($member['email']);
             return !isset($crmEmails[$email]);
         });
@@ -164,17 +164,12 @@ $app->group('/mailchimp/api', function (RouteCollectorProxy $group) use ($mailch
         }
 
         $mailchimpListMembers = $list['members'] ?? [];
-        $mailchimpEmails = array_map('strtolower', array_column($mailchimpListMembers, 'email'));
+        $mailchimpEmails = array_map(strtolower(...), array_column($mailchimpListMembers, 'email'));
         // Convert to set for O(1) lookup
         $mailchimpEmailSet = array_flip($mailchimpEmails);
         
         $personsNotInMailchimp = [];
-        $peopleWithEmails = PersonQuery::create()
-            ->filterByEmail(null, Criteria::NOT_EQUAL)
-            ->_or()
-            ->filterByWorkEmail(null, Criteria::NOT_EQUAL)
-            ->filterByLiving()
-            ->find();
+        $peopleWithEmails = MailChimpPlugin::subscribeCandidates();
 
         foreach ($peopleWithEmails as $person) {
             $inList = false;
@@ -221,6 +216,11 @@ $app->group('/mailchimp/api', function (RouteCollectorProxy $group) use ($mailch
             return SlimUtils::renderErrorJSON($response, gettext('Person not found'), [], 404);
         }
 
+        // Without a working MailChimp connection there is no status to report.
+        if (!$mailchimpPlugin->isActive()) {
+            return SlimUtils::renderJSON($response, []);
+        }
+
         $emailToLists = [];
         if (!empty($person->getEmail())) {
             $emailToLists[] = [
@@ -246,6 +246,11 @@ $app->group('/mailchimp/api', function (RouteCollectorProxy $group) use ($mailch
         
         if ($family === null) {
             return SlimUtils::renderErrorJSON($response, gettext('Family not found'), [], 404);
+        }
+
+        // Without a working MailChimp connection there is no status to report.
+        if (!$mailchimpPlugin->isActive()) {
+            return SlimUtils::renderJSON($response, []);
         }
 
         $emailToLists = [];

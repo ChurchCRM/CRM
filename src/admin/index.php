@@ -2,8 +2,10 @@
 
 require_once __DIR__ . '/../Include/LoadConfigs.php';
 
+use ChurchCRM\Slim\RouteCache;
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Service\DashboardLandingService;
 use ChurchCRM\Slim\MvcAppFactory;
 use ChurchCRM\Slim\Middleware\Request\Auth\AdminRoleAuthMiddleware;
@@ -24,6 +26,10 @@ $app = MvcAppFactory::create('/admin', [
     'roleMiddleware' => AdminRoleAuthMiddleware::class,
 ]);
 
+// Initialize plugin system so hook-based plugins have their listeners registered
+// on the admin API routes too (e.g. Hooks::EVENT_CHECKIN from the attendance import)
+PluginManager::init(SystemURLs::getDocumentRoot() . '/plugins');
+
 // Register routes
 require __DIR__ . '/routes/dashboard.php';
 require __DIR__ . '/routes/api/demo.php';
@@ -40,11 +46,13 @@ require __DIR__ . '/routes/api/person-portal-access.php';
 require __DIR__ . '/routes/api/person-login-as-person.php';
 require __DIR__ . '/routes/api/family-conversion.php';
 require __DIR__ . '/routes/api/person-merge.php';
+require __DIR__ . '/routes/api/family-merge.php';
 require __DIR__ . '/routes/api/system/church-logo.php';
 require __DIR__ . '/routes/api/system/letterhead.php';
 require __DIR__ . '/routes/api/system/tax-signature.php';
 require __DIR__ . '/routes/api/system/property-definitions.php';
 require __DIR__ . '/routes/api/system/property-types.php';
+require __DIR__ . '/routes/api/important-date-types.php';
 require __DIR__ . '/routes/api/system/system-config.php';
 require __DIR__ . '/routes/api/system/system-custom-fields.php';
 require __DIR__ . '/routes/api/system/system-logs.php';
@@ -61,6 +69,7 @@ require __DIR__ . '/routes/settings.php';
 require __DIR__ . '/routes/people.php';
 require __DIR__ . '/routes/people/custom-fields.php';
 require __DIR__ . '/routes/person-merge.php';
+require __DIR__ . '/routes/family-merge.php';
 require __DIR__ . '/routes/finance.php';
 require __DIR__ . '/routes/properties.php';
 require __DIR__ . '/routes/email.php';
@@ -68,4 +77,5 @@ require __DIR__ . '/routes/member-portal.php';
 require __DIR__ . '/routes/ministry-settings.php';
 require __DIR__ . '/routes/property-types.php';
 
+RouteCache::configure($app);
 $app->run();

@@ -92,7 +92,7 @@
                 <span>{{ gettext('Pledge again for %s')|format(pledgeAgain.label) }}</span>
             </button>
         {% endif %}
-        {% if pledge.canEdit and not pledge.ended %}
+        {% if pledge.canEdit and not pledge.ended and pledge.schedule != 'Once' %}
             <button type="button" class="portal-button portal-button-quiet" data-pledge-action="end">
                 <i class="fa-solid fa-circle-stop" aria-hidden="true"></i>
                 <span>{{ gettext('End') }}</span>

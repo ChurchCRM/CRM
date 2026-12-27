@@ -1,15 +1,44 @@
 /// <reference types="cypress" />
 
+import { createPersonInEditor } from "../../../support/person-editor";
+
 /**
  * Person profile: Address card above the tabs and the Add / Edit Property popup.
- * Seed person 2 (Mathew Campbell) belongs to the geocoded Campbell family.
  */
 describe("Person profile address and properties", () => {
-    const personId = 2;
+    let personId;
+    let familyId;
     const valuedPropertyId = 1; // person property with a value prompt ("Disabled")
 
     const unassign = () =>
         cy.makePrivateAdminAPICall("DELETE", `/api/people/properties/person/${personId}/${valuedPropertyId}`, null, [200, 404]);
+
+    before(() => {
+        cy.setupAdminSession();
+        // Explicit coordinates keep the map independent of shared seed edits and live geocoding.
+        cy.request("/people/family/new").then(({ body: page }) => {
+            const form = Cypress.$(new DOMParser().parseFromString(page, "text/html")).find("#familyEditor");
+            const body = Object.fromEntries(form.serializeArray().map(({ name, value }) => [name, value]));
+            return cy.request({
+                method: "POST",
+                url: "/people/family/new",
+                form: true,
+                followRedirect: false,
+                body: { ...body, Name: "Profile Map Family", Address1: "3259 Daisy Dr", Latitude: "33.174318", Longitude: "-97.0673599", FamilySubmit: "" },
+            });
+        }).then((response) => {
+            expect(response.status).to.eq(302);
+            familyId = Number(String(response.headers.location).match(/\/people\/family\/(\d+)$/)[1]);
+            return createPersonInEditor({ FirstName: "Profile", LastName: "Map", Gender: 1, Classification: 1, Family: familyId, FamilyRole: 1 });
+        }).then((id) => {
+            personId = id;
+        });
+    });
+
+    after(() => {
+        cy.cleanupPeople([personId].filter(Boolean));
+        cy.cleanupFamilies([familyId].filter(Boolean));
+    });
 
     beforeEach(() => {
         cy.setupAdminSession();

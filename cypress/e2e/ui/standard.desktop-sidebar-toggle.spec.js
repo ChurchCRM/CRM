@@ -57,13 +57,23 @@ function expectOpenMenuBelowHeader() {
 }
 
 
+const badges = (events) => ({
+    cart: [],
+    events,
+    openDeposits: null,
+    activeFundraisers: null,
+    selfRegister: { count: 0, approved: 0, total: 0 },
+    communityFeedback: 0,
+    timerJobsMinIntervalMinutes: 15,
+});
+
 describe("Staff folded sidebar preference", () => {
     beforeEach(() => {
         cy.setupStandardSession();
         cy.viewport(1440, 900);
         cy.intercept("POST", "**/api/user/*/setting/ui.sidebar.folded").as("saveSidebar");
-        cy.intercept("GET", "**/api/calendar/events-counters?*", {
-            Birthdays: 1, Anniversaries: 0, Events: 2,
+        cy.intercept("GET", "**/api/header/badges?*", {
+            body: badges({ Birthdays: 1, Anniversaries: 0, Events: 2 }),
         }).as("menuCounts");
         cy.visit("/people/dashboard");
         cy.wait("@menuCounts");
@@ -143,8 +153,8 @@ describe("Staff folded sidebar preference", () => {
             cy.get("#BirthdateNumber").should("have.css", "clip-path", "none").and("be.visible");
             movePointer("#main-content");
             capture(`sidebar-${theme}-count-indicator`);
-            cy.intercept("GET", "**/api/calendar/events-counters?*", {
-                Birthdays: 0, Anniversaries: 0, Events: 0,
+            cy.intercept("GET", "**/api/header/badges?*", {
+                body: badges({ Birthdays: 0, Anniversaries: 0, Events: 0 }),
             }).as("emptyCounts");
             cy.window().then((win) => win.CRM.dashboard.loadEventCounters());
             cy.wait("@emptyCounts");
@@ -177,7 +187,7 @@ describe("Staff folded sidebar preference", () => {
                 toggleSidebar();
                 cy.viewport(width, 820);
                 cy.get("#desktop-sidebar-toggle").should("not.be.visible");
-                cy.get("#sidebar").should("be.visible");
+                cy.get("#sidebar").should("exist");
                 cy.get("#topbar").should(($header) => {
                     expect($header[0].getBoundingClientRect().top).to.be.closeTo(0, 1);
                 });

@@ -16,11 +16,7 @@ function rowMenu(id, action) {
     cy.get(`#placesTable tr[data-place-id='${id}'] .dropdown-menu`).contains(action).click();
 }
 
-describe("Places administrator keeps the list of church places", () => {
-    beforeEach(() => {
-        cy.setupAdminSession();
-    });
-
+describe("Places managers keep the list of church places", () => {
     before(() => {
         cy.setupAdminSession();
         deleteFixturePlaces();
@@ -31,67 +27,70 @@ describe("Places administrator keeps the list of church places", () => {
         deleteFixturePlaces();
     });
 
-    it("adds, edits, deactivates, reactivates, and deletes a place", () => {
-        cy.intercept("POST", "**/api/locations").as("create");
-        cy.intercept("PUT", "**/api/locations/*").as("update");
-        cy.intercept("DELETE", "**/api/locations/*").as("delete");
+    ["church-admin", "places-manager"].forEach((persona) => {
+        it(`${persona} adds, edits, deactivates, reactivates, and deletes a place`, () => {
+            cy.setupPersonaSession(persona);
+            cy.intercept("POST", "**/api/locations").as("create");
+            cy.intercept("PUT", "**/api/locations/*").as("update");
+            cy.intercept("DELETE", "**/api/locations/*").as("delete");
 
-        cy.visit("/people/dashboard");
-        cy.get(placesLink).should("have.length", 1).click();
-        cy.location("pathname").should("match", /\/locations\/$/);
-        cy.contains(".page-header a", "Add Place").click();
-        cy.location("pathname").should("match", /\/locations\/new$/);
-
-        cy.get("#placeName").type(NAME);
-        cy.get("#placeAddress").type("12 Chapel Lane");
-        cy.get("#placeCity").type("Springfield");
-        cy.get("#placeTimezone").select("America/Chicago");
-        cy.get("#placeShowAddress").uncheck();
-        cy.get("#placeSave").click();
-
-        cy.wait("@create").then(({ response }) => {
-            expect(response.statusCode).to.eq(201);
-            const id = response.body.Id;
-            const row = `#placesTable tr[data-place-id='${id}']`;
-
+            cy.visit("/people/dashboard");
+            cy.get(placesLink).should("have.length", 1).click();
             cy.location("pathname").should("match", /\/locations\/$/);
-            cy.get(row).should("contain", NAME).and("contain", "12 Chapel Lane").and("contain", "Active");
-            cy.get(`${row} .fa-eye-slash`).should("exist");
+            cy.contains(".page-header a", "Add Place").click();
+            cy.location("pathname").should("match", /\/locations\/new$/);
 
-            cy.get(row).contains("a", NAME).click();
-            cy.location("pathname").should("match", new RegExp(`/locations/${id}$`));
-            cy.get("#placeShowAddress").should("not.be.checked");
-            cy.get("#placeTimezone").should("have.value", "America/Chicago");
-            cy.get("#placeCity").clear().type("Shelbyville");
-            cy.get("#placePhone").type("555-0142");
-            cy.get("#placeShowAddress").check();
+            cy.get("#placeName").type(NAME);
+            cy.get("#placeAddress").type("12 Chapel Lane");
+            cy.get("#placeCity").type("Springfield");
+            cy.get("#placeTimezone").select("America/Chicago");
+            cy.get("#placeShowAddress").uncheck();
             cy.get("#placeSave").click();
-            cy.wait("@update").its("response.statusCode").should("eq", 200);
-            cy.location("pathname").should("match", /\/locations\/$/);
-            cy.get(row).should("contain", "Shelbyville").and("contain", "555-0142");
-            cy.get(`${row} .fa-eye-slash`).should("not.exist");
 
-            rowMenu(id, "Deactivate");
-            cy.wait("@update").its("response.statusCode").should("eq", 200);
-            cy.get(row).should("contain", "Inactive");
-            cy.request(`/api/locations/${id}`).its("body.IsActive").should("eq", false);
+            cy.wait("@create").then(({ response }) => {
+                expect(response.statusCode).to.eq(201);
+                const id = response.body.Id;
+                const row = `#placesTable tr[data-place-id='${id}']`;
 
-            rowMenu(id, "Activate");
-            cy.wait("@update").its("response.statusCode").should("eq", 200);
-            cy.get(row).should("not.contain", "Inactive").and("contain", "Active");
-            cy.request(`/api/locations/${id}`).its("body").should("include", {
-                IsActive: true,
-                City: "Shelbyville",
-                Phone: "555-0142",
-                ShowAddress: true,
-                Timezone: "America/Chicago",
+                cy.location("pathname").should("match", /\/locations\/$/);
+                cy.get(row).should("contain", NAME).and("contain", "12 Chapel Lane").and("contain", "Active");
+                cy.get(`${row} .fa-eye-slash`).should("exist");
+
+                cy.get(row).contains("a", NAME).click();
+                cy.location("pathname").should("match", new RegExp(`/locations/${id}$`));
+                cy.get("#placeShowAddress").should("not.be.checked");
+                cy.get("#placeTimezone").should("have.value", "America/Chicago");
+                cy.get("#placeCity").clear().type("Shelbyville");
+                cy.get("#placePhone").type("555-0142");
+                cy.get("#placeShowAddress").check();
+                cy.get("#placeSave").click();
+                cy.wait("@update").its("response.statusCode").should("eq", 200);
+                cy.location("pathname").should("match", /\/locations\/$/);
+                cy.get(row).should("contain", "Shelbyville").and("contain", "555-0142");
+                cy.get(`${row} .fa-eye-slash`).should("not.exist");
+
+                rowMenu(id, "Deactivate");
+                cy.wait("@update").its("response.statusCode").should("eq", 200);
+                cy.get(row).should("contain", "Inactive");
+                cy.request(`/api/locations/${id}`).its("body.IsActive").should("eq", false);
+
+                rowMenu(id, "Activate");
+                cy.wait("@update").its("response.statusCode").should("eq", 200);
+                cy.get(row).should("not.contain", "Inactive").and("contain", "Active");
+                cy.request(`/api/locations/${id}`).its("body").should("include", {
+                    IsActive: true,
+                    City: "Shelbyville",
+                    Phone: "555-0142",
+                    ShowAddress: true,
+                    Timezone: "America/Chicago",
+                });
+
+                rowMenu(id, "Delete");
+                cy.get(".bootbox-confirm").should("be.visible").and("contain", NAME).find(".bootbox-accept").click();
+                cy.wait("@delete").its("response.statusCode").should("eq", 204);
+                cy.get(row).should("not.exist");
+                cy.request({ url: `/api/locations/${id}`, failOnStatusCode: false }).its("status").should("eq", 404);
             });
-
-            rowMenu(id, "Delete");
-            cy.get(".bootbox-confirm").should("be.visible").and("contain", NAME).find(".bootbox-accept").click();
-            cy.wait("@delete").its("response.statusCode").should("eq", 204);
-            cy.get(row).should("not.exist");
-            cy.request({ url: `/api/locations/${id}`, failOnStatusCode: false }).its("status").should("eq", 404);
         });
     });
 });

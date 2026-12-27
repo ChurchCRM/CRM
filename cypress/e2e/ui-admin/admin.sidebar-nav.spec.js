@@ -31,22 +31,29 @@ describe("Admin sidebar navigation", () => {
         sidebarHrefs().then((hrefs) => {
             expect(hrefs.length).to.be.greaterThan(10);
             cy.wrap(hrefs, { log: false }).each((href) => {
-                cy.visit("/people/dashboard");
-                cy.get("#sidebar-menu a[href]").filter((_, el) => el.getAttribute("href") === href).first().click({ force: true });
-                cy.location("host", { timeout: 20000 }).should("eq", appHost());
                 const expected = new URL(href, Cypress.config("baseUrl"));
-                const landed = expected.pathname === `${basePath()}/dashboard` ? `${basePath()}/people/dashboard` : expected.pathname;
-                cy.location("pathname").should("eq", landed);
-                if (expected.pathname.endsWith("/people/properties/p")) {
-                    cy.contains("#main-content, .container-fluid", "Person").should("be.visible");
-                }
-                if (expected.pathname.endsWith("/people/properties/f")) {
-                    cy.contains("#main-content, .container-fluid", "Family").should("be.visible");
-                }
-                if (expected.pathname.endsWith("/people/properties/g")) {
-                    cy.contains("#main-content, .container-fluid", "Group").should("be.visible");
-                }
+                cy.request({ url: expected.href, log: false }).then((response) => {
+                    const landed = new URL(response.redirects?.length ? response.redirects.at(-1).replace(/^\d+: /, "") : expected.href);
+                    expect(response.status, href).to.eq(200);
+                    expect(landed.host, href).to.eq(appHost());
+                    const target = expected.pathname === `${basePath()}/dashboard` ? `${basePath()}/people/dashboard` : expected.pathname;
+                    expect(landed.pathname, href).to.eq(target);
+                });
             });
+        });
+    });
+
+    it("opens the property pages from the sidebar", () => {
+        cy.setupAdminSession();
+        [
+            ["p", "Person"],
+            ["f", "Family"],
+            ["g", "Group"],
+        ].forEach(([type, label]) => {
+            cy.visit("/people/dashboard");
+            cy.get(`#sidebar-menu a[href$="/people/properties/${type}"]`).first().click({ force: true });
+            cy.location("pathname").should("eq", `${basePath()}/people/properties/${type}`);
+            cy.contains("#main-content, .container-fluid", label).should("be.visible");
         });
     });
 

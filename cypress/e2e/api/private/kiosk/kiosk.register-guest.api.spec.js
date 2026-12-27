@@ -96,7 +96,7 @@ describe("Kiosk device - walk-in guest registration", () => {
                 api("POST", "/kiosk/api/allowRegistration");
 
                 cy.clearCookies();
-                cy.visit("/kiosk/", { failOnStatusCode: false });
+                cy.request({ url: "/kiosk/", failOnStatusCode: false });
                 cy.getCookie("kioskCookie").then((cookie) => {
                     expect(cookie, "kioskCookie set by registration").to.not.be.null;
                     kioskCookie = cookie.value;

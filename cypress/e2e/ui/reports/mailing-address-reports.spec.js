@@ -16,7 +16,7 @@ describe("Mailing address on mailed reports", () => {
      * which lists people, not families.
      */
     const createFamilyWithMailingAddress = (familyName, { secondCity = "Othertown", members = [], birthMonth = null } = {}) => {
-        cy.visit("/FamilyEditor.php");
+        cy.visit("/people/family/new");
         cy.contains("Family Info");
         cy.get("#FamilyName").type(familyName);
         members.forEach((firstName, index) => {
@@ -45,7 +45,7 @@ describe("Mailing address on mailed reports", () => {
         cy.get("#SecondIsMailing").should("not.be.disabled").check();
 
         cy.get('button[name="FamilySubmit"]').click();
-        cy.location("pathname").should("include", "/people/family/");
+        cy.location("pathname").should("match", /\/people\/family\/\d+$/);
 
         return cy.location("pathname").then((pathname) => {
             const id = Number(pathname.split("/").pop());
@@ -109,7 +109,7 @@ describe("Mailing address on mailed reports", () => {
     });
 
     beforeEach(() => {
-        cy.freshAdminFormLogin();
+        cy.adminRequestLogin();
     });
 
     after(() => {
@@ -248,7 +248,7 @@ describe("Mailing address on mailed reports", () => {
      * default, prints the flagged second address under a "Mailing Address:" label.
      *
      * Mocha runs a nested suite after its parent's own tests, so these start from
-     * the parent's cy.freshAdminFormLogin() and are unaffected by the API-key calls above.
+     * the parent's cy.adminRequestLogin() and are unaffected by the API-key calls above.
      * Families created here land in the same createdFamilyIds list, so the shared
      * `after` hook still returns family_fam to the row count it started with.
      */

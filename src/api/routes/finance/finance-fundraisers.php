@@ -1,7 +1,6 @@
 <?php
 
 use ChurchCRM\Authentication\AuthenticationManager;
-use ChurchCRM\model\ChurchCRM\DonatedItemQuery;
 use ChurchCRM\model\ChurchCRM\FundRaiser;
 use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
 use ChurchCRM\Service\FundRaiserService;
@@ -226,7 +225,7 @@ $app->group('/fundraisers', function (RouteCollectorProxy $group): void {
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
      *     @OA\Response(response=200, description="Fundraiser deleted"),
      *     @OA\Response(response=404, description="Fundraiser not found"),
-     *     @OA\Response(response=409, description="Fundraiser still has associated donated items"),
+     *     @OA\Response(response=409, description="Fundraiser still has donated items or buyer numbers"),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Manage Fundraisers role required")
      * )
@@ -239,10 +238,13 @@ $app->group('/fundraisers', function (RouteCollectorProxy $group): void {
                 return SlimUtils::renderErrorJSON($response, gettext('Fundraiser not found'), [], 404);
             }
 
-            // Block deletion when donated items still reference this fundraiser.
-            // Callers must remove the items first rather than silently orphan
-            // them or cascade-delete auction/raffle history.
-            $itemCount = DonatedItemQuery::create()->filterByFrId($id)->count();
+            $service = new FundRaiserService();
+            $blocker = $service->getDeleteBlocker($id);
+            if ($blocker !== null) {
+                return SlimUtils::renderErrorJSON($response, $blocker, [], 409);
+            }
+
+            $itemCount = $service->deleteIfEmpty($id);
             if ($itemCount > 0) {
                 return SlimUtils::renderErrorJSON(
                     $response,
@@ -254,8 +256,6 @@ $app->group('/fundraisers', function (RouteCollectorProxy $group): void {
                     409
                 );
             }
-
-            $fr->delete();
 
             return SlimUtils::renderSuccessJSON($response);
         } catch (\Throwable $e) {
@@ -289,7 +289,7 @@ $app->get('/fundraisers/active-count', function (Request $request, Response $res
             ->withStatus(200);
     } catch (\Throwable $e) {
         $logger->error('[fundraisers/active-count] Exception caught', [
-            'exception' => get_class($e),
+            'exception' => $e::class,
             'message' => $e->getMessage(),
             'code' => $e->getCode(),
             'file' => $e->getFile(),

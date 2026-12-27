@@ -63,7 +63,7 @@
   <table class="gifts">
     <thead>
       <tr>
-        <th class="right">{{ gettext('Check #') }}</th>
+        <th class="right">{{ gettext('Check Number / Transfer Reference') }}</th>
         <th>{{ gettext('Fund') }}</th>
         <th>{{ gettext('Payment Method') }}</th>
         <th>{{ gettext('Family') }}</th>
@@ -74,7 +74,7 @@
     <tbody>
       {% for payment in payments %}
         <tr>
-          <td class="right">{{ payment.check_no }}</td>
+          <td class="right">{{ payment.transfer_reference|default(payment.check_no) }}</td>
           <td>{{ payment.fund }}</td>
           <td>{{ payment.method }}</td>
           <td>{{ payment.from }}</td>

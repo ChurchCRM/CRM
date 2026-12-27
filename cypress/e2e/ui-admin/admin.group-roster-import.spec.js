@@ -28,18 +28,18 @@ describe("Import a season of group rosters", () => {
         cy.makePrivateAdminAPICall("GET", `/api/persons/search/${suffix}`, null, 200).then(({ body }) => {
             const ids = body.map(({ objid }) => objid);
             if (deceasedId) ids.push(deceasedId);
-            cy.cleanupPeople(ids);
+            cy.cleanupImportedPeople(ids);
         });
     });
 
     it("matches ID before name, lets staff resolve or skip rows, and skips duplicate memberships", () => {
-        cy.freshAdminFormLogin({ path: "/login", visible: true, timeout: 10000 });
+        cy.adminRequestLogin();
         cy.intercept("POST", "**/admin/api/import/csv/upload").as("peopleUpload");
         cy.intercept("POST", "**/admin/api/import/csv/execute").as("peopleImport");
         cy.intercept("POST", "**/admin/api/import/roster/upload").as("upload");
         cy.intercept("POST", "**/admin/api/import/roster/preview").as("preview");
         cy.intercept("POST", "**/admin/api/import/roster/execute").as("execute");
-        cy.intercept("POST", "**/PersonEditor.php*").as("markDeceased");
+        cy.intercept("POST", "**/people/person/*/edit").as("markDeceased");
         cy.intercept("GET", "**/api/persons/search/**").as("personSearch");
 
         cy.visit("/admin/import/people");
@@ -56,7 +56,7 @@ describe("Import a season of group rosters", () => {
 
         cy.request(`/api/persons/search/${suffix}`).its("body").then((people) => {
             deceasedId = people.find(({ text }) => text.includes("Morgan")).objid;
-            cy.visit(`/PersonEditor.php?PersonID=${deceasedId}`);
+            cy.visit(`/people/person/${deceasedId}/edit`);
             cy.get("#IsDeceased").check();
             cy.get("#DateDeceased").clear().type("2020-01-01");
             cy.get('button[name="PersonSubmit"]').click();
@@ -82,6 +82,7 @@ describe("Import a season of group rosters", () => {
         const preview = (checkLayout = false) => {
             upload(csv, "@upload");
             cy.get('.mapping-select[data-header="Small Group"]').select("Group");
+            cy.get('.mapping-select[data-header="Legacy Match"] option[value="Person"]').should("have.text", "Name or ID in File");
             cy.get('.mapping-select[data-header="Legacy Match"]').select("Person");
             cy.get('.mapping-select[data-header="Position"]').select("GroupRole");
             cy.get("#import-group-type").select("Sunday School Class");
@@ -139,5 +140,66 @@ describe("Import a season of group rosters", () => {
                 });
             }
         });
+    });
+
+    it("auto-maps and imports a roster using separate First Name and Last Name columns (#13402)", () => {
+        const splitGroup = `${suffix} SplitNames`;
+        cy.adminRequestLogin();
+        cy.intercept("POST", "**/admin/api/import/roster/upload").as("splitUpload");
+        cy.intercept("POST", "**/admin/api/import/roster/preview").as("splitPreview");
+        cy.intercept("POST", "**/admin/api/import/roster/execute").as("splitExecute");
+
+        cy.visit("/admin/import/rosters");
+        cy.get('a[href$="/admin/demo/import-pack/group-roster.csv"]').should("be.visible");
+        cy.request("/admin/demo/import-pack/group-roster.csv").its("body").should("include", "First Name,Last Name");
+
+        const splitCsv = [
+            "Group,First Name,Last Name,Role",
+            `${splitGroup},Jordan,${suffix},Member`,
+        ].join("\n");
+        cy.get("#dropzone").selectFile(
+            { contents: Cypress.Buffer.from(splitCsv), fileName: "split-roster.csv", mimeType: "text/csv" },
+            { action: "drag-drop" },
+        );
+        cy.get('#csv-import-form button[type="submit"]').click();
+        cy.wait("@splitUpload").its("response.statusCode").should("eq", 200);
+        cy.get('#mapping-tbody .mapping-select[data-header="Group"]').should("have.value", "Group");
+        cy.get('#mapping-tbody .mapping-select[data-header="First Name"]').should("have.value", "FirstName");
+        cy.get('#mapping-tbody .mapping-select[data-header="Last Name"]').should("have.value", "LastName");
+        cy.get('#mapping-tbody .mapping-select[data-header="Role"]').should("have.value", "GroupRole");
+        cy.get("#import-group-type").select("Sunday School Class");
+
+        cy.get("#preview-import").click();
+        cy.wait("@splitPreview").its("response.statusCode").should("eq", 200);
+        cy.get("#roster-match-card").should("not.be.visible");
+        cy.get("#group-preview-card").should("be.visible");
+        cy.get("#execute-group-import").click();
+        cy.wait("@splitExecute").its("response.statusCode").should("eq", 200);
+        cy.get("#summary-memberships-added").should("have.text", "1");
+
+        cy.makePrivateAdminAPICall("GET", "/api/groups/", null, 200).then(({ body }) => {
+            const created = body.find(({ Name }) => Name === splitGroup);
+            expect(created, "split-name group created").to.exist;
+            cy.makePrivateAdminAPICall("GET", `/api/groups/${created.Id}/members`, null, 200).then(({ body: membersBody }) => {
+                expect(membersBody.Person2group2roleP2g2rs.map(({ Person }) => Person.FirstName)).to.deep.eq(["Jordan"]);
+                cy.makePrivateAdminAPICall("DELETE", `/api/groups/${created.Id}`, null, 200);
+            });
+        });
+    });
+
+    it("suggests only the first matching column per roster field when headers share an alias (#14444)", () => {
+        const csv = [
+            "Group,Person,Full Name,Role",
+            "Choir,Taylor,Taylor Alias,Member",
+        ].join("\n");
+
+        cy.adminRequestLogin();
+        cy.intercept("POST", "**/admin/api/import/roster/upload").as("aliasUpload");
+        cy.visit("/admin/import/rosters");
+        upload(csv, "@aliasUpload");
+        cy.get('.mapping-select[data-header="Group"]').should("have.value", "Group");
+        cy.get('.mapping-select[data-header="Person"]').should("have.value", "Person");
+        cy.get('.mapping-select[data-header="Full Name"]').should("have.value", "");
+        cy.get('.mapping-select[data-header="Role"]').should("have.value", "GroupRole");
     });
 });

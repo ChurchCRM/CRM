@@ -104,11 +104,12 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
      *         @OA\JsonContent(description="Pledge or payment fields (FamilyId, FundId, Amount, Date, DepositId, etc.)")
      *     ),
      *     @OA\Response(response=200, description="Created pledge or payment record",
-     *         @OA\JsonContent(@OA\Property(property="payment", type="object"))
+     *         @OA\JsonContent(@OA\Property(property="payment", type="string", description="JSON-encoded group details: funds, totals and GroupKey. When the save commits but the group cannot be read back, the details hold only GroupKey: the gift is saved, so read it with GET /payments/pledges/{groupKey} rather than submitting it again."))
      *     ),
      *     @OA\Response(response=400, description="Validation error (type other than Pledge or Payment, fund, check number, date, or a deposit on a pledge)"),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Finance role required"),
+     *     @OA\Response(response=409, description="Deposit is closed"),
      *     @OA\Response(response=500, description="Database error")
      * )
      */
@@ -122,6 +123,8 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
             $groupPayment = $financialService->submitPledgeOrPayment($payment);
         } catch (\PDOException | PropelException $e) {
             return SlimUtils::renderErrorJSON($response, gettext('Failed to create pledge'), [], 500, $e, $request);
+        } catch (\DomainException $e) {
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 409);
         } catch (\Exception $e) {
             return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400, $e, $request);
         }
@@ -229,7 +232,7 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
     /**
      * @OA\Get(
      *     path="/payments/givers/search/{query}",
-     *     summary="Families (by name or envelope) and, when gifts can be credited to a person, people who could have given (Finance role required)",
+     *     summary="Families (by name or envelope) and, when gifts can be credited to a person, people by name — or by envelope number when person envelopes are enabled — who could have given (Finance role required)",
      *     tags={"Finance"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Parameter(name="query", in="path", required=true, @OA\Schema(type="string")),
@@ -391,6 +394,7 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
      *             @OA\Property(property="fyId", type="integer", example=29),
      *             @OA\Property(property="method", type="string", example="CHECK"),
      *             @OA\Property(property="checkNo", type="string", nullable=true, example="1234"),
+     *             @OA\Property(property="transferReference", type="string", nullable=true, maxLength=255),
      *             @OA\Property(property="depositId", type="integer", nullable=true, example=5),
      *             @OA\Property(property="pledgeOrPayment", type="string", enum={"Pledge","Payment"}, example="Payment"),
      *             @OA\Property(property="schedule", type="string", nullable=true, example="Monthly"),
@@ -480,7 +484,8 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
      *             @OA\Property(property="Date", type="string", format="date", description="Pledge/payment date", example="2025-01-15"),
      *             @OA\Property(property="FYID", type="integer", description="Fiscal year ID", example=29),
      *             @OA\Property(property="type", type="string", enum={"Pledge","Payment"}, description="Record type", example="Payment"),
-     *             @OA\Property(property="iMethod", type="string", enum={"CHECK","CASH","CREDITCARD","BANKDRAFT"}, description="Payment method", example="CHECK"),
+     *             @OA\Property(property="transferReference", type="string", nullable=true, maxLength=255),
+     *             @OA\Property(property="iMethod", type="string", enum={"CHECK","CASH","CREDITCARD","BANKDRAFT","TRANSFER"}, description="Payment method", example="CHECK"),
      *             @OA\Property(property="iCheckNo", type="string", nullable=true, description="Check number (conditionally required when iMethod=CHECK; see bRequireCheckNumber system setting)", example="1234"),
      *             @OA\Property(property="DepositID", type="integer", nullable=true, description="Deposit slip ID (for Payments)", example=5),
      *             @OA\Property(property="schedule", type="string", nullable=true, description="Payment schedule (for Pledges)", example="Monthly"),
@@ -495,12 +500,13 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
      *         description="Created pledge/payment group key and details",
      *         @OA\JsonContent(
      *             @OA\Property(property="groupKey", type="string", example="abc123"),
-     *             @OA\Property(property="payment", type="object", description="Pledge details object")
+     *             @OA\Property(property="payment", type="object", description="Pledge details object. When the save commits but the group cannot be read back, the details hold only GroupKey: the gift is saved, so read it with GET /payments/pledges/{groupKey} rather than submitting it again.")
      *         )
      *     ),
      *     @OA\Response(response=400, description="Validation error (invalid date, fund, check number, etc.)"),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Finance role required"),
+     *     @OA\Response(response=409, description="Deposit is closed"),
      *     @OA\Response(response=500, description="Database error")
      * )
      */
@@ -524,6 +530,8 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
             $groupPayment = $financialService->submitPledgeOrPayment($payment);
         } catch (\PDOException | PropelException $e) {
             return SlimUtils::renderErrorJSON($response, gettext('Failed to create pledge'), [], 500, $e, $request);
+        } catch (\DomainException $e) {
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 409);
         } catch (\Exception $e) {
             return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400, $e, $request);
         } catch (\Throwable $e) {
@@ -563,7 +571,8 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
      *             @OA\Property(property="Date", type="string", format="date", description="Pledge/payment date", example="2025-01-15"),
      *             @OA\Property(property="FYID", type="integer", description="Fiscal year ID", example=29),
      *             @OA\Property(property="type", type="string", enum={"Pledge","Payment"}, description="Record type", example="Payment"),
-     *             @OA\Property(property="iMethod", type="string", enum={"CHECK","CASH","CREDITCARD","BANKDRAFT"}, description="Payment method", example="CHECK"),
+     *             @OA\Property(property="transferReference", type="string", nullable=true, maxLength=255),
+     *             @OA\Property(property="iMethod", type="string", enum={"CHECK","CASH","CREDITCARD","BANKDRAFT","TRANSFER"}, description="Payment method", example="CHECK"),
      *             @OA\Property(property="FundSplit", type="string", description="JSON-encoded array of fund allocations")
      *         )
      *     ),
@@ -572,14 +581,14 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
      *         description="Updated pledge/payment group key and details",
      *         @OA\JsonContent(
      *             @OA\Property(property="groupKey", type="string", example="abc123"),
-     *             @OA\Property(property="payment", type="object", description="Pledge details object")
+     *             @OA\Property(property="payment", type="object", description="Pledge details object. When the save commits but the group cannot be read back, the details hold only GroupKey: the gift is saved, so read it with GET /payments/pledges/{groupKey} rather than submitting it again.")
      *         )
      *     ),
      *     @OA\Response(response=400, description="Validation error (invalid date, fund, check number, etc.)"),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Finance role required"),
      *     @OA\Response(response=404, description="Pledge group not found"),
-     *     @OA\Response(response=409, description="Deposit is closed — payment cannot be edited")
+     *     @OA\Response(response=409, description="The payment's deposit or the deposit it would move to is closed")
      * )
      */
     $group->put('/{groupKey}', function (Request $request, Response $response, array $args): Response {
@@ -687,7 +696,8 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
      *     @OA\Response(response=400, description="Invalid or missing group key"),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Finance role required"),
-     *     @OA\Response(response=404, description="Pledge group not found")
+     *     @OA\Response(response=404, description="Pledge group not found"),
+     *     @OA\Response(response=409, description="Deposit is closed")
      * )
      */
     $group->delete('/{groupKey}', function (Request $request, Response $response, array $args): Response {
@@ -702,6 +712,10 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
             return SlimUtils::renderSuccessJSON($response);
         } catch (\InvalidArgumentException $e) {
             return SlimUtils::renderErrorJSON($response, gettext('Pledge group not found'), [], 404);
+        } catch (\DomainException $e) {
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 409);
+        } catch (\UnexpectedValueException $e) {
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400);
         } catch (\Throwable $e) {
             return SlimUtils::renderErrorJSON($response, gettext('Failed to delete pledge'), [], 500, $e, $request);
         }

@@ -5,6 +5,8 @@ namespace ChurchCRM\Volunteer\Service;
 use ChurchCRM\model\ChurchCRM\Calendar;
 use ChurchCRM\model\ChurchCRM\CalendarEventQuery;
 use ChurchCRM\model\ChurchCRM\CalendarQuery;
+use ChurchCRM\model\ChurchCRM\EventAudienceQuery;
+use ChurchCRM\model\ChurchCRM\EventTypeQuery;
 use ChurchCRM\model\ChurchCRM\Group;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOption;
@@ -35,6 +37,7 @@ use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Volunteer\VolunteerException;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\ActiveQuery\ModelCriteria;
+use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 use Psr\Log\LoggerInterface;
 
@@ -91,10 +94,10 @@ class VolunteerMinistryService
     public const POOL_SEARCH_LIMIT = 20;
 
     /** `list_lst.lst_ID` of the group-type list (F11). */
-    private const GROUP_TYPE_LIST_ID = 3;
+    private const int GROUP_TYPE_LIST_ID = 3;
 
     /** The group type a ministry's volunteer pool Group is given (D19). */
-    private const MINISTRY_GROUP_TYPE_NAME = 'Ministry';
+    private const string MINISTRY_GROUP_TYPE_NAME = 'Ministry';
 
     /**
      * Background/foreground pairs a ministry calendar is born with (Member Portal
@@ -112,7 +115,7 @@ class VolunteerMinistryService
      *
      * @var array<int, array{background: string, foreground: string}>
      */
-    private const MINISTRY_CALENDAR_PALETTE = [
+    private const array MINISTRY_CALENDAR_PALETTE = [
         ['background' => '2E7D32', 'foreground' => 'FFFFFF'],
         ['background' => '1565C0', 'foreground' => 'FFFFFF'],
         ['background' => '6A1B9A', 'foreground' => 'FFFFFF'],
@@ -121,9 +124,9 @@ class VolunteerMinistryService
         ['background' => '00838F', 'foreground' => 'FFFFFF'],
     ];
 
-    private LoggerInterface $logger;
+    private readonly LoggerInterface $logger;
 
-    private VolunteerAuthorizationService $authz;
+    private readonly VolunteerAuthorizationService $authz;
 
     public function __construct(?VolunteerAuthorizationService $authz = null)
     {
@@ -547,7 +550,7 @@ class VolunteerMinistryService
             $removedAssignments = $occurrenceIds === []
                 ? 0
                 : VolunteerAssignmentQuery::create()
-                    ->filterByOccurrenceId(array_map('intval', $occurrenceIds), Criteria::IN)
+                    ->filterByOccurrenceId(array_map(intval(...), $occurrenceIds), Criteria::IN)
                     ->delete($connection);
 
             $scopeQuery = VolunteerScopeQuery::create()
@@ -568,6 +571,7 @@ class VolunteerMinistryService
             $removedGroupId = null;
             if ($poolGroup !== null) {
                 $removedGroupId = (int) $poolGroup->getId();
+                $this->assertPoolGroupUnreferenced($removedGroupId, $connection);
                 VolunteerPoolWriter::run(function () use ($poolGroup, $removedGroupId, $connection): void {
                     // The membership rows are the group's own and mean nothing without
                     // it — the same cascade `DELETE /api/groups/{id}` performs.
@@ -611,6 +615,30 @@ class VolunteerMinistryService
             $connection->rollBack();
 
             throw $e;
+        }
+    }
+
+    /**
+     * The pool group goes with the ministry, past the 409 that `DELETE /api/groups/{id}`
+     * answers while a group is an event audience or an event type's default. The same
+     * rule applies here: those links belong to whoever edits the events and event types,
+     * so they are reassigned there first rather than cleared by a ministry delete.
+     * Locking reads inside the delete transaction: they read the current rows rather
+     * than the transaction's snapshot, and InnoDB makes a concurrent insert or update
+     * that would link the group wait until the delete commits or rolls back.
+     *
+     * @throws VolunteerException
+     */
+    private function assertPoolGroupUnreferenced(int $poolGroupId, ConnectionInterface $connection): void
+    {
+        $audienceCount = EventAudienceQuery::create()->filterByGroupId($poolGroupId)->lockForUpdate()->find($connection)->count();
+        $eventTypeCount = EventTypeQuery::create()->filterByGroupId($poolGroupId)->lockForUpdate()->find($connection)->count();
+        if ($audienceCount + $eventTypeCount > 0) {
+            throw VolunteerException::conflict(sprintf(
+                gettext('This ministry\'s volunteer group is the audience for %d event(s) and the default group for %d event type(s). Reassign those before deleting the ministry.'),
+                $audienceCount,
+                $eventTypeCount
+            ));
         }
     }
 
@@ -775,6 +803,7 @@ class VolunteerMinistryService
      * Runs inside the caller's transaction, after the caller asserted ministry
      * scope, so a team leader never gets here.
      *
+     * @param array<string, mixed> $fields
      * @return int how many teachers were imported
      *
      * @throws VolunteerException
@@ -815,7 +844,10 @@ class VolunteerMinistryService
         return (new VolunteerQualificationService($this->authz, $this))->importQualifications($teacherIds, $position, $actor);
     }
 
-    /** @throws VolunteerException 400 when no position of this team was named */
+    /**
+     * @param array<string, mixed> $fields
+     * @throws VolunteerException 400 when no position of this team was named
+     */
     private function resolveImportPosition(VolunteerTeam $team, Group $class, int $teacherCount, array $fields, User $actor): VolunteerPosition
     {
         $positionId = (int) ($fields['importPositionId'] ?? 0);
@@ -1171,7 +1203,7 @@ class VolunteerMinistryService
 
         $team = $position->getTeam();
         $class = $team?->getClassGroup();
-        $qualifiedPersonIds = $class === null ? [] : array_map('intval', VolunteerQualificationQuery::create()
+        $qualifiedPersonIds = $class === null ? [] : array_map(intval(...), VolunteerQualificationQuery::create()
             ->filterByPositionId($positionId)
             ->filterByActive(true)
             ->select(['PersonId'])
@@ -1429,7 +1461,7 @@ class VolunteerMinistryService
         }
 
         $positions = [];
-        foreach (array_unique(array_map('intval', $positionIds)) as $positionId) {
+        foreach (array_unique(array_map(intval(...), $positionIds)) as $positionId) {
             $position = VolunteerPositionQuery::create()->findPk($positionId);
             if ($position === null || (int) $position->getTeamId() !== $teamId) {
                 throw VolunteerException::invalid(gettext('Only positions of this team can be checked'));
@@ -1714,7 +1746,7 @@ class VolunteerMinistryService
      */
     public function countGroupMembers(array $groupIds): array
     {
-        $counts = array_fill_keys(array_map('intval', $groupIds), 0);
+        $counts = array_fill_keys(array_map(intval(...), $groupIds), 0);
         if ($groupIds === []) {
             return $counts;
         }
@@ -2011,7 +2043,7 @@ class VolunteerMinistryService
      */
     public function countPositionsByTeam(array $teamIds): array
     {
-        $counts = array_fill_keys(array_map('intval', $teamIds), 0);
+        $counts = array_fill_keys(array_map(intval(...), $teamIds), 0);
         if ($teamIds === []) {
             return $counts;
         }
@@ -2040,7 +2072,7 @@ class VolunteerMinistryService
      */
     private function tally(array $ministryIds, ModelCriteria $query): array
     {
-        $counts = array_fill_keys(array_map('intval', $ministryIds), 0);
+        $counts = array_fill_keys(array_map(intval(...), $ministryIds), 0);
         if ($ministryIds === []) {
             return $counts;
         }
@@ -2192,7 +2224,7 @@ class VolunteerMinistryService
      */
     private function idsOf(ModelCriteria $query): array
     {
-        return array_map('intval', $query->select('Id')->find()->toArray());
+        return array_map(intval(...), $query->select('Id')->find()->toArray());
     }
 
     /**

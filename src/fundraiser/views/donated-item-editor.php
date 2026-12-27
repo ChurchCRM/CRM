@@ -4,7 +4,7 @@ use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\MiscUtils;
 
-$sRootPath = $sRootPath ?? SystemURLs::getRootPath();
+$sRootPath ??= SystemURLs::getRootPath();
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
 <form method="post" action="<?= $sRootPath ?>/fundraiser/<?= (int) $fundraiserId ?>/donated-items/editor<?= $itemId > 0 ? '/' . $itemId : '' ?>" name="DonatedItemEditor">
@@ -33,7 +33,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <option value="0"><?= gettext('Unassigned') ?></option>
                 <?php foreach ($people as $person): ?>
                   <option value="<?= (int) $person['per_ID'] ?>"
-                          <?= (int) $person['per_ID'] == $iDonor ? 'selected' : '' ?>>
+                          <?= (int) $person['per_ID'] === $iDonor ? 'selected' : '' ?>>
                     <?= InputUtils::escapeHTML($person['per_LastName']) ?>, <?= InputUtils::escapeHTML($person['per_FirstName']) ?>
                     <?= InputUtils::escapeHTML(MiscUtils::formatAddressLine($person['fam_Address1'], $person['fam_City'], $person['fam_State'])) ?>
                   </option>
@@ -80,7 +80,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                   <option value="0"><?= gettext('Unassigned') ?></option>
                   <?php foreach ($buyers as $buyer): ?>
                     <option value="<?= (int) $buyer['pn_per_ID'] ?>"
-                            <?= (int) $buyer['pn_per_ID'] == $iBuyer ? 'selected' : '' ?>>
+                            <?= (int) $buyer['pn_per_ID'] === $iBuyer ? 'selected' : '' ?>>
                       <?= (int) $buyer['pn_Num'] ?>: <?= InputUtils::escapeHTML($buyer['buyerFirstName']) ?> <?= InputUtils::escapeHTML($buyer['buyerLastName']) ?>
                     </option>
                   <?php endforeach; ?>

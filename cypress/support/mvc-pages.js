@@ -11,6 +11,8 @@ export const MVC_PAGES = {
         "/people/dashboard",
         "/people/list",
         "/people/family",
+        "/people/family/new",
+        "/people/family/wizard",
         "/people/verify",
         "/people/email",
         "/people/text",
@@ -19,6 +21,7 @@ export const MVC_PAGES = {
         "/people/reports/directory",
         "/people/map",
         "/people/photos",
+        "/people/important-dates",
         "/people/self-register",
         "/people/email/duplicate",
         "/people/email/missing",
@@ -26,7 +29,7 @@ export const MVC_PAGES = {
         "/people/reports/status-mismatches",
     ],
     groups: ["/groups/", "/groups/dashboard", "/groups/reports", "/groups/sundayschool/dashboard"],
-    finance: ["/finance/", "/finance/reports", "/finance/reports/giving-statements", "/finance/reports/year-end", "/finance/reports/family-pledge-summary", "/finance/reports/giving-by-person", "/finance/reports/zero-givers", "/finance/reports/pledge-reminders", "/finance/funds", "/finance/envelopes", "/finance/pledge/new"],
+    finance: ["/finance/", "/finance/reports", "/finance/reports/giving-statements", "/finance/reports/year-end", "/finance/reports/family-pledge-summary", "/finance/reports/giving-by-person", "/finance/reports/zero-givers", "/finance/reports/pledge-reminders", "/finance/funds", "/finance/envelopes", "/finance/pledge/new", "/finance/payment/new"],
     event: ["/event/dashboard", "/event/types", "/event/audit", "/event/calendars"],
     fundraiser: ["/fundraiser/", "/fundraiser/editor"],
     ministries: ["/ministries/", "/ministries/dashboard"],
@@ -36,6 +39,7 @@ export const MVC_PAGES = {
         "/admin/",
         "/admin/people",
         "/admin/people/merge",
+        "/admin/families/merge",
         "/admin/people/custom-fields",
         "/admin/people/family-custom-fields",
         "/admin/finance",
@@ -55,6 +59,6 @@ export const MVC_PAGES = {
 };
 
 export const LEGACY_PAGES = [
-    "/PersonEditor.php?PersonID=2",
-    "/FamilyEditor.php?FamilyID=1",
+    "/people/person/2/edit",
+    "/people/family/1/edit",
 ];

@@ -17,7 +17,7 @@ $propertiesFor = static function (array $seed): array {
         $rows[] = new class($name, $value) {
             public bool $deleted = false;
 
-            public function __construct(private string $name, private string $value) {}
+            public function __construct(private readonly string $name, private string $value) {}
             public function getName(): string { return $this->name; }
             public function getValue(): string { return $this->value; }
             public function delete(): void { $this->deleted = true; }

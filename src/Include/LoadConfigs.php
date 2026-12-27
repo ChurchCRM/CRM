@@ -6,6 +6,7 @@ use ChurchCRM\Bootstrapper;
 use ChurchCRM\Config\ConfigLoader;
 use ChurchCRM\Utils\KeyManagerUtils;
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\Service\TelemetryService;
 
 /**
  * Safely loads and validates Config.php with graceful handling for missing configuration.
@@ -19,7 +20,7 @@ use ChurchCRM\dto\SystemConfig;
 //   /churchcrm/api/index.php  →  dirname → /churchcrm/api  →  dirname → /churchcrm
 //   /api/index.php            →  dirname → /api             →  dirname → /  → ''
 $_crm_script = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '/index.php');
-$_crm_root   = dirname(dirname($_crm_script));
+$_crm_root   = dirname($_crm_script, 2);
 if ($_crm_root === '/' || $_crm_root === '.') {
     $_crm_root = '';
 }
@@ -40,10 +41,14 @@ try {
     $sRootPath = $config->getRootPath();
     $URL = $config->getUrls();
 } catch (RuntimeException $e) {
-    $errorParam = urlencode($e->getMessage());
-    header("Location: {$_crm_root}/errors/config-error.php?error={$errorParam}");
+    error_log('ChurchCRM configuration error: ' . $e->getMessage());
+    require_once __DIR__ . '/../errors/template.php';
+    standaloneReportInstallFailure('config_invalid');
+    header("Location: {$_crm_root}/errors/config-error.php");
     exit;
 }
+
+TelemetryService::registerFatalErrorHandler();
 
 // Lock URL setting is admin-configurable via SystemConfig (defaults to false)
 $bLockURL = false;

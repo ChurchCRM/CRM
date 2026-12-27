@@ -324,6 +324,48 @@ describe("API InputSanitizationMiddleware date/enum types (#9821)", () => {
         });
     });
 
+    describe("text and html: a list or object is a 400, not a 500", () => {
+        const expectRejected = (path, body, field) => {
+            cy.makePrivateAdminAPICall("POST", path, body, 400).then(
+                (response) => {
+                    expect(response.body.success).to.be.false;
+                    expect(response.body.message).to.equal(
+                        `Invalid value for ${field} - expected text`,
+                    );
+                },
+            );
+        };
+
+        [["a"], [], { a: "b" }].forEach((value) => {
+            it(`Rejects ${JSON.stringify(value)} in a text field`, () => {
+                expectRejected(
+                    "/api/deposits",
+                    {
+                        depositType: "Bank",
+                        depositComment: value,
+                        depositDate: "2050-01-01",
+                    },
+                    "depositComment",
+                );
+            });
+        });
+
+        it("Rejects a list in an html field", () => {
+            expectRejected(
+                "/api/events",
+                {
+                    Title: "Sanitizer Test",
+                    Type: eventTypeId,
+                    Desc: ["<p>a</p>"],
+                    Start: "2050-01-01 09:00:00",
+                    End: "2050-01-01 10:00:00",
+                    PinnedCalendars: [],
+                },
+                "Desc",
+            );
+        });
+    });
+
     describe("int — unchanged by this change", () => {
         it("Still accepts a valid integer", () => {
             cy.makePrivateAdminAPICall(

@@ -1,5 +1,5 @@
 const allow = ["church-admin", "staff-all-but-admin", "finance-only", "finance-no-fundraisers"];
-const deny = ["office-staff", "groups-only", "notes-only-staff", "zero-permission-staff"];
+const deny = ["core-administrator", "office-staff", "groups-only", "notes-only-staff", "zero-permission-staff"];
 
 export const FINANCE_GATES = [
     {

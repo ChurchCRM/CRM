@@ -8,7 +8,7 @@ export const ADMIN_GATES = [
         api: { method: "GET", url: "/admin/api/system/config/sChurchName" },
         // The /admin root is the authenticated admin dashboard.
         page: "/admin/system/users",
-        allow: ["church-admin"],
+        allow: ["church-admin", "core-administrator"],
         deny: except(STAFF, "church-admin"),
     },
     {

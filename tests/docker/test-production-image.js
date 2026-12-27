@@ -6,6 +6,9 @@
  */
 
 const { spawnSync } = require('child_process');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
 
 const image = process.argv[2];
 const flavor = process.argv[3];
@@ -63,6 +66,8 @@ test ! -d /usr/include/linux
 test ! -d /usr/local/include/php
 test -f /var/www/html/.htaccess
 test "$CHURCHCRM_INSTALL_SOURCE" = docker
+test "$CHURCHCRM_CONTAINER" = 1
+php -r 'exit((int) ini_get("expose_php"));'
 test -f /var/www/html/vendor/autoload.php
 test ! -e /var/www/html/apache/default.conf
 test ! -e /var/www/html/Include/Config.php
@@ -74,6 +79,33 @@ if (extension_loaded("xdebug")) { exit(1); }'`,
 if (inspect.status !== 0) {
     process.stderr.write(inspect.stderr || '');
     process.exit(inspect.status || 1);
+}
+
+const asWebUser = 'setpriv --reuid=33 --regid=33 --clear-groups';
+const ownership = docker([
+    'run', '--rm', '-u', '0', '--entrypoint', 'sh', image, '-ec',
+    `test "$(stat -c %U:%G /var/www/html)" = root:root
+test "$(stat -c %U:%G /var/www/html/index.php)" = root:root
+test "$(stat -c %a /var/www/html/Images)" = 3775
+${asWebUser} sh -ec '
+if echo hacked >> /var/www/html/index.php 2>/dev/null; then echo "UID 33 overwrote index.php" >&2; exit 1; fi
+if rm -f /var/www/html/index.php 2>/dev/null; then echo "UID 33 deleted index.php" >&2; exit 1; fi
+test -f /var/www/html/index.php
+echo x > /var/www/html/Include/Config.php
+mkdir -p /var/www/html/Include/cache/routes
+echo p > /var/www/html/Images/Person/t.jpg
+echo f > /var/www/html/Images/Family/t.jpg
+mkdir /var/www/html/plugins/community/demo
+echo log > /var/www/html/logs/t.log
+rm -f /var/www/html/Images/churchcrm-logo-ink-blue.svg
+test ! -e /var/www/html/Images/churchcrm-logo-ink-blue.svg
+'
+setpriv --reuid=101 --regid=101 --clear-groups ls /var/www/html/Images >/dev/null
+setpriv --reuid=101 --regid=101 --clear-groups cat /var/www/html/Images/churchcrm-logo-ink-blue-180x60.png >/dev/null`,
+]);
+if (ownership.status !== 0) {
+    process.stderr.write(ownership.stderr || '');
+    process.exit(ownership.status || 1);
 }
 
 if (flavor === 'apache') {
@@ -129,6 +161,32 @@ test "$(stat -c %a /var/lib/churchcrm/Config.php)" = 600
             process.stderr.write(removed.stderr || '');
             process.exit(removed.status || 1);
         }
+    }
+    if (result.status !== 0) {
+        process.stderr.write(result.stderr || '');
+        process.exit(result.status || 1);
+    }
+}
+
+if (flavor === 'apache' && !rootBootstrap) {
+    // The Config.php persistence recipe in docker/production/compose.yaml.
+    const configDir = fs.mkdtempSync(path.join(os.tmpdir(), 'churchcrm-config-'));
+    const config = path.join(configDir, 'Config.php');
+    let result;
+    try {
+        fs.writeFileSync(config, '<?php $mounted = true;\n');
+        fs.chmodSync(config, 0o600);
+        result = docker(['run', '--rm', '-u', '0', '--entrypoint', 'chown',
+            '-v', `${configDir}:/config`, image, '33:33', '/config/Config.php']);
+        if (result.status === 0) {
+            result = docker(['run', '--rm', '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges',
+                '-v', `${config}:/var/www/html/Include/Config.php:ro`, image, 'sh', '-ec', `
+test "$(stat -c %a Include/Config.php)" = 600
+php -r 'require "Include/Config.php"; exit($mounted === true ? 0 : 1);'
+`]);
+        }
+    } finally {
+        fs.rmSync(configDir, { recursive: true, force: true });
     }
     if (result.status !== 0) {
         process.stderr.write(result.stderr || '');

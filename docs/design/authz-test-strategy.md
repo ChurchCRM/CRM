@@ -38,6 +38,7 @@ A persona is a seed user plus a stated intent. Names follow the candidate templa
 | `groups-only` | kyle.kioskonly (905) | Manage Groups | Group / Team Leader |
 | `notes-only-staff` | john.plainauth (900) | Notes | none |
 | `zero-permission-staff` | noperm.user (901) | none | Read-Only Staff |
+| `core-administrator` | cory.coreadmin (917) | none; core Administrator role | Church Administrator without module grants |
 | `portal-only` | Darren Campbell (4), a member session with no user account | none | Member / Household |
 
 A persona is added when a surface needs it. The kiosk device and API token personas arrive with the kiosk and token slices.
@@ -79,8 +80,8 @@ Rows for restricted people, trusted pastoral groups, guardians, voting eligibili
 
 ## 6. Layers
 
-- **Cypress API and UI** sample one probe per boundary per persona, plus the allowed control. The repository takes no PHP test scripts (`cypress-testing.md`).
-- **Policy unit tests with fake principals** (ADR 0002 §10) need `AuthorizationService::decide()` and a unit runner. That is an open decision for the maintainers, because the current rule is Cypress only.
+- **Cypress API and UI** sample one probe per boundary per persona, plus the allowed control. PHP coverage follows the one rule in `tests/php/README.md`: a PHP test only where a Cypress spec cannot make the assertion.
+- **Policy unit tests with fake principals** (ADR 0002 §10) exercise `AuthorizationService::decide()` in the Nette suite (`tests/php/unit/Authorization`), which is where decision tables belong under that rule.
 - **Fresh versus upgraded database.** The same matrix runs from the `upgrade` config, which proves "same effective authorization" (ADR 0002 §10).
 
 ## 7. Delivery

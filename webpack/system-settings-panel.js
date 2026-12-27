@@ -22,6 +22,7 @@
  */
 
 import "../src/skin/scss/system-settings-panel.scss";
+import { escapeAttribute } from "./utils/escape-html";
 
 (() => {
   // Setting type definitions with rendering and value extraction
@@ -35,7 +36,7 @@ import "../src/skin/scss/system-settings-panel.scss";
                             <input type="checkbox" class="form-check-input setting-input"
                                    id="${setting.name}" name="${setting.name}" value="1"
                                    data-type="boolean" ${isOn ? "checked" : ""}>
-                            <span class="form-check-label fw-bold small">${escapeHtml(resolve(setting.label))}</span>
+                            <span class="form-check-label fw-bold small">${escapeAttribute(resolve(setting.label))}</span>
                         </label>
                         ${hint(setting)}
                     </div>
@@ -47,7 +48,7 @@ import "../src/skin/scss/system-settings-panel.scss";
       render: (setting, value) => `
                     <div class="col-md-6 col-lg-4 mb-3">
                         <label for="${setting.name}" class="form-label small fw-bold mb-1">
-                            ${escapeHtml(resolve(setting.label))}${hint(setting)}
+                            ${escapeAttribute(resolve(setting.label))}${hint(setting)}
                             ${setting.helpLink ? `<a href="${setting.helpLink}" target="_blank" class="text-info ms-1"><i class="fa-solid fa-circle-question"></i></a>` : ""}
                         </label>
                         <input type="number" class="form-control setting-input"
@@ -64,13 +65,13 @@ import "../src/skin/scss/system-settings-panel.scss";
       render: (setting, value) => `
                     <div class="col-md-6 col-lg-4 mb-3">
                         <label for="${setting.name}" class="form-label small fw-bold mb-1">
-                            ${escapeHtml(resolve(setting.label))}${hint(setting)}
+                            ${escapeAttribute(resolve(setting.label))}${hint(setting)}
                             ${setting.helpLink ? `<a href="${setting.helpLink}" target="_blank" class="text-info ms-1"><i class="fa-solid fa-circle-question"></i></a>` : ""}
                         </label>
                         <input type="text" class="form-control setting-input"
                                id="${setting.name}" name="${setting.name}"
                                data-type="text"
-                               value="${escapeHtml(value || "")}"
+                               value="${escapeAttribute(value || "")}"
                                ${setting.placeholder ? `placeholder="${setting.placeholder}"` : ""}>
                     </div>
                 `,
@@ -80,12 +81,12 @@ import "../src/skin/scss/system-settings-panel.scss";
       render: (setting, value) => `
                     <div class="col-md-6 col-lg-4 mb-3">
                         <label for="${setting.name}" class="form-label small fw-bold mb-1">
-                            ${escapeHtml(resolve(setting.label))}${hint(setting)}
+                            ${escapeAttribute(resolve(setting.label))}${hint(setting)}
                         </label>
                         <input type="time" class="form-control setting-input"
                                id="${setting.name}" name="${setting.name}"
                                data-type="time"
-                               value="${escapeHtml(value || "")}">
+                               value="${escapeAttribute(value || "")}">
                     </div>
                 `,
       getValue: (el) => el.value,
@@ -94,7 +95,7 @@ import "../src/skin/scss/system-settings-panel.scss";
       render: (setting) => `
                     <div class="col-12 col-lg-6 mb-3">
                         <label for="${setting.name}" class="form-label small fw-bold mb-1">
-                            ${escapeHtml(resolve(setting.label))}${hint(setting)}
+                            ${escapeAttribute(resolve(setting.label))}${hint(setting)}
                         </label>
                         <textarea class="form-control setting-input"
                                   id="${setting.name}" name="${setting.name}"
@@ -111,13 +112,13 @@ import "../src/skin/scss/system-settings-panel.scss";
             const optValue = typeof choice === "object" ? choice.value : choice;
             const optLabel = typeof choice === "object" ? choice.label : choice;
             const selected = String(value) === String(optValue) ? "selected" : "";
-            optionsHtml += `<option value="${escapeHtml(optValue)}" ${selected}>${escapeHtml(resolve(optLabel))}</option>`;
+            optionsHtml += `<option value="${escapeAttribute(optValue)}" ${selected}>${escapeAttribute(resolve(optLabel))}</option>`;
           });
         }
         return `
                     <div class="col-md-6 col-lg-4 mb-3">
                         <label for="${setting.name}" class="form-label small fw-bold mb-1">
-                            ${escapeHtml(resolve(setting.label))}${hint(setting)}
+                            ${escapeAttribute(resolve(setting.label))}${hint(setting)}
                             ${setting.helpLink ? `<a href="${setting.helpLink}" target="_blank" class="text-muted ms-1"><i class="fa-solid fa-circle-question"></i></a>` : ""}
                         </label>
                         <select class="form-select setting-input"
@@ -143,7 +144,7 @@ import "../src/skin/scss/system-settings-panel.scss";
         return `
             <div class="col-md-6 col-lg-4 mb-3">
               <label for="${setting.name}" class="form-label small fw-bold mb-1">
-                ${escapeHtml(resolve(setting.label))}${hint(setting)}
+                ${escapeAttribute(resolve(setting.label))}${hint(setting)}
               </label>
               <div class="input-group">
                 <input type="password" class="form-control setting-input"
@@ -167,12 +168,12 @@ import "../src/skin/scss/system-settings-panel.scss";
       render: (setting) => `
             <div class="col-md-6 col-lg-4 mb-3">
               <label for="${setting.name}" class="form-label small fw-bold mb-1">
-                ${escapeHtml(resolve(setting.label))}${hint(setting)}
+                ${escapeAttribute(resolve(setting.label))}${hint(setting)}
               </label>
               <select multiple class="form-select setting-input"
                       id="${setting.name}" name="${setting.name}"
                       data-type="multiselect">
-                ${(setting.choices || []).map((c) => `<option value="${escapeHtml(String(c.value))}">${escapeHtml(c.label)}</option>`).join("")}
+                ${(setting.choices || []).map((c) => `<option value="${escapeAttribute(String(c.value))}">${escapeAttribute(c.label)}</option>`).join("")}
               </select>
             </div>
           `,
@@ -184,12 +185,12 @@ import "../src/skin/scss/system-settings-panel.scss";
       render: (setting) => `
             <div class="col-md-6 col-lg-4 mb-3">
               <label for="${setting.name}" class="form-label small fw-bold mb-1">
-                ${escapeHtml(resolve(setting.label))}${hint(setting)}
+                ${escapeAttribute(resolve(setting.label))}${hint(setting)}
               </label>
               <select multiple class="form-select setting-input"
                       id="${setting.name}" name="${setting.name}"
                       data-type="persons">
-                ${(setting.selected || []).map((p) => `<option value="${escapeHtml(String(p.id))}" selected>${escapeHtml(p.text)}</option>`).join("")}
+                ${(setting.selected || []).map((p) => `<option value="${escapeAttribute(String(p.id))}" selected>${escapeAttribute(p.text)}</option>`).join("")}
               </select>
             </div>
           `,
@@ -200,14 +201,14 @@ import "../src/skin/scss/system-settings-panel.scss";
     heading: {
       render: (setting) => {
         const button = setting.buttonLabel
-          ? `<button type="button" class="btn btn-outline-secondary btn-sm" id="${escapeHtml(setting.buttonId || "")}">
-               ${setting.buttonIcon ? `<i class="${escapeHtml(setting.buttonIcon)} me-1"></i>` : ""}${escapeHtml(resolve(setting.buttonLabel))}
+          ? `<button type="button" class="btn btn-outline-secondary btn-sm" id="${escapeAttribute(setting.buttonId || "")}">
+               ${setting.buttonIcon ? `<i class="${escapeAttribute(setting.buttonIcon)} me-1"></i>` : ""}${escapeAttribute(resolve(setting.buttonLabel))}
              </button>`
           : "";
         return `
             <div class="col-12">
               <div class="d-flex align-items-center justify-content-between mt-2 mb-3">
-                <h4 class="subheader mb-0">${escapeHtml(resolve(setting.label))}</h4>
+                <h4 class="subheader mb-0">${escapeAttribute(resolve(setting.label))}</h4>
                 ${button}
               </div>
             </div>`;
@@ -220,7 +221,7 @@ import "../src/skin/scss/system-settings-panel.scss";
       render: (setting) => `
             <div class="col-md-6 col-lg-4 mb-3">
               <label for="${setting.name}" class="form-label small fw-bold mb-1">
-                ${escapeHtml(resolve(setting.label))}${hint(setting)}
+                ${escapeAttribute(resolve(setting.label))}${hint(setting)}
               </label>
               <select class="form-select setting-input"
                       id="${setting.name}" name="${setting.name}"
@@ -236,7 +237,7 @@ import "../src/skin/scss/system-settings-panel.scss";
       render: (setting) => `
             <div class="col-md-6 col-lg-4 mb-3">
               <label for="${setting.name}" class="form-label small fw-bold mb-1">
-                ${escapeHtml(resolve(setting.label))}${hint(setting)}
+                ${escapeAttribute(resolve(setting.label))}${hint(setting)}
               </label>
               <div id="${setting.name}Control">
                 <select class="form-select setting-input"
@@ -252,12 +253,12 @@ import "../src/skin/scss/system-settings-panel.scss";
       render: (setting) => `
             <div class="col-md-6 col-lg-4 mb-3">
               <label for="${setting.name}" class="form-label small fw-bold mb-1">
-                ${escapeHtml(resolve(setting.label))}${hint(setting)}
+                ${escapeAttribute(resolve(setting.label))}${hint(setting)}
               </label>
               <select class="form-select setting-input"
                       id="${setting.name}" name="${setting.name}"
                       data-type="ajax"
-                      data-ajax-url="${escapeHtml(setting.ajaxUrl || "")}">
+                      data-ajax-url="${escapeAttribute(setting.ajaxUrl || "")}">
                 <option value="">${t("Unassigned")}</option>
               </select>
             </div>
@@ -265,14 +266,6 @@ import "../src/skin/scss/system-settings-panel.scss";
       getValue: (el) => el.value,
     },
   };
-
-  // Escape HTML for safe use in both text content and attribute values (title="...", value="...")
-  function escapeHtml(str) {
-    if (!str) return "";
-    const div = document.createElement("div");
-    div.textContent = str;
-    return div.innerHTML.replace(/"/g, "&quot;").replace(/'/g, "&#39;");
-  }
 
   // Translate a key at call-time. Falls back to the raw key if i18next is not
   // yet initialised — so labels always show something meaningful.
@@ -288,7 +281,7 @@ import "../src/skin/scss/system-settings-panel.scss";
   // A help icon beside the label; the hint shows on hover or keyboard focus.
   function hint(setting) {
     if (!setting.tooltip) return "";
-    const text = escapeHtml(resolve(setting.tooltip));
+    const text = escapeAttribute(resolve(setting.tooltip));
     return `<span class="text-muted ms-1 setting-hint" tabindex="0" role="note" aria-label="${text}" data-bs-toggle="tooltip" data-bs-placement="top" title="${text}"><i class="fa-solid fa-circle-question"></i></span>`;
   }
 
@@ -591,7 +584,7 @@ import "../src/skin/scss/system-settings-panel.scss";
           .map(
             (p, i) =>
               `<button type="button" class="btn btn-sm btn-outline-primary preset-btn" data-preset-index="${i}">
-                ${p.icon ? `<i class="${p.icon} me-1"></i>` : ""}${escapeHtml(p.label)}
+                ${p.icon ? `<i class="${p.icon} me-1"></i>` : ""}${escapeAttribute(p.label)}
               </button>`,
           )
           .join("");
@@ -808,7 +801,7 @@ import "../src/skin/scss/system-settings-panel.scss";
         })
         .catch((error) => {
           if (window.CRM?.notify) {
-            window.CRM.notify(error.userMessage ? escapeHtml(error.userMessage) : t("Failed to save settings"), {
+            window.CRM.notify(error.userMessage ? escapeAttribute(error.userMessage) : t("Failed to save settings"), {
               type: "error",
               delay: 5000,
             });

@@ -17,9 +17,15 @@ test('a list equal to locales.json passes, in any order', () => {
 });
 
 test('a locale added to locales.json but not the SQL fails', () => {
-    const found = compare(upgradeLocaleCodes(sqlWith(['en_US', 'de_DE'])), shipped);
+    const found = compare(upgradeLocaleCodes(sqlWith(['en_US', 'de_DE'])), shipped, []);
     assert.strictEqual(found.length, 1);
     assert.match(found[0], /'sw' is in src\/locale\/locales.json but missing/);
+    assert.match(found[0], /POST_FREEZE_LOCALES/);
+});
+
+test('a post-freeze locale missing from the SQL passes', () => {
+    const withFreeze = [...shipped, 'fr_CA'];
+    assert.deepStrictEqual(compare(upgradeLocaleCodes(sqlWith(['en_US', 'de_DE', 'sw'])), withFreeze, ['fr_CA']), []);
 });
 
 test('a code the SQL keeps after locales.json dropped it fails, and so does a repeat', () => {

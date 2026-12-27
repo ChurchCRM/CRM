@@ -9,6 +9,7 @@ use ChurchCRM\Service\DepositService;
 use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Utils\CsvExporter;
 use ChurchCRM\Slim\Middleware\Api\DepositMiddleware;
+use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\InputSanitizationMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\FinanceRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\RequestParameterValidationMiddleware;
@@ -193,7 +194,8 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
      *     @OA\Response(response=200, description="Updated deposit object"),
      *     @OA\Response(response=400, description="Invalid or missing deposit type, or depositDate is not an ISO date (YYYY-MM-DD)"),
      *     @OA\Response(response=401, description="Unauthorized"),
-     *     @OA\Response(response=403, description="Finance role required")
+     *     @OA\Response(response=403, description="Finance role required"),
+     *     @OA\Response(response=409, description="depositClosed is false for a closed deposit; reopen it through /deposits/{id}/reopen")
      * )
      */
     $group->post('/{id:[0-9]+}', function (Request $request, Response $response, array $args): Response {
@@ -206,15 +208,53 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
                 (string) ($input['depositComment'] ?? ''),
                 (string) ($input['depositDate'] ?? ''),
                 (int) $deposit->getId(),
-                filter_var($input['depositClosed'] ?? false, FILTER_VALIDATE_BOOLEAN)
+                isset($input['depositClosed']) ? filter_var($input['depositClosed'], FILTER_VALIDATE_BOOLEAN) : null
             );
-        } catch (\InvalidArgumentException $e) {
+        } catch (\InvalidArgumentException | \UnexpectedValueException $e) {
             return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400);
+        } catch (\DomainException $e) {
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 409);
         }
         $deposit->reload();
         return SlimUtils::renderJSON($response, $deposit->toArray());
     })->add(new InputSanitizationMiddleware(['depositComment' => 'text']))
       ->add(new RequestParameterValidationMiddleware(enums: ['depositType' => ['Bank', 'CreditCard', 'BankDraft']]))
+      ->add(DepositMiddleware::class);
+
+    /**
+     * @OA\Post(
+     *     path="/deposits/{id}/reopen",
+     *     summary="Reopen a closed deposit so its payments can be corrected; the reason goes to the deposit history (Finance role required)",
+     *     tags={"Finance"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\RequestBody(required=true,
+     *         @OA\JsonContent(
+     *             required={"reason"},
+     *             @OA\Property(property="reason", type="string")
+     *         )
+     *     ),
+     *     @OA\Response(response=200, description="Reopened deposit object"),
+     *     @OA\Response(response=400, description="Reason is missing or blank"),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=403, description="Finance role required"),
+     *     @OA\Response(response=404, description="Deposit not found"),
+     *     @OA\Response(response=409, description="Deposit is already open")
+     * )
+     */
+    $group->post('/{id:[0-9]+}/reopen', function (Request $request, Response $response, array $args): Response {
+        $deposit = $request->getAttribute('deposit');
+        try {
+            (new DepositService())->reopenDeposit((int) $deposit->getId(), (string) ($request->getParsedBody()['reason'] ?? ''));
+        } catch (\InvalidArgumentException | \UnexpectedValueException $e) {
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400);
+        } catch (\DomainException $e) {
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 409);
+        }
+        $deposit->reload();
+        return SlimUtils::renderJSON($response, $deposit->toArray());
+    })->add(new InputSanitizationMiddleware(['reason' => 'text']))
+      ->add(new CSRFMiddleware())
       ->add(DepositMiddleware::class);
 
     /**
@@ -292,7 +332,7 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
     $group->get('/csv', function (Request $request, Response $response, array $args): Response {
         $queryParams  = $request->getQueryParams();
         $idsParam     = $queryParams['ids'] ?? '';
-        $ids          = array_filter(array_map('intval', explode(',', $idsParam)), fn(int $id): bool => $id > 0);
+        $ids          = array_filter(array_map(intval(...), explode(',', $idsParam)), fn(int $id): bool => $id > 0);
 
         if (empty($ids)) {
             return SlimUtils::renderErrorJSON($response, gettext('No valid deposit IDs provided'), [], 400);
@@ -307,7 +347,7 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
 
         $filename = 'ChurchCRM-Deposits-' . date(SystemConfig::getValue('sDateFilenameFormat')) . '.csv';
         // Headers defined once in DepositService::EXPORT_HEADERS — all CSV endpoints share this list
-        $headers  = array_map('gettext', DepositService::EXPORT_HEADERS);
+        $headers  = array_map(gettext(...), DepositService::EXPORT_HEADERS);
 
         $exporter = new CsvExporter();
         $exporter->insertHeaders($headers);
@@ -347,7 +387,7 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
         }
 
         $filename = 'ChurchCRM-Deposit-' . $id . '-' . date(SystemConfig::getValue('sDateFilenameFormat')) . '.csv';
-        $headers  = array_map('gettext', DepositService::EXPORT_HEADERS);
+        $headers  = array_map(gettext(...), DepositService::EXPORT_HEADERS);
 
         $exporter = new CsvExporter();
         $exporter->insertHeaders($headers);
@@ -372,11 +412,20 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
      *     @OA\Response(response=200, description="Deposit deleted successfully"),
      *     @OA\Response(response=401, description="Unauthorized"),
-     *     @OA\Response(response=403, description="Finance role required")
+     *     @OA\Response(response=403, description="Finance role required"),
+     *     @OA\Response(response=409, description="Deposit is closed")
      * )
      */
     $group->delete('/{id:[0-9]+}', function (Request $request, Response $response, array $args): Response {
-        $request->getAttribute('deposit')->delete();
+        $deposit = $request->getAttribute('deposit');
+        if ($deposit->getClosed()) {
+            return SlimUtils::renderErrorJSON($response, gettext('Cannot delete a closed deposit'), [], 409);
+        }
+        try {
+            $deposit->delete();
+        } catch (\UnexpectedValueException $e) {
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400);
+        }
         return SlimUtils::renderSuccessJSON($response);
     })->add(DepositMiddleware::class);
 

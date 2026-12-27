@@ -14,15 +14,18 @@ use ChurchCRM\PhotoInterface;
 use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
 use ChurchCRM\Service\CustomFieldService;
+use ChurchCRM\Service\DirectoryListingService;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
 use ChurchCRM\Service\FinanceAuditService;
 use ChurchCRM\Service\GivingAttributionService;
 use ChurchCRM\Service\GradeService;
 use ChurchCRM\Service\GroupService;
 use ChurchCRM\Service\PersonDeletionService;
+use ChurchCRM\Service\PropertyService;
 use ChurchCRM\Service\UserService;
-use ChurchCRM\Utils\DateTimeUtils;
+use ChurchCRM\Utils\AnnualDate;
 use ChurchCRM\Utils\CustomFieldUtils;
+use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\EmailAddress;
 use ChurchCRM\Utils\GeoUtils;
 use ChurchCRM\Utils\LoggerUtils;
@@ -121,6 +124,11 @@ class Person extends BasePerson implements PhotoInterface
         return $this->getFlags() === 1 || empty($this->getBirthYear());
     }
 
+    public function getVisibleBirthYear(User $viewer): ?int
+    {
+        return $viewer->isEditRecordsEnabled() || !$this->hideAge() ? $this->getBirthYear() : null;
+    }
+
     public function isDeceased(): bool
     {
         return !empty($this->getDateDeceased());
@@ -170,25 +178,114 @@ class Person extends BasePerson implements PhotoInterface
 
             // '!' keeps the current time of day out, so an age measured from
             // midnight 'today' counts the birthday itself.
-            return \DateTimeImmutable::createFromFormat('!Y-m-d', $birthYear . '-' . $this->getBirthMonth() . '-' . $this->getBirthDay());
+            return \DateTimeImmutable::createFromFormat('!Y-m-d', $birthYear . '-' . $this->getBirthMonth() . '-' . $this->getBirthDay(), DateTimeUtils::getConfiguredTimezone());
         }
 
         return null;
     }
 
-    /**
-     * Same month and day rule as the Today's Birthdays counter: a 29 February
-     * birthday only matches in a leap year.
-     */
+    private function birthdayAnnualDate(): AnnualDate
+    {
+        return new AnnualDate((int) $this->getBirthMonth(), (int) $this->getBirthDay(), (int) $this->getBirthYear());
+    }
+
+    private static function startOfToday(): \DateTimeImmutable
+    {
+        return \DateTimeImmutable::createFromMutable(DateTimeUtils::getStartOfToday());
+    }
+
+    /** True on the day the birthday is observed (see AnnualDate for February 29). */
     public function isBirthdayToday(?\DateTimeInterface $today = null): bool
     {
-        if (empty($this->getBirthMonth()) || empty($this->getBirthDay())) {
-            return false;
-        }
-        $today ??= new \DateTimeImmutable('today');
+        return $this->birthdayAnnualDate()->isToday($today);
+    }
 
-        return (int) $this->getBirthMonth() === (int) $today->format('n')
-            && (int) $this->getBirthDay() === (int) $today->format('j');
+    public function getBirthdayOccurrence(int $year): ?\DateTimeImmutable
+    {
+        return $this->birthdayAnnualDate()->occurrenceInYear($year);
+    }
+
+    /** Signed days to the observed birthday: 0 today, positive upcoming, negative recent; null without a birth month/day. */
+    public function getDaysUntilBirthday(?\DateTimeInterface $today = null): ?int
+    {
+        return $this->birthdayAnnualDate()->daysUntil($today);
+    }
+
+    /** The "turning N" label for the birthday observed in $year: occurrence year minus birth year. Not getAge(). */
+    public function getAgeTurningOnOccurrence(int $year): ?int
+    {
+        return $this->hideAge() ? null : $this->birthdayAnnualDate()->yearsOnOccurrence($year);
+    }
+
+    private function deathAnniversaryAnnualDate(): AnnualDate
+    {
+        return AnnualDate::fromDate($this->getDateDeceased());
+    }
+
+    /** The observed death anniversary in $year; null before the death year, and in years it is not observed. */
+    public function getDeathAnniversaryOccurrence(int $year): ?\DateTimeImmutable
+    {
+        $annual = $this->deathAnniversaryAnnualDate();
+        if ($annual->getYear() === null || $year < $annual->getYear()) {
+            return null;
+        }
+
+        return $annual->occurrenceInYear($year);
+    }
+
+    public function isDeathAnniversaryToday(?\DateTimeInterface $today = null): bool
+    {
+        return $this->deathAnniversaryAnnualDate()->isToday($today);
+    }
+
+    public function getDaysUntilDeathAnniversary(?\DateTimeInterface $today = null): ?int
+    {
+        return $this->deathAnniversaryAnnualDate()->daysUntil($today);
+    }
+
+    private function membershipAnniversaryAnnualDate(): AnnualDate
+    {
+        return AnnualDate::fromDate($this->getMembershipDate());
+    }
+
+    public function getMembershipAnniversaryOccurrence(int $year): ?\DateTimeImmutable
+    {
+        return $this->membershipAnniversaryAnnualDate()->occurrenceInYear($year);
+    }
+
+    public function isMembershipAnniversaryToday(?\DateTimeInterface $today = null): bool
+    {
+        return $this->membershipAnniversaryAnnualDate()->isToday($today);
+    }
+
+    public function getDaysUntilMembershipAnniversary(?\DateTimeInterface $today = null): ?int
+    {
+        return $this->membershipAnniversaryAnnualDate()->daysUntil($today);
+    }
+
+    /** Days since the friend date; null without one or when it is in the future. */
+    public function getDaysSinceFriendDate(?\DateTimeInterface $today = null): ?int
+    {
+        $friendDate = $this->getFriendDate();
+        if (empty($friendDate)) {
+            return null;
+        }
+        $friend = \DateTimeImmutable::createFromFormat('!Y-n-j', $friendDate->format('Y-n-j'), DateTimeUtils::getConfiguredTimezone());
+        $interval = MiscUtils::ageOn($friend, $today ?? self::startOfToday());
+
+        return $interval?->days;
+    }
+
+    /** Completed years as a friend; null without a friend date or when it is in the future. */
+    public function getFriendYears(?\DateTimeInterface $today = null): ?int
+    {
+        $friendDate = $this->getFriendDate();
+        if (empty($friendDate)) {
+            return null;
+        }
+        $friend = \DateTimeImmutable::createFromFormat('!Y-n-j', $friendDate->format('Y-n-j'), DateTimeUtils::getConfiguredTimezone());
+
+        return MiscUtils::ageOn($friend, $today ?? self::startOfToday())?->y;
     }
 
     /** Days from today to the next birthday, or null when none falls within $within days. */
@@ -308,6 +405,10 @@ class Person extends BasePerson implements PhotoInterface
     {
         $this->hookDataSnapshot = null;
 
+        if ($this->isColumnModified(PersonTableMap::COL_PER_FAM_ID)) {
+            DirectoryListingService::keepCopiesHidden($this, $con);
+        }
+
         if (HookManager::hasAction(Hooks::PERSON_UPDATED)) {
             $row = PersonQuery::create()
                 ->filterById((int) $this->getId())
@@ -361,12 +462,12 @@ class Person extends BasePerson implements PhotoInterface
 
         switch ($type) {
             case 'create':
-                $note->setText(gettext('Created'));
+                $note->setText(Note::CREATED);
                 $note->setEnteredBy($this->getEnteredBy());
                 $note->setDateEntered($this->getDateEntered());
                 break;
             case 'edit':
-                $note->setText(gettext('Updated'));
+                $note->setText(Note::UPDATED);
                 $note->setEnteredBy($this->getEditedBy());
                 $note->setDateEntered($this->getDateLastEdited());
                 break;
@@ -601,7 +702,7 @@ class Person extends BasePerson implements PhotoInterface
         if (AuthenticationManager::getCurrentUser()->isDeleteRecordsEnabled()) {
             if ($this->getPhoto()->delete()) {
                 $note = new Note();
-                $note->setText(gettext('Profile Image Deleted'));
+                $note->setText(Note::PROFILE_IMAGE_DELETED);
                 $note->setType('photo');
                 $note->setEntered(AuthenticationManager::getCurrentUser()->getId());
                 $note->setPerId($this->getId());
@@ -647,7 +748,7 @@ class Person extends BasePerson implements PhotoInterface
     {
         $editorId ??= AuthenticationManager::getCurrentUser()->getId();
         $note = new Note();
-        $note->setText(gettext('Profile Image uploaded'));
+        $note->setText(Note::PROFILE_IMAGE_UPLOADED);
         $note->setType('photo');
         $note->setEntered($editorId);
         $this->getPhoto()->setImageFromBase64($base64);
@@ -862,7 +963,7 @@ class Person extends BasePerson implements PhotoInterface
         if ($obj->count() > 0) {
             $groupService = new GroupService();
             foreach ($obj as $group2roleP2g2r) {
-                $groupService->removeUserFromGroup($group2roleP2g2r->getGroupId(), $group2roleP2g2r->getPersonId());
+                $groupService->removeUserFromGroup($group2roleP2g2r->getGroupId(), $group2roleP2g2r->getPersonId(), $con);
             }
         }
 
@@ -871,20 +972,15 @@ class Person extends BasePerson implements PhotoInterface
             $perCustom->delete($con);
         }
 
+        // Onboarding answers go with the person; an upgraded database has no cascading foreign key for them.
+        WhyCameQuery::create()->filterByPerId($this->getId())->delete($con);
+
         $user = UserQuery::create()->findPk($this->getId(), $con);
         if ($user !== null) {
             $user->delete($con);
         }
 
-        // Onboarding answers are profile data rather than protected history.
-        // The legacy whycame_why table has no physical FK on person_per.
-        \ChurchCRM\model\ChurchCRM\WhyCameQuery::create()->filterByPerId($this->getId())->delete($con);
-
-        PropertyQuery::create()
-            ->filterByProClass('p')
-            ->useRecordPropertyQuery()
-            ->filterByRecordId($this->getId())
-            ->delete($con);
+        PropertyService::deleteAssignments(PropertyService::CLASS_PERSON, (int) $this->getId(), $con ?? Propel::getWriteConnection(PersonTableMap::DATABASE_NAME));
 
         NoteQuery::create()->filterByPerson($this)->delete($con);
 
@@ -1064,7 +1160,7 @@ class Person extends BasePerson implements PhotoInterface
         if (!$birthDate instanceof \DateTimeImmutable || $this->hideAge()) {
             return false;
         }
-        $now = $date === null ? new \DateTimeImmutable('today') : \DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+        $now = $date === null ? self::startOfToday() : \DateTimeImmutable::createFromFormat('!Y-m-d', $date, DateTimeUtils::getConfiguredTimezone());
 
         if (!$now instanceof \DateTimeImmutable) {
             return false;
@@ -1102,7 +1198,7 @@ class Person extends BasePerson implements PhotoInterface
             return null;
         }
 
-        return MiscUtils::ageOn($birthDate, new \DateTimeImmutable('today'))?->y;
+        return MiscUtils::ageOn($birthDate, self::startOfToday())?->y;
     }
 
     public function getFullNameWithAge(): string
@@ -1240,7 +1336,7 @@ class Person extends BasePerson implements PhotoInterface
 
     public function getResolvedHomePhone(): string
     {
-        if (!empty(parent::getHomePhone())) {
+        if (trim((string) parent::getHomePhone()) !== '') {
             return parent::getHomePhone();
         }
         $family = $this->getFamily();

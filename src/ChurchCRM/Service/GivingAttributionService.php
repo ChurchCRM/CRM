@@ -9,6 +9,7 @@ use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Utils\FiscalYearUtils;
+use ChurchCRM\Utils\TransactionConflict;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 
@@ -17,12 +18,12 @@ use Propel\Runtime\Propel;
  * (#9313, A31, I5). Every change updates the rows in place, keeps
  * plg_EditedBy, and writes one finance audit entry per group.
  */
-final class GivingAttributionService
+final readonly class GivingAttributionService
 {
-    public const ACTION_CHANGE = 'attribution.change';
-    public const ACTION_FAMILY_MERGE = 'attribution.family-merge';
-    public const ACTION_FAMILY_CHANGE = 'attribution.family-change';
-    public const ACTION_PERSON_DELETED = 'attribution.person-deleted';
+    public const string ACTION_CHANGE = 'attribution.change';
+    public const string ACTION_FAMILY_MERGE = 'attribution.family-merge';
+    public const string ACTION_FAMILY_CHANGE = 'attribution.family-change';
+    public const string ACTION_PERSON_DELETED = 'attribution.person-deleted';
 
     private FinanceAuditService $audit;
 
@@ -47,7 +48,7 @@ final class GivingAttributionService
     public function reattribute(string $groupKey, ?int $personId, ?int $familyId): void
     {
         $con = $this->connection();
-        $con->transaction(function () use ($groupKey, $personId, $familyId, $con): void {
+        TransactionConflict::retry($con, function () use ($groupKey, $personId, $familyId, $con): void {
             [$personId, $familyId] = $this->resolve($personId, $familyId, $con);
             $rows = PledgeQuery::create()->filterByGroupKey($groupKey)->orderById()->lockForUpdate()->find($con);
             if ($rows->count() === 0) {
@@ -69,12 +70,21 @@ final class GivingAttributionService
      * person credits included: the source family is being merged away.
      *
      * @return int rows moved
+     *
+     * @throws \UnexpectedValueException when the target family does not exist
      */
     public function moveFamilyDonations(int $fromFamilyId, int $toFamilyId): int
     {
         $con = $this->connection();
 
-        return $con->transaction(function () use ($fromFamilyId, $toFamilyId, $con): int {
+        return TransactionConflict::retry($con, function () use ($fromFamilyId, $toFamilyId, $con): int {
+            // Family row before the pledge rows: the order a family merge and
+            // family delete lock, so this write waits instead of deadlocking.
+            PersonDeletionService::lockFamily($toFamilyId, $con);
+            if (!FamilyQuery::create()->filterById($toFamilyId)->exists($con)) {
+                throw new \UnexpectedValueException(gettext('Target family not found'));
+            }
+            FinanceAuditService::lockActor($this->actorPersonId, $con);
             $rows = PledgeQuery::create()->filterByFamId($fromFamilyId)->orderById()->lockForUpdate()->find($con);
             foreach ($this->byGroup($rows) as $groupKey => $groupRows) {
                 $this->rewrite($groupKey, $groupRows, self::ACTION_FAMILY_MERGE, null, $toFamilyId, $con, keepPerson: true);
@@ -124,8 +134,8 @@ final class GivingAttributionService
     {
         $con = $this->connection();
 
-        return $con->transaction(function () use ($person, $oldFamilyId, $newFamilyId, $con): int {
-            if (PledgeWriter::lockDonor((int) $person->getId(), $con) !== $newFamilyId || $newFamilyId === $oldFamilyId) {
+        return TransactionConflict::retry($con, function () use ($person, $oldFamilyId, $newFamilyId, $con): int {
+            if (PledgeWriter::lockDonor((int) $person->getId(), $con, $this->actorPersonId) !== $newFamilyId || $newFamilyId === $oldFamilyId) {
                 throw new \UnexpectedValueException(gettext('This person just moved to another family. Try again.'));
             }
             $rows = $this->currentYearRowsInFamily($person, $oldFamilyId, $con);
@@ -163,7 +173,7 @@ final class GivingAttributionService
     {
         $rows = PledgeQuery::create()->filterByPerId($personId)->orderById()->lockForUpdate()->find($con);
         foreach ($this->byGroup($rows) as $groupKey => $groupRows) {
-            $before = array_map([FinanceAuditService::class, 'snapshotRow'], iterator_to_array($groupRows));
+            $before = array_map(FinanceAuditService::snapshotRow(...), iterator_to_array($groupRows));
             foreach ($groupRows as $row) {
                 if ($row->getFamId() === null) {
                     $row->delete($con);
@@ -177,12 +187,15 @@ final class GivingAttributionService
     }
 
     /**
+     * Locks the family and person credited, then the acting person, before the group's rows
+     * (FinanceAuditService::lockActor() has the order).
+     *
      * @return array{0: ?int, 1: ?int}
      */
     private function resolve(?int $personId, ?int $familyId, ConnectionInterface $con): array
     {
         if ($personId !== null) {
-            $personFamily = PledgeWriter::lockDonor($personId, $con);
+            $personFamily = PledgeWriter::lockDonor($personId, $con, $this->actorPersonId);
             if ($familyId !== null && $familyId !== $personFamily) {
                 throw new \UnexpectedValueException(gettext('The person giving is not in that family.'));
             }
@@ -192,6 +205,7 @@ final class GivingAttributionService
         if ($familyId !== null && FamilyQuery::create()->filterById($familyId)->lockForUpdate()->select(['Id'])->findOne($con) === null) {
             throw new \UnexpectedValueException(gettext('Family not found'));
         }
+        FinanceAuditService::lockActor($this->actorPersonId, $con);
 
         return [null, $familyId];
     }

@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { totp } from "../../../support/totp";
+
 /**
  * This spec runs against a throwaway user it creates and deletes, never a
  * seeded account. It used to sign in as the seeded `standard` user, and
@@ -19,6 +21,9 @@ describe("A password change ends the account's other sessions", () => {
     const PERSON_ID = 26;
     const FIRST_PASSWORD = "Harbor!Lantern-26";
     const NEW_PASSWORD = "Quiver#Meadow-74x";
+    const RESET_PASSWORD = "Copper!Willow-38k";
+    const PENDING_RESET_PASSWORD = "Garnet#Thistle-52q";
+    const PORTAL_PASSWORD = "Saffron!Harbor-61z";
 
     let loginName;
 
@@ -34,6 +39,22 @@ describe("A password change ends the account's other sessions", () => {
         cy.get("input[name=Password]").type(password + "{enter}");
         cy.expectStaffSignedIn();
         return cy.getCookies();
+    };
+
+    const restoreSession = (cookies) => {
+        cy.clearCookies();
+        cookies.forEach(({ name, value, path, domain, httpOnly, secure, sameSite }) =>
+            cy.setCookie(name, value, { path, domain, httpOnly, secure, sameSite }),
+        );
+    };
+
+    const adminReset = (newPassword) => {
+        cy.setupAdminSession({ forceLogin: true });
+        cy.visit(`admin/system/user/${PERSON_ID}/changePassword`);
+        cy.get("#NewPassword1").type(newPassword);
+        cy.get("#NewPassword2").type(newPassword);
+        cy.get("#NewPassword1").closest("form").submit();
+        cy.contains("Password Change Successful");
     };
 
     const changePassword = (oldPassword, newPassword) => {
@@ -93,5 +114,58 @@ describe("A password change ends the account's other sessions", () => {
             cy.visit("/account/password");
             cy.url().should("contain", "/session/begin");
         });
+    });
+
+    it("ends the user's session when an admin resets the password", () => {
+        signIn(loginName, NEW_PASSWORD).then((userSession) => {
+            adminReset(RESET_PASSWORD);
+            restoreSession(userSession);
+            cy.visit("/account/password");
+            cy.url().should("contain", "/session/begin");
+        });
+    });
+
+    it("sends a sign-in waiting for its two-factor code back when the password changes", () => {
+        let secret;
+        signIn(loginName, RESET_PASSWORD);
+        cy.request({ method: "POST", url: "/api/user/current/refresh2fasecret", headers: { "content-type": "application/json" } }).then(({ body }) => {
+            secret = body.TwoFASecret;
+        });
+        cy.then(() => totp(secret))
+            .then((enrollmentCode) =>
+                cy.request({ method: "POST", url: "/api/user/current/test2FAEnrollmentCode", body: { enrollmentCode }, headers: { "content-type": "application/json" } }),
+            )
+            .its("body.IsEnrollmentCodeValid")
+            .should("eq", true);
+
+        cy.clearCookies();
+        cy.visit("/session/begin");
+        cy.get("input[name=User]").type(loginName);
+        cy.get("input[name=Password]").type(`${RESET_PASSWORD}{enter}`);
+        cy.url().should("include", "/session/two-factor");
+        cy.getCookies().then((pendingSignIn) => {
+            adminReset(PENDING_RESET_PASSWORD);
+            restoreSession(pendingSignIn);
+            cy.visit("/session/two-factor");
+            cy.then(() => totp(secret)).then((code) => cy.get("#TwoFACode").type(`${code}{enter}`));
+            cy.url().should("contain", "/session/begin");
+            cy.visit("/account/password");
+            cy.url().should("contain", "/session/begin");
+        });
+    });
+
+    it("keeps the session that changes the password in the portal", () => {
+        cy.makePrivateAdminAPICall("POST", `/admin/api/user/${PERSON_ID}/disableTwoFactor`, null, 200);
+        signIn(loginName, PENDING_RESET_PASSWORD);
+        cy.visit("/portal/profile/password");
+        cy.get("#OldPassword").type(PENDING_RESET_PASSWORD);
+        cy.get("#NewPassword1").type(PORTAL_PASSWORD);
+        cy.get("#NewPassword2").type(PORTAL_PASSWORD);
+        cy.get("#passwordChangeForm").submit();
+        cy.contains("Your password has been updated successfully.");
+
+        cy.visit("/portal/profile/password");
+        cy.url().should("contain", "/portal/profile/password");
+        cy.get("#passwordChangeForm").should("exist");
     });
 });

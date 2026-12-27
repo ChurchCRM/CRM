@@ -39,7 +39,7 @@ const submitPersonEditor = (url, changes, user) =>
  * `fields` filled in. Yields the new person's id.
  */
 export const createPersonInEditor = (fields) =>
-    submitPersonEditor("/PersonEditor.php", fields, null).then((resp) => {
+    submitPersonEditor("/people/person/new", fields, null).then((resp) => {
         expect(resp.status, "person editor saved").to.eq(302);
         const id = Number(String(resp.headers.location).match(/\/people\/view\/(\d+)/)?.[1]);
         expect(id, `new person id from ${resp.headers.location}`).to.be.greaterThan(0);
@@ -52,4 +52,4 @@ export const createPersonInEditor = (fields) =>
  * false. Yields the response: a 302 to the person page when it saved.
  */
 export const savePersonEditor = (personId, changes, user = null) =>
-    submitPersonEditor(`/PersonEditor.php?PersonID=${personId}`, changes, user);
+    submitPersonEditor(`/people/person/${personId}/edit`, changes, user);

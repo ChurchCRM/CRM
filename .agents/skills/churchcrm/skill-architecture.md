@@ -21,7 +21,7 @@ One rule lives in one file. Other files link. Do not copy catalogs from `src/`.
 - Card: one topic, keep it short
 - Command: `.claude/commands/*.md` is a pointer
 - Evidence: `src/`, `package.json`, `src/locale/locales.json`, `DEVELOPING.md`
-- Named headings that `CLAUDE.md` links to must keep those names
+- Named headings that `AGENTS.md` links to must keep those names
 
 A durable gotcha that cannot be read from one source file stays on the card as a short rule (EditSelf exclusive, CSRF on a Slim group, plugin registry constant). Do not append `learned:` essays. If the rule changed, replace the sentence.
 

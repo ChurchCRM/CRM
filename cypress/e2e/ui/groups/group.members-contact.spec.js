@@ -7,7 +7,7 @@ describe("Group member contact details (#1827)", () => {
     let savedHideAddress;
 
     function createMember(name, contact) {
-        cy.visit("/PersonEditor.php");
+        cy.visit("/people/person/new");
         return cy.get("#personEditor").then(($form) => {
             const body = new URLSearchParams(new FormData($form[0]));
             Object.entries({
@@ -125,6 +125,8 @@ describe("Group member contact details (#1827)", () => {
                 const member = response.body.Person2group2roleP2g2rs.find((m) => m.Person.FirstName === "Personal");
                 member.Person.Address = address;
                 member.Person.HomePhone = '123" data-contact-injection="true';
+                member.Person.CellPhone = '456" data-contact-injection="true';
+                member.Person.Email = 'a@b.com" data-contact-injection="true';
             });
         }).as("contacts");
         cy.viewport(1440, 1000);

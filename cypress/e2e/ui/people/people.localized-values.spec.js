@@ -41,4 +41,20 @@ describe("People pages in a non-English language", () => {
             .and("not.contain.text", "NaN")
             .and("not.contain.text", "November");
     });
+
+    it("translates the classification on the cart-to-event page", () => {
+        cy.setupAdminSession({ forceLogin: true });
+        // Person 2 is a stock member; the cart page renders its classification.
+        cy.makePrivateAdminAPICall("POST", "/api/cart/", { Persons: [2] }, [200, 201]);
+        cy.visit("/event/cart-to-event");
+        // "Member" is seeded in list_lst and translated in Arabic.
+        cy.get("tbody tr").should("contain.text", "الأعضاء").and("not.contain.text", "Member");
+    });
+
+    it("translates the classification on the cart-to-group page", () => {
+        cy.setupAdminSession({ forceLogin: true });
+        cy.makePrivateAdminAPICall("POST", "/api/cart/", { Persons: [2] }, [200, 201]);
+        cy.visit("/groups/cart/add");
+        cy.get("tbody tr").should("contain.text", "الأعضاء").and("not.contain.text", "Member");
+    });
 });

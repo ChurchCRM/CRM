@@ -2,6 +2,7 @@
 
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\CSRFUtils;
+use ChurchCRM\Utils\CustomFieldUtils;
 use ChurchCRM\Utils\InputUtils;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
@@ -9,7 +10,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 $defaultSecurity = (int) array_search('bAll', $securityOptions, true);
 $securitySelect = static function (int $selected) use ($securityOptions): void {
     foreach ($securityOptions as $optionId => $optionName) {
-        echo '<option value="' . (int) $optionId . '"' . ($optionId === $selected ? ' selected' : '') . '>' . InputUtils::escapeHTML($optionName) . '</option>';
+        $label = CustomFieldUtils::securityOptionLabel($optionName);
+        echo '<option value="' . (int) $optionId . '"' . ($optionId === $selected ? ' selected' : '') . '>' . InputUtils::escapeHTML($label) . '</option>';
     }
 };
 ?>
@@ -81,8 +83,9 @@ $securitySelect = static function (int $selected) use ($securityOptions): void {
                 </h5>
                 <span class="badge bg-info text-white ms-auto"><?= count($fields) ?> <?= gettext('fields') ?></span>
             </div>
-            <div class="card-body overflow-visible">
-                    <table class="table table-hover table-sm">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-sm card-table mb-0 custom-fields-table">
                         <thead>
                             <tr>
                                 <th><?= gettext('Type') ?></th>
@@ -109,6 +112,9 @@ $securitySelect = static function (int $selected) use ($securityOptions): void {
                             <?php if (isset($errors[$id]['name'])) : ?>
                                 <small class="text-danger d-block mt-1"><?= InputUtils::escapeHTML($errors[$id]['name']) ?></small>
                             <?php endif; ?>
+                            <?php if ($field['invalidColumn'] ?? false) : ?>
+                                <small class="text-danger d-block mt-1"><?= gettext('This field is damaged: its stored format is not recognized, so it is not shown in the editors. Its saved values are unchanged.') ?></small>
+                            <?php endif; ?>
                         </td>
                         <td>
                             <?php if ($field['typeId'] === 9) : ?>
@@ -120,6 +126,8 @@ $securitySelect = static function (int $selected) use ($securityOptions): void {
                                 </select>
                                 <?php if (isset($errors[$id]['special'])) : ?>
                                     <small class="text-danger d-block mt-1"><?= InputUtils::escapeHTML($errors[$id]['special']) ?></small>
+                                <?php elseif (!isset($groups[$field['special']])) : ?>
+                                    <small class="text-warning d-block mt-1 js-needs-group"><?= gettext('This field has no group. Select one to use it.') ?></small>
                                 <?php endif; ?>
                             <?php elseif ($field['typeId'] === 12) : ?>
                                 <a href="<?= InputUtils::escapeAttribute($sRootPath . '/admin/system/options?mode=' . $listMode . '&ListID=' . $field['special']) ?>" target="_blank"><?= gettext('Edit List Options') ?></a>
@@ -145,6 +153,14 @@ $securitySelect = static function (int $selected) use ($securityOptions): void {
                                     <?php if (!$isFirst || !$isLast) : ?>
                                         <div class="dropdown-divider"></div>
                                     <?php endif; ?>
+                                    <?php if ($field['invalidColumn'] ?? false) : ?>
+                                        <button type="button" class="dropdown-item js-repair-field"
+                                            data-field-name="<?= InputUtils::escapeAttribute($field['name']) ?>"
+                                            data-field-id="<?= InputUtils::escapeAttribute($id) ?>">
+                                            <i class="fa-solid fa-wrench me-2"></i><?= gettext('Repair') ?>
+                                        </button>
+                                        <div class="dropdown-divider"></div>
+                                    <?php endif; ?>
                                     <button type="button" class="dropdown-item text-danger js-delete-field"
                                         data-field-name="<?= InputUtils::escapeAttribute($field['name']) ?>"
                                         data-field-id="<?= InputUtils::escapeAttribute($id) ?>">
@@ -158,6 +174,7 @@ $securitySelect = static function (int $selected) use ($securityOptions): void {
 
                         </tbody>
                     </table>
+                </div>
             </div>
         </div>
         <div class="d-flex justify-content-center my-3">

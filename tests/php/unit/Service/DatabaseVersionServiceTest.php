@@ -19,6 +19,7 @@ Assert::contains('Your database (MySQL 5.7.44) is older than ChurchCRM can insta
 Assert::contains('MySQL 8.0', DatabaseVersionService::getBlockMessage('5.7.44'));
 Assert::contains('MariaDB 10.6', DatabaseVersionService::getBlockMessage('5.7.44'));
 Assert::contains('unchanged', DatabaseVersionService::getBlockMessage('5.7.44'));
+Assert::contains('Ask your host for MySQL 8.4+ or MariaDB 10.11+, the recommended versions.', DatabaseVersionService::getBlockMessage('5.7.44'));
 
 Assert::false(DatabaseVersionService::check('7.9.0')['allowed']);
 Assert::null(DatabaseVersionService::getSecurityRiskMessage('7.9.0'));

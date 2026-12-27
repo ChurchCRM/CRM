@@ -10,10 +10,13 @@ use ChurchCRM\model\ChurchCRM\GroupPropMasterQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\VolunteerAssignment;
 use ChurchCRM\model\ChurchCRM\VolunteerPositionQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerQualification;
 use ChurchCRM\Portal\Auth\LoginAsPerson;
+use ChurchCRM\Service\AddressSuggestionService;
 use ChurchCRM\Service\CustomFieldService;
+use ChurchCRM\Service\DirectoryListingService;
 use ChurchCRM\Service\EmailLogService;
 use ChurchCRM\Service\LoginAsPersonHistoryService;
 use ChurchCRM\Service\PersonPortalAccessService;
@@ -98,7 +101,7 @@ $app->get('/view/{personID:[0-9]+}', function (Request $request, Response $respo
     $sPageSubtitle = gettext('Person Profile') . ' — ID: ' . $person->getId();
 
     $breadcrumbItems = [[gettext('People'), '/people/dashboard']];
-    if ($person->getFamId() !== '' && $person->getFamily() !== null) {
+    if ($person->getFamId() !== null && $person->getFamily() !== null) {
         $breadcrumbItems[] = [InputUtils::escapeHTML($person->getFamily()->getName()), '/people/family/' . $person->getFamId()];
     }
     $breadcrumbItems[] = [InputUtils::escapeHTML($person->getFirstName() . ' ' . $person->getLastName())];
@@ -206,7 +209,7 @@ $app->get('/view/{personID:[0-9]+}', function (Request $request, Response $respo
 
     $upcoming = $assignmentService->listAssignmentsForPerson($iPersonID);
     $occurrenceIds = array_values(array_unique(array_map(
-        static fn ($assignment): int => (int) $assignment->getOccurrenceId(),
+        static fn (VolunteerAssignment $assignment): int => (int) $assignment->getOccurrenceId(),
         $upcoming
     )));
 
@@ -276,7 +279,7 @@ $app->get('/view/{personID:[0-9]+}', function (Request $request, Response $respo
             'positionId' => $positionId,
             'positionName' => $positionNames[$positionId]
                 ?? (VolunteerPositionQuery::create()->findPk($positionId)?->getName()),
-            'scheduleName' => $schedule === null ? null : $schedule->getName(),
+            'scheduleName' => $schedule?->getName(),
             'ministryId' => $ministryId,
             'ministryName' => $ministryId === null ? null : ($ministryNames[$ministryId] ?? null),
             'status' => $assignment->getStatus(),
@@ -357,7 +360,13 @@ $app->get('/view/{personID:[0-9]+}', function (Request $request, Response $respo
         }
     }
 
-    $convertToFamilyCsrfToken = $currentUser->isAdmin() && (int) $person->getFamId() === 0 ? CSRFUtils::generateToken() : null;
+    $directoryListing = DirectoryListingService::presentForStaff($person) + [
+        'csrfToken' => $bOkToEdit ? CSRFUtils::generateToken() : null,
+        // The family whose details and wedding date the dialog shows: a save of them for another family is refused.
+        'familyId' => (int) $person->getFamId(),
+    ];
+
+    $convertToFamilyCsrfToken = $currentUser->isAdmin() && $person->getFamId() === null ? CSRFUtils::generateToken() : null;
 
     // PageInit.php (required above) took the previous request's message, e.g. why
     // Login as Person ended, out of the session; Footer.php shows it.
@@ -365,8 +374,11 @@ $app->get('/view/{personID:[0-9]+}', function (Request $request, Response $respo
 
     // ── Render ───────────────────────────────────────────────────────────────
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
+    $mayEditAddress = AuthenticationManager::getCurrentUser()->isEditRecordsEnabled();
 
     $pageArgs = [
+        'addressSuggestion'      => $mayEditAddress ? (new AddressSuggestionService())->pendingFor($person) : null,
+        'addressSuggestionToken' => $mayEditAddress ? CSRFUtils::generateToken() : '',
         'sRootPath'              => SystemURLs::getRootPath(),
         'sPageTitle'             => $sPageTitle,
         'sPageSubtitle'          => $sPageSubtitle,
@@ -417,6 +429,7 @@ $app->get('/view/{personID:[0-9]+}', function (Request $request, Response $respo
         'loginAsPerson'          => $loginAsPerson,
         'loginAsPersonHistory'   => $loginAsPersonHistory,
         'convertToFamilyCsrfToken' => $convertToFamilyCsrfToken,
+        'directoryListing'       => $directoryListing,
         'portalAccess'           => $portalAccess,
         'portalGrantChoices'     => $portalGrantChoices,
         'sGlobalMessage'         => $sGlobalMessage ?? '',
@@ -444,7 +457,7 @@ $app->get('/view/{personID:[0-9]+}/emails', function (Request $request, Response
 
     // Home / People / Family / Person / Email History — PageHeader takes [label, url] pairs.
     $emailBreadcrumbs = [[gettext('People'), '/people/dashboard']];
-    if ($person->getFamId() !== '' && $person->getFamily() !== null) {
+    if ($person->getFamId() !== null && $person->getFamily() !== null) {
         $emailBreadcrumbs[] = [InputUtils::escapeHTML($person->getFamily()->getName()), '/people/family/' . $person->getFamId()];
     }
     $emailBreadcrumbs[] = [InputUtils::escapeHTML($person->getFullName()), '/people/view/' . $iPersonID];

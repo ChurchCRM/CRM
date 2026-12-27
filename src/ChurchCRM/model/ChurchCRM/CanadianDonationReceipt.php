@@ -19,14 +19,21 @@ class CanadianDonationReceipt extends BaseCanadianDonationReceipt
     public const STATE_ISSUED = 'issued';
     public const STATE_CANCELLED = 'cancelled';
 
+    // Official bilingual stamps: printed as-is in every UI language, never translated.
+    public const LABEL_CANCELLED = 'CANCELLED / ANNULÉ';
+    public const LABEL_TITLE = 'Official Receipt / Reçu officiel';
+    public const LABEL_TAX_PURPOSES = 'Official receipt for income tax purposes / Reçu officiel aux fins de l’impôt sur le revenu';
+    public const LABEL_DRAFT = 'DRAFT — NOT AN OFFICIAL RECEIPT / ÉBAUCHE — PAS UN REÇU OFFICIEL';
+    public const LABEL_REPLACES = 'This receipt replaces receipt No. %1$s / Ce reçu remplace le reçu n° %1$s';
+
     public const KIND_ANNUAL = 'annual';
     public const KIND_INDIVIDUAL = 'individual';
 
     public const ORIGIN_REGISTER = 'register';
     public const ORIGIN_IMPORTED = 'imported';
 
-    private const ISSUE_COLUMNS = [Map::COL_CDR_STATE, Map::COL_CDR_ISSUEDBY, Map::COL_CDR_ISSUEDAT, Map::COL_CDR_PDFREF, Map::COL_CDR_PDFSHA256, Map::COL_CDR_ACTIVEANNUALKEY];
-    private const CANCEL_COLUMNS = [Map::COL_CDR_STATE, Map::COL_CDR_CANCELLEDBY, Map::COL_CDR_CANCELLEDAT, Map::COL_CDR_CANCELREASON, Map::COL_CDR_ACTIVEANNUALKEY];
+    private const array ISSUE_COLUMNS = [Map::COL_CDR_STATE, Map::COL_CDR_ISSUEDBY, Map::COL_CDR_ISSUEDAT, Map::COL_CDR_PDFREF, Map::COL_CDR_PDFSHA256, Map::COL_CDR_ACTIVEANNUALKEY];
+    private const array CANCEL_COLUMNS = [Map::COL_CDR_STATE, Map::COL_CDR_CANCELLEDBY, Map::COL_CDR_CANCELLEDAT, Map::COL_CDR_CANCELREASON, Map::COL_CDR_ACTIVEANNUALKEY];
 
     public function preUpdate(?ConnectionInterface $con = null): bool
     {

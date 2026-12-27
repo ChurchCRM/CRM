@@ -64,6 +64,16 @@ if (geocodeAllBtn) {
     resultsContainer.appendChild(panel);
   };
 
+  const renderSuggestionsLink = (total) => {
+    if (!resultsContainer || !total) return;
+    const link = document.createElement("a");
+    link.id = "geocodeAllSuggestions";
+    link.className = "alert alert-info d-block mt-2 mb-0";
+    link.href = `${window.CRM.root}/people/address-suggestions`;
+    link.textContent = t("Address suggestions to review: {{total}}", { total });
+    resultsContainer.appendChild(link);
+  };
+
   const clearResultsPanel = () => {
     if (resultsContainer) {
       resultsContainer.innerHTML = "";
@@ -75,7 +85,7 @@ if (geocodeAllBtn) {
   // long lists stay scannable.
   const buildFailureRow = (f) => {
     const row = document.createElement("a");
-    // editUrl is fully server-constructed (/FamilyEditor.php?FamilyID=<int>)
+    // editUrl is fully server-constructed (/people/family/<int>/edit)
     // with no user-injectable components — assign directly as a URL property.
     row.href = f.editUrl;
     // Open in a new tab so the admin keeps the failure list while fixing addresses.
@@ -247,6 +257,7 @@ if (geocodeAllBtn) {
         acc.geocoded += data.geocoded;
         acc.failed += data.failed;
         acc.remaining = data.remaining;
+        acc.addressSuggestions = data.addressSuggestions;
         if (Array.isArray(data.failures)) acc.failures.push(...data.failures);
         acc.failuresTruncated = acc.failuresTruncated || data.failuresTruncated;
 
@@ -326,6 +337,7 @@ if (geocodeAllBtn) {
 
             // --- Failure detail panel (every batch's failures, not just the last) ---
             renderFailurePanel(acc);
+            renderSuggestionsLink(acc.addressSuggestions);
           })
           .catch((err) => {
             geocodeAllBtn.disabled = false;

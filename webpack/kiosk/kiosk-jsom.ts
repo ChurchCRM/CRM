@@ -1413,7 +1413,7 @@ function enterFullScreen(): void {
   };
 
   if (docEl.requestFullscreen) {
-    docEl.requestFullscreen();
+    docEl.requestFullscreen().catch(() => undefined);
   } else if (docEl.mozRequestFullScreen) {
     docEl.mozRequestFullScreen();
   } else if (docEl.webkitRequestFullscreen) {

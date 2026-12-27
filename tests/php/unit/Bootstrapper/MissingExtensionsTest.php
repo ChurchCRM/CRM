@@ -48,11 +48,11 @@ try {
             Assert::contains('ChurchCRM System Check', $html);
             Assert::contains('href="' . $root . '/skin/v2/error.min.css"', $html);
             Assert::notContains('cdn.jsdelivr.net', $html);
-            foreach (['GD Library for image manipulation', 'PHP ZipArchive'] as $name) {
+            foreach (['GD library (image handling)', 'PHP ZipArchive (zip files)'] as $name) {
                 Assert::match('~' . preg_quote($name, '~') . '</th>\s*<td class="text-danger">Failed</td>~', $html);
             }
-            Assert::contains('PHP Session', $html);
-            Assert::match('~PHP memory_limit</th>\s*<td class="text-warning">Warning</td>~', $html);
+            Assert::contains('PHP Session (sign-in state)', $html);
+            Assert::match('~PHP memory limit \(memory_limit\)</th>\s*<td class="text-warning">Warning</td>~', $html);
             Assert::notContains('Fatal error', $html);
             Assert::notContains('<form', $html);
             Assert::true(file_exists($directory . '/Include/Config.php'));
@@ -62,7 +62,7 @@ try {
     file_put_contents($directory . '/Include/Config.php', '<?php '
         . '$sSERVERNAME = "localhost"; $dbPort = 3306; $sUSER = "test"; $sPASSWORD = "secret"; $sDATABASE = "test"; '
         . '$sRootPath = "/churchcrm"; $URL = ["http://localhost/"];');
-    foreach (['pdo_mysql' => 'PHP PDO MySQL', 'filter' => 'PHP Filter', 'zlib' => 'PHP Zlib'] as $extension => $name) {
+    foreach (['pdo_mysql' => 'PHP PDO MySQL (database access)', 'filter' => 'PHP Filter (input checking)', 'zlib' => 'PHP Zlib (compression)'] as $extension => $name) {
         $missing = 'namespace ChurchCRM; class Bootstrapper { public static function init(...$args) { throw new \\Error("Bootstrap failed"); } } '
             . 'namespace ChurchCRM\\Service; '
             . 'function extension_loaded($name) { return $name === ' . var_export($extension, true) . ' ? false : \\extension_loaded($name); } '
@@ -72,7 +72,7 @@ try {
             . 'throw new \\RuntimeException("Bootstrap must stop");';
         $html = $run($missing);
         Assert::match('~' . preg_quote($name, '~') . '</th>\s*<td class="text-danger">Failed</td>~', $html);
-        Assert::match('~PHP Session</th>\s*<td class="text-success">Passed</td>~', $html);
+        Assert::match('~PHP Session \(sign-in state\)</th>\s*<td class="text-success">Passed</td>~', $html);
     }
 
     $api = $run('namespace ChurchCRM; class Bootstrapper { public static function init(...$args) { throw new \\Error("Bootstrap failed"); } } '
@@ -84,8 +84,8 @@ try {
     $payload = json_decode($api, true, 512, JSON_THROW_ON_ERROR);
     Assert::false($payload['success']);
     Assert::same(503, $payload['code']);
-    Assert::contains('PHP ZipArchive', $payload['failedRequirements']);
-    Assert::notContains('PHP Session', $payload['failedRequirements']);
+    Assert::contains('PHP ZipArchive (zip files)', $payload['failedRequirements']);
+    Assert::notContains('PHP Session (sign-in state)', $payload['failedRequirements']);
 
     file_put_contents($directory . '/Include/Config.php', '<?php '
         . '$sSERVERNAME = "localhost"; $dbPort = 3306; $sUSER = "test"; $sPASSWORD = "secret"; $sDATABASE = "test"; '
@@ -112,8 +112,8 @@ try {
         . 'catch (\\Error $error) { echo json_encode([http_response_code(), $error->getMessage(), gettext("Hello"), ngettext("one", "many", 2), '
         . 'array_values(array_map(fn ($check) => [$check->getName(), $check->isBlocking()], array_filter(\\ChurchCRM\\Service\\AppIntegrityService::getPhpPrerequisites(), fn ($check) => !$check->isPrerequisiteMet())))]); }', 'gettext,_,ngettext,dgettext,bindtextdomain,bind_textdomain_codeset,textdomain');
     Assert::same([false, 'Bootstrap failed', 'Hello', 'many', [
-        ['PHP memory_limit', false],
-        ['locale gettext', false],
+        ['PHP memory limit (memory_limit)', false],
+        ['gettext (translations)', false],
     ]], json_decode($softOnly, true, 512, JSON_THROW_ON_ERROR));
 
     $healthy = $run('namespace ChurchCRM; class Bootstrapper { public static function init(...$args) {} public static function isDBCurrent() { return false; } } '

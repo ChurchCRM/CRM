@@ -9,6 +9,7 @@ use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\Service\ClassificationService;
 use ChurchCRM\Service\CustomFieldService;
+use ChurchCRM\Service\DirectoryListingService;
 use ChurchCRM\Service\DirectoryReportPreferences;
 use ChurchCRM\Service\DirectoryReportService;
 use ChurchCRM\Service\FamilyStatusReportService;
@@ -213,6 +214,7 @@ function getPeopleDirectory(Request $request, Response $response): Response
         'savedShow' => $savedShow,
         'savedCustomOrders' => $savedCustomOrders,
         'showFieldMap' => $showFieldMap,
+        'optedOutCount' => DirectoryListingService::optedOutCount(),
     ]);
 }
 
@@ -244,7 +246,7 @@ function postPeopleDirectory(Request $request, Response $response): Response
 
     $ids = fn (string $key): array => array_values(array_map(
         fn ($value): int => InputUtils::filterInt($value),
-        array_filter((array) ($post[$key] ?? []), 'is_scalar')
+        array_filter((array) ($post[$key] ?? []), is_scalar(...))
     ));
     $flag = fn (string $key): bool => isset($post[$key]);
 
@@ -276,7 +278,7 @@ function postPeopleDirectory(Request $request, Response $response): Response
     $options = [
         'classifications' => $classifications === [] ? null : $classifications,
         'groups' => $ids('GroupID'),
-        'cartIds' => $cartDirectory ? array_map('intval', array_filter(explode(',', Cart::getCartIdString()))) : null,
+        'cartIds' => $cartDirectory ? array_map(intval(...), array_filter(explode(',', Cart::getCartIdString()))) : null,
         'excludeInactive' => $flag('bExcludeInactive'),
         'headRoles' => $ids('sDirRoleHead'),
         'spouseRoles' => $ids('sDirRoleSpouse'),
@@ -321,6 +323,7 @@ function peopleDirectoryBadRequest(Response $response): Response
 }
 
 /**
+ * @param array<string, mixed> $args
  * @return array{service: PeopleReportService, slug: string, report: array, values: array, missing: string[]}
  */
 function resolvePeopleReport(Request $request, array $args): array
@@ -400,6 +403,7 @@ function getPeopleReportCsv(Request $request, Response $response, array $args): 
  * The resolved parameters as query-string values, so the CSV link and the
  * labels run the same report the page shows.
  *
+ * @param array<string, mixed> $report
  * @return array<string, mixed>
  */
 function peopleReportQueryParams(array $report, array $values): array
@@ -407,7 +411,7 @@ function peopleReportQueryParams(array $report, array $values): array
     $params = [];
     foreach (array_keys($report['params']) as $key) {
         $value = $values[$key] ?? null;
-        if ($value === null || $value === []) {
+        if ($value === null || $value === [] || $value === false) {
             continue;
         }
         $params[$key] = $value;

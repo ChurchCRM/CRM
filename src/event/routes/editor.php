@@ -31,7 +31,7 @@ $app->get('/editor[/{id}]', function (Request $request, Response $response, arra
     if ($eventId > 0) {
         $event = EventQuery::create()->findOneById($eventId);
         if ($event === null) {
-            LoggerUtils::getAppLogger()->warning('Event not found: ' . $eventId);
+            LoggerUtils::getAppLogger()->warning('Event not found in editor route', ['eventId' => $eventId]);
 
             return $response->withHeader('Location', SystemURLs::getRootPath() . '/event/dashboard')->withStatus(302);
         }

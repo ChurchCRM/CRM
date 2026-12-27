@@ -18,6 +18,7 @@ use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
+use ChurchCRM\Utils\TablePageSize;
 use ChurchCRM\Utils\SystemIdentity;
 use ChurchCRM\view\MenuRenderer;
 use ChurchCRM\Service\DashboardLandingService;
@@ -123,12 +124,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
 
   <?php
   // Initialize window.CRM and body scripts
-  $tableSizeSetting = $currentUser->getSetting("ui.table.size");
-  if (empty($tableSizeSetting)) {
-      $tableSize = 10;
-  } else {
-      $tableSize = $tableSizeSetting->getValue();
-  }
+  $tableSize = TablePageSize::normalize($currentUser->getSettingValue('ui.table.size'));
   ?>
   <script nonce="<?= SystemURLs::getCSPNonce() ?>">
       window.CRM.applyPageConfig(<?= InputUtils::jsonEncodeForScript([
@@ -143,6 +139,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
           'locale' => $localeInfo->getLocale(),
           'shortLocale' => $localeInfo->getShortLocale(),
           'timeZone' => SystemConfig::getValue('sTimeZone'),
+          'timerJobsMinIntervalMinutes' => SystemService::getTimerJobsMinIntervalMinutes(),
           'maxUploadSize' => SystemService::getMaxUploadFileSize(true),
           'maxUploadSizeBytes' => (string) SystemService::getMaxUploadFileSize(false),
           'datePickerformat' => DateTimeUtils::datePickerJsFormat(),
@@ -177,7 +174,8 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
               'distinctID' => SystemIdentity::current(),
           ],
           'currency' => CurrencyFormatter::toArray(),
-          'dataTablePageLength' => (int) $tableSize,
+          'dataTablePageLength' => $tableSize,
+          'dataTableAllLabel' => gettext('All'),
           'dataTableLanguageUrl' => SystemURLs::getRootPath() . '/locale/vendor/datatables/' . $localeInfo->getDataTables() . '.json',
           'localeConfig' => $localeInfo->getLocaleConfigArray(),
       ]) ?>);
@@ -256,8 +254,16 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
         <?php
         $updateVersion  = ChurchCRMReleaseManager::getCachedUpdate();
         $showUpdateMenu = $updateVersion !== null;
+        if ($showUpdateMenu && !$setupMode) {
+            $updateVersionLabel = $updateVersion->MAJOR . '.' . $updateVersion->MINOR . '.' . $updateVersion->PATCH;
+            if (($_SESSION['updateNoticeShownVersion'] ?? null) !== $updateVersionLabel) {
+                $_SESSION['updateNoticeShownVersion'] = $updateVersionLabel;
+                TelemetryService::captureUpdateNoticeShown($updateVersionLabel, $currentUser->isAdmin());
+            }
+        }
         ?>
-        <div class="nav-item dropdown <?= $showUpdateMenu ? '' : 'd-none' ?>" id="systemUpdateMenuItem">
+        <div class="nav-item dropdown <?= $showUpdateMenu ? '' : 'd-none' ?>" id="systemUpdateMenuItem"
+             <?php if ($showUpdateMenu && !$setupMode) { ?>data-csrf-token="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>" data-update-notice-version="<?= InputUtils::escapeAttribute($updateVersionLabel) ?>"<?php } ?>>
           <a class="nav-link px-0" data-bs-toggle="dropdown" href="#"
              id="upgradeMenu" title="<?= gettext('New Release') ?>">
             <i class="fa-solid fa-download"></i>
@@ -265,7 +271,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
           <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
             <?php if ($currentUser->isAdmin()) { ?>
             <a href="<?= SystemURLs::getRootPath() ?>/admin/system/upgrade" class="dropdown-item"
-               title="<?= gettext('New Release') ?>">
+               data-update-notice-target="upgrade" title="<?= gettext('New Release') ?>">
               <i class="fa-solid fa-champagne-glasses me-2"></i><?= gettext('New Release') ?>
               <?php if ($updateVersion) { ?>
                 <span id="upgradeToVersion" class="ms-1">
@@ -275,12 +281,14 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
             </a>
             <?php } ?>
             <a href="https://github.com/ChurchCRM/CRM/releases/latest" target="_blank"
-               class="dropdown-item" title="<?= gettext('Release Notes') ?>">
+               class="dropdown-item" data-update-notice-target="release_notes" title="<?= gettext('Release Notes') ?>">
               <i class="fa-solid fa-book me-2"></i><?= gettext('Release Notes') ?>
             </a>
           </div>
         </div>
-
+        <?php if ($showUpdateMenu && !$setupMode) { ?>
+        <script src="<?= SystemURLs::assetVersioned('/skin/v2/update-notice.min.js') ?>" defer></script>
+        <?php } ?>
 
         <!-- Locale: flag links directly to the localization tab on the profile page -->
         <?php
@@ -294,7 +302,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
         <div class="nav-item ms-1">
           <select class="form-select form-select-sm" id="setupLanguage"<?= SystemConfig::getValue('sSetupLocale') !== '' ? ' data-language-selected' : '' ?> aria-label="<?= gettext('Language') ?>">
             <?php foreach (LocaleService::getSupportedLocales() as $_localeName => $_locale): ?>
-              <option value="<?= InputUtils::escapeAttribute($_locale['locale']) ?>"<?= $_locale['locale'] === SystemConfig::getValue('sLanguage') ? ' selected' : '' ?>>
+              <option value="<?= InputUtils::escapeAttribute($_locale['locale']) ?>"<?= $_locale['locale'] === $localeInfo->getLocale() ? ' selected' : '' ?>>
                 <?= InputUtils::escapeHTML($_locale['nativeName'] ?: $_localeName) ?>
               </option>
             <?php endforeach; ?>
@@ -340,7 +348,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
             <i class="fa-solid fa-headphones"></i>
           </a>
           <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
-            <a href="#" class="dropdown-item js-first-walk-restart" data-first-walk-open
+            <a href="#" class="dropdown-item d-none d-md-flex js-first-walk-restart" data-first-walk-open
                data-save-url="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/api/user/' . (int) $currentUser->getId() . '/setting/' . FirstWalkService::SETTING) ?>"
                data-error-message="<?= InputUtils::escapeAttribute(gettext('Your progress was not saved. Try again.')) ?>"
                data-next="<?= InputUtils::escapeAttribute(DashboardLandingService::urlFor($currentUser)) ?>">
@@ -382,8 +390,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
         $twoFAGrace = $currentUser->getTwoFactorGraceStatus() === 'within-grace';
         $twoFADaysLeft = $twoFAGrace ? $currentUser->getTwoFactorGraceDaysRemaining() : 0;
         $telemetryPrompt = $currentUser->isAdmin() && !$setupMode
-            && !TelemetryService::capturesPageViews()
-            && SystemConfig::getValue('sTelemetryAskedVersion') === '';
+            && !TelemetryService::isLevelChosen();
         $centerCount = count($centerNotifications) + ($demoDataLoaded ? 1 : 0) + ($twoFAGrace ? 1 : 0) + ($telemetryPrompt ? 1 : 0);
         $centerBadgeClass = ($twoFAGrace && $twoFADaysLeft <= 1) ? 'bg-danger' : 'bg-primary';
         foreach ($centerNotifications as $centerNotification) {
@@ -421,12 +428,13 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
                   <div class="crm-notification-title small fw-semibold"><?= InputUtils::escapeHTML($noticeTitle) ?></div>
                   <div class="crm-notification-text text-secondary small"><?= InputUtils::escapeHTML($noticeBody) ?></div>
                   <div class="d-flex gap-2 mt-2 crm-notification-actions">
-                    <?php if ($notification->getUrl()): ?>
-                    <a href="<?= InputUtils::escapeAttribute($notification->getUrl()) ?>" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm"><?= gettext('Learn more') ?></a>
-                    <?php else: ?>
+                    <?php if ($notification->getDetails() !== '' || $notification->getUrl() === ''): ?>
                     <button type="button" class="btn btn-outline-primary btn-sm js-notification-more"
                             data-title="<?= InputUtils::escapeAttribute($notification->getTitle()) ?>"
-                            data-message="<?= InputUtils::escapeAttribute($notification->getMessage()) ?>"><?= gettext('Read more') ?></button>
+                            data-message="<?= InputUtils::escapeAttribute($notification->getDetails() ?: $notification->getMessage()) ?>"
+                            data-url="<?= InputUtils::escapeAttribute($notification->getUrl()) ?>"><?= gettext('Read more') ?></button>
+                    <?php else: ?>
+                    <a href="<?= InputUtils::escapeAttribute($notification->getUrl()) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm"><?= gettext('Learn more') ?></a>
                     <?php endif; ?>
                   </div>
                 </div>
@@ -490,7 +498,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
             <?php endif; ?>
           </div>
           <div class="modal fade" tabindex="-1" id="notificationDetailPanel" aria-labelledby="notificationDetailTitle" aria-hidden="true">
-            <div class="modal-dialog crm-side-panel">
+            <div class="modal-dialog modal-dialog-scrollable crm-side-panel">
               <div class="modal-content">
                 <div class="modal-header">
                   <h5 class="modal-title" id="notificationDetailTitle"></h5>
@@ -498,7 +506,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
                 </div>
                 <div class="modal-body">
                   <p id="notificationDetailBody" class="mb-3"></p>
-                  <a id="notificationDetailLink" class="btn btn-outline-primary btn-sm" href="#" target="_blank" rel="noopener" hidden><?= gettext('Learn more') ?></a>
+                  <a id="notificationDetailLink" class="btn btn-outline-primary btn-sm" href="#" target="_blank" rel="noopener noreferrer" hidden><?= gettext('Learn more') ?></a>
                 </div>
               </div>
             </div>
@@ -606,9 +614,9 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
 <?php endif; ?>
 <?php
     // Unified page header defaults (backward-compatible)
-    $sPageSubtitle = $sPageSubtitle ?? '';
-    $aBreadcrumbs = $aBreadcrumbs ?? [];
-    $sPageHeaderButtons = $sPageHeaderButtons ?? '';
+    $sPageSubtitle ??= '';
+    $aBreadcrumbs ??= [];
+    $sPageHeaderButtons ??= '';
     ?>
     <div class="page-header">
       <div class="container-xl">

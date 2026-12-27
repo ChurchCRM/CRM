@@ -25,7 +25,13 @@ function validateComposerLock(root, staged = false, relative = 'src') {
         const result = spawnSync('composer', [
             '--no-plugins', '--no-scripts', '--no-interaction', 'validate',
             '--strict', '--no-check-publish', '--no-check-version', '--check-lock',
-        ], { cwd: directory, encoding: 'utf8', env: { ...process.env, COMPOSER_DISABLE_NETWORK: '1' } });
+        ], {
+            cwd: directory,
+            encoding: 'utf8',
+            env: { ...process.env, COMPOSER_DISABLE_NETWORK: '1' },
+            // Composer is composer.bat on Windows, which only a shell can start.
+            shell: process.platform === 'win32',
+        });
         if (result.status !== 0) {
             process.stderr.write(result.error ? `${result.error.message}\n` : `${result.stdout}${result.stderr}`);
             process.stderr.write(`Refresh with composer update --lock --no-install --working-dir=${relative}, then stage both Composer files.\n`);

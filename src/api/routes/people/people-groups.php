@@ -7,8 +7,8 @@ use ChurchCRM\model\ChurchCRM\EventAudienceQuery;
 use ChurchCRM\model\ChurchCRM\EventTypeQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Group;
-use ChurchCRM\model\ChurchCRM\GroupPropMasterQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
+use ChurchCRM\model\ChurchCRM\Map\GroupTableMap;
 use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use ChurchCRM\model\ChurchCRM\Note;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
@@ -19,6 +19,7 @@ use ChurchCRM\Plugin\Hooks;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
 use ChurchCRM\Service\GroupService;
+use ChurchCRM\Service\CustomFieldService;
 use ChurchCRM\Service\PersonService;
 use ChurchCRM\Service\SundaySchoolService;
 use ChurchCRM\Slim\Middleware\Api\GroupMiddleware;
@@ -311,6 +312,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
      *     @OA\Response(response=200, description="Group members with personal contact details falling back to family values",
      *         @OA\JsonContent(@OA\Property(property="Person2group2roleP2g2rs", type="array", @OA\Items(type="object",
      *             @OA\Property(property="Person", type="object",
+     *                 @OA\Property(property="BirthYear", type="integer", nullable=true, description="Null for a hidden birth year when the viewer lacks Edit Records"),
      *                 @OA\Property(property="Family", ref="#/components/schemas/Family", description="Present when the person is in a family"),
      *                 @OA\Property(property="HomePhone", type="string", description="Personal home phone, falling back to the family home phone")
      *             )
@@ -319,7 +321,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
      * )
      */
     $group->get('/{groupID:[0-9]+}/members', function (Request $request, Response $response, array $args): Response {
-        $members = (new GroupService())->getGroupMemberDetails((int) $args['groupID']);
+        $members = (new GroupService())->getGroupMemberDetails((int) $args['groupID'], AuthenticationManager::getCurrentUser());
         return SlimUtils::renderJSON($response, ['Person2group2roleP2g2rs' => $members]);
     });
 
@@ -767,6 +769,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
         ];
 
         $rows = [];
+        $viewer = AuthenticationManager::getCurrentUser();
         $groups = GroupQuery::create()
             ->orderByName(Criteria::ASC)
             ->filterByType(4)
@@ -824,10 +827,10 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
                 }
 
                 $birthDate = '';
-                $birthYear = $member->getBirthYear();
+                $birthYear = $member->getVisibleBirthYear($viewer);
                 $birthMonth = $member->getBirthMonth();
                 $birthDay = $member->getBirthDay();
-                if ($birthYear !== null && $birthYear !== '' && (!$member->hideAge() || $roleName === 'Student')) {
+                if (!empty($birthYear)) {
                     $date = \DateTime::createFromFormat('Y-m-d', $birthYear . '-' . $birthMonth . '-' . $birthDay);
                     if ($date !== false) {
                         $birthDate = $date->format(SystemConfig::getValue('sDateFormatLong'));
@@ -985,12 +988,12 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
             );
         }
 
-        // Cascade members and custom property definitions — these are owned by
-        // the group and have no meaning once it is gone.
-        Person2group2roleP2g2rQuery::create()->filterByGroupId($groupId)->delete();
-        GroupPropMasterQuery::create()->filterByGrpId($groupId)->delete();
+        $connection = Propel::getWriteConnection(GroupTableMap::DATABASE_NAME);
+        $connection->transaction(fn () => (new GroupService())->deleteGroup($group, $connection));
+        if ($group->getHasSpecialProps()) {
+            (new CustomFieldService())->dropGroupPropertyTable($groupId);
+        }
 
-        $group->delete();
         return SlimUtils::renderSuccessJSON($response);
     })->add(GroupMiddleware::class);
 
@@ -1010,26 +1013,26 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
     $group->delete('/{groupID:[0-9]+}/removeperson/{userID:[0-9]+}', function (Request $request, Response $response, array $args): Response {
         $person = $request->getAttribute('person');
         $group = $request->getAttribute('group');
+        $groupId = (int) $group->getId();
+        $personId = (int) $person->getId();
+        $roleId = _currentGroupRoleId($groupId, $personId);
         $locked = _renderTeacherRoleConflict($response, VolunteerClassLinkService::findTeacherWriteConflict(
-            (int) $group->getId(),
-            _currentGroupRoleId((int) $group->getId(), (int) $person->getId()),
+            $groupId,
+            $roleId,
             null
         ));
         if ($locked !== null) {
             return $locked;
         }
-        $groupRoleMemberships = $group->getPerson2group2roleP2g2rs();
-        foreach ($groupRoleMemberships as $groupRoleMembership) {
-            if ($groupRoleMembership->getPersonId() == $person->getId()) {
-                $groupRoleMembership->delete();
-                HookManager::doAction(Hooks::GROUP_MEMBER_REMOVED, $person->getId(), $group);
-                $note = new Note();
-                $note->setText(gettext('Deleted from group') . ': ' . $group->getName());
-                $note->setType('group');
-                $note->setEntered(AuthenticationManager::getCurrentUser()->getId());
-                $note->setPerId($person->getId());
-                $note->save();
-            }
+        if ($roleId !== null) {
+            (new GroupService())->removeUserFromGroup($groupId, $personId);
+            HookManager::doAction(Hooks::GROUP_MEMBER_REMOVED, $personId, $group);
+            $note = new Note();
+            $note->setSystemText(Note::DELETED_FROM_GROUP, (string) $group->getName());
+            $note->setType('group');
+            $note->setEntered(AuthenticationManager::getCurrentUser()->getId());
+            $note->setPerId($personId);
+            $note->save();
         }
         return SlimUtils::renderSuccessJSON($response);
     })->add(new PersonMiddleware('userID'))->add(GroupMiddleware::class);
@@ -1107,7 +1110,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
                 HookManager::doAction(Hooks::GROUP_MEMBER_ADDED, $membership, $group, $person);
 
                 $note = new Note();
-                $note->setText(gettext('Added to group') . ': ' . $group->getName());
+                $note->setSystemText(Note::ADDED_TO_GROUP, (string) $group->getName());
                 $note->setType('group');
                 $note->setEntered(AuthenticationManager::getCurrentUser()->getId());
                 $note->setPerId($person->getId());
@@ -1207,7 +1210,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
         }
         $roleID = (int) $rawRoleId;
         $personIds = array_values(array_unique(array_filter(
-            array_map('intval', $rawPersonIds),
+            array_map(intval(...), $rawPersonIds),
             fn (int $id): bool => $id > 0
         )));
         if ($personIds === []) {
