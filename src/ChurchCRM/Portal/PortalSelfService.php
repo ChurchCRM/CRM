@@ -446,7 +446,7 @@ class PortalSelfService
 
         $principal = PortalContext::principal();
         SignInAudit::withChange(
-            static fn () => $note->save(),
+            static fn (): int => $note->save(),
             static fn (): ?int => SignInAudit::record(
                 SignInAuditEvent::FAMILY_CONFIRMED,
                 (int) $actor->getId(),

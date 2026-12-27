@@ -28,7 +28,7 @@ putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 putenv('PHP_TEST_DISPOSABLE_DB');
 (new \ReflectionProperty(TelemetryService::class, 'gitCheckoutOverride'))->setValue(null, false);
 SystemURLs::init('', [], APP_ROOT);
-$value = static fn (string $value) => new class($value) {
+$value = static fn (string $value): object => new class($value) {
     public function __construct(private string $value) {}
     public function getValue(): string { return $this->value; }
 };
@@ -91,7 +91,7 @@ Assert::same('LogicException', $properties['exception_class']);
 Assert::same($error->getLine(), $properties['exception_line']);
 
 // The exception's own text can hold any record value, here a stored birth date, so it is never sent.
-$error = Assert::exception(static fn () => MiscUtils::birthDate('2010', '13', '45'), \Exception::class);
+$error = Assert::exception(static fn (): \DateTimeImmutable => MiscUtils::birthDate('2010', '13', '45'), \Exception::class);
 Assert::contains('2010-13-45', $error->getMessage());
 [$properties] = $send("Failed to retrieve student's age", ['exception' => $error]);
 Assert::same(['exception_class', 'exception_file', 'exception_line', 'exception_trace'], $exceptionKeys($properties));

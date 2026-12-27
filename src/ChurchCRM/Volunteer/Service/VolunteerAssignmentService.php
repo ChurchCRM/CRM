@@ -17,6 +17,7 @@ use ChurchCRM\model\ChurchCRM\VolunteerOccurrence;
 use ChurchCRM\model\ChurchCRM\VolunteerOccurrenceQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerPosition;
 use ChurchCRM\model\ChurchCRM\VolunteerPositionQuery;
+use ChurchCRM\model\ChurchCRM\VolunteerQualification;
 use ChurchCRM\model\ChurchCRM\VolunteerRequirement;
 use ChurchCRM\model\ChurchCRM\VolunteerRequirementDefaultQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerRequirementQuery;
@@ -1233,7 +1234,7 @@ class VolunteerAssignmentService
 
         $qualifications = array_filter(
             $this->qualifications->listQualificationsForPerson($personId, [$ministryId]),
-            static fn ($qualification): bool => (bool) $qualification->getActive()
+            static fn (VolunteerQualification $qualification): bool => (bool) $qualification->getActive()
         );
 
         $defaults = $scheduleIds === []

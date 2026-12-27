@@ -10,6 +10,7 @@ use ChurchCRM\model\ChurchCRM\GroupPropMasterQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\VolunteerAssignment;
 use ChurchCRM\model\ChurchCRM\VolunteerPositionQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerQualification;
 use ChurchCRM\Portal\Auth\LoginAsPerson;
@@ -208,7 +209,7 @@ $app->get('/view/{personID:[0-9]+}', function (Request $request, Response $respo
 
     $upcoming = $assignmentService->listAssignmentsForPerson($iPersonID);
     $occurrenceIds = array_values(array_unique(array_map(
-        static fn ($assignment): int => (int) $assignment->getOccurrenceId(),
+        static fn (VolunteerAssignment $assignment): int => (int) $assignment->getOccurrenceId(),
         $upcoming
     )));
 

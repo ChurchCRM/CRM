@@ -33,7 +33,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Routing\RouteCollectorProxy;
 use Slim\Views\PhpRenderer;
 
-$app->group('/sundayschool', function (RouteCollectorProxy $group) {
+$app->group('/sundayschool', function (RouteCollectorProxy $group): void {
 
     // Redirect /groups/sundayschool to dashboard
     $group->get('', function (Request $request, Response $response) {
@@ -53,7 +53,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group) {
     };
 
     // Class list: teachers, then students with family contacts, for each class. One click, no form.
-    $group->get('/reports/class-list', function (Request $request, Response $response) use ($classIds) {
+    $group->get('/reports/class-list', function (Request $request, Response $response) use ($classIds): Response {
         $pdf = (new MpdfRenderer())->renderToString('class-list', fn (): array => [
             'classes' => ClassListService::classes($classIds($request)),
             'fiscal_year' => FinancialService::formatFiscalYear(FiscalYearUtils::getCurrentFiscalYearId()),
@@ -201,7 +201,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group) {
             ];
             $rsAssignedPropertyIds[] = $rec->getPropertyId();
         }
-        usort($rsAssignedRows, fn ($a, $b) => [$a['prt_Name'], $a['pro_Name']] <=> [$b['prt_Name'], $b['pro_Name']]);
+        usort($rsAssignedRows, fn (array $a, array $b): int => [$a['prt_Name'], $a['pro_Name']] <=> [$b['prt_Name'], $b['pro_Name']]);
 
         $allGroupPropertyDefs = PropertyQuery::create()->filterByProClass('g')->orderByProName()->find();
 
