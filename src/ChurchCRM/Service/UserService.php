@@ -659,7 +659,28 @@ class UserService
     }
 
     /**
-     * Emails a reset link when the login name belongs to an account that may
+     * A login name wins. Otherwise an email address identifies the account
+     * only when exactly one account uses it; a shared address matches nothing.
+     */
+    private static function findResetCandidate(string $identifier): ?User
+    {
+        $user = UserQuery::create()->findOneByUserName($identifier);
+        if ($user !== null || !filter_var($identifier, FILTER_VALIDATE_EMAIL)) {
+            return $user;
+        }
+
+        $matches = UserQuery::create()
+            ->usePersonQuery()
+                ->filterByEmail($identifier)
+            ->endUse()
+            ->limit(2)
+            ->find();
+
+        return $matches->count() === 1 ? $matches->getFirst() : null;
+    }
+
+    /**
+     * Emails a reset link when the login name or email belongs to an account that may
      * sign in and has an email. Callers answer the same way whatever happens.
      */
     public function requestPasswordReset(string $userName): void
@@ -674,7 +695,7 @@ class UserService
         }
         SignInThrottle::recordIpAttempt();
 
-        $user = UserQuery::create()->findOneByUserName($userName);
+        $user = self::findResetCandidate($userName);
         if ($user === null || empty($user->getEmail())) {
             $logger->warning('Password reset requested for an unknown user or a user without an email', $logCtx);
 

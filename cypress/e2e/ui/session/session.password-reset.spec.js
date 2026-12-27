@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-import { resetUserFixture, resetUserState, resetTokenState, seedResetToken, blockedResetUser, cleanupResetFixture, resetCsrfFixture } from "../../../support/password-reset-fixtures";
+import { resetUserFixture, resetUserState, resetTokenState, seedResetToken, blockedResetUser, cleanupResetFixture, resetCsrfFixture, personEmail, setUserName, setPersonEmail, otherUserId } from "../../../support/password-reset-fixtures";
 import { absoluteUrl } from "../../../support/urls";
 
 describe("Session Password Reset", () => {
@@ -443,5 +443,66 @@ describe("Session Password Reset", () => {
                 });
             });
         }
+    });
+
+    describe("Recovery by username or email", () => {
+        let user;
+        let email;
+        let otherId;
+        let otherEmail;
+        let mailCount;
+        const request = (identifier) => cy.request("POST", "/api/public/user/password-reset", { userName: identifier });
+        const mailTo = () => cy.task("mail:list").then((result) => {
+            expect(result.ok).to.equal(true);
+            return result.body.messages.filter((message) => message.To.some((to) => to.Address === email)).length;
+        });
+
+        beforeEach(() => {
+            cy.clearCookies();
+            resetUserFixture().then((row) => {
+                user = row;
+                return personEmail(row.usr_per_ID);
+            }).then((value) => {
+                email = value;
+                return otherUserId(user.usr_per_ID);
+            }).then((id) => {
+                otherId = id;
+                return personEmail(id);
+            }).then((value) => {
+                otherEmail = value;
+                return setUserName(user.usr_per_ID, "recovery.login");
+            });
+            mailTo().then((count) => { mailCount = count; });
+        });
+
+        afterEach(() => {
+            cy.then(() => setUserName(user.usr_per_ID, user.usr_UserName));
+            cy.then(() => setPersonEmail(otherId, otherEmail));
+            cy.then(() => cleanupResetFixture("", user));
+        });
+
+        it("sends a link for a username", () => {
+            request("recovery.login").its("status").should("equal", 200);
+            mailTo().should("equal", mailCount + 1);
+        });
+
+        it("sends a link when one account uses the email", () => {
+            request(email).its("status").should("equal", 200);
+            mailTo().should("equal", mailCount + 1);
+        });
+
+        it("sends nothing and answers the same when two accounts share the email", () => {
+            cy.then(() => setPersonEmail(otherId, email));
+            request("recovery.login").then((byName) => request(email).then((response) => {
+                expect(response.status).to.equal(byName.status);
+                expect(response.body).to.deep.equal(byName.body);
+            }));
+            mailTo().should("equal", mailCount + 1);
+        });
+
+        it("answers the same for unknown input", () => {
+            request("nobody@example.invalid").its("status").should("equal", 200);
+            mailTo().should("equal", mailCount);
+        });
     });
 });
