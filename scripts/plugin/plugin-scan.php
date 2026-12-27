@@ -372,7 +372,7 @@ function reportNetworkAndFsReach(string $pluginDir, array &$findings): void
         }
     }
 
-    if (!empty($hosts)) {
+    if ($hosts !== []) {
         $findings[] = finding(
             'info',
             'network.hosts',
@@ -382,7 +382,7 @@ function reportNetworkAndFsReach(string $pluginDir, array &$findings): void
             '. Every one must be named in riskSummary and covered by network.outbound.'
         );
     }
-    if (!empty($fsTargets)) {
+    if ($fsTargets !== []) {
         $findings[] = finding(
             'warning',
             'fs.targets',

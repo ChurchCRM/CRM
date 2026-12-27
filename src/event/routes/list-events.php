@@ -196,7 +196,7 @@ $app->get('/dashboard', function (Request $request, Response $response) {
         // events without that count name do not dilute the average.
         $averages = [];
         $allMonthEvents = array_merge($currentEvents, $pastEvents);
-        if (!empty($allMonthEvents)) {
+        if ($allMonthEvents !== []) {
             $countTotals = []; // ['Adults' => ['total' => 60, 'n' => 2], ...]
             foreach ($allMonthEvents as $evt) {
                 foreach ($evt['counts'] ?? [] as $c) {
@@ -294,7 +294,7 @@ $app->post('/dashboard', function (Request $request, Response $response) {
         $query['month'] = (int) $body['month'];
     }
     $target = SystemURLs::getRootPath() . '/event/dashboard';
-    if (!empty($query)) {
+    if ($query !== []) {
         $target .= '?' . http_build_query($query);
     }
 

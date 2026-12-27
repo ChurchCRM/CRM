@@ -452,7 +452,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
 
         // Helper: standard member table (Key People / Other)
         function renderMemberTable(array $members, string $label, string $icon, string $color, bool $canSendEmail = false, array $portalStatuses = []): void {
-            if (empty($members)) { return; } ?>
+            if ($members === []) { return; } ?>
             <div class="mb-1">
                 <?php renderSectionHeader($label, $icon, $color, count($members)); ?>
                 <div class="table-clip-x">
@@ -493,7 +493,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
 
         // Helper: children table (no Role column, adds Sunday School column if enabled)
         function renderChildrenTable(array $members, string $label, string $icon, string $color, bool $canSendEmail = false, array $portalStatuses = []): void {
-            if (empty($members)) { return; }
+            if ($members === []) { return; }
 
             $ssEnabled = SystemConfig::getBooleanValue('bEnabledSundaySchool');
 
@@ -502,7 +502,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
             if ($ssEnabled) {
                 try {
                     $childIds = array_map(fn($p) => $p->getId(), $members);
-                    if (!empty($childIds)) {
+                    if ($childIds !== []) {
                         $groups = GroupQuery::create()
                             ->filterByType(4) // Sunday School type
                             ->usePerson2group2roleP2g2rQuery()

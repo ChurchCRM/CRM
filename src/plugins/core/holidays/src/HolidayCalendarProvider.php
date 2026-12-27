@@ -223,7 +223,7 @@ class HolidayCalendarProvider implements SystemCalendar
 
     private function matchesCategory(Holiday $holiday): bool
     {
-        if (empty($this->categories)) {
+        if ($this->categories === []) {
             return true;
         }
 

@@ -202,7 +202,7 @@ function viewGroup(Request $request, Response $response, array $args): Response
             'style' => 'outline-secondary',
         ];
     }
-    $sPageHeaderButtons = !empty($headerButtons) ? PageHeader::buttons($headerButtons) : '';
+    $sPageHeaderButtons = $headerButtons !== [] ? PageHeader::buttons($headerButtons) : '';
 
     $pageArgs = [
         'sRootPath'          => SystemURLs::getRootPath(),

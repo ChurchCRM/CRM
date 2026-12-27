@@ -158,7 +158,7 @@ $app->get('/view/{fundraiserId:[0-9]+}', function (Request $request, Response $r
         }
     }
     $personMap = [];
-    if (!empty($personIds)) {
+    if ($personIds !== []) {
         foreach (PersonQuery::create()->findPks(array_unique($personIds)) as $person) {
             $personMap[$person->getId()] = $person;
         }
@@ -256,7 +256,7 @@ $app->get('/editor[/{fundraiserId}]', function (Request $request, Response $resp
                 $personIds[] = (int) $item->getBuyerId();
             }
         }
-        if (!empty($personIds)) {
+        if ($personIds !== []) {
             $persons = PersonQuery::create()->findPks(array_unique($personIds));
             foreach ($persons as $person) {
                 $personMap[$person->getId()] = $person;
@@ -372,7 +372,7 @@ $app->post('/editor[/{fundraiserId}]', function (Request $request, Response $res
                     $personIds[] = (int) $item->getBuyerId();
                 }
             }
-            if (!empty($personIds)) {
+            if ($personIds !== []) {
                 $persons = PersonQuery::create()->findPks(array_unique($personIds));
                 foreach ($persons as $person) {
                     $personMap[$person->getId()] = $person;
