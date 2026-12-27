@@ -298,7 +298,7 @@ class GroupService
     public function addGroupRole(string $groupID, string $groupRoleName): array
     {
         AuthService::requireUserGroupMembership('bManageGroups');
-        if (strlen($groupRoleName) === 0) {
+        if ($groupRoleName === '') {
             throw new \Exception('New field name cannot be blank');
         }
 

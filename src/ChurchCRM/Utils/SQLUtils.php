@@ -68,7 +68,7 @@ class SQLUtils
             }
             $sql = trim($sql . ' ' . $row);
         }
-        if (strlen($sql) > 0) {
+        if ($sql !== '') {
             self::query($sql, $connection);
             self::assertBackslashEscapes($sql, $connection);
         }
