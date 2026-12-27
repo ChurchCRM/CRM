@@ -1346,7 +1346,7 @@ class TelemetryService
             return false;
         }
         try {
-            $approved = \ChurchCRM\Plugin\ApprovedPluginRegistry::all();
+            $approved = ApprovedPluginRegistry::all();
 
             return is_array($approved) && array_key_exists($pluginId, $approved);
         } catch (\Throwable) {

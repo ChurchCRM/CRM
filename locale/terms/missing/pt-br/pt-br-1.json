@@ -1,6 +1,10 @@
 {
+  "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records.": "",
   "Keep plugin usage current": "",
+  "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name.": "",
+  "People and family counts as ranges, including empty tables": "",
   "Plugin details are also sent each Monday (UTC) at both sharing levels": "",
   "Record whether Default or Full sharing is selected": "",
-  "Telemetry sharing level": ""
+  "Telemetry sharing level": "",
+  "Understand church size without sending records": ""
 }

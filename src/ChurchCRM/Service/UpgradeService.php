@@ -25,7 +25,7 @@ class UpgradeService
     private const string ZERO_DATE_REPAIR = 'preflight/legacy-zero-dates';
 
     /** Upgrade failures reach telemetry as upgrade_failed / upgrade_sql_failed; the log records stay out of log_error totals. */
-    private const NOT_TELEMETRY = ['telemetry' => false];
+    private const array NOT_TELEMETRY = ['telemetry' => false];
 
     /** A container updates by replacing the image, never in place. The image sets CHURCHCRM_CONTAINER=1; a database moved to a native host does not have it. */
     public static function isContainerInstall(): bool
@@ -117,8 +117,9 @@ class UpgradeService
             try {
                 TelemetryService::recordUpgradeSource(VersionUtils::getDBVersion(), $installed_version);
             } catch (\Throwable $e) {
-                $logger->warning('Unable to record pre-upgrade DB version for telemetry: ' . $e->getMessage());
+                $logger->warning('Unable to record pre-upgrade DB version for telemetry: ' . $e->getMessage(), self::NOT_TELEMETRY);
             }
+
             // This journal must work before legacy application tables are migrated.
             $progressRepository = new UpgradeProgressRepository($connection);
             $progressRepository->ensureTable();
