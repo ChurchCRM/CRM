@@ -157,7 +157,7 @@ $socialPlaceholders = [
                                    name="sChurchPhone"
                                    value="<?= InputUtils::escapeHTML($churchInfo['sChurchPhone']) ?>"
                                    maxlength="30"
-                                   placeholder="(555) 555-5555"
+                                   placeholder="<?= gettext('e.g., +44 20 7946 0958') ?>"
                                    required>
                         </div>
 
@@ -204,6 +204,12 @@ $socialPlaceholders = [
                     </div>
 
                     <div class="row">
+                        <div class="mb-3 col-md-3">
+                            <label for="sChurchCountry"><?= gettext('Country') ?> <span class="text-danger">*</span></label>
+                            <select class="form-select w-100" id="sChurchCountry" name="sChurchCountry" required
+                                    data-user-selected="<?= InputUtils::escapeHTML($churchInfo['sChurchCountry']) ?>">
+                            </select>
+                        </div>
                         <div class="mb-3 col-md-4">
                             <label for="sChurchCity"><?= gettext('City') ?> <span class="text-danger">*</span></label>
                             <input type="text"
@@ -215,13 +221,13 @@ $socialPlaceholders = [
                                    required>
                         </div>
                         <div class="mb-3 col-md-3">
-                            <label for="sChurchState"><?= gettext('State') ?> <span class="text-danger">*</span></label>
+                            <label for="sChurchState" id="sChurchStateLabel"><span id="sChurchStateLabelText"><?= gettext('State / Province') ?></span> <span class="text-danger">*</span></label>
                             <div id="sChurchStateContainer" class="w-100"
                                  data-user-selected-state="<?= InputUtils::escapeHTML($churchInfo['sChurchState']) ?>">
                             </div>
                         </div>
                         <div class="mb-3 col-md-2">
-                            <label for="sChurchZip"><?= gettext('ZIP Code') ?> <span class="text-danger">*</span></label>
+                            <label for="sChurchZip" id="sChurchZipLabel"><span id="sChurchZipLabelText"><?= gettext('Postal Code') ?></span> <span class="text-danger">*</span></label>
                             <input type="text"
                                    class="form-control"
                                    id="sChurchZip"
@@ -229,12 +235,6 @@ $socialPlaceholders = [
                                    value="<?= InputUtils::escapeHTML($churchInfo['sChurchZip']) ?>"
                                    maxlength="20"
                                    required>
-                        </div>
-                        <div class="mb-3 col-md-3">
-                            <label for="sChurchCountry"><?= gettext('Country') ?> <span class="text-danger">*</span></label>
-                            <select class="form-select w-100" id="sChurchCountry" name="sChurchCountry"
-                                    data-user-selected="<?= InputUtils::escapeHTML($churchInfo['sChurchCountry']) ?>">
-                            </select>
                         </div>
                     </div>
 
@@ -423,9 +423,18 @@ $socialPlaceholders = [
                             <i class="fa-solid fa-floppy-disk me-1"></i>
                             <?= gettext('Save Church Information') ?>
                         </button>
+                        <?php if (empty($churchInfo['sChurchName'])): ?>
+                        <a href="<?= $sRootPath ?>/admin/setup" class="btn btn-secondary ms-2" id="church-info-back-to-setup">
+                            <?= gettext('Back to Setup') ?>
+                        </a>
+                        <small class="text-body-secondary ms-2" id="church-info-setup-note">
+                            <?= gettext('Complete this form to unlock the rest of ChurchCRM.') ?>
+                        </small>
+                        <?php else: ?>
                         <a href="<?= $sRootPath ?>/admin/" class="btn btn-secondary ms-2">
                             <?= gettext('Cancel') ?>
                         </a>
+                        <?php endif; ?>
                     </div>
                     <small class="text-body-secondary">
                         <span class="text-danger">*</span> <?= gettext('Required') ?>
@@ -436,71 +445,6 @@ $socialPlaceholders = [
     </div>
 
 </form>
-
-<script nonce="<?= SystemURLs::getCSPNonce() ?>">
-(function () {
-    var requiredFields = ['sChurchName', 'sChurchPhone', 'sChurchEmail', 'sChurchAddress', 'sChurchCity', 'sChurchState', 'sChurchZip', 'sChurchCountry'];
-
-    document.getElementById('church-info-form').addEventListener('submit', function (e) {
-        e.preventDefault();
-
-        var firstInvalidField = null;
-        var hasErrors = false;
-
-        for (var i = 0; i < requiredFields.length; i++) {
-            var el = document.getElementById(requiredFields[i]);
-            if (!el) { continue; }
-
-            if (!el.value.trim()) {
-                el.classList.add('is-invalid');
-                // For TomSelect-enhanced selects, also mark the wrapper
-                if (el.tomselect) {
-                    var tsWrapper = el.parentNode.querySelector('.ts-wrapper');
-                    if (tsWrapper) { tsWrapper.classList.add('is-invalid'); }
-                }
-                hasErrors = true;
-                if (!firstInvalidField) {
-                    firstInvalidField = el;
-                }
-            } else {
-                el.classList.remove('is-invalid');
-                if (el.tomselect) {
-                    var tsWrapper = el.parentNode.querySelector('.ts-wrapper');
-                    if (tsWrapper) { tsWrapper.classList.remove('is-invalid'); }
-                }
-            }
-        }
-
-        if (hasErrors) {
-            firstInvalidField.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            // Focus via TomSelect API when available, otherwise native focus
-            if (firstInvalidField.tomselect) {
-                firstInvalidField.tomselect.focus();
-            } else {
-                firstInvalidField.focus();
-            }
-            return;
-        }
-
-        this.submit();
-    });
-
-    // Clear is-invalid on input/change
-    document.querySelectorAll('#church-info-form input, #church-info-form select').forEach(function (el) {
-        ['input', 'change'].forEach(function (evtName) {
-            el.addEventListener(evtName, function () {
-                if (this.value && this.value.trim()) {
-                    this.classList.remove('is-invalid');
-                    const wrapper = this.nextElementSibling;
-                    if (wrapper && wrapper.classList.contains('ts-wrapper')) {
-                        wrapper.classList.remove('is-invalid');
-                    }
-                }
-            });
-        });
-    });
-})();
-</script>
 
 <link rel="stylesheet" href="<?= SystemURLs::assetVersioned('/skin/v2/photo-uploader.min.css') ?>">
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/photo-uploader.min.js') ?>"></script>
