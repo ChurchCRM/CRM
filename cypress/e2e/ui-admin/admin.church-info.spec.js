@@ -676,45 +676,60 @@ describe("Admin - Church Information Page", () => {
                 .and("contain", "Address changed since coordinates were last set");
         });
 
-        it("keeps blank coordinates empty and preserves setup actions on 422 validation failure (#14562)", () => {
+        describe("422 validation re-render (#14562)", () => {
             let prevName;
             let prevLat;
             let prevLng;
-            cy.getSystemConfig("sChurchName").then((v) => {
-                prevName = v;
+
+            afterEach(() => {
+                if (prevName !== undefined) {
+                    cy.restoreSystemConfig("sChurchName", prevName);
+                }
+                if (prevLat !== undefined) {
+                    cy.restoreSystemConfig("iChurchLatitude", prevLat);
+                }
+                if (prevLng !== undefined) {
+                    cy.restoreSystemConfig("iChurchLongitude", prevLng);
+                }
             });
-            cy.getSystemConfig("iChurchLatitude").then((v) => {
-                prevLat = v;
-            });
-            cy.getSystemConfig("iChurchLongitude").then((v) => {
-                prevLng = v;
-            });
 
-            cy.setSystemConfig("sChurchName", "");
-            cy.setSystemConfig("iChurchLatitude", "");
-            cy.setSystemConfig("iChurchLongitude", "");
+            it("keeps blank coordinates empty and preserves setup actions on 422 validation failure (#14562)", () => {
+                cy.getSystemConfig("sChurchName").then((v) => {
+                    prevName = v;
+                });
+                cy.getSystemConfig("iChurchLatitude").then((v) => {
+                    prevLat = v;
+                });
+                cy.getSystemConfig("iChurchLongitude").then((v) => {
+                    prevLng = v;
+                });
 
-            cy.visit("admin/system/church-info");
-            cy.get("#sChurchName").clear().type("Grace Community Church");
-            cy.get("#sChurchAddress").clear().type("123 Main St");
-            cy.get("#sChurchCity").clear().type("Springfield");
-            cy.get("#sChurchState").clear().type("IL");
-            cy.get("#sChurchZip").clear().type("62701");
-            cy.get("#sChurchPhone").clear().type("555-0100");
-            cy.get("#sChurchEmail").clear().type("not-an-email");
-            cy.get("#iChurchLatitude").clear();
-            cy.get("#iChurchLongitude").clear();
-            cy.get("#church-info-form").submit();
+                cy.setSystemConfig("sChurchName", "");
+                cy.setSystemConfig("iChurchLatitude", "");
+                cy.setSystemConfig("iChurchLongitude", "");
 
-            cy.get("#iChurchLatitude").should("have.value", "");
-            cy.get("#iChurchLongitude").should("have.value", "");
-            cy.get("#church-info-back-to-setup").should("be.visible");
-            cy.get("#church-info-setup-note").should("be.visible");
+                cy.intercept("POST", "**/admin/system/church-info").as("submitChurchInfo");
+                cy.visit("admin/system/church-info");
+                cy.get("#sChurchState").siblings(".ts-wrapper").should("exist");
 
-            cy.then(() => {
-                cy.restoreSystemConfig("sChurchName", prevName);
-                cy.restoreSystemConfig("iChurchLatitude", prevLat);
-                cy.restoreSystemConfig("iChurchLongitude", prevLng);
+                cy.get("#sChurchName").clear().type("Grace Community Church");
+                cy.get("#sChurchAddress").clear().type("123 Main St");
+                cy.get("#sChurchCity").clear().type("Springfield");
+                cy.tomSelectByValue("#sChurchState", "IL");
+                cy.get("#sChurchZip").clear().type("62701");
+                cy.get("#sChurchPhone").clear().type("555-0100");
+                cy.get("#sChurchEmail").clear().type("not-an-email");
+                cy.get("#iChurchLatitude").clear();
+                cy.get("#iChurchLongitude").clear();
+
+                // Bypass HTML5 client validation so the server 422 re-render path is exercised.
+                cy.get("#church-info-form").invoke("attr", "novalidate", "novalidate").submit();
+                cy.wait("@submitChurchInfo").its("response.statusCode").should("eq", 422);
+
+                cy.get("#iChurchLatitude").should("have.value", "");
+                cy.get("#iChurchLongitude").should("have.value", "");
+                cy.get("#church-info-back-to-setup").should("be.visible");
+                cy.get("#church-info-setup-note").should("be.visible");
             });
         });
     });
