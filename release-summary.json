@@ -1,81 +1,92 @@
 {
-  "releases": [
-    {
-      "date": "2026-07-26",
-      "headlines": [
-        "Events list who was expected but did not attend, and every person gains an attendance history",
-        "Email a whole group of people at once from inside ChurchCRM with a built-in composer",
-        "Set your own currency and number formats, applied across dashboards, reports and statements",
-        "Fundraiser campaigns gain goals, end dates and an archive page"
-      ],
-      "security": false,
-      "version": "7.5.1"
-    },
-    {
-      "date": "2026-09-01",
-      "headlines": [
-        "An interactive congregation map with a Find Neighbors tool for outreach",
-        "One pledge can be split across several funds",
-        "Birthday greeting emails send themselves to members",
-        "Finance and Groups access no longer needs full administrator rights"
-      ],
-      "security": true,
-      "version": "7.6.4"
-    },
-    {
-      "date": "2026-09-27",
-      "headlines": [
-        "Deactivate and reactivate individual people, not just families",
-        "A Deceased status with a date, shown consistently across ChurchCRM",
-        "Print mailing labels for any group of people, using their family addresses",
-        "Every finance report follows your fiscal year"
-      ],
-      "security": true,
-      "version": "7.7.1"
-    },
-    {
-      "date": "2026-11-25",
-      "headlines": [
-        "The Member Portal opens: members keep their own details up to date and sign in with their email or a passkey",
-        "Volunteer scheduling for Sunday teams, organised by ministry leaders",
-        "Person and family record pages have a new layout built around everyday staff work",
-        "Installing and setting up is guided step by step, and new installs open on a Setup Dashboard"
-      ],
-      "security": true,
-      "version": "7.8.8"
-    },
-    {
-      "date": "2026-12-14",
-      "headlines": [
-        "Year-end giving statements and official donation receipts, ready for the US and Canada",
-        "Members record pledges and see their own giving in the Member Portal",
-        "Add a family in a few guided steps",
-        "Merge duplicate people and families into one record"
-      ],
-      "security": true,
-      "version": "7.9.0"
-    },
-    {
-      "version": "7.9.1",
-      "date": "2026-12-22",
-      "security": false,
-      "headlines": [
-        "Year-end giving statements in your church's own words, with wording that fits your country and language",
-        "Canadian official receipts reviewed and issued page by page, with a stamped copy for the donor",
-        "Finance and people imports that read real-world files and explain every record they cannot use",
-        "API keys shown once and stored as hashes, and public registration that protects itself"
-      ]
-    },
-    {
-      "version": "7.9.2",
-      "date": "2026-12-22",
-      "security": true,
-      "headlines": [
-        "Members choose their own directory listing in the Member Portal",
-        "Bank transfer giving, with the transfer reference kept alongside the gift",
-        "Giving records can carry per-person donation envelope numbers",
-        "Family and fundraiser pages work again for churches whose earlier upgrade missed a step"
-      ]
-    }
-  ]
+ "releases": [
+  {
+   "date": "2026-07-26",
+   "headlines": [
+    "Events list who was expected but did not attend, and every person gains an attendance history",
+    "Email a whole group of people at once from inside ChurchCRM with a built-in composer",
+    "Set your own currency and number formats, applied across dashboards, reports and statements",
+    "Fundraiser campaigns gain goals, end dates and an archive page"
+   ],
+   "security": false,
+   "version": "7.5.1"
+  },
+  {
+   "date": "2026-09-01",
+   "headlines": [
+    "An interactive congregation map with a Find Neighbors tool for outreach",
+    "One pledge can be split across several funds",
+    "Birthday greeting emails send themselves to members",
+    "Finance and Groups access no longer needs full administrator rights"
+   ],
+   "security": true,
+   "version": "7.6.4"
+  },
+  {
+   "date": "2026-09-27",
+   "headlines": [
+    "Deactivate and reactivate individual people, not just families",
+    "A Deceased status with a date, shown consistently across ChurchCRM",
+    "Print mailing labels for any group of people, using their family addresses",
+    "Every finance report follows your fiscal year"
+   ],
+   "security": true,
+   "version": "7.7.1"
+  },
+  {
+   "date": "2026-11-25",
+   "headlines": [
+    "The Member Portal opens: members keep their own details up to date and sign in with their email or a passkey",
+    "Volunteer scheduling for Sunday teams, organised by ministry leaders",
+    "Person and family record pages have a new layout built around everyday staff work",
+    "Installing and setting up is guided step by step, and new installs open on a Setup Dashboard"
+   ],
+   "security": true,
+   "version": "7.8.8"
+  },
+  {
+   "date": "2026-12-14",
+   "headlines": [
+    "Year-end giving statements and official donation receipts, ready for the US and Canada",
+    "Members record pledges and see their own giving in the Member Portal",
+    "Add a family in a few guided steps",
+    "Merge duplicate people and families into one record"
+   ],
+   "security": true,
+   "version": "7.9.0"
+  },
+  {
+   "version": "7.9.1",
+   "date": "2026-12-22",
+   "security": false,
+   "headlines": [
+    "Year-end giving statements in your church's own words, with wording that fits your country and language",
+    "Canadian official receipts reviewed and issued page by page, with a stamped copy for the donor",
+    "Finance and people imports that read real-world files and explain every record they cannot use",
+    "API keys shown once and stored as hashes, and public registration that protects itself"
+   ]
+  },
+  {
+   "version": "7.9.2",
+   "date": "2026-12-22",
+   "security": true,
+   "headlines": [
+    "Members choose their own directory listing in the Member Portal",
+    "Bank transfer giving, with the transfer reference kept alongside the gift",
+    "Giving records can carry per-person donation envelope numbers",
+    "Family and fundraiser pages work again for churches whose earlier upgrade missed a step"
+   ]
+  },
+  {
+   "version": "7.9.3",
+   "date": "2026-12-27",
+   "security": true,
+   "headlines": [
+    "Year-end giving statements that reconcile before they go out",
+    "Official donation receipts for Canadian churches, issued from a register that never reuses a number",
+    "Members see their own complete giving record in the Member Portal",
+    "Important Dates: shared dates for people and families, kept in one place"
+   ]
+  }
+ ]
 }
