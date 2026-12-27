@@ -350,7 +350,7 @@ class FamilyService
      *
      * The model's postInsert hook fires FAMILY_CREATED events automatically.
      *
-     * @param array                    $fields Associative array of POST field names => values
+     * @param array<string, mixed>     $fields Associative array of POST field names => values
      * @param int                      $userId ID of the user performing the action
      * @param ConnectionInterface|null $con    Optional Propel connection (participate in caller transaction)
      * @return Family                          The newly persisted Family

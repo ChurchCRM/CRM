@@ -17,9 +17,18 @@ $period = http_build_query([
 ]);
 $statementsUrl = $root . '/finance/reports/giving-statements?' . $period;
 $hasStatements = $overview['statements']['gifts'] > 0;
+$hasCsv = $hasStatements || $overview['csvAnonymous'] > 0;
 $setupProblems = GivingStatementService::statementSetupProblems();
 $statementsBlocked = GivingStatementService::statementsBlocked();
 $isAdmin = AuthenticationManager::getCurrentUser()->isAdmin();
+
+$confirmCounts = array_map(static fn (array $list): int => $list['count'], $overview['toConfirm']);
+$toReview = $confirmCounts[GivingStatementService::CONFIRM_OPEN_DEPOSIT] + $confirmCounts[GivingStatementService::CONFIRM_NO_DEPOSIT];
+$confirmTexts = array_filter([
+    $confirmCounts[GivingStatementService::CONFIRM_PROBLEM] > 0 ? sprintf(gettext('Left off statements as a problem: %d'), $confirmCounts[GivingStatementService::CONFIRM_PROBLEM]) : '',
+    $toReview > 0 ? sprintf(gettext('On statements, to confirm: %d'), $toReview) : '',
+    $confirmCounts[GivingStatementService::CONFIRM_IMPORTED] > 0 ? sprintf(gettext('Imported, on no deposit: %d'), $confirmCounts[GivingStatementService::CONFIRM_IMPORTED]) : '',
+]);
 
 // Each step: state is ok / warn / info; the link takes the team to where it is fixed.
 $steps = [
@@ -43,13 +52,15 @@ $steps = [
         'label' => gettext('View'),
     ],
     [
-        'state' => $overview['undeposited'] === 0 ? 'ok' : 'warn',
-        'title' => gettext('Payments'),
-        'text' => $overview['undeposited'] === 0
-            ? gettext('Every payment in this year is on a deposit.')
-            : sprintf(gettext('%d payments are not on any deposit yet.'), $overview['undeposited']),
-        'url' => $root . '/finance/deposit/search',
+        'id' => 'yearConfirm',
+        'state' => $toReview + $confirmCounts[GivingStatementService::CONFIRM_PROBLEM] > 0 ? 'warn' : ($confirmTexts !== [] ? 'info' : 'ok'),
+        'title' => gettext('Payments to Confirm'),
+        'text' => $confirmTexts === []
+            ? gettext('No payment in this year is marked as a problem, waiting in an open deposit, or off a deposit.')
+            : implode(' · ', $confirmTexts),
+        'url' => '',
         'label' => gettext('Review'),
+        'confirm' => $confirmTexts !== [],
     ],
     [
         'state' => $overview['unassigned'] === 0 ? 'ok' : 'info',
@@ -116,15 +127,27 @@ $icon = ['ok' => 'fa-check', 'warn' => 'fa-exclamation', 'info' => 'fa-info'];
                 <div class="list-group list-group-flush" id="yearChecklist">
                     <?php foreach ($steps as $step) : ?>
                         <div class="list-group-item d-flex align-items-center"<?php if (isset($step['id'])) : ?> id="<?= $step['id'] ?>"<?php endif; ?>>
-                            <span class="badge <?= $badge[$step['state']] ?> rounded-circle p-2 me-3"><i class="fa-solid <?= $icon[$step['state']] ?>"></i></span>
+                            <span class="avatar avatar-sm rounded-circle flex-shrink-0 me-3 <?= $badge[$step['state']] ?>"><i class="fa-solid <?= $icon[$step['state']] ?>"></i></span>
                             <div class="flex-grow-1">
                                 <strong><?= InputUtils::escapeHTML($step['title']) ?></strong>
                                 <p class="mb-0 small text-body-secondary"><?= InputUtils::escapeHTML($step['text']) ?></p>
                             </div>
                             <?php if ($step['url'] !== '') : ?>
-                                <a href="<?= InputUtils::escapeAttribute($step['url']) ?>" class="btn btn-sm btn-outline-secondary"><?= InputUtils::escapeHTML($step['label']) ?></a>
+                                <a href="<?= InputUtils::escapeAttribute($step['url']) ?>" class="btn btn-sm btn-outline-secondary flex-shrink-0 ms-2"><?= InputUtils::escapeHTML($step['label']) ?></a>
+                            <?php elseif ($step['confirm'] ?? false) : ?>
+                                <button type="button" class="btn btn-sm btn-outline-secondary flex-shrink-0 ms-2" data-bs-toggle="collapse" data-bs-target="#yearConfirmDetails" aria-expanded="false" aria-controls="yearConfirmDetails" id="yearConfirmToggle"><?= InputUtils::escapeHTML($step['label']) ?></button>
                             <?php endif; ?>
                         </div>
+                        <?php if ($step['confirm'] ?? false) : ?>
+                            <div class="collapse border-bottom" id="yearConfirmDetails">
+                                <?php
+                                $toConfirm = $overview['toConfirm'];
+                                $confirmPrefix = 'yearConfirm';
+                                $confirmOpen = true;
+                                require __DIR__ . '/_payments-to-confirm.php';
+                                ?>
+                            </div>
+                        <?php endif; ?>
                     <?php endforeach; ?>
                 </div>
             </div>
@@ -151,15 +174,15 @@ $icon = ['ok' => 'fa-check', 'warn' => 'fa-exclamation', 'info' => 'fa-info'];
                     <?php if ($statementsBlocked) : ?>
                         <div class="alert alert-danger mb-0" role="alert" id="yearChurchNameMissing"><?= gettext('Statements cannot be generated until the church name is filled in on Church Information.') ?></div>
                     <?php endif; ?>
-                    <?php if ($hasStatements) : ?>
-                        <?php if (!$statementsBlocked) : ?>
+                    <?php if ($hasCsv) : ?>
+                        <?php if ($hasStatements && !$statementsBlocked) : ?>
                         <a class="btn btn-primary" id="yearPdf" href="<?= InputUtils::escapeAttribute($root . '/finance/reports/giving-statements/download?output=pdf&' . $period) ?>"><i class="fa-solid fa-file-pdf me-1"></i><?= gettext('Download PDF') ?></a>
                         <?php endif; ?>
                         <a class="btn btn-outline-primary" id="yearCsv" href="<?= InputUtils::escapeAttribute($root . '/finance/reports/giving-statements/download?output=csv&' . $period) ?>"><i class="fa-solid fa-file-csv me-1"></i><?= gettext('Download CSV') ?></a>
                     <?php else : ?>
                         <div class="alert alert-warning mb-0" id="yearEmpty"><strong><?= gettext('No Data Found') ?></strong></div>
                     <?php endif; ?>
-                    <a class="btn btn-outline-secondary" id="customStatements" href="<?= InputUtils::escapeAttribute($statementsUrl . ($hasStatements ? '&preview=1' : '')) ?>"><i class="fa-solid fa-sliders me-1"></i><?= gettext('Review and Filter') ?></a>
+                    <a class="btn btn-outline-secondary" id="customStatements" href="<?= InputUtils::escapeAttribute($statementsUrl . ($hasCsv ? '&preview=1' : '')) ?>"><i class="fa-solid fa-sliders me-1"></i><?= gettext('Review and Filter') ?></a>
                     <div class="form-text"><?= gettext('Download sends every donor in the year. Review and Filter shows the totals first and lets you narrow by family, fund, class or date.') ?></div>
                 </div>
             </div>

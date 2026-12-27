@@ -27,7 +27,7 @@ use Propel\Runtime\Propel;
  */
 class FundRaiserService
 {
-    private \Psr\Log\LoggerInterface $logger;
+    private readonly \Psr\Log\LoggerInterface $logger;
 
     public function __construct()
     {
@@ -210,9 +210,7 @@ class FundRaiserService
 
         foreach ($buyerRows as $row) {
             $id = (int) $row['frId'];
-            if (!isset($summaries[$id])) {
-                $summaries[$id] = ['items' => 0, 'raised' => 0.0, 'est' => 0.0, 'buyers' => 0];
-            }
+            $summaries[$id] ??= ['items' => 0, 'raised' => 0.0, 'est' => 0.0, 'buyers' => 0];
             $summaries[$id]['buyers'] = (int) $row['buyers'];
         }
 

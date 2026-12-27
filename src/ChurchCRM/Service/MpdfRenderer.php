@@ -83,6 +83,9 @@ class MpdfRenderer
         return $mpdf;
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     private function withChurch(array $data): array
     {
         $data['church_name'] = ChurchMetaData::getChurchName();

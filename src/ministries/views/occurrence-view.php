@@ -43,7 +43,7 @@ use ChurchCRM\Utils\InputUtils;
 /** @var string $sOffsetNote */
 /** @var array{recorded: bool, total: int, counts: array<int, array{name: string, count: int}>, editPath: ?string, roster: ?array{checkedIn: int, members: int}}|null $aHeadcount */
 
-$sRootPath = $sRootPath ?? SystemURLs::getRootPath();
+$sRootPath ??= SystemURLs::getRootPath();
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>

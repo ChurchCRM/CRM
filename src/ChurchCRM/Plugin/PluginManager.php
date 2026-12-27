@@ -265,7 +265,7 @@ class PluginManager
 
         if (!empty($namespace)) {
             spl_autoload_register(function ($class) use ($namespace, $srcPath) {
-                if (strpos($class, $namespace) === 0) {
+                if (str_starts_with($class, $namespace)) {
                     $relativeClass = substr($class, strlen($namespace));
                     $file = $srcPath . '/' . str_replace('\\', '/', $relativeClass) . '.php';
 
@@ -294,7 +294,7 @@ class PluginManager
         try {
             $enabledKey = "plugin.{$pluginId}.enabled";
             return SystemConfig::getBooleanValue($enabledKey);
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // Config key doesn't exist - plugin is not enabled
             // This prevents plugin issues from breaking the main application
             return false;
@@ -316,7 +316,7 @@ class PluginManager
             $reason = SystemConfig::getValue("plugin.{$pluginId}.quarantined");
 
             return $reason !== '' && $reason !== null && $reason !== '0';
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             return false;
         }
     }
@@ -385,7 +385,7 @@ class PluginManager
             $reason = SystemConfig::getValue("plugin.{$pluginId}.quarantined");
 
             return is_string($reason) && $reason !== '' ? $reason : null;
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             return null;
         }
     }
@@ -418,14 +418,14 @@ class PluginManager
                     'reason' => 'Installed from a URL that is not on the approved plugin list.',
                 ];
             }
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // fall through
         }
 
         // Compare recorded provenance against the current registry.
         try {
             $provenanceJson = SystemConfig::getValue("plugin.{$pluginId}.provenance");
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             $provenanceJson = '';
         }
 
@@ -742,13 +742,7 @@ class PluginManager
             return false;
         }
 
-        foreach (array_keys(self::$discoveredPlugins) as $pluginId) {
-            if (self::isPluginActive($pluginId)) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any(array_keys(self::$discoveredPlugins), static fn (string $pluginId): bool => self::isPluginActive($pluginId));
     }
 
     /**
@@ -1007,9 +1001,7 @@ class PluginManager
                 if (!empty($items)) {
                     foreach ($items as $item) {
                         $parent = strtolower($item['parent'] ?? 'custom');
-                        if (!isset($menuItems[$parent])) {
-                            $menuItems[$parent] = [];
-                        }
+                        $menuItems[$parent] ??= [];
                         $menuItems[$parent][] = $item;
                     }
                 }
