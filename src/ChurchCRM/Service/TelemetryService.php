@@ -1176,6 +1176,9 @@ class TelemetryService
      */
     public static function captureLogEvent(LogRecord $record): void
     {
+        if (($record->context['telemetry'] ?? true) === false) {
+            return;
+        }
         if (!self::isEnabled()) {
             return;
         }
