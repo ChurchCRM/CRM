@@ -165,9 +165,14 @@ class ApprovedPluginRegistry
             $context = stream_context_create([
                 'http' => ['timeout' => self::REMOTE_FETCH_TIMEOUT_SECONDS],
             ]);
-            $contents = file_get_contents(self::registrySource(), false, $context);
+            $source = self::registrySource();
+            $contents = @file_get_contents($source, false, $context);
             if ($contents === false) {
-                LoggerUtils::getAppLogger()->warning('Failed to fetch remote plugin registry', ['url' => self::REGISTRY_URL]);
+                $error = error_get_last()['message'] ?? 'No stream error reported';
+                LoggerUtils::getAppLogger()->warning('Failed to fetch remote plugin registry', [
+                    'url' => $source,
+                    'error' => $error,
+                ]);
             } else {
                 $data = json_decode($contents, true, 512);
                 $plugins = is_array($data) && array_key_exists('plugins', $data) ? $data['plugins'] : null;
