@@ -696,7 +696,12 @@ class TelemetryService
     /** Kept in a file because start fresh and restore replace the database. */
     private static function milestonePath(): string
     {
-        return self::$milestonePath ?? dirname(__DIR__, 2) . '/Include/TelemetryMilestones.php';
+        $directory = self::environmentValue('CHURCHCRM_TELEMETRY_STATE_DIR');
+        if ($directory === null || $directory === '') {
+            $directory = dirname(__DIR__, 2) . '/Include';
+        }
+
+        return self::$milestonePath ?? rtrim($directory, '/') . '/TelemetryMilestones.php';
     }
 
     private static function hasMilestone(string $name): bool

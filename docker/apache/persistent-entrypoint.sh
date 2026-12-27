@@ -4,6 +4,15 @@ set -eu
 app=/var/www/html
 data=/var/lib/churchcrm
 
+# Import a record left by an older image when the persistent copy is absent.
+milestones="$app/Include/TelemetryMilestones.php"
+state=${CHURCHCRM_TELEMETRY_STATE_DIR:-}
+if [ -n "$state" ] && [ -w "$state" ] && [ -f "$milestones" ] && [ ! -e "$state/TelemetryMilestones.php" ]; then
+    if ! cp -pn "$milestones" "$state/TelemetryMilestones.php"; then
+        echo 'ChurchCRM: could not copy the existing telemetry milestone record.' >&2
+    fi
+fi
+
 # The church logo and letterhead are single files, so a volume cannot hold
 # them in place: they live on the data disk behind a link.
 link_church_file() {
@@ -37,15 +46,12 @@ if [ "${CHURCHCRM_PERSISTENT_DATA:-0}" = 1 ]; then
     ln -sfn "$data/Config.php" "$app/Include/Config.php"
     # Config.php resolves its bootstrap relative to its real location on disk.
     ln -sfn "$app/Include/LoadConfigs.php" "$data/LoadConfigs.php"
-    # The once-per-install milestone record sits beside Config.php, so it has to
-    # survive container replacement the same way, or setup_completed repeats.
-    milestones="$app/Include/TelemetryMilestones.php"
-    if [ ! -L "$milestones" ]; then
+    # The Render adapter can run this entrypoint on an older published image.
+    if [ -z "$state" ] && [ ! -L "$milestones" ]; then
         if [ -f "$milestones" ] && [ ! -e "$data/TelemetryMilestones.php" ]; then
             mv -f "$milestones" "$data/TelemetryMilestones.php"
         fi
-        rm -f "$milestones"
-        ln -s "$data/TelemetryMilestones.php" "$milestones"
+        ln -sfn "$data/TelemetryMilestones.php" "$milestones"
     fi
     for dir in Images/Person:Person Images/Family:Family Images/TaxSignatures:TaxSignatures plugins/community:plugins; do
         source="$app/${dir%%:*}"

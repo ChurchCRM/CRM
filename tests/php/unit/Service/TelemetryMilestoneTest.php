@@ -80,6 +80,44 @@ TelemetryService::captureSchemaInstalled(true);
 TelemetryService::captureStartFreshCompleted();
 Assert::same(['setup_completed', 'start_fresh_completed'], $events());
 
+// A configured deployment keeps its claims while the app and database are replaced.
+$stateDirectory = sys_get_temp_dir() . '/crm-milestone-state-' . bin2hex(random_bytes(6));
+mkdir($stateDirectory, 0700);
+$storedMilestones = $stateDirectory . '/TelemetryMilestones.php';
+putenv('CHURCHCRM_TELEMETRY_STATE_DIR=' . $stateDirectory);
+try {
+    $newInstall();
+    $path->setValue(null, null);
+    TelemetryService::captureSchemaInstalled(true);
+    TelemetryService::markStartFreshPending('wizard');
+    Assert::same(['setup_completed'], $events());
+    Assert::contains("// start_fresh_pending\n", file_get_contents($storedMilestones));
+
+    // Replace the database config while retaining the installation's disk.
+    $newInstall();
+    $path->setValue(null, null);
+    $configs->getValue(null)['sInstallSource']->setValue('');
+    TelemetryService::restorePreservedInstallSource();
+    TelemetryService::captureSchemaInstalled(true);
+    Assert::same(['start_fresh_completed'], $events());
+    Assert::same('wizard', $GLOBALS['milestonePayloads'][0]['properties']['install_source']);
+
+    // A backup restore and another schema rebuild keep the previous claims.
+    $newInstall();
+    $path->setValue(null, null);
+    TelemetryService::captureRestoreCompleted(false);
+    TelemetryService::captureSchemaInstalled(true);
+    TelemetryService::captureRestoreCompleted(false);
+    Assert::same(['restore_completed'], $events());
+    Assert::contains("// setup_completed\n", file_get_contents($storedMilestones));
+} finally {
+    putenv('CHURCHCRM_TELEMETRY_STATE_DIR');
+    if (is_file($storedMilestones)) {
+        unlink($storedMilestones);
+    }
+    rmdir($stateDirectory);
+}
+
 // A schema install without the wizard is a completed setup too, split by setup_method.
 // Isolate container detection: inside the Docker dev container /.dockerenv exists, and an
 // inherited CHURCHCRM_DB_HOST would also classify the install as env instead of installer.
