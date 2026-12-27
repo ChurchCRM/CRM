@@ -22,17 +22,17 @@ class ChurchCRMReleaseManager
     public const GITHUB_USER_NAME = 'ChurchCRM';
     public const GITHUB_REPOSITORY_NAME = 'CRM';
 
-    private const RELEASE_DOWNLOAD_PREFIX = 'churchcrm-release-';
-    private const RELEASE_DOWNLOAD_TTL = 86400;
+    private const string RELEASE_DOWNLOAD_PREFIX = 'churchcrm-release-';
+    private const int RELEASE_DOWNLOAD_TTL = 86400;
 
     /** @var bool true when an upgrade is in progress */
     private static ?bool $isUpgradeInProgress = null;
 
-    private const RELEASE_CACHE_TTL = 3600;
-    private const RELEASE_RETRY_DELAY = 900;
-    private const ALL_STABLE_CACHE = 'releases-all-stable';
-    private const RELEASE_SUMMARY_CACHE = 'release-summary';
-    private const RELEASE_SUMMARY_TTL = 300;
+    private const int RELEASE_CACHE_TTL = 3600;
+    private const int RELEASE_RETRY_DELAY = 900;
+    private const string ALL_STABLE_CACHE = 'releases-all-stable';
+    private const string RELEASE_SUMMARY_CACHE = 'release-summary';
+    private const int RELEASE_SUMMARY_TTL = 300;
 
     public static function refreshReleaseSummary(): void
     {

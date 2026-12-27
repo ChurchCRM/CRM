@@ -340,9 +340,9 @@ function writeCustomFields(ConnectionInterface $con, string $table, string $pkCo
     if (empty($safeColumns)) {
         return;
     }
-    $columnList   = '`' . $pkColumn . '`, ' . implode(', ', array_map(fn ($c) => '`' . $c . '`', $safeColumns));
+    $columnList   = '`' . $pkColumn . '`, ' . implode(', ', array_map(fn ($c): string => '`' . $c . '`', $safeColumns));
     $placeholders = '?' . str_repeat(', ?', count($safeColumns));
-    $updateClause = implode(', ', array_map(fn ($c) => '`' . $c . '` = VALUES(`' . $c . '`)', $safeColumns));
+    $updateClause = implode(', ', array_map(fn ($c): string => '`' . $c . '` = VALUES(`' . $c . '`)', $safeColumns));
     $sql = sprintf(
         'INSERT INTO `%s` (%s) VALUES (%s) ON DUPLICATE KEY UPDATE %s',
         $table,
@@ -1100,7 +1100,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 }
             }
             if ($source !== ImportSourceProfiles::GENERIC) {
-                $ignoredHeaders = array_map('mb_strtolower', ImportSourceProfiles::peopleIgnoredHeaders($source));
+                $ignoredHeaders = array_map(mb_strtolower(...), ImportSourceProfiles::peopleIgnoredHeaders($source));
                 foreach ($headers as $header) {
                     if ($mappings[$header] !== null || in_array(mb_strtolower(trim($header)), $ignoredHeaders, true)) {
                         continue;

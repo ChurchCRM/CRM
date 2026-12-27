@@ -126,7 +126,7 @@ $app->post('/types/new', function (Request $request, Response $response) {
     $eDOM = InputUtils::sanitizeText($body['newEvtRecurDOM'] ?? '');
     $eDOY = InputUtils::sanitizeText($body['newEvtRecurDOY'] ?? '');
     $eCntLst = $body['newEvtTypeCntLst'] ?? '';
-    $eCntArray = array_filter(array_map('trim', explode(',', $eCntLst)));
+    $eCntArray = array_filter(array_map(trim(...), explode(',', $eCntLst)));
 
     $eventType = new EventType();
     $eventType->setName($eName);

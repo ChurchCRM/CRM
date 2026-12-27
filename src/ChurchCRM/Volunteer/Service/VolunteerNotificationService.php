@@ -724,7 +724,7 @@ class VolunteerNotificationService
     /** Today once its batch time has passed, else null. */
     private function gapAlertBatchDayDue(\DateTimeInterface $now): ?string
     {
-        [$hour, $minute] = array_map('intval', explode(':', self::gapAlertBatchTime()));
+        [$hour, $minute] = array_map(intval(...), explode(':', self::gapAlertBatchTime()));
         $batchTime = DateTimeUtils::createDateTime($now->format('Y-m-d'))->setTime($hour, $minute);
 
         return $now < $batchTime ? null : $batchTime->format('Y-m-d');

@@ -24,7 +24,7 @@ use Propel\Runtime\ActiveQuery\Criteria;
  */
 class ImportantDateService
 {
-    private const MIN_YEAR = 1800;
+    private const int MIN_YEAR = 1800;
 
     /**
      * Suggested types a church can add in one step: key => [label, applies to].
@@ -370,8 +370,8 @@ class ImportantDateService
             ->with('Type')
             ->with('Family');
         if ($typeIds !== []) {
-            $personQuery->filterByTypeId(array_map('intval', $typeIds));
-            $familyQuery->filterByTypeId(array_map('intval', $typeIds));
+            $personQuery->filterByTypeId(array_map(intval(...), $typeIds));
+            $familyQuery->filterByTypeId(array_map(intval(...), $typeIds));
         }
 
         $fromDay = $from->format('Y-m-d');

@@ -3161,6 +3161,9 @@ msgstr ""
 msgid "Both latitude and longitude must be provided together (or both left blank for automatic detection)."
 msgstr ""
 
+msgid "Both levels send error reports, install/upgrade events, system info, and broad people and family size ranges (including zero). Neither sends individual records."
+msgstr ""
+
 msgid "Both records have an important date of the same single-date type. Resolve the dates before merging."
 msgstr ""
 
@@ -13899,6 +13902,9 @@ msgstr ""
 msgid "No teams yet"
 msgstr ""
 
+msgid "No tier sends individual people or family records, donor or giving details, content, church contact details, your web address or server name."
+msgstr ""
+
 msgid "No tier sends people, donors, giving, content, church contact details, your web address or server name."
 msgstr ""
 
@@ -15388,6 +15394,9 @@ msgid "People already in ChurchCRM, updated from the file"
 msgstr ""
 
 msgid "People and families in the church directory."
+msgstr ""
+
+msgid "People and family counts as ranges, including empty tables"
 msgstr ""
 
 msgid "People by Classification"
@@ -22884,6 +22893,9 @@ msgid "Undeposited payments left out"
 msgstr ""
 
 msgid "Underpaid"
+msgstr ""
+
+msgid "Understand church size without sending records"
 msgstr ""
 
 msgid "Understand database compatibility"

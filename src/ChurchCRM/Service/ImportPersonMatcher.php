@@ -16,7 +16,7 @@ final class ImportPersonMatcher
     private array $savedNames = [];
     private array $savedNameParts = [];
 
-    private const CONTACT_FIELDS = ['Email', 'WorkEmail', 'HomePhone', 'WorkPhone', 'CellPhone'];
+    private const array CONTACT_FIELDS = ['Email', 'WorkEmail', 'HomePhone', 'WorkPhone', 'CellPhone'];
 
     private array $contacts = [];
 
@@ -194,7 +194,7 @@ final class ImportPersonMatcher
             return $personId;
         }
 
-        [$last, $given] = array_map('trim', explode(',', $value, 2));
+        [$last, $given] = array_map(trim(...), explode(',', $value, 2));
         $given = preg_split('/\s+/u', $given, -1, PREG_SPLIT_NO_EMPTY);
         if ($last === '' || $given === []) {
             return null;

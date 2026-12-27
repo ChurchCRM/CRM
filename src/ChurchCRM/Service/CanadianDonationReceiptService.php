@@ -53,11 +53,11 @@ class CanadianDonationReceiptService
 {
     public const TEMPLATE_VERSION = 'ca-receipt-2';
 
-    private const KEY_PATTERN = '/^[A-Za-z0-9-]{16,64}$/D';
-    private const EVENT_DETAIL_LIMIT = 500;
+    private const string KEY_PATTERN = '/^[A-Za-z0-9-]{16,64}$/D';
+    private const int EVENT_DETAIL_LIMIT = 500;
 
     /** Every person id the register records, by table, in the order receipt writers lock those tables. */
-    private const ACTOR_COLUMNS = [
+    private const array ACTOR_COLUMNS = [
         [CanadianDonationReceiptYearQuery::class, 'Year', ['ReconciledBy']],
         [CanadianDonationReceiptQuery::class, 'Id', ['PreparedBy', 'IssuedBy', 'CancelledBy']],
         [CanadianDonationReceiptEventQuery::class, 'Id', ['ActorPerId']],
@@ -164,7 +164,7 @@ class CanadianDonationReceiptService
         $year = (int) $receipt->getYear();
         $payments = iterator_to_array(PledgeQuery::create()->filterForTaxReport($year . '-01-01', $year . '-12-31', [], [$familyId])->find());
         $ids = array_map(static fn (Pledge $payment): int => (int) $payment->getId(), $payments);
-        $covered = $ids === [] ? [] : array_map('intval', CanadianDonationReceiptSourceQuery::create()->filterByActivePledgeId($ids, Criteria::IN)->select(['ActivePledgeId'])->find()->getData());
+        $covered = $ids === [] ? [] : array_map(intval(...), CanadianDonationReceiptSourceQuery::create()->filterByActivePledgeId($ids, Criteria::IN)->select(['ActivePledgeId'])->find()->getData());
 
         return array_values(array_filter($payments, static fn (Pledge $payment): bool => !in_array((int) $payment->getId(), $covered, true)));
     }
@@ -178,7 +178,7 @@ class CanadianDonationReceiptService
      */
     public static function matchGifts(int $receiptId, array $paymentIds, bool $noneMatch): CanadianDonationReceipt
     {
-        $paymentIds = array_values(array_unique(array_map('intval', $paymentIds)));
+        $paymentIds = array_values(array_unique(array_map(intval(...), $paymentIds)));
         if ($paymentIds === [] && !$noneMatch) {
             throw new InvalidArgumentException(gettext('Choose the payments this receipt covered, or confirm that none of them are on it.'));
         }
@@ -261,7 +261,7 @@ class CanadianDonationReceiptService
             if ($problems !== []) {
                 throw new InvalidArgumentException(implode(' ', $problems));
             }
-            $batch = GivingStatementService::canadianBatch(['family' => array_map('strval', $remaining)] + $input);
+            $batch = GivingStatementService::canadianBatch(['family' => array_map(strval(...), $remaining)] + $input);
             foreach ($batch['families'] as $familyId => $family) {
                 $results[$familyId] = ['familyId' => $familyId, 'name' => $family['family']->getName()] + self::issueFamily($batch, $familyId, $key($familyId));
             }
@@ -451,7 +451,7 @@ class CanadianDonationReceiptService
         foreach (PledgeQuery::create()->filterForTaxReport($year . '-01-01', $year . '-12-31', [], [(int) $family->getId()])->find() as $payment) {
             $available[(int) $payment->getId()] = $payment;
         }
-        foreach (array_unique(array_map('intval', $paymentIds)) as $id) {
+        foreach (array_unique(array_map(intval(...), $paymentIds)) as $id) {
             if (!isset($available[$id])) {
                 throw new InvalidArgumentException(gettext('Choose only payments of this family in the gift year.'));
             }
