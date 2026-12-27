@@ -18,8 +18,6 @@ $password = getenv('UPGRADE_TEST_PASSWORD');
 $admin = new PDO($dsn, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 $legacySchema = 'parity_old_' . bin2hex(random_bytes(6));
 $freshSchema = 'parity_new_' . bin2hex(random_bytes(6));
-$admin->exec("CREATE DATABASE `$legacySchema` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
-$admin->exec("CREATE DATABASE `$freshSchema` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
 
 $useSchema = static function (string $schema) use ($dsn, $user, $password) {
     $container = Propel::getServiceContainer();
@@ -37,6 +35,8 @@ $useSchema = static function (string $schema) use ($dsn, $user, $password) {
 };
 
 try {
+    $admin->exec("CREATE DATABASE `$legacySchema` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+    $admin->exec("CREATE DATABASE `$freshSchema` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
     SystemURLs::init('', [], APP_ROOT);
     $upgradePath = '/mysql/upgrade/7.9.3-legacy-schema-parity.php';
     $manifest = json_decode(file_get_contents(APP_ROOT . '/mysql/upgrade.json'), true, flags: JSON_THROW_ON_ERROR);
@@ -114,6 +114,6 @@ try {
     Assert::same(0, WhyCameQuery::create()->filterByPerId(500)->count());
 } finally {
     Propel::getServiceContainer()->closeConnections();
-    $admin->exec("DROP DATABASE `$legacySchema`");
-    $admin->exec("DROP DATABASE `$freshSchema`");
+    $admin->exec("DROP DATABASE IF EXISTS `$legacySchema`");
+    $admin->exec("DROP DATABASE IF EXISTS `$freshSchema`");
 }
