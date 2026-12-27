@@ -17,6 +17,7 @@ use ChurchCRM\Service\DatabaseBelowMinimumException;
 use ChurchCRM\Service\DatabaseVersionService;
 use ChurchCRM\Service\SystemService;
 use ChurchCRM\Service\LocaleService;
+use ChurchCRM\Service\PhotoStorageService;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Utils\SQLImportException;
 use Ramsey\Uuid\Uuid;
@@ -697,6 +698,8 @@ class Bootstrapper
             $version->setUpdateEnd(new \DateTime());
             $version->save($connection);
         });
+        // Record numbers start again at 1, so a leftover 1.jpg would show on the new person 1.
+        PhotoStorageService::deleteAll();
         self::$bootStrapLogger->info("Installed ChurchCRM Schema version: " . VersionUtils::getInstalledVersion());
     }
     /**
