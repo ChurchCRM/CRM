@@ -1,6 +1,6 @@
 # Expense management: design
 
-How [RFC 0014](../decisions/0014-expense-management.md) is built. The RFC holds the use cases and decisions. The [issue plan](expense-management-issues.md) holds the work.
+How [RFC 0014](../decisions/0014-expense-management.md) is built. The RFC holds the use cases and decisions. The [epic #14587](https://github.com/ChurchCRM/CRM/issues/14587) holds the work.
 
 **Status:** Proposed; accepted when the pull request that adds it merges
 **Date:** 2026-12-27
@@ -57,12 +57,12 @@ New tables, InnoDB, in `orm/schema.xml`, `Install.sql` and an upgrade script. "A
 
 | Column | Type | Added by | Notes |
 |---|---|---|---|
-| `ecat_ID` | int unsigned PK | EXP-01 | |
-| `ecat_Name` | varchar(50), unique | EXP-01 | |
-| `ecat_Active` | tinyint(1) | EXP-01 | Deactivate a category that has expenses |
-| `ecat_Order` | int | EXP-01 | |
-| `ecat_fun_ID` | tinyint(3) NULL | EXP-01 | Default fund |
-| `ecat_Approver_per_ID` | mediumint(9) unsigned NULL | EXP-06 | Area approver |
+| `ecat_ID` | int unsigned PK | #14588 | |
+| `ecat_Name` | varchar(50), unique | #14588 | |
+| `ecat_Active` | tinyint(1) | #14588 | Deactivate a category that has expenses |
+| `ecat_Order` | int | #14588 | |
+| `ecat_fun_ID` | tinyint(3) NULL | #14588 | Default fund |
+| `ecat_Approver_per_ID` | mediumint(9) unsigned NULL | #14593 | Area approver |
 
 An install and an upgrade both start with: Ministry Supplies, Food and Hospitality, Building and Utilities, Office, Events, Missions and Outreach, Other.
 
@@ -70,29 +70,29 @@ An install and an upgrade both start with: Ministry Supplies, Food and Hospitali
 
 | Column | Type | Added by | Notes |
 |---|---|---|---|
-| `exp_ID` | int unsigned PK | EXP-01 | The number people quote |
-| `exp_Status` | varchar(20), indexed | EXP-01 | Section 2 |
-| `exp_Date` | date, indexed | EXP-01 | The date on the receipt. Reports, budgets and statements use it |
-| `exp_Payee` | varchar(100) | EXP-01 | Business or person paid. On a request, the requester's name when it was sent |
-| `exp_ecat_ID` | int unsigned, FK restrict | EXP-01 | |
-| `exp_fun_ID` | tinyint(3) NULL, indexed | EXP-01 | Required on a bill, and on approval |
-| `exp_Amount` | decimal(10,2) | EXP-01 | Church currency, 0.01 to 99,999,999.99 |
-| `exp_Description` | varchar(255) | EXP-01 | |
-| `exp_Method` | varchar(20) NULL | EXP-01 | `CHECK`, `CASH`, `TRANSFER`, `CREDITCARD`, `OTHER` |
-| `exp_Reference` | varchar(100) NULL | EXP-01 | Check number or transfer reference |
-| `exp_PaidDate` | date NULL | EXP-01 | |
-| `exp_Version` | int unsigned | EXP-01 | Rule 9 |
-| `exp_CreatedDate`, `exp_EnteredBy` | datetime, mediumint(9) unsigned | EXP-01 | |
-| `exp_per_ID` | mediumint(9) unsigned NULL, indexed | EXP-03 | The requester. NULL means a bill |
-| `exp_fam_ID` | mediumint(9) unsigned NULL, indexed | EXP-03 | The requester's family when it was sent, as gifts do |
-| `exp_PayTo` | varchar(255) NULL | EXP-03 | "How should we pay you?" Requester and Finance only |
-| `exp_Donate` | tinyint(1) | EXP-07 | |
+| `exp_ID` | int unsigned PK | #14588 | The number people quote |
+| `exp_Status` | varchar(20), indexed | #14588 | Section 2 |
+| `exp_Date` | date, indexed | #14588 | The date on the receipt. Reports, budgets and statements use it |
+| `exp_Payee` | varchar(100) | #14588 | Business or person paid. On a request, the requester's name when it was sent |
+| `exp_ecat_ID` | int unsigned, FK restrict | #14588 | |
+| `exp_fun_ID` | tinyint(3) NULL, indexed | #14588 | Required on a bill, and on approval |
+| `exp_Amount` | decimal(10,2) | #14588 | Church currency, 0.01 to 99,999,999.99 |
+| `exp_Description` | varchar(255) | #14588 | |
+| `exp_Method` | varchar(20) NULL | #14588 | `CHECK`, `CASH`, `TRANSFER`, `CREDITCARD`, `OTHER` |
+| `exp_Reference` | varchar(100) NULL | #14588 | Check number or transfer reference |
+| `exp_PaidDate` | date NULL | #14588 | |
+| `exp_Version` | int unsigned | #14588 | Rule 9 |
+| `exp_CreatedDate`, `exp_EnteredBy` | datetime, mediumint(9) unsigned | #14588 | |
+| `exp_per_ID` | mediumint(9) unsigned NULL, indexed | #14590 | The requester. NULL means a bill |
+| `exp_fam_ID` | mediumint(9) unsigned NULL, indexed | #14590 | The requester's family when it was sent, as gifts do |
+| `exp_PayTo` | varchar(255) NULL | #14590 | "How should we pay you?" Requester and Finance only |
+| `exp_Donate` | tinyint(1) | #14594 | |
 
-### `expense_receipt_ercp` (EXP-02)
+### `expense_receipt_ercp` (#14589)
 
 `ercp_ID`, `ercp_exp_ID` (FK cascade), `ercp_Name` varchar(180), `ercp_Type` varchar(50), `ercp_Size` int, `ercp_Content` mediumblob.
 
-### `expense_budget_ebud` (EXP-09)
+### `expense_budget_ebud` (#14596)
 
 `ebud_ecat_ID` (FK cascade) and `ebud_FYID` as the primary key, `ebud_Amount` decimal(10,2).
 
