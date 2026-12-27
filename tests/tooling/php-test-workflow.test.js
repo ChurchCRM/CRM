@@ -11,6 +11,12 @@ test('every tier runs the database regressions before packaging', () => {
     assert.match(build, /npm run test:php:integration[\s\S]*npm run package/);
 });
 
+test('PHP jobs upload isolated app logs on failure', () => {
+    for (const job of [build, integration]) {
+        assert.match(job, /name: Upload PHP application logs\n\s+if: failure\(\)[\s\S]*?path: temp\/php-tests\/logs\//);
+    }
+});
+
 test('database regressions publish a fixed port instead of a service container', () => {
     for (const job of [build, integration]) {
         assert.equal(job.includes('\n    services:'), false, job.slice(0, 80));
