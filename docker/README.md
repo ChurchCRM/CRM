@@ -244,9 +244,10 @@ Canadian receipt archive, custom Member Portal themes, community plugins, church
 logo and letterhead into one folder with checksums. `production/restore.sh FOLDER`
 checks that whole backup — checksums, archives, a trial load into a scratch
 database, the folders its settings name, and its version against the web image
-Compose will start — before it replaces anything. It then stops the web service,
-saves the live data, restores, and starts the web service, stopping it again
-unless it answers with the sign-in page. A destination database with no
+Compose will start — before it replaces anything. It then stops the web and
+scheduler services, saves the live data, restores, and starts the web service,
+stopping it again unless it answers with the sign-in page. The scheduler starts
+last, and only from the image the restore checked. A destination database with no
 ChurchCRM schema — a new volume, or a database that was dropped — is saved as
 it is, without reading settings, and the restore continues. `backup.sh` by
 itself still stops when it cannot read the schema. A restore that would

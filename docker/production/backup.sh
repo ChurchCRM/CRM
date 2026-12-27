@@ -30,6 +30,7 @@ set +a
 lock=.restore.lock
 owns_lock=0
 restart_web=0
+restart_scheduler=0
 cnf=
 cleanup() {
     status=$?
@@ -40,6 +41,12 @@ cleanup() {
     if [ "$restart_web" = 1 ]; then
         docker compose start web || {
             echo 'Could not restart the web service. Run docker compose start web.' >&2
+            status=1
+        }
+    fi
+    if [ "$restart_scheduler" = 1 ]; then
+        docker compose start scheduler || {
+            echo 'Could not restart the scheduler service. Run docker compose start scheduler.' >&2
             status=1
         }
     fi
@@ -91,6 +98,12 @@ sha256() {
 
 running=$(docker compose ps --status running --services) \
     || fail 'Could not check whether the web service is running.'
+# The scheduler writes data too, so it stops for the copy as web does.
+if printf '%s\n' "$running" | grep -qx scheduler; then
+    [ "$owns_lock" = 1 ] || fail 'The scheduler service must be stopped before the pre-restore backup.'
+    restart_scheduler=1
+    docker compose stop scheduler || fail 'Could not stop the scheduler service.'
+fi
 if printf '%s\n' "$running" | grep -qx web; then
     [ "$owns_lock" = 1 ] || fail 'The web service must be stopped before the pre-restore backup.'
     restart_web=1
@@ -225,6 +238,10 @@ done
 if [ "$restart_web" = 1 ]; then
     docker compose start web || fail 'Could not restart the web service.'
     restart_web=0
+fi
+if [ "$restart_scheduler" = 1 ]; then
+    docker compose start scheduler || fail 'Could not restart the scheduler service.'
+    restart_scheduler=0
 fi
 
 (cd "$target" && sha256 $files > SHA256SUMS)

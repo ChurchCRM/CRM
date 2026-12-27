@@ -26,6 +26,12 @@ fs.appendFileSync(env.FAKE_LOG, JSON.stringify({ args: joined, input: input.leng
 const setting = (live, backup) => (joined.includes('_restore_check') ? env[backup] : env[live]) || '';
 if (joined === 'compose ps --all --quiet web') {
     process.stdout.write('web-container\\n');
+} else if (joined === 'compose ps --all --quiet scheduler') {
+    process.stdout.write('scheduler-container\\n');
+} else if (joined === 'compose config --services') {
+    process.stdout.write('db\\nweb\\n' + (env.FAKE_RUNNING.includes('scheduler') ? 'scheduler\\n' : ''));
+} else if (args[0] === 'inspect' && args.at(-1) === 'scheduler-container') {
+    process.stdout.write(env.FAKE_SCHEDULER_IMAGE_ID || 'sha256:checked\\n');
 } else if (args[1] === 'ps') {
     if (env.FAKE_PS_FAIL === '1') process.exit(1);
     const lastWebChange = fs.readFileSync(env.FAKE_LOG, 'utf8').trim().split('\\n')
@@ -797,4 +803,46 @@ test('backup and restore quote and escape passwords containing # and backslashes
     assert.equal(restored.status, 0, restored.stderr);
     const restoreCnf = fs.readFileSync(path.join(cnfDir, 'churchcrm-restore.cnf'), 'utf8');
     assert.equal(restoreCnf, '[client]\nuser=root\npassword="root#pass\\\\word\\"2"\n');
+});
+
+const withScheduler = { FAKE_RUNNING: 'db\nweb\nscheduler\n' };
+
+test('the scheduler stays stopped from the safety backup until sign-in answers', { skip }, (t) => {
+    const { run, backup } = fixture(t, withScheduler);
+    const result = run('restore.sh', backup());
+    assert.equal(result.status, 0, result.stderr);
+    const stop = index(result.calls, /^compose stop scheduler$/);
+    const start = index(result.calls, /^compose start scheduler$/);
+    assert.ok(stop !== -1 && stop < index(result.calls, /mariadb-dump/));
+    assert.ok(start > index(result.calls, /session\/begin/));
+    assert.equal(result.calls.filter((call) => /^compose start scheduler$/.test(call.args)).length, 1);
+});
+
+test('the scheduler stays stopped when the restore fails or its image was not checked', { skip }, (t) => {
+    const failed = fixture(t, { ...withScheduler, FAKE_ROOT: '302 http://127.0.0.1:8080/setup/' });
+    const broken = failed.run('restore.sh', failed.backup());
+    assert.notEqual(broken.status, 0);
+    assert.equal(index(broken.calls, /^compose start scheduler$/), -1);
+
+    const newer = fixture(t, { ...withScheduler, FAKE_SCHEDULER_IMAGE_ID: 'sha256:newer\n' });
+    const result = newer.run('restore.sh', newer.backup());
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stderr, /scheduler service was left stopped/);
+    assert.equal(index(result.calls, /^compose start scheduler$/), -1);
+});
+
+test('a restore that changed nothing starts the scheduler again', { skip }, (t) => {
+    const { run, backup } = fixture(t, { ...withScheduler, FAKE_DUMP_FAIL: '1' });
+    const result = run('restore.sh', backup());
+    assert.notEqual(result.status, 0);
+    assert.ok(index(result.calls, /^compose start scheduler$/) > index(result.calls, /^compose start web$/));
+});
+
+test('backup stops the scheduler for the copy and starts it again', { skip }, (t) => {
+    const { run } = fixture(t, withScheduler);
+    const result = run('backup.sh', 'nightly');
+    assert.equal(result.status, 0, result.stderr);
+    const dump = index(result.calls, /mariadb-dump/);
+    assert.ok(index(result.calls, /^compose stop scheduler$/) < dump);
+    assert.ok(index(result.calls, /^compose start scheduler$/) > dump);
 });

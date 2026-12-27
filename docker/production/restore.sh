@@ -55,12 +55,16 @@ work=$(mktemp -d)
 stage=checking
 safety=
 web_was_running=0
+scheduler_was_running=0
 db_ready=0
 version_probe=
 cleanup() {
     status=$?
     if [ "$stage" = saving ] && [ "$web_was_running" = 1 ]; then
         docker compose start web >/dev/null 2>&1 || true
+    fi
+    if [ "$stage" = saving ] && [ "$scheduler_was_running" = 1 ]; then
+        docker compose start scheduler >/dev/null 2>&1 || true
     fi
     if [ "$stage" = replacing ]; then
         docker compose stop web >/dev/null 2>&1 || true
@@ -253,7 +257,18 @@ fi
 if docker compose ps --status running --services 2>/dev/null | grep -qx web; then
     web_was_running=1
 fi
+# The scheduler also writes data and sends mail. A stack copied from an older compose.yaml has none.
+has_scheduler=0
+if docker compose config --services 2>/dev/null | grep -qx scheduler; then
+    has_scheduler=1
+fi
+if docker compose ps --status running --services 2>/dev/null | grep -qx scheduler; then
+    scheduler_was_running=1
+fi
 stage=saving
+if [ "$has_scheduler" = 1 ]; then
+    docker compose stop scheduler
+fi
 docker compose stop web
 if [ "$live_schema" = 1 ]; then
     sh "$(dirname "$0")/backup.sh" --pre-restore "$safety" || untouched 'The current data could not be saved.'
@@ -339,6 +354,18 @@ esac
 [ "$sign_in" = 200 ] || fail "The sign-in page answered '$sign_in' after the restore, so the web service was stopped."
 stage=done
 echo "Restored $backup. The data from before the restore is in $safety."
+if [ "$has_scheduler" = 1 ]; then
+    # Its bootstrap can migrate the database too, so it needs the checked image.
+    scheduler_image_id=
+    if docker compose up --no-start --no-deps scheduler; then
+        scheduler_image_id=$(docker inspect --type container --format '{{.Image}}' "$(docker compose ps --all --quiet scheduler)") || scheduler_image_id=
+    fi
+    if [ "$scheduler_image_id" != "$checked_image_id" ]; then
+        echo "The scheduler service was left stopped: its image is not the web image this restore checked. Set both to churchcrm/crm:$schema-php8-apache in compose.yaml, then run docker compose up -d." >&2
+    elif ! docker compose start scheduler; then
+        echo 'The scheduler service did not start. Run docker compose up -d.' >&2
+    fi
+fi
 if [ -n "$years" ]; then
     echo "$(wc -l < "$work/later" | tr -d ' ') receipt(s) were issued after this backup. Their originals stay in the receipt archive, listed in $safety/receipts-after-backup.txt, and the restored register does not record them." >&2
     echo "Receipt issuing for $years is closed until you reconcile it: in the receipt register, import each of those receipts (the register in $safety has their details), then reconcile the year." >&2

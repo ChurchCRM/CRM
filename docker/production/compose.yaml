@@ -126,6 +126,8 @@ services:
   scheduler:
     image: *churchcrm-image
     restart: unless-stopped
+    # Forwards the stop signal, which a shell running as PID 1 ignores.
+    init: true
     # The image's HEALTHCHECK probes Apache, which this container does not run.
     healthcheck:
       disable: true
