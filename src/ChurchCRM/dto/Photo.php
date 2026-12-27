@@ -558,7 +558,7 @@ class Photo
         foreach (@scandir($dir) ?: [] as $entry) {
             $file = $dir . '/' . $entry;
             if (in_array(pathinfo($entry, PATHINFO_FILENAME), $stems, true)
-                && ImageSupportUtils::isAllowedExtension((string) pathinfo($entry, PATHINFO_EXTENSION))
+                && ImageSupportUtils::isAllowedExtension(pathinfo($entry, PATHINFO_EXTENSION))
                 && is_file($file)) {
                 $files[] = $file;
             }

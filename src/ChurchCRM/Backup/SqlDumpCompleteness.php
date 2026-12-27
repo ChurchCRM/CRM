@@ -201,7 +201,7 @@ final class SqlDumpCompleteness
                         break;
                 }
             }
-            $buffer = (string) substr($buffer, min($i, $length));
+            $buffer = substr($buffer, min($i, $length));
         } while (!$atEnd);
 
         return $state === self::NORMAL && $inVersionComment ? self::BLOCK_COMMENT : $state;

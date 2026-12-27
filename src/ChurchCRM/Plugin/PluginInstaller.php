@@ -949,7 +949,7 @@ HTACCESS;
             throw new \RuntimeException('Zip entry is a hidden file: ' . $name);
         }
 
-        $ext = strtolower((string) pathinfo($basename, PATHINFO_EXTENSION));
+        $ext = strtolower(pathinfo($basename, PATHINFO_EXTENSION));
         if ($ext === '') {
             // Allow extension-less LICENSE / README / Makefile style files.
             if (in_array(strtoupper($basename), ['LICENSE', 'README', 'CHANGELOG', 'NOTICE'], true)) {
