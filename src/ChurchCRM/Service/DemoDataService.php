@@ -84,7 +84,7 @@ class DemoDataService
 {
     private const string DATA_PATH = __DIR__ . '/../../admin/demo';
 
-    public const string IMPORTANT_DATES_STATE = 'sDemoImportantDatesState';
+    private const string IMPORTANT_DATES_STATE = 'sDemoImportantDatesState';
 
     private const int GROUP_ROSTER_SEED = 12121;
 
@@ -167,10 +167,16 @@ class DemoDataService
             $this->importSystemConfig();
             $canada = $profile === DemoCanadaService::PROFILE ? new DemoCanadaService() : null;
             $canada?->configure();
+            $dateFixtures = $this->loadJsonFile('important-dates.json');
             $connection = Propel::getWriteConnection(GroupTableMap::DATABASE_NAME);
-            $connection->transaction(function () use ($reloadingDemo, $connection): void {
+            $connection->transaction(function () use ($reloadingDemo, $isFreshInstall, $dateFixtures, $connection): void {
                 if (!$reloadingDemo && !ConfigQuery::create()->filterByName(self::IMPORTANT_DATES_STATE)->lockForUpdate()->exists($connection)) {
-                    SystemConfig::setValue(self::IMPORTANT_DATES_STATE, 'pending', true);
+                    if ($isFreshInstall) {
+                        $keys = array_unique(array_column(array_merge($dateFixtures['families'] ?? [], $dateFixtures['people'] ?? []), 'type'));
+                        // Activate fixture presets once, even if the congregation import needs a retry.
+                        ImportantDateTypeQuery::create()->filterByKey($keys)->filterByActive(false)->update(['Active' => true], $connection);
+                    }
+                    SystemConfig::setValue(self::IMPORTANT_DATES_STATE, '[]', true);
                 }
                 SystemConfig::setValue('sInstallDataProfile', 'demo');
             });
@@ -181,7 +187,7 @@ class DemoDataService
             $emailMap = $this->importCongregation($today, $reloadingDemo, $isFreshInstall);
             $this->personEmailToId = $emailMap;
 
-            $this->importImportantDates($connection, $isFreshInstall && !$reloadingDemo);
+            $this->importImportantDates($dateFixtures, $connection);
             $this->importGroups($emailMap, $today);
             $calendars = $this->importCalendars();
             $connection->transaction(fn () => $this->importEvents($calendars, $connection));
@@ -1938,22 +1944,21 @@ class DemoDataService
         }
     }
 
-    private function importImportantDates(ConnectionInterface $con, bool $activatePresets): void
+    private function importImportantDates(?array $data, ConnectionInterface $con): void
     {
-        $data = $this->loadJsonFile('important-dates.json');
         $user = AuthenticationManager::getCurrentUser();
         if ($data === null || $user === null) {
             return;
         }
 
-        $imported = $con->transaction(function () use ($data, $user, $con, $activatePresets): int {
-            $state = ConfigQuery::create()->filterByName(self::IMPORTANT_DATES_STATE);
-            // The batch and its receipt commit together. A legacy demo has no receipt and
-            // may already contain staff corrections, so leave its existing dates alone.
-            if ($state->lockForUpdate()->select(['Value'])->findOne($con) !== 'pending') {
+        $imported = $con->transaction(function () use ($data, $user, $con): int {
+            // A legacy demo has no receipt and may already contain staff corrections.
+            $receipt = ConfigQuery::create()->filterByName(self::IMPORTANT_DATES_STATE)->lockForUpdate()->select(['Value'])->findOne($con);
+            if ($receipt === null) {
                 return 0;
             }
 
+            $processed = array_fill_keys(json_decode($receipt, true, flags: JSON_THROW_ON_ERROR), true);
             $samples = [];
             $typeKeys = [];
             $familyIds = [];
@@ -1961,12 +1966,16 @@ class DemoDataService
             foreach (['families' => Family::class, 'people' => Person::class] as $group => $ownerClass) {
                 foreach ($data[$group] ?? [] as $entry) {
                     $fixtureId = $entry['externalId'];
+                    $sampleKey = $fixtureId . ':' . $entry['type'];
+                    if (isset($processed[$sampleKey])) {
+                        continue;
+                    }
                     $owner = $this->congregationRecords[$fixtureId] ?? null;
                     if (!$owner instanceof $ownerClass) {
                         $this->addWarning("Important date skipped: fixture '{$fixtureId}' was not resolved");
                         continue;
                     }
-                    $samples[] = [$owner, $entry];
+                    $samples[$sampleKey] = [$owner, $entry];
                     $typeKeys[$entry['type']] = true;
                     if ($owner instanceof Family) {
                         $familyIds[] = (int) $owner->getId();
@@ -1974,6 +1983,10 @@ class DemoDataService
                         $personIds[] = (int) $owner->getId();
                     }
                 }
+            }
+
+            if ($samples === []) {
+                return 0;
             }
 
             sort($familyIds);
@@ -1984,18 +1997,13 @@ class DemoDataService
 
             $service = new ImportantDateService();
             $typesByKey = [];
-            if ($samples !== []) {
-                $ids = ImportantDateTypeQuery::create()->filterByKey(array_keys($typeKeys))->select(['Id'])->find($con)->getData();
-                foreach (ImportantDateTypeQuery::create()->filterById($ids)->orderById()->lockForUpdate()->find($con) as $type) {
-                    if ($activatePresets && !$type->getActive()) {
-                        $type = $service->updateType($type, ['active' => true]);
-                    }
-                    $typesByKey[$type->getKey()] = $type->getId();
-                }
+            $ids = ImportantDateTypeQuery::create()->filterByKey(array_keys($typeKeys))->select(['Id'])->find($con)->getData();
+            foreach (ImportantDateTypeQuery::create()->filterById($ids)->orderById()->lockForUpdate()->find($con) as $type) {
+                $typesByKey[$type->getKey()] = $type->getId();
             }
 
             $imported = 0;
-            foreach ($samples as [$owner, $entry]) {
+            foreach ($samples as $sampleKey => [$owner, $entry]) {
                 $entry['typeId'] = $typesByKey[$entry['type']] ?? null;
                 try {
                     if ($owner instanceof Person) {
@@ -2007,9 +2015,12 @@ class DemoDataService
                 } catch (ImportantDateRefusedException $e) {
                     $this->addWarning("Important date skipped for fixture '{$entry['externalId']}': {$e->getMessage()}");
                 }
+                // A refusal can reflect a staff decision. Revisit only unresolved owners.
+                $processed[$sampleKey] = true;
             }
 
-            ConfigQuery::create()->filterByName(self::IMPORTANT_DATES_STATE)->update(['Value' => 'complete'], $con);
+            $receipt = json_encode(array_keys($processed), JSON_THROW_ON_ERROR);
+            ConfigQuery::create()->filterByName(self::IMPORTANT_DATES_STATE)->update(['Value' => $receipt], $con);
 
             return $imported;
         });

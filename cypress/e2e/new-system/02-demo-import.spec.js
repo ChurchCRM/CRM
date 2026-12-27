@@ -1,5 +1,6 @@
 /// <reference types="cypress" />
 
+import { leaveDemoDatePending } from "../../support/demo-important-date-fixtures.js";
 import { pdfText } from "../../support/pdf-text.js";
 
 /**
@@ -895,6 +896,8 @@ describe('02 - Demo Data Import', () => {
         it('preserves existing families, people, giving, ministries, calendars and dates when reloaded', () => {
             let baptism;
             let dedication;
+            let houseBlessing;
+            let familyDates;
             let datePath;
             let sample;
             let csrf;
@@ -914,11 +917,25 @@ describe('02 - Demo Data Import', () => {
             cy.request('/admin/api/important-date-types').its('body.types').then((types) => {
                 baptism = types.find((type) => type.key === 'baptism');
                 dedication = types.find((type) => type.key === 'dedication');
+                houseBlessing = types.find((type) => type.key === 'house-blessing');
                 changeType(baptism, { active: false, showOnCalendar: false });
                 changeType(dedication, { allowMultiple: true });
             });
             cy.request('/api/persons/search/rebecca.garcia@demo.churchcrm.io').its('body.0.objid').then((id) => {
                 const path = `/api/person/${id}/important-dates`;
+                cy.request(`/api/person/${id}`).its('body.FamId').then((familyId) => {
+                    familyDates = `/api/family/${familyId}/important-dates`;
+                    cy.request(familyDates).its('body.dates').then((dates) => {
+                        const pending = dates.find((date) => date.typeId === houseBlessing.id);
+                        expect(pending).to.include({ month: 1, day: 1, year: 2012 });
+                        cy.request({
+                            method: 'DELETE',
+                            url: `${familyDates}/${pending.id}`,
+                            headers: { 'X-CSRF-Token': csrf },
+                        });
+                        leaveDemoDatePending('F-00001:house-blessing');
+                    });
+                });
                 cy.request(path).its('body.dates').then((dates) => {
                     sample = dates.find((date) => date.typeId === baptism.id);
                     expect(sample).to.include({ month: 2, day: 29, year: 2004 });
@@ -951,7 +968,7 @@ describe('02 - Demo Data Import', () => {
                 expect(imported.deposits).to.eq(0);
                 expect(imported.payments).to.eq(0);
                 expect(imported.users, 'new demo user accounts').to.eq(0);
-                expect(imported.important_dates, 'new demo important dates').to.eq(0);
+                expect(imported.important_dates, 'only the pending demo date').to.eq(1);
             });
             cy.request('/admin/api/important-date-types').its('body.types').then((types) => {
                 expect(types.find((type) => type.id === baptism.id)).to.include({
@@ -962,6 +979,9 @@ describe('02 - Demo Data Import', () => {
                 changeType(dedication, { allowMultiple: dedication.allowMultiple });
             });
             cy.then(() => {
+                cy.request(familyDates).its('body.dates').then((dates) => {
+                    expect(dates.find((date) => date.typeId === houseBlessing.id)).to.include({ month: 1, day: 1, year: 2012 });
+                });
                 const ownerPath = datePath.slice(0, datePath.lastIndexOf('/'));
                 cy.request(ownerPath).its('body.dates').then((dates) => {
                     expect(dates.find((date) => date.id === sample.id && date.typeId === baptism.id)).to.include({
