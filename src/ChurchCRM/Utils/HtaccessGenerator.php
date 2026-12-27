@@ -3,6 +3,7 @@
 namespace ChurchCRM\Utils;
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\UpgradeService;
 use ChurchCRM\Utils\LoggerUtils;
 
 /**
@@ -50,6 +51,11 @@ class HtaccessGenerator
                 'original' => $rootPath,
             ]);
             $safeRoot = '/';
+        }
+
+        // The image serves the site root, which routes without RewriteBase, and its .htaccess files are read-only.
+        if ($safeRoot === '/' && UpgradeService::isContainerInstall()) {
+            return [];
         }
 
         $failed = [];

@@ -72,7 +72,13 @@ FROM base AS prod
 # as sInstallSource (see TelemetryService). Not application configuration.
 ENV CHURCHCRM_INSTALL_SOURCE=docker
 
-COPY --chown=www:www . /var/www/html/
+# Copy ChurchCRM release code root-owned so the web user cannot rewrite it.
+COPY . /var/www/html/
+RUN cd /var/www/html && mkdir -p Include/cache && \
+    chown www:www Images/Person Images/Family Images/TaxSignatures plugins/community logs Include/cache && \
+    chgrp www Include Images Include/themes plugins && \
+    chmod 3775 Include Images Include/themes plugins && \
+    chown www:www Images/*.png Images/*.svg
 
 # Use non-root user
 USER www
