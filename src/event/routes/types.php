@@ -243,14 +243,14 @@ $app->post('/types/{id}', function (Request $request, Response $response, array 
     $action = $body['Action'] ?? '';
 
     // Handle DELETE_<countId> action for removing a count
-    if (strpos($action, 'DELETE_') === 0) {
+    if (str_starts_with($action, 'DELETE_')) {
         $ctid = (int) mb_substr($action, 7);
         EventCountNameQuery::create()->filterById($ctid)->delete();
         return $response->withHeader('Location', SystemURLs::getRootPath() . '/event/types/' . $tyid)->withStatus(302);
     }
 
     // Handle RENAME_<countId> action for renaming an existing count category
-    if (strpos($action, 'RENAME_') === 0) {
+    if (str_starts_with($action, 'RENAME_')) {
         $ctid = (int) mb_substr($action, 7);
         $newName = trim(InputUtils::sanitizeText($body['countName_' . $ctid] ?? ''));
         if ($ctid > 0 && $newName !== '') {

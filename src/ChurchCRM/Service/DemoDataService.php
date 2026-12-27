@@ -1201,11 +1201,11 @@ class DemoDataService
             return [];
         }
 
-        $header = fgetcsv($handle) ?: [];
+        $header = fgetcsv($handle, escape: '\\') ?: [];
 
         $calendars = [];
         $shared = [];
-        while (($row = fgetcsv($handle)) !== false) {
+        while (($row = fgetcsv($handle, escape: '\\')) !== false) {
             if (count($row) !== count($header)) {
                 continue;
             }

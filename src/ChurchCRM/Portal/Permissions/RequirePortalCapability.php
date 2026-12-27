@@ -31,7 +31,7 @@ use Slim\Exception\HttpNotFoundException;
  *
  * The scope that passed is put on the request as `portalScope`.
  */
-final class RequirePortalCapability implements MiddlewareInterface
+final readonly class RequirePortalCapability implements MiddlewareInterface
 {
     public const SCOPE_ATTRIBUTE = 'portalScope';
 
@@ -41,10 +41,10 @@ final class RequirePortalCapability implements MiddlewareInterface
      * @param Closure(ResponseInterface): ResponseInterface|null $noFamily
      */
     private function __construct(
-        private readonly string $capability,
-        private readonly ?Closure $resolveScope,
-        private readonly ?string $refusal,
-        private readonly ?Closure $noFamily = null,
+        private string $capability,
+        private ?Closure $resolveScope,
+        private ?string $refusal,
+        private ?Closure $noFamily = null,
     ) {
     }
 

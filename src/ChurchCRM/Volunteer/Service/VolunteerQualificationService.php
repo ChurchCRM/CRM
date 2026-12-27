@@ -39,13 +39,13 @@ use Psr\Log\LoggerInterface;
  */
 class VolunteerQualificationService
 {
-    private LoggerInterface $logger;
+    private readonly LoggerInterface $logger;
 
-    private VolunteerAuthorizationService $authz;
+    private readonly VolunteerAuthorizationService $authz;
 
-    private VolunteerMinistryService $ministries;
+    private readonly VolunteerMinistryService $ministries;
 
-    private VolunteerClassLinkService $classLinks;
+    private readonly VolunteerClassLinkService $classLinks;
 
     public function __construct(?VolunteerAuthorizationService $authz = null, ?VolunteerMinistryService $ministries = null)
     {
