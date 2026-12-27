@@ -24,7 +24,7 @@ class UpgradeService
 {
     private const string ZERO_DATE_REPAIR = 'preflight/legacy-zero-dates';
 
-    /** Upgrade failures reach telemetry as upgrade_failed / upgrade_sql_failed; the log records stay out of log_error totals. */
+    /** Log context for a failure that another telemetry event or log record already describes in full. */
     private const array NOT_TELEMETRY = ['telemetry' => false];
 
     /** A container updates by replacing the image, never in place. The image sets CHURCHCRM_CONTAINER=1; a database moved to a native host does not have it. */
@@ -254,7 +254,8 @@ class UpgradeService
             }
             $logger->error(
                 'Database upgrade failed: ' . $exc->getMessage(),
-                ['exception' => $exc] + self::NOT_TELEMETRY
+                // upgrade_failed names the script but not the error, so other failures also send this record.
+                ['exception' => $exc] + ($exc instanceof SQLImportException || $exc->getCode() === 409 || $failureReason !== 'other' ? self::NOT_TELEMETRY : [])
             );
 
             throw $exc; //allow the method requesting the upgrade to handle this failure also.

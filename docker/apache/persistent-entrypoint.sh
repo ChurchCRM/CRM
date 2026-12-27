@@ -7,6 +7,9 @@ data=/var/lib/churchcrm
 # Import a record left by an older image when the persistent copy is absent.
 milestones="$app/Include/TelemetryMilestones.php"
 state=${CHURCHCRM_TELEMETRY_STATE_DIR:-}
+if [ -n "$state" ] && [ ! -w "$state" ]; then
+    echo "ChurchCRM: $state is not writable, so first-run telemetry milestones are not recorded." >&2
+fi
 if [ -n "$state" ] && [ -w "$state" ] && [ -f "$milestones" ] && [ ! -e "$state/TelemetryMilestones.php" ]; then
     # Copy, then rename: an interrupted start must not leave a partial record that blocks the next import.
     if ! { cp -p "$milestones" "$state/.TelemetryMilestones.import" && mv -f "$state/.TelemetryMilestones.import" "$state/TelemetryMilestones.php"; }; then

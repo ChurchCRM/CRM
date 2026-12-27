@@ -414,6 +414,8 @@ Assert::same('install_observed', TelemetryService::buildLifecycleEvent('default'
 
 $sqlite = new PdoConnection('sqlite::memory:');
 $sqlite->exec('CREATE TABLE config_cfg (cfg_name TEXT, cfg_value TEXT)');
+$sqlite->exec('CREATE TABLE version_ver (ver_ID INTEGER, ver_version TEXT)');
+$sqlite->exec("INSERT INTO version_ver VALUES (1, '" . VersionUtils::getInstalledVersion() . "')");
 $container->setAdapterClass('default', 'sqlite');
 $container->setConnection('default', new ConnectionWrapper($sqlite));
 require APP_ROOT . '/ChurchCRM/Config/PropelDatabaseMap.php';

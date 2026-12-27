@@ -290,7 +290,10 @@ class TelemetryService
                 return;
             }
             $recordedFrom = $upgradeSource !== null && $upgradeSource['to'] === $currentVersion ? $upgradeSource['from'] : '';
-            $lifecycleEvent = self::buildLifecycleEvent($level, $systemId, $coveredVersion, $currentVersion, $recordedFrom);
+            // A blocked or pending upgrade is not complete: reporting it now would hide the real completion.
+            $lifecycleEvent = self::isDatabaseAt($currentVersion)
+                ? self::buildLifecycleEvent($level, $systemId, $coveredVersion, $currentVersion, $recordedFrom)
+                : null;
             if ($lifecycleEvent !== null) {
                 if ($lifecycleEvent['event'] === 'upgrade_completed') {
                     // An upgrade that arrived outside the in-app path (manual file
@@ -361,6 +364,15 @@ class TelemetryService
         }
     }
 
+    private static function isDatabaseAt(string $version): bool
+    {
+        try {
+            return VersionUtils::getDBVersion() === $version;
+        } catch (\Throwable) {
+            return false;
+        }
+    }
+
     /** Build a lifecycle event for an installation with uncovered version state. */
     public static function buildLifecycleEvent(string $level, string $systemId, string $coveredVersion, string $currentVersion, string $dbFromVersion = ''): ?array
     {
@@ -376,7 +388,7 @@ class TelemetryService
                 $properties['unconfigured_id'] = $unconfiguredId;
             }
 
-            return ['event' => 'install_observed', 'properties' => $properties];
+            return ['event' => 'install_observed', 'properties' => $properties + self::sizeProperties()];
         }
 
         $fromVersion = $recordedFrom !== '' ? $recordedFrom : $coveredVersion;
@@ -1348,8 +1360,10 @@ class TelemetryService
     /** The installed copy matches the approved registry entry. Uses only the cached registry: logging must not wait on the network. */
     private static function isApprovedCommunityPlugin(string $pluginId): bool
     {
+        // A trace asks for the same plugin once per frame, and each answer reads the database.
+        static $approved = [];
         try {
-            return ApprovedPluginRegistry::isCached()
+            return $approved[$pluginId] ??= ApprovedPluginRegistry::isCached()
                 && PluginManager::getVerificationStatus($pluginId)['source'] === 'registry';
         } catch (\Throwable) {
             return false;
@@ -1378,6 +1392,7 @@ class TelemetryService
         }
         if (
             !str_contains($className, '\\')
+            || str_starts_with($sourcePath, 'src/vendor/')
             || str_starts_with($className, 'ChurchCRM\\')
             || str_starts_with($className, 'Propel\\')
             || str_starts_with($className, 'Slim\\')
@@ -1578,8 +1593,18 @@ class TelemetryService
             $properties['setup_locale'] = $setupLocale;
         }
 
-        // Size of the church, as buckets only. Cached per install and UTC day so
-        // failed heartbeat retries never re-query both tables.
+        return $properties;
+    }
+
+    /**
+     * Size of the church, as buckets only. Cached per install and UTC day so
+     * failed heartbeat retries never re-query both tables.
+     *
+     * @return array{people_bucket?:string,families_bucket?:string}
+     */
+    private static function sizeProperties(): array
+    {
+        $properties = [];
         foreach (['people_bucket' => PersonQuery::class, 'families_bucket' => FamilyQuery::class] as $property => $queryClass) {
             $bucket = self::querySizeBucket($property, $queryClass);
             if ($bucket !== null) {
@@ -1666,10 +1691,14 @@ class TelemetryService
 
     public static function heartbeatProperties(string $version, ?\DateTimeImmutable $now = null): array
     {
-        $properties = self::lifecycleProperties($version);
+        $properties = self::lifecycleProperties($version) + self::sizeProperties();
         $bucket = self::activeUsersBucket();
         if ($bucket !== null) {
             $properties['active_users_bucket'] = $bucket;
+        }
+        $accounts = self::userAccountsBucket();
+        if ($accounts !== null) {
+            $properties['user_accounts_bucket'] = $accounts;
         }
         if (($now ?? new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('N') === '1') {
             $properties += self::pluginProperties();
@@ -1704,6 +1733,28 @@ class TelemetryService
             $result->close();
 
             return $count === null ? null : self::activeUsersBucketFromCount((int) $count);
+        } catch (\Throwable) {
+            return null;
+        }
+    }
+
+    public static function userAccountsBucketFromCount(int $count): string
+    {
+        return match (true) {
+            $count > 25 => '26+',
+            $count > 10 => '11-25',
+            $count > 5 => '6-10',
+            $count > 1 => '2-5',
+            $count === 1 => '1',
+            default => '0',
+        };
+    }
+
+    /** All accounts, signed in or not; null when the count cannot be read. */
+    private static function userAccountsBucket(): ?string
+    {
+        try {
+            return self::userAccountsBucketFromCount(UserQuery::create()->count());
         } catch (\Throwable) {
             return null;
         }

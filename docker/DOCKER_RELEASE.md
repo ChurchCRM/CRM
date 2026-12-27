@@ -199,8 +199,9 @@ copy, move the record before you replace the container:
 3. Compare the two files, then start the new container. Remove the old one last.
 
 An older image reads `Include/TelemetryMilestones.php` and ignores the volume copy. To roll back,
-stop the new container and copy the volume record into the older container before it starts. To
-roll forward again, stop the older container and copy its record back over the volume copy.
+stop the new container and copy the volume record into the older container before it starts,
+owned by UID 33. To roll forward again, stop the older container and copy its record back over the
+volume copy, also owned by UID 33.
 
 For another configured deployment with read-only application files, set
 `CHURCHCRM_TELEMETRY_STATE_DIR` to an existing PHP-writable persistent directory

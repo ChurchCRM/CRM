@@ -115,6 +115,22 @@ Assert::same('2000-01-01', SystemConfig::getValue('sTelemetryHeartbeatDate'));
 TelemetryService::syncLifecycle(static fn (): bool => false);
 Assert::same(2, $countingConnection->sizeCountQueries);
 
+// Size goes out on install_observed and heartbeat only; every other event skips the counts.
+$resetCache();
+$countingConnection->sizeCountQueries = 0;
+$upgrade = TelemetryService::buildLifecycleEvent('default', 'church-guid', '7.8.0', $currentVersion);
+Assert::same('upgrade_completed', $upgrade['event']);
+$shared = (new \ReflectionMethod(TelemetryService::class, 'lifecycleProperties'))->invoke(null, $currentVersion);
+foreach ([$upgrade['properties'], $shared] as $other) {
+    Assert::false(array_key_exists('people_bucket', $other));
+    Assert::false(array_key_exists('families_bucket', $other));
+}
+Assert::same(0, $countingConnection->sizeCountQueries);
+$observed = TelemetryService::buildLifecycleEvent('default', 'church-guid', '', $currentVersion);
+Assert::same('install_observed', $observed['event']);
+Assert::same('51-200', $observed['properties']['people_bucket']);
+Assert::same('1-50', $observed['properties']['families_bucket']);
+
 // An existing empty reservation file (e.g. after a failed write) suppresses recounting.
 $reservedDir = $resetCache();
 mkdir($reservedDir, 0700, true);

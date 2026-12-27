@@ -177,6 +177,7 @@ try {
     // An upgrade records a newer source after sync read the old one: retirement leaves it.
     $db = $newDatabase('7.5.0');
     $db->exec("INSERT INTO config_cfg VALUES ('sTelemetryUpgradeSource', '{\"from\":\"7.8.0\",\"to\":\"7.8.2\"}')");
+    $db->exec("UPDATE version_ver SET ver_version = '7.8.2'");
     $request('7.8.2');
     $sync(true, static function () use ($db): void {
         $db->exec("UPDATE config_cfg SET cfg_value = '{\"from\":\"7.8.2\",\"to\":\"7.8.3\"}' WHERE cfg_name = 'sTelemetryUpgradeSource'");
@@ -208,6 +209,7 @@ try {
     Assert::same('{"from":"7.8.0","to":"7.8.2"}', $source($db));
 
     // A failed read reports nothing and keeps the marker and the record, so the next sync sends the real source.
+    $db->exec("UPDATE version_ver SET ver_version = '7.8.2'");
     HookedConnection::$beforePrepare = static function (string $sql): void {
         if (str_starts_with($sql, 'SELECT') && str_contains($sql, 'config_cfg')) {
             throw new RuntimeException('Read failed');
@@ -218,6 +220,18 @@ try {
     Assert::same('7.5.0', $stored($db, 'sTelemetryLifecycleVersion'));
     Assert::same('7.8.0', $sync()['upgrade_completed']['from_version']);
     Assert::false($source($db));
+
+    // While the database waits for its upgrade, only the heartbeat goes out; completion is reported afterwards, once.
+    foreach (['7.5.0', ''] as $marker) {
+        $db = $newDatabase($marker);
+        $db->exec("UPDATE config_cfg SET cfg_value = '2000-01-01' WHERE cfg_name = 'sTelemetryHeartbeatDate'");
+        $request('7.8.2');
+        Assert::same(['heartbeat'], array_keys($sync()));
+        Assert::same($marker, $stored($db, 'sTelemetryLifecycleVersion'));
+        Assert::true(UpgradeService::upgradeDatabaseVersion(false));
+        Assert::same('7.8.0', $sync()['upgrade_completed']['from_version']);
+        Assert::same('7.8.2', $stored($db, 'sTelemetryLifecycleVersion'));
+    }
 
     // A request still on the older release leaves the record of the upgrade that is replacing it.
     $db = $newDatabase('7.8.1');
@@ -243,7 +257,7 @@ try {
     Assert::count(1, $warnings);
     Assert::false(array_key_exists('telemetry', $warnings[0]->context));
 
-    // Upgrade failures are reported by their own events, so their log records opt out.
+    // upgrade_sql_failed carries a SQL failure in full, so its log records opt out.
     $db = $newDatabase('7.5.0');
     $request('7.8.2');
     file_put_contents($tempRoot . '/scripts/bad.sql', 'SELECT missing_upgrade_column;');
@@ -256,9 +270,20 @@ try {
         Assert::false($record->context['telemetry']);
     }
 
+    // No event carries a PHP script's error, so exactly one log record does.
+    $db = $newDatabase('7.5.0');
+    $request('7.8.2');
+    file_put_contents($tempRoot . '/scripts/bad.php', "<?php throw new RuntimeException('Script failed');");
+    file_put_contents($tempRoot . '/mysql/upgrade.json', json_encode([['versions' => ['7.8.0'], 'scripts' => ['/scripts/bad.php'], 'dbVersion' => '7.8.2']], JSON_THROW_ON_ERROR));
+    $log->clear();
+    Assert::exception(static fn (): bool => UpgradeService::upgradeDatabaseVersion(false), RuntimeException::class, 'Script failed');
+    $sent = array_values(array_filter($log->getRecords(), static fn ($record): bool => $record->level->name === 'Error' && ($record->context['telemetry'] ?? true)));
+    Assert::same(['Database upgrade failed: Script failed'], array_column(array_map(static fn ($record): array => $record->toArray(), $sent), 'message'));
+
     // Without a record for this target, upgrade_completed reports the lifecycle marker. Older releases stored a bare version under another key.
     $db = $newDatabase('7.5.0');
     $db->exec("INSERT INTO config_cfg VALUES ('sTelemetryUpgradeFromVersion', '7.6.0')");
+    $db->exec("UPDATE version_ver SET ver_version = '7.8.2'");
     $request('7.8.2');
     Assert::same('7.5.0', $sync()['upgrade_completed']['from_version']);
     Assert::false($source($db));

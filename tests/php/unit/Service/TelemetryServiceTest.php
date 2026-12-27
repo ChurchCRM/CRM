@@ -98,6 +98,8 @@ $configs->setValue(null, [
 ]);
 $sqlite = new PdoConnection('sqlite::memory:');
 $sqlite->exec('CREATE TABLE config_cfg (cfg_name TEXT, cfg_value TEXT)');
+$sqlite->exec('CREATE TABLE version_ver (ver_ID INTEGER, ver_version TEXT)');
+$sqlite->exec("INSERT INTO version_ver VALUES (1, '" . VersionUtils::getInstalledVersion() . "')");
 $serviceContainer = Propel::getServiceContainer();
 $serviceContainer->setDefaultDatasource('default');
 $serviceContainer->setAdapterClass('default', 'sqlite');

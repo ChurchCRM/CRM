@@ -555,6 +555,7 @@ $prereqRow = static function ($prerequisite) use ($appPrereqs): void {
                                 <tr><td><?= gettext('JS exceptions') ?></td><td><?= gettext('Catch JS errors') ?></td></tr>
                                 <tr><td><?= gettext('Installation and upgrade results, previous version on upgrades, and a daily check-in while in use') ?></td><td><?= gettext('Count active installations and upgrade outcomes') ?></td></tr>
                                 <tr><td><?= gettext('Number of accounts signed in during the last 30 days, as a range (1, 2-5, 6+)') ?></td><td><?= gettext('Understand team size') ?></td></tr>
+                                <tr><td><?= gettext('Number of user accounts, as a range (1, 2-5, 6-10, 11-25, 26+)') ?></td><td><?= gettext('Understand team size') ?></td></tr>
                             </tbody>
                         </table>
                     </div>

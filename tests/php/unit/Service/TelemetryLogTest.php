@@ -71,23 +71,26 @@ Assert::same('plugin:12', $pluginProps['exception_trace']);
 
 // An approved plugin keeps its source only when the installed copy is the approved one.
 $entry = ['downloadUrl' => 'https://example.org/approved.zip', 'sha256' => str_repeat('a', 64)];
-$registry->setValue(null, ['approved-plugin' => $entry]);
-$sourceOf = static function (array $settings) use ($exceptionProps, $srcRoot): string {
+$registry->setValue(null, ['approved-plugin' => $entry, 'flagged-plugin' => $entry, 'changed-plugin' => $entry]);
+$sourceOf = static function (string $plugin, array $settings) use ($exceptionProps, $srcRoot): string {
     (new ReflectionProperty(SystemConfig::class, 'configs'))->setValue(null, array_map(static fn (string $value): object => new class($value) {
         public function __construct(private string $value) {}
         public function getValue(): string { return $this->value; }
     }, $settings));
 
-    return $exceptionProps->invoke(null, ['exception_class' => \RuntimeException::class, 'file' => $srcRoot . '/plugins/community/approved-plugin/src/Route.php', 'line' => 3])['exception_file'];
+    return $exceptionProps->invoke(null, ['exception_class' => \RuntimeException::class, 'file' => $srcRoot . "/plugins/community/$plugin/src/Route.php", 'line' => 3])['exception_file'];
 };
 $provenance = json_encode(['source' => 'registry'] + $entry, JSON_THROW_ON_ERROR);
-Assert::same('src/plugins/community/approved-plugin/src/Route.php', $sourceOf(['plugin.approved-plugin.unverified' => '0', 'plugin.approved-plugin.provenance' => $provenance]));
-Assert::same('plugin', $sourceOf(['plugin.approved-plugin.unverified' => '1', 'plugin.approved-plugin.provenance' => $provenance]));
-Assert::same('plugin', $sourceOf(['plugin.approved-plugin.unverified' => '0', 'plugin.approved-plugin.provenance' => json_encode(['source' => 'registry', 'sha256' => str_repeat('b', 64)] + $entry, JSON_THROW_ON_ERROR)]));
+Assert::same('src/plugins/community/approved-plugin/src/Route.php', $sourceOf('approved-plugin', ['plugin.approved-plugin.unverified' => '0', 'plugin.approved-plugin.provenance' => $provenance]));
+Assert::same('plugin', $sourceOf('flagged-plugin', ['plugin.flagged-plugin.unverified' => '1', 'plugin.flagged-plugin.provenance' => $provenance]));
+Assert::same('plugin', $sourceOf('changed-plugin', ['plugin.changed-plugin.unverified' => '0', 'plugin.changed-plugin.provenance' => json_encode(['source' => 'registry', 'sha256' => str_repeat('b', 64)] + $entry, JSON_THROW_ON_ERROR)]));
+
+// Bundled libraries ship with the release, so their exceptions are named.
+Assert::same('PHPMailer\\PHPMailer\\Exception', $exceptionProps->invoke(null, ['exception_class' => \PHPMailer\PHPMailer\Exception::class, 'file' => $srcRoot . '/vendor/phpmailer/phpmailer/src/PHPMailer.php', 'line' => 1])['exception_class']);
 
 // Without a cached registry the source is masked, not fetched.
 $emptyRoot = sys_get_temp_dir() . '/crm-no-registry-' . bin2hex(random_bytes(6));
 SystemURLs::init('', [], $emptyRoot);
 $registry->setValue(null, null);
-Assert::false((new ReflectionMethod(TelemetryService::class, 'isApprovedCommunityPlugin'))->invoke(null, 'approved-plugin'));
+Assert::false((new ReflectionMethod(TelemetryService::class, 'isApprovedCommunityPlugin'))->invoke(null, 'uncached-plugin'));
 Assert::null($registry->getValue());
