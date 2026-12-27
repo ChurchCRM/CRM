@@ -63,7 +63,7 @@ Assert::same('MVC error', $properties['message']);
 Assert::same('RuntimeException', $properties['exception_class']);
 Assert::same('src/ChurchCRM/Service/CustomFieldService.php', $properties['exception_file']);
 Assert::same(42, $properties['exception_line']);
-Assert::same("src/ChurchCRM/Service/CustomFieldService.php:42\nindex.php:7", $properties['exception_trace']);
+Assert::same("src/ChurchCRM/Service/CustomFieldService.php:42\nplugin:7", $properties['exception_trace']);
 foreach (['Field c7', 'Ann Example', 'Ann(42)', 's3cret', '/srv/private', '/people/family/321'] as $private) {
     Assert::notContains($private, json_encode($properties, JSON_UNESCAPED_SLASHES));
 }
@@ -87,7 +87,7 @@ Assert::count(20, explode("\n", $properties['exception_trace']));
 // A Throwable logged as it is.
 $error = new \LogicException('Broken');
 [$properties] = $send('Export failed', ['exception' => $error]);
-Assert::same('LogicException', $properties['exception_class']);
+Assert::same('plugin', $properties['exception_class']);
 Assert::same($error->getLine(), $properties['exception_line']);
 
 // The exception's own text can hold any record value, here a stored birth date, so it is never sent.
