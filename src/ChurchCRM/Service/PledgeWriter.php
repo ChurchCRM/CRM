@@ -118,7 +118,7 @@ final class PledgeWriter
             $this->resolveDonor($input, $con);
             self::requireGiver($input);
             if ($input->type === Pledge::TYPE_PAYMENT && $input->depositId !== null && !$historical
-                && self::anyDepositClosed([$input->depositId], $con)) {
+                && self::anyDepositClosed([$input->depositId], $con, mustExist: true)) {
                 throw new \DomainException(gettext('Cannot add a payment to a closed deposit'));
             }
             $groupKey = $this->generateGroupKeys([$input], $con)[0];
@@ -214,10 +214,13 @@ final class PledgeWriter
             }
             $input->importBatchId ??= $existing->getFirst()?->getImportBatchId();
             $sourceDeposits = PledgeQuery::create()->filterByGroupKey($groupKey)->lockForUpdate()->select(['DepId'])->find($con)->toArray();
-            if (self::anyDepositClosed(array_map('intval', $sourceDeposits), $con)) {
+            $sourceDeposits = array_map('intval', $sourceDeposits);
+            if (self::anyDepositClosed($sourceDeposits, $con)) {
                 throw new \DomainException(gettext('Cannot edit a payment in a closed deposit'));
             }
-            if ($input->depositId !== null && self::anyDepositClosed([$input->depositId], $con)) {
+            // An upgraded database can hold a payment whose deposit is gone; it stays editable where it is.
+            if ($input->depositId !== null
+                && self::anyDepositClosed([$input->depositId], $con, mustExist: !in_array($input->depositId, $sourceDeposits, true))) {
                 throw new \DomainException(gettext('Cannot add a payment to a closed deposit'));
             }
 
@@ -384,14 +387,19 @@ final class PledgeWriter
      * the deposits from closing until this write commits.
      *
      * @param list<int> $depositIds
+     *
+     * @throws \UnexpectedValueException when $mustExist and a deposit is gone
      */
-    private static function anyDepositClosed(array $depositIds, ConnectionInterface $con): bool
+    private static function anyDepositClosed(array $depositIds, ConnectionInterface $con, bool $mustExist = false): bool
     {
         $depositIds = array_values(array_unique(array_filter($depositIds, static fn (int $id): bool => $id > 0)));
         if ($depositIds === []) {
             return false;
         }
         $deposits = DepositQuery::create()->filterById($depositIds)->orderById()->lockForShare()->select(['Id', 'Closed'])->find($con);
+        if ($mustExist && $deposits->count() !== count($depositIds)) {
+            throw new \UnexpectedValueException(gettext('Deposit not found'));
+        }
         foreach ($deposits as $deposit) {
             if ((bool) $deposit['Closed']) {
                 return true;

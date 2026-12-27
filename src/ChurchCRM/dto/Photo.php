@@ -47,7 +47,7 @@ class Photo
     /** @var array<string, array<int, string>> legacy {id}.Ext files with a non-lowercase extension, per photo type */
     private static array $mixedCaseLegacy = [];
 
-    private const string GUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
+    private const string GUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD';
 
     private readonly string $photoType;
     private readonly int $id;
@@ -137,7 +137,7 @@ class Photo
                 'Family' => Family::storeGuidIfMissing($this->id),
                 default => null,
             };
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             return null;
         }
 
@@ -159,7 +159,7 @@ class Photo
                 'Family' => FamilyQuery::create()->filterById($id)->select('Guid')->findOne(),
                 default => null,
             };
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // A schema from before the GUID columns (mid-upgrade) still finds legacy-named photos.
             return null;
         }
@@ -579,7 +579,7 @@ class Photo
             $extension = pathinfo($this->photoURI, PATHINFO_EXTENSION);
             try {
                 $targetPath = $target->getStoragePath($extension);
-            } catch (\RuntimeException $e) {
+            } catch (\RuntimeException) {
                 return false;
             }
             if (!rename($this->photoURI, $targetPath)) {
@@ -604,7 +604,7 @@ class Photo
         $target = new self($this->photoType, $id);
         try {
             $dest = $target->getStoragePath(pathinfo($this->photoURI, PATHINFO_EXTENSION));
-        } catch (\RuntimeException $e) {
+        } catch (\RuntimeException) {
             return false;
         }
         $backups = [];

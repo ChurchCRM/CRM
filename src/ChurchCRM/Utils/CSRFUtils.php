@@ -139,8 +139,8 @@ class CSRFUtils
     /**
      * Verify the CSRF token carried in request data.
      *
-     * @param array  $requestData The request data (typically $_POST or the parsed body)
-     * @param string $formId      Ignored — retained for backward compatibility.
+     * @param array<string, mixed> $requestData The request data (typically $_POST or the parsed body)
+     * @param string               $formId      Ignored — retained for backward compatibility.
      * @return bool True if the token is valid, false otherwise
      */
     public static function verifyRequest(array $requestData, string $formId = 'default'): bool

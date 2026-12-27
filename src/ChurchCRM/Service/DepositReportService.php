@@ -19,6 +19,9 @@ class DepositReportService
 {
     private const int TICKET_VALUE_WIDTH = 40;
 
+    /**
+     * @param array<string, mixed> $input
+     */
     public static function depositId(array $input): int
     {
         $id = $input['deposit'] ?? '';

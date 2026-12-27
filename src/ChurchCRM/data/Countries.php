@@ -353,7 +353,7 @@ class Countries
             if ($country !== null) {
                 return $country->getCountryCode();
             }
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             // Unknown name — fall through to return original value
         }
 

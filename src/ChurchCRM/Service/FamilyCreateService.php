@@ -113,6 +113,9 @@ final class FamilyCreateService
         return $family;
     }
 
+    /**
+     * @param array<string, mixed> $input
+     */
     private function normalize(array $input, User $user): array
     {
         $family = $this->normalizeFamily(is_array($input['family'] ?? null) ? $input['family'] : []);
@@ -148,6 +151,9 @@ final class FamilyCreateService
         ];
     }
 
+    /**
+     * @param array<string, mixed> $raw
+     */
     private function normalizeFamily(array $raw): array
     {
         $text = static fn (string $key, ?array $from = null): string => InputUtils::sanitizeText((string) (($from ?? $raw)[$key] ?? ''));
@@ -205,6 +211,9 @@ final class FamilyCreateService
         return $family;
     }
 
+    /**
+     * @param array<string, mixed> $raw
+     */
     private function normalizeMember(array $raw, int $index, string $familyName, User $user): ?array
     {
         $text = static fn (string $key): string => InputUtils::sanitizeText((string) ($raw[$key] ?? ''));
@@ -350,6 +359,9 @@ final class FamilyCreateService
         return ListOptionQuery::create()->filterById($listId)->filterByOptionId($optionId)->count() > 0;
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     private function saveFamily(array $data, User $user, $connection): Family
     {
         $second = $data['second'] ?? [];
@@ -379,6 +391,9 @@ final class FamilyCreateService
         return $family;
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     private function saveMember(array $data, Family $family, User $user, $connection): Person
     {
         $person = (new Person())

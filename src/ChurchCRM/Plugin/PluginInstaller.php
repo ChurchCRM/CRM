@@ -566,7 +566,7 @@ HTACCESS;
     {
         try {
             \ChurchCRM\dto\SystemConfig::setValue("plugin.{$pluginId}.unverified", '0');
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // Non-fatal — unverified state is advisory.
         }
     }
@@ -576,7 +576,7 @@ HTACCESS;
         try {
             \ChurchCRM\dto\SystemConfig::setValue("plugin.{$pluginId}.quarantined", '');
             \ChurchCRM\dto\SystemConfig::setValue("plugin.{$pluginId}.quarantineReason", '');
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // Non-fatal.
         }
     }

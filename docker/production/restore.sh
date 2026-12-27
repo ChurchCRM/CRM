@@ -62,7 +62,12 @@ cleanup() {
         docker compose stop web >/dev/null 2>&1 || true
     fi
     if [ "$db_ready" = 1 ]; then
-        sql -e "DROP DATABASE IF EXISTS \`$scratch\`" >/dev/null 2>&1 || true
+        drop="DROP DATABASE IF EXISTS \`$scratch\`"
+        if ! sql -e "$drop" >/dev/null 2>&1; then
+            # A database server that stopped during the trial load comes back with the scratch database in it.
+            docker compose up -d --wait db >/dev/null 2>&1 || true
+            sql -e "$drop" >/dev/null 2>&1 || true
+        fi
         docker compose exec -T -u mysql db rm -f /tmp/churchcrm-restore.cnf >/dev/null 2>&1 || true
     fi
     rm -rf "$work" "$lock"
@@ -101,7 +106,25 @@ in_image() {
 }
 
 sql() {
-    docker compose exec -T db mariadb --defaults-extra-file=/tmp/churchcrm-restore.cnf "$@"
+    docker compose exec -T db mariadb --defaults-extra-file=/tmp/churchcrm-restore.cnf --skip-print-query-on-error "$@"
+}
+
+db_uptime() {
+    sql -N -B -e "SHOW GLOBAL STATUS LIKE 'Uptime'" 2>/dev/null | awk '{ print $2 }' | tr -d '\r'
+}
+
+# The mariadb client's error text can quote the failing statement, which holds members' records.
+trial_load_failed() {
+    before=$1
+    after=$(db_uptime) || after=
+    reason=$(grep -m1 '^ERROR' "$work/load.err" 2>/dev/null | sed "s/ near '.*//" | cut -c1-200) || reason=
+    if [ -z "$after" ] || { [ -n "$before" ] && [ "$after" -lt "$before" ]; }; then
+        untouched 'The database server stopped during the trial load, so the backup may be fine. This is often a memory limit: see docker compose logs db and the host kernel log, give the server more memory, and run this again.'
+    fi
+    if grep -Eq 'ERROR (1114|1021|3) |No space left' "$work/load.err" 2>/dev/null; then
+        untouched 'The database disk ran out of space during the trial load, so the backup may be fine. A restore needs room for a second copy of the database: free disk space and run this again.'
+    fi
+    untouched "The database backup does not load.${reason:+ $reason}"
 }
 
 before_790() {
@@ -160,7 +183,8 @@ docker compose exec -T -u mysql db sh -c 'umask 077; cat > /tmp/churchcrm-restor
 db_ready=1
 
 sql -e "DROP DATABASE IF EXISTS \`$scratch\`; CREATE DATABASE \`$scratch\`"
-sql "$scratch" < "$backup/database.sql" || untouched 'The database backup does not load.'
+uptime_before=$(db_uptime) || uptime_before=
+sql "$scratch" < "$backup/database.sql" 2> "$work/load.err" || trial_load_failed "$uptime_before"
 schema=$(sql -N -B -e "SELECT ver_version FROM \`$scratch\`.version_ver ORDER BY ver_ID DESC LIMIT 1" 2>/dev/null) || schema=
 [ -n "$schema" ] || untouched 'The database backup has no ChurchCRM version: it is not a ChurchCRM database.'
 

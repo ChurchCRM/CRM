@@ -290,7 +290,7 @@ class Menu
                     }
                 }
             }
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // Don't let plugin errors break the menu
             // Silently fail - plugins may not be initialized yet
         }
