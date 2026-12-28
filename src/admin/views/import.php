@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\ImportSourceProfiles;
 use ChurchCRM\Utils\InputUtils;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
@@ -27,6 +28,29 @@ $root = SystemURLs::getRootPath();
             </div>
         </div>
     </div>
+
+    <section class="card mb-3" aria-labelledby="importPlan">
+        <div class="card-header">
+            <h3 class="card-title" id="importPlan"><?= gettext('Plan your CSV imports') ?></h3>
+        </div>
+        <div class="card-body">
+            <ol>
+                <li><a href="#importSpreadsheet"><?= gettext('Import People') ?></a></li>
+                <li><a href="#importRosters"><?= gettext('Import Group Rosters') ?></a></li>
+                <li><a href="#importFinance"><?= gettext('Import Finance Records') ?></a></li>
+            </ol>
+            <p><?= gettext('Keep a separate copy of your attendance history. This screen cannot import it.') ?></p>
+            <?php
+            $importSource = ImportSourceProfiles::GENERIC;
+            $rosterExportSteps = [
+                'breeze' => gettext('Open the tag for each group and export its people to Excel. Include the group name on each membership row.'),
+                'churchtrac' => gettext('On the People screen, open Reports and choose Group Reports. Save the member list for each group you plan to import.'),
+                'church-community-builder' => gettext('In Groups, open Reports and choose Export All Groups. Use that list to collect the member roster for each group you want to keep.'),
+            ];
+            require __DIR__ . '/import-source-select.php';
+            ?>
+        </div>
+    </section>
 
     <div class="card mb-3" id="importSpreadsheet">
         <div class="card-header">

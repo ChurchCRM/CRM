@@ -124,8 +124,9 @@ window.CRM.calendarJSArgs = <?= InputUtils::jsonEncodeForScript($calendarJSArgs)
 </script>
 
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/calendar-event-editor.min.js') ?>"></script>
-<!-- FullCalendar v7 CSS (webpack-extracted from event-calendars.js: skeleton + Forma theme + blue palette) -->
 <link rel="stylesheet" href="<?= SystemURLs::assetVersioned('/skin/v2/event-calendars.min.css') ?>">
+<link rel="stylesheet" href="<?= SystemURLs::assetVersioned($calendarTheme['themeCss']) ?>">
+<link rel="stylesheet" href="<?= SystemURLs::assetVersioned($calendarTheme['paletteCss']) ?>">
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/event-calendars.min.js') ?>"></script>
 <?php
 require SystemURLs::getDocumentRoot() . '/Include/Footer.php';

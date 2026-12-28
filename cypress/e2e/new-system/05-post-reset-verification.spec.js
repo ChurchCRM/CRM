@@ -89,7 +89,7 @@ describe('05 - Post-Reset Verification', () => {
             cy.location('pathname', { timeout: 30000 }).should('match', /\/session\/begin$/);
 
             cy.get('input[name=User]', { timeout: 30000 }).should('be.visible');
-            cy.get('.login-form-title h1').should('contain.text', 'Iniciar sesión en su cuenta');
+            cy.get('.login-form-title h1').should('contain.text', 'Iniciar sesión');
         });
 
         it('should login as the Owner after reset', () => {

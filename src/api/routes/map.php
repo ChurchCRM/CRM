@@ -64,7 +64,7 @@ function getMapFamilies(Request $request, Response $response, array $args): Resp
 
     if ($groupId !== null && $groupId === 0) {
         // Cart view — return persons currently in the people cart (session)
-        if (!empty($cartIds)) {
+        if ($cartIds !== []) {
             $persons = PersonQuery::create()
                 ->filterById($cartIds)
                 ->find();
@@ -230,7 +230,7 @@ function getMapNeighbors(Request $request, Response $response, array $args): Res
         $people = [];
         foreach ($family->getPeopleSorted() as $person) {
             $clsId = (int)$person->getClsId();
-            if (!empty($classificationIds) && !in_array($clsId, $classificationIds, true)) {
+            if ($classificationIds !== [] && !in_array($clsId, $classificationIds, true)) {
                 continue;
             }
             $people[] = [
@@ -240,7 +240,7 @@ function getMapNeighbors(Request $request, Response $response, array $args): Res
             ];
         }
 
-        if (empty($people)) {
+        if ($people === []) {
             continue;
         }
 

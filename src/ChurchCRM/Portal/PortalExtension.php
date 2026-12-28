@@ -284,7 +284,7 @@ class PortalExtension extends AbstractExtension implements GlobalsInterface
             return 'auto';
         }
 
-        return $user->getThemeMode() === 'default' ? 'light' : (string) $user->getThemeMode();
+        return $user->getThemeMode() === 'default' ? 'light' : $user->getThemeMode();
     }
 
     /**
@@ -374,7 +374,7 @@ class PortalExtension extends AbstractExtension implements GlobalsInterface
             'id' => (int) $person->getId(),
             'firstName' => (string) $person->getFirstName(),
             'lastName' => (string) $person->getLastName(),
-            'fullName' => (string) $person->getFullName(),
+            'fullName' => $person->getFullName(),
             // Not in design §3.4's table, but the home page greets a member with
             // their family's name; adding a field is a compatible change (§3.6).
             'familyName' => $person->getFamily() ? (string) $person->getFamily()->getName() : '',

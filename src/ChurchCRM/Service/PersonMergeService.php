@@ -10,6 +10,7 @@ use ChurchCRM\model\ChurchCRM\EmailLogQuery;
 use ChurchCRM\model\ChurchCRM\EventAttendQuery;
 use ChurchCRM\model\ChurchCRM\EventQuery;
 use ChurchCRM\model\ChurchCRM\FamilyEmailMoveQuery;
+use ChurchCRM\model\ChurchCRM\FamilyImportantDateQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\FinanceAuditQuery;
 use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
@@ -501,13 +502,7 @@ final class PersonMergeService
             $blockers[] = gettext("The duplicate is the only member of a family with pledges or payments. Merge the two families first, so that giving is not left on a family with no members.");
         }
 
-        $winnerTypes = PersonImportantDateQuery::create()->filterByPersonId($winner->getId())->select(['TypeId'])->find($con)->getData();
-        if ($winnerTypes !== [] && PersonImportantDateQuery::create()
-            ->filterByPersonId($duplicate->getId())
-            ->filterByTypeId($winnerTypes)
-            ->useTypeQuery()->filterByAllowMultiple(false)->endUse()
-            ->exists($con)
-        ) {
+        if ((new ImportantDateService())->mergeHasConflictingDates($winner, $duplicate, $con)) {
             $blockers[] = gettext('Both records have an important date of the same single-date type. Resolve the dates before merging.');
         }
 
@@ -651,7 +646,7 @@ final class PersonMergeService
             if ($winnerProperty === null || $duplicateValue === '' || $duplicateValue === trim((string) $winnerProperty->getPropertyValue())) {
                 continue;
             }
-            $conflicts[$propertyId] = [(string) gettext($duplicateProperty->getProperty($con)->getProName()), (string) $winnerProperty->getPropertyValue(), $duplicateValue];
+            $conflicts[$propertyId] = [gettext($duplicateProperty->getProperty($con)->getProName()), (string) $winnerProperty->getPropertyValue(), $duplicateValue];
         }
 
         return $conflicts;
@@ -981,6 +976,8 @@ final class PersonMergeService
     private function repointActors(int $winnerId, int $duplicateId, ConnectionInterface $con): void
     {
         $actorColumns = [
+            [PersonImportantDateQuery::class, ['EnteredBy', 'EditedBy']],
+            [FamilyImportantDateQuery::class, ['EnteredBy', 'EditedBy']],
             [PersonQuery::class, ['EnteredBy', 'EditedBy']],
             [FamilyQuery::class, ['EnteredBy', 'EditedBy']],
             [NoteQuery::class, ['EnteredBy', 'EditedBy']],

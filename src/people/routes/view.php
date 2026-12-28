@@ -423,7 +423,7 @@ $app->get('/view/{personID:[0-9]+}', function (Request $request, Response $respo
         'familyHasCoords'        => $familyHasCoords,
         'personTimeline'         => $personTimeline,
         // Email history URL used by the person timeline
-        'emailHistoryUrl'        => SystemURLs::getRootPath() . '/people/view/' . (int) $iPersonID . '/emails',
+        'emailHistoryUrl'        => SystemURLs::getRootPath() . '/people/view/' . $iPersonID . '/emails',
         // Portal sign-in card: null when the viewer lacks Edit Records
         'portalSignIn'           => $portalSignIn,
         'portalSignInCanManage'  => $currentUser->isAdmin(),

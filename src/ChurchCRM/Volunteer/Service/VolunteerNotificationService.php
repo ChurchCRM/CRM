@@ -1458,7 +1458,7 @@ class VolunteerNotificationService
         VolunteerEmailContext $context
     ): ?BaseEmail {
         $to = [$address];
-        $recipientName = (string) $recipient->getFullName();
+        $recipientName = $recipient->getFullName();
 
         $alertTypes = [self::TYPE_DECLINE_ALERT, self::TYPE_GAP_ALERT, self::TYPE_SWAP_PROPOSED];
         if (in_array($row->getType(), $alertTypes, true) && $this->usesPortalLinks($recipient)) {

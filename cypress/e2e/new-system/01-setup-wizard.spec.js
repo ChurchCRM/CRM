@@ -753,7 +753,7 @@ describe('01 - Setup Wizard', () => {
             // Should redirect to login page
             cy.location('pathname', { timeout: 10000 }).should('match', /\/session\/begin$/);
             cy.get('input[name=User]', { timeout: 10000 }).should('be.visible');
-            cy.contains('.login-form-title', '¡Bienvenido de nuevo!').should('be.visible');
+            cy.contains('.login-form-title h1', 'Iniciar sesión').should('be.visible');
             captureSetupLayout('setup-first-sign-in', '#UserBox');
 
             // The schema is installed on the way to the login page.

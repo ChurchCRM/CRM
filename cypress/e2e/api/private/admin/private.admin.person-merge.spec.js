@@ -5,8 +5,10 @@ import { createPersonInEditor, savePersonEditor } from "../../../../support/pers
 import {
     cleanupMergeFixture,
     readMergeReferences,
+    readImportantDateActors,
     recordPaddleNumber,
     recordVolunteerRole,
+    setImportantDateActors,
 } from "../../../../support/person-merge-fixtures";
 
 const LAST_NAME = "Mergeapi";
@@ -33,6 +35,7 @@ describe("API — Merge a duplicate person into the record that is kept", () => 
     const ids = {};
     const families = [];
     const groupKeys = [];
+    const dateTypeIds = [];
     let groupId;
 
     before(() => {
@@ -86,6 +89,11 @@ describe("API — Merge a duplicate person into the record that is kept", () => 
         cy.then(() => cleanupMergeFixture(Object.values(ids)));
         cy.then(() => groupId && cy.makePrivateAdminAPICall("DELETE", `/api/groups/${groupId}`, null, [200, 404]));
         cy.then(() => cy.cleanupFamilies(families));
+        cy.then(() => {
+            for (const typeId of dateTypeIds) {
+                cy.makePrivateAdminAPICall("DELETE", `/admin/api/important-date-types/${typeId}`, null, [200, 404]);
+            }
+        });
     });
 
     it("refuses people who are not administrators and changes nothing", () => {
@@ -108,6 +116,27 @@ describe("API — Merge a duplicate person into the record that is kept", () => 
     });
 
     it("moves everything to the kept person, takes the picked values, removes the duplicate and records the merge", () => {
+        const date = { month: 4, day: 13, note: "Recorded by the duplicate" };
+        let personDate;
+        let familyDate;
+        const recordDate = (path, appliesTo, allowMultiple = false) => {
+            const name = `Merge audit ${appliesTo} ${suffix}`;
+            return cy.makePrivateAdminAPICall("POST", "/admin/api/important-date-types", { name, appliesTo, allowMultiple }, 201)
+                .then(({ body }) => {
+                    const typeId = body.types.find((type) => type.name === name).id;
+                    dateTypeIds.push(typeId);
+                    return cy.makePrivateAdminAPICall("POST", path, { ...date, typeId }, 201)
+                        .then(({ body: result }) => result.dates.find((item) => item.typeId === typeId));
+                });
+        };
+        const familyDates = `/api/family/${families[0]}/important-dates`;
+        const winnerDates = `/api/person/${ids.winner}/important-dates`;
+        recordDate(`/api/person/${ids.duplicate}/important-dates`, "person", true).then((recorded) => {
+            personDate = recorded;
+            return cy.makePrivateAdminAPICall("POST", winnerDates, { typeId: recorded.typeId, month: 5, day: 22 }, 201);
+        });
+        recordDate(familyDates, "family").then((recorded) => { familyDate = recorded; });
+        cy.then(() => setImportantDateActors(personDate.id, familyDate.id, ids.duplicate));
         previewMerge(ids.winner, ids.duplicate).then((plan) => {
             expect(plan.blockers).to.deep.equal([]);
             const conflict = plan.conflicts.find((row) => row.key === "person:Email");
@@ -160,6 +189,19 @@ describe("API — Merge a duplicate person into the record that is kept", () => 
             expect(Number(members[0].RoleId), "picked role").to.equal(2);
         });
 
+        cy.then(() => {
+            readImportantDateActors(personDate.id, familyDate.id)
+                .should("deep.equal", [[ids.winner, ids.winner], [ids.winner, ids.winner]]);
+            const otherPerson = `/api/person/${ids.solo}/important-dates/${personDate.id}`;
+            cy.makePrivateAdminAPICall("PUT", otherPerson, { month: 1, day: 1 }, 404);
+            cy.makePrivateAdminAPICall("DELETE", otherPerson, null, 404);
+            cy.makePrivateAdminAPICall("GET", winnerDates).then(({ body }) => {
+                const recorded = body.dates.filter((item) => item.typeId === personDate.typeId);
+                expect(recorded).to.have.length(2);
+                expect(recorded.find((item) => item.id === personDate.id)).to.include(date);
+            });
+            cy.makePrivateAdminAPICall("PATCH", `/admin/api/important-date-types/${personDate.typeId}`, { allowMultiple: false }, 409);
+        });
         readMergeReferences(ids.winner).should("deep.equal", { assignments: 1, qualifications: 1, paddles: 2 });
         readMergeReferences(ids.duplicate).should("deep.equal", { assignments: 0, qualifications: 0, paddles: 0 });
 
