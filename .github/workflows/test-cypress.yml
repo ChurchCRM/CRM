@@ -5,7 +5,7 @@ name: 'CI: Cypress groups'
 # .github/actions/cypress-shard; this file calls no reusable workflow.
 #
 # Smoke runs before this workflow, outside its concurrency lane (build-test-package.yml).
-# Checkout directly so the jobs load CRM actions from the workspace after setup.
+# Checkout and its retry are inline: a $/ action makes the runner download the whole repository archive during job setup.
 # Jobs that can be skipped keep matrix values out of their names: a job skipped before its matrix expands shows the raw expression.
 
 on:
@@ -38,6 +38,14 @@ jobs:
         include: ${{ fromJSON(inputs.suites) }}
     steps:
     - name: Checkout
+      id: checkout
+      continue-on-error: true
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - name: Wait before checkout retry
+      if: ${{ steps.checkout.outcome == 'failure' }}
+      run: sleep 30
+    - name: Checkout (retry)
+      if: ${{ steps.checkout.outcome == 'failure' }}
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
     - uses: ./.github/actions/cypress-shard
       with:
@@ -58,6 +66,14 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
     - name: Checkout
+      id: checkout
+      continue-on-error: true
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - name: Wait before checkout retry
+      if: ${{ steps.checkout.outcome == 'failure' }}
+      run: sleep 30
+    - name: Checkout (retry)
+      if: ${{ steps.checkout.outcome == 'failure' }}
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
     - uses: ./.github/actions/checkout-node-npm

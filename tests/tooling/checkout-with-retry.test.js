@@ -33,11 +33,19 @@ test('the build workflow references the checkout retry action with $/', () => {
     assert.deepEqual(found, expectedCallSites);
 });
 
-test('Cypress jobs check out the workspace before loading its local actions', () => {
+test('Cypress jobs check out the workspace with one retry before loading its local actions', () => {
     const workflow = YAML.parse(fs.readFileSync(path.join(repoRoot, '.github/workflows/test-cypress.yml'), 'utf8'));
 
     for (const [name, job] of Object.entries(workflow.jobs)) {
-        assert.match(job.steps[0].uses, /^actions\/checkout@[0-9a-f]{40}$/, name);
+        const [checkout, wait, retry] = job.steps;
+        assert.match(checkout.uses, /^actions\/checkout@[0-9a-f]{40}$/, name);
+        assert.equal(checkout['continue-on-error'], true, name);
+        assert.match(wait.run, /^sleep \d+$/, name);
+        assert.equal(retry.uses, checkout.uses, name);
+        assert.equal(retry['continue-on-error'], undefined, name);
+        for (const step of [wait, retry]) {
+            assert.equal(step.if, `\${{ steps.${checkout.id}.outcome == 'failure' }}`, name);
+        }
         for (const step of job.steps) {
             assert.doesNotMatch(step.uses ?? '', /^(?:\$\/|ChurchCRM\/CRM\/)/i, name);
         }
