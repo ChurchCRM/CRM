@@ -33,6 +33,7 @@ use ChurchCRM\model\ChurchCRM\VolunteerTeam;
 use ChurchCRM\model\ChurchCRM\VolunteerTeamQuery;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
+use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Volunteer\Service\VolunteerAuthorizationService;
 use DomainException;
 use Propel\Runtime\ActiveQuery\Criteria;
@@ -206,7 +207,7 @@ final class ImportBatchService
             'unusedValuesTotal' => (int) ($report['unusedValuesTotal'] ?? count((array) ($report['unusedValues'] ?? []))),
             'families' => self::sampleFamilies($records, $connection),
             'attached' => $summary['attached'],
-            'blockers' => self::blockerDetails($records, $id, $connection),
+            'blockers' => self::blockerDetailsOrSummary($records, $id, $connection),
         ];
     }
 
@@ -547,6 +548,48 @@ final class ImportBatchService
     }
 
     /**
+     * The record details only help a person find what blocks removal. If they cannot be loaded, the
+     * page still lists each kind of blocker, so the batch can be reviewed and confirmed.
+     *
+     * @param array<string, mixed> $records
+     */
+    private static function blockerDetailsOrSummary(array $records, int $id, ConnectionInterface $connection): array
+    {
+        try {
+            return self::blockerDetails($records, $id, $connection);
+        } catch (\Throwable $e) {
+            LoggerUtils::getAppLogger()->warning('Import batch blocker details could not be loaded', ['batchId' => $id, 'exception' => $e]);
+        }
+
+        $summary = [];
+        foreach (self::blockerChecks($records, $id) as $check) {
+            foreach ($check['queries']() as $query) {
+                if ($query->exists($connection)) {
+                    $summary[$check['label']] = self::blockerWithoutItems($check, gettext('The record details could not be loaded.'));
+                    break;
+                }
+            }
+        }
+
+        return ['records' => array_values($summary), 'batches' => []];
+    }
+
+    /**
+     * A blocker shown by kind only: no record names, counts or links.
+     *
+     * @param array{type: string, label: string} $check
+     */
+    private static function blockerWithoutItems(array $check, string $help): array
+    {
+        return [
+            'label' => $check['type'] === 'fundraiser' ? gettext('fundraisers that use these funds') : $check['label'],
+            'items' => [],
+            'total' => 0,
+            'help' => $help,
+        ];
+    }
+
+    /**
      * What stops this batch being removed, as records a person can open.
      *
      * @param array<string, mixed> $records
@@ -569,75 +612,84 @@ final class ImportBatchService
             'event' => $currentUser->canViewEvents() ? null : gettext('Ask someone with access to Events to open these records.'),
             'audience' => $currentUser->canViewEvents() ? null : gettext('Ask someone with access to Events to open these records.'),
             'eventType' => $currentUser->canManageEvents() ? null : gettext('Ask someone with Add Event permission to open these records.'),
+            'group' => $currentUser->isManageGroupsEnabled() ? null : gettext('Ask someone with Manage Groups permission to open these records.'),
             'fundraiser' => SystemConfig::getBooleanValue('bEnabledFundraiser') && $currentUser->isManageFundraisersEnabled()
                 ? null
                 : gettext('Ask someone with access to Fundraisers to open these records.'),
         ]);
         $ministryHelp = gettext('Ask someone with access to these ministries to open these records.');
-        // Several rows can stand for one record: fund splits of a gift, or one event matched twice.
-        $identity = ['gift' => 'GroupKey', 'event' => 'Id', 'audience' => 'EventId'];
+        if (!$currentUser->isVolunteerCoordinatorEnabled()) {
+            $denied['ministry'] = $ministryHelp;
+        }
+        // Several rows can stand for one record: fund splits of a gift, or one event with several groups.
+        $identity = ['gift' => 'GroupKey', 'audience' => 'EventId'];
         foreach (self::blockerChecks($records, $id) as $check) {
             $type = $check['type'];
             $rows = [];
             $keys = [];
             $total = 0;
+            $withheld = 0;
+            $exists = false;
             foreach ($check['queries']() as $query) {
                 // Naming the batch that holds a gift would disclose the gift.
                 if ($check['fromImports'] && ($type !== 'gift' || $canSeeGiving)) {
-                    foreach ((clone $query)->select(['ImportBatchId'])->find($connection) as $value) {
+                    foreach ((clone $query)->select(['ImportBatchId'])->distinct()->find($connection) as $value) {
                         $batchId = (int) (is_array($value) ? $value['ImportBatchId'] : $value);
                         if ($batchId > 0) {
                             $batchIds[$batchId] = $batchId;
                         }
                     }
                 }
-                if (isset($identity[$type])) {
-                    array_push($keys, ...(clone $query)->select([$identity[$type]])->find($connection)->getData());
+                if (isset($denied[$type])) {
+                    $exists = $exists || $query->exists($connection);
 
                     continue;
                 }
-                // Ministry access is decided per record, so it is filtered below, before the limit.
-                if ($type !== 'ministry') {
-                    $query->limit(self::MAX_BLOCKER_ITEMS);
+                if (isset($identity[$type])) {
+                    $column = $identity[$type];
+                    $total += (clone $query)->select([$column])->distinct()->count($connection);
+                    array_push($keys, ...(clone $query)->select([$column])->distinct()->limit(self::MAX_BLOCKER_ITEMS)->find($connection)->getData());
+
+                    continue;
                 }
-                $total += (clone $query)->limit(-1)->count($connection);
-                array_push($rows, ...$query->find($connection)->getData());
-            }
-            if (isset($identity[$type])) {
-                $keys = array_values(array_unique($keys));
-                $total = count($keys);
-                $shown = array_slice($keys, 0, self::MAX_BLOCKER_ITEMS);
-                if ($shown !== []) {
-                    $rows = match ($type) {
-                        'gift' => PledgeQuery::create()->filterByGroupKey($shown)->find($connection)->getData(),
-                        'event' => EventQuery::create()->filterById($shown)->find($connection)->getData(),
-                        'audience' => EventAudienceQuery::create()->filterByEventId($shown)->find($connection)->getData(),
-                    };
+                if ($type === 'ministry') {
+                    $all = (clone $query)->count($connection);
+                    $query = self::limitToManagedTeams($query, $currentUser);
+                    $withheld += $all - (clone $query)->count($connection);
                 }
+                $total += (clone $query)->count($connection);
+                array_push($rows, ...$query->limit(self::MAX_BLOCKER_ITEMS)->find($connection)->getData());
             }
-            if ($total === 0) {
+            if (isset($denied[$type])) {
+                if ($exists) {
+                    $details[] = self::blockerWithoutItems($check, $denied[$type]);
+                }
+
                 continue;
             }
-            $help = $denied[$type] ?? null;
-            $hidden = $help !== null;
-            if ($type === 'ministry') {
-                $visible = self::manageableByMinistryAccess($rows, $currentUser);
-                $hidden = $visible === [];
-                $help = count($visible) < count($rows) ? $ministryHelp : null;
-                $total = count($visible);
-                $rows = array_slice($visible, 0, self::MAX_BLOCKER_ITEMS);
+            if ($keys !== []) {
+                $shown = array_slice(array_values(array_unique($keys)), 0, self::MAX_BLOCKER_ITEMS);
+                $rows = match ($type) {
+                    'gift' => PledgeQuery::create()->filterByGroupKey($shown)->find($connection)->getData(),
+                    'audience' => EventAudienceQuery::create()->filterByEventId($shown)->find($connection)->getData(),
+                };
             }
-            $items = $hidden ? [] : self::blockerItems($type, $rows, $connection);
+            if ($total === 0) {
+                if ($withheld > 0) {
+                    $details[] = self::blockerWithoutItems($check, $ministryHelp);
+                }
+
+                continue;
+            }
+            $items = self::blockerItems($type, $rows, $connection, $currentUser);
             $details[] = [
-                'label' => match (true) {
-                    $type !== 'fundraiser' => $check['label'],
-                    $hidden => gettext('fundraisers that use these funds'),
-                    default => sprintf($check['label'], implode(', ', array_column($items, 'name'))),
-                },
+                'label' => $type === 'fundraiser'
+                    ? sprintf($check['label'], implode(', ', array_column($items, 'name')))
+                    : $check['label'],
                 'items' => $items,
-                'total' => $hidden ? 0 : $total,
+                'total' => $total,
                 'help' => match (true) {
-                    $help !== null => $help,
+                    $withheld > 0 => $ministryHelp,
                     $type === 'email' => gettext('These emails are waiting to be sent or are being sent. Remove the batch after they have gone out. Emails that were already sent do not block removal.'),
                     default => null,
                 },
@@ -678,22 +730,17 @@ final class ImportBatchService
     }
 
     /**
-     * The volunteer schedules and teams this user may open: the Ministries pages' coordinator
-     * gate, then the record's own ministry or team scope.
-     *
-     * @param list<VolunteerSchedule|VolunteerTeam> $rows
-     * @return list<VolunteerSchedule|VolunteerTeam>
+     * Narrows volunteer schedules or teams to the ones this user's ministry or team scope covers.
      */
-    private static function manageableByMinistryAccess(array $rows, User $user): array
+    private static function limitToManagedTeams(ModelCriteria $query, User $user): ModelCriteria
     {
-        if (!$user->isVolunteerCoordinatorEnabled()) {
-            return [];
-        }
         $authorization = new VolunteerAuthorizationService();
+        if ($authorization->isGlobalManager($user)) {
+            return $query;
+        }
+        $teamIds = $authorization->getManagedTeamIds($user);
 
-        return array_values(array_filter($rows, static fn ($row): bool => $row instanceof VolunteerSchedule
-            ? $authorization->canManageSchedule($user, $row)
-            : $authorization->canManageTeam($user, (int) $row->getId())));
+        return $query instanceof VolunteerScheduleQuery ? $query->filterByTeamId($teamIds) : $query->filterById($teamIds);
     }
 
     /**
@@ -736,8 +783,7 @@ final class ImportBatchService
                 'event',
                 gettext('events that list these people as a contact'),
                 false,
-                static fn () => EventQuery::create()->filterByPrimaryContactPersonId($personIds),
-                static fn () => EventQuery::create()->filterBySecondaryContactPersonId($personIds),
+                static fn () => EventQuery::create()->filterByPrimaryContactPersonId($personIds)->_or()->filterBySecondaryContactPersonId($personIds),
             );
             $add('email', gettext('queued emails for these people'), false, static fn () => EmailLogQuery::create()->filterByPerId($personIds)->filterByStatus(['queued', 'sending']));
         }
@@ -769,7 +815,7 @@ final class ImportBatchService
      * @param list<object> $rows
      * @return list<array{name: string, url: string}>
      */
-    private static function blockerItems(string $type, array $rows, ConnectionInterface $connection): array
+    private static function blockerItems(string $type, array $rows, ConnectionInterface $connection, User $user): array
     {
         $root = SystemURLs::getRootPath();
         $byId = static function (ModelCriteria $query, array $ids) use ($connection): array {
@@ -791,7 +837,8 @@ final class ImportBatchService
                 $rows,
             ));
         }
-        if ($type === 'membership') {
+        // Group names belong to the Groups module.
+        if ($type === 'membership' && $user->isManageGroupsEnabled()) {
             $groups = $byId(GroupQuery::create(), array_map(static fn ($row) => $row->getGroupId(), $rows));
         }
         if ($type === 'gift' || $type === 'email') {
@@ -864,8 +911,8 @@ final class ImportBatchService
                     continue 2;
             }
             if ($item[1] !== null) {
-                // Gifts and events are listed once each; other rows are already distinct.
-                $key = in_array($type, ['gift', 'event', 'audience'], true) ? $item[1] : count($items);
+                // Gifts and audience events are listed once each; other rows are already distinct.
+                $key = in_array($type, ['gift', 'audience'], true) ? $item[1] : count($items);
                 $items[$key] = ['name' => (string) $item[0], 'url' => $item[1]];
             }
         }

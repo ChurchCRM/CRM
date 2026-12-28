@@ -124,6 +124,9 @@ try {
     $db->exec("INSERT INTO volunteer_ministry_vmin (vmin_ID, vmin_Name, vmin_CreatedDate) VALUES (80, 'Music', NOW())");
     $db->exec("INSERT INTO volunteer_team_vtem (vtem_ID, vtem_vmin_ID, vtem_Name, vtem_grp_ID) VALUES (90, 80, 'Singers', 60)");
 
+    $db->exec("INSERT INTO list_lst (lst_ID, lst_OptionID, lst_OptionName, import_batch_id) VALUES (130, 1, 'Alto', 9)");
+    $db->exec("INSERT INTO group_grp (grp_ID, grp_Name, grp_RoleListID) VALUES (61, 'Ushers', 130)");
+
     $groups = static function (): array {
         $found = [];
         foreach ((new ImportBatchService())->verification(9)['blockers']['records'] as $blocker) {
@@ -143,6 +146,17 @@ try {
     Assert::count(1, $found['event audiences for these groups']['items']);
     Assert::count(1, $found['event types linked to these groups']['items']);
     Assert::count(1, $found['volunteer teams for these groups']['items']);
+    Assert::count(1, $found['groups that use these roles']['items']);
+
+    // The list stops at 50 records and still reports how many there are.
+    foreach (range(100, 150) as $eventId) {
+        $db->exec("INSERT INTO events_event (event_id, event_title, event_type, event_desc, event_text, event_start, event_end) VALUES ($eventId, 'Practice $eventId', 1, '', '', NOW(), NOW())");
+        $db->exec("INSERT INTO event_audience (event_id, group_id) VALUES ($eventId, 60)");
+    }
+    $audiences = $groups()['event audiences for these groups'];
+    Assert::count(50, $audiences['items']);
+    Assert::same(52, $audiences['total']);
+
 
     SystemConfig::setValue('bEnabledEvents', '0');
     $found = $groups();
@@ -152,7 +166,17 @@ try {
 
     // Someone without Ministries access learns that a team blocks removal, and nothing about it.
     $provider->user = (new User())->setPersonId(2)->setAdmin(false);
-    $assertHidden($groups()['volunteer teams for these groups'], 'access to these ministries');
+    $found = $groups();
+    $assertHidden($found['volunteer teams for these groups'], 'access to these ministries');
+    $assertHidden($found['groups that use these roles'], 'Manage Groups permission');
+
+    // If the details cannot be loaded, each kind of blocker is still listed.
+    $provider->user = null;
+    SystemConfig::setValue('bEnabledEvents', '1');
+    $db->exec('ALTER TABLE event_types DROP COLUMN type_defrecurDOY');
+    $found = $groups();
+    Assert::same([], $found['event types linked to these groups']['items']);
+    Assert::contains('could not be loaded', $found['volunteer teams for these groups']['help']);
 } finally {
     unset($_SESSION['AuthenticationProvider']);
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");
