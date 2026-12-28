@@ -68,7 +68,7 @@ class SQLUtils
             }
             $sql = trim($sql . ' ' . $row);
         }
-        if (strlen($sql) > 0) {
+        if ($sql !== '') {
             self::query($sql, $connection);
             self::assertBackslashEscapes($sql, $connection);
         }
@@ -118,7 +118,7 @@ class SQLUtils
             if (self::isQuoted($foundOn, $sql)) {
                 $offset = $foundOn + strlen($comment);
             } else {
-                if (mb_substr($comment, 0, 2) == '/*') {
+                if (mb_substr($comment, 0, 2) === '/*') {
                     $closedOn = strpos($sql, '*/', $foundOn);
                     if ($closedOn !== false) {
                         // The server reads a comment as a space: cr/**/mrb is two words.

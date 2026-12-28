@@ -116,7 +116,7 @@ $app->post('/{groupID:[0-9]+}/properties/form', function (Request $request, Resp
 
         for ($iPropID = 1; $iPropID <= $numRows; $iPropID++) {
             $aNameFields[$iPropID] = InputUtils::sanitizeText($body[$iPropID . 'name'] ?? '');
-            if (strlen($aNameFields[$iPropID]) === 0) {
+            if ($aNameFields[$iPropID] === '') {
                 $aNameErrors[$iPropID] = true;
                 $bErrorFlag = true;
             } else {
@@ -168,7 +168,7 @@ $app->post('/{groupID:[0-9]+}/properties/form', function (Request $request, Resp
         $newFieldName = InputUtils::sanitizeText($body['newFieldName'] ?? '');
         $newFieldDesc = InputUtils::sanitizeText($body['newFieldDesc'] ?? '');
 
-        if (strlen($newFieldName) === 0) {
+        if ($newFieldName === '') {
             $bNewNameError = true;
         } else {
             $duplicate = GroupPropMasterQuery::create()
@@ -197,7 +197,7 @@ $app->post('/{groupID:[0-9]+}/properties/form', function (Request $request, Resp
                         ->setName($newFieldName)
                         ->setDescription($newFieldDesc)
                         ->setTypeId($newFieldType);
-                    if ($newFieldType == 12) {
+                    if ($newFieldType === 12) {
                         $maxList = ListOptionQuery::create()->orderById(Criteria::DESC)->findOne();
                         $maxListId = (int) ($maxList?->getId() ?? 0);
                         $newListID = $maxListId > 9 ? $maxListId + 1 : 10;

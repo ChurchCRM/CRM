@@ -37,7 +37,7 @@ class SundaySchoolService
 
         // Build a lookup: [listId][optionId] => roleName
         $roleNameLookup = [];
-        if (!empty($roleListIds)) {
+        if ($roleListIds !== []) {
             $allRoleOptions = ListOptionQuery::create()
                 ->filterById($roleListIds, Criteria::IN)
                 ->find();
@@ -54,7 +54,7 @@ class SundaySchoolService
 
         // [groupId] => ['teachers' => int, 'kids' => int]
         $groupCounts = [];
-        if (!empty($groupIds)) {
+        if ($groupIds !== []) {
             $allAssignments = Person2group2roleP2g2rQuery::create()
                 ->filterByGroupId($groupIds, Criteria::IN)
                 ->find();
@@ -124,7 +124,7 @@ class SundaySchoolService
 
         $studentOptionIds = [];
         $roleListToStudentOption = [];
-        if (!empty($roleListIds)) {
+        if ($roleListIds !== []) {
             $options = ListOptionQuery::create()
                 ->filterById($roleListIds, Criteria::IN)
                 ->filterByOptionName('Student')
@@ -135,7 +135,7 @@ class SundaySchoolService
             }
         }
 
-        if (empty($studentOptionIds)) {
+        if ($studentOptionIds === []) {
             return ['maleKids' => 0, 'femaleKids' => 0, 'familyCount' => 0];
         }
 
@@ -150,7 +150,7 @@ class SundaySchoolService
 
         // Single query: all student memberships across all SS groups, joined with Person
         $groupIds = array_keys($groupStudentRole);
-        if (empty($groupIds)) {
+        if ($groupIds === []) {
             return ['maleKids' => 0, 'femaleKids' => 0, 'familyCount' => 0];
         }
 
@@ -370,7 +370,7 @@ class SundaySchoolService
         $roleListIds = array_unique($roleListIds);
 
         $studentRoleIds = [2]; // fallback: used when no Sunday School groups exist or none have a 'Student' role option
-        if (!empty($roleListIds)) {
+        if ($roleListIds !== []) {
             $resolved = ListOptionQuery::create()
                 ->filterById($roleListIds, Criteria::IN)
                 ->filterByOptionName('Student')

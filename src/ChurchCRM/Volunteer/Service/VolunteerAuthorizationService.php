@@ -3,7 +3,6 @@
 namespace ChurchCRM\Volunteer\Service;
 
 use ChurchCRM\model\ChurchCRM\GroupQuery;
-use ChurchCRM\model\ChurchCRM\Map\UserTableMap;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserQuery;
@@ -549,14 +548,10 @@ class VolunteerAuthorizationService
     {
         $personIds = [];
 
-        $users = UserQuery::create()
-            ->condition('isManager', UserTableMap::COL_USR_MANAGEMINISTRIES . ' = ?', true)
-            ->condition('isAdmin', UserTableMap::COL_USR_ADMIN . ' = ?', true)
-            ->where(['isManager', 'isAdmin'], Criteria::LOGICAL_OR)
-            ->find();
-
-        foreach ($users as $user) {
-            $personIds[] = (int) $user->getId();
+        foreach (UserQuery::create()->find() as $user) {
+            if ($this->isGlobalManager($user)) {
+                $personIds[] = (int) $user->getId();
+            }
         }
 
         return array_values(array_unique($personIds));

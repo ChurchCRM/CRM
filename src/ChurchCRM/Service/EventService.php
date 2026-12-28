@@ -151,7 +151,7 @@ class EventService
             $rangeEnd = new \DateTime($data['rangeEnd'] ?? '');
             $rangeEnd->setTime(23, 59, 59);
         } catch (\Throwable $e) {
-            throw new \InvalidArgumentException(gettext('Invalid date format for rangeStart or rangeEnd'));
+            throw new \InvalidArgumentException(gettext('Invalid date format for rangeStart or rangeEnd'), previous: $e);
         }
 
         if ($rangeStart > $rangeEnd) {

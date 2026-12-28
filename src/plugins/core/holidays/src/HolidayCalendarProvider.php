@@ -100,7 +100,7 @@ class HolidayCalendarProvider implements SystemCalendar
         // Stable, deterministic, unsigned ID derived from the country name.
         // Modulo keeps it inside a comfortable range; offset prevents collision
         // with built-in system calendar IDs (0..9).
-        return self::ID_OFFSET + (int) (crc32($this->yasumiCountry) & 0xffffffff) % 1000000;
+        return self::ID_OFFSET + (crc32($this->yasumiCountry) & 0xffffffff) % 1000000;
     }
 
     public function getName(): string
@@ -223,7 +223,7 @@ class HolidayCalendarProvider implements SystemCalendar
 
     private function matchesCategory(Holiday $holiday): bool
     {
-        if (empty($this->categories)) {
+        if ($this->categories === []) {
             return true;
         }
 
@@ -251,7 +251,7 @@ class HolidayCalendarProvider implements SystemCalendar
     private function yasumiHolidayToEvent(Holiday $holiday): Event
     {
         // The key ("christmasDay"), not the translated title, keeps the ID the same in every language.
-        $id = (int) (crc32($this->yasumiCountry . '|' . $holiday->getKey() . '|' . $holiday->getTimestamp()) & 0x7fffffff);
+        $id = crc32($this->yasumiCountry . '|' . $holiday->getKey() . '|' . $holiday->getTimestamp()) & 0x7fffffff;
         $event = new Event();
         $event->setId($id);
         $event->setEditable(false);

@@ -43,6 +43,7 @@ document.addEventListener("DOMContentLoaded", () => {
       icon: panel.dataset.icon,
       settings: JSON.parse(panel.dataset.settings),
       autoSave: true,
+      csrfToken: panel.dataset.csrfToken,
       columns: Number(panel.dataset.columns) || 3,
       onSave: reload ? () => setTimeout(() => window.location.reload(), 800) : null,
       onLoad: panel.id === "calendarSettings" ? wireCalendarThemeColors : null,

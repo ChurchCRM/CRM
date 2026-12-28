@@ -22,6 +22,7 @@ use ChurchCRM\Service\GradeService;
 use ChurchCRM\Service\GroupService;
 use ChurchCRM\Service\PersonDeletionService;
 use ChurchCRM\Service\PropertyService;
+use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Service\UserService;
 use ChurchCRM\Utils\AnnualDate;
 use ChurchCRM\Utils\CustomFieldUtils;
@@ -931,6 +932,11 @@ class Person extends BasePerson implements PhotoInterface
             return gettext('Only an administrator can delete a person who has a login.');
         }
 
+        $ownerReason = OwnerService::protectedReason($targetUser, $currentUser);
+        if ($ownerReason !== null) {
+            return $ownerReason;
+        }
+
         if ((new UserService())->isLastAdmin((int) $this->getId())) {
             return gettext('The last administrator cannot be deleted.');
         }
@@ -1365,7 +1371,7 @@ class Person extends BasePerson implements PhotoInterface
     public function getVisibleCustomFieldValues(): array
     {
         $visibleFields = $this->getVisibleCustomFieldDefinitions();
-        if (empty($visibleFields)) {
+        if ($visibleFields === []) {
             return [];
         }
 

@@ -325,7 +325,7 @@ function csvColumnHeaderFor(array $field): string
  */
 function writeCustomFields(ConnectionInterface $con, string $table, string $pkColumn, int $recordId, array $values, array $typeMap): void
 {
-    if (empty($values)) {
+    if ($values === []) {
         return;
     }
     $safeColumns = [];
@@ -337,7 +337,7 @@ function writeCustomFields(ConnectionInterface $con, string $table, string $pkCo
         $safeColumns[] = $col;
         $params[]      = formatCustomFieldValue($typeMap[$col], (string) $raw);
     }
-    if (empty($safeColumns)) {
+    if ($safeColumns === []) {
         return;
     }
     $columnList   = '`' . $pkColumn . '`, ' . implode(', ', array_map(fn ($c): string => '`' . $c . '`', $safeColumns));
@@ -1389,7 +1389,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         $token = $body['token'] ?? '';
         $mapping = (array) ($body['mapping'] ?? []);
 
-        if (!is_string($token) || !preg_match('/\A[a-f0-9]{32}\z/', $token) || empty($mapping) ||
+        if (!is_string($token) || !preg_match('/\A[a-f0-9]{32}\z/', $token) || $mapping === [] ||
             array_filter($mapping, static fn ($field): bool => !is_string($field))) {
             return SlimUtils::renderErrorJSON($response, gettext('Invalid import request'), [], 400, null, $request);
         }
@@ -1823,7 +1823,14 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 }
                 if (!empty($data['WorkPhone']))  $person->setWorkPhone($data['WorkPhone']);
                 if (!empty($data['MobilePhone'])) $person->setCellPhone($data['MobilePhone']);
-                if (!empty($data['Email']))      $person->setEmail($data['Email']);
+                if (!empty($data['Email'])) {
+                    $emailRefusal = $emailPolicy->changeRefusal($person, $data['Email'], AuthenticationManager::getCurrentUser());
+                    if ($emailRefusal === null) {
+                        $person->setEmail($data['Email']);
+                    } else {
+                        $unused->add(gettext('Email'), $data['Email'], $emailRefusal);
+                    }
+                }
                 if (!empty($data['WorkEmail']))  $person->setWorkEmail($data['WorkEmail']);
                 if (!empty($data['Envelope'])) {
                     // A new household keeps this legacy column on the family. Copying it onto the person makes one number match both.
