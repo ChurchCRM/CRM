@@ -8614,5 +8614,18 @@
   "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "Bao xa về phía trước để bao gồm các sự kiện sắp tới. Không giới hạn sẽ loại bỏ ngày kết thúc. Chỉ áp dụng khi yêu cầu nguồn cấp lịch công khai không có start, end and max.",
   "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "Bao xa về quá khứ để bao gồm các sự kiện đã qua. Không giới hạn sẽ loại bỏ ngày bắt đầu. Chỉ áp dụng khi yêu cầu nguồn cấp lịch công khai không có start, end and max.",
   "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "Số sự kiện tối đa để trả về. Không giới hạn sẽ loại bỏ giới hạn số sự kiện. Chỉ áp dụng khi yêu cầu nguồn cấp lịch công khai không có start, end and max.",
-  "Unlimited": "Không giới hạn"
+  "Unlimited": "Không giới hạn",
+  "Choose whether row {{row}} is the same person": "Chọn xem hàng {{row}} có phải là cùng một người hay không",
+  "Cloud backups, plugin installs, Mailchimp and some upgrades will not work until your web host enables the cURL PHP extension.": "Sao lưu đám mây, cài đặt plugin, Mailchimp và một số bản nâng cấp sẽ không hoạt động cho đến khi nhà cung cấp dịch vụ lưu trữ web của bạn bật tiện ích mở rộng cURL PHP.",
+  "Exports people and families to CSV.": "Xuất người và gia đình sang CSV.",
+  "Geocoding services to try, in the order you pick them. Nominatim (OpenStreetMap) works worldwide; US Census (US Census Bureau) covers United States addresses only. Pick US Census as well to use it. If none is picked, Nominatim is used. Street addresses are sent to these services.": "Các dịch vụ định vị địa lý sẽ thử, theo thứ tự bạn chọn. Nominatim (OpenStreetMap) hoạt động trên toàn thế giới; US Census (US Census Bureau) chỉ bao phủ các địa chỉ tại Hoa Kỳ. Hãy chọn thêm US Census để sử dụng. Nếu không chọn dịch vụ nào, Nominatim sẽ được dùng. Địa chỉ đường phố được gửi tới các dịch vụ này.",
+  "Map Tile Server": "Máy chủ ô bản đồ",
+  "Only the note author may change whether it is private.": "Chỉ tác giả của ghi chú mới có thể thay đổi việc ghi chú đó có riêng tư hay không.",
+  "People: Export": "Người: Xuất",
+  "Report a map issue": "Báo cáo sự cố bản đồ",
+  "Same person (CSV row {{row}})": "Cùng một người (hàng CSV {{row}})",
+  "Separate people": "Người riêng biệt",
+  "The database server is not answering. If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own. If this keeps happening, ask your web host to check the database server.": "Máy chủ cơ sở dữ liệu không phản hồi. Nếu ChurchCRM trước đây vẫn hoạt động, rất có thể máy chủ đang khởi động lại, và trang này sẽ tự thử lại. Nếu tình trạng này tiếp diễn, hãy yêu cầu nhà cung cấp dịch vụ lưu trữ web của bạn kiểm tra máy chủ cơ sở dữ liệu.",
+  "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "Bản sao đã viết các ghi chú riêng tư, và tài khoản đăng nhập của hồ sơ được giữ lại sẽ có thể đọc chúng. Hãy yêu cầu Chủ sở hữu hợp nhất các hồ sơ này.",
+  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "Nơi hình ảnh bản đồ đến từ đó. Hãy dùng địa chỉ máy chủ ô bản đồ dựa trên OpenStreetMap có chứa {z}, {x} và {y}."
 }

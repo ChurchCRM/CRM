@@ -8614,5 +8614,18 @@
   "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "จะรวมกิจกรรมที่จะเกิดขึ้นล่วงหน้าไปไกลแค่ไหน ไม่จำกัดจะลบวันที่สิ้นสุดออก มีผลเฉพาะเมื่อคำขอฟีดปฏิทินสาธารณะละเว้น start, end and max เท่านั้น",
   "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "จะรวมกิจกรรมที่ผ่านมาย้อนหลังไปไกลแค่ไหน ไม่จำกัดจะลบวันที่เริ่มต้นออก มีผลเฉพาะเมื่อคำขอฟีดปฏิทินสาธารณะละเว้น start, end and max เท่านั้น",
   "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "จำนวนกิจกรรมสูงสุดที่จะส่งคืน ไม่จำกัดจะลบข้อจำกัดจำนวนกิจกรรมออก มีผลเฉพาะเมื่อคำขอฟีดปฏิทินสาธารณะละเว้น start, end and max เท่านั้น",
-  "Unlimited": "ไม่จำกัด"
+  "Unlimited": "ไม่จำกัด",
+  "Choose whether row {{row}} is the same person": "เลือกว่าแถว {{row}} เป็นบุคคลเดียวกันหรือไม่",
+  "Cloud backups, plugin installs, Mailchimp and some upgrades will not work until your web host enables the cURL PHP extension.": "การสำรองข้อมูลบนคลาวด์ การติดตั้งปลั๊กอิน Mailchimp และการอัปเกรดบางอย่างจะไม่ทำงานจนกว่าผู้ให้บริการเว็บโฮสติ้งของคุณจะเปิดใช้งานส่วนขยาย cURL PHP",
+  "Exports people and families to CSV.": "ส่งออกบุคคลและครอบครัวเป็น CSV",
+  "Geocoding services to try, in the order you pick them. Nominatim (OpenStreetMap) works worldwide; US Census (US Census Bureau) covers United States addresses only. Pick US Census as well to use it. If none is picked, Nominatim is used. Street addresses are sent to these services.": "บริการระบุพิกัดที่จะลองใช้ ตามลำดับที่คุณเลือก Nominatim (OpenStreetMap) ใช้งานได้ทั่วโลก US Census (US Census Bureau) ครอบคลุมเฉพาะที่อยู่ในสหรัฐอเมริกาเท่านั้น โปรดเลือก US Census ด้วยหากต้องการใช้ หากไม่เลือกเลย จะใช้ Nominatim ที่อยู่ถนนจะถูกส่งไปยังบริการเหล่านี้",
+  "Map Tile Server": "เซิร์ฟเวอร์ไทล์แผนที่",
+  "Only the note author may change whether it is private.": "เฉพาะผู้เขียนบันทึกเท่านั้นที่สามารถเปลี่ยนได้ว่าบันทึกนั้นเป็นส่วนตัวหรือไม่",
+  "People: Export": "คน: ส่งออก",
+  "Report a map issue": "รายงานปัญหาแผนที่",
+  "Same person (CSV row {{row}})": "บุคคลเดียวกัน (แถว CSV {{row}})",
+  "Separate people": "บุคคลแยกกัน",
+  "The database server is not answering. If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own. If this keeps happening, ask your web host to check the database server.": "เซิร์ฟเวอร์ฐานข้อมูลไม่ตอบสนอง หาก ChurchCRM เคยทำงานได้มาก่อน เป็นไปได้มากว่าเซิร์ฟเวอร์กำลังรีสตาร์ท และหน้านี้จะลองใหม่อีกครั้งโดยอัตโนมัติ หากยังเกิดขึ้นต่อไป โปรดขอให้ผู้ให้บริการเว็บโฮสติ้งของคุณตรวจสอบเซิร์ฟเวอร์ฐานข้อมูล",
+  "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "รายการที่ซ้ำกันได้เขียนบันทึกส่วนตัวไว้ และบัญชีเข้าสู่ระบบของรายการที่เก็บไว้จะสามารถอ่านบันทึกเหล่านั้นได้ โปรดขอให้เจ้าของรวมรายการเหล่านี้เข้าด้วยกัน",
+  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "แหล่งที่มาของภาพแผนที่ ใช้ที่อยู่เซิร์ฟเวอร์ไทล์ที่อิงตาม OpenStreetMap ซึ่งมี {z}, {x} และ {y}"
 }

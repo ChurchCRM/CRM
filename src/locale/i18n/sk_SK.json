@@ -8794,5 +8794,18 @@
   "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "Ako ďaleko dopredu zahrnúť nadchádzajúce udalosti. Možnosť Bez obmedzenia odstraňuje koncový dátum. Platí len vtedy, keď požiadavka verejného kanála vynecháva start, end a max.",
   "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "Ako ďaleko späť zahrnúť minulé udalosti. Možnosť Bez obmedzenia odstraňuje počiatočný dátum. Platí len vtedy, keď požiadavka verejného kanála vynecháva start, end a max.",
   "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "Maximálny počet udalostí na vrátenie. Možnosť Bez obmedzenia odstraňuje limit počtu udalostí. Platí len vtedy, keď požiadavka verejného kanála vynecháva start, end a max.",
-  "Unlimited": "Bez obmedzenia"
+  "Unlimited": "Bez obmedzenia",
+  "Choose whether row {{row}} is the same person": "Vyberte, či je riadok {{row}} tá istá osoba",
+  "Cloud backups, plugin installs, Mailchimp and some upgrades will not work until your web host enables the cURL PHP extension.": "Cloudové zálohy, inštalácie pluginov, Mailchimp a niektoré aktualizácie nebudú fungovať, kým váš poskytovateľ webhostingu nepovolí rozšírenie cURL pre PHP.",
+  "Exports people and families to CSV.": "Exportuje ľudí a rodiny do CSV.",
+  "Geocoding services to try, in the order you pick them. Nominatim (OpenStreetMap) works worldwide; US Census (US Census Bureau) covers United States addresses only. Pick US Census as well to use it. If none is picked, Nominatim is used. Street addresses are sent to these services.": "Služby geokódovania, ktoré sa majú vyskúšať, v poradí, v akom ich vyberiete. Nominatim (OpenStreetMap) funguje na celom svete; US Census (US Census Bureau) pokrýva iba adresy v Spojených štátoch. Ak ho chcete používať, vyberte aj US Census. Ak nie je vybraná žiadna, použije sa Nominatim. Adresy ulíc sa odosielajú týmto službám.",
+  "Map Tile Server": "Server mapových dlaždíc",
+  "Only the note author may change whether it is private.": "Iba autor poznámky môže zmeniť, či je súkromná.",
+  "People: Export": "Ľudia: Exportovať",
+  "Report a map issue": "Nahlásiť problém s mapou",
+  "Same person (CSV row {{row}})": "Tá istá osoba (riadok CSV {{row}})",
+  "Separate people": "Samostatné osoby",
+  "The database server is not answering. If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own. If this keeps happening, ask your web host to check the database server.": "Databázový server neodpovedá. Ak ChurchCRM predtým fungoval, server sa s najväčšou pravdepodobnosťou reštartuje a táto stránka to skúsi znova sama. Ak sa to bude opakovať, požiadajte svojho poskytovateľa webhostingu, aby skontroloval databázový server.",
+  "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "Duplikát napísal súkromné poznámky a prihlásenie ponechaného záznamu by ich mohlo čítať. Požiadajte Vlastníka, aby tieto záznamy zlúčil.",
+  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "Odkiaľ pochádzajú obrázky máp. Použite adresu servera mapových dlaždíc založeného na OpenStreetMap, obsahujúcu {z}, {x} a {y}."
 }

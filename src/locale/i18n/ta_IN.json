@@ -8674,5 +8674,18 @@
   "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "வரவிருக்கும் நிகழ்வுகளை எவ்வளவு முன்னோக்கி வரை சேர்க்க வேண்டும். வரம்பு இல்லை என்பது முடிவு தேதியை நீக்குகிறது. பொது ஊட்டக் கோரிக்கையில் start, end மற்றும் max விடுபட்டால் மட்டுமே இது பொருந்தும்.",
   "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "கடந்த நிகழ்வுகளை எவ்வளவு பின்னோக்கி வரை சேர்க்க வேண்டும். வரம்பு இல்லை என்பது தொடக்க தேதியை நீக்குகிறது. பொது ஊட்டக் கோரிக்கையில் start, end மற்றும் max விடுபட்டால் மட்டுமே இது பொருந்தும்.",
   "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "திருப்பி அனுப்ப வேண்டிய அதிகபட்ச நிகழ்வுகள். வரம்பு இல்லை என்பது நிகழ்வுகளின் வரம்பை நீக்குகிறது. பொது ஊட்டக் கோரிக்கையில் start, end மற்றும் max விடுபட்டால் மட்டுமே இது பொருந்தும்.",
-  "Unlimited": "வரம்பு இல்லை"
+  "Unlimited": "வரம்பு இல்லை",
+  "Choose whether row {{row}} is the same person": "{{row}} வரிசை ஒரே நபரா என்பதைத் தேர்ந்தெடுக்கவும்",
+  "Cloud backups, plugin installs, Mailchimp and some upgrades will not work until your web host enables the cURL PHP extension.": "உங்கள் வலை ஹோஸ்ட் cURL PHP நீட்டிப்பை இயக்கும் வரை கிளவுட் காப்புப்பிரதிகள், செருகுநிரல் நிறுவல்கள், Mailchimp மற்றும் சில மேம்படுத்தல்கள் செயல்படாது.",
+  "Exports people and families to CSV.": "மக்களையும் குடும்பங்களையும் CSV க்கு ஏற்றுமதி செய்கிறது.",
+  "Geocoding services to try, in the order you pick them. Nominatim (OpenStreetMap) works worldwide; US Census (US Census Bureau) covers United States addresses only. Pick US Census as well to use it. If none is picked, Nominatim is used. Street addresses are sent to these services.": "நீங்கள் தேர்ந்தெடுக்கும் வரிசையில் முயற்சிக்க வேண்டிய புவியியல் குறியாக்கச் சேவைகள். Nominatim (OpenStreetMap) உலகம் முழுவதும் செயல்படுகிறது; US Census (US Census Bureau) அமெரிக்க முகவரிகளை மட்டுமே உள்ளடக்கும். அதைப் பயன்படுத்த US Census ஐயும் தேர்ந்தெடுக்கவும். எதுவும் தேர்ந்தெடுக்கப்படவில்லை என்றால், Nominatim பயன்படுத்தப்படும். தெரு முகவரிகள் இந்தச் சேவைகளுக்கு அனுப்பப்படும்.",
+  "Map Tile Server": "வரைபட டைல் சேவையகம்",
+  "Only the note author may change whether it is private.": "அது தனிப்பட்டதா என்பதை மாற்ற குறிப்பின் ஆசிரியர் மட்டுமே முடியும்.",
+  "People: Export": "மக்கள்: ஏற்றுமதி",
+  "Report a map issue": "வரைபடச் சிக்கலைப் புகாரளிக்கவும்",
+  "Same person (CSV row {{row}})": "ஒரே நபர் (CSV வரிசை {{row}})",
+  "Separate people": "தனித்தனி நபர்கள்",
+  "The database server is not answering. If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own. If this keeps happening, ask your web host to check the database server.": "தரவுத்தளச் சேவையகம் பதிலளிக்கவில்லை. ChurchCRM முன்பு செயல்பட்டிருந்தால், சேவையகம் பெரும்பாலும் மறுதொடக்கம் செய்யப்பட்டுக் கொண்டிருக்கும், இந்தப் பக்கம் தானாகவே மீண்டும் முயற்சிக்கும். இது தொடர்ந்தால், தரவுத்தளச் சேவையகத்தைச் சரிபார்க்க உங்கள் வலை ஹோஸ்டிடம் கேட்கவும்.",
+  "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "நகல் தனிப்பட்ட குறிப்புகளை எழுதியுள்ளது, வைத்திருக்கும் பதிவின் உள்நுழைவு அவற்றைப் படிக்க முடியும். இந்தப் பதிவுகளை இணைக்க உரிமையாளரிடம் கேட்கவும்.",
+  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "வரைபடப் படங்கள் எங்கிருந்து வருகின்றன. {z}, {x} மற்றும் {y} ஐக் கொண்ட OpenStreetMap அடிப்படையிலான டைல் சேவையக முகவரியைப் பயன்படுத்தவும்."
 }
