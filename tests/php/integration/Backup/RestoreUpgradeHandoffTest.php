@@ -169,6 +169,17 @@ try {
     $running = VersionUtils::getInstalledVersion();
     $db->exec('DELETE FROM version_ver');
     $db->prepare('INSERT INTO version_ver (ver_version, ver_update_start, ver_update_end) VALUES (?, NOW(), NOW())')->execute([$running]);
+    $db->exec('UPDATE user_usr SET usr_IsOwner = 1 WHERE usr_per_ID = 1');
+    $db->exec("INSERT INTO role_rol (rol_Key, rol_Name, rol_Kind) VALUES ('greeters', 'Greeters', 'custom')");
+    $db->exec("INSERT INTO role_grant_rgr (rgr_rol_ID, rgr_Permission, rgr_Scope) SELECT rol_ID, 'people.update', 'all' FROM role_rol WHERE rol_Key = 'greeters'");
+    $db->exec("INSERT INTO user_role_uro (uro_usr_ID, uro_rol_ID, uro_AssignedAt) SELECT 1, rol_ID, NOW() FROM role_rol WHERE rol_Key = 'greeters'");
+    $access = static fn ($db): array => [
+        $db->query('SELECT rol_ID, rol_Key, rol_Kind, rol_Disabled FROM role_rol ORDER BY rol_ID')->fetchAll(PDO::FETCH_NUM),
+        $db->query('SELECT rgr_rol_ID, rgr_Permission, rgr_Scope FROM role_grant_rgr ORDER BY rgr_rol_ID, rgr_Permission')->fetchAll(PDO::FETCH_NUM),
+        $db->query('SELECT uro_usr_ID, uro_rol_ID FROM user_role_uro ORDER BY uro_usr_ID, uro_rol_ID')->fetchAll(PDO::FETCH_NUM),
+        $db->query('SELECT usr_per_ID FROM user_usr WHERE usr_IsOwner = 1')->fetchAll(PDO::FETCH_NUM),
+    ];
+    $previousAccess = $access($db);
     BackupJob::dumpDatabase($dsn . ';dbname=' . $schema, $user, $password, "$root/dumps/previous-current.sql");
     foreach (['churchinfo-1.3.1.sql', 'churchcrm-6.0.0.sql'] as $fixture) {
         $restore("$root/dumps/previous-current.sql");
@@ -187,6 +198,25 @@ try {
         Assert::same([], $setAsideNames($db), "$fixture is kept once upgraded");
         Assert::same($running, VersionUtils::getDBVersion());
     }
+
+    // An upgrade that stops after the role scripts started on the restored data puts back the previous roles and Owner.
+    $restore("$root/dumps/previous-current.sql");
+    $restore(dirname(__DIR__, 4) . '/cypress/fixtures/upgrade/churchcrm-6.0.0.sql');
+    $loads = 0;
+    while (version_compare(VersionUtils::getDBVersion(), '7.9.3', '<') && ++$loads < 500) {
+        Assert::true($recover());
+        $_SESSION = [];
+        UpgradeService::upgradeDatabaseVersion(true);
+    }
+    Assert::true($recover());
+    $_SESSION = [];
+    UpgradeService::upgradeDatabaseVersion(true);
+    Assert::notSame($previousAccess, $access($db), 'The restored data has its own roles');
+    (new UpgradeProgressRepository($db))->start($running, '/mysql/upgrade/7.10.0-owner.sql', date('Y-m-d H:i:s'));
+    Assert::true($recover());
+    Assert::same([], $setAsideNames($db));
+    Assert::same($previousAccess, $access($db));
+    Assert::same($running, VersionUtils::getDBVersion());
 } finally {
     Propel::getServiceContainer()->closeConnections();
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");
