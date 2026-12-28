@@ -10,6 +10,7 @@ use ChurchCRM\model\ChurchCRM\EmailLogQuery;
 use ChurchCRM\model\ChurchCRM\EventAttendQuery;
 use ChurchCRM\model\ChurchCRM\EventQuery;
 use ChurchCRM\model\ChurchCRM\FamilyEmailMoveQuery;
+use ChurchCRM\model\ChurchCRM\FamilyImportantDateQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\FinanceAuditQuery;
 use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
@@ -466,6 +467,12 @@ final class PersonMergeService
         if ($ownerReason !== null) {
             $blockers[] = $ownerReason;
         }
+        // Authorship moves with the merge, so the kept login would read private notes the duplicate wrote.
+        if ($winnerUser !== null && !$actor?->canReadPrivateNotes()
+            && NoteQuery::create()->filterByEnteredBy((int) $duplicate->getId())->filterByPrivate(0, Criteria::NOT_EQUAL)->exists($con)
+        ) {
+            $blockers[] = gettext("The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.");
+        }
         if ($winnerUser !== null && $duplicateUser !== null) {
             if ($duplicateUser->getIsOwner() && !$winnerUser->getIsOwner()) {
                 $blockers[] = gettext("The duplicate's login is the owner of this install, and the kept record's login is not. Keep the owner's record instead.");
@@ -501,13 +508,7 @@ final class PersonMergeService
             $blockers[] = gettext("The duplicate is the only member of a family with pledges or payments. Merge the two families first, so that giving is not left on a family with no members.");
         }
 
-        $winnerTypes = PersonImportantDateQuery::create()->filterByPersonId($winner->getId())->select(['TypeId'])->find($con)->getData();
-        if ($winnerTypes !== [] && PersonImportantDateQuery::create()
-            ->filterByPersonId($duplicate->getId())
-            ->filterByTypeId($winnerTypes)
-            ->useTypeQuery()->filterByAllowMultiple(false)->endUse()
-            ->exists($con)
-        ) {
+        if ((new ImportantDateService())->mergeHasConflictingDates($winner, $duplicate, $con)) {
             $blockers[] = gettext('Both records have an important date of the same single-date type. Resolve the dates before merging.');
         }
 
@@ -981,6 +982,8 @@ final class PersonMergeService
     private function repointActors(int $winnerId, int $duplicateId, ConnectionInterface $con): void
     {
         $actorColumns = [
+            [PersonImportantDateQuery::class, ['EnteredBy', 'EditedBy']],
+            [FamilyImportantDateQuery::class, ['EnteredBy', 'EditedBy']],
             [PersonQuery::class, ['EnteredBy', 'EditedBy']],
             [FamilyQuery::class, ['EnteredBy', 'EditedBy']],
             [NoteQuery::class, ['EnteredBy', 'EditedBy']],

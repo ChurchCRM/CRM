@@ -56,6 +56,7 @@ describe("Administrator and staff customize the calendar", () => {
                 cy.viewport(width, height);
                 cy.visit("/event/calendars");
                 cy.get("html").invoke("attr", "data-bs-theme", theme);
+                cy.get("html").should("have.attr", "data-color-scheme", theme);
                 cy.window().its("CRM.fullcalendar.view.type").should("eq", view);
                 cy.get("#calendar").should("be.visible").contains("button", "Print").should("be.visible");
                 cy.log(`${name} ${theme} calendar passed`);

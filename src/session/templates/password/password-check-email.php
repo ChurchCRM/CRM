@@ -24,7 +24,7 @@ require(SystemURLs::getDocumentRoot() ."/Include/HeaderNotLoggedIn.php");
 
     <div class="d-grid">
       <a href="<?= AuthenticationManager::getStaffSignInURL() ?>" class="btn btn-primary">
-        <i class="fa-solid fa-right-to-bracket me-2"></i><?= gettext("Go to Login") ?>
+        <i class="fa-solid fa-right-to-bracket me-2"></i><?= gettext("Go to sign in") ?>
       </a>
     </div>
     <?php require __DIR__ . '/../partials/back-to-chooser.php'; ?>

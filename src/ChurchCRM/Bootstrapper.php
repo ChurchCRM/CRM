@@ -54,6 +54,7 @@ class Bootstrapper
     private const int PROPEL_CONFIG_VERSION = 2; // Perpl ORM configuration version
     private const string LOCALHOST_IDENTIFIER = 'localhost';
     private const int REBUILD_RETRY_SECONDS = 5;
+    private const int DATABASE_RETRY_SECONDS = 30;
     
     private static ?ConnectionManagerSingle $manager = null;
     private static ?string $dbClassName = null;
@@ -484,7 +485,12 @@ class Bootstrapper
         $reason = TelemetryService::databaseFailureReason($errorCode);
         require_once __DIR__ . '/../errors/template.php';
         standaloneActivateLocale();
-        self::systemFailure(InputUtils::escapeHTML(DatabaseVersionService::connectionMessage($reason)), gettext('Database Connection Failed'), $reason, $errorCode);
+        // A configured install passed the setup connection test, so an unreachable server is most often a host outage.
+        $unreachable = $reason === 'database_host_unreachable';
+        $message = $unreachable
+            ? gettext('The database server is not answering.') . ' ' . gettext('If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own.') . ' ' . gettext('If this keeps happening, ask your web host to check the database server.')
+            : DatabaseVersionService::connectionMessage($reason);
+        self::systemFailure(InputUtils::escapeHTML($message), gettext('Database Connection Failed'), $reason, $errorCode, $unreachable ? self::DATABASE_RETRY_SECONDS : 0);
         exit;
     }
     private static function initPropel(): void
@@ -539,7 +545,7 @@ class Bootstrapper
             while ($cause->getPrevious() !== null) {
                 $cause = $cause->getPrevious();
             }
-            self::connectionFailure($cause->getMessage(), TelemetryService::databaseErrorCode($cause));
+            self::connectionFailure($cause->getMessage(), TelemetryService::databaseErrorCode($e));
         } catch (\PDOException $e) {
             self::$bootStrapLogger->error('Database check failed', ['exception' => $e]);
             require_once __DIR__ . '/../errors/template.php';
@@ -870,6 +876,7 @@ class Bootstrapper
      * @param string      $message      HTML built by the caller, with every dynamic value already escaped
      * @param string|null $reportReason fixed reason code for standaloneReportInstallFailure(); never the message
      * @param int|null    $reportErrorCode MySQL error number for a database failure
+     * @param int         $refreshSeconds reload the page after this many seconds and answer 503; 0 answers 500
      */
     public static function systemFailure(string $message, string $header = '', ?string $reportReason = null, ?int $reportErrorCode = null, int $refreshSeconds = 0): void
     {
@@ -877,7 +884,12 @@ class Bootstrapper
             ob_end_clean();
         }
 
-        http_response_code(500);
+        if ($refreshSeconds > 0) {
+            http_response_code(503);
+            header('Retry-After: ' . $refreshSeconds);
+        } else {
+            http_response_code(500);
+        }
 
         try {
             require_once __DIR__ . '/../errors/template.php';

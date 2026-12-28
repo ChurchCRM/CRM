@@ -512,6 +512,7 @@ describe("Admin finance CSV import", () => {
         runImportToPreview(giftFile("2022-10-12", "Race repeat")).then(({ doc }) => {
             const row = doc.querySelector("#finance-duplicates tbody tr");
             expect(row?.getAttribute("data-reason")).to.eq("duplicateCheck");
+        expect(row?.textContent).to.include("Hart");
             expect(row?.querySelector("td .text-secondary")).to.be.null;
         });
         submitPreviewOrCommit("preview", [2]).then(({ doc }) => {

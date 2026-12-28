@@ -195,12 +195,26 @@ $(document).ready(() => {
         .map((select) => [select.dataset.line, select.value === "both" ? "both" : Number(select.value)]),
     );
 
+    const repeatedNameDecisions = Object.fromEntries(
+      $("#preview-people-review-rows select[data-repeated-line]")
+        .toArray()
+        .map((select) => [select.dataset.repeatedLine, select.value]),
+    );
+
     return $.ajax({
       url: buildAdminAPIUrl(`import/${mode}/${action}`),
       type: "POST",
       contentType: "application/json",
       headers,
-      data: JSON.stringify({ token, mapping, groupType, resolutions, reviewUnmatched, duplicateDecisions }),
+      data: JSON.stringify({
+        token,
+        mapping,
+        groupType,
+        resolutions,
+        reviewUnmatched,
+        duplicateDecisions,
+        repeatedNameDecisions,
+      }),
     });
   }
 
@@ -240,7 +254,13 @@ $(document).ready(() => {
     $("#roster-match-card").removeClass("d-none");
   }
 
-  function showPeopleReview({ reusedPeople, ambiguousPeople, newNamesakes, hasUnresolvedGroups = false }) {
+  function showPeopleReview({
+    reusedPeople,
+    ambiguousPeople,
+    newNamesakes,
+    repeatedNames = [],
+    hasUnresolvedGroups = false,
+  }) {
     const $rows = $("#preview-people-review-rows").empty();
     const repeatedName = i18next.t("Name repeated in the file. Row will be skipped.");
     const existingName = i18next.t("Name already in ChurchCRM. Row will be skipped.");
@@ -277,11 +297,25 @@ $(document).ready(() => {
             .join(" ") || ambiguousMatch,
       })),
       ...newNamesakes.map(({ line, name }) => ({ line, name, match: newNamesake })),
+      ...repeatedNames.map(({ line, name, firstLine }) => ({ line, name, firstLine })),
     ];
-    for (const { line, name, match } of people.sort((first, second) => first.line - second.line)) {
+    for (const entry of people.sort((first, second) => first.line - second.line)) {
       const $row = $("<tr>");
-      for (const text of [line, name, match]) {
-        $row.append($("<td>").addClass("text-break").text(text));
+      $row.append($("<td>").addClass("text-break").text(entry.line));
+      $row.append($("<td>").addClass("text-break").text(entry.name));
+      if (entry.firstLine !== undefined) {
+        const $select = $('<select class="form-select form-select-sm">')
+          .attr("data-repeated-line", entry.line)
+          .attr("aria-label", i18next.t("Choose whether row {{row}} is the same person", { row: entry.line }))
+          .append($("<option>").val("separate").text(i18next.t("Separate people")))
+          .append(
+            $("<option>")
+              .val("same")
+              .text(i18next.t("Same person (CSV row {{row}})", { row: entry.firstLine })),
+          );
+        $row.append($("<td>").append($select));
+      } else {
+        $row.append($("<td>").addClass("text-break").text(entry.match));
       }
       $rows.append($row);
     }
@@ -423,6 +457,7 @@ $(document).ready(() => {
         reusedPeople: (data.reusedPeople ?? []).filter(({ line }) => !exactLines.has(line)),
         ambiguousPeople: data.ambiguousPeople ?? [],
         newNamesakes: data.newNamesakes ?? [],
+        repeatedNames: data.repeatedNames ?? [],
         hasUnresolvedGroups: unresolved.length > 0,
       });
       showDuplicateReview(duplicates);
@@ -481,7 +516,7 @@ $(document).ready(() => {
     if (this.id === "execute-import") {
       previewRequest("preview-groups")
         .done((data) => {
-          if (data.duplicates?.length) {
+          if (data.duplicates?.length || data.repeatedNames?.length) {
             showGroupPreview(data);
             $button.prop("disabled", false);
           } else {
@@ -537,6 +572,14 @@ $(document).ready(() => {
                   count: unusedTotal,
                 }),
           );
+          $("#summary-unused-shown")
+            .text(
+              i18next.t("Showing the first {{shown}} of {{total}}.", {
+                shown: unusedValues.length,
+                total: unusedTotal,
+              }),
+            )
+            .toggleClass("d-none", unusedTotal <= unusedValues.length);
           showRowTable("#summary-unused-values", unusedValues, ["line", "name", "field", "value", "problem"]);
         }
         const $check = $("#summary-check-import");

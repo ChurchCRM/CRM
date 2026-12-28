@@ -111,6 +111,7 @@ class PortalAccountPages
         return self::render($response, self::PASSWORD_TEMPLATE, gettext('Change your password'), [
             'formAction' => $formAction,
             'minPasswordLength' => SystemConfig::getIntValue('iMinPasswordLength'),
+            'passwordRules' => User::getPasswordRules(true),
             'oldPasswordError' => $oldPasswordError,
             'newPasswordError' => $newPasswordError,
         ]);

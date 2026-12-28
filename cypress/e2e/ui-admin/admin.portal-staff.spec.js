@@ -121,7 +121,7 @@ describe("Member Portal — account pages for staff", () => {
         cy.url({ timeout: 10000 }).should("include", "/portal/profile/password");
         cy.url().should("not.include", "/v2/");
         cy.get(".portal-shell").should("exist");
-        cy.contains("Incorrect password supplied for current user").should("exist");
+        cy.contains("The current password you entered is not correct").should("exist");
         cy.get("#OldPassword").should("exist");
     });
 

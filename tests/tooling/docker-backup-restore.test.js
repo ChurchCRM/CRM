@@ -137,6 +137,13 @@ function tarball(directory, name, files) {
     return target;
 }
 
+// The scripts and the fake docker see only the variables they need, so an
+// editor, npm, git hook, or Node test-runner environment cannot change a run.
+function inheritedEnv() {
+    const keep = ['HOME', 'LANG', 'LC_ALL', 'TMPDIR', 'TZ'];
+    return Object.fromEntries(keep.filter((name) => name in process.env).map((name) => [name, process.env[name]]));
+}
+
 function fixture(t, env = {}) {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'churchcrm-restore-'));
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));
@@ -160,7 +167,7 @@ function fixture(t, env = {}) {
             cwd: stack,
             encoding: 'utf8',
             env: {
-                ...process.env,
+                ...inheritedEnv(),
                 PATH: `${bin}:${process.env.PATH}`,
                 FAKE_LOG: log,
                 FAKE_RUNNING: 'db\nweb\n',

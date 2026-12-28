@@ -15,14 +15,18 @@
 
 /* The FullCalendar theme prints events as white outlines; keep the calendar colour fill. */
 @media print {
-  .calendar-print-grid .calendar-print-chip {
+  .calendar-print-grid:not(.calendar-print-list) .calendar-print-chip {
     background-color: color-mix(in oklab, var(--fc-event-color) 30%, #fff);
   }
 }
 
-/* Light grey rules fade out on office printers and photocopies. */
+/* Light grey rules fade out on office printers and photocopies across all themes. */
 .calendar-print-grid {
   --fc-forma-border: #a6a6a6;
+  --fc-breezy-border: #a6a6a6;
+  --fc-monarch-border: #a6a6a6;
+  --fc-pulse-border: #a6a6a6;
+  --fc-classic-border: #a6a6a6;
 }
 
 .calendar-print-grid .calendar-print-chip {
@@ -58,6 +62,11 @@
   color: #000;
   background-color: #fff;
   text-decoration: none;
+}
+
+/* Theme stylesheets load after this file and tint event rows, so this needs the higher specificity. */
+.calendar-print-list .calendar-print-chip {
+  background-color: #fff;
 }
 
 .calendar-print-list a {
