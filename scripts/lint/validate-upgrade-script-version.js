@@ -74,6 +74,14 @@ function addedFromNameStatus(output) {
         });
 }
 
+function deletedFromNameStatus(output) {
+    return output
+        .split('\n')
+        .filter(Boolean)
+        .map((line) => line.split('\t'))
+        .flatMap(([status, file]) => (status === 'D' || status.startsWith('R') ? [file] : []));
+}
+
 function parseUpgradeJson(text) {
     if (!text) {
         return null;
@@ -115,7 +123,19 @@ function versionOf(fileName) {
     return match ? match[1] : null;
 }
 
-function checkUpgradeScriptVersions({ addedFiles, changedFiles = [], baseJson, headJson }) {
+// Deregistered from src/mysql/upgrade.json by the foreign-key rollback
+// (PR #14519): foreign keys belong on new installs, and legacy upgrades must
+// never block on dirty data. Deleting these files is the cleanup half of
+// that ruling; editing one is still refused, because installs that ran it
+// would fork from installs that did not.
+const RETIRED_UPGRADE_SCRIPTS = new Set([
+    'src/mysql/upgrade/7.9.1-membership-note-foreign-keys-report.php',
+    'src/mysql/upgrade/7.9.1-membership-note-foreign-keys.sql',
+    'src/mysql/upgrade/7.9.1-fundraiser-foreign-keys.php',
+    'src/mysql/upgrade/7.9.1-paddle-number-unique.php',
+]);
+
+function checkUpgradeScriptVersions({ addedFiles, changedFiles = [], deletedFiles = [], baseJson, headJson }) {
     const problems = [];
     const nextVersion = headJson?.current?.dbVersion;
     if (!nextVersion) {
@@ -123,15 +143,7 @@ function checkUpgradeScriptVersions({ addedFiles, changedFiles = [], baseJson, h
     }
 
     for (const file of changedFiles) {
-        // #14133: the 7.9.2 tag predates this script (merged in #13878).
-        if (
-            file === 'src/mysql/upgrade/7.9.2-event-foreign-keys.php' &&
-            nextVersion === '7.9.3' &&
-            addedFiles.includes('src/mysql/upgrade/7.9.3-event-foreign-keys.php') &&
-            baseJson?.['pre-7.9.2']?.scripts?.includes('/mysql/upgrade/7.9.2-event-foreign-keys.php') &&
-            !headJson['pre-7.9.2']?.scripts?.includes('/mysql/upgrade/7.9.2-event-foreign-keys.php') &&
-            headJson.current.scripts?.includes('/mysql/upgrade/7.9.3-event-foreign-keys.php')
-        ) {
+        if (deletedFiles.includes(file) && RETIRED_UPGRADE_SCRIPTS.has(file)) {
             continue;
         }
         if (file.startsWith(UPGRADE_DIR) && /\.(sql|php)$/.test(file) && versionOf(file) !== nextVersion) {
@@ -200,7 +212,7 @@ function stagedChanges() {
     const nameStatus = git('diff', '--cached', '--name-status');
     const headJson = parseUpgradeJson(gitOrNull('show', `:${UPGRADE_JSON}`));
     const baseJson = parseUpgradeJson(gitOrNull('show', `HEAD:${UPGRADE_JSON}`));
-    return { addedFiles: addedFromNameStatus(nameStatus), changedFiles: changedFromNameStatus(nameStatus), baseJson, headJson };
+    return { addedFiles: addedFromNameStatus(nameStatus), changedFiles: changedFromNameStatus(nameStatus), deletedFiles: deletedFromNameStatus(nameStatus), baseJson, headJson };
 }
 
 function branchChanges() {
@@ -222,7 +234,7 @@ function branchChanges() {
         } catch {
             // upgrade.json unreadable: the checks below report it if relevant
         }
-        return { addedFiles, changedFiles, baseJson: parseUpgradeJson(gitOrNull('show', `${base}:${UPGRADE_JSON}`)), headJson: parseUpgradeJson(headText) };
+        return { addedFiles, changedFiles, deletedFiles: deletedFromNameStatus(nameStatus), baseJson: parseUpgradeJson(gitOrNull('show', `${base}:${UPGRADE_JSON}`)), headJson: parseUpgradeJson(headText) };
     }
     return null;
 }

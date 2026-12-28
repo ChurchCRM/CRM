@@ -22,17 +22,17 @@ class MailingLabelService
     public const BULK_QUIET = 1;
     public const BULK_NOTED = 2;
 
-    private const NAME_LENGTH = 33;
-    private const ZIP5_MIN_BUNDLE = 15;
-    private const ZIP3_MIN_BUNDLE = 10;
-    private const ADC_MIN_BUNDLE = 10;
+    private const int NAME_LENGTH = 33;
+    private const int ZIP5_MIN_BUNDLE = 15;
+    private const int ZIP3_MIN_BUNDLE = 10;
+    private const int ADC_MIN_BUNDLE = 10;
 
     /**
      * USPS area distribution centers for standard mail (http://pe.usps.com/text/dmm300/L004.htm, updated 2010-08-26):
      * the three-digit ZIP prefixes of each center, then "_" and its name, whose last word is the center's ZIP.
      * Rows end with "|".
      */
-    private const ADC_LIST =
+    private const string ADC_LIST =
         '005, 115, 117-119                      _LONG ISLAND NY 117         |' .
         '006-009                                _ADC SAN JUAN PR 006        |' .
         '010-017                                _ADC SPRINGFIELD MA 010     |' .
@@ -151,11 +151,11 @@ class MailingLabelService
      */
     public static function labels(array $entries, int $bulk, bool $toParents, bool $onlyComplete): array
     {
-        $personIds = array_map('intval', array_keys($entries));
+        $personIds = array_map(intval(...), array_keys($entries));
         if ($personIds === []) {
             return [];
         }
-        $householdIds = array_map('intval', array_keys(array_filter(
+        $householdIds = array_map(intval(...), array_keys(array_filter(
             $entries,
             static fn (array $modes): bool => in_array('fam', $modes, true)
         )));
@@ -283,9 +283,9 @@ class MailingLabelService
      */
     private static function roleIds(string $list): array
     {
-        $ids = array_filter(array_map('trim', explode(',', $list)), 'is_numeric');
+        $ids = array_filter(array_map(trim(...), explode(',', $list)), is_numeric(...));
 
-        return array_values(array_unique(array_map('intval', $ids)));
+        return array_values(array_unique(array_map(intval(...), $ids)));
     }
 
     /**
@@ -520,7 +520,7 @@ class MailingLabelService
             }
             $center = trim(substr($row, strrpos($row, ' ')), " ,\t\n\r\0\x0B");
             foreach (preg_split('/\s*,\s*/', trim(substr($row, 0, strpos($row, '_')), " ,\t\n\r\0\x0B")) ?: [] as $code) {
-                [$start, $end] = array_map('intval', explode('-', $code) + [1 => $code]);
+                [$start, $end] = array_map(intval(...), explode('-', $code) + [1 => $code]);
                 for ($prefix = $start; $prefix <= $end; $prefix++) {
                     $byPrefix[$prefix] = $center;
                 }

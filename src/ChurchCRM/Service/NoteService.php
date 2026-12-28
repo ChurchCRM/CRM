@@ -12,7 +12,7 @@ use Propel\Runtime\ActiveQuery\Criteria;
 
 class NoteService
 {
-    private const EXCERPT_LENGTH = 140;
+    private const int EXCERPT_LENGTH = 140;
 
     /**
      * The newest person and family notes the user may read, newest first.
@@ -80,9 +80,6 @@ class NoteService
             $url = $family->getViewURI();
             $familyId = (int) $family->getId();
         } else {
-            return null;
-        }
-        if (!$viewer->canReadNotes($person?->getId(), $familyId > 0 ? $familyId : null)) {
             return null;
         }
         if ($familyId > 0 && !$viewer->canReadFamily($familyId)) {

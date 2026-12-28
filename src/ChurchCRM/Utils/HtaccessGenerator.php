@@ -3,6 +3,7 @@
 namespace ChurchCRM\Utils;
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\UpgradeService;
 use ChurchCRM\Utils\LoggerUtils;
 
 /**
@@ -36,12 +37,8 @@ class HtaccessGenerator
     {
         $logger = LoggerUtils::getAppLogger();
 
-        if ($rootPath === null) {
-            $rootPath = SystemURLs::getRootPath() ?? '';
-        }
-        if ($docRoot === null) {
-            $docRoot = SystemURLs::getDocumentRoot() ?? '';
-        }
+        $rootPath ??= SystemURLs::getRootPath() ?? '';
+        $docRoot ??= SystemURLs::getDocumentRoot() ?? '';
 
         if ($docRoot === '' || !is_dir($docRoot)) {
             $logger->warning('HtaccessGenerator: document root not available, skipping');
@@ -54,6 +51,11 @@ class HtaccessGenerator
                 'original' => $rootPath,
             ]);
             $safeRoot = '/';
+        }
+
+        // The image serves the site root, which routes without RewriteBase, and its .htaccess files are read-only.
+        if ($safeRoot === '/' && UpgradeService::isContainerInstall()) {
+            return [];
         }
 
         $failed = [];

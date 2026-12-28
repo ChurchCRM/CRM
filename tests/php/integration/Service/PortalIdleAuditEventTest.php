@@ -74,7 +74,6 @@ try {
 
     $middleware = new PortalSessionMiddleware();
     $method = new ReflectionMethod(PortalSessionMiddleware::class, 'currentSession');
-    $method->setAccessible(true);
     [$resolvedPrincipal, $resolvedPerson, $resolvedState] = $method->invoke($middleware, null, true);
 
     Assert::null($resolvedPrincipal);

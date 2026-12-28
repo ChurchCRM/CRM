@@ -66,8 +66,6 @@ class DonationFundService
 
     /**
      * Get total count of all donation funds.
-     *
-     * @return int
      */
     public function getCount(): int
     {
@@ -87,7 +85,7 @@ class DonationFundService
     public function createFund(string $name, string $desc, bool $active = true, ?string $category = null, ?int $batchId = null): DonationFund
     {
         $name = InputUtils::sanitizeText($name);
-        if (strlen($name) === 0) {
+        if ($name === '') {
             throw new \InvalidArgumentException('Fund name cannot be empty.');
         }
 
@@ -118,8 +116,8 @@ class DonationFundService
      *
      * Supported keys in $data: 'name', 'description', 'active', 'category' (null or '' clears it).
      *
-     * @param int   $id   Fund ID
-     * @param array $data Associative array of fields to update
+     * @param int                  $id   Fund ID
+     * @param array<string, mixed> $data Associative array of fields to update
      * @return DonationFund The updated fund
      * @throws \InvalidArgumentException if fund not found or name is invalid
      */
@@ -132,7 +130,7 @@ class DonationFundService
 
         if (array_key_exists('name', $data)) {
             $name = InputUtils::sanitizeText((string) $data['name']);
-            if (strlen($name) === 0) {
+            if ($name === '') {
                 throw new \InvalidArgumentException('Fund name cannot be empty.');
             }
             // Reject rename to a name already used by another fund

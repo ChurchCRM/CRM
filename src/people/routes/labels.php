@@ -9,8 +9,10 @@
  * GET /people/labels/confirm     One label per family, for the data confirmation mailing.
  *
  * Open to every staff user, as the cart, People Reports and Letters and Labels that link here are.
+ * The CSV requires canExportPeopleLists().
  */
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\Cart;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Service\FamilyLabelService;
@@ -24,6 +26,7 @@ use ChurchCRM\Utils\PdfResponse;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Exception\HttpBadRequestException;
+use Slim\Exception\HttpForbiddenException;
 use Slim\Routing\RouteCollectorProxy;
 
 /**
@@ -96,13 +99,16 @@ $app->group('/labels', function (RouteCollectorProxy $group): void {
         if ($reportSlug !== '') {
             $entries = (new PeopleReportService())->labelEntries($reportSlug, $query, $mode);
         } else {
-            $entries = array_fill_keys(array_map('intval', array_filter(explode(',', Cart::getCartIdString()))), [$mode]);
+            $entries = array_fill_keys(array_map(intval(...), array_filter(explode(',', Cart::getCartIdString()))), [$mode]);
         }
 
         $bulk = $presort ? ($quiet ? MailingLabelService::BULK_QUIET : MailingLabelService::BULK_NOTED) : MailingLabelService::BULK_NONE;
         $labels = MailingLabelService::labels($entries, $bulk, $toParents, $text('onlyfull') === '1');
 
         if (strtoupper($text('filetype')) === 'CSV') {
+            if (!AuthenticationManager::getCurrentUser()->canExportPeopleLists()) {
+                throw new HttpForbiddenException($request, gettext('Access Denied'));
+            }
             ['headers' => $headers, 'rows' => $rows] = MailingLabelService::csv($labels, $bulk);
             $exporter = new CsvExporter();
             $exporter->insertHeaders($headers);
@@ -131,7 +137,7 @@ $app->group('/labels', function (RouteCollectorProxy $group): void {
     $group->get('/name-tags', function (Request $request, Response $response): Response {
         ['type' => $labelType, 'font' => $fontName, 'size' => $fontSize] = readLabelSheetOptions($request);
         $layout = LabelSheetService::layout($labelType);
-        $personIds = array_map('intval', array_filter(explode(',', Cart::getCartIdString())));
+        $personIds = array_map(intval(...), array_filter(explode(',', Cart::getCartIdString())));
 
         $pdf = (new LabelSheetService())->renderPdf(
             $labelType,

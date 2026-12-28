@@ -12,6 +12,7 @@ use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2r;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\Service\AuthService;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\LoggerUtils;
@@ -26,7 +27,6 @@ class GroupService
      *
      * @param int $groupID  Group ID
      * @param int $personID Person ID to add to group properties
-     * @return void
      */
     private function addPersonToGroupProperties(int $groupID, int $personID, $connection = null): void
     {
@@ -77,12 +77,9 @@ class GroupService
     }
 
     /**
-     * addUserToGroup.
-     *
      * @param int $iGroupID Group ID to add the user to
      * @param int $iPersonID User ID to add to the group
      * @param int $iRoleID Role ID to set for the person
-     * @return array|false
      */
     public function addUserToGroup(int $iGroupID, int $iPersonID, int $iRoleID): array|false
     {
@@ -154,11 +151,6 @@ class GroupService
     /**
      * Add a user to a group without performing Auth checks. Intended for trusted imports.
      * Reuses the same internal behavior as addUserToGroup (special props handling).
-     *
-     * @param int $iGroupID
-     * @param int $iPersonID
-     * @param int $iRoleID
-     * @return array
      */
     public function addUserToGroupInternal(int $iGroupID, int $iPersonID, int $iRoleID): array
     {
@@ -193,8 +185,6 @@ class GroupService
     }
 
     /**
-     *  getGroupRoles.
-     *
      * @param int $groupID ID of the group
      *
      * @return array representing the roles of the group
@@ -304,7 +294,7 @@ class GroupService
     public function addGroupRole(string $groupID, string $groupRoleName): array
     {
         AuthService::requireUserGroupMembership('bManageGroups');
-        if (strlen($groupRoleName) === 0) {
+        if ($groupRoleName === '') {
             throw new \Exception('New field name cannot be blank');
         }
 
@@ -396,7 +386,7 @@ class GroupService
         }
     }
 
-    public function getGroupMemberDetails(int $groupId): array
+    public function getGroupMemberDetails(int $groupId, User $viewer): array
     {
         $memberships = Person2group2roleP2g2rQuery::create()
             ->filterByGroupId($groupId)
@@ -409,7 +399,13 @@ class GroupService
         $members = [];
         foreach ($memberships as $membership) {
             $person = $membership->getPerson();
-            $member = $membership->toArray(includeForeignObjects: true);
+            $member = $membership->toArray();
+            $member['Person'] = $person->toArray(includeLazyLoadColumns: false);
+            $family = $person->getFamily();
+            if ($family !== null) {
+                $member['Person']['Family'] = $family->toArray(includeLazyLoadColumns: false);
+            }
+            $member['Person']['BirthYear'] = $person->getVisibleBirthYear($viewer);
             $member['Person']['Address1'] = $person->getResolvedAddress1();
             $member['Person']['Address2'] = $person->getResolvedAddress2();
             $member['Person']['City'] = $person->getResolvedCity();

@@ -203,7 +203,7 @@ class FiscalYearUtils
                 $selectedTag = ' selected';
             }
 
-            $selectableOptions[] = sprintf('<option value="%s"', $fy) . $selectedTag . '>' . FinancialService::formatFiscalYear((int) $fy) . '</option>';
+            $selectableOptions[] = sprintf('<option value="%s"', $fy) . $selectedTag . '>' . FinancialService::formatFiscalYear($fy) . '</option>';
         }
 
         $selectableOptions = [

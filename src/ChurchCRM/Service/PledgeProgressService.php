@@ -19,13 +19,13 @@ use Propel\Runtime\ActiveQuery\Criteria;
  *   that fund and year.
  * Each payment counts toward one pledge at most (I13).
  */
-final class PledgeProgressService
+final readonly class PledgeProgressService
 {
     /**
      * @param bool $currentRead read the latest committed rows and hold shared locks on them,
      *                          for a check inside a write transaction that must see every gift
      */
-    public function __construct(private readonly bool $currentRead = false)
+    public function __construct(private bool $currentRead = false)
     {
     }
 

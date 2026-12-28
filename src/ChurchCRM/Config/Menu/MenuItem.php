@@ -80,7 +80,7 @@ class MenuItem
 
     public function isMenu(): bool
     {
-        return !empty($this->subItems);
+        return $this->subItems !== [];
     }
 
     public function getSubItems(): array
@@ -90,13 +90,7 @@ class MenuItem
 
     public function hasVisibleSubMenus(): bool
     {
-        foreach ($this->subItems as $item) {
-            if ($item->isVisible()) {
-                return true;
-            }
-        }
-
-        return false;
+        return array_any($this->subItems, static fn (MenuItem $item): bool => $item->isVisible());
     }
 
     public function getCounters(): array
@@ -106,7 +100,7 @@ class MenuItem
 
     public function hasCounters(): bool
     {
-        return !empty($this->counters);
+        return $this->counters !== [];
     }
 
     public function isVisible(): bool

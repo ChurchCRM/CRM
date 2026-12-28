@@ -77,10 +77,10 @@ $app->group('/deposit', function (RouteCollectorProxy $group): void {
         $con        = Propel::getConnection();
         $stmt       = $con->prepare('SELECT DISTINCT dep_EnteredBy FROM deposit_dep WHERE dep_EnteredBy IS NOT NULL AND dep_EnteredBy > 0 ORDER BY dep_EnteredBy');
         $stmt->execute();
-        $tellerIds  = array_map('intval', $stmt->fetchAll(\PDO::FETCH_COLUMN));
+        $tellerIds  = array_map(intval(...), $stmt->fetchAll(\PDO::FETCH_COLUMN));
         $stmt->closeCursor();
         $tellerList = [];
-        if (!empty($tellerIds)) {
+        if ($tellerIds !== []) {
             $persons = PersonQuery::create()->filterById($tellerIds)->find();
             foreach ($persons as $person) {
                 $tellerList[(int) $person->getId()] = trim($person->getFirstName() . ' ' . $person->getLastName());
@@ -170,7 +170,7 @@ $app->group('/deposit', function (RouteCollectorProxy $group): void {
             'prevDeposit'   => Deposit::getPreviousDeposit($depositId),
             'nextDeposit'   => Deposit::getNextDeposit($depositId),
             'fundLabels'    => array_column($fundTotals, 'Name'),
-            'fundData'      => array_map(static fn ($fund): float => (float) $fund['Total'], $fundTotals),
+            'fundData'      => array_map(static fn (array $fund): float => (float) $fund['Total'], $fundTotals),
             'history'       => (new FinanceHistoryPresenter())->presentDeposit(
                 (new FinanceAuditService())->history(FinanceAuditService::ENTITY_DEPOSIT, (string) $depositId)
             ),

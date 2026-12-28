@@ -206,7 +206,7 @@ $counts = [
     [gettext('Locked'), $userStats['locked'], '/admin/system/users', 'fa-lock', 'bg-warning'],
     [gettext('2FA Enabled'), $userStats['twoFactor'], '/admin/system/users', 'fa-shield-halved', 'bg-success'],
 ];
-$address = implode(', ', array_filter(array_map([SystemConfig::class, 'getValue'], ['sChurchAddress', 'sChurchCity', 'sChurchState', 'sChurchZip'])));
+$address = implode(', ', array_filter(array_map(SystemConfig::getValue(...), ['sChurchAddress', 'sChurchCity', 'sChurchState', 'sChurchZip'])));
 $today = DateTimeUtils::getToday();
 // title => [edit path, [label => value]]
 $summaries = [

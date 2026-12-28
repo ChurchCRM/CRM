@@ -10,7 +10,7 @@ use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
 
-$setting = static fn (string $value) => new class($value) {
+$setting = static fn (string $value): object => new class($value) {
     public function __construct(private string $value) {}
     public function getValue(): string { return $this->value; }
     public function getBooleanValue(): bool { return $this->value === '1'; }
@@ -49,6 +49,8 @@ Assert::true($admin['Email people and groups']['granted']);
 
 $member = $rows(PortalMemberUser::forPerson(1)->setAddRecords(true)->setManageFundraisers(true));
 Assert::false($member['Add people and families']['granted'], 'a portal principal holds no staff permission, whatever its flags say');
+Assert::false($member['View people and families']['granted']);
+Assert::same('Every login has this', $rows(new User())['View people and families']['reason']);
 Assert::same('Not granted to this account', $member['Add people and families']['reason']);
 Assert::same('Not granted to this account', $member['Manage Fundraisers']['reason']);
 Assert::same('Finance is turned off for this church', $member['Manage Donations and Finance']['reason']);
@@ -56,6 +58,6 @@ Assert::same('Events are turned off for this church', $member['Add and edit even
 
 foreach ([$admin, $member] as $user) {
     foreach ($user as $label => $row) {
-        Assert::same($row['granted'], $row['reason'] === null, $label . ': a denied row always says why');
+        Assert::true($row['granted'] || $row['reason'] !== null, $label . ': a denied row always says why');
     }
 }

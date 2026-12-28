@@ -3,6 +3,7 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Authorization\AuthorizationService;
 use ChurchCRM\dto\Notification\UiNotification;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Remote\CentralServices;
@@ -79,6 +80,8 @@ class NotificationService
         self::loadUpgradeNotification();
         self::loadDatabaseSupportNotification();
         if ($includeRemote) {
+            self::loadOwnerNotification();
+            self::loadLegacyPermissionsNotification();
             self::loadRemoteNotifications();
         }
     }
@@ -202,10 +205,53 @@ class NotificationService
         ));
     }
 
+    /** Asks administrators to choose the Owner while there is none who can sign in. */
+    private static function loadOwnerNotification(): void
+    {
+        if (!AuthenticationManager::getCurrentUser()->isAdmin() || !(new OwnerService())->isVacant()) {
+            return;
+        }
+
+        self::add(new UiNotification(
+            'choose-owner',
+            '',
+            gettext('Choose the Owner'),
+            gettext('ChurchCRM needs one person who is responsible for it.'),
+            SystemURLs::getRootPath() . '/admin/system/owner',
+            'warning',
+            'crown',
+            actionLabel: gettext('Choose the Owner'),
+        ));
+    }
+
+    /** Tells administrators who still has permission switches from before roles, until nobody does. */
+    private static function loadLegacyPermissionsNotification(): void
+    {
+        if (!AuthenticationManager::getCurrentUser()->isAdmin() || !(new AuthorizationService())->legacyFallbackEnabled()) {
+            return;
+        }
+        $count = count((new UserService())->getLegacySwitchUserIds());
+        if ($count === 0) {
+            return;
+        }
+
+        // No dismissal: it is a security clean-up, and it goes away when the work is done.
+        self::add(new UiNotification(
+            'legacy-permissions',
+            '',
+            gettext('Move people to roles'),
+            sprintf(ngettext('%d person still has old permissions.', '%d people still have old permissions.', $count), $count),
+            SystemURLs::getRootPath() . '/admin/system/access/migrate',
+            'warning',
+            'user-shield',
+            actionLabel: gettext('Move to roles'),
+        ));
+    }
+
     // ─── Source 2: Remote GitHub JSON (install-wide cache) ─────────────
 
-    private const REMOTE_CACHE = 'remote-notifications';
-    private const REMOTE_DEFAULT_TTL = 300;
+    private const string REMOTE_CACHE = 'remote-notifications';
+    private const int REMOTE_DEFAULT_TTL = 300;
 
     /**
      * Where remote notifications are read from. When
@@ -263,10 +309,11 @@ class NotificationService
             InstallCache::put(self::REMOTE_CACHE, $data, $ttl, $source);
 
             return $data;
-        } catch (\Exception $e) {
+        } catch (\Throwable $e) {
             LoggerUtils::getAppLogger()->warning('Error processing remote notifications', ['error' => $e->getMessage()]);
+            InstallCache::put(self::REMOTE_CACHE, $empty, self::REMOTE_DEFAULT_TTL, $source);
 
-            return null;
+            return $empty;
         }
     }
 

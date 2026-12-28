@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-// public.calendar.spec.js
+import { seedLegacyEventCap } from "../../../support/calendar-feed";
 {
 /**
  * Regression coverage for public calendar event visibility (PR #8981 / issue #8949).
@@ -245,6 +245,9 @@ describe("Public Calendar - Event Visibility (regression: PR #8981)", () => {
             // The value is passed as a JSON blob (window.CRM.externalCalendarArgs),
             // so the key is quoted: '"timeZone":' not 'timeZone:'.
             expect(resp.body).to.include('"timeZone":');
+            expect(resp.body).to.include('"desktopDefaultView":');
+            expect(resp.body).to.include('"mobileDefaultView":');
+            expect(resp.body).to.include('/skin/v2/fc-themes/');
 
             // --- Framing headers: calendar.php (happy path) ---
             // The page must be embeddable in a cross-origin <iframe>.
@@ -427,7 +430,7 @@ describe("Public Calendar Feed - configurable defaults (issue #13276)", () => {
     it("caps the parameter-free feed at the configured max events", () => {
         setConfig("iCalendarFeedMonthsBack", "1");
         setConfig("iCalendarFeedMonthsAhead", "12");
-        setConfig("iCalendarFeedMaxEvents", "1");
+        seedLegacyEventCap();
         cy.request(`/api/public/calendar/${accessToken}/events`).then((resp) => {
             expect(resp.status).to.eq(200);
             expect(resp.body).to.have.length(1);
@@ -480,7 +483,7 @@ describe("Public Calendar Feed - configurable defaults (issue #13276)", () => {
     it("leaves explicit start, end, and max requests untouched by the settings", () => {
         setConfig("iCalendarFeedMonthsBack", "0");
         setConfig("iCalendarFeedMonthsAhead", "0");
-        setConfig("iCalendarFeedMaxEvents", "1");
+        seedLegacyEventCap();
         const start = dateStr(monthOffset(-3, -1));
         const end = nextDay(monthOffset(16));
         cy.request({
@@ -522,13 +525,24 @@ describe("Public Calendar Feed - configurable defaults (issue #13276)", () => {
     it("leaves the parameter-free fullcalendar route untouched by the settings", () => {
         setConfig("iCalendarFeedMonthsBack", "1");
         setConfig("iCalendarFeedMonthsAhead", "12");
-        setConfig("iCalendarFeedMaxEvents", "1");
+        seedLegacyEventCap();
         // /fullcalendar shares the middleware but not the feed defaults: the
         // embedded calendar keeps the full, unfiltered event set.
         cy.request(`/api/public/calendar/${accessToken}/fullcalendar`).then((resp) => {
             expect(resp.status).to.eq(200);
             expect(resp.body).to.have.length(4);
         });
+    });
+
+    it("only accepts public feed presets and keeps the saved value on rejection", () => {
+        for (const key of ["iCalendarFeedMonthsBack", "iCalendarFeedMonthsAhead", "iCalendarFeedMaxEvents"]) {
+            const preset = key === "iCalendarFeedMaxEvents" ? "10000" : "36";
+            setConfig(key, preset);
+            for (const value of ["1.5", 0.9999999999999999, "-1", "17", "10001", true]) {
+                cy.makePrivateAdminAPICall("POST", `/admin/api/system/config/${key}`, { value }, 400);
+            }
+            cy.getSystemConfig(key).should("eq", preset);
+        }
     });
 });
 }

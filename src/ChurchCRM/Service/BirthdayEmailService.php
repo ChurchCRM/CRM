@@ -18,7 +18,7 @@ class BirthdayEmailService
     /**
      * Config key holding the date (Y-m-d) birthday emails last went out.
      */
-    private const LAST_RUN_CONFIG_NAME = 'sLastBirthdayEmailRunDate';
+    private const string LAST_RUN_CONFIG_NAME = 'sLastBirthdayEmailRunDate';
 
     /**
      * Sends birthday greeting emails to everyone whose birthday is today,
@@ -85,10 +85,10 @@ class BirthdayEmailService
                 if ($birthdayEmail->send()) {
                     $sentCount++;
                 } else {
-                    $logger?->warning('BirthdayEmailService: failed to send to person ID ' . $person->getId() . ': ' . $birthdayEmail->getError());
+                    $logger?->warning('BirthdayEmailService: failed to send', ['personId' => $person->getId(), 'error' => $birthdayEmail->getError()]);
                 }
             } catch (\Exception $e) {
-                $logger?->warning('BirthdayEmailService: exception sending to person ID ' . $person->getId() . ': ' . $e->getMessage());
+                $logger?->warning('BirthdayEmailService: exception while sending', ['personId' => $person->getId(), 'exception' => $e]);
             }
         }
 

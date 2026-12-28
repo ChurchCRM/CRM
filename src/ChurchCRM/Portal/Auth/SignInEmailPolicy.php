@@ -22,6 +22,7 @@ use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Portal\MemberLanguage;
 use ChurchCRM\Portal\PortalSelfService;
 use ChurchCRM\Service\EmailSignInService;
+use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Service\RateLimiter;
 use ChurchCRM\Service\RememberedDeviceService;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -52,16 +53,16 @@ use Throwable;
  */
 final class SignInEmailPolicy
 {
-    public const SOURCE_FAMILY_EMAIL = 'family_email';
-    public const KIND_CHANGE = 'change';
-    public const KIND_CONFIRM = 'confirm';
+    public const string SOURCE_FAMILY_EMAIL = 'family_email';
+    public const string KIND_CHANGE = 'change';
+    public const string KIND_CONFIRM = 'confirm';
     /** How staff confirmed an address, in the audit row's `via`. */
-    public const CONFIRMED_ON_PERSON_PAGE = 'person_page';
-    public const CONFIRMED_IN_BULK = 'bulk_confirm';
+    public const string CONFIRMED_ON_PERSON_PAGE = 'person_page';
+    public const string CONFIRMED_IN_BULK = 'bulk_confirm';
 
-    private const EMAIL_MAX_LENGTH = 100;
-    private const REQUEST_BUCKET = 'email-change.person';
-    private const REQUESTS_PER_HOUR = 5;
+    private const int EMAIL_MAX_LENGTH = 100;
+    private const string REQUEST_BUCKET = 'email-change.person';
+    private const int REQUESTS_PER_HOUR = 5;
 
     public static function sameAddress(?string $first, ?string $second): bool
     {
@@ -129,7 +130,8 @@ final class SignInEmailPolicy
             return gettext('Only an administrator can change the email of a person who has a staff account or portal permissions.');
         }
 
-        return null;
+        // A password reset link goes to this address.
+        return OwnerService::protectedReason(UserQuery::create()->findPk($person->getId()), $actor);
     }
 
     /**

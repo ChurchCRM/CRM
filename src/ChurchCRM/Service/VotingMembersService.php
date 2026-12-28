@@ -63,6 +63,9 @@ class VotingMembersService
         return Bootstrapper::inChurchLocale(static fn (): array => self::buildReport($criteria));
     }
 
+    /**
+     * @param array<string, mixed> $criteria
+     */
     private static function buildReport(array $criteria): array
     {
         $query = PersonQuery::create()->filterByClsId($criteria['classIds'], Criteria::IN)

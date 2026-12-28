@@ -21,11 +21,11 @@ describe("Issue #7854 - Financial Reports Fix", () => {
             cy.contains("Deposit Reports").should("be.visible");
 
             // Configure report for CSV output (easier to parse than PDF)
-            cy.get("input[name='output'][value='csv']").check({ force: true });
+            cy.get("input[name='output'][value='csv']").check();
 
             // Set broad date range to capture all test data
-            cy.get("input[name='DateStart']").clear({ force: true }).type("2018-01-01", { force: true });
-            cy.get("input[name='DateEnd']").clear({ force: true }).type(getTodayDate(), { force: true });
+            cy.get("input[name='DateStart']").clear().type("2018-01-01");
+            cy.get("input[name='DateEnd']").clear().type(getTodayDate());
 
             // Intercept the CSV download to inspect content
             cy.intercept("POST", "**/finance/reports/deposits/download").as("csvDownload");
@@ -114,10 +114,10 @@ describe("Issue #7854 - Financial Reports Fix", () => {
             const startDate = formatDate(firstDayOfMonth);
             const endDate = formatDate(today);
 
-            cy.get("input[name='DateStart']").clear({ force: true }).type(startDate, { force: true });
-            cy.get("input[name='DateEnd']").clear({ force: true }).type(endDate, { force: true });
+            cy.get("input[name='DateStart']").clear().type(startDate);
+            cy.get("input[name='DateEnd']").clear().type(endDate);
 
-            cy.get("input[name='output'][value='csv']").check({ force: true });
+            cy.get("input[name='output'][value='csv']").check();
             cy.get("#createReport").click();
 
             // Should either show data or "No Data Found" - both are valid
@@ -136,15 +136,15 @@ describe("Issue #7854 - Financial Reports Fix", () => {
             cy.get("#depositAdvancedSettings > summary").click();
 
             // Set date range
-            cy.get("input[name='DateStart']").clear({ force: true }).type("2024-01-01", { force: true });
-            cy.get("input[name='DateEnd']").clear({ force: true }).type(getTodayDate(), { force: true });
+            cy.get("input[name='DateStart']").clear().type("2024-01-01");
+            cy.get("input[name='DateEnd']").clear().type(getTodayDate());
 
             // Test different sort orders (radio buttons, not select)
             const sortOptions = ['deposit', 'fund', 'family'];
             
             sortOptions.forEach((sortBy) => {
-                cy.get(`input[name='sort'][value='${sortBy}']`).check({ force: true });
-                cy.get("input[name='output'][value='csv']").check({ force: true });
+                cy.get(`input[name='sort'][value='${sortBy}']`).check();
+                cy.get("input[name='output'][value='csv']").check();
                 
                 cy.intercept("POST", "**/finance/reports/deposits/download").as("sortedReport");
                 cy.get("#createReport").click();
@@ -161,8 +161,8 @@ describe("Issue #7854 - Financial Reports Fix", () => {
                 if (sortBy !== sortOptions[sortOptions.length - 1]) {
                     cy.visit("/finance/reports/deposits");
                     cy.get("#depositAdvancedSettings > summary").click();
-                    cy.get("input[name='DateStart']").clear({ force: true }).type("2024-01-01", { force: true });
-                    cy.get("input[name='DateEnd']").clear({ force: true }).type(getTodayDate(), { force: true });
+                    cy.get("input[name='DateStart']").clear().type("2024-01-01");
+                    cy.get("input[name='DateEnd']").clear().type(getTodayDate());
                 }
             });
         });

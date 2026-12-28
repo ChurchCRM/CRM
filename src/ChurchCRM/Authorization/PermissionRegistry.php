@@ -10,7 +10,7 @@ namespace ChurchCRM\Authorization;
  */
 final class PermissionRegistry
 {
-    public const SINCE = '7.9.0';
+    public const string SINCE = '7.9.0';
 
     /** @var array<string, PermissionDefinition>|null */
     private static ?array $byKey = null;
@@ -73,6 +73,7 @@ final class PermissionRegistry
             self::sensitive('finance.deposits.manage', 'bEnabledFinance'),
             self::sensitive('finance.pledges.manage', 'bEnabledFinance'),
             self::sensitive('finance.reports.read', 'bEnabledFinance'),
+            self::ordinary('finance.settings.manage', 'bEnabledFinance'),
             self::ordinary('fundraisers.manage', 'bEnabledFundraiser'),
             self::ordinary('ministries.access'),
             self::ordinary('ministries.manage'),

@@ -28,6 +28,7 @@ foreach (ReportFonts::files() as $file) {
 Assert::false(in_array('Sun-ExtB.ttf', ReportFonts::files(), true));
 Assert::false(in_array('Aegyptus.otf', ReportFonts::files(), true));
 Assert::false(isset($fontData['sun-exta']['sip-ext']));
+Assert::same('', ReportFonts::config()['backupSIPFont']);
 
 $fonts = new ReportFonts();
 Assert::same('', $fonts->getLanguageOptions('en', false)[1]);
@@ -55,6 +56,6 @@ try {
     $document->WriteHTML('<html lang="en"><body style="font-family: serif">Église <b>王小明</b> 김민준 山田 𠀋 القاهرة שלום हिन्दी ไทย ሰላም 𓀀 ༀ <code>mono</code></body></html>');
     Assert::same('%PDF-', substr($document->Output('', 'S'), 0, 5));
 } finally {
-    array_map('unlink', glob($shipped . '/*'));
+    array_map(unlink(...), glob($shipped . '/*'));
     rmdir($shipped);
 }
