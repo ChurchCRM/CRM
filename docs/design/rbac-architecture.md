@@ -65,13 +65,13 @@ Derived predicates that combine a switch with data, and keep their bodies at cut
 | Any signed-in staff account reads every person and family | `canReadPerson()`, `canReadFamily()` return `true` | Every role, including a role with no permissions, keeps directory read |
 | A portal session is never staff | `PortalMemberUser` returns `false` from every switch predicate; `StaffRoleAuthMiddleware` | The service denies every staff permission to a portal principal, whatever data it carries |
 | Module flags gate on top of permissions | `bEnabledFinance`, `bEnabledFundraiser`, `bEnabledEvents` | A flag still turns the module off for everyone, including Owner |
-| Own private notes | `Note::isVisibleTo()` | An author always reads their own private notes; `notes.private.read` covers only other authors' notes |
+| Own private notes | `Note::isVisibleTo()` | An author with notes access always reads their own private notes; `notes.private.read` covers only other authors' notes |
 
 ### 2.3 Gaps the inventory already shows
 
 Recorded so the cutover does not copy them by accident; each is fixed in its own issue, not in the cutover.
 
-- `isAdmin()` gates features that are not system administration: CSV export, every user's email log, text messages, other users' private notes. Under A5 these need their own permissions (§4.3).
+- `isAdmin()` gates features that are not system administration: CSV export, every user's email log, text messages, other users' private notes. Under A5 these need their own permissions (§4.4).
 - The `isAdmin() ||` bypass inside each predicate is what makes an admin hold every switch. A core-only Administrator (A5) works only if that bypass moves into the Legacy Administrator role's grants (§5.2).
 - Custom field security goes through `CustomFieldService` ([#10952](https://github.com/ChurchCRM/CRM/pull/10952)); the service maps the switches by name, so it moves to the registry unchanged.
 
@@ -160,7 +160,22 @@ What a custom role is built from. All but **People: Export**, **Finance: Setting
 
 Administrator access is not an area, so a custom role never decides who the last administrator is.
 
-### 4.3 Admin-only features
+### 4.3 Notes
+
+`Note` holds these rules and every page and API asks it. A login without `notes.read` sees no notes at all.
+
+| Action | Who |
+|---|---|
+| Read a shared note | `notes.read` |
+| Read a private note | Its author, or `notes.private.read` (the Owner) |
+| Add a note | `notes.create` |
+| Edit a note | Anyone with `notes.create` who can read it. The timeline names the author and the last editor |
+| Delete a note | Its author, or an administrator who can edit it |
+| Make a note private or shared | Its author only |
+
+A private note someone may not read is "not found", never "not allowed". An administrator without `notes.private.read` cannot merge a person who wrote private notes into a record with its own login, because authorship moves with the merge.
+
+### 4.4 Admin-only features
 
 | Feature | Permission |
 |---|---|
