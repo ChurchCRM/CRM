@@ -85,12 +85,15 @@ export function calendarPrintSettings(grid: HTMLElement, settings: StrictSetting
         return;
       }
       const printRange = currentPrintRange();
+      // Only the part of a failed request that the page would print has to load again.
       const remaining = failures.filter((failure) => {
-        if (!failure) {
-          // A failure with no range is cleared by a success that covers the whole print range.
-          return !printRange || !covers(range, printRange);
-        }
-        return !covers(range, failure);
+        const needed = printRange
+          ? {
+              start: Math.max(failure?.start ?? printRange.start, printRange.start),
+              end: Math.min(failure?.end ?? printRange.end, printRange.end),
+            }
+          : failure;
+        return !needed || !covers(range, needed);
       });
       if (remaining.length === 0) {
         failedSources.delete(id);
