@@ -156,6 +156,85 @@ describe("Calendar print readiness", () => {
         cy.get(PRINT_STATUS).should("contain.text", FAILED_MESSAGE).and("not.contain.text", READY_MESSAGE);
     });
 
+    it("ignores an older request that fails after a newer one covered its range", () => {
+        let requests = 0;
+        let newerLoaded = false;
+        let failOlder;
+        const older = new Promise((resolve) => {
+            failOlder = resolve;
+        });
+
+        openCalendar((request) => {
+            requests += 1;
+            if (requests === 1) {
+                request.alias = "olderPrintPreload";
+                return older.then(() => request.reply({ statusCode: 500 }));
+            }
+            request.continue(() => {
+                newerLoaded = true;
+            });
+        });
+        cy.window().then((win) => win.CRM.fullcalendar.changeView("dayGridMonth", `${MONTH}-15`));
+        cy.wrap(null).should(() => expect(requests, "preload in flight").to.eq(1));
+        cy.window().then((win) => win.CRM.fullcalendar.refetchEvents());
+        cy.wrap(null).should(() => expect(newerLoaded, "newer preload loaded").to.eq(true));
+        cy.get(PRINT_STATUS).should("contain.text", READY_MESSAGE).then(() => failOlder());
+
+        cy.wait("@olderPrintPreload").its("response.statusCode").should("eq", 500);
+        // Give the page time to run the superseded failure callback before reading the status.
+        cy.wait(500);
+        cy.get(PRINT_STATUS).should("contain.text", READY_MESSAGE).and("not.contain.text", FAILED_MESSAGE);
+    });
+
+    it("ignores a request that fails after its calendar was unselected and selected again", () => {
+        let requests = 0;
+        let failOlder;
+        const older = new Promise((resolve) => {
+            failOlder = resolve;
+        });
+        const firstCalendar = '.calendarSelectionBox[data-calendartype="user"][data-calendarid="1"]';
+
+        openCalendar((request) => {
+            requests += 1;
+            if (requests === 1) {
+                request.alias = "removedPrintPreload";
+                return older.then(() => request.reply({ statusCode: 500 }));
+            }
+            request.continue();
+        });
+        cy.window().then((win) => win.CRM.fullcalendar.changeView("dayGridMonth", `${MONTH}-15`));
+        cy.wrap(null).should(() => expect(requests, "preload in flight").to.eq(1));
+        cy.get(firstCalendar).uncheck();
+        cy.get(firstCalendar).check();
+        cy.get(PRINT_STATUS).should("contain.text", READY_MESSAGE).then(() => failOlder());
+
+        cy.wait("@removedPrintPreload").its("response.statusCode").should("eq", 500);
+        cy.wait(500);
+        cy.get(PRINT_STATUS).should("contain.text", READY_MESSAGE).and("not.contain.text", FAILED_MESSAGE);
+    });
+
+    [
+        { name: "a church time zone ahead of UTC", option: "timeZone", value: "Asia/Tokyo" },
+        { name: "a locale whose week starts on Monday", option: "locale", value: { code: "fr", week: { dow: 1, doy: 4 } } },
+    ].forEach(({ name, option, value }) => {
+        it(`clears a network failure once the next month loads with ${name}`, () => {
+            let requests = 0;
+            openCalendar((request) => {
+                requests += 1;
+                request.destroy();
+            });
+            cy.window().then((win) => {
+                win.CRM.fullcalendar.setOption(option, value);
+                win.CRM.fullcalendar.changeView("dayGridMonth", `${MONTH}-15`);
+            });
+            cy.wrap(null).should(() => expect(requests, "print preload requested").to.be.greaterThan(0));
+            cy.get(PRINT_STATUS).should("contain.text", FAILED_MESSAGE);
+
+            cy.window().then((win) => win.CRM.fullcalendar.changeView("dayGridMonth", "2031-04-15"));
+            cy.get(PRINT_STATUS).should("contain.text", READY_MESSAGE).and("not.contain.text", FAILED_MESSAGE);
+        });
+    });
+
     it("refuses to print when a selected calendar feed failed", () => {
         openCalendar((request) => {
             request.alias = "failedPrintPreload";
