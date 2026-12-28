@@ -49,11 +49,10 @@ class SystemService
 
     public static function getPrerequisiteStatus(): string
     {
-        if (AppIntegrityService::arePrerequisitesMet()) {
+        $unmet = AppIntegrityService::getUnmetPrerequisites(includeSoft: true);
+        if ($unmet === []) {
             return 'All Prerequisites met';
         }
-
-        $unmet = AppIntegrityService::getUnmetPrerequisites();
 
         $unmetNames = array_map(fn (Prerequisite $o): string => $o->getName(), $unmet);
 
