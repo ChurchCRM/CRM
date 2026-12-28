@@ -22,18 +22,19 @@ final class PasskeyChallengeStore
     ) {
     }
 
-    public function rememberAdd(int $ownerId, string $challenge, string $userHandle): void
+    public function rememberAdd(int $ownerId, string $challenge, string $userHandle, int $sessionVersion = 0): void
     {
         $_SESSION[$this->sessionKey][self::ADD] = [
             'challenge' => PasskeyCodec::toBase64Url($challenge),
             'ownerId' => $ownerId,
             'userHandle' => PasskeyCodec::toBase64Url($userHandle),
+            'sessionVersion' => $sessionVersion,
             'expiresAt' => time() + $this->addSeconds,
         ];
     }
 
     /**
-     * @return array{challenge: string, userHandle: string|null}|null
+     * @return array{challenge: string, userHandle: string|null, sessionVersion: int}|null
      */
     public function takeAdd(int $ownerId): ?array
     {
@@ -50,6 +51,7 @@ final class PasskeyChallengeStore
         return [
             'challenge' => $challenge,
             'userHandle' => is_string($stored['userHandle'] ?? null) ? PasskeyCodec::fromBase64Url($stored['userHandle']) : null,
+            'sessionVersion' => (int) ($stored['sessionVersion'] ?? 0),
         ];
     }
 

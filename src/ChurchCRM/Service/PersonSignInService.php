@@ -76,8 +76,20 @@ final class PersonSignInService
         $connection = Propel::getWriteConnection(PersonSigninTableMap::DATABASE_NAME);
         $connection->beginTransaction();
         try {
-            UserQuery::create()->filterByPersonId($personId)->lockForUpdate()->findOne($connection);
-            $state = $this->stateFor($personId);
+            $turnedOff = Propel::disableInstancePooling();
+            try {
+                $lockedUser = UserQuery::create()->filterByPersonId($personId)->lockForUpdate()->findOne($connection);
+                $ownerReason = OwnerService::protectedReason($lockedUser, $actor);
+                if ($ownerReason !== null) {
+                    throw new DomainException($ownerReason, 403);
+                }
+                $state = PersonSigninQuery::create()->filterByPersonId($personId)->lockForUpdate()->findOne($connection)
+                    ?? (new PersonSignin())->setPersonId($personId);
+            } finally {
+                if ($turnedOff) {
+                    Propel::enableInstancePooling();
+                }
+            }
             if ($state->getSignInDisabled()) {
                 throw new DomainException(gettext('Sign-in is already disabled for this person.'), 409);
             }

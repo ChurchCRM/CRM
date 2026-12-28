@@ -133,7 +133,15 @@ function wireSignIn(container: HTMLElement): void {
     const controller = new AbortController();
     pending = controller;
 
-    const options = await postJSON<OptionsAnswer<RequestOptionsJSON>>(optionsUrl, {}, "");
+    let options: { ok: boolean; data: OptionsAnswer<RequestOptionsJSON> };
+    try {
+      options = await postJSON<OptionsAnswer<RequestOptionsJSON>>(optionsUrl, {}, "");
+    } catch {
+      if (!autofill) {
+        showError(container, container.dataset.msgUnavailable || "");
+      }
+      return;
+    }
     const json = options.data.publicKey;
     if (left || controller.signal.aborted) {
       return;

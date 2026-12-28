@@ -927,10 +927,15 @@ final class PersonMergeService
             }
             // A kept person whose sign-in is already disabled must not inherit
             // these keys: turning sign-in back on would revive them.
-            $winnerSignInDisabled = PersonSigninQuery::create()
-                ->filterByPersonId($winnerId)
-                ->filterBySignInDisabled(true)
-                ->exists($con);
+            $turnedOff = Propel::disableInstancePooling();
+            try {
+                $winnerState = PersonSigninQuery::create()->filterByPersonId($winnerId)->lockForUpdate()->findOne($con);
+                $winnerSignInDisabled = $winnerState !== null && $winnerState->getSignInDisabled();
+            } finally {
+                if ($turnedOff) {
+                    Propel::enableInstancePooling();
+                }
+            }
             if (!$winnerSignInDisabled) {
                 foreach ($passkeyCopies as $passkey) {
                     $passkey->setUserId($winnerId)->save($con);

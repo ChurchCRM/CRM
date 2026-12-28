@@ -81,6 +81,9 @@ class UpgradeService
             ]
         );
         if ($db_version === $installed_version) {
+            // A database already stamped 7.10.0 does not re-run that checkpoint.
+            // Create the staff passkey table if this install reached 7.10.0 before the table existed.
+            self::ensureStaffPasskeyTable();
             $logger->info('Database is already at current version, no upgrade needed');
             return true;
         }
@@ -226,6 +229,8 @@ class UpgradeService
                 // ignore session write failures - not critical
             }
 
+            self::ensureStaffPasskeyTable();
+
             return true;
         } catch (\Throwable $exc) {
             $databaseError = $exc instanceof SQLImportException ? $exc->getDatabaseError() : null;
@@ -252,6 +257,20 @@ class UpgradeService
                 SchemaRebuildLock::release();
             }
         }
+    }
+
+    /**
+     * Installs already stamped 7.10.0 skip the current checkpoint. Create the
+     * staff passkey table when that stamp was written before the table existed.
+     */
+    public static function ensureStaffPasskeyTable(): void
+    {
+        $connection = Propel::getConnection();
+        $found = $connection->query("SHOW TABLES LIKE 'user_passkey_upk'")->fetch();
+        if ($found !== false) {
+            return;
+        }
+        SQLUtils::sqlImport(SystemURLs::getDocumentRoot() . '/mysql/upgrade/7.10.0-staff-passkeys.sql', $connection);
     }
 
     /**

@@ -14,7 +14,10 @@ use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserPasskey;
 use ChurchCRM\model\ChurchCRM\UserPasskeyQuery;
 use ChurchCRM\model\ChurchCRM\Map\UserTableMap;
+use ChurchCRM\model\ChurchCRM\PersonSignin;
+use ChurchCRM\model\ChurchCRM\PersonSigninQuery;
 use ChurchCRM\model\ChurchCRM\UserQuery;
+use ChurchCRM\Service\OwnerService;
 use Propel\Runtime\Connection\ConnectionInterface;
 use ChurchCRM\Portal\Auth\PasskeySignInOutcome;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -44,10 +47,12 @@ final class StaffPasskeyService
     public const BUCKET_FAILURES_IP = 'staff-passkey.ip';
     public const SESSION_SIGNED_IN_AT = 'staffSignedInAt';
     public const SESSION_SIGNED_IN_USER = 'staffSignedInUserId';
+    public const SESSION_SIGNED_IN_VERSION = 'staffSignedInSessionVersion';
 
     private const SESSION_KEY = 'StaffPasskeyChallenge';
     private const CONFIRMED_UNTIL = 'staffPasskeyConfirmedUntil';
     private const CONFIRMED_USER = 'staffPasskeyConfirmedUserId';
+    private const CONFIRMED_VERSION = 'staffPasskeyConfirmedSessionVersion';
     private const FAILURES_PER_IP_PER_HOUR = 20;
     private const HOUR = 3600;
     private const DB_TIME = 'Y-m-d H:i:s';
@@ -117,16 +122,57 @@ final class StaffPasskeyService
     {
         $_SESSION[self::SESSION_SIGNED_IN_AT] = time();
         $_SESSION[self::SESSION_SIGNED_IN_USER] = (int) $user->getId();
+        $_SESSION[self::SESSION_SIGNED_IN_VERSION] = self::sessionVersion((int) $user->getId());
     }
 
     public function hasRecentSignIn(User $user): bool
     {
         $at = $_SESSION[self::SESSION_SIGNED_IN_AT] ?? 0;
         $id = $_SESSION[self::SESSION_SIGNED_IN_USER] ?? null;
+        $version = $_SESSION[self::SESSION_SIGNED_IN_VERSION] ?? null;
 
         return (int) $id === (int) $user->getId()
             && is_int($at)
-            && $at >= time() - self::RECENT_SIGN_IN_MINUTES * 60;
+            && $at >= time() - self::RECENT_SIGN_IN_MINUTES * 60
+            && is_int($version)
+            && $version === self::sessionVersion((int) $user->getId());
+    }
+
+    /** The member session version Disable sign-in advances. A missing row is version 0. */
+    public static function sessionVersion(int $personId): int
+    {
+        $state = PersonSigninQuery::create()->findPk($personId);
+
+        return $state instanceof PersonSignin ? (int) $state->getSessionVersion() : 0;
+    }
+
+    /**
+     * The ceremony may finish only while the person's session version is still
+     * the one recorded when enrollment started. Disable sign-in advances it.
+     */
+    public static function enrollmentVersionCurrent(int $personId, int $ceremonyVersion, ConnectionInterface $connection): bool
+    {
+        $turnedOff = Propel::disableInstancePooling();
+        try {
+            $state = PersonSigninQuery::create()->filterByPersonId($personId)->lockForUpdate()->findOne($connection);
+            $current = $state instanceof PersonSignin ? (int) $state->getSessionVersion() : 0;
+
+            return $ceremonyVersion === $current;
+        } finally {
+            if ($turnedOff) {
+                Propel::enableInstancePooling();
+            }
+        }
+    }
+
+    /**
+     * A password reset whose email failed leaves the user without the new password.
+     * Lock the account and drop staff passkeys so neither path can open a session.
+     */
+    public static function containFailedPasswordReset(User $user): void
+    {
+        SignInThrottle::lockAccount($user, SignInThrottle::lockoutSeconds());
+        UserPasskeyQuery::create()->filterByUserId((int) $user->getId())->delete();
     }
 
     /** Why this user may not add or remove a passkey, or null when the password step is the only thing left. */
@@ -195,6 +241,7 @@ final class StaffPasskeyService
 
         $_SESSION[self::CONFIRMED_UNTIL] = time() + self::RECENT_SIGN_IN_MINUTES * 60;
         $_SESSION[self::CONFIRMED_USER] = (int) $user->getId();
+        $_SESSION[self::CONFIRMED_VERSION] = self::sessionVersion((int) $user->getId());
 
         return null;
     }
@@ -218,7 +265,7 @@ final class StaffPasskeyService
 
         $name = trim((string) $user->getUserName());
         $created = WebAuthnClient::creationOptions($userHandle, $name !== '' ? $name : $user->getFullName(), $user->getFullName(), $exclude);
-        $this->challenges()->rememberAdd($userId, $created['challenge'], $userHandle);
+        $this->challenges()->rememberAdd($userId, $created['challenge'], $userHandle, self::sessionVersion($userId));
 
         return $created['publicKey'];
     }
@@ -252,7 +299,10 @@ final class StaffPasskeyService
         $connection->beginTransaction();
         try {
             $locked = self::lockUser($userId, $connection);
-            if (!self::enrollmentAllowed($locked) || !self::passwordStampMatches($passwordStamp, (string) $locked->getPassword())) {
+            if (!self::enrollmentAllowed($locked)
+                || !self::passwordStampMatches($passwordStamp, (string) $locked->getPassword())
+                || !self::enrollmentVersionCurrent($userId, (int) $challenge['sessionVersion'], $connection)
+            ) {
                 $connection->rollBack();
 
                 return $locked instanceof User && $locked->getNeedPasswordChange()
@@ -445,6 +495,13 @@ final class StaffPasskeyService
         $connection->beginTransaction();
         try {
             $locked = self::lockUser($userId, $connection);
+            if ((int) $actor->getId() !== $userId) {
+                $ownerReason = OwnerService::protectedReason($locked, $actor);
+                if ($ownerReason !== null) {
+                    $connection->rollBack();
+                    throw new \ChurchCRM\Exceptions\StaffPasskeyOwnerProtectedException($ownerReason);
+                }
+            }
             if ((int) $actor->getId() === $userId) {
                 $block = $locked instanceof User ? $this->managementBlock($locked) : null;
                 if ($block !== null) {
@@ -500,8 +557,11 @@ final class StaffPasskeyService
     {
         $until = $_SESSION[self::CONFIRMED_UNTIL] ?? 0;
         $confirmedUserId = $_SESSION[self::CONFIRMED_USER] ?? null;
+        $version = $_SESSION[self::CONFIRMED_VERSION] ?? null;
 
-        return is_int($until) && $until >= time() && (int) $confirmedUserId === (int) $user->getId();
+        return is_int($until) && $until >= time() && (int) $confirmedUserId === (int) $user->getId()
+            && is_int($version)
+            && $version === self::sessionVersion((int) $user->getId());
     }
 
     /**

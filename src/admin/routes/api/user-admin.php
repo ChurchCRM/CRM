@@ -74,6 +74,8 @@ $app->group('/api/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): 
             // Password is already rotated in the DB and the user did not receive
             // it — they are effectively locked out. Surface a 500 to the admin
             // UI so it's clear the action failed and manual follow-up is needed.
+            // A staff passkey would otherwise still open a session.
+            \ChurchCRM\Service\StaffPasskeyService::containFailedPasswordReset($user);
             LoggerUtils::getAppLogger()->error('Password reset email failed', ['userId' => $user->getId(), 'error' => $email->getError()]);
             return SlimUtils::renderJSON(
                 $response->withStatus(500),
@@ -280,7 +282,7 @@ $app->group('/api/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): 
         }
         try {
             $removed = $service->remove((int) $user->getId(), (int) $args['passkeyId'], $actor);
-        } catch (StaffPasskeyManagementBlockedException $e) {
+        } catch (StaffPasskeyManagementBlockedException | \ChurchCRM\Exceptions\StaffPasskeyOwnerProtectedException $e) {
             return SlimUtils::renderJSON($response, ['success' => false, 'message' => $e->getMessage()], 403);
         }
         if (!$removed) {

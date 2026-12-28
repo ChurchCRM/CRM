@@ -6,6 +6,8 @@ use ChurchCRM\Authentication\SignInThrottle;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Exceptions\StaffPasskeyManagementBlockedException;
+use ChurchCRM\Exceptions\StaffPasskeyOwnerProtectedException;
+use ChurchCRM\Service\PersonSignInService;
 use ChurchCRM\model\ChurchCRM\Map\UserTableMap;
 use ChurchCRM\Service\RateLimiter;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
@@ -232,6 +234,81 @@ try {
     $lockUser->invoke(null, 20, $connection);
     $connection->commit();
     Assert::false(Propel::isInstancePoolingEnabled());
+
+    $db->exec('UPDATE user_usr SET usr_NeedPasswordChange = 0, usr_IsOwner = 0 WHERE usr_per_ID = 20');
+    Propel::enableInstancePooling();
+    UserTableMap::clearInstancePool();
+    $_SESSION = [];
+    $jordan = UserQuery::create()->findPk(20);
+    StaffPasskeyService::rememberSignIn($jordan);
+    Assert::true($service->hasRecentSignIn($jordan));
+    $ceremonyVersion = StaffPasskeyService::sessionVersion(20);
+    $signIn = new PersonSignInService();
+    $signIn->disable(PersonQuery::create()->findPk(20), UserQuery::create()->findPk(1), 'left the office');
+    $signIn->enable(PersonQuery::create()->findPk(20), UserQuery::create()->findPk(1));
+    Assert::false($service->hasRecentSignIn(UserQuery::create()->findPk(20)));
+    $connection = Propel::getWriteConnection(UserTableMap::DATABASE_NAME);
+    $connection->beginTransaction();
+    Assert::false(StaffPasskeyService::enrollmentVersionCurrent(20, $ceremonyVersion, $connection));
+    $connection->commit();
+
+    $ownerKey = (new UserPasskey())
+        ->setUserId(20)
+        ->setCredentialId('c3RhZmYtcGFzc2tleS1vd25lcg')
+        ->setCredentialHash(hash('sha256', 'staff-passkey-owner'))
+        ->setPublicKey('policy-test')
+        ->setSignCount(0)
+        ->setCreatedAt(new DateTimeImmutable('now'));
+    $ownerKey->save();
+    $ownerKeyId = (int) $ownerKey->getId();
+    $db->exec('UPDATE user_usr SET usr_IsOwner = 1 WHERE usr_per_ID = 20');
+    UserTableMap::clearInstancePool();
+    $ownerBlocked = false;
+    try {
+        $service->remove(20, $ownerKeyId, UserQuery::create()->findPk(1));
+    } catch (StaffPasskeyOwnerProtectedException $e) {
+        $ownerBlocked = true;
+    }
+    Assert::true($ownerBlocked);
+    Assert::true(UserPasskeyQuery::create()->filterById($ownerKeyId)->exists());
+    $disableBlocked = false;
+    try {
+        (new PersonSignInService())->disable(PersonQuery::create()->findPk(20), UserQuery::create()->findPk(1), 'owner');
+    } catch (DomainException $e) {
+        $disableBlocked = $e->getCode() === 403;
+    }
+    Assert::true($disableBlocked);
+    Assert::true(UserPasskeyQuery::create()->filterById($ownerKeyId)->exists());
+    $db->exec('UPDATE user_usr SET usr_IsOwner = 0 WHERE usr_per_ID = 20');
+
+    $resetUser = UserQuery::create()->findPk(20);
+    StaffPasskeyService::containFailedPasswordReset($resetUser);
+    Assert::false(StaffPasskeyService::signInAllowed(UserQuery::create()->findPk(20)));
+    Assert::false(UserPasskeyQuery::create()->filterById($ownerKeyId)->exists());
+    $db->exec('UPDATE user_usr SET usr_FailedLogins = 0 WHERE usr_per_ID = 20');
+    (new RateLimiter(SignInThrottle::BUCKET_LOCKOUT, 1, SignInThrottle::lockoutSeconds()))->clear('20');
+
+    $db->exec("INSERT INTO person_per (per_ID, per_FirstName, per_LastName, per_DateEntered) VALUES (25, 'Casey', 'Kept', NOW()), (26, 'Casey', 'Copy', NOW())");
+    $db->exec("INSERT INTO user_usr (usr_per_ID, usr_UserName, usr_NeedPasswordChange, usr_Password) VALUES (26, 'casey-copy', 0, 'copy-hash')");
+    $mergeKey = (new UserPasskey())
+        ->setUserId(26)
+        ->setCredentialId('c3RhZmYtcGFzc2tleS1tZXJnZS1yYWNl')
+        ->setCredentialHash(hash('sha256', 'staff-passkey-merge-race'))
+        ->setPublicKey('policy-test')
+        ->setSignCount(0)
+        ->setCreatedAt(new DateTimeImmutable('now'));
+    $mergeKey->save();
+    $db->exec('INSERT INTO person_signin_psi (psi_per_ID, psi_SessionVersion, psi_SignInDisabled) VALUES (25, 0, 0)');
+    $snapshot = new PDO($dsn . ';dbname=' . $schema, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    $snapshot->exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ');
+    $snapshot->beginTransaction();
+    Assert::same(0, (int) $snapshot->query('SELECT psi_SignInDisabled FROM person_signin_psi WHERE psi_per_ID = 25')->fetchColumn());
+    (new PersonSignInService())->disable(PersonQuery::create()->findPk(25), UserQuery::create()->findPk(1), 'revoked');
+    Assert::same(0, (int) $snapshot->query('SELECT psi_SignInDisabled FROM person_signin_psi WHERE psi_per_ID = 25')->fetchColumn());
+    Assert::same(1, (int) $snapshot->query('SELECT psi_SignInDisabled FROM person_signin_psi WHERE psi_per_ID = 25 FOR UPDATE')->fetchColumn());
+    $snapshot->commit();
+    $merge->merge(25, 26, [], true, $merge->preview(PersonQuery::create()->findPk(25), PersonQuery::create()->findPk(26), 1)['planHash'], 1);
+    Assert::same(0, (int) $db->query('SELECT COUNT(*) FROM user_passkey_upk WHERE upk_usr_ID IN (25, 26)')->fetchColumn());
 } finally {
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");
 }
