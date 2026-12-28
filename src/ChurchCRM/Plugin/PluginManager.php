@@ -535,7 +535,7 @@ class PluginManager
 
         // Check if other plugins depend on this one
         $dependents = self::getPluginDependents($pluginId);
-        if (!empty($dependents)) {
+        if ($dependents !== []) {
             throw new \RuntimeException(
                 "Cannot disable '$pluginId': required by " . implode(', ', $dependents)
             );
