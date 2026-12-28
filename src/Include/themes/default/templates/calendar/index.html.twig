@@ -28,8 +28,9 @@
 #}
 
 {% block head_extra %}
-    {# FullCalendar's stylesheet, extracted from the portal-calendar bundle. #}
     <link rel="stylesheet" href="{{ asset('/skin/v2/portal-calendar.min.css') }}">
+    <link rel="stylesheet" href="{{ asset(calendarTheme.themeCss) }}">
+    <link rel="stylesheet" href="{{ asset(calendarTheme.paletteCss) }}">
 {% endblock %}
 
 {% block content %}
