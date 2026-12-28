@@ -17,6 +17,8 @@ $localeInfo = Bootstrapper::getCurrentLocale();
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <?php require SystemURLs::getDocumentRoot() . '/Include/partials/head-assets.php'; ?>
     <link rel="stylesheet" href="<?= SystemURLs::assetVersioned('/skin/v2/calendar-print.min.css') ?>">
+    <link rel="stylesheet" href="<?= SystemURLs::assetVersioned($calendarTheme['themeCss']) ?>">
+    <link rel="stylesheet" href="<?= SystemURLs::assetVersioned($calendarTheme['paletteCss']) ?>">
 </head>
 <body class="bg-white">
     <script nonce="<?= SystemURLs::getCSPNonce() ?>">

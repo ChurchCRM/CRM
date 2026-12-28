@@ -33,7 +33,7 @@ describe("Password change lockout", () => {
         cy.expectStaffSignedIn();
         Cypress._.times(maxFailedLogins, () => {
             submitPasswordForm(url, "not-the-current-password");
-            cy.contains("Incorrect password supplied for current user");
+            cy.contains("The current password you entered is not correct");
         });
 
         submitPasswordForm(url, PASSWORD);
@@ -108,7 +108,7 @@ describe("Password change lockout", () => {
             cy.location("pathname").should("match", /\/account\/password$/);
             Cypress._.times(maxFailedLogins, () => {
                 submitPasswordForm("/account/password", "not-the-current-password");
-                cy.contains("#passwordChangeForm", "Incorrect password supplied for current user").should("be.visible");
+                cy.contains("#passwordChangeForm", "The current password you entered is not correct").should("be.visible");
             });
 
             signIn("mustchange.user", "changeme");
@@ -121,7 +121,7 @@ describe("Password change lockout", () => {
         signIn();
         cy.expectStaffSignedIn();
         submitPasswordForm("/account/password", "not-the-current-password");
-        cy.contains("Incorrect password supplied for current user");
+        cy.contains("The current password you entered is not correct");
         submitPasswordForm("/account/password", PASSWORD);
         cy.contains("Password Change Successful");
     });
