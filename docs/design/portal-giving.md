@@ -51,7 +51,7 @@ The scripts are rerun-safe and registered in the `current` (7.9.0) bucket of `up
   |---|---|---|
   | Head of household who is a household adult (`PortalSelfService::isAdultOf`) | always, whatever the tabs (owner decision 4), except during Login as Person without the tabs | with the tabs, when they have gifts in scope, as "My gifts"; left out for a head under `household` mode, where it is the same PDF |
   | Spouse who is a household adult | only with `portal.giving.household`, which follows the tabs (owner decision 4) | as for a head with the grant; otherwise as for anyone else |
-  | Anyone else | none ("Contribution statements are issued to the adults…" while the tabs are off) | with the tabs, when they have gifts in scope ("Download statement") |
+  | Anyone else | none ("Contribution statements are issued to the head of household…" while the tabs are off) | with the tabs, when they have gifts in scope ("Download statement") |
 
   The year list is the family's years since it was entered (household adults, "No contributions" marked) plus the years with gifts in scope; it opens on the year just ended without the tabs, on this year with them.
 - Capabilities (A41): `portal.giving.pledges` "Record my pledges" (Everyone rule) and `portal.giving.household` "Pledge for the household" (family scope, new Head of household rule). Both follow the `bPortalShowGiving` switch (Admin → Member Portal → What members can use, default off) and the Finance module.

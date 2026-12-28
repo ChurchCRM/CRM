@@ -134,7 +134,7 @@ describe("Member chooses a contribution statement year", () => {
     it("offers no household statement to a spouse while the household grant is off with the tabs", () => {
         cy.signInAsMember(100);
         cy.visit("/portal/giving");
-        cy.get('[data-cy="no-statement"]').should("exist");
+        cy.get('[data-cy="no-statement"]').should("contain", "Contribution statements are issued to the head of household");
         cy.get('[data-cy="household-statement"]').should("not.exist");
         cy.request({ url: absoluteUrl("/portal/giving/statement?year=2018"), followRedirect: false }).then((response) => {
             expect(response.status).to.equal(303);
@@ -145,7 +145,7 @@ describe("Member chooses a contribution statement year", () => {
     it("offers no statement to a member who is not an adult of the household", () => {
         cy.signInAsMember(4);
         cy.visit("/portal/giving");
-        cy.get('[data-cy="no-statement"]').should("contain", "Contribution statements are issued to the adults of a household");
+        cy.get('[data-cy="no-statement"]').should("contain", "Contribution statements are issued to the head of household");
         cy.get('[data-cy="household-statement"]').should("not.exist");
         cy.get('[data-cy="history-statement"]').should("not.exist");
         cy.request({ url: absoluteUrl("/portal/giving/statement?year=2018"), followRedirect: false }).then((response) => {
