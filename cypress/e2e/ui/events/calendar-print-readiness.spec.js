@@ -127,22 +127,31 @@ describe("Calendar print readiness", () => {
 
     it("keeps a newer failure when an older request for the same range succeeds late", () => {
         let requests = 0;
+        let releaseOlder;
+        const older = new Promise((resolve) => {
+            releaseOlder = resolve;
+        });
 
         openCalendar((request) => {
             requests += 1;
             if (requests === 1) {
                 request.alias = "slowPrintPreload";
-                request.continue((response) => response.setDelay(3000));
+                // Hold the response until the newer request has failed.
+                request.continue(() => older);
                 return;
             }
             request.alias = "failedPrintPreload";
-            request.destroy();
+            request.reply({ statusCode: 500 });
         });
         cy.window().then((win) => win.CRM.fullcalendar.changeView("dayGridMonth", `${MONTH}-15`));
         cy.wrap(null).should(() => expect(requests, "preload in flight").to.eq(1));
         cy.window().then((win) => win.CRM.fullcalendar.refetchEvents());
 
+        cy.wait("@failedPrintPreload");
+        cy.get(PRINT_STATUS).should("contain.text", FAILED_MESSAGE).then(() => releaseOlder());
         cy.wait("@slowPrintPreload").its("response.statusCode").should("eq", 200);
+        // Give the page time to run the superseded success callback before reading the status.
+        cy.wait(500);
         cy.window().its("CRM.isCalendarLoading").should("eq", false);
         cy.get(PRINT_STATUS).should("contain.text", FAILED_MESSAGE).and("not.contain.text", READY_MESSAGE);
     });
