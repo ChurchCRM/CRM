@@ -565,7 +565,8 @@ final class ImportBatchService
             $keys = [];
             $total = 0;
             foreach ($check['queries']() as $query) {
-                if ($check['fromImports']) {
+                // Naming the batch that holds a gift would disclose the gift.
+                if ($check['fromImports'] && ($type !== 'gift' || $canSeeGiving)) {
                     foreach ((clone $query)->select(['ImportBatchId'])->find($connection) as $value) {
                         $batchId = (int) (is_array($value) ? $value['ImportBatchId'] : $value);
                         if ($batchId > 0) {

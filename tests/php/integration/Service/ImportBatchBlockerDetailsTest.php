@@ -73,12 +73,15 @@ try {
     $db->exec("INSERT INTO family_fam (fam_ID, fam_Name, fam_DateEntered, import_batch_id) VALUES (40, 'Imported', NOW(), 7)");
     $db->exec("INSERT INTO person_per (per_ID, per_FirstName, per_LastName, per_fam_ID, per_DateEntered, import_batch_id) VALUES (41, 'Ira', 'Imported', 40, NOW(), 7)");
     $db->exec("INSERT INTO donationfund_fun (fun_ID, fun_Name) VALUES (101, 'North'), (102, 'South')");
+    // A later giving import for the same family, which has to be removed first.
+    $db->exec("INSERT INTO import_batch (id, source_file, created_at) VALUES (8, 'giving.csv', NOW())");
     // One pledge split across two funds, and one event naming the same person as both contacts.
     $db->exec("INSERT INTO pledge_plg (plg_FamID, plg_date, plg_amount, plg_PledgeOrPayment, plg_fundID, plg_NonDeductible, plg_GroupKey) VALUES
         (40, '2026-12-27', 10, 'Pledge', 101, 0, 'split'), (40, '2026-12-27', 15, 'Pledge', 102, 0, 'split')");
     $db->exec("INSERT INTO events_event (event_id, event_title, event_type, event_desc, event_text, event_start, event_end, primary_contact_person_id, secondary_contact_person_id)
         VALUES (5, 'Picnic', 1, '', '', NOW(), NOW(), 41, 41)");
 
+    $dependents = static fn (): array => (new ImportBatchService())->verification(7)['blockers']['batches'];
     $records = static function (): array {
         $found = [];
         foreach ((new ImportBatchService())->verification(7)['blockers']['records'] as $blocker) {
@@ -87,6 +90,9 @@ try {
 
         return $found;
     };
+
+    $db->exec("UPDATE pledge_plg SET import_batch_id = 8 WHERE plg_GroupKey = 'split'");
+    Assert::count(1, $dependents());
 
     $found = $records();
     $pledges = $found['pledges for these families'];
@@ -100,6 +106,7 @@ try {
 
     // Without Finance access the page says that pledges block removal, and nothing about them.
     SystemConfig::setValue('bEnabledFinance', '0');
+    Assert::same([], $dependents());
     $found = $records();
     $pledges = $found['pledges for these families'];
     Assert::same([], $pledges['items']);
