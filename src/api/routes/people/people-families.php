@@ -289,12 +289,21 @@ $app->group('/families', function (RouteCollectorProxy $group): void {
             $familyId    = isset($queryParams['familyId']) && $queryParams['familyId'] !== ''
                 ? (int) $queryParams['familyId']
                 : null;
-    $rawGroups = $queryParams['groupIds'] ?? [];
-    if (is_string($rawGroups)) {
-        $rawGroups = explode(',', $rawGroups);
+    $rawGroups = $queryParams['groupIds'] ?? null;
+    $groupIds = null;
+    if ($rawGroups !== null && $rawGroups !== '' && $rawGroups !== []) {
+        $tokens = is_string($rawGroups) ? explode(',', $rawGroups) : (array) $rawGroups;
+        $parsedGroupIds = [];
+        foreach ($tokens as $token) {
+            $trimmed = is_scalar($token) ? trim((string) $token) : '';
+            if ($trimmed === '' || !ctype_digit($trimmed) || (int) $trimmed <= 0) {
+                $response->getBody()->write(json_encode(['error' => 'Invalid groupIds parameter.']));
+                return $response->withHeader('Content-Type', 'application/json')->withStatus(400);
+            }
+            $parsedGroupIds[] = (int) $trimmed;
+        }
+        $groupIds = array_values(array_unique($parsedGroupIds));
     }
-    $groupIds = array_values(array_filter(array_map('intval', (array) $rawGroups), fn (int $id): bool => $id > 0));
-    $groupIds = $groupIds !== [] ? $groupIds : null;
     $cartIds = !empty($queryParams['cart'])
         ? array_values(array_map('intval', array_filter(explode(',', Cart::getCartIdString()))))
         : null;

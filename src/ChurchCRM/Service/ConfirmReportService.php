@@ -10,6 +10,7 @@ use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonCustomQuery;
+use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Utils\CustomFieldUtils;
 use ChurchCRM\Utils\LoggerUtils;
@@ -271,7 +272,16 @@ class ConfirmReportService
 
         $personQuery = PersonQuery::create();
         if ($groupIds !== null && $groupIds !== []) {
-            $personQuery->filterByGroupId(array_map('intval', $groupIds), Criteria::IN);
+            $memberIds = Person2group2roleP2g2rQuery::create()
+                ->filterByGroupId(array_map('intval', $groupIds), Criteria::IN)
+                ->select('PersonId')
+                ->distinct()
+                ->find()
+                ->toArray();
+            if ($memberIds === []) {
+                return [];
+            }
+            $personQuery->filterById($memberIds, Criteria::IN);
         }
         if ($cartIds !== null) {
             $personQuery->filterById(array_map('intval', $cartIds), Criteria::IN);
