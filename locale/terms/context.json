@@ -1,41 +1,17 @@
 {
-  "Choose whether row {{row}} is the same person": [
-    "webpack/csv-import.js:309"
+  "Email: Log": [
+    "src/ChurchCRM/Service/UserRoleService.php:292"
   ],
-  "Cloud backups, plugin installs, Mailchimp and some upgrades will not work until your web host enables the cURL PHP extension.": [
-    "src/ChurchCRM/Service/AppIntegrityService.php:319"
-  ],
-  "Exports people and families to CSV.": [
-    "src/ChurchCRM/Service/UserRoleService.php:283"
-  ],
-  "Geocoding services to try, in the order you pick them. Nominatim (OpenStreetMap) works worldwide; US Census (US Census Bureau) covers United States addresses only. Pick US Census as well to use it. If none is picked, Nominatim is used. Street addresses are sent to these services.": [
-    "src/ChurchCRM/dto/SystemConfig.php:192"
-  ],
-  "Map Tile Server": [
-    "src/admin/routes/people.php:65"
-  ],
-  "Only the note author may change whether it is private.": [
-    "src/api/routes/people/notes.php:339"
-  ],
-  "People: Export": [
-    "src/ChurchCRM/Service/UserRoleService.php:283"
-  ],
-  "Report a map issue": [
-    "webpack/map-tiles.js:13"
-  ],
-  "Same person (CSV row {{row}})": [
-    "webpack/csv-import.js:314"
-  ],
-  "Separate people": [
-    "webpack/csv-import.js:310"
-  ],
-  "The database server is not answering. If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own. If this keeps happening, ask your web host to check the database server.": [
+  "If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own.": [
     "src/ChurchCRM/Bootstrapper.php:491"
   ],
-  "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": [
-    "src/ChurchCRM/Service/PersonMergeService.php:474"
+  "If this keeps happening, ask your web host to check the database server.": [
+    "src/ChurchCRM/Bootstrapper.php:491"
   ],
-  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": [
-    "src/ChurchCRM/dto/SystemConfig.php:193"
+  "Reads every email ChurchCRM sent, whoever sent it.": [
+    "src/ChurchCRM/Service/UserRoleService.php:292"
+  ],
+  "The database server is not answering.": [
+    "src/ChurchCRM/Bootstrapper.php:491"
   ]
 }

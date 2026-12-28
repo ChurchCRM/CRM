@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 18:18+0000\n"
+"POT-Creation-Date: 2026-12-28 20:48+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1843,9 +1843,6 @@ msgid "Administration"
 msgstr ""
 
 msgid "Administrator"
-msgstr ""
-
-msgid "Administrator permission required"
 msgstr ""
 
 msgid "Administrator permission required for this setting"
@@ -7240,6 +7237,9 @@ msgstr ""
 msgid "Email/Username"
 msgstr ""
 
+msgid "Email: Log"
+msgstr ""
+
 msgid "Emailed sign-in code and link canceled"
 msgstr ""
 
@@ -10639,6 +10639,9 @@ msgstr ""
 msgid "If %1$s is your new address, use the button below to confirm it. Until it is confirmed, it cannot be used to sign in. The link works once, until %2$s."
 msgstr ""
 
+msgid "If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own."
+msgstr ""
+
 #. plugin:vonage:section:3:content
 msgid ""
 "If SMS messages aren't being sent:\n"
@@ -10687,6 +10690,9 @@ msgid "If the message doesn't arrive within a few minutes, check the spam/junk f
 msgstr ""
 
 msgid "If this address can be used to sign in, we've emailed you a code. Nothing after a few minutes? Ask the church office."
+msgstr ""
+
+msgid "If this keeps happening, ask your web host to check the database server."
 msgstr ""
 
 msgid "If this message comes back, contact your hosting provider and do not delete those tables."
@@ -17078,6 +17084,9 @@ msgstr ""
 msgid "Reads and writes notes. Private notes stay with the person who wrote them."
 msgstr ""
 
+msgid "Reads every email ChurchCRM sent, whoever sent it."
+msgstr ""
+
 msgid "Reads notes that are not private."
 msgstr ""
 
@@ -21154,7 +21163,7 @@ msgstr ""
 msgid "The database has been cleared. The system is ready for a fresh start."
 msgstr ""
 
-msgid "The database server is not answering. If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own. If this keeps happening, ask your web host to check the database server."
+msgid "The database server is not answering."
 msgstr ""
 
 msgid "The database user name or password is wrong. Check both with your web host; they are not your hosting sign-in."

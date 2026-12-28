@@ -4056,7 +4056,6 @@
   "Added through the Member Portal and waiting for review: %s": "Adăugat prin Portalul comunității și în așteptarea verificării: %s",
   "Address Line 2": "Adresa, linia 2",
   "Admin Console": "Consola de administrare",
-  "Administrator permission required": "Este necesară permisiunea de administrator",
   "Advertise this position on the Member Portal Open Opportunities page.": "Activează acest post în pagina Oportunități deschise din Portalul comunității.",
   "All Teams": "Toate echipele",
   "Allow members to change their own and their family members' birthdays.": "Permiteți credincioșilor să-și schimbe zilele de naștere proprii și ale membrilor familiei lor.",
@@ -8745,7 +8744,6 @@
   "Report a map issue": "Raportați o problemă a hărții",
   "Same person (CSV row {{row}})": "Aceeași persoană (rând CSV {{row}})",
   "Separate people": "Persoane separate",
-  "The database server is not answering. If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own. If this keeps happening, ask your web host to check the database server.": "Serverul bazei de date nu răspunde. Dacă ChurchCRM funcționa înainte, cel mai probabil serverul repornește, iar această pagină încearcă din nou automat. Dacă acest lucru continuă, cereți gazdei dvs. web să verifice serverul bazei de date.",
   "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "Duplicatul a scris note private, iar contul înregistrării păstrate le-ar putea citi. Cereți Proprietarului să îmbine aceste înregistrări.",
   "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "De unde provin imaginile hărții. Folosiți o adresă de server de tile-uri bazat pe OpenStreetMap care conține {z}, {x} și {y}."
 }

@@ -4034,7 +4034,6 @@
   "Added through the Member Portal and waiting for review: %s": "በአባላት ፖርታል በኩል ተጨምሯል እና ግምገማ በመጠባበቅ ላይ ነው፦ %s",
   "Address Line 2": "የአድራሻ መስመር 2",
   "Admin Console": "የአስተዳዳሪ ኮንሶል",
-  "Administrator permission required": "የአስተዳዳሪ ፈቃድ ያስፈልጋል",
   "Advertise this position on the Member Portal Open Opportunities page.": "ይህን የአገልግሎት ቦታ በአባላት ፖርታል የክፍት ዕድሎች ገጽ ላይ ያስተዋውቁ።",
   "All Teams": "ሁሉም ቡድኖች",
   "Allow members to change their own and their family members' birthdays.": "አባላት የራሳቸውን እና የቤተሰባቸውን አባላት የልደት ቀን እንዲቀይሩ ይፍቀዱ።",
@@ -8685,7 +8684,6 @@
   "Report a map issue": "የካርታ ችግር ሪፖርት ያድርጉ",
   "Same person (CSV row {{row}})": "ተመሳሳይ ሰው (የCSV ረድፍ {{row}})",
   "Separate people": "የተለያዩ ሰዎች",
-  "The database server is not answering. If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own. If this keeps happening, ask your web host to check the database server.": "የዳታቤዝ ሰርቨሩ ምላሽ እየሰጠ አይደለም። ChurchCRM ቀደም ሲል ይሰራ ከነበረ ሰርቨሩ በአብዛኛው እንደገና እየጀመረ ነው፣ ይህ ገጽም በራሱ እንደገና ይሞክራል። ይህ ከቀጠለ የድረ ገጽ አስተናጋጅዎ የዳታቤዝ ሰርቨሩን እንዲፈትሽ ይጠይቁ።",
   "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "ተደጋጋሚው የግል ማስታወሻዎችን ጽፏል፣ የተቀመጠው መዝገብ መግቢያም ሊያነባቸው ይችላል። ባለቤቱ እነዚህን መዝገቦች እንዲያዋህድ ይጠይቁ።",
   "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "የካርታ ምስሎች ከየት እንደሚመጡ። {z}፣ {x} እና {y} የያዘ በOpenStreetMap ላይ የተመሠረተ የታይል ሰርቨር አድራሻ ይጠቀሙ።"
 }

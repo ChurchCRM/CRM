@@ -4012,7 +4012,6 @@
   "Added through the Member Portal and waiting for review: %s": "通過會眾門戶新增，等待稽核：%s",
   "Address Line 2": "地址第 2 行",
   "Admin Console": "管理控制台",
-  "Administrator permission required": "需要管理員許可權",
   "Advertise this position on the Member Portal Open Opportunities page.": "在會眾門戶的“開放機會”頁面上公開此職位。",
   "All Teams": "所有團隊",
   "Allow members to change their own and their family members' birthdays.": "允許會眾修改自己及其家庭成員的生日。",
@@ -8625,7 +8624,6 @@
   "Report a map issue": "回報地圖問題",
   "Same person (CSV row {{row}})": "同一個人（CSV 第 {{row}} 行）",
   "Separate people": "不同的人",
-  "The database server is not answering. If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own. If this keeps happening, ask your web host to check the database server.": "資料庫伺服器沒有回應。如果 ChurchCRM 之前可以正常使用，伺服器很可能正在重新啟動，本頁會自動重試。如果這種情況持續發生，請讓您的網路主機商檢查資料庫伺服器。",
   "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "重複記錄撰寫了私人註釋，而保留記錄的登入帳號將能夠閱讀這些註釋。請讓所有者合併這些記錄。",
   "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "地圖圖像的來源。使用包含 {z}、{x} 和 {y} 的基於 OpenStreetMap 的圖磚伺服器位址。"
 }

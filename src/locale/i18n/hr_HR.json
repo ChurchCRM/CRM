@@ -4056,7 +4056,6 @@
   "Added through the Member Portal and waiting for review: %s": "Dodano putem Portala članova i čeka pregled: %s",
   "Address Line 2": "Adresa, redak 2",
   "Admin Console": "Administratorska konzola",
-  "Administrator permission required": "Potrebno je administratorsko ovlaštenje",
   "Advertise this position on the Member Portal Open Opportunities page.": "Objavite ovu poziciju na stranici Otvorene prilike Portala članova.",
   "All Teams": "Svi timovi",
   "Allow members to change their own and their family members' birthdays.": "Dopustite članovima da mijenjaju rođendane svoje i članova svoje obitelji.",
@@ -8745,7 +8744,6 @@
   "Report a map issue": "Prijavi problem s kartom",
   "Same person (CSV row {{row}})": "Ista osoba (CSV redak {{row}})",
   "Separate people": "Odvojene osobe",
-  "The database server is not answering. If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own. If this keeps happening, ask your web host to check the database server.": "Poslužitelj baze podataka ne odgovara. Ako je ChurchCRM prije radio, poslužitelj se najvjerojatnije ponovno pokreće i ova će stranica sama pokušati ponovno. Ako se to nastavi događati, zamolite svog davatelja hostinga da provjeri poslužitelj baze podataka.",
   "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "Duplikat je napisao privatne bilješke, a prijava zadržanog zapisa mogla bi ih čitati. Zamolite Vlasnika da spoji te zapise.",
   "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "Odakle dolaze slike karte. Upotrijebite adresu poslužitelja pločica karte utemeljenog na OpenStreetMap koja sadrži {z}, {x} i {y}."
 }

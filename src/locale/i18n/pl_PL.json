@@ -4056,7 +4056,6 @@
   "Added through the Member Portal and waiting for review: %s": "Dodane przez Portal wspólnoty i oczekujące na przegląd: %s",
   "Address Line 2": "Adres, linia 2",
   "Admin Console": "Konsola administratora",
-  "Administrator permission required": "Wymagane uprawnienie administratora",
   "Advertise this position on the Member Portal Open Opportunities page.": "Ogłoś tę funkcję na stronie Otwarte możliwości Portalu wspólnoty.",
   "All Teams": "Wszystkie zespoły",
   "Allow members to change their own and their family members' birthdays.": "Zezwól członkom na zmianę własnych dat urodzenia i dat urodzenia członków ich rodziny.",
@@ -8745,7 +8744,6 @@
   "Report a map issue": "Zgłoś problem z mapą",
   "Same person (CSV row {{row}})": "Ta sama osoba (wiersz CSV {{row}})",
   "Separate people": "Oddzielne osoby",
-  "The database server is not answering. If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own. If this keeps happening, ask your web host to check the database server.": "Serwer bazy danych nie odpowiada. Jeśli ChurchCRM działał wcześniej, serwer najprawdopodobniej uruchamia się ponownie, a ta strona sama ponawia próbę. Jeśli będzie się to powtarzać, poproś swojego dostawcę hostingu o sprawdzenie serwera bazy danych.",
   "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "Duplikat napisał prywatne notatki, a login zachowanego rekordu mógłby je przeczytać. Poproś Właściciela o scalenie tych rekordów.",
   "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "Skąd pochodzą obrazy map. Użyj adresu serwera kafelków opartego na OpenStreetMap, zawierającego {z}, {x} i {y}."
 }

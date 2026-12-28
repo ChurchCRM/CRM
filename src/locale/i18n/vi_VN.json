@@ -4012,7 +4012,6 @@
   "Added through the Member Portal and waiting for review: %s": "Được thêm qua Cổng Hội thánh và đang chờ xem xét: %s",
   "Address Line 2": "Dòng địa chỉ 2",
   "Admin Console": "Bảng điều khiển quản trị",
-  "Administrator permission required": "Cần quyền quản trị viên",
   "Advertise this position on the Member Portal Open Opportunities page.": "Quảng bá vị trí này trên trang Cơ hội Mở của Cổng Hội thánh.",
   "All Teams": "Tất cả các đội",
   "Allow members to change their own and their family members' birthdays.": "Cho phép thành viên thay đổi ngày sinh của chính họ và của các thành viên gia đình.",
@@ -8625,7 +8624,6 @@
   "Report a map issue": "Báo cáo sự cố bản đồ",
   "Same person (CSV row {{row}})": "Cùng một người (hàng CSV {{row}})",
   "Separate people": "Người riêng biệt",
-  "The database server is not answering. If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own. If this keeps happening, ask your web host to check the database server.": "Máy chủ cơ sở dữ liệu không phản hồi. Nếu ChurchCRM trước đây vẫn hoạt động, rất có thể máy chủ đang khởi động lại, và trang này sẽ tự thử lại. Nếu tình trạng này tiếp diễn, hãy yêu cầu nhà cung cấp dịch vụ lưu trữ web của bạn kiểm tra máy chủ cơ sở dữ liệu.",
   "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "Bản sao đã viết các ghi chú riêng tư, và tài khoản đăng nhập của hồ sơ được giữ lại sẽ có thể đọc chúng. Hãy yêu cầu Chủ sở hữu hợp nhất các hồ sơ này.",
   "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "Nơi hình ảnh bản đồ đến từ đó. Hãy dùng địa chỉ máy chủ ô bản đồ dựa trên OpenStreetMap có chứa {z}, {x} và {y}."
 }

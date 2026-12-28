@@ -4012,7 +4012,6 @@
   "Added through the Member Portal and waiting for review: %s": "เพิ่มผ่านพอร์ทัลสมาชิกและรอการตรวจสอบ: %s",
   "Address Line 2": "ที่อยู่บรรทัดที่ 2",
   "Admin Console": "คอนโซลผู้ดูแลระบบ",
-  "Administrator permission required": "ต้องมีสิทธิ์ผู้ดูแลระบบ",
   "Advertise this position on the Member Portal Open Opportunities page.": "โฆษณาตำแหน่งนี้ในหน้าโอกาสรับใช้ที่เปิดอยู่ของพอร์ทัลสมาชิก",
   "All Teams": "ทุกทีม",
   "Allow members to change their own and their family members' birthdays.": "อนุญาตให้สมาชิกเปลี่ยนวันเกิดของตนเองและของสมาชิกในครอบครัว",
@@ -8625,7 +8624,6 @@
   "Report a map issue": "รายงานปัญหาแผนที่",
   "Same person (CSV row {{row}})": "บุคคลเดียวกัน (แถว CSV {{row}})",
   "Separate people": "บุคคลแยกกัน",
-  "The database server is not answering. If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own. If this keeps happening, ask your web host to check the database server.": "เซิร์ฟเวอร์ฐานข้อมูลไม่ตอบสนอง หาก ChurchCRM เคยทำงานได้มาก่อน เป็นไปได้มากว่าเซิร์ฟเวอร์กำลังรีสตาร์ท และหน้านี้จะลองใหม่อีกครั้งโดยอัตโนมัติ หากยังเกิดขึ้นต่อไป โปรดขอให้ผู้ให้บริการเว็บโฮสติ้งของคุณตรวจสอบเซิร์ฟเวอร์ฐานข้อมูล",
   "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "รายการที่ซ้ำกันได้เขียนบันทึกส่วนตัวไว้ และบัญชีเข้าสู่ระบบของรายการที่เก็บไว้จะสามารถอ่านบันทึกเหล่านั้นได้ โปรดขอให้เจ้าของรวมรายการเหล่านี้เข้าด้วยกัน",
   "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "แหล่งที่มาของภาพแผนที่ ใช้ที่อยู่เซิร์ฟเวอร์ไทล์ที่อิงตาม OpenStreetMap ซึ่งมี {z}, {x} และ {y}"
 }

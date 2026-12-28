@@ -4034,7 +4034,6 @@
   "Added through the Member Portal and waiting for review: %s": "உறுப்பினர் போர்ட்டல் வழியாகச் சேர்க்கப்பட்டு மதிப்பாய்வுக்காகக் காத்திருப்பவர்: %s",
   "Address Line 2": "முகவரி வரி 2",
   "Admin Console": "நிர்வாகக் கட்டுப்பாட்டகம்",
-  "Administrator permission required": "நிர்வாகி அனுமதி தேவை",
   "Advertise this position on the Member Portal Open Opportunities page.": "இந்தப் பொறுப்பை உறுப்பினர் போர்ட்டலின் திறந்த வாய்ப்புகள் பக்கத்தில் விளம்பரப்படுத்தவும்.",
   "All Teams": "அனைத்துக் குழுக்கள்",
   "Allow members to change their own and their family members' birthdays.": "உறுப்பினர்கள் தங்கள் சொந்த மற்றும் தங்கள் குடும்ப உறுப்பினர்களின் பிறந்தநாட்களை மாற்ற அனுமதிக்கவும்.",
@@ -8685,7 +8684,6 @@
   "Report a map issue": "வரைபடச் சிக்கலைப் புகாரளிக்கவும்",
   "Same person (CSV row {{row}})": "ஒரே நபர் (CSV வரிசை {{row}})",
   "Separate people": "தனித்தனி நபர்கள்",
-  "The database server is not answering. If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own. If this keeps happening, ask your web host to check the database server.": "தரவுத்தளச் சேவையகம் பதிலளிக்கவில்லை. ChurchCRM முன்பு செயல்பட்டிருந்தால், சேவையகம் பெரும்பாலும் மறுதொடக்கம் செய்யப்பட்டுக் கொண்டிருக்கும், இந்தப் பக்கம் தானாகவே மீண்டும் முயற்சிக்கும். இது தொடர்ந்தால், தரவுத்தளச் சேவையகத்தைச் சரிபார்க்க உங்கள் வலை ஹோஸ்டிடம் கேட்கவும்.",
   "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "நகல் தனிப்பட்ட குறிப்புகளை எழுதியுள்ளது, வைத்திருக்கும் பதிவின் உள்நுழைவு அவற்றைப் படிக்க முடியும். இந்தப் பதிவுகளை இணைக்க உரிமையாளரிடம் கேட்கவும்.",
   "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "வரைபடப் படங்கள் எங்கிருந்து வருகின்றன. {z}, {x} மற்றும் {y} ஐக் கொண்ட OpenStreetMap அடிப்படையிலான டைல் சேவையக முகவரியைப் பயன்படுத்தவும்."
 }

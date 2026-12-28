@@ -4122,7 +4122,6 @@
   "Added through the Member Portal and waiting for review: %s": "أُضيف عبر بوابة الأعضاء وينتظر المراجعة: %s",
   "Address Line 2": "سطر العنوان 2",
   "Admin Console": "لوحة الإدارة",
-  "Administrator permission required": "مطلوب إذن المسؤول",
   "Advertise this position on the Member Portal Open Opportunities page.": "أعلن عن هذه المهمة في صفحة الفرص المفتوحة ببوابة الأعضاء.",
   "All Teams": "كل الفرق",
   "Allow members to change their own and their family members' birthdays.": "السماح للأعضاء بتغيير أعياد ميلادهم وأعياد ميلاد أفراد أسرهم.",
@@ -8925,7 +8924,6 @@
   "Report a map issue": "الإبلاغ عن مشكلة في الخريطة",
   "Same person (CSV row {{row}})": "الشخص نفسه (صف CSV {{row}})",
   "Separate people": "أشخاص منفصلون",
-  "The database server is not answering. If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own. If this keeps happening, ask your web host to check the database server.": "خادم قاعدة البيانات لا يستجيب. إذا كان ChurchCRM يعمل من قبل، فمن المرجح أن الخادم يعيد التشغيل، وستحاول هذه الصفحة مرة أخرى من تلقاء نفسها. إذا استمر هذا، اطلب من مضيف الويب لديك فحص خادم قاعدة البيانات.",
   "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "كتبت النسخة المكررة ملاحظات خاصة، وكان بإمكان تسجيل دخول السجل المحتفظ به قراءتها. اطلب من المالك دمج هذه السجلات.",
   "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "من أين تأتي صور الخريطة. استخدم عنوان خادم بلاط يعتمد على OpenStreetMap ويحتوي على {z} و{x} و{y}."
 }
