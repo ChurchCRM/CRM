@@ -2,14 +2,6 @@
   "TTL": 300,
   "items": [
     {
-      "id": "online-giving-rfc-0005",
-      "title": "Giving online through ChurchCRM",
-      "summary": "Today your treasurer or office staff type every gift into ChurchCRM by hand — including gifts that already arrived through an outside giving tool. Online giving would let a member give by card or bank transfer and have the gift show up in ChurchCRM ready for deposits and year-end statements, with no re-typing. Vote if this should be built next, and comment with how your church takes online gifts today.",
-      "category": "Feature Proposal",
-      "discussionUrl": "https://github.com/ChurchCRM/CRM/discussions/10641",
-      "expiresAt": null
-    },
-    {
       "id": "texting-rfc-0009",
       "title": "Send a text from ChurchCRM to people and groups",
       "summary": "Today staff text members from their personal phones, so messages are scattered and there is no record of who was reached. Texting from ChurchCRM would let staff send one message to a person, a group, or the whole congregation from a single place. Vote if this should be built next, and comment with what your church texts about most.",
@@ -105,6 +97,16 @@
       "stage": "selected",
       "statusNote": "In development",
       "trackingUrl": "https://github.com/ChurchCRM/CRM/issues/14587",
+      "expiresAt": null
+    },
+    {
+      "id": "online-giving-rfc-0005",
+      "title": "Giving online through ChurchCRM",
+      "summary": "Online giving will let a member give by card or bank transfer and have the gift show up in ChurchCRM ready for deposits and year-end statements, with no re-typing. This feature has been selected, so it no longer needs votes.",
+      "category": "Selected for build",
+      "stage": "selected",
+      "statusNote": "Selected for build — design accepted, build phased behind a release gate",
+      "trackingUrl": "https://github.com/ChurchCRM/CRM/issues/10033",
       "expiresAt": null
     }
   ]
