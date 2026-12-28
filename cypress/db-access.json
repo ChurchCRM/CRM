@@ -1,6 +1,10 @@
 {
     "$comment": "Who may use raw SQL / cy.dbQuery() under cypress/ (#10377). approved: a dedicated schema spec or a fixture/reset utility, never an ordinary behavior spec. baseline: what each existing spec used when the guard arrived; it only goes down. Checked by npm run lint.",
     "approved": {
+        "cypress/support/calendar-feed.js": {
+            "kind": "fixture",
+            "reason": "Seed a legacy one-event cap that the preset dropdown no longer offers."
+        },
         "cypress/configs/_shared.ts": {
             "kind": "fixture",
             "reason": "Defines the db:query task behind cy.dbQuery(), and the rebuild:* tasks that pause a database rebuild."
@@ -15,7 +19,7 @@
         },
         "cypress/e2e/upgrade/01-setup-and-restore.spec.js": {
             "kind": "schema",
-            "reason": "Reads the database migration history from version_ver. The API version header reports the application version."
+            "reason": "Reads migration history from version_ver and verifies the converted charset and preserved value of a custom group property."
         },
         "cypress/e2e/api/private/security/api-key-storage.spec.js": {
             "kind": "schema",
@@ -137,13 +141,17 @@
             "kind": "fixture",
             "reason": "Directory listing (#10869): a directory note's stored English, which no route returns (they show notes in the reader's language). The directory reads and the choices go through HTTP."
         },
+        "cypress/support/demo-important-date-fixtures.js": {
+            "kind": "fixture",
+            "reason": "Demo Important Dates retries (#14602): stage an interrupted import receipt, which has no HTTP write surface. Sample date changes and the retry go through HTTP."
+        },
         "cypress/support/owner-fixtures.js": {
             "kind": "fixture",
             "reason": "Sets or clears the Owner. The app never leaves a church without one again, so no route can return the seed to that state. Also sets the import ID of a seeded login."
         },
         "cypress/support/person-merge-fixtures.js": {
             "kind": "fixture",
-            "reason": "Person merge (#12115): a volunteer assignment and qualification and a fundraiser paddle number on each duplicate, and their person references after the merge. The test stack seeds no volunteer schedule and these rows have no HTTP read by person; the merge itself, notes, attendance, groups and giving go through HTTP."
+            "reason": "Person merge (#12115): a volunteer assignment and qualification and a fundraiser paddle number on each duplicate, and their person references after the merge. Important dates also use this fixture for creator and editor IDs, which the API does not expose. The test stack seeds no volunteer schedule and these rows have no HTTP read by person; the merge itself, notes, attendance, groups and giving go through HTTP."
         },
         "cypress/support/photo-guid-fixtures.js": {
             "kind": "fixture",

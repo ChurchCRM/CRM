@@ -482,7 +482,7 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
                         }
                         // Format groups nicely as badges - include hidden JSON for filtering
                         elseif ($column->displayFunction === 'getGroups') {
-                            if (is_array($columnData) && !empty($columnData)) {
+                            if (is_array($columnData) && $columnData !== []) {
                                 // Always render badges for display
                                 foreach ($columnData as $group) {
                                     echo '<span class="badge bg-info-lt text-info me-1">' . InputUtils::escapeHTML($group) . '</span>';
@@ -519,7 +519,7 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
                         }
                         // Handle Properties column (hidden for filter)
                         elseif ($column->displayFunction === 'getPropertiesString') {
-                            if (is_array($columnData) && !empty($columnData)) {
+                            if (is_array($columnData) && $columnData !== []) {
                                 // Output as JSON for quote-based filter matching (HTML-escaped to prevent XSS)
                                 echo InputUtils::escapeHTML(json_encode($columnData, JSON_UNESCAPED_UNICODE));
                             } else {
@@ -528,7 +528,7 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
                         }
                         // Handle Custom column (hidden for filter)
                         elseif ($column->displayFunction === 'getCustomFields') {
-                            if (is_array($columnData) && !empty($columnData)) {
+                            if (is_array($columnData) && $columnData !== []) {
                                 // Output as JSON for quote-based filter matching (HTML-escaped to prevent XSS)
                                 echo InputUtils::escapeHTML(json_encode($columnData, JSON_UNESCAPED_UNICODE));
                             } else {
@@ -721,7 +721,7 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
             order: [[ <?php echo $firstVisibleColumnId ?> ,"asc" ]]
         }
 
-        $.extend(dataTableConfig, window.CRM.plugin.dataTable);
+        $.extend(dataTableConfig, window.CRM.plugin.peopleDataTable);
 
         oTable = $('#members').DataTable(dataTableConfig);
 

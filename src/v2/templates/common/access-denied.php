@@ -9,6 +9,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 // Map role codes to human-readable descriptions
 $roleDescriptions = [
     'Admin' => gettext('Administrator privileges'),
+    'export.people' => gettext('CSV Export'),
+    'communication.log.read' => gettext('Email Log'),
     'Finance' => gettext('Finance access'),
     'ManageGroups' => gettext('Group management access'),
     'EditRecords' => gettext('Edit records permission'),
