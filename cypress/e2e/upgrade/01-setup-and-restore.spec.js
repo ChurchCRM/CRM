@@ -513,6 +513,16 @@ describe('Upgrade via Restore', () => {
             cy.contains('Admin Dashboard', { timeout: 15000 }).should('be.visible');
         });
 
+        // churchinfo-1.3.1.sql has one login, an administrator. Every other snapshot has several.
+        it('moves a church with one login to its Owner and roles only, and leaves the others on both', () => {
+            const oneLogin = upgradeSqlFile.includes('churchinfo-1.3.1');
+            cy.request('/admin/api/system/config/sAuthorizationMode').its('body.value').should('eq', oneLogin ? 'roles-only' : 'both');
+            cy.visit('/admin/system/access');
+            cy.get('[data-cy="legacy-card"]').should(oneLogin ? 'contain' : 'not.contain', 'Only roles grant access.');
+            cy.get('[data-cy="move-to-roles"]').should(oneLogin ? 'not.exist' : 'be.visible');
+            cy.get('[data-cy="owner-card"]').should(oneLogin ? 'not.contain' : 'contain', 'No Owner yet');
+        });
+
         it('should have a working people API', () => {
             cy.request({
                 method: 'GET',
