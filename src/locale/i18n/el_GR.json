@@ -4034,7 +4034,6 @@
   "Added through the Member Portal and waiting for review: %s": "Προστέθηκε μέσω της Πύλης μελών και περιμένει έλεγχο: %s",
   "Address Line 2": "Γραμμή διεύθυνσης 2",
   "Admin Console": "Κονσόλα διαχειριστή",
-  "Administrator permission required": "Απαιτείται δικαίωμα διαχειριστή",
   "Advertise this position on the Member Portal Open Opportunities page.": "Προβάλετε αυτή τη θέση στη σελίδα Ανοιχτές ευκαιρίες της Πύλης μελών.",
   "All Teams": "Όλες οι ομάδες",
   "Allow members to change their own and their family members' birthdays.": "Επιτρέψτε στα μέλη να αλλάζουν τα δικά τους γενέθλια και των μελών της οικογένειάς τους.",
@@ -8685,7 +8684,6 @@
   "Report a map issue": "Αναφορά προβλήματος χάρτη",
   "Same person (CSV row {{row}})": "Το ίδιο άτομο (γραμμή CSV {{row}})",
   "Separate people": "Ξεχωριστά άτομα",
-  "The database server is not answering. If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own. If this keeps happening, ask your web host to check the database server.": "Ο διακομιστής βάσης δεδομένων δεν αποκρίνεται. Αν το ChurchCRM λειτουργούσε πριν, ο διακομιστής πιθανότατα κάνει επανεκκίνηση και αυτή η σελίδα θα προσπαθήσει ξανά μόνη της. Αν αυτό συνεχίζεται, ζητήστε από τον πάροχο φιλοξενίας σας να ελέγξει τον διακομιστή βάσης δεδομένων.",
   "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "Το διπλότυπο έγραψε ιδιωτικές σημειώσεις, και ο λογαριασμός της εγγραφής που διατηρείται θα μπορούσε να τις διαβάσει. Ζητήστε από τον Κάτοχο να συγχωνεύσει αυτές τις εγγραφές.",
   "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "Από πού προέρχονται οι εικόνες του χάρτη. Χρησιμοποιήστε μια διεύθυνση διακομιστή πλακιδίων βασισμένη στο OpenStreetMap που περιέχει τα {z}, {x} και {y}."
 }

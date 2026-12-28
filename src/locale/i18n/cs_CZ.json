@@ -4056,7 +4056,6 @@
   "Added through the Member Portal and waiting for review: %s": "Přidáno přes Členský portál a čeká na kontrolu: %s",
   "Address Line 2": "Adresní řádek 2",
   "Admin Console": "Administrátorská konzole",
-  "Administrator permission required": "Je vyžadováno oprávnění administrátora",
   "Advertise this position on the Member Portal Open Opportunities page.": "Zveřejnit tuto pozici na stránce Otevřené příležitosti v Členském portálu.",
   "All Teams": "Všechny týmy",
   "Allow members to change their own and their family members' birthdays.": "Povolit členům měnit vlastní narozeniny a narozeniny členů své rodiny.",
@@ -8745,7 +8744,6 @@
   "Report a map issue": "Nahlásit problém s mapou",
   "Same person (CSV row {{row}})": "Tatáž osoba (řádek CSV {{row}})",
   "Separate people": "Samostatné osoby",
-  "The database server is not answering. If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own. If this keeps happening, ask your web host to check the database server.": "Databázový server neodpovídá. Pokud ChurchCRM dříve fungoval, server se s největší pravděpodobností restartuje a tato stránka to zkusí znovu sama. Pokud se to bude opakovat, požádejte svého poskytovatele webhostingu, aby databázový server zkontroloval.",
   "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "Duplikát napsal soukromé poznámky a přihlášení ponechaného záznamu by je mohlo číst. Požádejte Vlastníka, aby tyto záznamy sloučil.",
   "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "Odkud pocházejí obrázky map. Použijte adresu serveru mapových dlaždic založeného na OpenStreetMap, obsahující {z}, {x} a {y}."
 }

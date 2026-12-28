@@ -4034,7 +4034,6 @@
   "Added through the Member Portal and waiting for review: %s": "Bygevoeg deur die Lidmaatportaal en wag op hersiening: %s",
   "Address Line 2": "Adresreël 2",
   "Admin Console": "Admin-konsole",
-  "Administrator permission required": "Administrateurtoestemming word vereis",
   "Advertise this position on the Member Portal Open Opportunities page.": "Adverteer hierdie posisie op die Lidmaatportaal se bladsy Oop geleenthede.",
   "All Teams": "Alle spanne",
   "Allow members to change their own and their family members' birthdays.": "Laat lidmate toe om hul eie en hul gesinslede se verjaarsdae te verander.",
@@ -8685,7 +8684,6 @@
   "Report a map issue": "Rapporteer 'n kaartprobleem",
   "Same person (CSV row {{row}})": "Dieselfde persoon (CSV-ry {{row}})",
   "Separate people": "Afsonderlike mense",
-  "The database server is not answering. If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own. If this keeps happening, ask your web host to check the database server.": "Die databasisbediener antwoord nie. As ChurchCRM voorheen gewerk het, is die bediener heel waarskynlik besig om te herbegin, en hierdie bladsy probeer vanself weer. As dit aanhou gebeur, vra u webgasheer om die databasisbediener na te gaan.",
   "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "Die duplikaat het privaat notas geskryf, en die aanmelding van die rekord wat behou word, sal hulle kan lees. Vra die Eienaar om hierdie rekords saam te voeg.",
   "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "Waar kaartbeelde vandaan kom. Gebruik 'n OpenStreetMap-gebaseerde teëlbedieneradres wat {z}, {x} en {y} bevat."
 }

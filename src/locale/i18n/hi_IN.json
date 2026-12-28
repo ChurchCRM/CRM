@@ -4034,7 +4034,6 @@
   "Added through the Member Portal and waiting for review: %s": "सदस्य पोर्टल के माध्यम से जोड़ा गया और समीक्षा की प्रतीक्षा में: %s",
   "Address Line 2": "पता पंक्ति 2",
   "Admin Console": "व्यवस्थापक कंसोल",
-  "Administrator permission required": "व्यवस्थापक अनुमति आवश्यक है",
   "Advertise this position on the Member Portal Open Opportunities page.": "इस पद का विज्ञापन सदस्य पोर्टल के खुले अवसर पृष्ठ पर करें।",
   "All Teams": "सभी टीमें",
   "Allow members to change their own and their family members' birthdays.": "सदस्यों को अपने और अपने परिवार के सदस्यों के जन्मदिन बदलने दें।",
@@ -8685,7 +8684,6 @@
   "Report a map issue": "नक्शे की समस्या की रिपोर्ट करें",
   "Same person (CSV row {{row}})": "वही व्यक्ति (CSV पंक्ति {{row}})",
   "Separate people": "अलग-अलग लोग",
-  "The database server is not answering. If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own. If this keeps happening, ask your web host to check the database server.": "डेटाबेस सर्वर जवाब नहीं दे रहा है। यदि ChurchCRM पहले काम कर रहा था, तो सर्वर संभवतः फिर से शुरू हो रहा है, और यह पेज अपने आप फिर से कोशिश करता है। यदि यह होता रहता है, तो अपने वेब होस्ट से डेटाबेस सर्वर की जाँच करने के लिए कहें।",
   "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "डुप्लिकेट ने निजी नोट्स लिखे थे, और रखे गए रिकॉर्ड का लॉगिन उन्हें पढ़ सकता था। स्वामी से इन रिकॉर्ड्स को मर्ज करने के लिए कहें।",
   "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "नक्शे की छवियाँ कहाँ से आती हैं। OpenStreetMap-आधारित टाइल सर्वर पता उपयोग करें जिसमें {z}, {x} और {y} हों।"
 }
