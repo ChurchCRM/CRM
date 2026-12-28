@@ -41,6 +41,13 @@ foreach (['CI', 'CONTINUOUS_INTEGRATION'] as $ciVariable) {
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY=1');
 
 Environment::setup();
+
+// Perpl 2.7 and its generated models call spl_object_hash(), which PHP 8.6 deprecates and still runs.
+// Remove with the Perpl 2.11 upgrade (#14715).
+$previousErrorHandler = set_error_handler(static function (int $severity, string $message, string $file, int $line) use (&$previousErrorHandler): bool {
+    return ($severity === E_DEPRECATED && str_starts_with($message, 'Function spl_object_hash() is deprecated'))
+        || $previousErrorHandler($severity, $message, $file, $line);
+});
 date_default_timezone_set('UTC');
 
 (new ReflectionProperty(\ChurchCRM\Service\TelemetryService::class, 'logDedupeDirectory'))

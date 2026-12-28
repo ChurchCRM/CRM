@@ -1902,16 +1902,16 @@
         },
         {
             "name": "perplorm/perpl",
-            "version": "v2.10.9",
+            "version": "v2.7.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/perplorm/perpl.git",
-                "reference": "a4c6febd24efc0b20bf7982581e2365c72a6aebe"
+                "reference": "6e25ba3dcbdfe8f3397635df763d8f1aa7f79fb9"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/perplorm/perpl/zipball/a4c6febd24efc0b20bf7982581e2365c72a6aebe",
-                "reference": "a4c6febd24efc0b20bf7982581e2365c72a6aebe",
+                "url": "https://api.github.com/repos/perplorm/perpl/zipball/6e25ba3dcbdfe8f3397635df763d8f1aa7f79fb9",
+                "reference": "6e25ba3dcbdfe8f3397635df763d8f1aa7f79fb9",
                 "shasum": ""
             },
             "require": {
@@ -1941,7 +1941,7 @@
                 "phpstan/extension-installer": "^1.4",
                 "phpstan/phpstan": "^2.0",
                 "phpstan/phpstan-deprecation-rules": "^2.0",
-                "phpunit/phpunit": "^10.0",
+                "phpunit/phpunit": "^9.5.0",
                 "psalm/phar": "^6",
                 "spryker/code-sniffer": "^0.17.2"
             },
@@ -1986,10 +1986,9 @@
             ],
             "support": {
                 "issues": "https://github.com/perplorm/perpl/issues",
-                "source": "https://github.com/perplorm/perpl/tree/v2.10.9"
+                "source": "https://github.com/perplorm/perpl/tree/v2.7.0"
             },
-            "time": "2026-12-12T07:25:45+00:00",
-            "published-time": "2026-12-12T07:25:49+00:00"
+            "time": "2026-03-11T08:32:53+00:00"
         },
         {
             "name": "php-http/cache-plugin",
@@ -2048,33 +2047,33 @@
         },
         {
             "name": "php-http/client-common",
-            "version": "2.7.3",
+            "version": "2.8.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/php-http/client-common.git",
-                "reference": "dcc6de29c90dd74faab55f71b79d89409c4bf0c1"
+                "reference": "eb249c9e6bedc8fbcb275cf78df0dc6c0f6f0cd6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/php-http/client-common/zipball/dcc6de29c90dd74faab55f71b79d89409c4bf0c1",
-                "reference": "dcc6de29c90dd74faab55f71b79d89409c4bf0c1",
+                "url": "https://api.github.com/repos/php-http/client-common/zipball/eb249c9e6bedc8fbcb275cf78df0dc6c0f6f0cd6",
+                "reference": "eb249c9e6bedc8fbcb275cf78df0dc6c0f6f0cd6",
                 "shasum": ""
             },
             "require": {
-                "php": "^7.1 || ^8.0",
-                "php-http/httplug": "^2.0",
-                "php-http/message": "^1.6",
+                "php": "^8.1",
+                "php-http/httplug": "^2.4",
+                "php-http/message": "^1.15",
                 "psr/http-client": "^1.0",
                 "psr/http-factory": "^1.0",
-                "psr/http-message": "^1.0 || ^2.0",
-                "symfony/options-resolver": "~4.0.15 || ~4.1.9 || ^4.2.1 || ^5.0 || ^6.0 || ^7.0 || ^8.0",
-                "symfony/polyfill-php80": "^1.17"
+                "psr/http-message": "^2.0",
+                "symfony/options-resolver": "^5.4 || ^6.0 || ^7.0 || ^8.0"
             },
             "require-dev": {
-                "doctrine/instantiator": "^1.1",
-                "guzzlehttp/psr7": "^1.4",
-                "nyholm/psr7": "^1.2",
-                "phpunit/phpunit": "^7.5.20 || ^8.5.33 || ^9.6.7"
+                "guzzlehttp/psr7": "^2.6 || ^3.0",
+                "nyholm/psr7": "^1.8",
+                "phpspec/prophecy": "^1.18",
+                "phpspec/prophecy-phpunit": "^2.1",
+                "phpunit/phpunit": "^10.5.8"
             },
             "suggest": {
                 "ext-json": "To detect JSON responses with the ContentTypePlugin",
@@ -2109,9 +2108,10 @@
             ],
             "support": {
                 "issues": "https://github.com/php-http/client-common/issues",
-                "source": "https://github.com/php-http/client-common/tree/2.7.3"
+                "source": "https://github.com/php-http/client-common/tree/2.8.1"
             },
-            "time": "2025-11-29T19:12:34+00:00"
+            "time": "2026-12-28T11:20:24+00:00",
+            "published-time": "2026-12-28T11:25:40+00:00"
         },
         {
             "name": "php-http/discovery",
@@ -6129,5 +6129,5 @@
     "platform-overrides": {
         "php": "8.4"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }

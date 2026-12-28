@@ -148,7 +148,7 @@ trait HasRecordGuid
             TableMap::TYPE_FIELDNAME,
         ));
         $this->{$field} = $guid;
-        $this->{$field . '_is_loaded'} = true;
+        $this->{$field . '_isLoaded'} = true;
     }
 
     protected function setGuid($value): static

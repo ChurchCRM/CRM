@@ -11,7 +11,6 @@ use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\Service\CustomFieldService;
 use ChurchCRM\Service\ImportBatchService;
 use ChurchCRM\Utils\SQLUtils;
-use Propel\Generator\Model\Datatype\ColumnType;
 use Propel\Runtime\Connection\ConnectionFactory;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Connection\ConnectionManagerSingle;
@@ -77,7 +76,7 @@ try {
     $db->exec('ALTER TABLE family_custom ADD c1 TEXT DEFAULT NULL');
     // The generated custom table maps list only the key; Propel notices an update to an unmapped cN column.
     foreach (['person_custom', 'family_custom'] as $table) {
-        $container->getDatabaseMap('default')->getTable($table)->addColumn('c1', 'C1', ColumnType::LONGVARCHAR);
+        $container->getDatabaseMap('default')->getTable($table)->addColumn('c1', 'C1', 'LONGVARCHAR');
     }
     $db->exec("INSERT INTO import_batch (id, source_file, created_at) VALUES (7, 'people.csv', NOW()), (8, 'more.csv', NOW())");
     $db->exec("INSERT INTO family_fam (fam_ID, fam_Name, fam_DateEntered, import_batch_id) VALUES (40, 'Imported', NOW(), 7), (50, 'Later', NOW(), 8)");
