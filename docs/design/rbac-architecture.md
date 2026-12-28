@@ -10,7 +10,7 @@ Decided by George, October to December 2026.
 
 | ID | Decision |
 |---|---|
-| A1 | **Side by side.** `AuthorizationService` evaluates roles first, then the V1 switches. `sAuthorizationMode` is `both` on an upgraded church and `roles-only` on a new one. Roles only is one-way: a church on it cannot go back. |
+| A1 | **Side by side.** `AuthorizationService` evaluates roles first, then the V1 switches. `sAuthorizationMode` is `roles-only` on a new church and on an upgraded one whose only login became the Owner (A12), and `both` on every other upgraded church. Roles only is one-way: a church on it cannot go back. |
 | A2 | **Nobody is converted, and nobody gets a V1 switch any more.** The upgrade seeds the role catalog and yesterday's switches keep working, read as role permissions. New logins get roles only. A notification asks administrators to move the others, and nothing is preselected for them. |
 | A3 | **V1 columns stay** until the cutover (§8). |
 | A4 | **Legacy Administrator** holds every permission. It stands in for the `usr_Admin` switch and is not offered as a role. |
@@ -21,7 +21,7 @@ Decided by George, October to December 2026.
 | A9 | **Admin-only split:** `export.people`, `communication.log.read` and `notes.private.read` are permissions of their own. |
 | A10 | **Five built-in roles** (§4.1). A login holds any number of them and gets the sum. A login with no role can view people, families and events. |
 | A11 | **No second approver.** With one or two administrators in most churches there is nobody to approve. |
-| A12 | **Owner on upgrade:** the only login becomes the Owner without being asked. With more than one, an administrator chooses among the administrators, and a notification asks until one is chosen. |
+| A12 | **Owner on upgrade:** the only login, when it is an administrator, becomes the Owner without being asked, and the church moves to roles only. With more than one, an administrator chooses among the administrators, and a notification asks until one is chosen. |
 | A13 | **The cutover is not an automatic upgrade** (§8). The side-by-side release upgrades automatically. |
 | A14 | **Custom roles** are built from access areas. A single permission is never given to a login; a church makes a role that includes it. |
 | A15 | **Any role can be disabled.** It cannot be given and gives nothing to the people who hold it. They keep it, so enabling it restores their access. |
@@ -261,7 +261,7 @@ The server enforces every rule below; the pages explain it.
 
 | Job | What the administrator does | Rules the service applies |
 |---|---|---|
-| Morning after the upgrade | Nothing. Access is unchanged. A notification lists logins still on V1 switches | A1, A2 |
+| Morning after the upgrade | Nothing. Access is unchanged. With more than one login, a notification lists those still on V1 switches | A1, A2, A12 |
 | Move people to roles | Users & Roles → Move to Roles → read the suggestion for a person → tick to confirm → save | A stale suggestion is refused. The person's switches are replaced by the roles |
 | Edit someone still on V1 switches | User editor → choose roles → confirm | Saving always replaces the switches with the chosen roles. A switch cannot be kept or turned on |
 | Finish the move | Users & Roles → Use only roles → confirm | Refused, naming the logins, while anyone would lose access. Permanent |
