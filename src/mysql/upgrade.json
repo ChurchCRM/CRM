@@ -434,7 +434,7 @@
   },
   "current": {
     "versions": ["7.9.3"],
-    "scripts": [],
+    "scripts": ["/mysql/upgrade/7.10.0-builtin-roles.sql", "/mysql/upgrade/7.10.0-owner.sql"],
     "dbVersion": "7.10.0"
   }
 }

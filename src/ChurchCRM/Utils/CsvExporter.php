@@ -25,8 +25,6 @@ class CsvExporter
 {
     private readonly Writer $writer;
     /**
-     * Constructor
-     *
      * @param string $charset Character set for encoding (default: UTF-8)
      * @throws Exception
      */

@@ -182,17 +182,11 @@ class ExternalBackupPlugin extends AbstractPlugin
         return $interval ? (int) $interval : 0;
     }
 
-    /**
-     * Get the last backup timestamp.
-     */
     public function getLastBackupTimestamp(): string
     {
         return $this->getConfigValue('lastBackupTimestamp') ?: '';
     }
 
-    /**
-     * Set the last backup timestamp.
-     */
     public function setLastBackupTimestamp(string $timestamp): void
     {
         $this->setConfigValue('lastBackupTimestamp', $timestamp);
@@ -247,8 +241,6 @@ class ExternalBackupPlugin extends AbstractPlugin
     }
 
     /**
-     * Execute an automatic backup.
-     *
      * @return bool True if backup was successful
      */
     public function executeAutomaticBackup(): bool
@@ -381,7 +373,7 @@ class ExternalBackupPlugin extends AbstractPlugin
         if (empty($password)) {
             // Only fall back to the saved password when testing the same endpoint.
             // Sending stored credentials to an attacker-controlled endpoint would leak them.
-            $savedEndpoint = (string) $this->getConfigValue('endpoint');
+            $savedEndpoint = $this->getConfigValue('endpoint');
             if ($savedEndpoint !== '' && $endpoint === $savedEndpoint) {
                 $password = $this->getConfigValue('password');
             }

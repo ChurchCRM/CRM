@@ -253,7 +253,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
         foreach ($groupEvents as $evt) {
             $eventIds[] = $evt->getId();
         }
-        if (!empty($eventIds)) {
+        if ($eventIds !== []) {
             foreach (KioskAssignmentQuery::create()->filterByEventId($eventIds)->find() as $ka) {
                 $kioskEventSet[(int) $ka->getEventId()] = true;
             }
@@ -398,7 +398,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
         }
         $aGrpID = implode(',', $groupIds);
 
-        if (empty($groupIds) || $aGrpID === '0') {
+        if ($groupIds === [] || $aGrpID === '0') {
             // Re-render form with error - redirect back to GET
             return $response
                 ->withHeader('Location', SystemURLs::getRootPath() . '/groups/sundayschool/reports?error=nogroup')

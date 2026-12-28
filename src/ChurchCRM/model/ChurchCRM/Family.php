@@ -804,7 +804,7 @@ class Family extends BaseFamily implements PhotoInterface
         if ($booleanIncludeHOH) {
             $HoH = $this->getHeadPeople();
         }
-        if (count($HoH) == 1) {
+        if (count($HoH) === 1) {
             return $this->getName() . ': ' . $HoH[0]->getFirstName() . ' - ' . $this->getAddress();
         } elseif (count($HoH) > 1) {
             $HoHs = [];
@@ -986,9 +986,9 @@ class Family extends BaseFamily implements PhotoInterface
         $adults = $this->getAdults();
         $adultsCount = count($adults);
 
-        if ($adultsCount == 1) {
+        if ($adultsCount === 1) {
             return $adults[0]->getFullName();
-        } elseif ($adultsCount == 2) {
+        } elseif ($adultsCount === 2) {
             $firstLastName = $adults[0]->getLastName();
             $secondLastName = $adults[1]->getLastName();
             if ($firstLastName == $secondLastName) {

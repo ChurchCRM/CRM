@@ -334,14 +334,14 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
         $idsParam     = $queryParams['ids'] ?? '';
         $ids          = array_filter(array_map(intval(...), explode(',', $idsParam)), fn(int $id): bool => $id > 0);
 
-        if (empty($ids)) {
+        if ($ids === []) {
             return SlimUtils::renderErrorJSON($response, gettext('No valid deposit IDs provided'), [], 400);
         }
 
         $depositService = new DepositService();
         $rows = $depositService->getDepositsForExport(array_values($ids));
 
-        if (empty($rows)) {
+        if ($rows === []) {
             return SlimUtils::renderErrorJSON($response, gettext('No payments found for the selected deposits'), [], 404);
         }
 
@@ -382,7 +382,7 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
         $depositService = new DepositService();
         $rows = $depositService->getDepositsForExport([$id]);
 
-        if (empty($rows)) {
+        if ($rows === []) {
             return SlimUtils::renderJSON($response, ['message' => gettext('No Payments on this Deposit')], 404);
         }
 

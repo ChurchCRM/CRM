@@ -125,7 +125,7 @@ class InputUtils
             try {
                 return json_decode($trimmed, true, 512, JSON_THROW_ON_ERROR);
             } catch (\JsonException $e) {
-                throw new \InvalidArgumentException('Invalid JSON: ' . $e->getMessage());
+                throw new \InvalidArgumentException('Invalid JSON: ' . $e->getMessage(), previous: $e);
             }
         }
 
