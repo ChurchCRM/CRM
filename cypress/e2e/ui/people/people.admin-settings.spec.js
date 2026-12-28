@@ -153,6 +153,14 @@ describe("People Settings hub", () => {
             });
         });
 
+        it("offers Postcodes.io to a United Kingdom church", () => {
+            cy.setSystemConfig("sGeocoderProviders", "Postcodes.io, Nominatim");
+            cy.visit("/admin/people");
+            cy.get("#peopleMap .settings-panel-fields", { timeout: 10000 }).should("not.be.disabled");
+
+            cy.get("#peopleMap select[name='sGeocoderProviders']").should("have.value", "Postcodes.io, Nominatim");
+        });
+
         it("shows a saved ranking that matches no choice, and lets None turn geocoding off", () => {
             cy.setSystemConfig("sGeocoderProviders", "Bogus, US Census");
             cy.intercept("POST", "**/admin/api/system/config/sGeocoderProviders").as("saveProviders");

@@ -4,6 +4,7 @@ use ChurchCRM\data\Countries;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Service\Geocoding\CensusGeocoder;
 use ChurchCRM\Service\Geocoding\GeocoderChain;
+use ChurchCRM\Service\Geocoding\PostcodesIoProvider;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
@@ -112,13 +113,18 @@ $app->get('/people', function (Request $request, Response $response): Response {
                 $setting['choices'] = [
                     ['value' => '', 'label' => gettext('None (geocoding off)')],
                     ['value' => 'Nominatim', 'label' => gettext('Nominatim (worldwide)')],
-                    ['value' => 'US Census, Nominatim', 'label' => gettext('US Census (United States), Nominatim as backup')],
                 ];
-                // Offered outside the United States only while it is the saved choice.
-                $isOutsideUS = !in_array(Countries::toISO(AddressDefaults::country()), ['', 'US'], true);
-                $usesCensus = str_starts_with(trim(SystemConfig::getValue(GeocoderChain::CONFIG_KEY)), CensusGeocoder::NAME);
-                if ($isOutsideUS && !$usesCensus) {
-                    array_pop($setting['choices']);
+                // A country's own service is offered there, or elsewhere only while it is the saved choice.
+                $country = Countries::toISO(AddressDefaults::country());
+                $saved = trim(SystemConfig::getValue(GeocoderChain::CONFIG_KEY));
+                $national = [
+                    ['US', CensusGeocoder::NAME, gettext('US Census (United States), Nominatim as backup')],
+                    ['GB', PostcodesIoProvider::NAME, gettext('Postcodes.io (United Kingdom), Nominatim as backup')],
+                ];
+                foreach ($national as [$iso, $provider, $label]) {
+                    if (in_array($country, ['', $iso], true) || str_starts_with($saved, $provider)) {
+                        $setting['choices'][] = ['value' => $provider . ', Nominatim', 'label' => $label];
+                    }
                 }
             }
             if ($setting['name'] === 'sNewPersonNotificationRecipientIDs') {
