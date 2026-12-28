@@ -488,7 +488,7 @@ class Bootstrapper
         // A configured install passed the setup connection test, so an unreachable server is most often a host outage.
         $unreachable = $reason === 'database_host_unreachable';
         $message = $unreachable
-            ? gettext('The database server is not answering. If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own. If this keeps happening, ask your web host to check the database server.')
+            ? gettext('The database server is not answering.') . ' ' . gettext('If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own.') . ' ' . gettext('If this keeps happening, ask your web host to check the database server.')
             : DatabaseVersionService::connectionMessage($reason);
         self::systemFailure(InputUtils::escapeHTML($message), gettext('Database Connection Failed'), $reason, $errorCode, $unreachable ? self::DATABASE_RETRY_SECONDS : 0);
         exit;
