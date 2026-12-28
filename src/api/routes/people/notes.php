@@ -6,7 +6,6 @@ use ChurchCRM\model\ChurchCRM\Note;
 use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
-use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\Slim\Middleware\Api\FamilyMiddleware;
 use ChurchCRM\Slim\Middleware\Api\NoteMiddleware;
 use ChurchCRM\Slim\Middleware\Api\PersonMiddleware;
@@ -82,9 +81,6 @@ $app->group('/person/{personId:[0-9]+}', function (RouteCollectorProxy $group): 
 
         $result = [];
         foreach ($notes as $note) {
-            // isVisibleTo() enforces: public→all, private→author only.
-            // Users who may not read private notes get them filtered out
-            // (returns 200 with subset, not 403).
             if ($note->isVisibleTo($currentUser)) {
                 $result[] = noteToArray($note);
             }
@@ -197,7 +193,6 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
 
         $result = [];
         foreach ($notes as $note) {
-            // isVisibleTo() enforces: public→all, private→author only.
             if ($note->isVisibleTo($currentUser)) {
                 $result[] = noteToArray($note);
             }
@@ -285,13 +280,6 @@ $app->group('/note/{noteId:[0-9]+}', function (RouteCollectorProxy $group): void
     $group->get('', function (Request $request, Response $response, array $args): Response {
         /** @var Note $note */
         $note = $request->getAttribute('note');
-        $currentUser = AuthenticationManager::getCurrentUser();
-
-        // isVisibleTo() implements: public→all, private→author and private-note readers.
-        // 404 (not 403) is intentional: avoids leaking that a private note exists.
-        if (!$note->isVisibleTo($currentUser)) {
-            return SlimUtils::renderErrorJSON($response, gettext('Note not found.'), [], 404);
-        }
 
         return SlimUtils::renderJSON($response, ['note' => noteToArray($note)]);
     });
@@ -317,7 +305,7 @@ $app->group('/note/{noteId:[0-9]+}', function (RouteCollectorProxy $group): void
      *     ),
      *     @OA\Response(response=400, description="Note text is required"),
      *     @OA\Response(response=401, description="Unauthorized"),
-     *     @OA\Response(response=403, description="Only the note author or an admin may edit this note"),
+     *     @OA\Response(response=403, description="Notes permission required, or a change of privacy by someone other than the author"),
      *     @OA\Response(response=404, description="Note not found")
      * )
      */
@@ -328,11 +316,11 @@ $app->group('/note/{noteId:[0-9]+}', function (RouteCollectorProxy $group): void
 
         // Only user-authored notes may be edited. System timeline rows
         // (create/edit/delete-note/etc.) are immutable audit evidence, even for admins.
-        if ($note->getType() !== 'note') {
+        if (!$note->isUserNote()) {
             return SlimUtils::renderErrorJSON($response, gettext('System timeline entries cannot be edited'), [], 403);
         }
 
-        if (!mayChangeNote($note, $currentUser)) {
+        if (!$note->canBeEditedBy($currentUser)) {
             return SlimUtils::renderErrorJSON($response, gettext('You do not have permission to edit this note.'), [], 403);
         }
 
@@ -347,6 +335,9 @@ $app->group('/note/{noteId:[0-9]+}', function (RouteCollectorProxy $group): void
         $private = array_key_exists('private', $input)
             ? (!empty($input['private']) ? 1 : 0)
             : (int) $note->isPrivate();
+        if ((bool) $private !== $note->isPrivate() && !$note->canHavePrivacyChangedBy($currentUser)) {
+            return SlimUtils::renderErrorJSON($response, gettext('Only the note author may change whether it is private.'), [], 403);
+        }
 
         $note->setText($text);
         $note->setPrivate($private);
@@ -381,11 +372,11 @@ $app->group('/note/{noteId:[0-9]+}', function (RouteCollectorProxy $group): void
 
         // System/audit entries are not user notes and must not be deleted
         // through this API. Otherwise an admin could erase the audit trail.
-        if ($note->getType() !== 'note') {
+        if (!$note->isUserNote()) {
             return SlimUtils::renderErrorJSON($response, gettext('System timeline entries cannot be deleted'), [], 403);
         }
 
-        if (!mayChangeNote($note, $currentUser)) {
+        if (!$note->canBeDeletedBy($currentUser)) {
             return SlimUtils::renderErrorJSON($response, gettext('Only the note author or an admin may delete this note'), [], 403);
         }
 
@@ -419,10 +410,3 @@ $app->group('/note/{noteId:[0-9]+}', function (RouteCollectorProxy $group): void
         }
     });
 })->add(NoteMiddleware::class)->add(NotesRoleAuthMiddleware::class);
-
-/** The author, or an administrator who may read the note. */
-function mayChangeNote(Note $note, User $user): bool
-{
-    return $user->canWriteNotes()
-        && ($note->getEnteredBy() === $user->getId() || ($user->isAdmin() && $note->isVisibleTo($user)));
-}
