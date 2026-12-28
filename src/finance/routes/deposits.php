@@ -80,7 +80,7 @@ $app->group('/deposit', function (RouteCollectorProxy $group): void {
         $tellerIds  = array_map(intval(...), $stmt->fetchAll(\PDO::FETCH_COLUMN));
         $stmt->closeCursor();
         $tellerList = [];
-        if (!empty($tellerIds)) {
+        if ($tellerIds !== []) {
             $persons = PersonQuery::create()->filterById($tellerIds)->find();
             foreach ($persons as $person) {
                 $tellerList[(int) $person->getId()] = trim($person->getFirstName() . ' ' . $person->getLastName());

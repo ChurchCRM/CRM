@@ -2,26 +2,12 @@
 // temporal-polyfill must come first: it sets globalThis.Temporal, which FC reads at module load.
 import "temporal-polyfill/global";
 import { Calendar } from "fullcalendar/all";
-import breezyTheme from "fullcalendar/themes/breezy";
-import classicTheme from "fullcalendar/themes/classic";
-import formaTheme from "fullcalendar/themes/forma";
-import monarchTheme from "fullcalendar/themes/monarch";
-import pulseTheme from "fullcalendar/themes/pulse";
 import "fullcalendar/skeleton.css";
-import "fullcalendar/themes/forma/theme.css";
-import "fullcalendar/themes/forma/palettes/blue.css";
-import "fullcalendar/themes/classic/theme.css";
-import "fullcalendar/themes/classic/palette.css";
-import "fullcalendar/themes/breezy/theme.css";
-import "fullcalendar/themes/breezy/palettes/amber.css";
-import "fullcalendar/themes/monarch/theme.css";
-import "fullcalendar/themes/monarch/palettes/blue.css";
-import "fullcalendar/themes/pulse/theme.css";
-import "fullcalendar/themes/pulse/palettes/blue.css";
 import { alertAction, confirmAction } from "./common/confirm-action";
 import { copyText } from "./common/copy-to-clipboard";
 import { applyFcLocale } from "./common/fc-locale";
 import { calendarPrintSettings, strictMonthOptions } from "./common/fc-strict-month";
+import { resolveFcTheme } from "./common/fc-theme";
 import { escapeHtml } from "./utils/escape-html";
 
 // Source toggle handlers live outside initializeCalendar, so keep their print-state callbacks here.
@@ -647,14 +633,7 @@ function initializeCalendar() {
   const systemDefaultView = isMobile ? calendarSettings.mobileDefaultView : calendarSettings.desktopDefaultView;
   const initialView = userSettings.view || systemDefaultView;
   const themeName = userSettings.theme || calendarSettings.theme;
-  const themes = {
-    forma: formaTheme,
-    classic: classicTheme,
-    breezy: breezyTheme,
-    monarch: monarchTheme,
-    pulse: pulseTheme,
-  };
-  const chosenTheme = themes[themeName] ? themeName : "forma";
+  const activeTheme = resolveFcTheme(themeName);
 
   // FullCalendar's "today" highlight is computed from `now`. Default `now` is
   // the actual current moment, but FC reads its date components in a way that
@@ -701,7 +680,7 @@ function initializeCalendar() {
   };
   window.CRM.fullcalendar = new Calendar(grid, {
     ...printSettings.callbacks,
-    plugins: [themes[chosenTheme]],
+    plugins: [activeTheme],
     ...strictMonthOptions(window.CRM.calendarJSArgs.strictMonth),
     locale: window.CRM.lang || "en",
     timeZone: window.CRM.calendarJSArgs.sTimeZone || "local",

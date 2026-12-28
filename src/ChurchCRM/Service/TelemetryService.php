@@ -261,7 +261,7 @@ class TelemetryService
         if ($dbHost !== null && $dbHost !== '') {
             return 'env';
         }
-        $source = strtolower((string) (self::installSource() ?? ''));
+        $source = strtolower(self::installSource() ?? '');
         if (in_array($source, ['docker', 'podman'], true) || self::container() !== null) {
             return 'env';
         }
@@ -1131,7 +1131,7 @@ class TelemetryService
             'timezone'    => self::installTimezone(),
             'php_version' => PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION,
             'memory_limit_mb' => SystemService::getMemoryLimitMb(),
-            'os_family'   => explode(' ', (string) php_uname('s'), 2)[0],
+            'os_family'   => explode(' ', php_uname('s'), 2)[0],
             'install_path_type' => empty(SystemURLs::getRootPath()) ? 'root' : 'subdirectory',
             'telemetry_level' => self::baseLevel(),
         ];

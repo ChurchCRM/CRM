@@ -20,12 +20,10 @@
  */
 import "temporal-polyfill/global";
 import { Calendar } from "fullcalendar/all";
-import formaTheme from "fullcalendar/themes/forma";
 import "fullcalendar/skeleton.css";
-import "fullcalendar/themes/forma/theme.css";
-import "fullcalendar/themes/forma/palettes/blue.css";
 import { applyFcLocale } from "../common/fc-locale";
 import { calendarPrintSettings, strictMonthOptions } from "../common/fc-strict-month";
+import { resolveFcTheme } from "../common/fc-theme";
 import { initCalendarSubscription } from "./portal-calendar-subscribe";
 import { reloadWhenSignedOut } from "./portal-session";
 
@@ -56,6 +54,7 @@ interface FcEventClickArg {
 interface PortalCalendarConfig {
   eventsUrl: string;
   timeZone: string;
+  theme?: string;
   maxWindowDays: number;
   strictMonth: boolean;
   strictPrint: boolean;
@@ -282,7 +281,7 @@ function initCalendar(): void {
   const printSettings = calendarPrintSettings(grid, settings);
   const calendar = new Calendar(grid, {
     ...printSettings.callbacks,
-    plugins: [formaTheme],
+    plugins: [resolveFcTheme(settings.theme)],
     ...strictMonthOptions(settings.strictMonth),
     initialView: isNarrow ? "listMonth" : "dayGridMonth",
     headerToolbar: {

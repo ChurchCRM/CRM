@@ -65,7 +65,7 @@ describe("Import a season of group rosters", () => {
         });
 
         cy.visit("/admin/import");
-        const rosterLink = 'a[href$="/admin/import/rosters"]';
+        const rosterLink = '#importRosters a[href$="/admin/import/rosters"]';
         checkImportLayout(rosterLink);
         cy.get(rosterLink).click();
         checkImportLayout("#upload-card", "#csv-import-form button[type=submit]");

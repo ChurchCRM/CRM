@@ -7,6 +7,10 @@ use ChurchCRM\Utils\InputUtils;
 
 $sPageTitle = $calendarName;
 $churchTz   = ChurchMetaData::getChurchTimeZone();
+$calendarTheme = \ChurchCRM\Service\CalendarTheme::resolve(
+    SystemConfig::getValue('sCalendarTheme'),
+    SystemConfig::getValue('sCalendarColor')
+);
 
 // Allow this page to be embedded in a third-party <iframe>.
 // See src/Include/Header-Security.php for the opt-in mechanism.
@@ -16,6 +20,8 @@ require SystemURLs::getDocumentRoot() ."/Include/HeaderNotLoggedIn.php";
 ?>
 <!-- FullCalendar v7 CSS (webpack-extracted from external-calendar.js: skeleton + Forma theme + blue palette) -->
 <link rel="stylesheet" href="<?= SystemURLs::assetVersioned('/skin/v2/external-calendar.min.css') ?>">
+<link rel="stylesheet" href="<?= SystemURLs::assetVersioned($calendarTheme['themeCss']) ?>">
+<link rel="stylesheet" href="<?= SystemURLs::assetVersioned($calendarTheme['paletteCss']) ?>">
 <div class="register-box w-100" style="margin-top:5px;">
     <div class="register-logo">
       <a href="<?= SystemURLs::getRootPath() ?>/"><?= InputUtils::escapeHTML(ChurchMetaData::getChurchName()) ?></a>: <?= InputUtils::escapeHTML($calendarName) ?>
@@ -61,6 +67,7 @@ window.CRM = window.CRM || {};
 window.CRM.externalCalendarArgs = <?= InputUtils::jsonEncodeForScript([
     'eventSource' => $eventSource,
     'timeZone'    => $churchTz ?: 'local',
+    'theme'       => $calendarTheme['theme'],
     'strictMonth' => SystemConfig::getBooleanValue('bCalendarStrictMonth'),
     'strictPrint' => SystemConfig::getBooleanValue('bCalendarStrictPrint'),
 ]) ?>;
