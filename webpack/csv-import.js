@@ -535,7 +535,7 @@ $(document).ready(() => {
           $reasons.append($reason);
         }
         const $download = $("#summary-skipped-download");
-        if (reasons.some((reason) => reason.rows?.length) && Number(data.batchId) > 0) {
+        if (data.skippedCsv && Number(data.batchId) > 0) {
           $download
             .removeClass("d-none")
             .attr("href", `${$download.data("batch-url")}${Number(data.batchId)}/skipped.csv`);

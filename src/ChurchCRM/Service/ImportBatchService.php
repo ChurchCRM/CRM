@@ -57,7 +57,7 @@ final class ImportBatchService
      *        rows not imported by reason (a count, or the CSV row numbers), the original cells of those rows,
      *        and rows that changed or reused existing records.
      */
-    public static function finish(int $id, ConnectionInterface $connection, array $report = []): void
+    public static function finish(int $id, ConnectionInterface $connection, array $report = []): ?string
     {
         $counts = [];
         foreach (self::queries($id) as $kind => $query) {
@@ -71,7 +71,7 @@ final class ImportBatchService
         $encodedReport = null;
         if ($report !== []) {
             $maxBytes = isset($report['skippedRows'])
-                ? self::reportMaxBytes($connection)
+                ? self::reportMaxBytes()
                 : self::MAX_REPORT_BYTES;
             $encodedReport = self::encodeReport($report, $maxBytes);
         }
@@ -79,21 +79,26 @@ final class ImportBatchService
             ->setRecordCounts(json_encode($counts, JSON_THROW_ON_ERROR))
             ->setReport($encodedReport)
             ->save($connection);
+
+        return $encodedReport;
     }
 
-    private static function reportMaxBytes(ConnectionInterface $connection): int
+    /**
+     * ColumnMap keeps the Propel type and size. This build records report as LONGVARCHAR
+     * with no size, and sqlType is not part of that map, so the TEXT-safe limit stays in force.
+     */
+    private static function reportMaxBytes(): int
     {
         try {
-            $stmt = $connection->prepare(
-                "SELECT DATA_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'import_batch' AND COLUMN_NAME = 'report'"
-            );
-            $stmt->execute();
-            $type = strtolower((string) $stmt->fetchColumn());
+            $tableMap = new ImportBatchTableMap();
+            $tableMap->initialize();
+            $column = $tableMap->getColumn(ImportBatchTableMap::COL_REPORT);
+            $type = strtolower($column->getType());
             if ($type === 'mediumtext' || $type === 'longtext') {
                 return self::MAX_MEDIUMTEXT_REPORT_BYTES;
             }
         } catch (\Throwable) {
-            // Fall back to TEXT-safe limit if metadata is unavailable.
+            // Stay within TEXT when the table map cannot be read.
         }
 
         return self::MAX_REPORT_BYTES;
@@ -155,7 +160,7 @@ final class ImportBatchService
             || !is_array($report['unusedValues'])
             || $report['unusedValues'] === []
         ) {
-            return $encoded;
+            return strlen($encoded) <= $maxBytes ? $encoded : json_encode(self::reportWithinText($report), $flags);
         }
 
         $items = array_values($report['unusedValues']);
@@ -178,7 +183,34 @@ final class ImportBatchService
             }
         }
 
-        return $best;
+        return strlen($best) <= $maxBytes ? $best : json_encode(self::reportWithinText($report), $flags);
+    }
+
+    /**
+     * Last resort when row lists and unused values still exceed the column.
+     * Counts stay, and the download payload is dropped so the import can commit.
+     *
+     * @param array<string, mixed> $report
+     * @return array<string, mixed>
+     */
+    private static function reportWithinText(array $report): array
+    {
+        unset($report['skippedRows']);
+        foreach (['skipped', 'notes'] as $section) {
+            if (!isset($report[$section]) || !is_array($report[$section])) {
+                continue;
+            }
+            foreach ($report[$section] as $reason => $value) {
+                if (is_array($value)) {
+                    $report[$section][$reason] = count(self::rowNumbers($value));
+                }
+            }
+        }
+        if (isset($report['unusedValues'])) {
+            $report['unusedValues'] = [];
+        }
+
+        return $report;
     }
 
     public function verification(int $id): ?array

@@ -724,6 +724,33 @@ function csvRowsByLine(Reader $csv, array $lines): ?array
     return $rows === [] ? null : ['header' => array_values($header), 'rows' => $rows];
 }
 
+/** @return array<string, mixed> */
+function csvStoredReport(?string $encoded): array
+{
+    if ($encoded === null || $encoded === '') {
+        return [];
+    }
+    $report = json_decode($encoded, true, flags: JSON_THROW_ON_ERROR);
+
+    return is_array($report) ? $report : [];
+}
+
+/**
+ * @param array<string, mixed> $stored
+ * @param array<string, int|list<int>> $fallback
+ * @return array<string, int|list<int>>
+ */
+function csvStoredSkipReasons(array $stored, array $fallback): array
+{
+    $skipped = is_array($stored['skipped'] ?? null) ? $stored['skipped'] : [];
+    $reasons = [];
+    foreach ($fallback as $reason => $lines) {
+        $reasons[$reason] = $skipped[$reason] ?? $lines;
+    }
+
+    return $reasons;
+}
+
 /** @return list<array{reason: string, label: string, count: int, rows: list<int>}> */
 function csvSkipDetails(array $reasons): array
 {
@@ -1375,18 +1402,19 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             if ($skippedStore !== null) {
                 $report['skippedRows'] = $skippedStore;
             }
-            ImportBatchService::finish($batchId, $con, $report);
+            $storedReport = csvStoredReport(ImportBatchService::finish($batchId, $con, $report));
             $con->commit();
             unset($_SESSION['csv_import_tokens'][$token], $_SESSION['csv_group_previews'][$token]);
             @unlink($tmpPath);
             TelemetryService::captureImportCompleted('roster');
             return SlimUtils::renderJSON($response, [
                 'batchId' => $batchId,
-                'skippedReasons' => csvSkipDetails([
+                'skippedReasons' => csvSkipDetails(csvStoredSkipReasons($storedReport, [
                     'unmatchedPerson' => $unmatchedLines,
                     'unresolvedGroup' => $unresolvedLines,
                     'teacher' => $teacherLines,
-                ]),
+                ])),
+                'skippedCsv' => ImportBatchService::skippedCsv($storedReport) !== null,
             ] + $summary);
         } catch (DomainException | VolunteerException $e) {
             if ($transaction) {
@@ -2175,8 +2203,9 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             if ($skippedCsvRows !== []) {
                 $report['skippedRows'] = ['header' => array_values($header), 'rows' => $skippedCsvRows];
             }
-            $skippedReasons = csvSkipDetails($skipRows);
-            ImportBatchService::finish($batchId, $con, $report);
+            $storedReport = csvStoredReport(ImportBatchService::finish($batchId, $con, $report));
+            $skippedReasons = csvSkipDetails(csvStoredSkipReasons($storedReport, $skipRows));
+            $skippedCsv = ImportBatchService::skippedCsv($storedReport) !== null;
             $con->commit();
             unset($_SESSION['csv_import_tokens'][$token], $_SESSION['csv_group_previews'][$token]);
             @unlink($tmpPath);
@@ -2212,6 +2241,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             'updated'  => $updated,
             'skipped'  => array_sum(array_map('count', $skipRows)),
             'skippedReasons' => $skippedReasons,
+            'skippedCsv' => $skippedCsv,
             'families' => count($createdFamilyIds),
             'unusedValues' => $unused->items,
             'unusedValuesTotal' => $unused->total,

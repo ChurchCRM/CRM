@@ -122,3 +122,21 @@ $collapsed = json_decode($collapsedJson, true, flags: JSON_THROW_ON_ERROR);
 Assert::false(isset($collapsed['skippedRows']));
 Assert::same(150, $collapsed['skipped']['noName']);
 Assert::same(1, count($collapsed['unusedValues']));
+
+// A TEXT-sized column still has to store the report when the skip list itself is too large and unusedValues is empty.
+$listsOnly = [
+    'rows' => 4000,
+    'skipped' => ['noName' => range(2, 4000)],
+];
+$listsJson = ImportBatchService::encodeReport($listsOnly, 300);
+Assert::true(strlen($listsJson) <= 300);
+$lists = json_decode($listsJson, true, flags: JSON_THROW_ON_ERROR);
+Assert::same(3999, $lists['skipped']['noName']);
+
+// The table map records report as LONGVARCHAR with no size, so the TEXT-safe limit is the one finish() uses.
+$reportLimit = new ReflectionMethod(ImportBatchService::class, 'reportMaxBytes');
+Assert::same(ImportBatchService::MAX_REPORT_BYTES, $reportLimit->invoke(null));
+$column = new ChurchCRM\model\ChurchCRM\Map\ImportBatchTableMap();
+$column->initialize();
+Assert::same('LONGVARCHAR', $column->getColumn('report')->getType());
+Assert::same(0, $column->getColumn('report')->getSize());
