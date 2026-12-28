@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 23:29+0000\n"
+"POT-Creation-Date: 2026-12-28 05:23+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1230,7 +1230,7 @@ msgstr ""
 msgid "A weekly sign-in grid for each class. Class lists and photo books are on the Sunday School dashboard and each class page."
 msgstr ""
 
-msgid "A weekly sign-in grid for the school year, one column for each Sunday"
+msgid "A weekly sign-in grid for the school year, one column for each class day"
 msgstr ""
 
 msgid "A4"
@@ -5953,6 +5953,9 @@ msgstr ""
 msgid "Days users have to set up two-factor authentication after it becomes required. 0 enforces it at once. Shortening an active grace period can lock users out."
 msgstr ""
 
+msgid "Days with no class are shaded on the sheet."
+msgstr ""
+
 msgid "Deactivate"
 msgstr ""
 
@@ -9123,6 +9126,9 @@ msgstr ""
 msgid "First"
 msgstr ""
 
+msgid "First Class Date"
+msgstr ""
+
 msgid "First Communion"
 msgstr ""
 
@@ -9130,9 +9136,6 @@ msgid "First Fiscal Year"
 msgstr ""
 
 msgid "First Name"
-msgstr ""
-
-msgid "First Sunday"
 msgstr ""
 
 msgid "First date"
@@ -10862,6 +10865,9 @@ msgstr ""
 msgid "In Giving, open the By Donation report and export it as a spreadsheet file (CSV)."
 msgstr ""
 
+msgid "In Groups, open Reports and choose Export All Groups. Use that list to collect the member roster for each group you want to keep."
+msgstr ""
+
 msgid "In People, open Actions, choose Import & Export CSV, then Start Export. Choose Generate and send CSV. Download the file from the email within 48 hours."
 msgstr ""
 
@@ -11490,6 +11496,9 @@ msgstr ""
 msgid "Keep Both"
 msgstr ""
 
+msgid "Keep a separate copy of your attendance history. This screen cannot import it."
+msgstr ""
+
 msgid "Keep a separate copy of your photos. Ask donors to set up recurring gifts again in your new giving system."
 msgstr ""
 
@@ -11678,6 +11687,9 @@ msgstr ""
 msgid "Last Campaign"
 msgstr ""
 
+msgid "Last Class Date"
+msgstr ""
+
 msgid "Last Gift"
 msgstr ""
 
@@ -11694,9 +11706,6 @@ msgid "Last Subscriber"
 msgstr ""
 
 msgid "Last Successful Backup"
-msgstr ""
-
-msgid "Last Sunday"
 msgstr ""
 
 msgid "Last attempt"
@@ -12747,6 +12756,9 @@ msgstr ""
 msgid "Me"
 msgstr ""
 
+msgid "Meeting Day"
+msgstr ""
+
 msgid "Meetings of {{name}}"
 msgstr ""
 
@@ -13700,6 +13712,9 @@ msgid "No Changes"
 msgstr ""
 
 msgid "No Check-ins"
+msgstr ""
+
+msgid "No Class"
 msgstr ""
 
 msgid "No Data Found"
@@ -14894,6 +14909,9 @@ msgstr ""
 msgid "On statements, to confirm: %d"
 msgstr ""
 
+msgid "On the People screen, open Reports and choose Group Reports. Save the member list for each group you plan to import."
+msgstr ""
+
 msgid "On the People screen, open the Reports tab. Choose Export to CSV to save your people as a spreadsheet file."
 msgstr ""
 
@@ -15215,6 +15233,9 @@ msgid "Open the ministry"
 msgstr ""
 
 msgid "Open the occurrence"
+msgstr ""
+
+msgid "Open the tag for each group and export its people to Excel. Include the group name on each membership row."
 msgstr ""
 
 msgid "Open these families and compare them with your old system."
@@ -16174,6 +16195,9 @@ msgid "Pitcairn Islands"
 msgstr ""
 
 msgid "Places"
+msgstr ""
+
+msgid "Plan your CSV imports"
 msgstr ""
 
 msgid "Planning"
@@ -20344,9 +20368,6 @@ msgid "Sunday School: {{name}}"
 msgstr ""
 
 msgid "Sundays"
-msgstr ""
-
-msgid "Sundays with no class are left off the sheet."
 msgstr ""
 
 msgid "Support"
