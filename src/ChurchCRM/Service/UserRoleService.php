@@ -289,6 +289,7 @@ final class UserRoleService
             'fundraisers.manage' => ['group' => $finance, 'name' => gettext('Fundraisers: Manage'), 'description' => gettext('Manages fundraisers, donated items, and paddle numbers.')],
             'events.add' => ['group' => gettext('Events'), 'name' => gettext('Events: Add'), 'description' => gettext('Adds and edits events and calendars.')],
             'email' => ['group' => gettext('Email'), 'name' => gettext('Email'), 'description' => gettext('Emails people and groups from ChurchCRM.')],
+            'email.log' => ['group' => gettext('Email'), 'name' => gettext('Email: Log'), 'description' => gettext('Reads every email ChurchCRM sent, whoever sent it.')],
             'ministries.manage-all' => ['group' => $volunteers, 'name' => gettext('Ministries: Manage All'), 'description' => gettext('Manages every ministry and team.')],
             BuiltinRoles::PLACES_MANAGER => ['group' => gettext('Places'), 'name' => gettext('Manage places'), 'description' => gettext('Creates, edits, and removes places used by the church.')],
             'legacy-administrator' => ['group' => gettext('Administration'), 'name' => gettext('Legacy Administrator'), 'description' => gettext('For administrators from before roles. Everything they could do then, including giving and private notes.')],

@@ -97,6 +97,11 @@ class User extends BaseUser
         return (new AuthorizationService())->canExportPeopleLists($this);
     }
 
+    public function canReadCommunicationLog(): bool
+    {
+        return $this->can('communication.log.read');
+    }
+
     public function isAddRecordsEnabled(): bool
     {
         return $this->can('people.create');

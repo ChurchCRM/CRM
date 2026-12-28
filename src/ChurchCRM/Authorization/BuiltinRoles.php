@@ -88,6 +88,9 @@ final class BuiltinRoles
             'people.export' => self::grantsFor([
                 'export.people',
             ]),
+            'email.log' => self::grantsFor([
+                'communication.log.read',
+            ]),
             'groups.manage' => self::grantsFor([
                 'groups.manage',
                 'groups.properties.manage',

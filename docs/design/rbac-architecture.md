@@ -138,7 +138,7 @@ Deleting people and families belongs to Church Administrator alone. Other people
 
 ### 4.2 Access areas
 
-What a custom role is built from. All but **People: Export**, **Finance: Settings**, **Notes: Read** and **Manage places** also stand in for a V1 switch.
+What a custom role is built from. All but **People: Export**, **Email: Log**, **Finance: Settings**, **Notes: Read** and **Manage places** also stand in for a V1 switch.
 
 | Area | Grants (scope `all` unless stated) |
 |---|---|
@@ -154,6 +154,7 @@ What a custom role is built from. All but **People: Export**, **Finance: Setting
 | Fundraisers: Manage | `fundraisers.manage` |
 | Events: Add | `events.create`, `calendars.manage` |
 | Email | `email.mailto` |
+| Email: Log | `communication.log.read` |
 | Ministries: Manage All | `ministries.access`, `ministries.manage` |
 | Ministries: Manage Mine | `ministries.access`; `ministries.manage` scope `my-ministries` |
 | Manage places | `places.manage` |
@@ -184,7 +185,7 @@ A private note someone may not read is "not found", never "not allowed". An admi
 | Finance import | `finance.settings.manage` and `finance.deposits.manage` |
 | CSV Export page, ChMeetings export | `export.people` |
 | CSV and Print on people lists, People Report CSV, label CSV | `export.people`, or a login not yet moved to roles (A2). Group, class and check-in rosters follow the permission of their page |
-| Other users' email log | `communication.log.read` (`system.admin` until it is wired) |
+| Other users' email log | `communication.log.read`. The mail server's error text and deleting the queue need `system.admin` |
 | Other users' private notes | `notes.private.read` |
 
 `AdminAppRoleAuthMiddleware` closes `/admin` to everyone but administrators. It opens the finance paths and setting names it lists to `finance.settings.manage`, and the export paths to `export.people`. A new admin page is administrators-only until it is added there. `FinanceAppRoleAuthMiddleware` closes `/finance` to everyone without `finance.deposits.manage`, except the statement settings page and its API, which open to `finance.settings.manage`. Folders on the server (signature storage, receipt archive) stay with administrators.
@@ -302,7 +303,6 @@ The server enforces every rule below; the pages explain it.
 
 | Item | Issue | When |
 |---|---|---|
-| Enforce the email log permission, and offer it as an access area | [#11714](https://github.com/ChurchCRM/CRM/issues/11714) | Next |
 | Release notes, upgrade guide, user manual | [#11725](https://github.com/ChurchCRM/CRM/issues/11725) | With the release |
 | Show who gave each role and when, read from `role_audit_rau` | [#11720](https://github.com/ChurchCRM/CRM/issues/11720) | Follow-up |
 | Record the Owner's reads of private notes; email the Owner when their password or 2FA changes | [#11722](https://github.com/ChurchCRM/CRM/issues/11722) | Follow-up |

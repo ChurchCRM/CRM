@@ -10,7 +10,8 @@ use Psr\Http\Server\RequestHandlerInterface;
 
 /**
  * The gate of the whole /admin app. Administrators pass everywhere. Finance settings also open to
- * whoever may change them, and the people exports to export.people, by exact path, so a new page is
+ * whoever may change them, the people exports to export.people and the email log to communication.log.read,
+ * by exact path, so a new page is
  * administrators-only until it is listed here.
  */
 class AdminAppRoleAuthMiddleware extends AdminRoleAuthMiddleware
@@ -33,6 +34,7 @@ class AdminAppRoleAuthMiddleware extends AdminRoleAuthMiddleware
     private const array PERMISSION_PATHS = [
         '/export/csv' => 'export.people',
         '/api/database/people/export/chmeetings' => 'export.people',
+        '/email/log' => 'communication.log.read',
     ];
 
     public const array FINANCE_SETTINGS = [

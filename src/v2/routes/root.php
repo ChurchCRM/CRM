@@ -22,6 +22,7 @@ function viewAccessDenied(Request $request, Response $response, array $args): Re
     $allowedRoles = [
         'Admin',
         'export.people',
+        'communication.log.read',
         'Finance',
         'ManageGroups',
         'EditRecords',
