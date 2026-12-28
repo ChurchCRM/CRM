@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { inOwnCookieJar } from "../../../support/cookie-jar";
+
 describe("Kiosk guardian pickup flag (#8850)", () => {
     const runId = Date.now();
     const familyName = `GuardianFam${runId}`;
@@ -22,7 +24,7 @@ describe("Kiosk guardian pickup flag (#8850)", () => {
     after(() => {
         cy.setupAdminSession();
         if (originalVisibility !== undefined) {
-            cy.restoreSystemConfig("sKioskVisibilityTimestamp", originalVisibility);
+            inOwnCookieJar(() => cy.restoreSystemConfig("sKioskVisibilityTimestamp", originalVisibility));
         }
         if (kioskId) {
             cy.request({ method: "DELETE", url: `/kiosk/api/devices/${kioskId}`, failOnStatusCode: false });
@@ -139,7 +141,7 @@ describe("Kiosk guardian pickup flag (#8850)", () => {
             cy.visit(`/people/person/${averyId}/edit`);
             cy.get("#IsGuardian").should("not.be.checked").check();
             cy.get('button[name="PersonSubmit"]').click();
-            cy.location("pathname").should("match", new RegExp(`/people/view/${averyId}$`));
+            cy.location("pathname").should("eq", `/people/view/${averyId}`);
         });
 
         cy.then(() => {
