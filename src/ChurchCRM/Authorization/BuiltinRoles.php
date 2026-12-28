@@ -84,6 +84,9 @@ final class BuiltinRoles
                 'people.delete',
                 'families.delete',
             ]),
+            'email.log' => self::grantsFor([
+                'communication.log.read',
+            ]),
             'groups.manage' => self::grantsFor([
                 'groups.manage',
                 'groups.properties.manage',

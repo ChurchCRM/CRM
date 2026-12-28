@@ -21,3 +21,10 @@ foreach ([
 ] as $path) {
     Assert::false($open('/admin' . $path), $path);
 }
+
+$permission = AdminAppRoleAuthMiddleware::permissionForPath(...);
+Assert::same('communication.log.read', $permission('/admin/email/log', '/admin'));
+Assert::same('communication.log.read', $permission('/crm/admin/email/log', '/crm/admin'));
+foreach (['/email', '/email/log/', '/email/logs', '/email/debug', '/api/email/queue', ''] as $path) {
+    Assert::null($permission('/admin' . $path, '/admin'), $path);
+}

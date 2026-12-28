@@ -1995,6 +1995,8 @@ INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`
 INSERT IGNORE INTO `role_rol` (`rol_Key`, `rol_Name`, `rol_Kind`) VALUES ('people.delete', 'People: Delete', 'builtin');
 INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'people.delete', 'all' FROM `role_rol` WHERE `rol_Key` = 'people.delete' AND `rol_Kind` = 'builtin';
 INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'families.delete', 'all' FROM `role_rol` WHERE `rol_Key` = 'people.delete' AND `rol_Kind` = 'builtin';
+INSERT IGNORE INTO `role_rol` (`rol_Key`, `rol_Name`, `rol_Kind`) VALUES ('email.log', 'Email: Log', 'builtin');
+INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'communication.log.read', 'all' FROM `role_rol` WHERE `rol_Key` = 'email.log' AND `rol_Kind` = 'builtin';
 INSERT IGNORE INTO `role_rol` (`rol_Key`, `rol_Name`, `rol_Kind`) VALUES ('groups.manage', 'Groups: Manage', 'builtin');
 INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'groups.manage', 'all' FROM `role_rol` WHERE `rol_Key` = 'groups.manage' AND `rol_Kind` = 'builtin';
 INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'groups.properties.manage', 'all' FROM `role_rol` WHERE `rol_Key` = 'groups.manage' AND `rol_Kind` = 'builtin';

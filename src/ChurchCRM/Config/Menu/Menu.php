@@ -50,7 +50,7 @@ class Menu
             'People'       => self::getPeopleMenu($isAdmin, $currentUser->isAddRecordsEnabled()),
             'Groups'       => self::getGroupMenu($isAdmin, $isManageGroups),
             'SundaySchool' => self::getSundaySchoolMenu($isManageGroups),
-            'Communication' => self::getCommunicationMenu($currentUser->isEmailEnabled(), $isAdmin),
+            'Communication' => self::getCommunicationMenu($currentUser->isEmailEnabled(), $isAdmin, $currentUser->canReadCommunicationLog()),
             'Events'       => self::getEventsMenu($currentUser->isAddEventEnabled(), $canViewEvents, $currentUser->canWriteEvents(), $isAdmin),
             'Places'       => new MenuItem(gettext('Places'), 'locations/', $currentUser->isManagePlacesEnabled(), 'fa-location-dot'),
             // No "Volunteer" heading: the member surface lives only in the
@@ -228,9 +228,9 @@ class Menu
         return $sundaySchoolMenu;
     }
 
-    private static function getCommunicationMenu(bool $isEmailEnabled, bool $isAdmin): MenuItem
+    private static function getCommunicationMenu(bool $isEmailEnabled, bool $isAdmin, bool $canReadCommunicationLog): MenuItem
     {
-        $commMenu = new MenuItem(gettext('Communication'), '', $isEmailEnabled, 'fa-comments');
+        $commMenu = new MenuItem(gettext('Communication'), '', $isEmailEnabled || $canReadCommunicationLog, 'fa-comments');
         $commMenu->addSubMenu(new MenuItem(gettext('Email'), 'people/email', $isEmailEnabled, 'fa-envelope'));
         $commMenu->addSubMenu(new MenuItem(gettext('Text'), 'people/text', $isEmailEnabled, 'fa-comment-sms'));
 
@@ -240,6 +240,8 @@ class Menu
             $adminMenu->addSubMenu(new MenuItem(gettext('Email Log'), 'admin/email/log', true, 'fa-envelope-open-text'));
             $adminMenu->addSubMenu(new MenuItem(gettext('Email Debug'), 'admin/email/debug', true, 'fa-stethoscope'));
             $commMenu->addSubMenu($adminMenu);
+        } else {
+            $commMenu->addSubMenu(new MenuItem(gettext('Email Log'), 'admin/email/log', $canReadCommunicationLog, 'fa-envelope-open-text'));
         }
 
         return $commMenu;

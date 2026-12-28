@@ -206,6 +206,7 @@ try {
     Assert::contains('communication.log.read', $keys(['administrator']));
     Assert::false(in_array('export.people', $keys(['notes']), true));
     Assert::false(in_array('communication.log.read', $keys(['email']), true));
+    Assert::contains('communication.log.read', $keys(['email.log']));
     foreach ([['administrator'], ['administrator', 'notes']] as $roles) {
         Assert::false(in_array('notes.private.read', $keys($roles), true), 'administrators do not read private notes');
         Assert::false(in_array('finance.reports.read', $keys($roles), true), 'administrators do not see giving');

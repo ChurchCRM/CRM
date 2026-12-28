@@ -87,6 +87,11 @@ class User extends BaseUser
         return $this->can('system.admin');
     }
 
+    public function canReadCommunicationLog(): bool
+    {
+        return $this->can('communication.log.read');
+    }
+
     public function isAddRecordsEnabled(): bool
     {
         return $this->can('people.create');

@@ -21,6 +21,7 @@ function viewAccessDenied(Request $request, Response $response, array $args): Re
     // Allowed role codes that can be displayed on the access-denied page
     $allowedRoles = [
         'Admin',
+        'communication.log.read',
         'Finance',
         'ManageGroups',
         'EditRecords',
