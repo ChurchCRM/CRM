@@ -545,7 +545,7 @@ class Bootstrapper
             while ($cause->getPrevious() !== null) {
                 $cause = $cause->getPrevious();
             }
-            self::connectionFailure($cause->getMessage(), TelemetryService::databaseErrorCode($cause));
+            self::connectionFailure($cause->getMessage(), TelemetryService::databaseErrorCode($e));
         } catch (\PDOException $e) {
             self::$bootStrapLogger->error('Database check failed', ['exception' => $e]);
             require_once __DIR__ . '/../errors/template.php';
