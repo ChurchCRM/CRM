@@ -8671,5 +8671,9 @@
   "These people get their access from the old permissions.": "Αυτά τα άτομα παίρνουν την πρόσβασή τους από τις παλιές άδειες.",
   "This is the password you used to sign in.": "Αυτός είναι ο κωδικός πρόσβασης που χρησιμοποιήσατε για να συνδεθείτε.",
   "Tick the ones you agree with.": "Επιλέξτε όσα συμφωνείτε.",
-  "You were signed out because you were inactive for a while. Sign in to continue.": "Αποσυνδεθήκατε επειδή ήσασταν ανενεργοί για λίγη ώρα. Συνδεθείτε για να συνεχίσετε."
+  "You were signed out because you were inactive for a while. Sign in to continue.": "Αποσυνδεθήκατε επειδή ήσασταν ανενεργοί για λίγη ώρα. Συνδεθείτε για να συνεχίσετε.",
+  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "Πόσο μπροστά να περιλαμβάνονται τα προσεχή συμβάντα. Το Απεριόριστο αφαιρεί την ημερομηνία λήξης. Ισχύει μόνο όταν το αίτημα δημόσιας ροής ημερολογίου παραλείπει τα start, end και max.",
+  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "Πόσο πίσω να περιλαμβάνονται τα παλαιά συμβάντα. Το Απεριόριστο αφαιρεί την ημερομηνία έναρξης. Ισχύει μόνο όταν το αίτημα δημόσιας ροής ημερολογίου παραλείπει τα start, end και max.",
+  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "Μέγιστος αριθμός συμβάντων που θα επιστραφούν. Το Απεριόριστο αφαιρεί το όριο συμβάντων. Ισχύει μόνο όταν το αίτημα δημόσιας ροής ημερολογίου παραλείπει τα start, end και max.",
+  "Unlimited": "Απεριόριστο"
 }

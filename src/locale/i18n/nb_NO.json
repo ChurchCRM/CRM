@@ -8671,5 +8671,9 @@
   "These people get their access from the old permissions.": "Disse personene får tilgangen sin fra de gamle tillatelsene.",
   "This is the password you used to sign in.": "Dette er passordet du brukte til å logge inn.",
   "Tick the ones you agree with.": "Kryss av for de du er enig i.",
-  "You were signed out because you were inactive for a while. Sign in to continue.": "Du ble logget ut fordi du var inaktiv en stund. Logg inn for å fortsette."
+  "You were signed out because you were inactive for a while. Sign in to continue.": "Du ble logget ut fordi du var inaktiv en stund. Logg inn for å fortsette.",
+  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "Hvor langt frem kommende arrangementer skal tas med. Ubegrenset fjerner sluttdatoen. Gjelder bare når forespørselen om den offentlige feeden utelater start, end og max.",
+  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "Hvor langt tilbake tidligere arrangementer skal tas med. Ubegrenset fjerner startdatoen. Gjelder bare når forespørselen om den offentlige feeden utelater start, end og max.",
+  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "Maksimalt antall arrangementer som skal returneres. Ubegrenset fjerner grensen for antall arrangementer. Gjelder bare når forespørselen om den offentlige feeden utelater start, end og max.",
+  "Unlimited": "Ubegrenset"
 }

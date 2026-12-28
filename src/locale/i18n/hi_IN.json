@@ -8671,5 +8671,9 @@
   "These people get their access from the old permissions.": "इन लोगों को उनकी पहुँच पुरानी अनुमतियों से मिलती है।",
   "This is the password you used to sign in.": "यह वह पासवर्ड है जिसका उपयोग आपने साइन इन करने के लिए किया था।",
   "Tick the ones you agree with.": "जिनसे आप सहमत हैं, उन पर टिक करें।",
-  "You were signed out because you were inactive for a while. Sign in to continue.": "कुछ समय तक निष्क्रिय रहने के कारण आपको साइन आउट कर दिया गया था। जारी रखने के लिए साइन इन करें।"
+  "You were signed out because you were inactive for a while. Sign in to continue.": "कुछ समय तक निष्क्रिय रहने के कारण आपको साइन आउट कर दिया गया था। जारी रखने के लिए साइन इन करें।",
+  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "आगामी ईवेंट को कितना आगे तक शामिल किया जाए। असीमित से समाप्ति तिथि हट जाती है। यह केवल तभी लागू होता है जब सार्वजनिक फ़ीड अनुरोध में start, end और max शामिल न हों।",
+  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "पिछले ईवेंट को कितना पीछे तक शामिल किया जाए। असीमित से आरंभ तिथि हट जाती है। यह केवल तभी लागू होता है जब सार्वजनिक फ़ीड अनुरोध में start, end और max शामिल न हों।",
+  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "वापस किए जाने वाले ईवेंट की अधिकतम संख्या। असीमित से ईवेंट की सीमा हट जाती है। यह केवल तभी लागू होता है जब सार्वजनिक फ़ीड अनुरोध में start, end और max शामिल न हों।",
+  "Unlimited": "असीमित"
 }

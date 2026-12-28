@@ -8791,5 +8791,9 @@
   "These people get their access from the old permissions.": "Ці люди отримують доступ на основі старих дозволів.",
   "This is the password you used to sign in.": "Це пароль, який ви використовували для входу.",
   "Tick the ones you agree with.": "Позначте ті, з якими ви згодні.",
-  "You were signed out because you were inactive for a while. Sign in to continue.": "Вас було виведено із системи, оскільки ви деякий час були неактивні. Увійдіть, щоб продовжити."
+  "You were signed out because you were inactive for a while. Sign in to continue.": "Вас було виведено із системи, оскільки ви деякий час були неактивні. Увійдіть, щоб продовжити.",
+  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "Наскільки вперед включати майбутні події. Варіант Без обмежень знімає кінцеву дату. Застосовується лише тоді, коли запит загальнодоступної стрічки не містить start, end і max.",
+  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "Наскільки назад включати минулі події. Варіант Без обмежень знімає початкову дату. Застосовується лише тоді, коли запит загальнодоступної стрічки не містить start, end і max.",
+  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "Максимальна кількість подій для повернення. Варіант Без обмежень знімає обмеження кількості подій. Застосовується лише тоді, коли запит загальнодоступної стрічки не містить start, end і max.",
+  "Unlimited": "Без обмежень"
 }

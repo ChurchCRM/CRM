@@ -8731,5 +8731,9 @@
   "These people get their access from the old permissions.": "Te osoby uzyskują dostęp na podstawie starych uprawnień.",
   "This is the password you used to sign in.": "Jest to hasło, którego użyłeś do zalogowania się.",
   "Tick the ones you agree with.": "Zaznacz te, z którymi się zgadzasz.",
-  "You were signed out because you were inactive for a while. Sign in to continue.": "Zostałeś wylogowany z powodu dłuższej nieaktywności. Zaloguj się, aby kontynuować."
+  "You were signed out because you were inactive for a while. Sign in to continue.": "Zostałeś wylogowany z powodu dłuższej nieaktywności. Zaloguj się, aby kontynuować.",
+  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "Jak daleko w przód uwzględniać nadchodzące wydarzenia. Opcja Bez limitu usuwa datę końcową. Ma zastosowanie tylko wtedy, gdy żądanie publicznego kanału nie zawiera parametrów start, end i max.",
+  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "Jak daleko wstecz uwzględniać minione wydarzenia. Opcja Bez limitu usuwa datę początkową. Ma zastosowanie tylko wtedy, gdy żądanie publicznego kanału nie zawiera parametrów start, end i max.",
+  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "Maksymalna liczba wydarzeń do zwrócenia. Opcja Bez limitu usuwa limit wydarzeń. Ma zastosowanie tylko wtedy, gdy żądanie publicznego kanału nie zawiera parametrów start, end i max.",
+  "Unlimited": "Bez limitu"
 }

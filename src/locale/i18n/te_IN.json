@@ -8671,5 +8671,9 @@
   "These people get their access from the old permissions.": "ఈ వ్యక్తులు పాత అనుమతుల నుండి తమ యాక్సెస్‌ను పొందుతారు.",
   "This is the password you used to sign in.": "మీరు సైన్ ఇన్ చేయడానికి ఉపయోగించిన పాస్‌వర్డ్ ఇదే.",
   "Tick the ones you agree with.": "మీరు అంగీకరించే వాటికి టిక్ చేయండి.",
-  "You were signed out because you were inactive for a while. Sign in to continue.": "కొంతసేపు మీరు నిష్క్రియంగా ఉన్నందున మీరు సైన్ అవుట్ చేయబడ్డారు. కొనసాగించడానికి సైన్ ఇన్ చేయండి."
+  "You were signed out because you were inactive for a while. Sign in to continue.": "కొంతసేపు మీరు నిష్క్రియంగా ఉన్నందున మీరు సైన్ అవుట్ చేయబడ్డారు. కొనసాగించడానికి సైన్ ఇన్ చేయండి.",
+  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "రాబోయే ఈవెంట్‌లను ఎంత ముందు వరకు చేర్చాలి. అపరిమితం ముగింపు తేదీని తీసివేస్తుంది. పబ్లిక్ ఫీడ్ అభ్యర్థనలో start, end మరియు max లేనప్పుడు మాత్రమే ఇది వర్తిస్తుంది.",
+  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "గత ఈవెంట్‌లను ఎంత వెనుక వరకు చేర్చాలి. అపరిమితం ప్రారంభ తేదీని తీసివేస్తుంది. పబ్లిక్ ఫీడ్ అభ్యర్థనలో start, end మరియు max లేనప్పుడు మాత్రమే ఇది వర్తిస్తుంది.",
+  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "తిరిగి ఇవ్వాల్సిన గరిష్ఠ ఈవెంట్‌లు. అపరిమితం ఈవెంట్‌ల పరిమితిని తీసివేస్తుంది. పబ్లిక్ ఫీడ్ అభ్యర్థనలో start, end మరియు max లేనప్పుడు మాత్రమే ఇది వర్తిస్తుంది.",
+  "Unlimited": "అపరిమితం"
 }

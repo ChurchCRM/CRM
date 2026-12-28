@@ -8731,5 +8731,9 @@
   "These people get their access from the old permissions.": "Aceste persoane își primesc accesul din permisiunile vechi.",
   "This is the password you used to sign in.": "Aceasta este parola pe care ați folosit-o pentru autentificare.",
   "Tick the ones you agree with.": "Bifați-le pe cele cu care sunteți de acord.",
-  "You were signed out because you were inactive for a while. Sign in to continue.": "Ați fost deconectat deoarece ați fost inactiv o perioadă. Autentificați-vă pentru a continua."
+  "You were signed out because you were inactive for a while. Sign in to continue.": "Ați fost deconectat deoarece ați fost inactiv o perioadă. Autentificați-vă pentru a continua.",
+  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "Cât de departe în viitor să fie incluse evenimentele viitoare. Nelimitat elimină data de sfârșit. Se aplică numai atunci când cererea de flux public omite start, end și max.",
+  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "Cât de departe în trecut să fie incluse evenimentele trecute. Nelimitat elimină data de început. Se aplică numai atunci când cererea de flux public omite start, end și max.",
+  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "Numărul maxim de evenimente de returnat. Nelimitat elimină limita numărului de evenimente. Se aplică numai atunci când cererea de flux public omite start, end și max.",
+  "Unlimited": "Nelimitat"
 }

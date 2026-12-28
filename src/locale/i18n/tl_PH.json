@@ -8671,5 +8671,9 @@
   "These people get their access from the old permissions.": "Nakukuha ng mga taong ito ang kanilang access mula sa mga lumang pahintulot.",
   "This is the password you used to sign in.": "Ito ang password na ginamit mo sa pag-sign in.",
   "Tick the ones you agree with.": "Lagyan ng tsek ang mga sinasang-ayunan mo.",
-  "You were signed out because you were inactive for a while. Sign in to continue.": "Na-sign out ka dahil hindi ka aktibo nang ilang sandali. Mag-sign in para magpatuloy."
+  "You were signed out because you were inactive for a while. Sign in to continue.": "Na-sign out ka dahil hindi ka aktibo nang ilang sandali. Mag-sign in para magpatuloy.",
+  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "Gaano kalayo sa hinaharap isasama ang mga paparating na kaganapan. Inaalis ng Walang limitasyon ang petsa ng pagtatapos. Nalalapat lamang kapag hindi isinama sa kahilingan sa pampublikong calendar feed ang start, end and max.",
+  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "Gaano kalayo sa nakaraan isasama ang mga nakaraang kaganapan. Inaalis ng Walang limitasyon ang petsa ng pagsisimula. Nalalapat lamang kapag hindi isinama sa kahilingan sa pampublikong calendar feed ang start, end and max.",
+  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "Pinakamataas na bilang ng mga kaganapang ibabalik. Inaalis ng Walang limitasyon ang limitasyon sa bilang ng mga kaganapan. Nalalapat lamang kapag hindi isinama sa kahilingan sa pampublikong calendar feed ang start, end and max.",
+  "Unlimited": "Walang limitasyon"
 }

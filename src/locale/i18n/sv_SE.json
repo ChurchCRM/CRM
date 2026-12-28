@@ -8671,5 +8671,9 @@
   "These people get their access from the old permissions.": "Dessa personer får sin åtkomst från de gamla behörigheterna.",
   "This is the password you used to sign in.": "Detta är lösenordet du använde för att logga in.",
   "Tick the ones you agree with.": "Markera de du håller med om.",
-  "You were signed out because you were inactive for a while. Sign in to continue.": "Du loggades ut eftersom du var inaktiv ett tag. Logga in för att fortsätta."
+  "You were signed out because you were inactive for a while. Sign in to continue.": "Du loggades ut eftersom du var inaktiv ett tag. Logga in för att fortsätta.",
+  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "Hur långt framåt kommande händelser ska tas med. Obegränsat tar bort slutdatumet. Gäller endast när begäran om det offentliga flödet utelämnar start, end och max.",
+  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "Hur långt bakåt tidigare händelser ska tas med. Obegränsat tar bort startdatumet. Gäller endast när begäran om det offentliga flödet utelämnar start, end och max.",
+  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "Maximalt antal händelser att returnera. Obegränsat tar bort gränsen för antal händelser. Gäller endast när begäran om det offentliga flödet utelämnar start, end och max.",
+  "Unlimited": "Obegränsat"
 }

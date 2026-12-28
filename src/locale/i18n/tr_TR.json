@@ -8671,5 +8671,9 @@
   "These people get their access from the old permissions.": "Bu kişiler erişimlerini eski izinlerden alır.",
   "This is the password you used to sign in.": "Bu, giriş yapmak için kullandığınız şifredir.",
   "Tick the ones you agree with.": "Katıldıklarınızı işaretleyin.",
-  "You were signed out because you were inactive for a while. Sign in to continue.": "Bir süre hareketsiz kaldığınız için oturumunuz kapatıldı. Devam etmek için giriş yapın."
+  "You were signed out because you were inactive for a while. Sign in to continue.": "Bir süre hareketsiz kaldığınız için oturumunuz kapatıldı. Devam etmek için giriş yapın.",
+  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "Yaklaşan etkinliklerin ne kadar ileriye kadar dahil edileceği. Sınırsız, bitiş tarihini kaldırır. Yalnızca herkese açık akış isteği start, end ve max parametrelerini içermediğinde geçerlidir.",
+  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "Geçmiş etkinliklerin ne kadar geriye kadar dahil edileceği. Sınırsız, başlangıç tarihini kaldırır. Yalnızca herkese açık akış isteği start, end ve max parametrelerini içermediğinde geçerlidir.",
+  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "Döndürülecek maksimum etkinlik sayısı. Sınırsız, etkinlik sınırını kaldırır. Yalnızca herkese açık akış isteği start, end ve max parametrelerini içermediğinde geçerlidir.",
+  "Unlimited": "Sınırsız"
 }

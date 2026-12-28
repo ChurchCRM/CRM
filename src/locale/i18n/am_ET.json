@@ -8671,5 +8671,9 @@
   "These people get their access from the old permissions.": "እነዚህ ሰዎች መዳረሻቸውን የሚያገኙት ከድሮ ፈቃዶች ነው።",
   "This is the password you used to sign in.": "ይህ ለመግባት የተጠቀሙበት የይለፍ ቃል ነው።",
   "Tick the ones you agree with.": "የሚስማሙባቸውን ምልክት ያድርጉባቸው።",
-  "You were signed out because you were inactive for a while. Sign in to continue.": "ለተወሰነ ጊዜ ስላልተንቀሳቀሱ ወጥተዋል። ለመቀጠል ይግቡ።"
+  "You were signed out because you were inactive for a while. Sign in to continue.": "ለተወሰነ ጊዜ ስላልተንቀሳቀሱ ወጥተዋል። ለመቀጠል ይግቡ።",
+  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "የሚመጡ ዝግጅቶች እስከ ምን ያህል ወደፊት እንደሚካተቱ። ያልተገደበ የማብቂያ ቀኑን ያስወግዳል። ይህ የሚተገበረው የሕዝብ የቀን መቁጠሪያ ምንጭ ጥያቄ start, end and maxን ሳያካትት ሲቀር ብቻ ነው።",
+  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "ያለፉ ዝግጅቶች እስከ ምን ያህል ወደኋላ እንደሚካተቱ። ያልተገደበ የመጀመሪያ ቀኑን ያስወግዳል። ይህ የሚተገበረው የሕዝብ የቀን መቁጠሪያ ምንጭ ጥያቄ start, end and maxን ሳያካትት ሲቀር ብቻ ነው።",
+  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "ለመመለስ ከፍተኛው የዝግጅቶች ብዛት። ያልተገደበ የዝግጅቶችን ገደብ ያስወግዳል። ይህ የሚተገበረው የሕዝብ የቀን መቁጠሪያ ምንጭ ጥያቄ start, end and maxን ሳያካትት ሲቀር ብቻ ነው።",
+  "Unlimited": "ያልተገደበ"
 }

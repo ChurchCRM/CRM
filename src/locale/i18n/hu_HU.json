@@ -8671,5 +8671,9 @@
   "These people get their access from the old permissions.": "Ezek a személyek a régi engedélyekből kapják a hozzáférésüket.",
   "This is the password you used to sign in.": "Ez az a jelszó, amellyel bejelentkezett.",
   "Tick the ones you agree with.": "Jelölje be azokat, amelyekkel egyetért.",
-  "You were signed out because you were inactive for a while. Sign in to continue.": "Kijelentkeztették, mert egy ideje inaktív volt. A folytatáshoz jelentkezzen be."
+  "You were signed out because you were inactive for a while. Sign in to continue.": "Kijelentkeztették, mert egy ideje inaktív volt. A folytatáshoz jelentkezzen be.",
+  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "Meddig előre szerepeljenek a közelgő események. A korlátlan beállítás megszünteti a záró dátumot. Csak akkor érvényes, ha a nyilvános naptár-hírcsatornára vonatkozó kérésből hiányzik a start, end és max.",
+  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "Meddig visszamenőleg szerepeljenek a múltbeli események. A korlátlan beállítás megszünteti a kezdő dátumot. Csak akkor érvényes, ha a nyilvános naptár-hírcsatornára vonatkozó kérésből hiányzik a start, end és max.",
+  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "A visszaadandó események maximális száma. A korlátlan beállítás megszünteti az események számának korlátját. Csak akkor érvényes, ha a nyilvános naptár-hírcsatornára vonatkozó kérésből hiányzik a start, end és max.",
+  "Unlimited": "Korlátlan"
 }

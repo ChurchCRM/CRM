@@ -8791,5 +8791,9 @@
   "These people get their access from the old permissions.": "Títo ľudia získavajú prístup na základe starých oprávnení.",
   "This is the password you used to sign in.": "Toto je heslo, ktoré ste použili na prihlásenie.",
   "Tick the ones you agree with.": "Začiarknite tie, s ktorými súhlasíte.",
-  "You were signed out because you were inactive for a while. Sign in to continue.": "Boli ste odhlásení, pretože ste boli chvíľu neaktívni. Na pokračovanie sa prihláste."
+  "You were signed out because you were inactive for a while. Sign in to continue.": "Boli ste odhlásení, pretože ste boli chvíľu neaktívni. Na pokračovanie sa prihláste.",
+  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "Ako ďaleko dopredu zahrnúť nadchádzajúce udalosti. Možnosť Bez obmedzenia odstraňuje koncový dátum. Platí len vtedy, keď požiadavka verejného kanála vynecháva start, end a max.",
+  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "Ako ďaleko späť zahrnúť minulé udalosti. Možnosť Bez obmedzenia odstraňuje počiatočný dátum. Platí len vtedy, keď požiadavka verejného kanála vynecháva start, end a max.",
+  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "Maximálny počet udalostí na vrátenie. Možnosť Bez obmedzenia odstraňuje limit počtu udalostí. Platí len vtedy, keď požiadavka verejného kanála vynecháva start, end a max.",
+  "Unlimited": "Bez obmedzenia"
 }

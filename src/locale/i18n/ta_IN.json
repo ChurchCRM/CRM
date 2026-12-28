@@ -8671,5 +8671,9 @@
   "These people get their access from the old permissions.": "இந்த மக்கள் பழைய அனுமதிகளிலிருந்து தங்கள் அணுகலைப் பெறுகிறார்கள்.",
   "This is the password you used to sign in.": "நீங்கள் உள்நுழையப் பயன்படுத்திய கடவுச்சொல் இதுவாகும்.",
   "Tick the ones you agree with.": "நீங்கள் ஒப்புக்கொள்பவற்றில் குறியிடவும்.",
-  "You were signed out because you were inactive for a while. Sign in to continue.": "சிறிது நேரம் நீங்கள் செயலற்று இருந்ததால் நீங்கள் வெளியேற்றப்பட்டீர்கள். தொடர உள்நுழையவும்."
+  "You were signed out because you were inactive for a while. Sign in to continue.": "சிறிது நேரம் நீங்கள் செயலற்று இருந்ததால் நீங்கள் வெளியேற்றப்பட்டீர்கள். தொடர உள்நுழையவும்.",
+  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "வரவிருக்கும் நிகழ்வுகளை எவ்வளவு முன்னோக்கி வரை சேர்க்க வேண்டும். வரம்பு இல்லை என்பது முடிவு தேதியை நீக்குகிறது. பொது ஊட்டக் கோரிக்கையில் start, end மற்றும் max விடுபட்டால் மட்டுமே இது பொருந்தும்.",
+  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "கடந்த நிகழ்வுகளை எவ்வளவு பின்னோக்கி வரை சேர்க்க வேண்டும். வரம்பு இல்லை என்பது தொடக்க தேதியை நீக்குகிறது. பொது ஊட்டக் கோரிக்கையில் start, end மற்றும் max விடுபட்டால் மட்டுமே இது பொருந்தும்.",
+  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "திருப்பி அனுப்ப வேண்டிய அதிகபட்ச நிகழ்வுகள். வரம்பு இல்லை என்பது நிகழ்வுகளின் வரம்பை நீக்குகிறது. பொது ஊட்டக் கோரிக்கையில் start, end மற்றும் max விடுபட்டால் மட்டுமே இது பொருந்தும்.",
+  "Unlimited": "வரம்பு இல்லை"
 }

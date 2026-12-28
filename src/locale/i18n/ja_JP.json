@@ -8611,5 +8611,9 @@
   "These people get their access from the old permissions.": "これらの人は古い権限からアクセス権を得ています。",
   "This is the password you used to sign in.": "これはサインインに使用したパスワードです。",
   "Tick the ones you agree with.": "同意するものにチェックを入れてください。",
-  "You were signed out because you were inactive for a while. Sign in to continue.": "しばらく操作がなかったため、サインアウトされました。続行するにはサインインしてください。"
+  "You were signed out because you were inactive for a while. Sign in to continue.": "しばらく操作がなかったため、サインアウトされました。続行するにはサインインしてください。",
+  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "今後のイベントをどこまで先まで含めるか。制限なしにすると終了日がなくなります。公開フィードのリクエストで start、end、max が省略された場合にのみ適用されます。",
+  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "過去のイベントをどこまでさかのぼって含めるか。制限なしにすると開始日がなくなります。公開フィードのリクエストで start、end、max が省略された場合にのみ適用されます。",
+  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "返すイベントの最大数。制限なしにするとイベント数の上限がなくなります。公開フィードのリクエストで start、end、max が省略された場合にのみ適用されます。",
+  "Unlimited": "制限なし"
 }

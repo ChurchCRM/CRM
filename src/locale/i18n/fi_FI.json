@@ -8671,5 +8671,9 @@
   "These people get their access from the old permissions.": "Nämä henkilöt saavat käyttöoikeutensa vanhoista käyttöoikeuksista.",
   "This is the password you used to sign in.": "Tämä on salasana, jolla kirjauduit sisään.",
   "Tick the ones you agree with.": "Merkitse ne, joista olet samaa mieltä.",
-  "You were signed out because you were inactive for a while. Sign in to continue.": "Sinut kirjattiin ulos, koska olit jonkin aikaa epäaktiivinen. Kirjaudu sisään jatkaaksesi."
+  "You were signed out because you were inactive for a while. Sign in to continue.": "Sinut kirjattiin ulos, koska olit jonkin aikaa epäaktiivinen. Kirjaudu sisään jatkaaksesi.",
+  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "Kuinka pitkälle eteenpäin tulevia tapahtumia sisällytetään. Rajoittamaton poistaa päättymispäivämäärän. Pätee vain, kun julkisen syötteen pyyntö jättää pois start, end ja max.",
+  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "Kuinka pitkälle taaksepäin menneitä tapahtumia sisällytetään. Rajoittamaton poistaa alkamispäivämäärän. Pätee vain, kun julkisen syötteen pyyntö jättää pois start, end ja max.",
+  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "Palautettavien tapahtumien enimmäismäärä. Rajoittamaton poistaa tapahtumien määrän rajan. Pätee vain, kun julkisen syötteen pyyntö jättää pois start, end ja max.",
+  "Unlimited": "Rajoittamaton"
 }
