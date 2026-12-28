@@ -17,24 +17,30 @@ namespace ChurchCRM {
 }
 namespace {
     require $argv[1] . '/src/ChurchCRM/Bootstrapper.php';
-    \ChurchCRM\Bootstrapper::systemFailure('Database unavailable', 'Please wait', null, null, 30);
+    \ChurchCRM\Bootstrapper::systemFailure('Database unavailable', 'Please wait', null, null, (int) $argv[2]);
 }
 CODE;
 
-$scriptFile = tempnam(sys_get_temp_dir(), 'outage-fallback-');
-file_put_contents($scriptFile, $script);
-$process = proc_open([PHP_BINARY, $scriptFile, $root], [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
-Assert::notSame(false, $process, 'the fallback subprocess starts');
-fclose($pipes[0]);
-$output = stream_get_contents($pipes[1]);
-fclose($pipes[1]);
-$errors = stream_get_contents($pipes[2]);
-fclose($pipes[2]);
-$exitCode = proc_close($process);
-unlink($scriptFile);
+foreach ([30, 0] as $retryAfter) {
+    $scriptFile = tempnam(sys_get_temp_dir(), 'outage-fallback-');
+    file_put_contents($scriptFile, $script);
+    $process = proc_open([PHP_BINARY, $scriptFile, $root, (string) $retryAfter], [0 => ['pipe', 'r'], 1 => ['pipe', 'w'], 2 => ['pipe', 'w']], $pipes);
+    Assert::notSame(false, $process, 'the fallback subprocess starts');
+    fclose($pipes[0]);
+    $output = stream_get_contents($pipes[1]);
+    fclose($pipes[1]);
+    $errors = stream_get_contents($pipes[2]);
+    fclose($pipes[2]);
+    $exitCode = proc_close($process);
+    unlink($scriptFile);
 
-Assert::same(0, $exitCode, 'systemFailure exits cleanly when the shared renderer throws: ' . $errors);
-Assert::contains('<meta http-equiv="refresh" content="30">', $output, 'the static fallback keeps the outage page retrying');
-Assert::contains('<title>ChurchCRM Error</title>', $output, 'the static fallback is a complete outage page');
-Assert::contains('Database unavailable', $output, 'the static fallback shows the failure message');
-Assert::notContains('renderer exploded', $output, 'the renderer failure is not leaked to the outage page');
+    Assert::same(0, $exitCode, 'systemFailure exits cleanly when the shared renderer throws: ' . $errors);
+    if ($retryAfter > 0) {
+        Assert::contains('<meta http-equiv="refresh" content="30">', $output);
+    } else {
+        Assert::notContains('http-equiv="refresh"', $output, 'a zero retry interval renders no refresh meta tag');
+    }
+    Assert::contains('<title>Database unavailable</title>', $output);
+    Assert::contains('Please wait', $output);
+    Assert::notContains('renderer exploded', $output . $errors);
+}
