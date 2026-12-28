@@ -660,6 +660,7 @@ class PersonService
             ->setFmrId($familyRoleId)
             ->setClsId((int) $fields['classificationId'])
             ->setGradeId($fields['gradeId'])
+            ->setIsGuardian(!empty($fields['isGuardian']))
             ->setFlags($fields['hideAge'] ? 1 : 0)
             ->setFacebook($fields['facebook'])
             ->setTwitter($fields['twitter'])

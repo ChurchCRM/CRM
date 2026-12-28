@@ -697,7 +697,8 @@ class FamilyService
                     ->setBirthMonth((int) $member['birthMonth'])
                     ->setBirthYear(self::fourDigitYear($member['birthYear']))
                     ->setClsId((int) $member['classificationId'])
-                    ->setGradeId($member['gradeId']);
+                    ->setGradeId($member['gradeId'])
+                    ->setIsGuardian(!empty($member['isGuardian']));
                 $person->save();
                 $person->reload();
                 (new PersonCustom())->setPerId($person->getId())->save();
@@ -723,6 +724,7 @@ class FamilyService
                     ->setBirthYear(self::fourDigitYear($member['birthYear']))
                     ->setClsId((int) $member['classificationId'])
                     ->setGradeId($member['gradeId'])
+                    ->setIsGuardian(!empty($member['isGuardian']))
                     ->setDateLastEdited(date('YmdHis'))
                     ->setEditedBy($editor->getId());
                 $person->save();

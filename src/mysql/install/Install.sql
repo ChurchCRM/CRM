@@ -616,6 +616,7 @@ CREATE TABLE `person_per` (
   `per_LinkedIn` varchar(50) default NULL,
   `per_DateDeactivated` date DEFAULT NULL,
   `per_NeedsReview` tinyint(1) unsigned NOT NULL default '0',
+  `per_IsGuardian` tinyint(1) unsigned NOT NULL default '0',
   `per_grd_ID` mediumint(8) unsigned default NULL,
   `per_Latitude` double default NULL,
   `per_Longitude` double default NULL,

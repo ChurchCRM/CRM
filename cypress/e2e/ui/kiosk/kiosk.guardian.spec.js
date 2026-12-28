@@ -1,0 +1,155 @@
+/// <reference types="cypress" />
+
+describe("Kiosk guardian pickup flag (#8850)", () => {
+    const runId = Date.now();
+    const familyName = `GuardianFam${runId}`;
+    const groupName = `GuardianClass${runId}`;
+    const eventDate = new Date(Date.UTC(2091, 0, 1 + (Math.floor(runId / 1000) % 2500))).toISOString().slice(0, 10);
+
+    let familyId = null;
+    let averyId = null;
+    let childId = null;
+    let groupId = null;
+    let eventId = null;
+    let kioskId = null;
+    let kioskCookie = null;
+    let kioskCookiePath = null;
+    let originalVisibility;
+
+    const api = (method, url, body, status = 200) =>
+        cy.makePrivateAdminAPICall(method, url, body, status);
+
+    after(() => {
+        cy.setupAdminSession();
+        if (originalVisibility !== undefined) {
+            cy.restoreSystemConfig("sKioskVisibilityTimestamp", originalVisibility);
+        }
+        if (kioskId) {
+            cy.request({ method: "DELETE", url: `/kiosk/api/devices/${kioskId}`, failOnStatusCode: false });
+        }
+        if (eventId) {
+            cy.request({ method: "DELETE", url: `/api/events/${eventId}`, failOnStatusCode: false });
+        }
+        if (groupId) {
+            cy.request({ method: "DELETE", url: `/api/groups/${groupId}`, failOnStatusCode: false });
+        }
+        if (familyId) {
+            cy.request({ method: "DELETE", url: `/api/families/${familyId}`, failOnStatusCode: false });
+        }
+        api("GET", `/api/persons/search/${familyName}`, null, 200).then(({ body }) => {
+            cy.cleanupImportedPeople(body.map(({ objid }) => objid));
+        });
+    });
+
+    it("saves guardian flags from family and person editors and sorts guardians first in kiosk picker", () => {
+        cy.getSystemConfig("sKioskVisibilityTimestamp").then((v) => {
+            originalVisibility = v;
+        });
+
+        cy.adminRequestLogin();
+        cy.visit("/people/family/new");
+        cy.get("#Name").type(familyName);
+
+        // Member 1: Avery (Head, not marked guardian)
+        cy.get("#FirstName1").type("Avery");
+        cy.get("#LastName1").type(familyName);
+        cy.get("#Role1").select("Head of Household");
+        cy.get("#IsGuardian1").should("not.be.checked");
+
+        // Member 2: Zara (Spouse, marked guardian)
+        cy.get("#FirstName2").type("Zara");
+        cy.get("#LastName2").type(familyName);
+        cy.get("#Role2").select("Spouse");
+        cy.get("#IsGuardian2").check().should("be.checked");
+
+        // Member 3: Leo (Child)
+        cy.get("#FirstName3").type("Leo");
+        cy.get("#LastName3").type(familyName);
+        cy.get("#Role3").select("Child");
+        cy.get("#BirthMonth3").select("05");
+        cy.get("#BirthDay3").select("10");
+        cy.get("#BirthYear3").type("2020");
+
+        cy.get('button[name="FamilySubmit"]').click();
+        cy.location("pathname").should("match", /\/people\/family\/\d+$/);
+        cy.location("pathname").then((pathname) => {
+            familyId = Number(pathname.split("/").pop());
+        });
+
+        cy.then(() => {
+            api("GET", `/api/persons/search/${familyName}`).then(({ body }) => {
+                const avery = body.find(({ text }) => text.includes("Avery"));
+                const leo = body.find(({ text }) => text.includes("Leo"));
+                expect(avery, "Avery created").to.not.be.undefined;
+                expect(leo, "Leo created").to.not.be.undefined;
+                averyId = Number(avery.objid);
+                childId = Number(leo.objid);
+            });
+        });
+
+        cy.then(() => {
+            api("POST", "/api/groups/", { groupName, description: "" }).then(({ body }) => {
+                groupId = Number(body.Id);
+                api("POST", `/api/groups/${groupId}/addperson/${childId}`, {});
+                api("POST", "/api/events/quick-create", { groupId, date: eventDate }).then((ev) => {
+                    eventId = Number(ev.body.eventId);
+                });
+            });
+        });
+
+        cy.then(() => {
+            api("GET", "/kiosk/api/devices").then((before) => {
+                const existingIds = new Set((before.body.KioskDevices || []).map((k) => k.Id));
+                api("POST", "/kiosk/api/allowRegistration");
+                cy.clearCookies();
+                cy.request({ url: "/kiosk/", failOnStatusCode: false });
+                cy.getCookie("kioskCookie").then((cookie) => {
+                    expect(cookie).to.not.be.null;
+                    kioskCookie = cookie.value;
+                    kioskCookiePath = cookie.path;
+                });
+                cy.setupAdminSession({ forceLogin: true });
+                api("GET", "/kiosk/api/devices").then((after) => {
+                    const device = (after.body.KioskDevices || []).find((k) => !existingIds.has(k.Id));
+                    expect(device).to.not.be.undefined;
+                    kioskId = Number(device.Id);
+                    api("POST", `/kiosk/api/devices/${kioskId}/accept`);
+                    api("POST", `/kiosk/api/devices/${kioskId}/assignment`, {
+                        assignmentType: 1,
+                        eventId,
+                    });
+                });
+            });
+        });
+
+        // Verify Zara (guardian) sorts before Avery (non-guardian).
+        cy.then(() => {
+            cy.setCookie("kioskCookie", kioskCookie, { path: kioskCookiePath });
+            cy.request(`/kiosk/device/activeClassMember/${childId}/family`).then(({ body }) => {
+                expect(body.members.map(({ FirstName, isGuardian }) => [FirstName, isGuardian])).to.deep.eq([
+                    ["Zara", true],
+                    ["Avery", false],
+                ]);
+            });
+        });
+
+        // Toggle Avery as guardian via the person editor and confirm persistence.
+        cy.then(() => {
+            cy.adminRequestLogin();
+            cy.visit(`/people/person/${averyId}/edit`);
+            cy.get("#IsGuardian").should("not.be.checked").check();
+            cy.get('button[name="PersonSubmit"]').click();
+            cy.location("pathname").should("match", new RegExp(`/people/view/${averyId}$`));
+        });
+
+        cy.then(() => {
+            cy.setCookie("kioskCookie", kioskCookie, { path: kioskCookiePath });
+            cy.request(`/kiosk/device/activeClassMember/${childId}/family`).then(({ body }) => {
+                expect(body.members.map(({ FirstName, isGuardian }) => [FirstName, isGuardian])).to.deep.eq([
+                    ["Avery", true],
+                    ["Zara", true],
+                ]);
+            });
+        });
+    });
+});

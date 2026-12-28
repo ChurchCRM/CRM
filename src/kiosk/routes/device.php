@@ -80,7 +80,7 @@ function isKioskGuardianOf(int $childId, int $guardianId): bool
  * errors. Results are sorted alphabetically (LastName, then FirstName).
  * Returns [] when the person has no family.
  *
- * @return list<array{Id:int, FirstName:string, LastName:string, hasPhoto:bool}>
+ * @return list<array{Id:int, FirstName:string, LastName:string, hasPhoto:bool, isGuardian:bool}>
  */
 function getAdultFamilyMembers(Person $person): array
 {
@@ -139,16 +139,18 @@ function getAdultFamilyMembers(Person $person): array
 
         $photo = $member->getPhoto();
         $members[] = [
-            'Id'        => (int) $member->getId(), // explicit int cast — ensures strict in_array() works
-            'FirstName' => $member->getFirstName(),
-            'LastName'  => $member->getLastName(),
-            'hasPhoto'  => $photo->hasUploadedPhoto(),
+            'Id'         => (int) $member->getId(), // explicit int cast — ensures strict in_array() works
+            'FirstName'  => $member->getFirstName(),
+            'LastName'   => $member->getLastName(),
+            'hasPhoto'   => $photo->hasUploadedPhoto(),
+            'isGuardian' => (bool) $member->getIsGuardian(),
         ];
     }
 
-    // Sort alphabetically so the picker is predictable regardless of DB order.
+    // Show pre-approved guardians first, then sort alphabetically so the picker is predictable.
     usort($members, fn (array $a, array $b): int =>
-        strcmp($a['LastName'], $b['LastName']) ?: strcmp($a['FirstName'], $b['FirstName'])
+        ($b['isGuardian'] <=> $a['isGuardian'])
+        ?: (strcmp($a['LastName'], $b['LastName']) ?: strcmp($a['FirstName'], $b['FirstName']))
     );
 
     return $members;

@@ -155,6 +155,12 @@ $gender = (int) $form['gender'];
                         <?php } ?>
                     </select>
                 </div>
+                <div class="mb-3 col-12">
+                    <div class="form-check">
+                        <input type="checkbox" class="form-check-input" id="IsGuardian" name="IsGuardian" value="1"<?= !empty($form['isGuardian']) ? ' checked' : '' ?>>
+                        <label class="form-check-label" for="IsGuardian"><?= gettext('Pre-approved guardian (highlighted at kiosk check-out)') ?></label>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
