@@ -414,10 +414,12 @@ describe("Admin import batches", () => {
         cy.contains("button", "Remove Import Batch").click();
         cy.get(".bootbox-confirm .bootbox-accept").click();
         cy.get('[role="alert"]').should("contain.text", `${refusedPrefix}fundraisers that use these funds (${title}).`);
-        cy.get("#importBatchBlockers")
-            .contains("a", title)
-            .should("have.attr", "href")
-            .and("include", `/fundraiser/editor/${blockerFundraiserId}`);
+        cy.then(() =>
+            cy.get("#importBatchBlockers")
+                .contains("a", title)
+                .should("have.attr", "href")
+                .and("include", `/fundraiser/editor/${blockerFundraiserId}`),
+        );
 
         cy.then(() => cy.makePrivateAdminAPICall("DELETE", `/api/fundraisers/${blockerFundraiserId}`, null, 200));
         cy.visit(batchPage);

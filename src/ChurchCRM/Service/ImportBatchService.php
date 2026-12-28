@@ -25,6 +25,7 @@ use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerScheduleQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerTeamQuery;
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -553,10 +554,17 @@ final class ImportBatchService
     {
         $details = [];
         $batchIds = [];
+        // The page is for administrators, who do not all have Finance access.
+        $canSeeGiving = AuthenticationManager::getCurrentUser()->isFinanceEnabled();
+        $givingHelp = gettext('Ask someone with Finance permission to open these records.');
+        // Several rows can stand for one record: fund splits of a gift, or one event matched twice.
+        $identity = ['gift' => 'GroupKey', 'event' => 'Id', 'audience' => 'EventId'];
         foreach (self::blockerChecks($records, $id) as $check) {
+            $type = $check['type'];
             $rows = [];
+            $keys = [];
             $total = 0;
-            foreach ($check['queries']() as $index => $query) {
+            foreach ($check['queries']() as $query) {
                 if ($check['fromImports']) {
                     foreach ((clone $query)->select(['ImportBatchId'])->find($connection) as $value) {
                         $batchId = (int) (is_array($value) ? $value['ImportBatchId'] : $value);
@@ -565,26 +573,42 @@ final class ImportBatchService
                         }
                     }
                 }
+                if (isset($identity[$type])) {
+                    array_push($keys, ...(clone $query)->select([$identity[$type]])->find($connection)->getData());
+
+                    continue;
+                }
                 $total += (clone $query)->count($connection);
                 array_push($rows, ...$query->limit(self::MAX_BLOCKER_ITEMS)->find($connection)->getData());
+            }
+            if (isset($identity[$type])) {
+                $keys = array_values(array_unique($keys));
+                $total = count($keys);
+                $shown = array_slice($keys, 0, self::MAX_BLOCKER_ITEMS);
+                if ($shown !== []) {
+                    $rows = match ($type) {
+                        'gift' => PledgeQuery::create()->filterByGroupKey($shown)->find($connection)->getData(),
+                        'event' => EventQuery::create()->filterById($shown)->find($connection)->getData(),
+                        'audience' => EventAudienceQuery::create()->filterByEventId($shown)->find($connection)->getData(),
+                    };
+                }
             }
             if ($total === 0) {
                 continue;
             }
-            $items = self::blockerItems($check['type'], array_slice($rows, 0, self::MAX_BLOCKER_ITEMS), $connection);
-            // Fund splits and repeat event contacts share a link, so when every row was read, count the links.
-            if ($total <= self::MAX_BLOCKER_ITEMS) {
-                $total = count($items);
-            }
+            $hidden = $type === 'gift' && !$canSeeGiving;
+            $items = $hidden ? [] : self::blockerItems($type, $rows, $connection);
             $details[] = [
-                'label' => $check['type'] === 'fundraiser'
+                'label' => $type === 'fundraiser'
                     ? sprintf($check['label'], implode(', ', array_column($items, 'name')))
                     : $check['label'],
                 'items' => $items,
-                'total' => $total,
-                'help' => $check['type'] === 'email'
-                    ? gettext('These emails are waiting to be sent or are being sent. Remove the batch after they have gone out. Emails that were already sent do not block removal.')
-                    : null,
+                'total' => $hidden ? 0 : $total,
+                'help' => match (true) {
+                    $hidden => $givingHelp,
+                    $type === 'email' => gettext('These emails are waiting to be sent or are being sent. Remove the batch after they have gone out. Emails that were already sent do not block removal.'),
+                    default => null,
+                },
             ];
         }
 
@@ -599,12 +623,12 @@ final class ImportBatchService
         if ($depositIds !== []) {
             $details[] = [
                 'label' => gettext('deposits that hold payments from this import'),
-                'items' => array_values(array_map(static fn (int $depositId): array => [
+                'items' => $canSeeGiving ? array_values(array_map(static fn (int $depositId): array => [
                     'name' => sprintf(gettext('Deposit #%d'), $depositId),
                     'url' => SystemURLs::getRootPath() . '/finance/deposit/' . $depositId,
-                ], $depositIds)),
-                'total' => count($depositIds),
-                'help' => gettext('Move the payments out of these deposits before removing the batch.'),
+                ], $depositIds)) : [],
+                'total' => $canSeeGiving ? count($depositIds) : 0,
+                'help' => $canSeeGiving ? gettext('Move the payments out of these deposits before removing the batch.') : $givingHelp,
             ];
         }
 
@@ -726,6 +750,13 @@ final class ImportBatchService
             $events = $byId(EventQuery::create(), array_map(static fn ($row) => $row->getEventId(), $rows));
         }
 
+        $amounts = [];
+        if ($type === 'gift') {
+            foreach ($rows as $row) {
+                $amounts[$row->getGroupKey()] = ($amounts[$row->getGroupKey()] ?? 0.0) + (float) $row->getAmount();
+            }
+        }
+
         $items = [];
         foreach ($rows as $row) {
             switch ($type) {
@@ -741,7 +772,7 @@ final class ImportBatchService
                         implode(' · ', array_filter([
                             $family?->getName(),
                             DateTimeUtils::formatDate($row->getDate()),
-                            CurrencyFormatter::format((float) $row->getAmount()),
+                            CurrencyFormatter::format($amounts[$row->getGroupKey()]),
                         ])),
                         $root . '/finance/' . strtolower($row->getPledgeOrPayment()) . '/' . rawurlencode((string) $row->getGroupKey()),
                     ];
@@ -782,7 +813,9 @@ final class ImportBatchService
                     continue 2;
             }
             if ($item[1] !== null) {
-                $items[$item[1] . '|' . $item[0]] = ['name' => (string) $item[0], 'url' => $item[1]];
+                // Gifts and events are listed once each; other rows are already distinct.
+                $key = in_array($type, ['gift', 'event', 'audience'], true) ? $item[1] : count($items);
+                $items[$key] = ['name' => (string) $item[0], 'url' => $item[1]];
             }
         }
 
