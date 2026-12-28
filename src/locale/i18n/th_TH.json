@@ -3866,7 +3866,6 @@
   "Spouse Role": "บทบาทของคู่สมรส",
   "Select at least one classification to include in the directory.": "เลือกการจัดประเภทอย่างน้อยหนึ่งรายการเพื่อรวมไว้ในสมุดรายชื่อ",
   "Geocoding services": "บริการค้นหาพิกัดทางภูมิศาสตร์",
-  "Geocoding services to try, in the order you pick them. Nominatim (OpenStreetMap) works worldwide; US Census (US Census Bureau) covers United States addresses only. Pick US Census as well to use it. If none is picked, Nominatim is used.": "บริการค้นหาพิกัดที่จะลองใช้ ตามลำดับที่คุณเลือก Nominatim (OpenStreetMap) ใช้ได้ทั่วโลก ส่วน US Census (US Census Bureau) ครอบคลุมเฉพาะที่อยู่ในสหรัฐอเมริกา ให้เลือก US Census ด้วยหากต้องการใช้ หากไม่เลือกเลย ระบบจะใช้ Nominatim",
   "New Record Defaults": "ค่าเริ่มต้นสำหรับระเบียนใหม่",
   "This finds map coordinates for every family that is missing them, using the geocoding services chosen in Map Settings. It works through the families in batches of 50; a batch takes about a minute with one geocoding service and longer with more. You can keep this page open while it runs. Continue?": "ระบบจะค้นหาพิกัดแผนที่ของทุกครอบครัวที่ยังไม่มีพิกัด โดยใช้บริการค้นหาพิกัดที่เลือกไว้ในการตั้งค่าแผนที่ ระบบจะดำเนินการทีละ 50 ครอบครัว แต่ละชุดใช้เวลาประมาณหนึ่งนาทีหากใช้บริการเดียว และนานขึ้นหากใช้หลายบริการ คุณเปิดหน้านี้ค้างไว้ได้ระหว่างที่ทำงาน ต้องการดำเนินการต่อหรือไม่",
   "Used for new records and for geocoding when a record has no country.": "ใช้สำหรับระเบียนใหม่และสำหรับการค้นหาพิกัดเมื่อระเบียนไม่มีประเทศ",

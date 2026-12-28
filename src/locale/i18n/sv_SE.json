@@ -3881,7 +3881,6 @@
   "Spouse Role": "Roll som make/maka",
   "Select at least one classification to include in the directory.": "Välj minst en klassificering som ska ingå i katalogen.",
   "Geocoding services": "Geokodningstjänster",
-  "Geocoding services to try, in the order you pick them. Nominatim (OpenStreetMap) works worldwide; US Census (US Census Bureau) covers United States addresses only. Pick US Census as well to use it. If none is picked, Nominatim is used.": "Geokodningstjänster som ska provas, i den ordning du väljer dem. Nominatim (OpenStreetMap) fungerar över hela världen; US Census (US Census Bureau) täcker bara adresser i USA. Välj även US Census för att använda den. Om ingen väljs används Nominatim.",
   "New Record Defaults": "Standardvärden för nya poster",
   "This finds map coordinates for every family that is missing them, using the geocoding services chosen in Map Settings. It works through the families in batches of 50; a batch takes about a minute with one geocoding service and longer with more. You can keep this page open while it runs. Continue?": "Detta hittar kartkoordinater för varje familj som saknar dem, med de geokodningstjänster som valts i Kartinställningar. Familjerna bearbetas i omgångar om 50; en omgång tar cirka en minut med en geokodningstjänst och längre med fler. Du kan ha den här sidan öppen medan det pågår. Fortsätta?",
   "Used for new records and for geocoding when a record has no country.": "Används för nya poster och för geokodning när en post saknar land.",

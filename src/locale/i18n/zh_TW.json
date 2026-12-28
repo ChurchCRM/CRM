@@ -3866,7 +3866,6 @@
   "Spouse Role": "配偶角色",
   "Select at least one classification to include in the directory.": "請至少選擇一個分類以納入通訊錄。",
   "Geocoding services": "地理編碼服務",
-  "Geocoding services to try, in the order you pick them. Nominatim (OpenStreetMap) works worldwide; US Census (US Census Bureau) covers United States addresses only. Pick US Census as well to use it. If none is picked, Nominatim is used.": "按您選擇的順序依次嘗試的地理編碼服務。Nominatim（OpenStreetMap）適用於全球；US Census（美國人口普查局）僅涵蓋美國地址。如需使用，請同時選擇 US Census。若未選擇任何服務，則使用 Nominatim。",
   "New Record Defaults": "新記錄預設值",
   "This finds map coordinates for every family that is missing them, using the geocoding services chosen in Map Settings. It works through the families in batches of 50; a batch takes about a minute with one geocoding service and longer with more. You can keep this page open while it runs. Continue?": "這將使用地圖設定中所選的地理編碼服務，為每個缺少地圖座標的家庭查詢座標。系統每批處理 50 個家庭；使用一個地理編碼服務時每批約需一分鐘，服務越多耗時越長。執行期間您可以保持此頁面開啟。是否繼續？",
   "Used for new records and for geocoding when a record has no country.": "用於新記錄，以及記錄沒有國家時的地理編碼。",

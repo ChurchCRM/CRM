@@ -3866,7 +3866,6 @@
   "Spouse Role": "Vai trò vợ/chồng",
   "Select at least one classification to include in the directory.": "Chọn ít nhất một phân loại để đưa vào danh bạ.",
   "Geocoding services": "Dịch vụ định vị địa lý",
-  "Geocoding services to try, in the order you pick them. Nominatim (OpenStreetMap) works worldwide; US Census (US Census Bureau) covers United States addresses only. Pick US Census as well to use it. If none is picked, Nominatim is used.": "Các dịch vụ định vị địa lý sẽ thử, theo thứ tự bạn chọn. Nominatim (OpenStreetMap) hoạt động trên toàn thế giới; US Census (US Census Bureau) chỉ bao gồm địa chỉ tại Hoa Kỳ. Hãy chọn thêm US Census để sử dụng. Nếu không chọn dịch vụ nào, Nominatim sẽ được dùng.",
   "New Record Defaults": "Mặc định cho hồ sơ mới",
   "This finds map coordinates for every family that is missing them, using the geocoding services chosen in Map Settings. It works through the families in batches of 50; a batch takes about a minute with one geocoding service and longer with more. You can keep this page open while it runs. Continue?": "Chức năng này tìm tọa độ bản đồ cho mọi gia đình chưa có, bằng các dịch vụ định vị địa lý đã chọn trong Cài đặt bản đồ. Hệ thống xử lý theo từng đợt 50 gia đình; mỗi đợt mất khoảng một phút với một dịch vụ và lâu hơn nếu dùng nhiều dịch vụ. Bạn có thể để trang này mở trong khi chạy. Tiếp tục?",
   "Used for new records and for geocoding when a record has no country.": "Dùng cho hồ sơ mới và cho việc định vị địa lý khi hồ sơ không có quốc gia.",
