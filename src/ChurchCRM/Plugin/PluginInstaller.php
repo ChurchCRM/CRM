@@ -849,7 +849,7 @@ HTACCESS;
         try {
             $manifest = json_decode((string) file_get_contents($manifestPath), true, 32);
         } catch (\Throwable $e) {
-            throw new \RuntimeException('Plugin manifest is not valid JSON: ' . $e->getMessage());
+            throw new \RuntimeException('Plugin manifest is not valid JSON: ' . $e->getMessage(), previous: $e);
         }
 
         if (!is_array($manifest)) {
@@ -949,7 +949,7 @@ HTACCESS;
             throw new \RuntimeException('Zip entry is a hidden file: ' . $name);
         }
 
-        $ext = strtolower((string) pathinfo($basename, PATHINFO_EXTENSION));
+        $ext = strtolower(pathinfo($basename, PATHINFO_EXTENSION));
         if ($ext === '') {
             // Allow extension-less LICENSE / README / Makefile style files.
             if (in_array(strtoupper($basename), ['LICENSE', 'README', 'CHANGELOG', 'NOTICE'], true)) {

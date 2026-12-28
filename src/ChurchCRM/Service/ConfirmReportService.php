@@ -143,7 +143,8 @@ class ConfirmReportService
                 $sentCount++;
             } else {
                 LoggerUtils::getAppLogger()->error(
-                    'ConfirmReportService email error for family "' . $famName . '": ' . $mail->getError()
+                    'ConfirmReportService email error',
+                    ['family' => $famName, 'error' => $mail->getError()]
                 );
                 $failedFamilies[] = $famName;
             }

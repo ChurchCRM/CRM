@@ -47,11 +47,13 @@ function ValidateNewPassword() {
 // cannot score above Weak, whatever characters it contains.
 function PasswordStrength(password, minLength) {
   var configuredMin = Number.isInteger(minLength) && minLength > 0 ? minLength : GetMinPasswordLength();
+  // Count characters as the server does; .length counts an emoji as two.
+  var characterCount = Array.from(password).length;
   var points = 0;
-  if (password.length >= configuredMin) {
+  if (characterCount >= configuredMin) {
     points += 1;
   }
-  if (password.length >= configuredMin + 4) {
+  if (characterCount >= configuredMin + 4) {
     points += 1;
   }
   if (/[a-z]/.test(password) && /[A-Z]/.test(password)) {
@@ -63,7 +65,7 @@ function PasswordStrength(password, minLength) {
   if (/[^A-Za-z0-9]/.test(password)) {
     points += 1;
   }
-  if (password.length < configuredMin) {
+  if (characterCount < configuredMin) {
     points = Math.min(points, 1);
   }
   var level = password === "" ? 0 : Math.min(Math.max(points, 1), 4);

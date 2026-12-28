@@ -7,8 +7,6 @@ use ChurchCRM\model\ChurchCRM\User;
 use Exception;
 
 /**
- * AuthService
- *
  * Centralized authentication and authorization service for ChurchCRM.
  * Provides static methods for common authorization checks.
  */
@@ -67,6 +65,7 @@ class AuthService
         return match ($role) {
             'bManageGroups' => $currentUser->isManageGroupsEnabled(),
             'bFinance' => $currentUser->isFinanceEnabled(),
+            'financeSettings' => $currentUser->isManageFinanceSettingsEnabled(),
             'bAdmin' => $currentUser->isAdmin(),
             default => false,
         };

@@ -408,7 +408,7 @@ final class LiveSchemaSetAside
             $this->connection->exec('DROP TABLE ' . self::quote(self::STATE));
         } catch (\Throwable $e) {
             // The restore is kept; the next page load drops what is left.
-            LoggerUtils::getAppLogger()->warning('Could not drop the set-aside schema yet: ' . $e->getMessage());
+            LoggerUtils::getAppLogger()->warning('Could not drop the set-aside schema yet', ['exception' => $e]);
         }
     }
 

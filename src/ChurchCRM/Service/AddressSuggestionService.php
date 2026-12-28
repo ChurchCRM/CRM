@@ -299,7 +299,7 @@ class AddressSuggestionService
             'type'     => $isFamily ? 'family' : 'person',
             'recordId' => $record->getId(),
             'name'     => $isFamily ? (string) $record->getName() : $record->getFullName(),
-            'address'  => (string) $record->getAddress(),
+            'address'  => $record->getAddress(),
             'url'      => SystemURLs::getRootPath() . ($isFamily ? '/people/family/' : '/people/view/') . $record->getId(),
             'provider' => $suggestion->getProvider(),
             'changes'  => $changes,
