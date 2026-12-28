@@ -8674,5 +8674,18 @@
   "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "Hoe ver vooruit aankomende gebeurtenissen worden opgenomen. Onbeperkt verwijdert de einddatum. Geldt alleen wanneer het verzoek om de openbare agenda-feed start, end en max weglaat.",
   "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "Hoe ver terug eerdere gebeurtenissen worden opgenomen. Onbeperkt verwijdert de begindatum. Geldt alleen wanneer het verzoek om de openbare agenda-feed start, end en max weglaat.",
   "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "Maximaal aantal gebeurtenissen dat wordt geretourneerd. Onbeperkt verwijdert de limiet voor het aantal gebeurtenissen. Geldt alleen wanneer het verzoek om de openbare agenda-feed start, end en max weglaat.",
-  "Unlimited": "Onbeperkt"
+  "Unlimited": "Onbeperkt",
+  "Choose whether row {{row}} is the same person": "Kies of rij {{row}} dezelfde persoon is",
+  "Cloud backups, plugin installs, Mailchimp and some upgrades will not work until your web host enables the cURL PHP extension.": "Cloudback-ups, plugin-installaties, Mailchimp en sommige upgrades werken niet totdat uw webhost de cURL PHP-extensie inschakelt.",
+  "Exports people and families to CSV.": "Exporteert personen en gezinnen naar CSV.",
+  "Geocoding services to try, in the order you pick them. Nominatim (OpenStreetMap) works worldwide; US Census (US Census Bureau) covers United States addresses only. Pick US Census as well to use it. If none is picked, Nominatim is used. Street addresses are sent to these services.": "Geocoderingsdiensten om te proberen, in de volgorde die u kiest. Nominatim (OpenStreetMap) werkt wereldwijd; US Census (US Census Bureau) dekt alleen adressen in de Verenigde Staten. Kies ook US Census om deze te gebruiken. Als er geen is gekozen, wordt Nominatim gebruikt. Straatadressen worden naar deze diensten gestuurd.",
+  "Map Tile Server": "Kaarttegelserver",
+  "Only the note author may change whether it is private.": "Alleen de auteur van de notitie mag wijzigen of deze privé is.",
+  "People: Export": "Personen: Exporteren",
+  "Report a map issue": "Een kaartprobleem melden",
+  "Same person (CSV row {{row}})": "Dezelfde persoon (CSV-rij {{row}})",
+  "Separate people": "Aparte personen",
+  "The database server is not answering. If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own. If this keeps happening, ask your web host to check the database server.": "De databaseserver reageert niet. Als ChurchCRM eerder werkte, wordt de server hoogstwaarschijnlijk opnieuw opgestart en probeert deze pagina het automatisch opnieuw. Als dit blijft gebeuren, vraag uw webhost om de databaseserver te controleren.",
+  "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "Het duplicaat schreef privénotities en de aanmelding van het bewaarde record zou deze kunnen lezen. Vraag de Eigenaar om deze records samen te voegen.",
+  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "Waar kaartafbeeldingen vandaan komen. Gebruik een op OpenStreetMap gebaseerd kaarttegelserveradres dat {z}, {x} en {y} bevat."
 }

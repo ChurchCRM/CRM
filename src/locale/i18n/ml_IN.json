@@ -8674,5 +8674,18 @@
   "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "വരാനിരിക്കുന്ന ഇവന്റുകൾ എത്രത്തോളം മുന്നോട്ട് വരെ ഉൾപ്പെടുത്തണം. പരിധി ഇല്ല എന്നത് അവസാന തീയതി നീക്കം ചെയ്യുന്നു. പൊതു ഫീഡ് അഭ്യർത്ഥനയിൽ start, end, max എന്നിവ ഒഴിവാക്കുമ്പോൾ മാത്രമേ ഇത് ബാധകമാകൂ.",
   "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "കഴിഞ്ഞ ഇവന്റുകൾ എത്രത്തോളം പിന്നോട്ട് വരെ ഉൾപ്പെടുത്തണം. പരിധി ഇല്ല എന്നത് ആരംഭ തീയതി നീക്കം ചെയ്യുന്നു. പൊതു ഫീഡ് അഭ്യർത്ഥനയിൽ start, end, max എന്നിവ ഒഴിവാക്കുമ്പോൾ മാത്രമേ ഇത് ബാധകമാകൂ.",
   "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "തിരികെ നൽകേണ്ട പരമാവധി ഇവന്റുകൾ. പരിധി ഇല്ല എന്നത് ഇവന്റുകളുടെ പരിധി നീക്കം ചെയ്യുന്നു. പൊതു ഫീഡ് അഭ്യർത്ഥനയിൽ start, end, max എന്നിവ ഒഴിവാക്കുമ്പോൾ മാത്രമേ ഇത് ബാധകമാകൂ.",
-  "Unlimited": "പരിധി ഇല്ല"
+  "Unlimited": "പരിധി ഇല്ല",
+  "Choose whether row {{row}} is the same person": "{{row}} വരി ഒരേ വ്യക്തിയാണോ എന്ന് തിരഞ്ഞെടുക്കുക",
+  "Cloud backups, plugin installs, Mailchimp and some upgrades will not work until your web host enables the cURL PHP extension.": "നിങ്ങളുടെ വെബ് ഹോസ്റ്റ് cURL PHP എക്സ്റ്റൻഷൻ പ്രവർത്തനക്ഷമമാക്കുന്നതുവരെ ക്ലൗഡ് ബാക്കപ്പുകൾ, പ്ലഗിൻ ഇൻസ്റ്റാളുകൾ, Mailchimp, ചില അപ്‌ഗ്രേഡുകൾ എന്നിവ പ്രവർത്തിക്കില്ല.",
+  "Exports people and families to CSV.": "ആളുകളെയും കുടുംബങ്ങളെയും CSV-ലേക്ക് കയറ്റുമതി ചെയ്യുന്നു.",
+  "Geocoding services to try, in the order you pick them. Nominatim (OpenStreetMap) works worldwide; US Census (US Census Bureau) covers United States addresses only. Pick US Census as well to use it. If none is picked, Nominatim is used. Street addresses are sent to these services.": "നിങ്ങൾ തിരഞ്ഞെടുക്കുന്ന ക്രമത്തിൽ പരീക്ഷിക്കേണ്ട ജിയോകോഡിംഗ് സേവനങ്ങൾ. Nominatim (OpenStreetMap) ലോകമെമ്പാടും പ്രവർത്തിക്കുന്നു; US Census (US Census Bureau) യുണൈറ്റഡ് സ്റ്റേറ്റ്സ് വിലാസങ്ങൾ മാത്രം ഉൾക്കൊള്ളുന്നു. അത് ഉപയോഗിക്കാൻ US Census കൂടി തിരഞ്ഞെടുക്കുക. ഒന്നും തിരഞ്ഞെടുത്തിട്ടില്ലെങ്കിൽ, Nominatim ഉപയോഗിക്കും. തെരുവ് വിലാസങ്ങൾ ഈ സേവനങ്ങളിലേക്ക് അയയ്ക്കുന്നു.",
+  "Map Tile Server": "മാപ്പ് ടൈൽ സെർവർ",
+  "Only the note author may change whether it is private.": "അത് സ്വകാര്യമാണോ എന്ന് മാറ്റാൻ കുറിപ്പിന്റെ രചയിതാവിന് മാത്രമേ കഴിയൂ.",
+  "People: Export": "ആളുകൾ: കയറ്റുമതി",
+  "Report a map issue": "മാപ്പ് പ്രശ്നം റിപ്പോർട്ട് ചെയ്യുക",
+  "Same person (CSV row {{row}})": "ഒരേ വ്യക്തി (CSV വരി {{row}})",
+  "Separate people": "വേറെ വേറെ ആളുകൾ",
+  "The database server is not answering. If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own. If this keeps happening, ask your web host to check the database server.": "ഡാറ്റാബേസ് സെർവർ പ്രതികരിക്കുന്നില്ല. ChurchCRM മുമ്പ് പ്രവർത്തിച്ചിരുന്നെങ്കിൽ, സെർവർ മിക്കവാറും പുനരാരംഭിക്കുകയായിരിക്കും, ഈ പേജ് സ്വയം വീണ്ടും ശ്രമിക്കും. ഇത് തുടരുകയാണെങ്കിൽ, ഡാറ്റാബേസ് സെർവർ പരിശോധിക്കാൻ നിങ്ങളുടെ വെബ് ഹോസ്റ്റിനോട് ആവശ്യപ്പെടുക.",
+  "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "തനിപ്പകർപ്പ് സ്വകാര്യ കുറിപ്പുകൾ എഴുതി, സൂക്ഷിക്കുന്ന രേഖയുടെ ലോഗിൻ അവ വായിക്കാൻ കഴിയും. ഈ രേഖകൾ ലയിപ്പിക്കാൻ ഉടമയോട് ആവശ്യപ്പെടുക.",
+  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "മാപ്പ് ചിത്രങ്ങൾ എവിടെ നിന്ന് വരുന്നു. {z}, {x}, {y} എന്നിവ അടങ്ങിയ OpenStreetMap അടിസ്ഥാനമാക്കിയുള്ള ടൈൽ സെർവർ വിലാസം ഉപയോഗിക്കുക."
 }

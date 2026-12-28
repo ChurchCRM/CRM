@@ -8674,5 +8674,18 @@
   "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "Cuánto hacia adelante incluir los próximos eventos. Sin límite elimina la fecha de fin. Solo se aplica cuando la solicitud de la fuente pública omite start, end y max.",
   "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "Cuánto hacia atrás incluir los eventos pasados. Sin límite elimina la fecha de inicio. Solo se aplica cuando la solicitud de la fuente pública omite start, end y max.",
   "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "Máximo de eventos a devolver. Sin límite elimina el límite de eventos. Solo se aplica cuando la solicitud de la fuente pública omite start, end y max.",
-  "Unlimited": "Sin límite"
+  "Unlimited": "Sin límite",
+  "Choose whether row {{row}} is the same person": "Elige si la fila {{row}} es la misma persona",
+  "Cloud backups, plugin installs, Mailchimp and some upgrades will not work until your web host enables the cURL PHP extension.": "Los respaldos en la nube, la instalación de complementos, Mailchimp y algunas actualizaciones no funcionarán hasta que tu proveedor de alojamiento web active la extensión cURL de PHP.",
+  "Exports people and families to CSV.": "Exporta personas y familias a CSV.",
+  "Geocoding services to try, in the order you pick them. Nominatim (OpenStreetMap) works worldwide; US Census (US Census Bureau) covers United States addresses only. Pick US Census as well to use it. If none is picked, Nominatim is used. Street addresses are sent to these services.": "Servicios de geocodificación que se probarán, en el orden que elijas. Nominatim (OpenStreetMap) funciona en todo el mundo; US Census (US Census Bureau) cubre solo direcciones de Estados Unidos. Elige también US Census para usarlo. Si no se elige ninguno, se usa Nominatim. Las direcciones postales se envían a estos servicios.",
+  "Map Tile Server": "Servidor de teselas de mapa",
+  "Only the note author may change whether it is private.": "Solo el autor de la nota puede cambiar si es privada.",
+  "People: Export": "Personas: Exportar",
+  "Report a map issue": "Informar de un problema en el mapa",
+  "Same person (CSV row {{row}})": "La misma persona (fila {{row}} de CSV)",
+  "Separate people": "Personas separadas",
+  "The database server is not answering. If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own. If this keeps happening, ask your web host to check the database server.": "El servidor de base de datos no responde. Si ChurchCRM funcionaba antes, lo más probable es que el servidor se esté reiniciando, y esta página lo intentará de nuevo por sí sola. Si esto sigue ocurriendo, pide a tu proveedor de alojamiento web que compruebe el servidor de base de datos.",
+  "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "El duplicado escribió notas privadas, y el inicio de sesión del registro conservado podría leerlas. Pide al Propietario que fusione estos registros.",
+  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "De dónde proceden las imágenes del mapa. Utiliza una dirección de servidor de teselas basada en OpenStreetMap que contenga {z}, {x} y {y}."
 }
