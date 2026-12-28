@@ -14,6 +14,7 @@ use ChurchCRM\Emails\users\RolesChangedEmail;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PersonSigninQuery;
 use ChurchCRM\model\ChurchCRM\RoleAudit;
+use ChurchCRM\model\ChurchCRM\RoleAuditQuery;
 use ChurchCRM\model\ChurchCRM\RoleQuery;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserConfigQuery;
@@ -83,6 +84,64 @@ final class UserRoleService
         }
 
         return $catalog;
+    }
+
+    /**
+     * @param list<string> $roleKeys
+     *
+     * @return array<string, array{actor: string, time: ?string}>
+     */
+    public function assignmentDetails(int $userId, array $roleKeys): array
+    {
+        if ($roleKeys === []) {
+            return [];
+        }
+
+        $pending = array_fill_keys($roleKeys, true);
+        $grants = [];
+        $actorIds = [];
+        $events = RoleAuditQuery::create()
+            ->filterBySubjectUserId($userId)
+            ->filterByAction(['role.assigned', 'role.revoked'])
+            ->orderById(Criteria::DESC)
+            ->find();
+        foreach ($events as $event) {
+            $detail = (string) $event->getDetail();
+            $decoded = json_decode($detail, true);
+            $key = $decoded['role'] ?? $detail;
+            if (!is_string($key) || !isset($pending[$key])) {
+                continue;
+            }
+
+            unset($pending[$key]);
+            if ($event->getAction() === 'role.assigned') {
+                $grants[$key] = $event;
+                if ($event->getActorUserId() !== null) {
+                    $actorIds[(int) $event->getActorUserId()] = true;
+                }
+            }
+            if ($pending === []) {
+                break;
+            }
+        }
+
+        $names = [];
+        if ($actorIds !== []) {
+            foreach (PersonQuery::create()->filterById(array_keys($actorIds))->find() as $person) {
+                $names[(int) $person->getId()] = $person->getFullName();
+            }
+        }
+
+        $format = SystemConfig::getValue('sDateTimeFormat');
+
+        return array_map(static function (RoleAudit $grant) use ($names, $format): array {
+            $id = $grant->getActorUserId();
+
+            return [
+                'actor' => $id === null ? gettext('Unknown') : ($names[(int) $id] ?? sprintf(gettext('User %d'), $id)),
+                'time' => $grant->getTime($format),
+            ];
+        }, $grants);
     }
 
     /**
