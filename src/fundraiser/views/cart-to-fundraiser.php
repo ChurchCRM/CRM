@@ -36,6 +36,13 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <tr>
                   <td>
                     <a href="<?= $person->getViewURI() ?>"><?= InputUtils::escapeHTML($person->getFullName()) ?></a>
+                    <?php if ($person->isDeceased()): ?>
+                      <span class="badge bg-secondary-lt text-secondary ms-2"><i class="fa-solid fa-cross me-1"></i><?= gettext('Deceased') ?></span>
+                    <?php elseif (!$person->isActive()): ?>
+                      <span class="badge bg-secondary-lt text-secondary ms-2"><i class="fa-solid fa-user-slash me-1"></i><?= gettext('Inactive') ?></span>
+                    <?php elseif ($person->getFamily()?->isActive() === false): ?>
+                      <span class="badge bg-secondary-lt text-secondary ms-2"><i class="fa-solid fa-user-slash me-1"></i><?= gettext('This Family is Inactive') ?></span>
+                    <?php endif; ?>
                   </td>
                 </tr>
               <?php endforeach; ?>

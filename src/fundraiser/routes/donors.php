@@ -5,6 +5,7 @@ use ChurchCRM\model\ChurchCRM\DonatedItemQuery;
 use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
 use ChurchCRM\Service\FundRaiserService;
 use ChurchCRM\view\PageHeader;
+use Propel\Runtime\Propel;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\PhpRenderer;
@@ -50,15 +51,22 @@ $app->post('/{fundraiserId}/donors', function (Request $request, Response $respo
 
     $_SESSION['iCurrentFundraiser'] = $fundraiserId;
 
-    // Everyone listed as the donor of an item in this fundraiser
-    $donorIds = [];
-    foreach (DonatedItemQuery::create()->filterByFrId($fundraiserId)->orderByDonorId()->find() as $donatedItem) {
-        if ($donatedItem->getDonorId() !== null) {
-            $donorIds[] = $donatedItem->getDonorId();
+    $con = Propel::getWriteConnection('default');
+    $con->transaction(function () use ($fundraiserId, $con): void {
+        if (!FundRaiserService::lockForPaddleChange($fundraiserId, $con)) {
+            return;
         }
-    }
 
-    (new FundRaiserService())->addBuyers($fundraiserId, $donorIds);
+        // Everyone listed as the donor of an item in this fundraiser
+        $donorIds = [];
+        foreach (DonatedItemQuery::create()->filterByFrId($fundraiserId)->orderByDonorId()->find($con) as $donatedItem) {
+            if ($donatedItem->getDonorId() !== null) {
+                $donorIds[] = $donatedItem->getDonorId();
+            }
+        }
+
+        (new FundRaiserService())->addBuyers($fundraiserId, $donorIds);
+    });
 
     return $response
         ->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/' . $fundraiserId . '/paddle-numbers')
