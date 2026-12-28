@@ -8685,5 +8685,10 @@
   "Same person (CSV row {{row}})": "Aynı kişi (CSV satırı {{row}})",
   "Separate people": "Ayrı kişiler",
   "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "Yinelenen kayıt özel notlar yazdı ve tutulan kaydın oturumu bunları okuyabilecekti. Sahip'ten bu kayıtları birleştirmesini isteyin.",
-  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "Harita görüntülerinin geldiği yer. {z}, {x} ve {y} içeren, OpenStreetMap tabanlı bir döşeme sunucusu adresi kullanın."
+  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "Harita görüntülerinin geldiği yer. {z}, {x} ve {y} içeren, OpenStreetMap tabanlı bir döşeme sunucusu adresi kullanın.",
+  "Email: Log": "E-posta: Günlük",
+  "If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own.": "ChurchCRM daha önce çalışıyorsa, sunucu büyük olasılıkla yeniden başlatılıyordur ve bu sayfa kendi kendine yeniden dener.",
+  "If this keeps happening, ask your web host to check the database server.": "Bu devam ederse, web barındırıcınızdan veritabanı sunucusunu kontrol etmesini isteyin.",
+  "Reads every email ChurchCRM sent, whoever sent it.": "ChurchCRM'in gönderdiği her e-postayı, kim göndermiş olursa olsun okur.",
+  "The database server is not answering.": "Veritabanı sunucusu yanıt vermiyor."
 }

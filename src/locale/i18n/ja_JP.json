@@ -8625,5 +8625,10 @@
   "Same person (CSV row {{row}})": "同じ人物 (CSV 行 {{row}})",
   "Separate people": "別の人物",
   "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "重複した人物がプライベートメモを書いており、保持されるレコードのログインでそれらを読むことができるようになります。所有者にこれらのレコードの統合を依頼してください。",
-  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "地図画像の取得元。{z}、{x}、{y} を含む OpenStreetMap ベースのタイルサーバーのアドレスを使用してください。"
+  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "地図画像の取得元。{z}、{x}、{y} を含む OpenStreetMap ベースのタイルサーバーのアドレスを使用してください。",
+  "Email: Log": "メール：記録",
+  "If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own.": "ChurchCRM が以前は機能していた場合、サーバーは再起動中である可能性が高く、このページは自動的に再試行します。",
+  "If this keeps happening, ask your web host to check the database server.": "これが続く場合は、ウェブホストにデータベースサーバーの確認を依頼してください。",
+  "Reads every email ChurchCRM sent, whoever sent it.": "送信者が誰であっても、ChurchCRM が送信したすべてのメールを読み取ります。",
+  "The database server is not answering.": "データベースサーバーが応答していません。"
 }
