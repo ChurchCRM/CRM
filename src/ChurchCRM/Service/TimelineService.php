@@ -259,6 +259,9 @@ class TimelineService
             $item['isPrivate'] = true;
         }
 
+        // "Read more" needs the id even when the viewer has no delete link
+        $item['noteId'] = $dbNote->getId();
+
         return $item;
     }
 
