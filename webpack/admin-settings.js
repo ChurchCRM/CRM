@@ -1,27 +1,22 @@
-const CALENDAR_PALETTES = {
-  forma: ["blue", "green", "purple", "red"],
-  breezy: ["amber", "emerald", "indigo", "rose"],
-  monarch: ["blue", "green", "purple", "red", "yellow"],
-  pulse: ["blue", "green", "purple", "red"],
-  classic: [],
-};
-
-function wireCalendarThemeColors() {
-  const themeSelect = document.querySelector('#calendarSettings select[name="sCalendarTheme"]');
-  const colorSelect = document.querySelector('#calendarSettings select[name="sCalendarColor"]');
+function wireCalendarThemeColors(panel) {
+  const palettes = JSON.parse(panel.dataset.palettes);
+  const themeSelect = panel.querySelector('select[name="sCalendarTheme"]');
+  const colorSelect = panel.querySelector('select[name="sCalendarColor"]');
   if (!themeSelect || !colorSelect) {
     return;
   }
 
   const sync = (persistFallback) => {
-    const allowed = CALENDAR_PALETTES[themeSelect.value] || CALENDAR_PALETTES.forma;
+    const allowed = palettes[themeSelect.value] || palettes.forma;
     colorSelect.disabled = allowed.length === 0;
     Array.from(colorSelect.options).forEach((option) => {
       const valid = allowed.includes(option.value);
       option.hidden = !valid;
       option.disabled = !valid;
     });
-    if (allowed.length > 0 && !allowed.includes(colorSelect.value)) {
+    if (allowed.length === 0) {
+      colorSelect.selectedIndex = -1;
+    } else if (!allowed.includes(colorSelect.value)) {
       colorSelect.value = allowed[0];
       if (persistFallback) {
         colorSelect.dispatchEvent(new Event("change", { bubbles: true }));

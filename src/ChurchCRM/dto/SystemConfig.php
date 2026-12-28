@@ -19,52 +19,11 @@ class   SystemConfig
     private const string RECEIPT_CLOSING = 'Sincerely';
 
     /**
-     * Whole-number ranges for the public calendar feed settings (#13296).
-     * The config API rejects values outside these ranges and the settings
-     * panel renders them as the controls' min, max and step, so the two
-     * stay in agreement. 0 always means unbounded: no lower bound, no
-     * upper bound, and (for the event cap) no limit.
-     *
-     * @var array<string, array{0: int, 1: int}>
-     */
-    private const WHOLE_NUMBER_RANGES = [
-        'iCalendarFeedMonthsBack'  => [0, 120],
-        'iCalendarFeedMonthsAhead' => [0, 120],
-        'iCalendarFeedMaxEvents'   => [0, 10000],
-    ];
-
-    /**
-     * The whole-number range for a setting, or null when it has none.
-     *
-     * @return array{0: int, 1: int}|null
-     */
-    public static function wholeNumberRange(string $name): ?array
-    {
-        return self::WHOLE_NUMBER_RANGES[$name] ?? null;
-    }
-
-    /**
-     * Why a value is not a whole number inside the setting's range, or
-     * null when the value is acceptable (or the setting has no range).
-     */
-    public static function rangedWholeNumberError(string $name, mixed $value): ?string
-    {
-        $range = self::wholeNumberRange($name);
-        if ($range === null) {
-            return null;
-        }
-        $text = is_int($value) ? (string) $value : trim((string) (is_scalar($value) ? $value : ''));
-        if (!preg_match('/^\d+$/', $text) || (int) $text < $range[0] || (int) $text > $range[1]) {
-            return sprintf(gettext('Enter a whole number from %1$d to %2$d.'), $range[0], $range[1]);
-        }
-
-        return null;
-    }
-
-    /**
      * @var \ChurchCRM\model\ChurchCRM\Config[]|null
      */
     private static ?array $configs = null;
+
+    public const array CALENDAR_FEED_SETTINGS = ['iCalendarFeedMonthsBack', 'iCalendarFeedMonthsAhead', 'iCalendarFeedMaxEvents'];
 
     private static function getSupportedLocales(): array
     {
@@ -180,6 +139,11 @@ class   SystemConfig
      */
     private static function buildConfigs(): array
     {
+        $calendarViews = json_encode(['Choices' => [gettext('Month') . ':dayGridMonth', gettext('Week') . ':timeGridWeek', gettext('Day') . ':timeGridDay', gettext('Agenda') . ':listMonth']]);
+        $unlimited = gettext('Unlimited') . ':0';
+        $feedMonths = json_encode(['Choices' => [$unlimited, '1', '3', '6', '12', '24', '36']]);
+        $feedEvents = json_encode(['Choices' => [$unlimited, '100', '250', '500', '1000', '2500', '5000', '10000']]);
+
         return [
             'sLogLevel'                            => new ConfigItem('sLogLevel', 'choice', '200', gettext('Event Log severity to write, used by ORM and App Logs'), '', json_encode(SystemConfig::getMonoLogLevels())),
             'sDirClassifications'                  => new ConfigItem('sDirClassifications', 'text', '1,2,4,5', gettext('Include only these classifications in the directory, comma separated')),
@@ -209,10 +173,10 @@ class   SystemConfig
             'iFYMonth'                             => new ConfigItem('iFYMonth', 'choice', '1', gettext('The month that starts your organization\'s fiscal year'), '', json_encode(SystemConfig::getMonthChoices())),
             'iMaxTaxYears'                         => new ConfigItem('iMaxTaxYears', 'number', '5', gettext('Maximum number of tax year documents to show per family profile (0 = no limit)')),
             'iMapZoom'                             => new ConfigItem('iMapZoom', 'choice', '10', gettext('Initial zoom level when opening the map'), '', json_encode(SystemConfig::getMapZoomChoices())),
-            'sCalendarDefaultView'                 => new ConfigItem('sCalendarDefaultView', 'choice', 'dayGridMonth', gettext('Default calendar view on desktop'), '', json_encode(['Choices' => [gettext('Month') . ':dayGridMonth', gettext('Week') . ':timeGridWeek', gettext('Day') . ':timeGridDay', gettext('Agenda') . ':listMonth']])),
-            'sCalendarMobileDefaultView'            => new ConfigItem('sCalendarMobileDefaultView', 'choice', 'listMonth', gettext('Default calendar view on phones'), '', json_encode(['Choices' => [gettext('Month') . ':dayGridMonth', gettext('Week') . ':timeGridWeek', gettext('Day') . ':timeGridDay', gettext('Agenda') . ':listMonth']])),
-            'sCalendarTheme'                       => new ConfigItem('sCalendarTheme', 'choice', 'forma', gettext('Built-in FullCalendar visual style'), '', json_encode(['Choices' => [gettext('Forma') . ':forma', gettext('Classic') . ':classic', gettext('Breezy') . ':breezy', gettext('Monarch') . ':monarch', gettext('Pulse') . ':pulse']])),
-            'sCalendarColor'                       => new ConfigItem('sCalendarColor', 'choice', 'blue', gettext('Calendar theme colour palette'), '', json_encode(\ChurchCRM\Service\CalendarTheme::colorChoices())),
+            'sCalendarDefaultView'                 => new ConfigItem('sCalendarDefaultView', 'choice', 'dayGridMonth', gettext('Default calendar view on desktop'), '', $calendarViews),
+            'sCalendarMobileDefaultView'            => new ConfigItem('sCalendarMobileDefaultView', 'choice', 'listMonth', gettext('Default calendar view on phones'), '', $calendarViews),
+            'sCalendarTheme'                       => new ConfigItem('sCalendarTheme', 'choice', 'forma', gettext('Calendar Style'), '', json_encode(['Choices' => [gettext('Forma') . ':forma', gettext('Classic') . ':classic', gettext('Breezy') . ':breezy', gettext('Monarch') . ':monarch', gettext('Pulse') . ':pulse']])),
+            'sCalendarColor'                       => new ConfigItem('sCalendarColor', 'choice', 'blue', gettext('Color'), '', json_encode(\ChurchCRM\Service\CalendarTheme::colorChoices())),
             'sCalendarPrintView'                   => new ConfigItem('sCalendarPrintView', 'choice', 'current', gettext('View used when printing the calendar'), '', json_encode(['Choices' => [gettext('Current View') . ':current', gettext('Month') . ':dayGridMonth', gettext('Week') . ':timeGridWeek', gettext('Agenda') . ':listMonth']])),
             'sCalendarPrintStyle'                  => new ConfigItem('sCalendarPrintStyle', 'choice', 'standard', gettext('Print layout density'), '', json_encode(['Choices' => [gettext('Standard') . ':standard', gettext('Compact') . ':compact']])),
             'iChurchLatitude'                      => new ConfigItem('iChurchLatitude', 'number', '', ''),
@@ -350,9 +314,9 @@ class   SystemConfig
             'bCalendarStrictMonth'                 => new ConfigItem('bCalendarStrictMonth', 'boolean', '0', gettext('Leave out the days of the previous and next months from the month view.')),
             'bCalendarStrictPrint'                 => new ConfigItem('bCalendarStrictPrint', 'boolean', '0', gettext('Leave out the days of the previous and next months when a calendar is printed.')),
             'bEnableExternalCalendarAPI'           => new ConfigItem('bEnableExternalCalendarAPI', 'boolean', '0', gettext('Allow unauthenticated reads of events from the external calendar API')),
-            'iCalendarFeedMonthsBack'              => new ConfigItem('iCalendarFeedMonthsBack', 'number', '1', gettext('Months of past events included in the public external calendar feed. A whole number from 0 to 120. This setting applies only when the request passes none of start, end, and max. The shipped default is 1; 0 includes past events without a lower bound.')),
-            'iCalendarFeedMonthsAhead'             => new ConfigItem('iCalendarFeedMonthsAhead', 'number', '12', gettext('Months of upcoming events included in the public external calendar feed. A whole number from 0 to 120. This setting applies only when the request passes none of start, end, and max. The shipped default is 12; 0 includes upcoming events without an upper bound.')),
-            'iCalendarFeedMaxEvents'               => new ConfigItem('iCalendarFeedMaxEvents', 'number', '1000', gettext('Maximum number of events returned by the public external calendar feed. A whole number from 0 to 10000. This setting applies only when the request passes none of start, end, and max. The shipped default is 1000; 0 disables the limit, so the feed has no cap.')),
+            'iCalendarFeedMonthsBack'              => new ConfigItem('iCalendarFeedMonthsBack', 'choice', '1', gettext('How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.'), '', $feedMonths),
+            'iCalendarFeedMonthsAhead'             => new ConfigItem('iCalendarFeedMonthsAhead', 'choice', '12', gettext('How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.'), '', $feedMonths),
+            'iCalendarFeedMaxEvents'               => new ConfigItem('iCalendarFeedMaxEvents', 'choice', '1000', gettext('Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.'), '', $feedEvents),
             'sCalendarEmbedOrigins'                => new ConfigItem('sCalendarEmbedOrigins', 'text', '*', gettext('Space-separated list of origins allowed to embed the public external calendar page in an <iframe> (CSP frame-ancestors). Default "*" allows any origin. Restrict to specific origins for tighter security, e.g. "https://mysite.org https://embed.example.com".')),
             
             'sNewPersonNotificationRecipientIDs'   => new ConfigItem('sNewPersonNotificationRecipientIDs', 'text', '', gettext('People to notify when a new family or person is added')),
@@ -424,6 +388,7 @@ class   SystemConfig
 
             'sTelemetryLevel'                      => new ConfigItem('sTelemetryLevel', 'choice', '', gettext('ChurchCRM sends the project one small report a day, plus a note when an install, an upgrade or an error happens. It is about the software, never your people, your giving or your church.'), '', json_encode(self::getTelemetryLevelChoices())),
             'sInstallDataProfile'                  => new ConfigItem('sInstallDataProfile', 'choice', 'production', '', '', json_encode(['production' => 'production', 'demo' => 'demo', 'test' => 'test'])),
+            'sDemoImportantDatesState'              => new ConfigItem('sDemoImportantDatesState', 'text', '', ''),
             'aDemoPortalMembers'                   => new ConfigItem('aDemoPortalMembers', 'json', '{}', ''),
             'sSetupLocale'                         => new ConfigItem('sSetupLocale', 'text', ''),
             'sInstallSource'                       => new ConfigItem('sInstallSource', 'text', ''),
@@ -513,6 +478,14 @@ class   SystemConfig
                 $choices[] = ['value' => $entry, 'label' => $entry];
             }
         }
+        // Keep an existing custom limit selectable until the administrator replaces it.
+        if (in_array($name, self::CALENDAR_FEED_SETTINGS, true)) {
+            $current = (string) $item->getValue();
+            if (ctype_digit($current) && !in_array($current, array_column($choices, 'value'), true)) {
+                $choices[] = ['value' => $current, 'label' => gettext('Custom') . ' (' . $current . ')'];
+            }
+        }
+
         return $choices;
     }
 
@@ -539,12 +512,6 @@ class   SystemConfig
                 ];
                 if ($entry['type'] === 'choice') {
                     $entry['choices'] = self::getChoices($settingName);
-                }
-                $range = self::wholeNumberRange($settingName);
-                if ($entry['type'] === 'number' && $range !== null) {
-                    $entry['min'] = $range[0];
-                    $entry['max'] = $range[1];
-                    $entry['step'] = 1;
                 }
 
                 $configurations[] = $entry;
@@ -654,6 +621,10 @@ class   SystemConfig
     {
         if ($name === 'aDemoPortalMembers' && !$serverManaged) {
             throw new \InvalidArgumentException('Demo portal members are set during demo import.');
+        }
+
+        if ($name === 'sDemoImportantDatesState' && !$serverManaged) {
+            throw new \InvalidArgumentException('The important dates import state is set during demo import.');
         }
 
         if ($name === 'sSetupLocale' && (!$serverManaged || self::getValue($name) !== '')) {

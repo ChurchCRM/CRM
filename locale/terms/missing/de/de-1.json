@@ -1,0 +1,6 @@
+{
+  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "",
+  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "",
+  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "",
+  "Unlimited": ""
+}

@@ -74,14 +74,14 @@ $error = $_GET['error'] ?? '';
                 </div>
             </div>
 
-            <label class="form-label"><?= gettext('No Class') ?></label>
+            <label class="form-label"><?= gettext('No class') ?></label>
             <div class="form-text mt-0 mb-2"><?= gettext('Days with no class are shaded on the sheet.') ?></div>
             <div class="row g-3">
                 <?php for ($i = 1; $i <= 8; $i++) { ?>
                     <div class="col-6 col-md-3">
                         <input type="text" name="NoSchool<?= $i ?>" value="<?= InputUtils::escapeHTML($calDates['noSchool' . $i]) ?>"
                                class="form-control date-picker" maxlength="10" placeholder="<?= $sDatePickerFormat ?>"
-                               aria-label="<?= InputUtils::escapeAttribute(gettext('No Class') . ' ' . $i) ?>">
+                               aria-label="<?= InputUtils::escapeAttribute(gettext('No class') . ' ' . $i) ?>">
                     </div>
                 <?php } ?>
             </div>
