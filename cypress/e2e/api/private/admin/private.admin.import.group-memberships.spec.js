@@ -175,6 +175,7 @@ describe("Admin API group membership imports", () => {
                     ambiguousPeople: [{
                         line: 4, name: `Jordan ${surname}`, repeatedName: true, existingName: false, sharedExternalId: false, inChurchCRM: false,
                     }],
+                    repeatedNames: [],
                     newNamesakes: [],
                     blockedTeachers: [],
                     unknownRoles: [],
@@ -201,7 +202,7 @@ describe("Admin API group membership imports", () => {
             upload("csv", csrf, `FirstName,LastName,Group,\nRobin,${surname},${kitchen},${taylorId}`).then((token) => {
                 const request = { token, mapping: peopleMapping, groupType: 3 };
                 post("csv/preview-groups", csrf, request).should("deep.eq", {
-                    newGroups: [kitchen], unresolved: [], reusedPeople: [], ambiguousPeople: [], newNamesakes: [], blockedTeachers: [], unknownRoles: [],
+                    newGroups: [kitchen], unresolved: [], reusedPeople: [], ambiguousPeople: [], repeatedNames: [], newNamesakes: [], blockedTeachers: [], unknownRoles: [],
                 });
                 post("csv/execute", csrf, request).should("deep.include", { imported: 1, membershipsAdded: 1 });
             });

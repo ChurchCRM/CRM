@@ -142,13 +142,17 @@ describe("Import people and their groups", () => {
             expect(members.map(({ Person, RoleId }) => [Person.FirstName, RoleId])).to.have.deep.members([
                 ["Amelia", 1],
                 ["Noah", 2],
+                ["Jordan", 2],
             ]);
         });
         cy.request("/api/groups/").its("body").then((groups) => {
             const group = groups.find(({ Name }) => Name === newGroup);
             expect(group.Type).to.eq(3);
             cy.request(`/api/groups/${group.Id}/members`).its("body.Person2group2roleP2g2rs").should((members) => {
-                expect(members.map(({ Person, RoleId }) => [Person.FirstName, RoleId])).to.deep.eq([["Amelia", 1]]);
+                expect(members.map(({ Person, RoleId }) => [Person.FirstName, RoleId])).to.have.deep.members([
+                    ["Amelia", 1],
+                    ["Jordan", 1],
+                ]);
             });
         });
     });

@@ -93,20 +93,9 @@ final readonly class PeopleGroupImportService
         }
 
         foreach ($rows as $line => ['group' => $group, 'name' => $name, 'externalId' => $externalId, 'role' => $role]) {
-            if ($group === '' && $externalId === '') {
-                continue;
-            }
-
             $nameKey = ImportPersonMatcher::nameKey($name);
             $isRepeatedWithoutId = $externalId === '' && ($namesWithoutId[$nameKey] ?? 0) > 1;
             $existingName = $isRepeatedWithoutId && $people->hasSavedName($name);
-            $personId = match (true) {
-                isset($contactReview[$line]) => null,
-                $externalId !== '' => $people->byExternalId($externalId),
-                $isRepeatedWithoutId && $existingName => 0,
-                $isRepeatedWithoutId => null,
-                default => $people->byName($name),
-            };
             if ($isRepeatedWithoutId && !$existingName && $line !== $firstLineByName[$nameKey]) {
                 $repeatedNames[] = [
                     'line' => $line,
@@ -114,6 +103,17 @@ final readonly class PeopleGroupImportService
                     'firstLine' => $firstLineByName[$nameKey],
                 ];
             }
+            if ($group === '' && $externalId === '') {
+                continue;
+            }
+
+            $personId = match (true) {
+                isset($contactReview[$line]) => null,
+                $externalId !== '' => $people->byExternalId($externalId),
+                $isRepeatedWithoutId && $existingName => 0,
+                $isRepeatedWithoutId => null,
+                default => $people->byName($name),
+            };
             if ($personId === 0) {
                 // Each condition is reported on its own: one row can repeat a name in
                 // the file, match a saved name, and carry a shared saved External
