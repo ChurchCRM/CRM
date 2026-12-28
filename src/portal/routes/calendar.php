@@ -1,12 +1,12 @@
 <?php
 
-use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Portal\Permissions\CorePortalCapabilities;
 use ChurchCRM\Portal\Permissions\RequirePortalCapability;
 use ChurchCRM\Portal\PortalCalendarService;
 use ChurchCRM\Portal\PortalNav;
 use ChurchCRM\Portal\PortalTwig;
+use ChurchCRM\Service\CalendarTheme;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -41,10 +41,7 @@ $calendarHandler = function (Request $request, Response $response): Response {
         }
     }
 
-    $calendarTheme = \ChurchCRM\Service\CalendarTheme::resolve(
-        SystemConfig::getValue('sCalendarTheme'),
-        SystemConfig::getValue('sCalendarColor')
-    );
+    $calendarTheme = CalendarTheme::configured();
 
     return PortalTwig::render(
         $response,
@@ -67,8 +64,7 @@ $calendarHandler = function (Request $request, Response $response): Response {
                 'timeZone' => DateTimeUtils::getConfiguredTimezone()->getName(),
                 'theme' => $calendarTheme['theme'],
                 'maxWindowDays' => PortalCalendarService::MAX_WINDOW_DAYS,
-                'strictMonth' => SystemConfig::getBooleanValue('bCalendarStrictMonth'),
-                'strictPrint' => SystemConfig::getBooleanValue('bCalendarStrictPrint'),
+                ...CalendarTheme::viewSettings(),
                 // The Subscribe dialog talks to these three; the feed address
                 // itself is never rendered into the page, because the dialog
                 // fetches it only when a member opens it and it is a bearer
