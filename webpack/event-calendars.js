@@ -1082,6 +1082,14 @@ function clearAllEventSources() {
   }
 }
 
+// Numbers each feed request so print readiness can tell an older response from a newer one.
+let calendarFeedRequests = 0;
+
+function calendarFeedRequest(response) {
+  if (!response?.url) return undefined;
+  return Number(new URL(response.url, window.location.href).searchParams.get("request")) || undefined;
+}
+
 /**
  * Add an event source with a deterministic ID (prevents duplicates).
  */
@@ -1092,12 +1100,19 @@ function addCalendarEventSource(calendarType, calendarID) {
     window.CRM.fullcalendar.addEventSource({
       id: sourceId,
       url: GetCalendarURL(calendarType, calendarID),
+      extraParams: () => ({ request: ++calendarFeedRequests }),
       // A narrower success cannot clear a failure for the wider print range.
-      success: (_events, response) => calendarPrintSourceState?.sourceLoaded(sourceId, calendarFeedRange(response)),
+      success: (_events, response) =>
+        calendarPrintSourceState?.sourceLoaded(sourceId, calendarFeedRange(response), calendarFeedRequest(response)),
       // FullCalendar reports a failure before it drops a stale fetch, so ignore sources that are already gone.
       failure: (error) => {
         if (window.CRM.fullcalendar.getEventSourceById(sourceId)) {
-          calendarPrintSourceState?.sourceFailed(sourceId, calendarFeedRange(error?.response));
+          // A network error carries no response, so assume the newest request is the one that failed.
+          calendarPrintSourceState?.sourceFailed(
+            sourceId,
+            calendarFeedRange(error?.response),
+            calendarFeedRequest(error?.response) ?? calendarFeedRequests,
+          );
         }
       },
     });

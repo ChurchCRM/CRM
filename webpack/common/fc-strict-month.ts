@@ -26,9 +26,14 @@ interface CalendarFetchRange {
 const DAY_MS = 86_400_000;
 const PRINT_GRID_WEEKS = 6;
 
+interface FailedFetch {
+  range?: CalendarFetchRange;
+  request: number;
+}
+
 interface PrintSourceState {
-  sourceFailed(id: string, range?: CalendarFetchRange): void;
-  sourceLoaded(id: string, range?: CalendarFetchRange): void;
+  sourceFailed(id: string, range?: CalendarFetchRange, request?: number): void;
+  sourceLoaded(id: string, range?: CalendarFetchRange, request?: number): void;
   sourceRemoved(id: string): void;
 }
 
@@ -43,7 +48,7 @@ export function calendarPrintSettings(grid: HTMLElement, settings: StrictSetting
   const print = Boolean(settings.strictPrint);
   const preloadPrintGrid = screen && !print;
   let loading = false;
-  const failedSources = new Map<string, (CalendarFetchRange | undefined)[]>();
+  const failedSources = new Map<string, FailedFetch[]>();
   let untrackedFailure = false;
   let schedulePreload: (() => void) | undefined;
   let refreshStatus: () => void = () => {};
@@ -58,7 +63,7 @@ export function calendarPrintSettings(grid: HTMLElement, settings: StrictSetting
     }
     for (const [id, failures] of failedSources) {
       const relevant = failures.filter(
-        (failure) => !failure || (failure.start < printRange.end && failure.end > printRange.start),
+        ({ range }) => !range || (range.start < printRange.end && range.end > printRange.start),
       );
       if (relevant.length === 0) {
         failedSources.delete(id);
@@ -69,14 +74,14 @@ export function calendarPrintSettings(grid: HTMLElement, settings: StrictSetting
   };
   // Keep each failed request range so a narrower success cannot clear a wider print-preload failure.
   const sourceState: PrintSourceState = {
-    sourceFailed(id, range) {
+    sourceFailed(id, range, request = 0) {
       const failures = failedSources.get(id) ?? [];
-      failures.push(range);
+      failures.push({ range, request });
       failedSources.set(id, failures);
       dropIrrelevantFailures();
       refreshStatus();
     },
-    sourceLoaded(id, range) {
+    sourceLoaded(id, range, request = 0) {
       if (!range) {
         return;
       }
@@ -86,14 +91,15 @@ export function calendarPrintSettings(grid: HTMLElement, settings: StrictSetting
       }
       const printRange = currentPrintRange();
       // Only the part of a failed request that the page would print has to load again.
-      const remaining = failures.filter((failure) => {
+      const remaining = failures.filter(({ range: failure, request: failed }) => {
         const needed = printRange
           ? {
               start: Math.max(failure?.start ?? printRange.start, printRange.start),
               end: Math.min(failure?.end ?? printRange.end, printRange.end),
             }
           : failure;
-        return !needed || !covers(range, needed);
+        // FullCalendar reports superseded requests too; an older success proves nothing about a newer failure.
+        return request < failed || (Boolean(needed) && !covers(range, needed as CalendarFetchRange));
       });
       if (remaining.length === 0) {
         failedSources.delete(id);

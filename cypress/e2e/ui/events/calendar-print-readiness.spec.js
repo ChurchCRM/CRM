@@ -125,6 +125,28 @@ describe("Calendar print readiness", () => {
         cy.get(PRINT_STATUS).should("contain.text", READY_MESSAGE).and("not.contain.text", FAILED_MESSAGE);
     });
 
+    it("keeps a newer failure when an older request for the same range succeeds late", () => {
+        let requests = 0;
+
+        openCalendar((request) => {
+            requests += 1;
+            if (requests === 1) {
+                request.alias = "slowPrintPreload";
+                request.continue((response) => response.setDelay(3000));
+                return;
+            }
+            request.alias = "failedPrintPreload";
+            request.destroy();
+        });
+        cy.window().then((win) => win.CRM.fullcalendar.changeView("dayGridMonth", `${MONTH}-15`));
+        cy.wrap(null).should(() => expect(requests, "preload in flight").to.eq(1));
+        cy.window().then((win) => win.CRM.fullcalendar.refetchEvents());
+
+        cy.wait("@slowPrintPreload").its("response.statusCode").should("eq", 200);
+        cy.window().its("CRM.isCalendarLoading").should("eq", false);
+        cy.get(PRINT_STATUS).should("contain.text", FAILED_MESSAGE).and("not.contain.text", READY_MESSAGE);
+    });
+
     it("refuses to print when a selected calendar feed failed", () => {
         openCalendar((request) => {
             request.alias = "failedPrintPreload";
