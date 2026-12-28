@@ -20,6 +20,9 @@ $app->get('/people', function (Request $request, Response $response): Response {
             'sNewPersonNotificationRecipientIDs', 'IncludeDataInNewPersonNotifications', 'sGreeterCustomMsg1', 'sGreeterCustomMsg2',
             'sDefaultCountry', 'sDefaultState', 'sDefaultCity', 'sDefaultZip',
         ]],
+        'peopleNotifications' => [gettext('Event Notifications'), 'fa-solid fa-bell', [
+            'sEventNotificationRecipientIDs', 'bEnableNewFamilyNotification', 'bEnableFamilyNoteNotification', 'bEnablePersonChangedNotification',
+        ]],
         'peoplePeople' => [gettext('People'), 'fa-solid fa-user', [
             'iPersonNameStyle', 'iPersonInitialStyle', 'bHidePersonAddress', 'bHideFriendDate', 'bHideDeceasedFromDirectory',
         ]],
@@ -54,6 +57,10 @@ $app->get('/people', function (Request $request, Response $response): Response {
         'sDirRoleChild'                        => gettext('Child Role'),
         'bHideFamilyNewsletter'                => gettext('Hide Newsletter Subscriptions'),
         'sNewPersonNotificationRecipientIDs'   => gettext('Notification Recipients'),
+        'sEventNotificationRecipientIDs'       => gettext('Notification Recipients'),
+        'bEnableNewFamilyNotification'         => gettext('New Family'),
+        'bEnableFamilyNoteNotification'        => gettext('New Family Note'),
+        'bEnablePersonChangedNotification'     => gettext('Person Details Changed'),
         'IncludeDataInNewPersonNotifications'  => gettext('Include Details in Notifications'),
         'sGreeterCustomMsg1'                   => gettext('Greeter Message 1'),
         'sGreeterCustomMsg2'                   => gettext('Greeter Message 2'),
@@ -111,7 +118,7 @@ $app->get('/people', function (Request $request, Response $response): Response {
                     GeocoderChain::availableProviderNames(),
                 );
             }
-            if ($setting['name'] === 'sNewPersonNotificationRecipientIDs') {
+            if (in_array($setting['name'], ['sNewPersonNotificationRecipientIDs', 'sEventNotificationRecipientIDs'], true)) {
                 $ids = array_filter(explode(',', SystemConfig::getValue($setting['name'])), is_numeric(...));
                 $setting['type'] = 'persons';
                 $setting['selected'] = array_map(

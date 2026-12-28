@@ -11,7 +11,7 @@
  */
 
 describe("People Settings hub", () => {
-    const SECTIONS = ["#peopleNewMembers", "#peoplePeople", "#peopleFamilies", "#peopleGrades", "#peopleMap", "#peopleDirectory", "#peopleConfirmation"];
+    const SECTIONS = ["#peopleNewMembers", "#peopleNotifications", "#peoplePeople", "#peopleFamilies", "#peopleGrades", "#peopleMap", "#peopleDirectory", "#peopleConfirmation"];
     const reportKeys = ["sDear", "sConfirmSincerely", "sConfirmSigner", "sConfirm1", "sConfirm2", "sConfirm3", "sConfirm4", "sConfirm5", "sConfirm6", "sDirectoryDisclaimer1", "sDirectoryDisclaimer2"];
     const reportOriginals = {};
     let savedProviders;
@@ -167,6 +167,32 @@ describe("People Settings hub", () => {
                 });
 
                 cy.restoreSystemConfig("sNewPersonNotificationRecipientIDs", original);
+            });
+        });
+
+        it("picks event notification recipients and turns an event on", () => {
+            cy.getSystemConfig("sEventNotificationRecipientIDs").then((originalRecipients) => {
+                cy.getSystemConfig("bEnableFamilyNoteNotification").then((originalEvent) => {
+                    cy.setSystemConfig("bEnableFamilyNoteNotification", "0");
+                    cy.intercept("POST", "**/admin/api/system/config/sEventNotificationRecipientIDs").as("saveRecipients");
+                    cy.intercept("POST", "**/admin/api/system/config/bEnableFamilyNoteNotification").as("saveEvent");
+                    cy.visit("/admin/people");
+                    cy.get("#peopleNotifications .settings-panel-fields", { timeout: 10000 }).should("not.be.disabled");
+
+                    cy.get("#peopleNotifications .ts-control input").type("Church");
+                    cy.get(".ts-dropdown .option", { timeout: 10000 }).first().click();
+                    cy.wait("@saveRecipients").then((interception) => {
+                        expect(interception.response.statusCode).to.eq(200);
+                        expect(String(interception.request.body.value)).to.match(/^\d+(,\d+)*$/);
+                    });
+
+                    cy.get("#peopleNotifications input[name='bEnableFamilyNoteNotification']").click();
+                    cy.wait("@saveEvent").its("response.statusCode").should("eq", 200);
+                    cy.getSystemConfig("bEnableFamilyNoteNotification").should("eq", "1");
+
+                    cy.restoreSystemConfig("sEventNotificationRecipientIDs", originalRecipients);
+                    cy.restoreSystemConfig("bEnableFamilyNoteNotification", originalEvent);
+                });
             });
         });
 
