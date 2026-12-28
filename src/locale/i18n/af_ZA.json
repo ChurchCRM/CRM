@@ -8685,5 +8685,10 @@
   "Same person (CSV row {{row}})": "Dieselfde persoon (CSV-ry {{row}})",
   "Separate people": "Afsonderlike mense",
   "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "Die duplikaat het privaat notas geskryf, en die aanmelding van die rekord wat behou word, sal hulle kan lees. Vra die Eienaar om hierdie rekords saam te voeg.",
-  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "Waar kaartbeelde vandaan kom. Gebruik 'n OpenStreetMap-gebaseerde teëlbedieneradres wat {z}, {x} en {y} bevat."
+  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "Waar kaartbeelde vandaan kom. Gebruik 'n OpenStreetMap-gebaseerde teëlbedieneradres wat {z}, {x} en {y} bevat.",
+  "Email: Log": "E-pos: Log",
+  "If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own.": "As ChurchCRM voorheen gewerk het, is die bediener heel waarskynlik besig om te herbegin, en hierdie bladsy probeer vanself weer.",
+  "If this keeps happening, ask your web host to check the database server.": "As dit aanhou gebeur, vra u webgasheer om die databasisbediener na te gaan.",
+  "Reads every email ChurchCRM sent, whoever sent it.": "Lees elke e-pos wat ChurchCRM gestuur het, wie dit ook al gestuur het.",
+  "The database server is not answering.": "Die databasisbediener antwoord nie."
 }

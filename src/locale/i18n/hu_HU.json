@@ -8685,5 +8685,10 @@
   "Same person (CSV row {{row}})": "Ugyanaz a személy (CSV-sor: {{row}})",
   "Separate people": "Különálló személyek",
   "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "A duplikátum privát jegyzeteket írt, és a megtartott rekord bejelentkezése el tudná olvasni azokat. Kérje meg a Tulajdonost, hogy egyesítse ezeket a rekordokat.",
-  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "Honnan származnak a térképképek. Használjon OpenStreetMap-alapú csempekiszolgáló-címet, amely tartalmazza a {z}, {x} és {y} értékeket."
+  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "Honnan származnak a térképképek. Használjon OpenStreetMap-alapú csempekiszolgáló-címet, amely tartalmazza a {z}, {x} és {y} értékeket.",
+  "Email: Log": "E-mail: Napló",
+  "If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own.": "Ha a ChurchCRM korábban működött, a kiszolgáló valószínűleg újraindul, és ez az oldal magától újrapróbálkozik.",
+  "If this keeps happening, ask your web host to check the database server.": "Ha ez továbbra is előfordul, kérje meg webtárhely-szolgáltatóját, hogy ellenőrizze az adatbázis-kiszolgálót.",
+  "Reads every email ChurchCRM sent, whoever sent it.": "Elolvassa a ChurchCRM által küldött minden e-mailt, függetlenül attól, ki küldte.",
+  "The database server is not answering.": "Az adatbázis-kiszolgáló nem válaszol."
 }

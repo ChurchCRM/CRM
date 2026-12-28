@@ -8745,5 +8745,10 @@
   "Same person (CSV row {{row}})": "Tatáž osoba (řádek CSV {{row}})",
   "Separate people": "Samostatné osoby",
   "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "Duplikát napsal soukromé poznámky a přihlášení ponechaného záznamu by je mohlo číst. Požádejte Vlastníka, aby tyto záznamy sloučil.",
-  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "Odkud pocházejí obrázky map. Použijte adresu serveru mapových dlaždic založeného na OpenStreetMap, obsahující {z}, {x} a {y}."
+  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "Odkud pocházejí obrázky map. Použijte adresu serveru mapových dlaždic založeného na OpenStreetMap, obsahující {z}, {x} a {y}.",
+  "Email: Log": "E-mail: Protokol",
+  "If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own.": "Pokud ChurchCRM dříve fungoval, server se s největší pravděpodobností restartuje a tato stránka to zkusí znovu sama.",
+  "If this keeps happening, ask your web host to check the database server.": "Pokud se to bude opakovat, požádejte svého poskytovatele webhostingu, aby databázový server zkontroloval.",
+  "Reads every email ChurchCRM sent, whoever sent it.": "Čte každý e-mail, který ChurchCRM odeslal, ať ho odeslal kdokoli.",
+  "The database server is not answering.": "Databázový server neodpovídá."
 }

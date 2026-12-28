@@ -8625,5 +8625,10 @@
   "Same person (CSV row {{row}})": "同一個人（CSV 第 {{row}} 行）",
   "Separate people": "不同的人",
   "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "重複記錄撰寫了私人註釋，而保留記錄的登入帳號將能夠閱讀這些註釋。請讓所有者合併這些記錄。",
-  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "地圖圖像的來源。使用包含 {z}、{x} 和 {y} 的基於 OpenStreetMap 的圖磚伺服器位址。"
+  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "地圖圖像的來源。使用包含 {z}、{x} 和 {y} 的基於 OpenStreetMap 的圖磚伺服器位址。",
+  "Email: Log": "電子郵件：紀錄",
+  "If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own.": "如果 ChurchCRM 之前可以正常使用，伺服器很可能正在重新啟動，本頁會自動重試。",
+  "If this keeps happening, ask your web host to check the database server.": "如果這種情況持續發生，請讓您的網路主機商檢查資料庫伺服器。",
+  "Reads every email ChurchCRM sent, whoever sent it.": "讀取 ChurchCRM 傳送的每一封電子郵件，無論是誰傳送的。",
+  "The database server is not answering.": "資料庫伺服器沒有回應。"
 }

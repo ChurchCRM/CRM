@@ -8685,5 +8685,10 @@
   "Same person (CSV row {{row}})": "ஒரே நபர் (CSV வரிசை {{row}})",
   "Separate people": "தனித்தனி நபர்கள்",
   "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "நகல் தனிப்பட்ட குறிப்புகளை எழுதியுள்ளது, வைத்திருக்கும் பதிவின் உள்நுழைவு அவற்றைப் படிக்க முடியும். இந்தப் பதிவுகளை இணைக்க உரிமையாளரிடம் கேட்கவும்.",
-  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "வரைபடப் படங்கள் எங்கிருந்து வருகின்றன. {z}, {x} மற்றும் {y} ஐக் கொண்ட OpenStreetMap அடிப்படையிலான டைல் சேவையக முகவரியைப் பயன்படுத்தவும்."
+  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "வரைபடப் படங்கள் எங்கிருந்து வருகின்றன. {z}, {x} மற்றும் {y} ஐக் கொண்ட OpenStreetMap அடிப்படையிலான டைல் சேவையக முகவரியைப் பயன்படுத்தவும்.",
+  "Email: Log": "மின்னஞ்சல்: பதிவு",
+  "If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own.": "ChurchCRM முன்பு செயல்பட்டிருந்தால், சேவையகம் பெரும்பாலும் மறுதொடக்கம் செய்யப்பட்டுக் கொண்டிருக்கும், இந்தப் பக்கம் தானாகவே மீண்டும் முயற்சிக்கும்.",
+  "If this keeps happening, ask your web host to check the database server.": "இது தொடர்ந்தால், தரவுத்தளச் சேவையகத்தைச் சரிபார்க்க உங்கள் வலை ஹோஸ்டிடம் கேட்கவும்.",
+  "Reads every email ChurchCRM sent, whoever sent it.": "யார் அனுப்பியிருந்தாலும், ChurchCRM அனுப்பிய ஒவ்வொரு மின்னஞ்சலையும் படிக்கிறது.",
+  "The database server is not answering.": "தரவுத்தளச் சேவையகம் பதிலளிக்கவில்லை."
 }
