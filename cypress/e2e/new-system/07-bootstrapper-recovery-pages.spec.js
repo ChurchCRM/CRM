@@ -47,7 +47,8 @@ describe("07 - Database access and unfinished install pages", () => {
         cy.task("appDb:removeVersionRows");
 
         cy.request({ url: "/session/begin", failOnStatusCode: false }).then((response) => {
-            expect(response.status).to.eq(500);
+            expect(response.status).to.eq(503);
+            expect(response.headers["retry-after"]).to.eq("5");
             expect(response.body).to.include("Installation in progress");
             expect(response.body).to.include("This takes a moment. This page will continue on its own.");
             expect(response.body).to.include('http-equiv="refresh"');
