@@ -388,6 +388,7 @@ class   SystemConfig
 
             'sTelemetryLevel'                      => new ConfigItem('sTelemetryLevel', 'choice', '', gettext('ChurchCRM sends the project one small report a day, plus a note when an install, an upgrade or an error happens. It is about the software, never your people, your giving or your church.'), '', json_encode(self::getTelemetryLevelChoices())),
             'sInstallDataProfile'                  => new ConfigItem('sInstallDataProfile', 'choice', 'production', '', '', json_encode(['production' => 'production', 'demo' => 'demo', 'test' => 'test'])),
+            'sDemoImportantDatesState'              => new ConfigItem('sDemoImportantDatesState', 'text', '', ''),
             'aDemoPortalMembers'                   => new ConfigItem('aDemoPortalMembers', 'json', '{}', ''),
             'sSetupLocale'                         => new ConfigItem('sSetupLocale', 'text', ''),
             'sInstallSource'                       => new ConfigItem('sInstallSource', 'text', ''),
@@ -620,6 +621,10 @@ class   SystemConfig
     {
         if ($name === 'aDemoPortalMembers' && !$serverManaged) {
             throw new \InvalidArgumentException('Demo portal members are set during demo import.');
+        }
+
+        if ($name === 'sDemoImportantDatesState' && !$serverManaged) {
+            throw new \InvalidArgumentException('The important dates import state is set during demo import.');
         }
 
         if ($name === 'sSetupLocale' && (!$serverManaged || self::getValue($name) !== '')) {
