@@ -329,26 +329,32 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
     /**
      * @OA\Get(
      *     path="/family/{familyId}/geolocation",
-     *     summary="Get geolocation and driving distance from church for a family",
+     *     summary="Get geolocation and straight-line distance from church for a family",
+     *     description="distance is straight-line, in the sDistanceUnit unit, and null when either location is unknown. duration is always null.",
      *     tags={"Families"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Parameter(name="familyId", in="path", required=true, @OA\Schema(type="integer")),
-     *     @OA\Response(response=200, description="Latitude, longitude, and driving distance info from church address")
+     *     @OA\Response(response=200, description="Latitude, longitude, distance and duration")
      * )
      */
     $group->get('/geolocation', function (Request $request, Response $response, array $args): Response {
         /** @var Family $family */
         $family = $request->getAttribute('family');
 
-        $familyAddress = $family->getAddress();
-        $familyLatLong = GeoUtils::getLatLong($familyAddress, null, null, null, $family->getCountry());
-        $familyDrivingInfo = GeoUtils::drivingDistanceMatrix(
-            $familyAddress,
-            ChurchMetaData::getChurchAddress()
-        );
-        $geoLocationInfo = array_merge($familyDrivingInfo, $familyLatLong);
+        $family->updateLanLng();
 
-        return SlimUtils::renderJSON($response, $geoLocationInfo);
+        $lat = (float) $family->getLatitude();
+        $lng = (float) $family->getLongitude();
+        $churchLat = ChurchMetaData::getChurchLatitude();
+        $churchLng = ChurchMetaData::getChurchLongitude();
+        $known = $family->hasLatitudeAndLongitude() && ($churchLat || $churchLng);
+
+        return SlimUtils::renderJSON($response, [
+            'Latitude' => $lat,
+            'Longitude' => $lng,
+            'distance' => $known ? GeoUtils::latLonDistance($churchLat, $churchLng, $lat, $lng) : null,
+            'duration' => null,
+        ]);
     });
 
     /**

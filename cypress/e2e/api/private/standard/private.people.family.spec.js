@@ -293,3 +293,25 @@ describe("Family membership lifecycle (#13866)", () => {
         });
     });
 });
+
+describe("GET /api/family/{id}/geolocation", () => {
+    it("Returns the straight-line distance for a family with coordinates", () => {
+        cy.makePrivateAdminAPICall("GET", "/api/family/1/geolocation", null, 200).then(({ body }) => {
+            expect(body.Latitude).to.not.eq(0);
+            expect(body.Longitude).to.not.eq(0);
+            expect(Number(body.distance)).to.be.greaterThan(0);
+            expect(body.duration).to.be.null;
+        });
+    });
+
+    it("Returns a null distance for a family without an address", () => {
+        cy.request("POST", "/api/public/register/family", {
+            Name: "NoAddress",
+            people: [{ firstName: "Ada", lastName: "NoAddress", gender: 2, role: 1, email: "" }],
+        }).then(({ body }) => {
+            cy.makePrivateAdminAPICall("GET", `/api/family/${body.Id}/geolocation`, null, 200)
+                .its("body.distance")
+                .should("be.null");
+        });
+    });
+});
