@@ -18,7 +18,7 @@ final class GiverSearchService
     public const int LIMIT = 15;
 
     /**
-     * @return array<int, array{type: string, familyId: ?int, personId: ?int, text: string}>
+     * @return array<int, array{type: string, familyId: ?int, personId: ?int, text: string, envelopeMatch: bool}>
      */
     public function search(string $query): array
     {
@@ -31,18 +31,38 @@ final class GiverSearchService
     }
 
     /**
-     * @return array<int, array{type: string, familyId: ?int, personId: ?int, text: string}>
+     * @return array<int, array{type: string, familyId: ?int, personId: ?int, text: string, envelopeMatch: bool}>
      */
     private function families(string $query): array
     {
-        $families = FamilyQuery::create()->filterByName('%' . $query . '%', Criteria::LIKE);
-        $byEnvelope = ctype_digit($query) && SystemConfig::getBooleanValue('bUseDonationEnvelopes');
+        $byEnvelope = ctype_digit($query) && (int) $query > 0
+            && SystemConfig::getBooleanValue('bUseDonationEnvelopes');
+
+        $matched = [];
         if ($byEnvelope) {
-            $families->_or()->filterByEnvelope((int) $query);
+            foreach (FamilyQuery::create()
+                ->filterByEnvelope((int) $query)
+                ->orderByName()
+                ->limit(self::LIMIT)
+                ->find() as $family) {
+                $matched[(int) $family->getId()] = $family;
+            }
+        }
+
+        $remaining = self::LIMIT - count($matched);
+        if ($remaining > 0) {
+            $families = FamilyQuery::create()
+                ->filterByName('%' . $query . '%', Criteria::LIKE);
+            if ($matched !== []) {
+                $families->filterById(array_keys($matched), Criteria::NOT_IN);
+            }
+            foreach ($families->orderByName()->limit($remaining)->find() as $family) {
+                $matched[(int) $family->getId()] = $family;
+            }
         }
 
         $results = [];
-        foreach ($families->orderByName()->limit(self::LIMIT)->find() as $family) {
+        foreach ($matched as $family) {
             $text = $family->toSearchArray()['displayName'];
             if ($byEnvelope && $family->getEnvelope()) {
                 $text .= ' (' . gettext('Envelope') . ' #' . $family->getEnvelope() . ')';
@@ -50,14 +70,20 @@ final class GiverSearchService
             if (!$family->isActive()) {
                 $text .= ' (' . gettext('Inactive') . ')';
             }
-            $results[] = ['type' => 'family', 'familyId' => (int) $family->getId(), 'personId' => null, 'text' => $text];
+            $results[] = [
+                'type' => 'family',
+                'familyId' => (int) $family->getId(),
+                'personId' => null,
+                'text' => $text,
+                'envelopeMatch' => $byEnvelope && (int) $query > 0 && (int) $family->getEnvelope() === (int) $query,
+            ];
         }
 
         return $results;
     }
 
     /**
-     * @return array<int, array{type: string, familyId: ?int, personId: ?int, text: string}>
+     * @return array<int, array{type: string, familyId: ?int, personId: ?int, text: string, envelopeMatch: bool}>
      */
     private function people(string $query): array
     {
@@ -105,6 +131,7 @@ final class GiverSearchService
                 'familyId' => $family === null ? null : (int) $family->getId(),
                 'personId' => (int) $person->getId(),
                 'text'     => $text,
+                'envelopeMatch' => $byEnvelope && (int) $person->getEnvelope() === (int) $query,
             ];
         }
 

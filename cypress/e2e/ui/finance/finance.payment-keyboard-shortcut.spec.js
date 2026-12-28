@@ -143,4 +143,215 @@ describe("Payment editor Ctrl+Enter shortcut (#8942)", { defaultCommandTimeout: 
         cy.get("#saveAndAddBtn").should("not.be.disabled");
         cy.get("@submitPayment.all").should("have.length", 0);
     });
+
+
+
+    context("keep amount and fund (#14679)", () => {
+        it("leaves the checkbox unchecked by default", () => {
+            cy.get("#keepAmountAndFund")
+                .should("be.visible")
+                .and("not.be.checked");
+        });
+
+        it("retains multiple fund allocations and resets giver and check number", () => {
+            cy.get("#Method").select("CHECK");
+            cy.get("#FamilyID").invoke("val", "1");
+            cy.get("#CheckNo").type("12345");
+
+            cy.get(".fund-select").first().select(1);
+            cy.get(".fund-amount").first().type("50");
+            cy.get(".fund-comment").first().type("Previous payment");
+
+            cy.get("#addFundRow").click();
+            cy.get(".fund-select").eq(1).select(2);
+            cy.get(".fund-amount").eq(1).type("25");
+
+            cy.get(".fund-select").then(($selects) => {
+                const fundIds = [...$selects].map((select) => select.value);
+
+                cy.get("#keepAmountAndFund").check();
+                cy.get("#saveAndAddBtn").click();
+
+                cy.wait("@submitPayment")
+                    .its("response.statusCode").should("eq", 200);
+
+                cy.get("#saveAndAddBtn").should("not.be.disabled");
+                cy.get(".fund-row").should("have.length", 2);
+                cy.get(".fund-select").eq(0).should("have.value", fundIds[0]);
+                cy.get(".fund-select").eq(1).should("have.value", fundIds[1]);
+
+                cy.get(".fund-amount").eq(0).should("have.value", "50");
+                cy.get(".fund-amount").eq(1).should("have.value", "25");
+                cy.get("#fundTotal").should("have.text", "75.00");
+
+                cy.get(".fund-comment").first().should("have.value", "");
+                cy.get("#FamilyName-ts-control").should("have.value", "");
+                cy.get("#FamilyName-ts-control").should("have.focus");
+                cy.get("#CheckNo").should("have.value", "");
+                cy.get("#keepAmountAndFund").should("be.checked");
+
+                cy.get("@depositId").then((depositId) => {
+                    cy.get("#DepositID").should("have.value", depositId);
+                });
+            });
+        });
+
+        it("clears retained allocations when the checkbox is unchecked", () => {
+            fillCashPayment("50");
+            cy.get("#keepAmountAndFund").check();
+            cy.get("#saveAndAddBtn").click();
+
+            cy.wait("@submitPayment")
+                .its("response.statusCode").should("eq", 200);
+
+            cy.get("#saveAndAddBtn").should("not.be.disabled");
+            cy.get("#keepAmountAndFund").should("be.checked");
+            cy.get(".fund-amount").first().should("have.value", "50");
+
+            cy.get("#FamilyID").invoke("val", "1");
+            cy.get("#keepAmountAndFund").uncheck();
+            cy.get("#saveAndAddBtn").click();
+
+            cy.wait("@submitPayment")
+                .its("response.statusCode").should("eq", 200);
+
+            cy.get("#saveAndAddBtn").should("not.be.disabled");
+            cy.get("#keepAmountAndFund").should("not.be.checked");
+            cy.get(".fund-row").should("have.length", 1);
+            cy.get(".fund-select").first().should("have.value", "");
+            cy.get(".fund-amount").first().should("have.value", "");
+            cy.get("#fundTotal").should("have.text", "0.00");
+        });
+
+        it("does not restore allocations from a different deposit", () => {
+            cy.get("@depositId").then((depositId) => {
+                cy.visit(`/finance/payment/new?depositId=${depositId}`, {
+                    onBeforeLoad(win) {
+                        win.sessionStorage.setItem(
+                            "churchcrm_deposit_payment_defaults_999999999",
+                            JSON.stringify({
+                                method: "CASH",
+                                fundSplit: [{ FundID: 1, Amount: 50 }],
+                            }),
+                        );
+                    },
+                });
+            });
+
+            cy.get("#keepAmountAndFund").should("not.be.checked");
+            cy.get(".fund-amount").first().should("have.value", "");
+            cy.get(".fund-select").first().should("have.value", "");
+        });
+    });
+
+    context("envelope barcode scanning", () => {
+        const familyId = 5;
+        const envelope = 9502;
+        let originalSetting;
+        let originalEnvelope;
+
+        beforeEach(() => {
+            cy.getSystemConfig("bUseDonationEnvelopes").then((value) => {
+                originalSetting = value;
+            });
+
+            cy.adminRequestLogin();
+            cy.request("/finance/envelopes").then(({ body }) => {
+                const page = new DOMParser().parseFromString(body, "text/html");
+                const field = page.querySelector(`input[name="envelopes[${familyId}]"]`);
+                expect(field).not.to.be.null;
+                originalEnvelope = Number(field.value || 0);
+            });
+
+            cy.setSystemConfig("bUseDonationEnvelopes", "1");
+            cy.setFamilyEnvelope(familyId, envelope);
+            cy.adminRequestLogin();
+        });
+
+        afterEach(() => {
+            if (originalEnvelope !== undefined) {
+                cy.setFamilyEnvelope(familyId, originalEnvelope);
+            }
+            if (originalSetting !== undefined) {
+                cy.restoreSystemConfig("bUseDonationEnvelopes", originalSetting);
+            }
+            cy.adminRequestLogin();
+        });
+
+        it("selects the exact envelope match after search completes", () => {
+            cy.intercept("GET", `**/givers/search/${envelope}`).as("completedSearch");
+
+            cy.visit("/finance/payment/new");
+
+            cy.get("#FamilyName-ts-control")
+                .should("be.focused")
+                .type(String(envelope), { delay: 0 });
+
+            cy.wait("@completedSearch").then(({ response }) => {
+                expect(response.statusCode).to.eq(200);
+                const matches = response.body.givers.filter(
+                    (giver) => giver.envelopeMatch === true,
+                );
+                expect(matches).to.have.length(1);
+                expect(matches[0].familyId).to.eq(familyId);
+            });
+
+            cy.get(".ts-dropdown .option").should("be.visible");
+            cy.get("#FamilyName-ts-control").type("{enter}");
+            cy.get("#FamilyID").should("have.value", String(familyId));
+        });
+
+        it("does not automatically select ambiguous envelope matches", () => {
+            cy.intercept("GET", `**/givers/search/${envelope}`, {
+                statusCode: 200,
+                delay: 500,
+                body: {
+                    givers: [
+                        {
+                            type: "family",
+                            familyId: 5,
+                            personId: null,
+                            text: "First Family",
+                            envelopeMatch: true,
+                        },
+                        {
+                            type: "family",
+                            familyId: 6,
+                            personId: null,
+                            text: "Second Family",
+                            envelopeMatch: true,
+                        },
+                    ],
+                },
+            }).as("ambiguousSearch");
+
+            cy.visit("/finance/payment/new");
+
+            cy.get("#FamilyName-ts-control")
+                .should("be.focused")
+                .type(`${envelope}{enter}`, { delay: 0 });
+
+            cy.wait("@ambiguousSearch");
+            cy.get(".ts-dropdown .option").should("have.length", 2);
+            cy.get("#FamilyID").should("have.value", "0");
+        });
+
+        it("selects the family when an envelope barcode is followed immediately by Enter", () => {
+            cy.intercept("GET", `**/givers/search/${envelope}`, (req) => {
+                req.continue((res) => {
+                    res.setDelay(500);
+                });
+            }).as("envelopeSearch");
+
+            cy.visit("/finance/payment/new");
+
+            cy.get("#FamilyName-ts-control")
+                .should("be.focused")
+                .type(`${envelope}{enter}`, { delay: 0 });
+
+            cy.wait("@envelopeSearch");
+            cy.get("#FamilyID").should("have.value", String(familyId));
+        });
+    });
+
 });

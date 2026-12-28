@@ -21,11 +21,11 @@ window.CRM.onLocalesReady(() => {
     }
   }
 
-  function setDepositPaymentDefaults(depositId, date, method) {
+  function setDepositPaymentDefaults(depositId, date, method, fundSplit = []) {
     try {
       window.sessionStorage.setItem(
         "churchcrm_deposit_payment_defaults_" + depositId,
-        JSON.stringify({ date, method }),
+        JSON.stringify({ date, method, fundSplit }),
       );
     } catch {
       // Storage may be unavailable even after the payment has been saved.
@@ -49,6 +49,17 @@ window.CRM.onLocalesReady(() => {
   const familyNameEl = document.getElementById("FamilyName");
   const giverLocked = familyNameEl?.disabled === true;
   let latestQuery = "";
+  let pendingEnvelope = null;
+  let completedQuery = null;
+  let envelopeMatches = [];
+
+  function selectEnvelopeMatch(select) {
+    if (envelopeMatches.length !== 1) return;
+    const giver = envelopeMatches[0];
+    const id = giver.type === "family" ? `family:${giver.familyId}` : `person:${giver.personId}`;
+    select.setValue(id);
+    select.close();
+  }
   if (familyNameEl && !familyNameEl.tomselect) {
     if (familyNameEl.value.startsWith("person:")) setGiver(familyNameEl.value);
 
@@ -69,13 +80,20 @@ window.CRM.onLocalesReady(() => {
           .then((res) => res.json())
           .then((data) => {
             if (query !== latestQuery) return callback();
-            callback(
-              (data.givers || []).map((giver) => ({
-                id: giver.type === "family" ? `family:${giver.familyId}` : `person:${giver.personId}`,
-                type: giver.type,
-                text: giver.text,
-              })),
-            );
+            const givers = data.givers || [];
+            const options = givers.map((giver) => ({
+              id: giver.type === "family" ? `family:${giver.familyId}` : `person:${giver.personId}`,
+              type: giver.type,
+              text: giver.text,
+            }));
+            completedQuery = query;
+            envelopeMatches = givers.filter((giver) => giver.envelopeMatch === true);
+            callback(options);
+
+            if (pendingEnvelope === query && this.control_input.value === query) {
+              pendingEnvelope = null;
+              selectEnvelopeMatch(this);
+            }
           })
           .catch(() => {
             callback();
@@ -83,8 +101,39 @@ window.CRM.onLocalesReady(() => {
       },
       onChange: setGiver,
     });
+    const giverSelect = familyNameEl.tomselect;
+
+    giverSelect.control_input.addEventListener("input", () => {
+      pendingEnvelope = null;
+    });
+
+    giverSelect.control_input.addEventListener("blur", () => {
+      pendingEnvelope = null;
+    });
+
+    giverSelect.control_input.addEventListener(
+      "keydown",
+      (event) => {
+        const query = giverSelect.control_input.value;
+        if (event.key !== "Enter" || event.ctrlKey || event.metaKey || !/^\d+$/.test(query)) return;
+
+        if (Number(query) <= 0) return;
+
+        event.preventDefault();
+        event.stopImmediatePropagation();
+
+        if (completedQuery === query && latestQuery === query && giverSelect.loading === 0) {
+          pendingEnvelope = null;
+          selectEnvelopeMatch(giverSelect);
+        } else {
+          pendingEnvelope = query;
+        }
+      },
+      true,
+    );
+
     if (!GROUP_KEY && !familyNameEl.value) {
-      familyNameEl.tomselect.focus();
+      giverSelect.focus();
     }
   }
 
@@ -149,6 +198,35 @@ window.CRM.onLocalesReady(() => {
       previewTimer = setTimeout(updateInstallments, 100);
     });
   });
+
+  const keepAmountAndFundEl = document.getElementById("keepAmountAndFund");
+
+  function restoreFundAllocations(fundSplit) {
+    if (!Array.isArray(fundSplit) || fundSplit.length === 0) return false;
+
+    const container = document.getElementById("fundRows");
+    const template = document.getElementById("fundRowTemplate");
+    const fragment = document.createDocumentFragment();
+
+    for (const allocation of fundSplit) {
+      const clone = template.content.cloneNode(true);
+      const select = clone.querySelector(".fund-select");
+      const amount = clone.querySelector(".fund-amount");
+
+      select.value = String(allocation.FundID);
+      amount.value = String(allocation.Amount);
+
+      if (!select.value || !Number.isFinite(Number(amount.value)) || Number(amount.value) <= 0) {
+        return false;
+      }
+
+      fragment.appendChild(clone);
+    }
+
+    container.replaceChildren(fragment);
+    recalcTotal();
+    return true;
+  }
 
   // ---- Fund total calculation ----
   function recalcTotal() {
@@ -257,6 +335,13 @@ window.CRM.onLocalesReady(() => {
   if (!GROUP_KEY && PLEDGE_TYPE === "Payment") {
     const initialDepositId = document.getElementById("DepositID")?.value;
     const savedDefaults = getDepositPaymentDefaults(initialDepositId);
+
+    if (keepAmountAndFundEl && savedDefaults?.fundSplit?.length) {
+      keepAmountAndFundEl.checked = restoreFundAllocations(savedDefaults.fundSplit);
+
+      // Consume the allocation defaults for this continuation only.
+      setDepositPaymentDefaults(initialDepositId, savedDefaults.date, savedDefaults.method);
+    }
 
     if (dateEl && savedDefaults?.date) {
       const candidateDate = dateEl.cloneNode();
@@ -431,7 +516,12 @@ window.CRM.onLocalesReady(() => {
       }
 
       if (!isEditMode && PLEDGE_TYPE === "Payment" && payload.DepositID) {
-        setDepositPaymentDefaults(payload.DepositID, payload.Date, payload.iMethod);
+        const fundSplit =
+          redirectAfter === "new" && keepAmountAndFundEl?.checked
+            ? JSON.parse(payload.FundSplit).map(({ FundID, Amount }) => ({ FundID, Amount }))
+            : [];
+
+        setDepositPaymentDefaults(payload.DepositID, payload.Date, payload.iMethod, fundSplit);
       }
 
       window.CRM.notify(window.CRM.escapeHtml(i18next.t("Saved successfully")), { type: "success", delay: 4000 });
@@ -440,8 +530,7 @@ window.CRM.onLocalesReady(() => {
         setTimeout(() => {
           const params = new URLSearchParams();
           if (PLEDGE_TYPE === "Pledge") params.set("type", "Pledge");
-          const depEl = document.getElementById("DepositID");
-          const currentDepId = depEl ? parseInt(depEl.value, 10) : 0;
+          const currentDepId = payload.DepositID;
           if (currentDepId) params.set("depositId", String(currentDepId));
           if (LINK_BACK_RAW) params.set("linkBack", LINK_BACK_RAW);
           const query = params.toString();

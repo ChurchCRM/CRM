@@ -335,6 +335,15 @@ $giverLocked = !$showGivenBy && $givenByPersonId !== null;
         </div>
     </div>
 
+    <?php if (!$isEdit && !$isPledge): ?>
+    <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" id="keepAmountAndFund">
+        <label class="form-check-label" for="keepAmountAndFund">
+            <?= gettext('Keep Amount and Fund for Next Payment') ?>
+        </label>
+    </div>
+    <?php endif; ?>
+
     <!-- Action Buttons -->
     <div class="card mb-3">
         <div class="card-body d-flex flex-wrap gap-2">
