@@ -459,6 +459,7 @@ describe("Session Password Reset", () => {
 
         beforeEach(() => {
             cy.clearCookies();
+            cy.expireSignInThrottle("password-reset.account");
             resetUserFixture().then((row) => {
                 user = row;
                 return personEmail(row.usr_per_ID);
