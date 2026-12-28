@@ -8614,5 +8614,18 @@
   "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "Seberapa jauh ke depan acara mendatang yang disertakan. Tidak terbatas menghapus tanggal akhir. Hanya berlaku apabila permintaan umpan kalender publik tidak menyertakan start, end and max.",
   "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "Seberapa jauh ke belakang acara yang telah lewat yang disertakan. Tidak terbatas menghapus tanggal mulai. Hanya berlaku apabila permintaan umpan kalender publik tidak menyertakan start, end and max.",
   "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "Jumlah maksimum acara yang ditampilkan. Tidak terbatas menghapus batas jumlah acara. Hanya berlaku apabila permintaan umpan kalender publik tidak menyertakan start, end and max.",
-  "Unlimited": "Tidak terbatas"
+  "Unlimited": "Tidak terbatas",
+  "Choose whether row {{row}} is the same person": "Pilih apakah baris {{row}} adalah orang yang sama",
+  "Cloud backups, plugin installs, Mailchimp and some upgrades will not work until your web host enables the cURL PHP extension.": "Cadangan cloud, pemasangan plugin, Mailchimp, dan beberapa peningkatan tidak akan berfungsi sampai host web Anda mengaktifkan ekstensi cURL PHP.",
+  "Exports people and families to CSV.": "Mengekspor orang dan keluarga ke CSV.",
+  "Geocoding services to try, in the order you pick them. Nominatim (OpenStreetMap) works worldwide; US Census (US Census Bureau) covers United States addresses only. Pick US Census as well to use it. If none is picked, Nominatim is used. Street addresses are sent to these services.": "Layanan geokoding yang akan dicoba, sesuai urutan yang Anda pilih. Nominatim (OpenStreetMap) berfungsi di seluruh dunia; US Census (US Census Bureau) hanya mencakup alamat di Amerika Serikat. Pilih juga US Census untuk menggunakannya. Jika tidak ada yang dipilih, Nominatim yang digunakan. Alamat jalan dikirim ke layanan-layanan ini.",
+  "Map Tile Server": "Server Ubin Peta",
+  "Only the note author may change whether it is private.": "Hanya penulis catatan yang dapat mengubah apakah catatan itu bersifat pribadi.",
+  "People: Export": "Orang: Ekspor",
+  "Report a map issue": "Laporkan masalah peta",
+  "Same person (CSV row {{row}})": "Orang yang sama (baris CSV {{row}})",
+  "Separate people": "Orang yang terpisah",
+  "The database server is not answering. If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own. If this keeps happening, ask your web host to check the database server.": "Server database tidak merespons. Jika ChurchCRM sebelumnya berfungsi, server kemungkinan sedang dimulai ulang, dan halaman ini akan mencoba lagi dengan sendirinya. Jika ini terus terjadi, minta host web Anda untuk memeriksa server database.",
+  "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "Duplikat tersebut menulis catatan pribadi, dan login dari catatan yang disimpan akan dapat membacanya. Minta Pemilik untuk menggabungkan catatan-catatan ini.",
+  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "Dari mana gambar peta berasal. Gunakan alamat server ubin berbasis OpenStreetMap yang mengandung {z}, {x}, dan {y}."
 }

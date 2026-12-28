@@ -8734,5 +8734,18 @@
   "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "Koliko unaprijed uključiti nadolazeće događaje. Opcija Bez ograničenja uklanja završni datum. Primjenjuje se samo kada zahtjev javnog kalendarskog feeda izostavlja start, end i max.",
   "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "Koliko unatrag uključiti prošle događaje. Opcija Bez ograničenja uklanja početni datum. Primjenjuje se samo kada zahtjev javnog kalendarskog feeda izostavlja start, end i max.",
   "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "Najveći broj događaja za vraćanje. Opcija Bez ograničenja uklanja ograničenje broja događaja. Primjenjuje se samo kada zahtjev javnog kalendarskog feeda izostavlja start, end i max.",
-  "Unlimited": "Bez ograničenja"
+  "Unlimited": "Bez ograničenja",
+  "Choose whether row {{row}} is the same person": "Odaberite je li redak {{row}} ista osoba",
+  "Cloud backups, plugin installs, Mailchimp and some upgrades will not work until your web host enables the cURL PHP extension.": "Sigurnosne kopije u oblaku, instalacije dodataka, Mailchimp i neke nadogradnje neće raditi dok vaš davatelj hostinga ne omogući cURL proširenje za PHP.",
+  "Exports people and families to CSV.": "Izvozi osobe i obitelji u CSV.",
+  "Geocoding services to try, in the order you pick them. Nominatim (OpenStreetMap) works worldwide; US Census (US Census Bureau) covers United States addresses only. Pick US Census as well to use it. If none is picked, Nominatim is used. Street addresses are sent to these services.": "Usluge geokodiranja koje treba isprobati, redoslijedom kojim ih odaberete. Nominatim (OpenStreetMap) radi diljem svijeta; US Census (US Census Bureau) pokriva samo adrese u Sjedinjenim Državama. Odaberite i US Census da biste ga koristili. Ako nije odabrana nijedna, koristi se Nominatim. Adrese ulica šalju se tim uslugama.",
+  "Map Tile Server": "Poslužitelj pločica karte",
+  "Only the note author may change whether it is private.": "Samo autor bilješke može promijeniti je li ona privatna.",
+  "People: Export": "Ljudi: Izvezi",
+  "Report a map issue": "Prijavi problem s kartom",
+  "Same person (CSV row {{row}})": "Ista osoba (CSV redak {{row}})",
+  "Separate people": "Odvojene osobe",
+  "The database server is not answering. If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own. If this keeps happening, ask your web host to check the database server.": "Poslužitelj baze podataka ne odgovara. Ako je ChurchCRM prije radio, poslužitelj se najvjerojatnije ponovno pokreće i ova će stranica sama pokušati ponovno. Ako se to nastavi događati, zamolite svog davatelja hostinga da provjeri poslužitelj baze podataka.",
+  "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "Duplikat je napisao privatne bilješke, a prijava zadržanog zapisa mogla bi ih čitati. Zamolite Vlasnika da spoji te zapise.",
+  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "Odakle dolaze slike karte. Upotrijebite adresu poslužitelja pločica karte utemeljenog na OpenStreetMap koja sadrži {z}, {x} i {y}."
 }

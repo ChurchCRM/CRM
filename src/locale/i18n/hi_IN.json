@@ -8674,5 +8674,18 @@
   "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "आगामी ईवेंट को कितना आगे तक शामिल किया जाए। असीमित से समाप्ति तिथि हट जाती है। यह केवल तभी लागू होता है जब सार्वजनिक फ़ीड अनुरोध में start, end और max शामिल न हों।",
   "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "पिछले ईवेंट को कितना पीछे तक शामिल किया जाए। असीमित से आरंभ तिथि हट जाती है। यह केवल तभी लागू होता है जब सार्वजनिक फ़ीड अनुरोध में start, end और max शामिल न हों।",
   "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "वापस किए जाने वाले ईवेंट की अधिकतम संख्या। असीमित से ईवेंट की सीमा हट जाती है। यह केवल तभी लागू होता है जब सार्वजनिक फ़ीड अनुरोध में start, end और max शामिल न हों।",
-  "Unlimited": "असीमित"
+  "Unlimited": "असीमित",
+  "Choose whether row {{row}} is the same person": "चुनें कि क्या पंक्ति {{row}} वही व्यक्ति है",
+  "Cloud backups, plugin installs, Mailchimp and some upgrades will not work until your web host enables the cURL PHP extension.": "जब तक आपका वेब होस्ट cURL PHP एक्सटेंशन सक्षम नहीं करता, क्लाउड बैकअप, प्लगइन इंस्टॉल, Mailchimp और कुछ अपग्रेड काम नहीं करेंगे।",
+  "Exports people and families to CSV.": "लोगों और परिवारों को CSV में निर्यात करता है।",
+  "Geocoding services to try, in the order you pick them. Nominatim (OpenStreetMap) works worldwide; US Census (US Census Bureau) covers United States addresses only. Pick US Census as well to use it. If none is picked, Nominatim is used. Street addresses are sent to these services.": "जियोकोडिंग सेवाएँ जिन्हें आपके चुने हुए क्रम में आज़माया जाएगा। Nominatim (OpenStreetMap) दुनिया भर में काम करता है; US Census (US Census Bureau) केवल संयुक्त राज्य अमेरिका के पतों को कवर करता है। इसका उपयोग करने के लिए US Census को भी चुनें। यदि कोई भी नहीं चुना गया है, तो Nominatim का उपयोग किया जाता है। सड़क के पते इन सेवाओं को भेजे जाते हैं।",
+  "Map Tile Server": "नक्शा टाइल सर्वर",
+  "Only the note author may change whether it is private.": "केवल नोट का लेखक ही बदल सकता है कि वह निजी है या नहीं।",
+  "People: Export": "लोग: निर्यात",
+  "Report a map issue": "नक्शे की समस्या की रिपोर्ट करें",
+  "Same person (CSV row {{row}})": "वही व्यक्ति (CSV पंक्ति {{row}})",
+  "Separate people": "अलग-अलग लोग",
+  "The database server is not answering. If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own. If this keeps happening, ask your web host to check the database server.": "डेटाबेस सर्वर जवाब नहीं दे रहा है। यदि ChurchCRM पहले काम कर रहा था, तो सर्वर संभवतः फिर से शुरू हो रहा है, और यह पेज अपने आप फिर से कोशिश करता है। यदि यह होता रहता है, तो अपने वेब होस्ट से डेटाबेस सर्वर की जाँच करने के लिए कहें।",
+  "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "डुप्लिकेट ने निजी नोट्स लिखे थे, और रखे गए रिकॉर्ड का लॉगिन उन्हें पढ़ सकता था। स्वामी से इन रिकॉर्ड्स को मर्ज करने के लिए कहें।",
+  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "नक्शे की छवियाँ कहाँ से आती हैं। OpenStreetMap-आधारित टाइल सर्वर पता उपयोग करें जिसमें {z}, {x} और {y} हों।"
 }

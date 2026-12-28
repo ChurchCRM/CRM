@@ -8794,5 +8794,18 @@
   "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "Насколько вперёд включать предстоящие события. Вариант Без ограничений убирает конечную дату. Применяется только тогда, когда запрос общедоступной ленты не содержит start, end и max.",
   "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "Насколько назад включать прошедшие события. Вариант Без ограничений убирает начальную дату. Применяется только тогда, когда запрос общедоступной ленты не содержит start, end и max.",
   "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "Максимальное количество событий для возврата. Вариант Без ограничений убирает ограничение на количество событий. Применяется только тогда, когда запрос общедоступной ленты не содержит start, end и max.",
-  "Unlimited": "Без ограничений"
+  "Unlimited": "Без ограничений",
+  "Choose whether row {{row}} is the same person": "Выберите, является ли строка {{row}} тем же человеком",
+  "Cloud backups, plugin installs, Mailchimp and some upgrades will not work until your web host enables the cURL PHP extension.": "Резервные копии в облаке, установка плагинов, Mailchimp и некоторые обновления не будут работать, пока ваш хостинг-провайдер не включит расширение cURL для PHP.",
+  "Exports people and families to CSV.": "Экспортирует людей и семьи в CSV.",
+  "Geocoding services to try, in the order you pick them. Nominatim (OpenStreetMap) works worldwide; US Census (US Census Bureau) covers United States addresses only. Pick US Census as well to use it. If none is picked, Nominatim is used. Street addresses are sent to these services.": "Службы геокодирования, которые следует попробовать, в выбранном вами порядке. Nominatim (OpenStreetMap) работает по всему миру; US Census (US Census Bureau) охватывает только адреса в Соединённых Штатах. Выберите также US Census, чтобы использовать его. Если ни одна не выбрана, используется Nominatim. Адреса улиц отправляются этим службам.",
+  "Map Tile Server": "Сервер плиток карты",
+  "Only the note author may change whether it is private.": "Только автор заметки может изменить, является ли она личной.",
+  "People: Export": "Люди: Экспортировать",
+  "Report a map issue": "Сообщить о проблеме с картой",
+  "Same person (CSV row {{row}})": "Тот же человек (строка CSV {{row}})",
+  "Separate people": "Отдельные люди",
+  "The database server is not answering. If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own. If this keeps happening, ask your web host to check the database server.": "Сервер базы данных не отвечает. Если ChurchCRM работал раньше, сервер, скорее всего, перезапускается, и эта страница попробует снова сама. Если это будет повторяться, попросите своего хостинг-провайдера проверить сервер базы данных.",
+  "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "Дубликат написал личные заметки, а учётная запись сохранённой записи смогла бы их прочитать. Попросите Владельца объединить эти записи.",
+  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "Откуда берутся изображения карты. Используйте адрес сервера плиток карты на основе OpenStreetMap, содержащий {z}, {x} и {y}."
 }

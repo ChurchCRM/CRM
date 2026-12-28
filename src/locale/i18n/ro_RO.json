@@ -8734,5 +8734,18 @@
   "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "Cât de departe în viitor să fie incluse evenimentele viitoare. Nelimitat elimină data de sfârșit. Se aplică numai atunci când cererea de flux public omite start, end și max.",
   "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "Cât de departe în trecut să fie incluse evenimentele trecute. Nelimitat elimină data de început. Se aplică numai atunci când cererea de flux public omite start, end și max.",
   "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "Numărul maxim de evenimente de returnat. Nelimitat elimină limita numărului de evenimente. Se aplică numai atunci când cererea de flux public omite start, end și max.",
-  "Unlimited": "Nelimitat"
+  "Unlimited": "Nelimitat",
+  "Choose whether row {{row}} is the same person": "Alegeți dacă rândul {{row}} este aceeași persoană",
+  "Cloud backups, plugin installs, Mailchimp and some upgrades will not work until your web host enables the cURL PHP extension.": "Backupurile în cloud, instalarea pluginurilor, Mailchimp și unele actualizări nu vor funcționa până când gazda dvs. web nu activează extensia PHP cURL.",
+  "Exports people and families to CSV.": "Exportă persoanele și familiile în CSV.",
+  "Geocoding services to try, in the order you pick them. Nominatim (OpenStreetMap) works worldwide; US Census (US Census Bureau) covers United States addresses only. Pick US Census as well to use it. If none is picked, Nominatim is used. Street addresses are sent to these services.": "Servicii de geocodificare de încercat, în ordinea aleasă. Nominatim (OpenStreetMap) funcționează în întreaga lume; US Census (US Census Bureau) acoperă doar adresele din Statele Unite. Alegeți și US Census pentru a-l folosi. Dacă nu este ales niciunul, se folosește Nominatim. Adresele stradale sunt trimise acestor servicii.",
+  "Map Tile Server": "Server de tile-uri pentru hartă",
+  "Only the note author may change whether it is private.": "Doar autorul notei poate schimba dacă aceasta este privată.",
+  "People: Export": "Oameni: Exportă",
+  "Report a map issue": "Raportați o problemă a hărții",
+  "Same person (CSV row {{row}})": "Aceeași persoană (rând CSV {{row}})",
+  "Separate people": "Persoane separate",
+  "The database server is not answering. If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own. If this keeps happening, ask your web host to check the database server.": "Serverul bazei de date nu răspunde. Dacă ChurchCRM funcționa înainte, cel mai probabil serverul repornește, iar această pagină încearcă din nou automat. Dacă acest lucru continuă, cereți gazdei dvs. web să verifice serverul bazei de date.",
+  "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "Duplicatul a scris note private, iar contul înregistrării păstrate le-ar putea citi. Cereți Proprietarului să îmbine aceste înregistrări.",
+  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "De unde provin imaginile hărții. Folosiți o adresă de server de tile-uri bazat pe OpenStreetMap care conține {z}, {x} și {y}."
 }

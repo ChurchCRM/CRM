@@ -8614,5 +8614,18 @@
   "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "要包含未來多長時間內的即將到來的事件。無限制會移除結束日期。僅當公開訂閱來源請求未提供 start、end 和 max 時適用。",
   "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "要包含過去多長時間內的以往事件。無限制會移除開始日期。僅當公開訂閱來源請求未提供 start、end 和 max 時適用。",
   "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "要傳回的事件數量上限。無限制會移除事件數量上限。僅當公開訂閱來源請求未提供 start、end 和 max 時適用。",
-  "Unlimited": "無限制"
+  "Unlimited": "無限制",
+  "Choose whether row {{row}} is the same person": "請選擇第 {{row}} 行是否為同一個人",
+  "Cloud backups, plugin installs, Mailchimp and some upgrades will not work until your web host enables the cURL PHP extension.": "在您的網路主機商啟用 cURL PHP 擴充功能之前，雲端備份、外掛安裝、Mailchimp 和某些升級將無法使用。",
+  "Exports people and families to CSV.": "將人員和家庭匯出為 CSV。",
+  "Geocoding services to try, in the order you pick them. Nominatim (OpenStreetMap) works worldwide; US Census (US Census Bureau) covers United States addresses only. Pick US Census as well to use it. If none is picked, Nominatim is used. Street addresses are sent to these services.": "要嘗試的地理編碼服務，按您選擇的順序。Nominatim (OpenStreetMap) 在全球範圍內可用；US Census (US Census Bureau) 僅涵蓋美國地址。也請選擇 US Census 才能使用它。如果未選擇任何服務，將使用 Nominatim。街道地址會傳送給這些服務。",
+  "Map Tile Server": "地圖圖磚伺服器",
+  "Only the note author may change whether it is private.": "只有註釋的作者才能更改它是否為私人註釋。",
+  "People: Export": "人員：匯出",
+  "Report a map issue": "回報地圖問題",
+  "Same person (CSV row {{row}})": "同一個人（CSV 第 {{row}} 行）",
+  "Separate people": "不同的人",
+  "The database server is not answering. If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own. If this keeps happening, ask your web host to check the database server.": "資料庫伺服器沒有回應。如果 ChurchCRM 之前可以正常使用，伺服器很可能正在重新啟動，本頁會自動重試。如果這種情況持續發生，請讓您的網路主機商檢查資料庫伺服器。",
+  "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "重複記錄撰寫了私人註釋，而保留記錄的登入帳號將能夠閱讀這些註釋。請讓所有者合併這些記錄。",
+  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "地圖圖像的來源。使用包含 {z}、{x} 和 {y} 的基於 OpenStreetMap 的圖磚伺服器位址。"
 }

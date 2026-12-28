@@ -8674,5 +8674,18 @@
   "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "Πόσο μπροστά να περιλαμβάνονται τα προσεχή συμβάντα. Το Απεριόριστο αφαιρεί την ημερομηνία λήξης. Ισχύει μόνο όταν το αίτημα δημόσιας ροής ημερολογίου παραλείπει τα start, end και max.",
   "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "Πόσο πίσω να περιλαμβάνονται τα παλαιά συμβάντα. Το Απεριόριστο αφαιρεί την ημερομηνία έναρξης. Ισχύει μόνο όταν το αίτημα δημόσιας ροής ημερολογίου παραλείπει τα start, end και max.",
   "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "Μέγιστος αριθμός συμβάντων που θα επιστραφούν. Το Απεριόριστο αφαιρεί το όριο συμβάντων. Ισχύει μόνο όταν το αίτημα δημόσιας ροής ημερολογίου παραλείπει τα start, end και max.",
-  "Unlimited": "Απεριόριστο"
+  "Unlimited": "Απεριόριστο",
+  "Choose whether row {{row}} is the same person": "Επιλέξτε αν η γραμμή {{row}} αφορά το ίδιο άτομο",
+  "Cloud backups, plugin installs, Mailchimp and some upgrades will not work until your web host enables the cURL PHP extension.": "Τα αντίγραφα ασφαλείας στο cloud, οι εγκαταστάσεις πρόσθετων, το Mailchimp και ορισμένες αναβαθμίσεις δεν θα λειτουργούν μέχρι ο πάροχος φιλοξενίας σας να ενεργοποιήσει την επέκταση cURL της PHP.",
+  "Exports people and families to CSV.": "Εξάγει μέλη και οικογένειες σε CSV.",
+  "Geocoding services to try, in the order you pick them. Nominatim (OpenStreetMap) works worldwide; US Census (US Census Bureau) covers United States addresses only. Pick US Census as well to use it. If none is picked, Nominatim is used. Street addresses are sent to these services.": "Υπηρεσίες γεωκωδικοποίησης που θα δοκιμαστούν, με τη σειρά που τις επιλέγετε. Το Nominatim (OpenStreetMap) λειτουργεί παγκοσμίως· το US Census (US Census Bureau) καλύπτει μόνο διευθύνσεις στις Ηνωμένες Πολιτείες. Επιλέξτε και το US Census για να το χρησιμοποιήσετε. Αν δεν επιλεγεί καμία, χρησιμοποιείται το Nominatim. Οι διευθύνσεις αποστέλλονται σε αυτές τις υπηρεσίες.",
+  "Map Tile Server": "Διακομιστής πλακιδίων χάρτη",
+  "Only the note author may change whether it is private.": "Μόνο ο συγγραφέας της σημείωσης μπορεί να αλλάξει αν αυτή είναι ιδιωτική.",
+  "People: Export": "Μέλη: Εξαγωγή",
+  "Report a map issue": "Αναφορά προβλήματος χάρτη",
+  "Same person (CSV row {{row}})": "Το ίδιο άτομο (γραμμή CSV {{row}})",
+  "Separate people": "Ξεχωριστά άτομα",
+  "The database server is not answering. If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own. If this keeps happening, ask your web host to check the database server.": "Ο διακομιστής βάσης δεδομένων δεν αποκρίνεται. Αν το ChurchCRM λειτουργούσε πριν, ο διακομιστής πιθανότατα κάνει επανεκκίνηση και αυτή η σελίδα θα προσπαθήσει ξανά μόνη της. Αν αυτό συνεχίζεται, ζητήστε από τον πάροχο φιλοξενίας σας να ελέγξει τον διακομιστή βάσης δεδομένων.",
+  "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "Το διπλότυπο έγραψε ιδιωτικές σημειώσεις, και ο λογαριασμός της εγγραφής που διατηρείται θα μπορούσε να τις διαβάσει. Ζητήστε από τον Κάτοχο να συγχωνεύσει αυτές τις εγγραφές.",
+  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "Από πού προέρχονται οι εικόνες του χάρτη. Χρησιμοποιήστε μια διεύθυνση διακομιστή πλακιδίων βασισμένη στο OpenStreetMap που περιέχει τα {z}, {x} και {y}."
 }

@@ -8674,5 +8674,18 @@
   "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "Gaano kalayo sa hinaharap isasama ang mga paparating na kaganapan. Inaalis ng Walang limitasyon ang petsa ng pagtatapos. Nalalapat lamang kapag hindi isinama sa kahilingan sa pampublikong calendar feed ang start, end and max.",
   "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "Gaano kalayo sa nakaraan isasama ang mga nakaraang kaganapan. Inaalis ng Walang limitasyon ang petsa ng pagsisimula. Nalalapat lamang kapag hindi isinama sa kahilingan sa pampublikong calendar feed ang start, end and max.",
   "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "Pinakamataas na bilang ng mga kaganapang ibabalik. Inaalis ng Walang limitasyon ang limitasyon sa bilang ng mga kaganapan. Nalalapat lamang kapag hindi isinama sa kahilingan sa pampublikong calendar feed ang start, end and max.",
-  "Unlimited": "Walang limitasyon"
+  "Unlimited": "Walang limitasyon",
+  "Choose whether row {{row}} is the same person": "Piliin kung ang row {{row}} ay iisang tao",
+  "Cloud backups, plugin installs, Mailchimp and some upgrades will not work until your web host enables the cURL PHP extension.": "Hindi gagana ang mga cloud backup, pag-install ng plugin, Mailchimp at ilang upgrade hangga't hindi pinapagana ng iyong web host ang cURL PHP extension.",
+  "Exports people and families to CSV.": "Ine-export ang mga tao at pamilya sa CSV.",
+  "Geocoding services to try, in the order you pick them. Nominatim (OpenStreetMap) works worldwide; US Census (US Census Bureau) covers United States addresses only. Pick US Census as well to use it. If none is picked, Nominatim is used. Street addresses are sent to these services.": "Mga serbisyo sa geocoding na susubukan, sa ayos na pipiliin mo. Gumagana ang Nominatim (OpenStreetMap) sa buong mundo; sumasaklaw lamang ang US Census (US Census Bureau) sa mga address sa United States. Piliin din ang US Census upang magamit ito. Kung walang pinili, Nominatim ang gagamitin. Ipinapadala ang mga address ng kalye sa mga serbisyong ito.",
+  "Map Tile Server": "Server ng Tile ng Mapa",
+  "Only the note author may change whether it is private.": "Ang may-akda lamang ng tala ang maaaring magbago kung ito ay pribado.",
+  "People: Export": "Mga Tao: I-export",
+  "Report a map issue": "Mag-ulat ng isyu sa mapa",
+  "Same person (CSV row {{row}})": "Iisang tao (row ng CSV {{row}})",
+  "Separate people": "Magkahiwalay na tao",
+  "The database server is not answering. If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own. If this keeps happening, ask your web host to check the database server.": "Hindi sumasagot ang database server. Kung gumagana ang ChurchCRM dati, malamang na nagre-restart ang server, at awtomatikong susubukan muli ng pahinang ito. Kung patuloy itong nangyayari, hilingin sa iyong web host na suriin ang database server.",
+  "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "Ang duplicate ay sumulat ng mga pribadong tala, at mababasa ang mga ito ng login ng itinatagong record. Hilingin sa May-ari na pagsamahin ang mga record na ito.",
+  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "Kung saan nagmumula ang mga larawan ng mapa. Gumamit ng address ng tile server na nakabatay sa OpenStreetMap na naglalaman ng {z}, {x} at {y}."
 }
