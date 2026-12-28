@@ -3881,7 +3881,6 @@
   "Spouse Role": "Abikaasa roll",
   "Select at least one classification to include in the directory.": "Vali kataloogi kaasamiseks vähemalt üks klassifikatsioon.",
   "Geocoding services": "Geokodeerimisteenused",
-  "Geocoding services to try, in the order you pick them. Nominatim (OpenStreetMap) works worldwide; US Census (US Census Bureau) covers United States addresses only. Pick US Census as well to use it. If none is picked, Nominatim is used.": "Geokodeerimisteenused, mida proovitakse sinu valitud järjekorras. Nominatim (OpenStreetMap) töötab kogu maailmas; US Census (US Census Bureau) katab ainult Ameerika Ühendriikide aadresse. Selle kasutamiseks vali ka US Census. Kui midagi pole valitud, kasutatakse Nominatimi.",
   "New Record Defaults": "Uute kirjete vaikeväärtused",
   "This finds map coordinates for every family that is missing them, using the geocoding services chosen in Map Settings. It works through the families in batches of 50; a batch takes about a minute with one geocoding service and longer with more. You can keep this page open while it runs. Continue?": "See leiab kaardikoordinaadid iga perekonna jaoks, kellel need puuduvad, kasutades kaardiseadetes valitud geokodeerimisteenuseid. Perekondi töödeldakse 50 kaupa; üks partii võtab ühe geokodeerimisteenusega umbes minuti ja rohkem teenustega kauem. Võid selle lehe töö ajal avatuna hoida. Kas jätkata?",
   "Used for new records and for geocoding when a record has no country.": "Kasutatakse uute kirjete ja geokodeerimise jaoks, kui kirjel pole riiki.",

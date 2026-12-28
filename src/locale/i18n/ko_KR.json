@@ -3866,7 +3866,6 @@
   "Spouse Role": "배우자 역할",
   "Select at least one classification to include in the directory.": "디렉터리에 포함할 분류를 하나 이상 선택하세요.",
   "Geocoding services": "지오코딩 서비스",
-  "Geocoding services to try, in the order you pick them. Nominatim (OpenStreetMap) works worldwide; US Census (US Census Bureau) covers United States addresses only. Pick US Census as well to use it. If none is picked, Nominatim is used.": "시도할 지오코딩 서비스를 선택한 순서대로 지정합니다. Nominatim(OpenStreetMap)은 전 세계에서 사용할 수 있고, US Census(미국 인구조사국)는 미국 주소만 지원합니다. US Census를 사용하려면 함께 선택하세요. 아무것도 선택하지 않으면 Nominatim이 사용됩니다.",
   "New Record Defaults": "새 기록 기본값",
   "This finds map coordinates for every family that is missing them, using the geocoding services chosen in Map Settings. It works through the families in batches of 50; a batch takes about a minute with one geocoding service and longer with more. You can keep this page open while it runs. Continue?": "지도 설정에서 선택한 지오코딩 서비스를 사용해, 좌표가 없는 모든 가정의 지도 좌표를 찾습니다. 가정을 50개씩 일괄 처리하며, 지오코딩 서비스가 하나일 때 한 번에 약 1분이 걸리고 서비스가 많을수록 더 오래 걸립니다. 실행 중에도 이 페이지를 열어 둘 수 있습니다. 계속할까요?",
   "Used for new records and for geocoding when a record has no country.": "새 기록과 국가가 지정되지 않은 기록의 지오코딩에 사용됩니다.",

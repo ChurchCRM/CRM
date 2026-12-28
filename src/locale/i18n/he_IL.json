@@ -3881,7 +3881,6 @@
   "Spouse Role": "תפקיד בן/בת זוג",
   "Select at least one classification to include in the directory.": "יש לבחור לפחות סיווג אחד לכלול בספר הכתובות.",
   "Geocoding services": "שירותי איתור קואורדינטות",
-  "Geocoding services to try, in the order you pick them. Nominatim (OpenStreetMap) works worldwide; US Census (US Census Bureau) covers United States addresses only. Pick US Census as well to use it. If none is picked, Nominatim is used.": "שירותי איתור קואורדינטות לנסות, לפי הסדר שבחרתם. Nominatim (OpenStreetMap) פועל בכל העולם; US Census (US Census Bureau) מכסה כתובות בארצות הברית בלבד. בחרו גם US Census כדי להשתמש בו. אם לא נבחר דבר, ייעשה שימוש ב-Nominatim.",
   "New Record Defaults": "ברירות מחדל לרשומות חדשות",
   "This finds map coordinates for every family that is missing them, using the geocoding services chosen in Map Settings. It works through the families in batches of 50; a batch takes about a minute with one geocoding service and longer with more. You can keep this page open while it runs. Continue?": "פעולה זו מאתרת קואורדינטות מפה לכל משפחה שחסרות לה, באמצעות שירותי האיתור שנבחרו בהגדרות המפה. היא עוברת על המשפחות במנות של 50; מנה אחת אורכת כדקה עם שירות איתור אחד, ויותר עם כמה שירותים. אפשר להשאיר את הדף פתוח בזמן הריצה. להמשיך?",
   "Used for new records and for geocoding when a record has no country.": "משמש לרשומות חדשות ולאיתור קואורדינטות כאשר לרשומה אין מדינה.",
