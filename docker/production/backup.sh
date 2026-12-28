@@ -193,6 +193,15 @@ signature_dir=$(folder_setting sTaxSignatureStoragePath) || exit 1
 if [ -n "$signature_dir" ] && [ "$signature_dir" != /var/www/html/Images/TaxSignatures ]; then
     fail "Report Settings sets the signature storage folder to $signature_dir, which this backup does not cover. Clear that setting to use the built-in folder (the tax-signatures volume), upload the signature again, and run the backup again."
 fi
+theme=$(folder_setting sMemberPortalTheme) || exit 1
+case $theme in
+    '' | default) ;;
+    *[!A-Za-z0-9._-]*) fail "The Member Portal theme setting \"$theme\" is not a folder name this backup can check." ;;
+    *)
+        in_web test -d "/var/lib/churchcrm/themes/$theme" \
+            || fail "The Member Portal theme $theme is not in /var/lib/churchcrm/themes (the churchcrm-data volume), so this backup would lose it. Move the theme folder there, restart the web service, and run the backup again."
+        ;;
+esac
 fi
 
     docker compose exec -T db \
@@ -207,6 +216,23 @@ else
     # No completion line: restore.sh then refuses this copy as a truncated dump
     # and leaves a working site alone. The volume archives in the folder remain.
     printf '%s\n' "-- The destination had no database named ${CHURCHCRM_DB_NAME}, so there was nothing to dump." > "$target/database.sql"
+fi
+
+# A theme copied into Include/themes is a directory in the web container's
+# writable layer, which neither the volume archive nor a fresh container sees.
+# docker cp reads that layer, running or stopped.
+web_container=$(docker compose ps --all --quiet web) \
+    || fail 'The web container could not be found, so the backup cannot check for custom themes outside the data volume.'
+if [ -n "$web_container" ]; then
+    theme_listing=$(mktemp)
+    docker cp "$web_container:/var/www/html/Include/themes/." - > "$theme_listing" \
+        || { rm -f "$theme_listing"; fail 'The themes folder in the web container could not be read, so the backup stopped.'; }
+    misplaced=$(tar -tvf - < "$theme_listing" | awk '$1 ~ /^d/ && $NF ~ /^\.\/[^\/]+\/?$/ { sub(/^\.\//, "", $NF); sub(/\/$/, "", $NF); if ($NF != "default") print $NF }') \
+        || { rm -f "$theme_listing"; fail 'The themes folder in the web container could not be listed, so the backup stopped.'; }
+    rm -f "$theme_listing"
+    if [ -n "$misplaced" ]; then
+        fail "Custom theme folders in Include/themes are not on the churchcrm-data volume, so this backup would lose them: $(printf '%s' "$misplaced" | tr '\n' ' '). Move each folder to /var/lib/churchcrm/themes/<name>, restart the web service, and run the backup again."
+    fi
 fi
 
 archive='if [ -d "$1" ]; then tar czf - -C "$1" .; else tar czf - -T /dev/null; fi'

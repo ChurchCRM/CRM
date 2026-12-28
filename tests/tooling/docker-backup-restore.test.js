@@ -56,6 +56,12 @@ if (joined === 'compose ps --all --quiet web') {
     process.stdout.write((env.FAKE_DB_PRESENT ?? '1') + '\\n');
 } else if (joined.includes('config_cfg') && !joined.includes('_restore_check') && env.FAKE_SETTING_FAIL === '1') {
     process.exit(1);
+} else if (joined.includes('sMemberPortalTheme')) {
+    process.stdout.write((env.FAKE_THEME || '') + '\\n');
+} else if (/ test web -d /.test(joined)) {
+    process.exit(env.FAKE_THEME_PRESENT === '0' ? 1 : 0);
+} else if (args[0] === 'cp') {
+    process.stdout.write(fs.readFileSync(env.FAKE_THEMES_TAR));
 } else if (joined.includes('sCanadianReceiptArchivePath') || joined.includes('sTaxSignatureStoragePath')) {
     if (!joined.includes('_restore_check') && env.FAKE_LIVE_SCHEMA === '0') process.exit(1);
     const receipt = joined.includes('sCanadianReceiptArchivePath');
@@ -147,6 +153,7 @@ function fixture(t, env = {}) {
     fs.writeFileSync(path.join(bin, 'docker'), fakeDocker, { mode: 0o755 });
     const log = path.join(root, 'docker.log');
     const live = tarball(root, 'live.tar.gz', { 'photo.jpg': 'live photo' });
+    const shippedThemes = tarball(root, 'themes-in-web.tar.gz', { 'default/theme.json': '{}' });
     const run = (script, ...args) => {
         const result = spawnSync('sh', [script, ...args], {
             cwd: stack,
@@ -160,6 +167,7 @@ function fixture(t, env = {}) {
                 FAKE_IMAGE: '7.9.0',
                 FAKE_MOUNTED: '1',
                 FAKE_TARBALL: live,
+                FAKE_THEMES_TAR: shippedThemes,
                 ...env,
             },
         });
@@ -187,7 +195,18 @@ function fixture(t, env = {}) {
         }
         return folder;
     };
-    return { stack, run, backup };
+    const themesInWeb = (entries) => {
+        const source = fs.mkdtempSync(path.join(root, 'themes-'));
+        fs.mkdirSync(path.join(source, 'default'));
+        for (const [theme, kind] of Object.entries(entries)) {
+            if (kind === 'link') fs.symlinkSync('/var/lib/churchcrm/themes/' + theme, path.join(source, theme));
+            else fs.mkdirSync(path.join(source, theme));
+        }
+        const target = path.join(root, 'themes-in-web-custom.tar.gz');
+        assert.equal(spawnSync('tar', ['-czf', target, '-C', source, '.']).status, 0);
+        return target;
+    };
+    return { stack, run, backup, themesInWeb };
 }
 
 function writeSums(folder) {
@@ -845,4 +864,29 @@ test('backup stops the scheduler for the copy and starts it again', { skip }, (t
     const dump = index(result.calls, /mariadb-dump/);
     assert.ok(index(result.calls, /^compose stop scheduler$/) < dump);
     assert.ok(index(result.calls, /^compose start scheduler$/) > dump);
+});
+
+test('backup refuses a custom theme installed as a directory in the web container', { skip }, (t) => {
+    const probe = fixture(t);
+    const { stack, run } = fixture(t, { FAKE_THEMES_TAR: probe.themesInWeb({ church: 'dir' }) });
+    const result = run('backup.sh', 'out');
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Custom theme folders in Include\/themes are not on the churchcrm-data volume.*church/);
+    assert.match(result.stderr, /\/var\/lib\/churchcrm\/themes\/<name>/);
+    assert.equal(fs.existsSync(path.join(stack, 'out', 'SHA256SUMS')), false);
+    assert.ok(fs.existsSync(path.join(stack, 'out', 'BACKUP-INCOMPLETE')));
+});
+
+test('backup accepts a custom theme linked from the data volume', { skip }, (t) => {
+    const probe = fixture(t);
+    const { run } = fixture(t, { FAKE_THEMES_TAR: probe.themesInWeb({ church: 'link' }), FAKE_THEME: 'church' });
+    const result = run('backup.sh', 'out');
+    assert.equal(result.status, 0, result.stderr);
+});
+
+test('backup refuses a configured theme that is not on the data volume', { skip }, (t) => {
+    const { run } = fixture(t, { FAKE_THEME: 'church', FAKE_THEME_PRESENT: '0' });
+    const result = run('backup.sh', 'out');
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Member Portal theme church is not in \/var\/lib\/churchcrm\/themes/);
 });

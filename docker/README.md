@@ -256,5 +256,15 @@ entries listed in the safety backup. It adds receipts and never deletes one.
 An archived receipt PDF missing from the backup's register reopens its year
 until the register records it. One restore runs at a time.
 
+**Custom Member Portal themes (Docker).** Put each theme folder at
+`/var/lib/churchcrm/themes/<name>` on the `churchcrm-data` volume, for example
+`docker compose cp ./church web:/var/lib/churchcrm/themes/church`, then
+`docker compose restart web`. The web container links it into `Include/themes`
+on every start, and `backup.sh` archives it. A theme copied straight into
+`Include/themes` lives only in that container, so `backup.sh` stops and names it.
+Move it onto the volume first (check that no theme there already has the same
+name, and that it is not called `default`), restart web, and run the backup again.
+The backup also stops when the selected Member Portal theme is not on the volume.
+
 [`DOCKER_RELEASE.md`](DOCKER_RELEASE.md) covers the release engineering side:
 how the workflow builds and publishes, and the one-time DockerHub credentials.
