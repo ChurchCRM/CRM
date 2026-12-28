@@ -1,694 +1,101 @@
 {
-  "%1$s is now the Owner and can do everything in ChurchCRM. %2$s made this change. If you did not expect it, talk to them now.": [
-    "src/ChurchCRM/Emails/users/OwnerChangedEmail.php:26"
+  "A weekly sign-in grid for the school year, one column for each class day": [
+    "src/groups/routes/sundayschool.php:351"
   ],
-  "%d login holds this role. Saving changes what they can do at once.": [
-    "src/admin/views/role-editor.php:17"
+  "Amber": [
+    "src/ChurchCRM/Service/CalendarTheme.php:38"
   ],
-  "%d login holds this role. Take the role away before you delete it.": [
-    "src/ChurchCRM/Service/RoleEditorService.php:90"
+  "Calendar theme colour palette": [
+    "src/ChurchCRM/dto/SystemConfig.php:215"
   ],
-  "%d person moved to roles.": [
-    "src/admin/views/move-to-roles.php:13"
+  "Choose one that is clearly different from your current password.": [
+    "src/ChurchCRM/model/ChurchCRM/User.php:1044"
   ],
-  "%d person still has old permissions.": [
-    "src/ChurchCRM/Service/NotificationService.php:243"
+  "Church management software": [
+    "src/session/templates/begin-session.php:33"
   ],
-  "%d user": [
-    "src/admin/views/roles.php:58"
+  "Days with no class are shaded on the sheet.": [
+    "src/groups/views/sundayschool/reports.php:78"
   ],
-  "%s (disabled)": [
-    "src/admin/routes/system.php:967",
-    "src/admin/views/users.php:158"
+  "Do not use your name or a common password.": [
+    "src/ChurchCRM/model/ChurchCRM/User.php:1042"
   ],
-  "A role is a job, and one person can hold several. Tick every job this person does: they get everything those roles allow, added together. With no role, they can still view people and families.": [
-    "src/admin/views/user-editor.php:80"
-  ],
-  "A role is a job, not a person. Someone with several roles gets everything each of them allows.": [
-    "src/admin/routes/access.php:296"
-  ],
-  "Add families": [
-    "src/ChurchCRM/Service/UserRoleService.php:844"
-  ],
-  "Add people": [
-    "src/ChurchCRM/Service/UserRoleService.php:843"
-  ],
-  "Added: %s": [
-    "src/ChurchCRM/Emails/users/RolesChangedEmail.php:29"
-  ],
-  "Adds and edits events and calendars.": [
-    "src/ChurchCRM/Service/UserRoleService.php:289"
-  ],
-  "Adds people and families, and makes a family from the cart.": [
-    "src/ChurchCRM/Service/UserRoleService.php:280"
-  ],
-  "Administer users, settings, and the system": [
-    "src/ChurchCRM/Service/UserRoleService.php:874"
-  ],
-  "Administration": [
-    "src/ChurchCRM/Service/UserRoleService.php:293",
-    "src/ChurchCRM/Service/UserRoleService.php:839"
-  ],
-  "Administrators": [
-    "src/admin/views/choose-owner.php:26"
-  ],
-  "Another role already has this name.": [
-    "src/ChurchCRM/Service/RoleEditorService.php:174"
-  ],
-  "Assign properties to people": [
-    "src/ChurchCRM/Service/UserRoleService.php:848"
-  ],
-  "At least 8 characters. You will not be asked to change it at first sign-in.": [
-    "src/setup/templates/setup-steps.php:182"
-  ],
-  "Built-in": [
-    "src/admin/views/roles.php:44"
-  ],
-  "Built-in roles": [
-    "src/admin/views/roles.php:11"
-  ],
-  "Can do everything, and other administrators cannot remove them.": [
-    "src/admin/views/partials/owner-card.php:19"
-  ],
-  "Change finance settings": [
-    "src/ChurchCRM/Service/UserPermissionsService.php:59",
-    "src/ChurchCRM/Service/UserRoleService.php:864"
-  ],
-  "Change the Owner": [
-    "src/admin/routes/access.php:118",
-    "src/admin/views/partials/owner-card.php:23",
-    "src/admin/views/roles.php:65"
-  ],
-  "Changes take effect as soon as you save.": [
-    "src/admin/views/user-editor.php:117"
-  ],
-  "Choose a password of at least 8 characters.": [
-    "src/setup/routes/setup.php:424"
-  ],
-  "Choose an administrator who can sign in.": [
-    "src/ChurchCRM/Service/OwnerService.php:109"
-  ],
-  "Choose at least one person.": [
-    "src/admin/routes/access.php:164"
-  ],
-  "Choose at least one thing this role can do.": [
-    "src/ChurchCRM/Service/RoleEditorService.php:47"
-  ],
-  "Choose other roles": [
-    "src/admin/views/move-to-roles.php:81"
-  ],
-  "Choose the Owner": [
-    "src/ChurchCRM/Service/NotificationService.php:218",
-    "src/ChurchCRM/Service/NotificationService.php:223",
-    "src/admin/routes/access.php:118"
-  ],
-  "Choose who to move from old permissions to a role": [
-    "src/admin/routes/access.php:194"
-  ],
-  "Church Administrator": [
-    "src/ChurchCRM/Service/UserRoleService.php:275"
-  ],
-  "Church roles": [
-    "src/ChurchCRM/Service/UserRoleService.php:97",
-    "src/ChurchCRM/Service/UserRoleService.php:269"
-  ],
-  "ChurchCRM has a new Owner": [
-    "src/ChurchCRM/Emails/users/OwnerChangedEmail.php:16"
-  ],
-  "ChurchCRM has no Owner yet. This administrator can be the Owner.": [
-    "src/admin/views/user-editor.php:84"
-  ],
-  "ChurchCRM needs one person who is responsible for it.": [
-    "src/ChurchCRM/Service/NotificationService.php:219"
-  ],
-  "Could not refresh the preview.": [
-    "webpack/user-editor.ts:84"
-  ],
-  "Could not save.": [
-    "webpack/user-editor.ts:217"
-  ],
-  "Creates and manages every group, group properties, and Sunday School.": [
-    "src/ChurchCRM/Service/UserRoleService.php:285"
-  ],
-  "Creates, edits, and removes places used by the church.": [
-    "src/ChurchCRM/Service/UserRoleService.php:292"
-  ],
-  "Custom roles": [
-    "src/ChurchCRM/Service/UserRoleService.php:72",
-    "src/admin/views/roles.php:12"
-  ],
-  "Delete families": [
-    "src/ChurchCRM/Service/UserRoleService.php:852"
-  ],
-  "Delete people": [
-    "src/ChurchCRM/Service/UserRoleService.php:851"
-  ],
-  "Delete Role": [
-    "src/admin/views/role-editor.php:32",
-    "webpack/user-editor.ts:245"
-  ],
-  "Delete this role?": [
-    "webpack/user-editor.ts:245"
-  ],
-  "Deletes people and families.": [
-    "src/ChurchCRM/Service/UserRoleService.php:282"
-  ],
-  "Disable this role?": [
-    "webpack/user-editor.ts:250"
-  ],
-  "Disabled roles": [
-    "src/ChurchCRM/Service/UserRoleService.php:125",
-    "src/admin/views/roles.php:15"
-  ],
-  "Edit families": [
-    "src/ChurchCRM/Service/UserRoleService.php:847"
-  ],
-  "Edit group member properties": [
-    "src/ChurchCRM/Service/UserRoleService.php:859"
-  ],
-  "Edit people": [
-    "src/ChurchCRM/Service/UserRoleService.php:846"
-  ],
-  "Edit Role": [
-    "src/admin/routes/access.php:239"
-  ],
-  "Edits people and families, their properties, and why they came.": [
-    "src/ChurchCRM/Service/UserRoleService.php:281"
-  ],
-  "Email address": [
-    "src/setup/templates/setup-steps.php:170"
-  ],
-  "Emails people and groups from ChurchCRM.": [
-    "src/ChurchCRM/Service/UserRoleService.php:290"
-  ],
-  "Enter a name for the role.": [
-    "src/ChurchCRM/Service/RoleEditorService.php:167"
-  ],
-  "Enter the same password again.": [
-    "src/setup/routes/setup.php:425"
-  ],
-  "Enter your email address. You will sign in with it.": [
-    "src/setup/routes/setup.php:423"
-  ],
-  "Enter your first name.": [
-    "src/setup/routes/setup.php:422"
-  ],
-  "Events: Add": [
-    "src/ChurchCRM/Service/UserRoleService.php:289"
-  ],
-  "Every administrator is told about this change by email, and so is the church email address.": [
-    "src/admin/views/choose-owner.php:39"
-  ],
-  "Every login has this": [
-    "src/ChurchCRM/Service/UserPermissionsService.php:23"
-  ],
-  "Everything": [
-    "src/admin/routes/access.php:272"
-  ],
-  "Everything in Finance, plus finance settings, statement wording, and importing finance records.": [
-    "src/ChurchCRM/Service/UserRoleService.php:287"
-  ],
-  "Export people to CSV": [
-    "src/ChurchCRM/Service/UserRoleService.php:856"
-  ],
-  "Finance Manager": [
-    "src/ChurchCRM/Service/UserRoleService.php:278"
-  ],
-  "Finance: Settings": [
-    "src/ChurchCRM/Service/UserRoleService.php:287"
-  ],
-  "Finish setup creates the database tables. It may take a moment.": [
-    "src/setup/templates/setup-steps.php:297"
-  ],
-  "First name": [
-    "src/setup/templates/setup-steps.php:157"
-  ],
-  "For administrators from before roles. Everything they could do then, including giving and private notes.": [
-    "src/ChurchCRM/Service/UserRoleService.php:293"
-  ],
-  "For pastors and care leaders. Everything Office Staff can do, plus reading and writing notes. Cannot delete people, or see giving or private notes written by others.": [
-    "src/ChurchCRM/Service/UserRoleService.php:277"
-  ],
-  "For someone who leads a ministry. Manages the teams and schedules of the ministries they coordinate, and no others.": [
-    "src/ChurchCRM/Service/UserRoleService.php:279"
-  ],
-  "For the church office. Runs people, families, groups, Sunday School, events, and places, and sends email. Cannot delete people or see giving or notes.": [
-    "src/ChurchCRM/Service/UserRoleService.php:276"
-  ],
-  "For the person who runs ChurchCRM. Manages users, roles, settings, people, groups, events, and ministries. Does not include giving, fundraisers, or notes.": [
-    "src/ChurchCRM/Service/UserRoleService.php:275"
-  ],
-  "For the treasurer or bookkeeper. Records deposits and pledges, reads finance reports, runs fundraisers, and changes finance settings. Cannot see notes.": [
-    "src/ChurchCRM/Service/UserRoleService.php:278"
-  ],
-  "Fundraisers: Manage": [
-    "src/ChurchCRM/Service/UserRoleService.php:288"
-  ],
-  "Gains": [
-    "src/admin/views/move-to-roles.php:72"
-  ],
-  "Give roles to other users": [
-    "src/ChurchCRM/Service/UserRoleService.php:875"
-  ],
-  "Groups: Manage": [
-    "src/ChurchCRM/Service/UserRoleService.php:285"
-  ],
-  "Includes: %s": [
-    "src/ChurchCRM/Service/UserRoleService.php:74"
-  ],
-  "Invalid permission model.": [
-    "src/admin/routes/api/system/system-config.php:130"
-  ],
-  "Last name": [
-    "src/setup/templates/setup-steps.php:163"
-  ],
-  "Legacy Administrator": [
-    "src/ChurchCRM/Service/UserRoleService.php:293",
-    "src/admin/views/users.php:161"
-  ],
-  "Legacy permissions": [
-    "src/admin/routes/system.php:91",
-    "src/admin/routes/system.php:970",
-    "src/admin/views/users.php:161"
-  ],
-  "Logins that would lose access (%1$d): %2$s. Assign them roles or remove their legacy permissions before switching to roles only.": [
-    "src/admin/routes/api/system/system-config.php:141"
-  ],
-  "Loses": [
-    "src/admin/views/move-to-roles.php:72"
-  ],
-  "Make a family from the cart": [
-    "src/ChurchCRM/Service/UserRoleService.php:845"
-  ],
-  "Make Owner": [
-    "src/admin/views/choose-owner.php:44",
-    "src/admin/views/user-editor.php:85",
-    "webpack/user-editor.ts:267"
-  ],
-  "Make this person the Owner?": [
-    "webpack/user-editor.ts:264"
-  ],
-  "Manage calendars": [
-    "src/ChurchCRM/Service/UserRoleService.php:868"
-  ],
-  "Manage deposits and payments": [
-    "src/ChurchCRM/Service/UserRoleService.php:861"
-  ],
-  "Manage group properties": [
-    "src/ChurchCRM/Service/UserRoleService.php:858"
-  ],
-  "Manage groups": [
-    "src/ChurchCRM/Service/UserRoleService.php:857"
-  ],
-  "Manage pledges": [
-    "src/ChurchCRM/Service/UserRoleService.php:862"
-  ],
-  "Manage Roles": [
-    "src/admin/routes/system.php:105",
-    "src/admin/views/access.php:42"
-  ],
-  "Manage Sunday School": [
-    "src/ChurchCRM/Service/UserRoleService.php:860"
-  ],
-  "Manage user account details and roles": [
-    "src/admin/routes/system.php:1223"
-  ],
-  "Manages every ministry and team.": [
-    "src/ChurchCRM/Service/UserRoleService.php:291"
-  ],
-  "Manages fundraisers, donated items, and paddle numbers.": [
-    "src/ChurchCRM/Service/UserRoleService.php:288"
-  ],
-  "Ministries: Manage All": [
-    "src/ChurchCRM/Service/UserRoleService.php:291"
-  ],
-  "Ministries: Manage Mine": [
-    "src/ChurchCRM/Service/UserRoleService.php:279"
-  ],
-  "Ministry Coordinator": [
-    "src/ChurchCRM/Service/UserRoleService.php:279"
-  ],
-  "Move people to roles": [
-    "src/ChurchCRM/Service/NotificationService.php:242"
-  ],
-  "Move these people to roles?": [
-    "webpack/user-editor.ts:187"
-  ],
-  "Move this person to roles?": [
-    "webpack/user-editor.ts:122"
-  ],
-  "Move to roles": [
-    "src/ChurchCRM/Service/NotificationService.php:247",
-    "src/admin/routes/access.php:193",
-    "src/admin/routes/access.php:198"
-  ],
-  "Name the role and choose what it allows": [
-    "src/admin/routes/access.php:244"
-  ],
-  "No custom roles yet. Make one that matches a job at your church, such as Front Office.": [
-    "src/admin/views/roles.php:30"
-  ],
-  "No Owner yet": [
-    "src/admin/views/partials/owner-card.php:15"
-  ],
-  "No role fits": [
-    "src/admin/views/move-to-roles.php:68"
-  ],
-  "No role. Can view people and families, and change nothing.": [
-    "src/admin/views/users.php:164"
-  ],
-  "Nobody can be given it, and people who have it get nothing from it until you enable it again.": [
-    "webpack/user-editor.ts:251"
-  ],
-  "Nobody can be given these. People who still have one get nothing from it until you enable it again.": [
-    "src/admin/views/roles.php:15"
-  ],
-  "Nobody depends on old permissions. You can turn them off for good.": [
-    "src/admin/views/access.php:76"
-  ],
-  "Nobody has old permissions. You can turn them off for good in Users & Roles.": [
-    "src/admin/views/move-to-roles.php:25"
-  ],
-  "Nobody would be left to manage ChurchCRM. Choose an Owner first.": [
-    "src/ChurchCRM/Service/UserRoleService.php:742"
-  ],
-  "Notes: Read": [
-    "src/ChurchCRM/Service/UserRoleService.php:283"
-  ],
-  "Notes: Read and Write": [
-    "src/ChurchCRM/Service/UserRoleService.php:284"
-  ],
-  "Office Staff": [
-    "src/ChurchCRM/Service/UserRoleService.php:276"
-  ],
-  "Old permissions": [
-    "src/admin/views/access.php:71",
-    "src/admin/views/move-to-roles.php:42",
-    "src/admin/views/user-editor.php:93"
-  ],
-  "Old permissions stop working for everyone. You cannot go back.": [
-    "webpack/user-editor.ts:204"
-  ],
-  "Old roles": [
-    "src/ChurchCRM/Service/UserRoleService.php:119"
-  ],
-  "Only an administrator can mark the Owner inactive or deceased.": [
-    "src/ChurchCRM/Service/OwnerService.php:82"
-  ],
-  "Only in the ministries they coordinate": [
-    "src/ChurchCRM/Service/UserRoleService.php:220",
-    "src/ChurchCRM/Service/UserRoleService.php:403"
-  ],
-  "Only roles grant access.": [
-    "src/admin/views/access.php:74",
-    "src/admin/views/move-to-roles.php:23"
-  ],
-  "Only the Owner can change the Owner's login.": [
-    "src/ChurchCRM/Service/OwnerService.php:69"
-  ],
-  "Only the Owner can choose a new Owner.": [
-    "src/ChurchCRM/Service/OwnerService.php:105"
-  ],
-  "Only the Owner can reset the database.": [
-    "src/admin/routes/api/database.php:216"
-  ],
-  "Open the Ministries area": [
-    "src/ChurchCRM/Service/UserRoleService.php:871"
-  ],
-  "Owner": [
-    "src/ChurchCRM/Service/UserRoleService.php:98",
-    "src/Include/Header.php:523",
-    "src/admin/routes/access.php:123"
-  ],
-  "Password again": [
-    "src/setup/templates/setup-steps.php:185"
-  ],
-  "Pastor": [
-    "src/ChurchCRM/Service/UserRoleService.php:277"
-  ],
-  "People: Add": [
-    "src/ChurchCRM/Service/UserRoleService.php:280"
-  ],
-  "People: Delete": [
-    "src/ChurchCRM/Service/UserRoleService.php:282"
-  ],
-  "People: Edit": [
-    "src/ChurchCRM/Service/UserRoleService.php:281"
-  ],
-  "Read finance reports": [
-    "src/ChurchCRM/Service/UserRoleService.php:863"
-  ],
-  "Read notes": [
-    "src/ChurchCRM/Service/UserRoleService.php:853"
-  ],
-  "Read other users' email and text logs": [
-    "src/ChurchCRM/Service/UserRoleService.php:870"
-  ],
-  "Read other users' private notes": [
-    "src/ChurchCRM/Service/UserRoleService.php:855"
-  ],
-  "Reads and writes notes. Private notes stay with the person who wrote them.": [
-    "src/ChurchCRM/Service/UserRoleService.php:284"
-  ],
-  "Reads notes that are not private.": [
-    "src/ChurchCRM/Service/UserRoleService.php:283"
-  ],
-  "Record why people came": [
-    "src/ChurchCRM/Service/UserRoleService.php:849"
-  ],
-  "Records deposits and pledges, and reads finance reports.": [
-    "src/ChurchCRM/Service/UserRoleService.php:286"
-  ],
-  "Remove every role?": [
-    "webpack/user-editor.ts:122"
-  ],
-  "Remove roles": [
-    "webpack/user-editor.ts:130"
-  ],
-  "Removed: %s": [
-    "src/ChurchCRM/Emails/users/RolesChangedEmail.php:32"
-  ],
-  "Role name": [
-    "src/admin/views/role-editor.php:26"
-  ],
-  "Role not found": [
-    "src/ChurchCRM/Service/RoleEditorService.php:113",
-    "src/ChurchCRM/Service/RoleEditorService.php:149",
-    "src/admin/routes/access.php:80"
-  ],
-  "Roles and Legacy Permissions": [
-    "src/ChurchCRM/dto/SystemConfig.php:146"
-  ],
-  "Roles Only": [
-    "src/ChurchCRM/dto/SystemConfig.php:146"
-  ],
-  "Roles your church made. Edit one to change what everyone who holds it can do.": [
-    "src/admin/views/roles.php:12"
-  ],
-  "Same access": [
-    "src/admin/views/move-to-roles.php:78"
-  ],
-  "See suggested roles": [
-    "src/admin/views/user-editor.php:105"
-  ],
-  "Select everyone": [
-    "src/admin/views/move-to-roles.php:40"
-  ],
-  "Show all %d permissions": [
-    "src/admin/views/roles.php:48"
-  ],
-  "Show all users": [
-    "src/admin/views/users.php:126"
-  ],
-  "Showing: %s": [
-    "src/admin/views/users.php:125"
-  ],
-  "Sign back in as": [
-    "src/admin/views/system-reset.php:221",
-    "webpack/first-run.js:31"
-  ],
-  "Sign in with an administrator role or as the Owner before switching to roles only.": [
-    "src/admin/routes/api/system/system-config.php:133"
-  ],
-  "Sign in with the email address and password you entered.": [
-    "src/setup/templates/setup-steps.php:293"
-  ],
-  "Some access comes from permission switches set before roles.": [
-    "src/admin/views/users.php:161"
-  ],
-  "Still active, because they are the Owner: %s.": [
-    "src/ChurchCRM/Service/FamilyStatusService.php:155"
-  ],
-  "Suggested roles": [
-    "src/admin/views/move-to-roles.php:43"
-  ],
-  "That is not your password.": [
-    "src/ChurchCRM/Service/OwnerService.php:189"
-  ],
-  "The Church Administrator role is disabled, and you need it to stay an administrator. Enable the role, then choose the new Owner.": [
-    "src/ChurchCRM/Service/OwnerService.php:163"
-  ],
-  "The demo data is gone. Sign in with your account to set up your church.": [
-    "webpack/first-run.js:35"
-  ],
-  "The duplicate is marked deceased, and that date would fill in on the kept record, whose login is the Owner's. Clear the date on the duplicate first.": [
-    "src/ChurchCRM/Service/PersonMergeService.php:493"
-  ],
-  "The new Owner can do everything, and only they can hand it over again. You stay an administrator and keep any roles you have. Old permissions from before roles are turned off.": [
-    "src/admin/views/choose-owner.php:21"
-  ],
-  "The one person who can do everything": [
-    "src/admin/routes/access.php:119"
-  ],
-  "The one person who can do everything, including money and every note. Other administrators cannot change or remove them.": [
-    "src/ChurchCRM/Service/UserRoleService.php:99"
-  ],
-  "The Owner can already do everything.": [
-    "src/ChurchCRM/Service/UserRoleService.php:320"
-  ],
-  "The Owner can do everything, and only the Owner can hand this over later.": [
-    "webpack/user-editor.ts:265"
-  ],
-  "The Owner can do everything, and other administrators cannot remove them.": [
-    "src/admin/views/partials/owner-card.php:16"
-  ],
-  "The Owner can do everything, including finance and private notes. Only the Owner can hand this over later, so choose the person who is responsible for ChurchCRM at your church.": [
-    "src/admin/views/choose-owner.php:20"
-  ],
-  "The Owner can no longer sign in. Choose a new one.": [
-    "src/admin/views/partials/owner-card.php:19"
-  ],
-  "Their access has changed since you opened this page. Check it again.": [
-    "src/ChurchCRM/Service/UserRoleService.php:632"
-  ],
-  "Their roles already cover this": [
-    "src/admin/views/move-to-roles.php:68"
-  ],
-  "There is no other administrator who can sign in. Make someone an administrator first.": [
-    "src/admin/views/choose-owner.php:23"
-  ],
-  "These fit most churches. Disable the ones you do not need, or copy one to start a role of your own.": [
-    "src/admin/views/roles.php:11"
-  ],
-  "These give no access any more. Saving clears them.": [
-    "src/admin/views/user-editor.php:97"
-  ],
-  "These old permissions are turned off and cannot be turned back on:": [
-    "webpack/user-editor.ts:118"
-  ],
-  "These people get their access from the old permissions. Each suggestion is the closest role, with what the person would gain or lose. Tick the ones you agree with. If none fits, choose other roles for the person, or make a role of your own first.": [
+  "Each suggestion is the closest role, with what the person would gain or lose.": [
     "src/admin/views/move-to-roles.php:34"
   ],
-  "These people still get access from old permissions. Move them to roles.": [
-    "src/admin/views/access.php:78"
+  "Emerald": [
+    "src/ChurchCRM/Service/CalendarTheme.php:39"
   ],
-  "They get the suggested roles. Their old permissions are turned off and cannot be turned back on.": [
-    "webpack/user-editor.ts:189"
+  "Enter the username you sign in with. A reset link will go to the email address on your account.": [
+    "src/session/templates/password/enter-username.php:26"
   ],
-  "This cannot be given on its own. Make a role that includes it.": [
-    "src/ChurchCRM/Service/UserRoleService.php:489"
+  "Enter your username": [
+    "src/api/routes/public/public-user.php:178",
+    "src/session/templates/password/enter-username.php:35",
+    "src/session/templates/password/enter-username.php:60"
   ],
-  "This cannot be undone.": [
-    "webpack/user-editor.ts:245"
+  "Enter your username or email and your password to continue.": [
+    "src/session/templates/begin-session.php:44"
   ],
-  "This church uses roles only and cannot go back to the old permissions.": [
-    "src/admin/routes/api/system/system-config.php:136"
+  "First Class Date": [
+    "src/groups/views/sundayschool/reports.php:58"
   ],
-  "This database already has its own logins, so the account you entered was not created. Sign in with a login already stored there.": [
-    "src/setup/templates/setup-steps.php:294"
+  "If none fits, choose other roles for the person, or make a role of your own first.": [
+    "src/admin/views/move-to-roles.php:34"
   ],
-  "This is the account you will sign in with. You will be the Owner, who can do everything in ChurchCRM.": [
-    "src/setup/templates/setup-steps.php:153"
+  "In Groups, open Reports and choose Export All Groups. Use that list to collect the member roster for each group you want to keep.": [
+    "src/admin/views/import.php:48"
   ],
-  "This person has no old permissions.": [
-    "src/admin/views/move-to-roles.php:24"
+  "Keep a separate copy of your attendance history. This screen cannot import it.": [
+    "src/admin/views/import.php:42"
   ],
-  "This person is the Owner and can do everything, so their roles cannot be changed.": [
-    "src/admin/views/user-editor.php:78"
+  "Last Class Date": [
+    "src/groups/views/sundayschool/reports.php:63"
   ],
-  "This person still gets access from these permissions. Choose their roles above. Saving turns the old permissions off.": [
-    "src/admin/views/user-editor.php:96"
+  "Maximum number of events returned by the public external calendar feed. A whole number from 0 to 10000. This setting applies only when the request passes none of start, end, and max. The shipped default is 1000; 0 disables the limit, so the feed has no cap.": [
+    "src/ChurchCRM/dto/SystemConfig.php:355"
   ],
-  "This person will keep only what every login can do.": [
-    "webpack/user-editor.ts:119"
+  "Meeting Day": [
+    "src/groups/views/sundayschool/reports.php:50"
   ],
-  "This role is disabled.": [
-    "src/ChurchCRM/Service/UserRoleService.php:484"
+  "Months of past events included in the public external calendar feed. A whole number from 0 to 120. This setting applies only when the request passes none of start, end, and max. The shipped default is 1; 0 includes past events without a lower bound.": [
+    "src/ChurchCRM/dto/SystemConfig.php:353"
   ],
-  "Too many wrong passwords. Try again later.": [
-    "src/ChurchCRM/Service/OwnerService.php:184"
+  "Months of upcoming events included in the public external calendar feed. A whole number from 0 to 120. This setting applies only when the request passes none of start, end, and max. The shipped default is 12; 0 includes upcoming events without an upper bound.": [
+    "src/ChurchCRM/dto/SystemConfig.php:354"
   ],
-  "Turned off for this church": [
-    "src/ChurchCRM/Service/UserRoleService.php:404"
+  "No Class": [
+    "src/groups/views/sundayschool/reports.php:77",
+    "src/groups/views/sundayschool/reports.php:84"
   ],
-  "Use %d characters or fewer for the name.": [
-    "src/ChurchCRM/Service/RoleEditorService.php:170"
+  "On the People screen, open Reports and choose Group Reports. Save the member list for each group you plan to import.": [
+    "src/admin/views/import.php:47"
   ],
-  "Use only roles": [
-    "src/admin/views/access.php:92",
-    "webpack/user-editor.ts:219"
+  "Open the tag for each group and export its people to Excel. Include the group name on each membership row.": [
+    "src/admin/views/import.php:46"
   ],
-  "Use only roles?": [
-    "webpack/user-editor.ts:203"
+  "Plan your CSV imports": [
+    "src/admin/views/import.php:34"
   ],
-  "Users & Roles": [
-    "src/ChurchCRM/Config/Menu/Menu.php:537",
-    "src/ChurchCRM/Emails/users/OwnerChangedEmail.php:40",
-    "src/admin/routes/access.php:31"
+  "Rose": [
+    "src/ChurchCRM/Service/CalendarTheme.php:41"
   ],
-  "Verify people and families": [
-    "src/ChurchCRM/Service/UserRoleService.php:850"
+  "Showing the first {{shown}} of {{total}}.": [
+    "webpack/csv-import.js:542"
   ],
-  "View all %d": [
-    "src/admin/views/access.php:85"
+  "The current password you entered is not correct.": [
+    "src/ChurchCRM/model/ChurchCRM/User.php:998"
   ],
-  "View only": [
-    "src/admin/views/user-view.php:124",
-    "src/admin/views/users.php:164"
+  "These people get their access from the old permissions.": [
+    "src/admin/views/move-to-roles.php:34"
   ],
-  "What changes": [
-    "src/admin/views/move-to-roles.php:44"
+  "This is the password you used to sign in.": [
+    "src/account/views/password.php:42"
   ],
-  "What they can do": [
-    "src/admin/views/partials/access-preview.php:9"
+  "Tick the ones you agree with.": [
+    "src/admin/views/move-to-roles.php:34"
   ],
-  "Whether old permissions still give access alongside roles. A church on roles only cannot go back.": [
-    "src/ChurchCRM/dto/SystemConfig.php:146"
-  ],
-  "Who can sign in, what each role allows, and how access is decided": [
-    "src/admin/routes/access.php:32"
-  ],
-  "with the password you were just using. Your account stays as the Owner.": [
-    "src/admin/views/system-reset.php:222",
-    "webpack/first-run.js:32"
-  ],
-  "Write notes": [
-    "src/ChurchCRM/Service/UserRoleService.php:854"
-  ],
-  "You cannot change a role you hold.": [
-    "src/ChurchCRM/Service/UserRoleService.php:198"
-  ],
-  "You cannot change your own roles.": [
-    "src/ChurchCRM/Service/UserRoleService.php:323",
-    "src/admin/views/user-editor.php:95"
-  ],
-  "You cannot give roles.": [
-    "src/ChurchCRM/Service/UserRoleService.php:195",
-    "src/ChurchCRM/Service/UserRoleService.php:317"
-  ],
-  "You will sign in again with your own account and enter your church information.": [
-    "webpack/first-run.js:16"
-  ],
-  "You will sign in with this email address.": [
-    "src/setup/templates/setup-steps.php:174"
-  ],
-  "Your account": [
-    "src/setup/templates/setup-steps.php:152"
-  ],
-  "Your ChurchCRM roles changed": [
-    "src/ChurchCRM/Emails/users/RolesChangedEmail.php:22"
-  ],
-  "Your password": [
-    "src/admin/views/choose-owner.php:36"
+  "You were signed out because you were inactive for a while. Sign in to continue.": [
+    "src/session/templates/begin-session.php:18"
   ]
 }
