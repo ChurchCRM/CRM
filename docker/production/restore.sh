@@ -8,13 +8,16 @@
 #
 # Then it stops the web service so nothing changes, saves the live data with
 # backup.sh, and replaces the database, photos, signature, custom themes,
-# community plugins, logo and letterhead. The backup's receipts are added to
-# the receipt archive: issued receipts are never deleted or overwritten. A
-# receipt register must retain every live serial and cancellation. An archived
-# PDF missing from the backup's register reopens its year until reconciled. The
-# web service starts last and must answer with the sign-in page; otherwise it
-# is stopped again. If the live data cannot be saved, the web service is
-# started again and nothing has changed.
+# community plugins, logo and letterhead. A destination with no config_cfg
+# table — an empty database, or one that was dropped — is saved with
+# backup.sh --missing-schema, which does not read settings, and the restore
+# continues. backup.sh on its own still stops when that table cannot be read.
+# The backup's receipts are added to the receipt archive: issued receipts are
+# never deleted or overwritten. A receipt register must retain every live
+# serial and cancellation. An archived PDF missing from the backup's register
+# reopens its year until reconciled. The web service starts last and must
+# answer with the sign-in page; otherwise it is stopped again. If the live
+# data cannot be saved, the web service is started again and nothing has changed.
 #
 # Usage, from the folder that holds compose.yaml and .env:
 #   ./restore.sh FOLDER
@@ -52,17 +55,30 @@ work=$(mktemp -d)
 stage=checking
 safety=
 web_was_running=0
+scheduler_was_running=0
 db_ready=0
+version_probe=
 cleanup() {
     status=$?
     if [ "$stage" = saving ] && [ "$web_was_running" = 1 ]; then
         docker compose start web >/dev/null 2>&1 || true
     fi
+    if [ "$stage" = saving ] && [ "$scheduler_was_running" = 1 ]; then
+        docker compose start scheduler >/dev/null 2>&1 || true
+    fi
     if [ "$stage" = replacing ]; then
         docker compose stop web >/dev/null 2>&1 || true
     fi
+    if [ -n "$version_probe" ]; then
+        docker rm -f "$version_probe" >/dev/null 2>&1 || true
+    fi
     if [ "$db_ready" = 1 ]; then
-        sql -e "DROP DATABASE IF EXISTS \`$scratch\`" >/dev/null 2>&1 || true
+        drop="DROP DATABASE IF EXISTS \`$scratch\`"
+        if ! sql -e "$drop" >/dev/null 2>&1; then
+            # A database server that stopped during the trial load comes back with the scratch database in it.
+            docker compose up -d --wait db >/dev/null 2>&1 || true
+            sql -e "$drop" >/dev/null 2>&1 || true
+        fi
         docker compose exec -T -u mysql db rm -f /tmp/churchcrm-restore.cnf >/dev/null 2>&1 || true
     fi
     rm -rf "$work" "$lock"
@@ -101,7 +117,25 @@ in_image() {
 }
 
 sql() {
-    docker compose exec -T db mariadb --defaults-extra-file=/tmp/churchcrm-restore.cnf "$@"
+    docker compose exec -T db mariadb --defaults-extra-file=/tmp/churchcrm-restore.cnf --skip-print-query-on-error "$@"
+}
+
+db_uptime() {
+    sql -N -B -e "SHOW GLOBAL STATUS LIKE 'Uptime'" 2>/dev/null | awk '{ print $2 }' | tr -d '\r'
+}
+
+# The mariadb client's error text can quote the failing statement, which holds members' records.
+trial_load_failed() {
+    before=$1
+    after=$(db_uptime) || after=
+    reason=$(grep -m1 '^ERROR' "$work/load.err" 2>/dev/null | sed "s/ near '.*//" | cut -c1-200) || reason=
+    if [ -z "$after" ] || { [ -n "$before" ] && [ "$after" -lt "$before" ]; }; then
+        untouched 'The database server stopped during the trial load, so the backup may be fine. This is often a memory limit: see docker compose logs db and the host kernel log, give the server more memory, and run this again.'
+    fi
+    if grep -Eq 'ERROR (1114|1021|3) |No space left' "$work/load.err" 2>/dev/null; then
+        untouched 'The database disk ran out of space during the trial load, so the backup may be fine. A restore needs room for a second copy of the database: free disk space and run this again.'
+    fi
+    untouched "The database backup does not load.${reason:+ $reason}"
 }
 
 before_790() {
@@ -160,13 +194,14 @@ docker compose exec -T -u mysql db sh -c 'umask 077; cat > /tmp/churchcrm-restor
 db_ready=1
 
 sql -e "DROP DATABASE IF EXISTS \`$scratch\`; CREATE DATABASE \`$scratch\`"
-sql "$scratch" < "$backup/database.sql" || untouched 'The database backup does not load.'
+uptime_before=$(db_uptime) || uptime_before=
+sql "$scratch" < "$backup/database.sql" 2> "$work/load.err" || trial_load_failed "$uptime_before"
 schema=$(sql -N -B -e "SELECT ver_version FROM \`$scratch\`.version_ver ORDER BY ver_ID DESC LIMIT 1" 2>/dev/null) || schema=
 [ -n "$schema" ] || untouched 'The database backup has no ChurchCRM version: it is not a ChurchCRM database.'
 
-# Compose starts this image at the end, so check it rather than a running
-# container: a newer image pulled under the same tag would migrate the restore.
-image=$(in_image php -r '$c = json_decode((string) file_get_contents("/var/www/html/composer.json"), true); echo $c["version"] ?? "";') || image=
+# The probe's image ID survives a pull that moves the configured tag.
+version_probe=churchcrm-restore-${work##*/}
+image=$(docker compose run --name "$version_probe" --no-deps -T --entrypoint php web -r '$c = json_decode((string) file_get_contents("/var/www/html/composer.json"), true); echo $c["version"] ?? "";') || image=
 if [ "$schema" != "$image" ]; then
     config=
     if before_790 "$schema"; then
@@ -174,6 +209,10 @@ if [ "$schema" != "$image" ]; then
     fi
     untouched "The backup is ChurchCRM $schema and the web image is ChurchCRM $image.$config Set the web image in compose.yaml to churchcrm/crm:$schema-php8-apache, run docker compose up -d, and run this again. Upgrade after the restore, from a backup you have tested."
 fi
+checked_image_id=$(docker inspect --type container --format '{{.Image}}' "$version_probe") \
+    && [ -n "$checked_image_id" ] || untouched 'The image ID of the version check could not be read.'
+docker rm "$version_probe" >/dev/null || untouched 'The version check container could not be removed.'
+version_probe=
 if before_790 "$image"; then
     in_image sh -c 'test -s /var/www/html/Include/Config.php' \
         || untouched "ChurchCRM $image does not write Include/Config.php from .env and none is mounted, so it would open the setup wizard. Mount the Config.php from the installation the backup came from at /var/www/html/Include/Config.php in the web service's volumes, run docker compose up -d, and run this again."
@@ -195,6 +234,14 @@ if [ -n "$value" ] && [ "$value" != /var/www/html/Images/TaxSignatures ]; then
     untouched "The backup's Report Settings set the signature storage folder to $value, and this stack restores the signature only to the built-in folder. On the installation the backup came from, clear that setting, upload the signature again, and make a new backup with backup.sh."
 fi
 
+live_schema=$(sql -N -B -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '$db' AND table_name = 'config_cfg'") \
+    || untouched 'The live database could not be checked, so nothing was changed.'
+live_schema=$(printf '%s' "$live_schema" | tr -d '\r')
+case $live_schema in
+    0|1) ;;
+    *) untouched 'The live database could not be checked, so nothing was changed.' ;;
+esac
+
 safety=backups/pre-restore-$(date +%Y%m%d-%H%M%S)
 stamp=$safety
 copy=1
@@ -202,13 +249,32 @@ while [ -e "$safety" ]; do
     copy=$((copy + 1))
     safety=$stamp-$copy
 done
-echo "The backup checks out (ChurchCRM $schema). Stopping the web service so nothing changes, then saving the current data to $safety."
+if [ "$live_schema" = 1 ]; then
+    echo "The backup checks out (ChurchCRM $schema). Stopping the web service so nothing changes, then saving the current data to $safety."
+else
+    echo "The backup checks out (ChurchCRM $schema). The destination database has no ChurchCRM schema, so its settings cannot be read. Stopping the web service, saving whatever is there to $safety, then continuing."
+fi
 if docker compose ps --status running --services 2>/dev/null | grep -qx web; then
     web_was_running=1
 fi
+# The scheduler also writes data and sends mail. A stack copied from an older compose.yaml has none.
+has_scheduler=0
+if docker compose config --services 2>/dev/null | grep -qx scheduler; then
+    has_scheduler=1
+fi
+if docker compose ps --status running --services 2>/dev/null | grep -qx scheduler; then
+    scheduler_was_running=1
+fi
 stage=saving
+if [ "$has_scheduler" = 1 ]; then
+    docker compose stop scheduler
+fi
 docker compose stop web
-sh "$(dirname "$0")/backup.sh" --pre-restore "$safety" || untouched 'The current data could not be saved.'
+if [ "$live_schema" = 1 ]; then
+    sh "$(dirname "$0")/backup.sh" --pre-restore "$safety" || untouched 'The current data could not be saved.'
+else
+    sh "$(dirname "$0")/backup.sh" --pre-restore --missing-schema "$safety" || untouched 'The current data could not be saved.'
+fi
 
 registered=$(sql -N -B -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '$scratch' AND table_name = 'canadian_receipt_cdr'") \
     || untouched "The backup's receipt register could not be read."
@@ -246,7 +312,8 @@ if [ "$registered" = 1 ]; then
 fi
 
 stage=replacing
-sql -e "DROP DATABASE \`$db\`; CREATE DATABASE \`$db\`"
+# IF EXISTS: a database someone already dropped is recreated and loaded.
+sql -e "DROP DATABASE IF EXISTS \`$db\`; CREATE DATABASE \`$db\`"
 sql "$db" < "$backup/database.sql"
 replace='set -e; mkdir -p "$1"; cd "$1"; find . -mindepth 1 ! -path ./.htaccess -delete; tar xzf - --exclude=./.htaccess'
 for entry in person-photos:/var/www/html/Images/Person family-photos:/var/www/html/Images/Family \
@@ -271,7 +338,14 @@ if [ -n "$years" ]; then
     cp "$work/later" "$safety/receipts-after-backup.txt"
 fi
 
-docker compose up -d --wait
+# Health checks can trigger migrations as soon as the container starts.
+docker compose up --no-start --no-deps web
+web_container=$(docker compose ps --all --quiet web)
+web_image_id=$(docker inspect --type container --format '{{.Image}}' "$web_container") \
+    || fail 'The image ID of the stopped web container could not be read.'
+[ "$web_image_id" = "$checked_image_id" ] \
+    || fail "The web image changed during the restore. Set the web image in compose.yaml to churchcrm/crm:$schema-php8-apache and run the restore again before starting web."
+docker compose start --wait web
 root=$(docker compose exec -T web curl -s -o /dev/null -w '%{http_code} %{redirect_url}' http://127.0.0.1:8080/) || root=
 sign_in=$(docker compose exec -T web curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8080/session/begin) || sign_in=
 case $root in
@@ -280,6 +354,18 @@ esac
 [ "$sign_in" = 200 ] || fail "The sign-in page answered '$sign_in' after the restore, so the web service was stopped."
 stage=done
 echo "Restored $backup. The data from before the restore is in $safety."
+if [ "$has_scheduler" = 1 ]; then
+    # Its bootstrap can migrate the database too, so it needs the checked image.
+    scheduler_image_id=
+    if docker compose up --no-start --no-deps scheduler; then
+        scheduler_image_id=$(docker inspect --type container --format '{{.Image}}' "$(docker compose ps --all --quiet scheduler)") || scheduler_image_id=
+    fi
+    if [ "$scheduler_image_id" != "$checked_image_id" ]; then
+        echo "The scheduler service was left stopped: its image is not the web image this restore checked. Set both to churchcrm/crm:$schema-php8-apache in compose.yaml, then run docker compose up -d." >&2
+    elif ! docker compose start scheduler; then
+        echo 'The scheduler service did not start. Run docker compose up -d.' >&2
+    fi
+fi
 if [ -n "$years" ]; then
     echo "$(wc -l < "$work/later" | tr -d ' ') receipt(s) were issued after this backup. Their originals stay in the receipt archive, listed in $safety/receipts-after-backup.txt, and the restored register does not record them." >&2
     echo "Receipt issuing for $years is closed until you reconcile it: in the receipt register, import each of those receipts (the register in $safety has their details), then reconcile the year." >&2

@@ -53,7 +53,7 @@ final class ChurchCRMDocBlockAnalyser implements AnalyserInterface
         $source = file_get_contents($filename);
 
         if ($source === false) {
-            $context->logger->warning("Cannot read file: $filename");
+            $context->logger->warning('Cannot read file', ['file' => $filename]);
 
             return $analysis;
         }
@@ -62,7 +62,7 @@ final class ChurchCRMDocBlockAnalyser implements AnalyserInterface
             $parser = (new ParserFactory())->createForNewestSupportedVersion();
             $stmts = $parser->parse($source);
         } catch (\Throwable $e) {
-            $context->logger->warning("Parse error in $filename: " . $e->getMessage());
+            $context->logger->warning('Parse error', ['file' => $filename, 'exception' => $e]);
 
             return $analysis;
         }

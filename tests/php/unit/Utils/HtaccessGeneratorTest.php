@@ -25,3 +25,10 @@ file_put_contents($docRoot . '/broken/.htaccess', "RewriteEngine On\n");
 Assert::same([], HtaccessGenerator::generateAll('/crm', $docRoot), 'nothing is returned when every file is updated');
 
 Assert::same([], HtaccessGenerator::generateAll('/crm', $docRoot . '/missing'), 'a missing document root is skipped');
+
+chmod($docRoot . '/api/.htaccess', 0444);
+putenv('CHURCHCRM_CONTAINER=1');
+Assert::same([], HtaccessGenerator::generateAll('', $docRoot), 'a container at the site root needs no RewriteBase');
+Assert::contains("RewriteBase /crm/api\n", (string) file_get_contents($docRoot . '/api/.htaccess'));
+Assert::same(['api/.htaccess'], HtaccessGenerator::generateAll('/other', $docRoot), 'a container in a subfolder still reports the files it could not update');
+putenv('CHURCHCRM_CONTAINER');

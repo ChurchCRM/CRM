@@ -119,6 +119,43 @@ describe("People import reports values it could not use", () => {
         });
     });
 
+    it("shows the first 200 of the full count when more than 200 values were not used", () => {
+        // 105 rows x 2 rejected cells (Classification and Gender) = 210 rejected
+        // values, above the 200 entries the summary and report can list (#13768).
+        // Its own surname keeps these people out of the other tests' capped searches.
+        const capLastName = `CapTest${Date.now()}`;
+        const lines = ["FamilyID,FirstName,LastName,Classification,Gender"];
+        for (let i = 0; i < 105; i++) {
+            lines.push(`${8100 + i},Bulk${i},${capLastName},Space Captain,Unknownish`);
+        }
+
+        cy.intercept("POST", "**/admin/api/import/csv/execute").as("executeOverCap");
+        visitPeopleImport();
+        attach(lines.join("\n"), "unused-values-over-cap.csv");
+        cy.get("#execute-import").click();
+        cy.wait("@executeOverCap").then(({ response }) => {
+            expect(response.statusCode).to.eq(200);
+            expect(response.body.imported).to.eq(105);
+            expect(response.body.unusedValuesTotal).to.eq(210);
+            expect(response.body.unusedValues).to.have.length(200);
+        });
+
+        cy.get("#summary-card").should("be.visible");
+        cy.get("#summary-unused-notice").should("contain.text", "could not use 210 values");
+        cy.get("#summary-unused-shown").should("be.visible").and("contain.text", "Showing the first 200 of 210");
+        cy.get("#summary-unused-values tbody tr").should("have.length", 200);
+
+        cy.get("#summary-check-import").click();
+        cy.location("pathname").should("match", /\/admin\/import\/batches\/\d+$/);
+        cy.get("#importBatchUnusedNotice").should("be.visible").and("contain.text", "could not use 210 values");
+        cy.get("#importBatchUnusedShown").should("contain.text", "Showing the first 200 of 210");
+        cy.get("#importBatchUnusedValues tbody tr").should("have.length", 200);
+
+        cy.contains("button", "Remove Import Batch").click();
+        cy.get(".bootbox-confirm .bootbox-accept").click();
+        cy.contains('[role="alert"]', "Import batch removed.", { timeout: 120000 }).should("be.visible");
+    });
+
     it("keeps a repeated household envelope on the family and leaves the person unset", () => {
         const csv = [
             "FamilyID,FirstName,LastName,Envelope",

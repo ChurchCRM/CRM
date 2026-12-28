@@ -211,45 +211,47 @@ class Note extends BaseNote
         return $this->getPrivate() !== 0;
     }
 
-    /**
-     * Returns true if the given user may see this note.
-     *
-     * Rules:
-     * - Public notes are visible to all authenticated users with Notes access.
-     * - The note's author always sees their own private note.
-     * - Admins see all private notes (canReadPrivateNotes() → isAdmin()).
-     * - Other Notes=1 non-admin, non-author users cannot see another user's
-     *   private note (filtered out, not 403).
-     *
-     * Note-level visibility is enforced here; Notes role access is enforced at
-     * the route/middleware layer (NotesReadAuthMiddleware / NotesRoleAuthMiddleware).
-     */
-    public function isVisibleTo(User $user): bool
+    /** A note somebody wrote. A row with no type counts as one, so it is never shown as a system entry. */
+    public function isUserNote(): bool
     {
-        if (!$this->isPrivate()) {
-            return true;
-        }
-        // Author always sees their own private note
-        if ($this->getEnteredBy() === $user->getId()) {
-            return true;
-        }
-        // Everyone else (non-admin, non-author) is denied by canReadPrivateNotes() → false.
-        // Admins pass (canReadPrivateNotes() → isAdmin()). Kept as a call so a future
-        // ABAC delegate rule can grant per-record access.
-        return $user->canReadPrivateNotes($this->getPerId(), $this->getFamId());
+        return in_array($this->getType(), ['note', '', null], true);
     }
 
     /**
-     * @deprecated Use isVisibleTo(User $user) instead.
-     *             This method exists only for backward compatibility.
+     * The one read rule. Notes need notes access; system entries do not. A private row is
+     * for its author and those who may read private notes; being an administrator is not enough.
      */
-    public function isVisible(int $userId): bool
+    public function isVisibleTo(User $user): bool
     {
-        // Public notes visible to everyone
-        if (!$this->isPrivate()) {
-            return true;
+        if ($this->isUserNote() && !$user->canReadNotes($this->getPerId(), $this->getFamId())) {
+            return false;
         }
-        // Private notes visible only to creator (legacy: no admin override)
-        return $this->getEnteredBy() === $userId;
+
+        return !$this->isPrivate()
+            || $this->isWrittenBy($user)
+            || $user->canReadPrivateNotes($this->getPerId(), $this->getFamId());
+    }
+
+    /** Anyone who may write notes edits a note they can see. */
+    public function canBeEditedBy(User $user): bool
+    {
+        return $this->isUserNote() && $user->canWriteNotes() && $this->isVisibleTo($user);
+    }
+
+    /** The author deletes a note, or an administrator who can edit it. */
+    public function canBeDeletedBy(User $user): bool
+    {
+        return $this->canBeEditedBy($user) && ($this->isWrittenBy($user) || $user->isAdmin());
+    }
+
+    /** Only the author decides whether a note is private. */
+    public function canHavePrivacyChangedBy(User $user): bool
+    {
+        return $this->canBeEditedBy($user) && $this->isWrittenBy($user);
+    }
+
+    private function isWrittenBy(User $user): bool
+    {
+        return $this->getEnteredBy() === $user->getId();
     }
 }

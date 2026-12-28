@@ -1,7 +1,7 @@
 import { defineConfig } from 'cypress'
 import { verifyDownloadTasks } from 'cy-verify-downloads';
 import { registerRowCountGuard } from './row-count-guard';
-import { dbTasks, mailTasks, shellTasks, telemetryTasks, exposeMailpitUrl, trackCurrentSpec, recordFlakyTests } from './_shared'
+import { dbTasks, mailTasks, shellTasks, exposeMailpitUrl, trackCurrentSpec, recordFlakyTests } from './_shared'
 
 import base from './base.config'
 
@@ -45,6 +45,7 @@ export default defineConfig({
     'nofundraiser.api.key': 'financeNoFundraiserApiKeyForTesting12345',
     'nofundraiser.username': 'finance.nofundraiser',
     'nofundraiser.password': 'changeme',
+    'noperm.api.key': 'noPermUserApiKeyForTesting123456789012345678',
     'plainauth.api.key': 'plainAuthReadOnlyApiKeyForTesting12345678901',
     'editrecords.api.key': 'judithMatthewsEditRecordsNoNotesApiKey1234',
     'teamleader.api.key': 'teamLeaderApiKeyForTesting1234567890123456',
@@ -91,7 +92,7 @@ export default defineConfig({
       });
       // dbTasks adds db:query, the direct-MySQL task specs use to assert what has
       // no HTTP surface (#9705); mailTasks adds the Mailpit reads (#9710).
-      on('task', { ...verifyDownloadTasks, ...dbTasks, ...mailTasks, ...shellTasks, ...telemetryTasks });
+      on('task', { ...verifyDownloadTasks, ...dbTasks, ...mailTasks, ...shellTasks });
       exposeMailpitUrl(config);
       // Test-database drift guard (#9769) — read-only row counts, plus the
       // env flag cypress/support/e2e.js checks before arming the guard.

@@ -69,9 +69,7 @@ class HookManager
      */
     public static function addAction(string $hookName, callable $callback, int $priority = 10): void
     {
-        if (!isset(self::$actions[$hookName])) {
-            self::$actions[$hookName] = [];
-        }
+        self::$actions[$hookName] ??= [];
         if (!isset(self::$actions[$hookName][$priority])) {
             self::$actions[$hookName][$priority] = [];
         }
@@ -111,9 +109,7 @@ class HookManager
     {
         self::$currentHooks[] = $hookName;
 
-        if (!isset(self::$actionCounts[$hookName])) {
-            self::$actionCounts[$hookName] = 0;
-        }
+        self::$actionCounts[$hookName] ??= 0;
         self::$actionCounts[$hookName]++;
 
         if (!isset(self::$actions[$hookName])) {
@@ -131,8 +127,8 @@ class HookManager
                     call_user_func_array($callback, $args);
                 } catch (\Throwable $e) {
                     LoggerUtils::getAppLogger()->error(
-                        "Error executing action hook '$hookName' at priority $priority",
-                        ['exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()]
+                        'Error executing action hook',
+                        ['hook' => $hookName, 'priority' => $priority, 'exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()]
                     );
                 }
             }
@@ -150,9 +146,7 @@ class HookManager
      */
     public static function addFilter(string $hookName, callable $callback, int $priority = 10): void
     {
-        if (!isset(self::$filters[$hookName])) {
-            self::$filters[$hookName] = [];
-        }
+        self::$filters[$hookName] ??= [];
         if (!isset(self::$filters[$hookName][$priority])) {
             self::$filters[$hookName][$priority] = [];
         }
@@ -210,8 +204,8 @@ class HookManager
                     $value = call_user_func_array($callback, [$value, ...$args]);
                 } catch (\Throwable $e) {
                     LoggerUtils::getAppLogger()->error(
-                        "Error executing filter hook '$hookName' at priority $priority",
-                        ['exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()]
+                        'Error executing filter hook',
+                        ['hook' => $hookName, 'priority' => $priority, 'exception' => $e->getMessage(), 'trace' => $e->getTraceAsString()]
                     );
                 }
             }

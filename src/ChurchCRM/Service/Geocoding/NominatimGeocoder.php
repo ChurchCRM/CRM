@@ -3,6 +3,7 @@
 namespace ChurchCRM\Service\Geocoding;
 
 use ChurchCRM\Bootstrapper;
+use ChurchCRM\Utils\VersionUtils;
 
 /**
  * OpenStreetMap's Nominatim service. Worldwide, free, no API key.
@@ -14,7 +15,7 @@ class NominatimGeocoder extends AbstractHttpGeocoder
 {
     public const NAME = 'Nominatim';
 
-    private const ENDPOINT = 'https://nominatim.openstreetmap.org/search';
+    private const string ENDPOINT = 'https://nominatim.openstreetmap.org/search';
 
     public function getName(): string
     {
@@ -27,7 +28,7 @@ class NominatimGeocoder extends AbstractHttpGeocoder
      * postcode...). A free-form query happily returns these, and a pin on the
      * wrong town is worse than no pin, so they are rejected.
      */
-    private const LOCALITY_ADDRESS_TYPES = [
+    private const array LOCALITY_ADDRESS_TYPES = [
         'city', 'town', 'village', 'hamlet', 'suburb', 'neighbourhood', 'quarter', 'borough',
         'municipality', 'county', 'state', 'region', 'province', 'country', 'postcode', 'administrative',
     ];
@@ -91,7 +92,7 @@ class NominatimGeocoder extends AbstractHttpGeocoder
     {
         $response = $this->fetchJson(
             self::ENDPOINT . '?' . http_build_query($params),
-            ['User-Agent: ChurchCRM/7.0 (+https://churchcrm.io)'],
+            ['User-Agent: ChurchCRM/' . VersionUtils::getInstalledVersion() . ' (+https://churchcrm.io)'],
             $timeoutSeconds
         );
         if ($response->data === null) {

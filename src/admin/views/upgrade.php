@@ -195,6 +195,7 @@ $orphanedCount = count($integrityCheckData['orphanedFiles'] ?? []);
                                     <i class="fa fa-triangle-exclamation me-1"></i>
                                     <strong><?= InputUtils::escapeHTML($check->getName()) ?></strong>
                                     — <?= InputUtils::escapeHTML($check->getWarningMessage() ?? $check->getStatusText()) ?>
+                                    <a href="<?= InputUtils::escapeAttribute($check->getWikiLink()) ?>" class="alert-link" target="_blank" rel="noopener noreferrer"><?= gettext('Learn more') ?></a>
                                 </div>
                             <?php endforeach; ?>
 

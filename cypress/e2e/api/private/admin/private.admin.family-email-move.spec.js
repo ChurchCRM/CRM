@@ -49,9 +49,30 @@ const addPerson = (key, familyKey, role, email, { year = null, deceased = null, 
         });
 
 // The 7.8.3 and 7.9.0 blocks store a missing note owner as 0, as installs did before
-// 7.9.1 added the note keys. The 7.9.1 block then sets it to NULL and adds the keys again.
-const NOTE_OWNERS = { script: "7.9.1-membership-note-foreign-keys.sql", block: "note owners exist" };
-const restoreNoteKeys = () => cy.task("db:upgradeBlock", NOTE_OWNERS).its("error").should("be.null");
+// the note keys existed. New installs carry the keys from Install.sql, and legacy
+// upgrades no longer add them (the 7.9.1 note script was retired by the foreign-key
+// rollback), so this spec restores the keys itself after running an older block.
+const restoreNoteKeys = () => {
+    cy.dbQuery("UPDATE note_nte SET nte_per_ID = NULL WHERE nte_per_ID = 0").its("error").should("be.null");
+    cy.dbQuery("UPDATE note_nte SET nte_fam_ID = NULL WHERE nte_fam_ID = 0").its("error").should("be.null");
+    // Idempotent: a key that is already back is left alone, so a second call
+    // does not fail on the duplicate constraint name.
+    cy.dbQuery(
+        "SELECT CONSTRAINT_NAME FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = 'note_nte'",
+    ).then((result) => {
+        const present = result.rows.map((row) => row.CONSTRAINT_NAME);
+        const adds = [];
+        if (!present.includes("fk_nte_person")) {
+            adds.push("ADD CONSTRAINT fk_nte_person FOREIGN KEY (nte_per_ID) REFERENCES person_per (per_ID) ON DELETE RESTRICT");
+        }
+        if (!present.includes("fk_nte_family")) {
+            adds.push("ADD CONSTRAINT fk_nte_family FOREIGN KEY (nte_fam_ID) REFERENCES family_fam (fam_ID) ON DELETE RESTRICT");
+        }
+        if (adds.length) {
+            cy.dbQuery(`ALTER TABLE note_nte ${adds.join(", ")}`).its("error").should("be.null");
+        }
+    });
+};
 const beforeNoteKeys = (run) => {
     cy.dbQuery("ALTER TABLE note_nte DROP FOREIGN KEY fk_nte_person, DROP FOREIGN KEY fk_nte_family").its("error").should("be.null");
     run();

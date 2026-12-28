@@ -9,6 +9,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 // Map role codes to human-readable descriptions
 $roleDescriptions = [
     'Admin' => gettext('Administrator privileges'),
+    'export.people' => gettext('CSV Export'),
+    'communication.log.read' => gettext('Email Log'),
     'Finance' => gettext('Finance access'),
     'ManageGroups' => gettext('Group management access'),
     'EditRecords' => gettext('Edit records permission'),
@@ -21,9 +23,8 @@ $roleDescriptions = [
     'VolunteerCoordinator' => gettext('Manage My Ministries access, with a ministry or team to manage'),
 ];
 
-$roleDescription = isset($roleDescriptions[$missingRole])
-    ? $roleDescriptions[$missingRole]
-    : gettext('Required Permission');
+$roleDescription = $roleDescriptions[$missingRole]
+    ?? gettext('Required Permission');
 
 // Prepare variables for shared error partial
 $code = 403;

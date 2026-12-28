@@ -29,7 +29,7 @@ use Propel\Runtime\Propel;
  */
 class FundRaiserService
 {
-    private \Psr\Log\LoggerInterface $logger;
+    private readonly \Psr\Log\LoggerInterface $logger;
 
     public function __construct()
     {
@@ -159,7 +159,7 @@ class FundRaiserService
      */
     public function getListSummaries(array $fundraiserIds = []): array
     {
-        if (empty($fundraiserIds)) {
+        if ($fundraiserIds === []) {
             return [];
         }
 
@@ -168,7 +168,7 @@ class FundRaiserService
         // -- Items aggregates ------------------------------------------------
         // "Raised" mirrors getViewModel(): single-buyer sales here, multibuy purchases added below.
         $itemQuery = DonatedItemQuery::create();
-        if (!empty($fundraiserIds)) {
+        if ($fundraiserIds !== []) {
             $itemQuery->filterByFrId($fundraiserIds);
         }
         $itemRows = $itemQuery
@@ -200,7 +200,7 @@ class FundRaiserService
 
         // -- Buyer aggregates ------------------------------------------------
         $buyerQuery = PaddleNumQuery::create();
-        if (!empty($fundraiserIds)) {
+        if ($fundraiserIds !== []) {
             $buyerQuery->filterByPnFrId($fundraiserIds);
         }
         $buyerRows = $buyerQuery
@@ -212,9 +212,7 @@ class FundRaiserService
 
         foreach ($buyerRows as $row) {
             $id = (int) $row['frId'];
-            if (!isset($summaries[$id])) {
-                $summaries[$id] = ['items' => 0, 'raised' => 0.0, 'est' => 0.0, 'buyers' => 0];
-            }
+            $summaries[$id] ??= ['items' => 0, 'raised' => 0.0, 'est' => 0.0, 'buyers' => 0];
             $summaries[$id]['buyers'] = (int) $row['buyers'];
         }
 

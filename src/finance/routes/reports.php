@@ -90,7 +90,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         if ($canadian && ($reviewing || $canadianError !== '')) {
             // Check Again and a failed download re-check every family on the page, not only the included ones.
             $canadianPage = GivingStatementService::canadianPage($query);
-            $reviewed = array_map('intval', array_filter(explode(',', is_scalar($query['reviewed'] ?? null) ? (string) $query['reviewed'] : '')));
+            $reviewed = array_map(intval(...), array_filter(explode(',', is_scalar($query['reviewed'] ?? null) ? (string) $query['reviewed'] : '')));
             // A first review, or a new page, starts from the suggestions; Check Again keeps the answers.
             $canadianFresh = $reviewing && $reviewed !== $canadianPage['familyIds'];
             try {
@@ -104,13 +104,13 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
             $query['year'] = $remembered;
         }
         $criteria = GivingStatementService::criteriaFromQuery($query);
-        $summary = ($query['preview'] ?? '') === '1'
-            ? GivingStatementService::summary(
-                GivingStatementService::paymentsByStatement($criteria, GivingStatementService::statementMode($criteria)),
-                GivingStatementService::anonymousPayments($criteria)
-            )
+        $groups = ($query['preview'] ?? '') === '1'
+            ? GivingStatementService::paymentsByStatement($criteria, GivingStatementService::statementMode($criteria))
             : null;
-        $undepositedWarning = $summary !== null ? GivingStatementService::undepositedWarning($criteria) : '';
+        $anonymous = $groups !== null ? GivingStatementService::anonymousPayments($criteria) : [];
+        $summary = $groups !== null ? GivingStatementService::summary($groups, $anonymous) : null;
+        $undepositedWarning = $groups !== null ? GivingStatementService::undepositedWarning($criteria) : '';
+        $paymentsToConfirm = $groups !== null ? GivingStatementService::paymentsToConfirm($criteria, $groups) : [];
 
         $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
@@ -138,6 +138,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
             'criteria' => $criteria,
             'summary' => $summary,
             'undepositedWarning' => $undepositedWarning,
+            'paymentsToConfirm' => $paymentsToConfirm,
             'statementsBlocked' => GivingStatementService::statementsBlocked(),
             'downloadQuery' => http_build_query(array_diff_key($query, ['preview' => true, 'output' => true])),
             'classifications' => FinanceReportOptions::classifications(),
@@ -163,11 +164,13 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         $input = $request->getMethod() === 'POST' ? (array) $request->getParsedBody() : $request->getQueryParams();
 
         $criteria = GivingStatementService::criteriaFromQuery($input);
+        $groups = GivingStatementService::paymentsByStatement($criteria, GivingStatementService::statementMode($criteria));
+        $anonymous = GivingStatementService::anonymousPayments($criteria);
 
-        return SlimUtils::renderJSON($response, GivingStatementService::summary(
-            GivingStatementService::paymentsByStatement($criteria, GivingStatementService::statementMode($criteria)),
-            GivingStatementService::anonymousPayments($criteria)
-        ) + ['undepositedWarning' => GivingStatementService::undepositedWarning($criteria)]);
+        return SlimUtils::renderJSON($response, GivingStatementService::summary($groups, $anonymous) + [
+            'undepositedWarning' => GivingStatementService::undepositedWarning($criteria),
+            'paymentsToConfirm' => GivingStatementService::paymentsToConfirm($criteria, $groups),
+        ]);
     });
 
     $group->get('/giving-statements/sample', function (Request $request, Response $response): Response {
@@ -207,14 +210,14 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
 
         [$dateStart, $dateEnd] = GivingStatementService::period($criteria);
         if ($csv) {
-            [$headers, $rows] = GivingStatementService::csv($groups, $anonymous);
+            [$headers, $rows] = GivingStatementService::csv($groups, $anonymous, $criteria['singleDonorId']);
             $basename = GivingStatementService::isYearToDate($dateStart, $dateEnd, $criteria['asOf']) ? 'GivingStatement-YearToDate' : 'GivingStatement';
             CsvExporter::create($headers, $rows, $basename, 'UTF-8', true);
 
             return $response;
         }
 
-        $families = GivingStatementService::families($groups, SystemConfig::getBooleanValue('bUseDonationEnvelopes'));
+        $families = GivingStatementService::families($groups, SystemConfig::getBooleanValue('bUseDonationEnvelopes'), $criteria['singleDonorId']);
         $pdf = (new MpdfRenderer())->renderToString('tax-report', fn (): array => GivingStatementService::document($families, $dateStart, $dateEnd, $criteria['remittance'], $criteria['asOf']));
 
         $label = GivingStatementService::fileLabel((int) substr($dateEnd, 0, 4), count($families) === 1 ? $families[0]['salutation'] : '');
@@ -285,7 +288,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         if ($mail->send()) {
             RedirectUtils::redirect('people/family/' . $familyId . '?TaxEmailSent=' . $year);
         }
-        LoggerUtils::getAppLogger()->error('Giving statement email failed to send for family ' . $familyId . ' year ' . $year);
+        LoggerUtils::getAppLogger()->error('Giving statement email failed to send', ['familyId' => $familyId, 'year' => $year]);
         RedirectUtils::redirect('people/family/' . $familyId . '?TaxEmailError=SendFailed');
 
         return $response;

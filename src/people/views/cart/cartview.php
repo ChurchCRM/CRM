@@ -130,7 +130,7 @@ require __DIR__ . '/../partials/labels-modal.php';
 
 <script nonce="<?= SystemURLs::getCSPNonce() ?>">
   $(document).ready(function () {
-    $("#cart-listing-table").DataTable(window.CRM.plugin.dataTable);
+    $("#cart-listing-table").DataTable(window.CRM.plugin.peopleDataTable);
   });
 </script>
 <?php if (AuthenticationManager::getCurrentUser()->isEmailEnabled()): ?>

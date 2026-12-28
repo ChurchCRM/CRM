@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-import { resetUserFixture, resetUserState, resetTokenState, seedResetToken, blockedResetUser, cleanupResetFixture, resetCsrfFixture } from "../../../support/password-reset-fixtures";
+import { resetUserFixture, resetUserState, resetTokenState, seedResetToken, blockedResetUser, cleanupResetFixture, resetCsrfFixture, personEmail, setUserName, setPersonEmail, otherUserId } from "../../../support/password-reset-fixtures";
 import { absoluteUrl } from "../../../support/urls";
 
 describe("Session Password Reset", () => {
@@ -11,15 +11,15 @@ describe("Session Password Reset", () => {
 
         it("Should display password reset form with correct elements", () => {
             cy.contains("Reset your password").should("be.visible");
-            cy.contains("Enter your login name and we will email you a link to reset your password.").should("be.visible");
+            cy.contains("Enter the username you sign in with. A reset link will go to the email address on your account.").should("be.visible");
             cy.get("input[name='username']").should("exist").should("be.visible");
             cy.get("#resetPassword").should("exist").should("be.visible").should("be.enabled").should("contain", "Send Reset Email");
-            cy.contains("Back to Login").should("exist").should("be.visible");
+            cy.contains("Back to sign-in").should("exist").should("be.visible");
         });
 
         it("Should show validation error when username is empty", () => {
             cy.get("#resetPassword").click();
-            cy.contains("Login Name is required").should("be.visible");
+            cy.contains("#crm-toasts .toast", "Enter your username").should("be.visible");
             cy.get("#resetPassword").should("not.be.disabled");
         });
 
@@ -125,7 +125,7 @@ describe("Session Password Reset", () => {
 
             cy.get(".alert-buttons").should("be.visible");
             cy.get(".alert-buttons").contains("Request Password Reset");
-            cy.get(".alert-buttons").contains("Back to Login");
+            cy.get(".alert-buttons").contains("Back to sign-in");
         });
 
         it("Should show error page when token does not exist", () => {
@@ -141,10 +141,10 @@ describe("Session Password Reset", () => {
             cy.url().should("include", "/session/forgot-password/reset-request");
         });
 
-        it("Should navigate back to login when clicking Back to Login button", () => {
+        it("Should navigate back to login when clicking Back to sign-in button", () => {
             cy.visit("/session/forgot-password/set/bad-token-123");
 
-            cy.get(".alert-buttons").contains("Back to Login").click();
+            cy.get(".alert-buttons").contains("Back to sign-in").click();
             cy.location("pathname").should("match", /\/session\/begin$/);
         });
     });
@@ -412,11 +412,15 @@ describe("Session Password Reset", () => {
 
         it("rejects missing CSRF and invalid passwords without consuming the link", () => {
             cy.then(() => seedToken());
+            const lengthRule = "Passwords must be at least 8 characters long.";
             cy.visit(url());
+            cy.get("#password-help").should("have.text", `${lengthRule} Do not use your name or a common password.`);
             post({ csrf_token: "", password, passwordConfirmation: password }).its("body").should("include", "Password Reset Error");
             csrf().then((csrf_token) => {
                 for (const [value, confirmation, message] of [
-                    ["short", "short", "Your new password must be at least"],
+                    ["short", "short", lengthRule],
+                    // 7 characters, 14 bytes
+                    ["éàüñéàü", "éàüñéàü", lengthRule],
                     ["password", "password", "Your password choice is too obvious"],
                     [password, "different", "Passwords do not match"],
                     ["", "", "Enter a new password"],
@@ -443,5 +447,67 @@ describe("Session Password Reset", () => {
                 });
             });
         }
+    });
+
+    describe("Recovery by username or email", () => {
+        let user;
+        let email;
+        let otherId;
+        let otherEmail;
+        let mailCount;
+        const request = (identifier) => cy.request("POST", "/api/public/user/password-reset", { userName: identifier });
+        const mailTo = () => cy.task("mail:list").then((result) => {
+            expect(result.ok).to.equal(true);
+            return result.body.messages.filter((message) => message.To.some((to) => to.Address === email)).length;
+        });
+
+        beforeEach(() => {
+            cy.clearCookies();
+            cy.expireSignInThrottle("password-reset.account");
+            resetUserFixture().then((row) => {
+                user = row;
+                return personEmail(row.usr_per_ID);
+            }).then((value) => {
+                email = value;
+                return otherUserId(user.usr_per_ID);
+            }).then((id) => {
+                otherId = id;
+                return personEmail(id);
+            }).then((value) => {
+                otherEmail = value;
+                return setUserName(user.usr_per_ID, "recovery.login");
+            });
+            mailTo().then((count) => { mailCount = count; });
+        });
+
+        afterEach(() => {
+            cy.then(() => setUserName(user.usr_per_ID, user.usr_UserName));
+            cy.then(() => setPersonEmail(otherId, otherEmail));
+            cy.then(() => cleanupResetFixture("", user));
+        });
+
+        it("sends a link for a username", () => {
+            request("recovery.login").its("status").should("equal", 200);
+            mailTo().should("equal", mailCount + 1);
+        });
+
+        it("sends a link when one account uses the email", () => {
+            request(email).its("status").should("equal", 200);
+            mailTo().should("equal", mailCount + 1);
+        });
+
+        it("sends nothing and answers the same when two accounts share the email", () => {
+            cy.then(() => setPersonEmail(otherId, email));
+            request("recovery.login").then((byName) => request(email).then((response) => {
+                expect(response.status).to.equal(byName.status);
+                expect(response.body).to.deep.equal(byName.body);
+            }));
+            mailTo().should("equal", mailCount + 1);
+        });
+
+        it("answers the same for unknown input", () => {
+            request("nobody@example.invalid").its("status").should("equal", 200);
+            mailTo().should("equal", mailCount);
+        });
     });
 });

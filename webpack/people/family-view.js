@@ -7,6 +7,8 @@
  * Also handles the "Refresh Coordinates" button for families without coordinates.
  */
 import L from "../leaflet-global";
+import { addTileLayer } from "../map-tiles";
+import { escapeHtml } from "../utils/escape-html";
 import { initFamilyGivingTable } from "./family-giving-table";
 import { initFamilyRelationships } from "./family-relationships";
 import { initRefreshCoordinatesBtn } from "./geo-refresh";
@@ -86,11 +88,7 @@ document.addEventListener("DOMContentLoaded", () => {
       zoomControl: false,
     }).setView([config.lat, config.lng], 14);
 
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors',
-    }).addTo(map);
+    addTileLayer(map);
 
     L.marker([config.lat, config.lng]).addTo(map);
   }
@@ -161,7 +159,7 @@ function initFamilyCheckin() {
       })
       .catch((err) => {
         const msg = err?.message || t("Family check-in failed. Please try again.");
-        window.CRM.notify(msg, { type: "danger", delay: 5000 });
+        window.CRM.notify(escapeHtml(msg), { type: "danger", delay: 5000 });
         $submit.prop("disabled", false).html(`<i class="fa-solid fa-check me-1"></i>${t("Check In")}`);
       });
   });

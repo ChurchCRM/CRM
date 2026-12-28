@@ -24,16 +24,16 @@ use Propel\Runtime\ActiveQuery\Criteria;
  */
 final class PortalDirectoryService
 {
-    public const SWITCH_NAME = 'bPortalShowDirectory';
-    public const CONFIG_NAME = 'aPortalDirectory';
+    public const string SWITCH_NAME = 'bPortalShowDirectory';
+    public const string CONFIG_NAME = 'aPortalDirectory';
 
-    public const DATE_WITH_YEAR = 'withYear';
-    public const DATE_WITHOUT_YEAR = 'withoutYear';
-    public const DATE_HIDDEN = 'hidden';
-    public const DATE_MODES = [self::DATE_WITH_YEAR, self::DATE_WITHOUT_YEAR, self::DATE_HIDDEN];
+    public const string DATE_WITH_YEAR = 'withYear';
+    public const string DATE_WITHOUT_YEAR = 'withoutYear';
+    public const string DATE_HIDDEN = 'hidden';
+    public const array DATE_MODES = [self::DATE_WITH_YEAR, self::DATE_WITHOUT_YEAR, self::DATE_HIDDEN];
 
     /** The printed directory's "Information to Include", with its defaults. */
-    public const FIELDS = [
+    public const array FIELDS = [
         'address' => true,
         'mailingAddress' => false,
         'homePhone' => true,
@@ -46,11 +46,11 @@ final class PortalDirectoryService
     ];
 
     /** Search only: the shortest query answered, and the most entries one answer holds. */
-    public const SEARCH_MIN_LENGTH = 2;
-    public const SEARCH_LIMIT = 20;
+    public const int SEARCH_MIN_LENGTH = 2;
+    public const int SEARCH_LIMIT = 20;
 
-    private const MEMBER_CLASSIFICATION = 1;
-    private const CLASSIFICATION_LIST = 1;
+    private const int MEMBER_CLASSIFICATION = 1;
+    private const int CLASSIFICATION_LIST = 1;
 
     /** @var array<string, mixed>|null */
     private static ?array $settings = null;
@@ -80,7 +80,7 @@ final class PortalDirectoryService
 
         $known = array_flip($known);
         $ids = static fn (mixed $value): array => array_values(array_filter(
-            array_map('intval', is_array($value) ? $value : []),
+            array_map(intval(...), is_array($value) ? $value : []),
             static fn (int $id): bool => isset($known[$id])
         ));
         $mode = static fn (mixed $value): string => in_array($value, self::DATE_MODES, true) ? $value : self::DATE_WITHOUT_YEAR;
@@ -413,7 +413,7 @@ final class PortalDirectoryService
     {
         $role = (int) $person->getFmrId();
         foreach (['sDirRoleHead', 'sDirRoleSpouse', 'sDirRoleChild'] as $rank => $config) {
-            if (in_array($role, array_map('intval', explode(',', (string) SystemConfig::getValue($config))), true)) {
+            if (in_array($role, array_map(intval(...), explode(',', (string) SystemConfig::getValue($config))), true)) {
                 return $rank;
             }
         }
@@ -534,6 +534,6 @@ final class PortalDirectoryService
     {
         $ids = ListOptionQuery::create()->filterById(self::CLASSIFICATION_LIST)->select(['OptionId'])->find()->toArray();
 
-        return [...array_map('intval', $ids), 0];
+        return [...array_map(intval(...), $ids), 0];
     }
 }

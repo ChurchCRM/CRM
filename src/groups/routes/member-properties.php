@@ -110,7 +110,7 @@ $app->post('/{groupID:[0-9]+}/members/{personID:[0-9]+}/properties', function (R
         try {
             (new CustomFieldService())->saveGroupPropertyValues($iGroupID, $iPersonID, $aPersonProps);
             $updateResult = true;
-        } catch (\PDOException | \Propel\Runtime\Exception\PropelException $e) {
+        } catch (\PDOException | \Propel\Runtime\Exception\PropelException) {
             $updateResult = false;
         }
 

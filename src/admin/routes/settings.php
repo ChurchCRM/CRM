@@ -3,6 +3,7 @@
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\UserService;
+use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -18,7 +19,7 @@ $app->get('/settings', function (Request $request, Response $response): Response
             [gettext('Church Information'), '/admin/system/church-info', 'fa-church'],
             [gettext('Localization & Formats'), '/admin/system/localization', 'fa-globe'],
             [gettext('Feature Toggles'), '/admin/system/feature-toggles', 'fa-toggle-on'],
-            [gettext('System Users'), '/admin/system/users', 'fa-user-gear'],
+            [gettext('Users & Roles'), '/admin/system/access', 'fa-user-gear'],
             [gettext('Email Settings'), '/admin/email', 'fa-envelope'],
             [gettext('Plugins'), '/plugins/management', 'fa-plug'],
             [gettext('System Logs'), '/admin/system/logs', 'fa-file-lines'],
@@ -107,7 +108,7 @@ $app->get('/settings', function (Request $request, Response $response): Response
             return $setting;
         }, SystemConfig::getSettingsConfig(['iDoNotSmsPropertyId']))],
         ...($eventsOn ? [['id' => 'calendarSettings', 'title' => gettext('Calendar'), 'icon' => 'fa-solid fa-calendar', 'settings' => SystemConfig::getSettingsConfig([
-            'sCalendarDefaultView', 'sCalendarMobileDefaultView', 'sCalendarTheme',
+            'sCalendarDefaultView', 'sCalendarMobileDefaultView', 'sCalendarTheme', 'sCalendarColor',
             'sCalendarPrintView', 'sCalendarPrintStyle',
         ])]] : []),
         ...($eventsOn ? [['id' => 'publicCalendarSettings', 'title' => gettext('Public Calendar'), 'icon' => 'fa-solid fa-calendar', 'settings' => array_map(static function (array $setting) use ($calendarLabels): array {
@@ -124,6 +125,7 @@ $app->get('/settings', function (Request $request, Response $response): Response
 
     return $renderer->render($response, 'settings.php', [
         'sRootPath'    => SystemURLs::getRootPath(),
+        'csrfToken'    => CSRFUtils::generateToken(),
         'sPageTitle'   => gettext('Settings'),
         'sPageSubtitle' => gettext('Every settings page in one place, and the settings that apply to the whole system'),
         'aBreadcrumbs' => PageHeader::breadcrumbs([

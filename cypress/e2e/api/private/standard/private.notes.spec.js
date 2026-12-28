@@ -308,7 +308,7 @@ describe("API Private Notes", () => {
             });
         });
 
-        it("Non-owner gets 403 when trying to PUT admin's note", () => {
+        it("Another note writer edits a shared note but cannot make it private", () => {
             cy.makePrivateAdminAPICall(
                 "POST",
                 "/api/person/1/note",
@@ -320,7 +320,16 @@ describe("API Private Notes", () => {
                 cy.makePrivateUserAPICall(
                     "PUT",
                     `/api/note/${noteId}`,
-                    { text: "<p>Attempted edit</p>", private: false },
+                    { text: "<p>Edited by a colleague</p>", private: false },
+                    200,
+                ).then(({ body }) => {
+                    expect(body.note.text).to.include("Edited by a colleague");
+                    expect(body.note.enteredBy).to.not.eq(body.note.editedBy);
+                });
+                cy.makePrivateUserAPICall(
+                    "PUT",
+                    `/api/note/${noteId}`,
+                    { text: "<p>Hidden from everyone</p>", private: true },
                     403,
                 );
 
