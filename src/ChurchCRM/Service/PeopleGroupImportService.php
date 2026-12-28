@@ -77,13 +77,19 @@ final readonly class PeopleGroupImportService
         $reusedPeople = [];
         $ambiguousPeople = [];
         $newNamesakes = [];
+        $repeatedNames = [];
+        $firstLineByName = [];
         foreach ($rows as $line => ['group' => $group, 'name' => $name, 'externalId' => $externalId]) {
             if ($group === '' && $externalId === '' && $people->hasSavedName($name)) {
                 $newNamesakes[] = ['line' => $line, 'name' => $name];
             }
+            if ($externalId === '' && ($namesWithoutId[ImportPersonMatcher::nameKey($name)] ?? 0) > 1) {
+                $key = ImportPersonMatcher::nameKey($name);
+                $firstLineByName[$key] ??= $line;
+            }
         }
         if (!$hasGroups) {
-            return $this->groups->plan([]) + compact('personMatches', 'reusedPeople', 'ambiguousPeople', 'newNamesakes');
+            return $this->groups->plan([]) + compact('personMatches', 'reusedPeople', 'ambiguousPeople', 'newNamesakes', 'repeatedNames');
         }
 
         foreach ($rows as $line => ['group' => $group, 'name' => $name, 'externalId' => $externalId, 'role' => $role]) {
@@ -91,12 +97,23 @@ final readonly class PeopleGroupImportService
                 continue;
             }
 
+            $nameKey = ImportPersonMatcher::nameKey($name);
+            $isRepeatedWithoutId = $externalId === '' && ($namesWithoutId[$nameKey] ?? 0) > 1;
+            $existingName = $isRepeatedWithoutId && $people->hasSavedName($name);
             $personId = match (true) {
                 isset($contactReview[$line]) => null,
                 $externalId !== '' => $people->byExternalId($externalId),
-                $namesWithoutId[ImportPersonMatcher::nameKey($name)] > 1 => 0,
+                $isRepeatedWithoutId && $existingName => 0,
+                $isRepeatedWithoutId => null,
                 default => $people->byName($name),
             };
+            if ($isRepeatedWithoutId && !$existingName && $line !== $firstLineByName[$nameKey]) {
+                $repeatedNames[] = [
+                    'line' => $line,
+                    'name' => $name,
+                    'firstLine' => $firstLineByName[$nameKey],
+                ];
+            }
             if ($personId === 0) {
                 // Each condition is reported on its own: one row can repeat a name in
                 // the file, match a saved name, and carry a shared saved External
@@ -106,7 +123,7 @@ final readonly class PeopleGroupImportService
                 $ambiguousPeople[] = [
                     'line' => $line,
                     'name' => $name,
-                    'repeatedName' => ($nameCounts[ImportPersonMatcher::nameKey($name)] ?? 0) > 1,
+                    'repeatedName' => ($nameCounts[$nameKey] ?? 0) > 1,
                     'existingName' => $existingName,
                     'sharedExternalId' => $sharedExternalId,
                     // Compatibility for an already-open older import page, which
@@ -120,7 +137,7 @@ final readonly class PeopleGroupImportService
             }
             $personMatches[$line] = $personId;
 
-            if ($personId === null && !isset($contactReview[$line])) {
+            if ($personId === null && !isset($contactReview[$line]) && !$isRepeatedWithoutId) {
                 // A negative row number identifies a person the file will create before a database ID exists.
                 $people->remember(-$line, $externalId, $name);
             } elseif ($personId !== null && $personId !== 0) {
@@ -154,6 +171,6 @@ final readonly class PeopleGroupImportService
         unset($plan['additions']);
         $plan['unresolved'] = array_merge($plan['unresolved'], $unresolved);
         sort($plan['unresolved']);
-        return $plan + compact('personMatches', 'reusedPeople', 'ambiguousPeople', 'newNamesakes');
+        return $plan + compact('personMatches', 'reusedPeople', 'ambiguousPeople', 'newNamesakes', 'repeatedNames');
     }
 }
