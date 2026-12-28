@@ -229,7 +229,8 @@ class TimelineService
      *
      * - Public notes: visible to all authenticated users with Notes access.
      * - Private notes (author == current user): full content, edit link shown.
-     * - Private notes (viewer passes canReadPrivateNotes()): full content and edit link shown.
+     * - Private notes (viewer passes canReadPrivateNotes()): full content shown.
+     * - Edit and delete links: only for the author or an administrator, as the API allows.
      * - Private notes (Notes=1 non-admin non-author): omitted entirely (return null).
      *   No placeholder is returned — the item is completely absent from the timeline.
      * - Private notes (plain-auth, no Notes flag): omitted entirely (return null) —
@@ -249,8 +250,10 @@ class TimelineService
         }
 
         $displayEditedBy = $this->resolveAuthorName($dbNote);
-        $editLink   = $dbNote->getEditLink();
-        $deleteLink = 'api-delete-note-' . $dbNote->getId();
+        $canModify = $dbNote->getType() === 'note'
+            && ($this->currentUser->isAdmin() || $dbNote->getEnteredBy() === $this->currentUser->getId());
+        $editLink   = $canModify ? $dbNote->getEditLink() : '';
+        $deleteLink = $canModify ? 'api-delete-note-' . $dbNote->getId() : '';
 
         $item = $this->createTimeLineItem(
             $dbNote->getId(),
@@ -270,6 +273,9 @@ class TimelineService
         if ($dbNote->isPrivate()) {
             $item['isPrivate'] = true;
         }
+
+        // "Read more" needs the id even when the viewer has no delete link
+        $item['noteId'] = $dbNote->getId();
 
         return $item;
     }

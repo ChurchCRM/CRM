@@ -170,4 +170,17 @@ describe("UI Private Notes Timeline", () => {
             });
         });
     });
+
+    it("A non-author without delete rights still gets the note id for Read more", () => {
+        cy.makePrivateAdminAPICall("POST", "/api/person/2/note", { text: "<p>Shared note by admin</p>", private: false }, 201)
+            .then((r) => {
+                const id = r.body.note.id;
+                cy.setupStandardSession();
+                cy.visit("/people/view/2");
+                cy.get("#nav-item-notes", { timeout: 10000 }).click();
+                cy.contains(".note-preview", "Shared note by admin").should("have.attr", "data-note-id", String(id));
+                cy.contains("Shared note by admin").closest(".card-body").find("button[data-note-id], button[data-open-note-id]").should("not.exist");
+                cy.makePrivateAdminAPICall("DELETE", `/api/note/${id}`, null, 200);
+            });
+    });
 });
