@@ -232,10 +232,7 @@ class Note extends BaseNote
         if ($this->getEnteredBy() === $user->getId()) {
             return true;
         }
-        return $user->canReadPrivateNotes(
-            $this->getPerId() !== 0 ? (int) $this->getPerId() : null,
-            $this->getFamId() !== 0 ? (int) $this->getFamId() : null,
-        );
+        return $user->canReadPrivateNotes($this->getPerId(), $this->getFamId());
     }
 
     /**

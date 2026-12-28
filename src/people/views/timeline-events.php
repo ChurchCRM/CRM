@@ -129,7 +129,7 @@ if (empty($timeline)) { ?>
                                 </div>
                             </div>
                             <?php if (!empty($item['text'])) { ?>
-                                <div class="note-preview text-secondary fs-4" data-note-id="<?= htmlspecialchars((string) ($item['noteId'] ?? $noteId)) ?>"><?= $item['text'] ?></div>
+                                <div class="note-preview text-secondary fs-4" data-note-id="<?= htmlspecialchars((string)$noteId) ?>"><?= $item['text'] ?></div>
                             <?php } ?>
                             <?php if ($hasActions || !empty($item['text'])) { ?>
                                 <div class="d-flex align-items-center justify-content-between mt-2">

@@ -457,13 +457,7 @@ $app->get('/view/{personID:[0-9]+}/emails', function (Request $request, Response
     }
 
     $page = max(1, (int) ($request->getQueryParams()['page'] ?? 1));
-    $emailLogService = new EmailLogService();
-    $emailHistory = $emailLogService->getForPerson($iPersonID, $page, EmailLogService::DEFAULT_PAGE_SIZE);
-    $canReadCommunicationLog = $currentUser->canReadCommunicationLog();
-    $emailHistory['rows'] = array_map(
-        static fn (array $row): array => $emailLogService->forViewer($row, $canReadCommunicationLog),
-        $emailHistory['rows'],
-    );
+    $emailHistory = (new EmailLogService())->getForPerson($iPersonID, $page, EmailLogService::DEFAULT_PAGE_SIZE);
 
     // Home / People / Family / Person / Email History — PageHeader takes [label, url] pairs.
     $emailBreadcrumbs = [[gettext('People'), '/people/dashboard']];

@@ -28,7 +28,7 @@ use Slim\Routing\RouteCollectorProxy;
 use Slim\Views\PhpRenderer;
 
 // Reports -> People Reports: the people queries of the frozen Query View
-// (issue #9995) rebuilt as an MVC page on Propel. Staff can read reports. CSV downloads require export.people.
+// (issue #9995) rebuilt as an MVC page on Propel. Staff can read reports. CSV downloads require canExportPeopleLists().
 $app->group('/reports', function (RouteCollectorProxy $group): void {
     $group->get('', 'getPeopleReportsIndex');
     $group->get('/', 'getPeopleReportsIndex');
@@ -379,7 +379,7 @@ function getPeopleReportCsv(Request $request, Response $response, array $args): 
 {
     ['service' => $service, 'slug' => $slug, 'report' => $report, 'values' => $values, 'missing' => $missing] = resolvePeopleReport($request, $args);
 
-    if (!AuthenticationManager::getCurrentUser()->canExportPeople()) {
+    if (!AuthenticationManager::getCurrentUser()->canExportPeopleLists()) {
         throw new HttpForbiddenException($request, gettext('Access Denied'));
     }
 

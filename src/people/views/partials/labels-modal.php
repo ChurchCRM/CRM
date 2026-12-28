@@ -12,6 +12,7 @@
  *   $labelsGrouping      when set, the source decides the grouping and this text replaces the choice
  */
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\LabelSheetService;
 use ChurchCRM\Utils\InputUtils;
@@ -113,7 +114,9 @@ $sLabelFontSize = (string) ($_COOKIE['labelfontsize'] ?? '');
               <label class="form-label" for="filetype"><?= gettext('File Type') ?></label>
               <select class="form-select" name="filetype" id="filetype">
                 <option value="PDF">PDF</option>
+                <?php if (AuthenticationManager::getCurrentUser()->canExportPeopleLists()) { ?>
                 <option value="CSV">CSV</option>
+                <?php } ?>
               </select>
             </div>
           </div>

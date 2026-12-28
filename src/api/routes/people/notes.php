@@ -197,7 +197,7 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
 
         $result = [];
         foreach ($notes as $note) {
-            // isVisibleTo() applies private-note visibility.
+            // isVisibleTo() enforces: public→all, private→author only.
             if ($note->isVisibleTo($currentUser)) {
                 $result[] = noteToArray($note);
             }

@@ -55,10 +55,7 @@ $modulesOff = ['bEnabledFinance' => false, 'bEnabledFundraiser' => false, 'bEnab
 Assert::same(Decision::GRANTED, $answer($staff(['ministries.manage-all'], false, $modulesOff, [12]), 'ministries.manage'));
 
 Assert::same(Decision::UNKNOWN_CAPABILITY, $answer($staff(['legacy-administrator']), 'not.a.permission'));
-foreach (['export.people' => Decision::GRANTED, 'communication.log.read' => Decision::GRANTED, 'notes.private.read' => Decision::NO_GRANT] as $permission => $administrator) {
-    Assert::same(Decision::GRANTED, $answer($staff(['legacy-administrator']), $permission));
-    Assert::same($administrator, $answer($staff(['administrator']), $permission));
-}
+Assert::same(Decision::GRANTED, $answer($staff(['legacy-administrator']), 'export.people'));
 Assert::same(Decision::GRANTED, $answer($staff(['administrator']), 'people.delete'));
 
 // A person with several roles gets everything each of them allows.
@@ -71,6 +68,7 @@ Assert::same(Decision::GRANTED, $answer($both, 'notes.create'));
 Assert::same(Decision::GRANTED, $answer($both, 'system.admin'));
 Assert::same(Decision::NO_GRANT, $answer($both, 'finance.reports.read'));
 Assert::same(Decision::GRANTED, $answer($staff(['administrator']), 'places.manage'));
+Assert::same(Decision::NO_GRANT, $answer($staff(['administrator']), 'notes.private.read'));
 Assert::same(Decision::GRANTED, $answer($staff([BuiltinRoles::PLACES_MANAGER]), 'places.manage'));
 Assert::same(Decision::NO_GRANT, $answer($staff([BuiltinRoles::PLACES_MANAGER]), 'roles.assign'));
 

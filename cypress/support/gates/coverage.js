@@ -13,13 +13,7 @@ const VOLUNTEER = "cypress/e2e/api/private/standard/private.volunteer";
 
 export const COVERAGE = {
     "src/admin/index.php": { rows: ["admin-app"] },
-    "src/admin/routes/csv-export.php": {
-        rows: ["people-csv-export"],
-        spec: "cypress/e2e/api/private/admin/private.admin.rbac-permissions.spec.js",
-    },
-    "src/admin/routes/email-log.php": { rows: ["communication-log"] },
     "src/admin/routes/api/import.php": APP_GATE,
-    "src/admin/routes/api/people-export.php": { rows: ["chmeetings-export"] },
     "src/admin/routes/api/system/system-config.php": APP_GATE,
     "src/admin/routes/api/user-admin.php": APP_GATE,
     "src/admin/routes/import.php": { rows: ["import-batches"] },

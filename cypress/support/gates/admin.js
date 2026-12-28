@@ -28,14 +28,6 @@ export const ADMIN_GATES = [
         deny: except(STAFF, "church-admin"),
     },
     {
-        id: "communication-log",
-        audience: "admin",
-        classification: "email",
-        page: "/admin/email/log",
-        allow: ["church-admin", "core-administrator"],
-        deny: except(STAFF, "church-admin"),
-    },
-    {
         id: "import-batches",
         audience: "admin",
         classification: "configuration",

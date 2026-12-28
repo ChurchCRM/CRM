@@ -81,10 +81,6 @@
             "kind": "fixture",
             "reason": "A gift with no fund, from older releases, written directly because the payment routes require a fund."
         },
-        "cypress/support/rbac-fixtures.js": {
-            "kind": "fixture",
-            "reason": "Gives a seeded login a custom role with system.admin and notes only, and removes it after testing."
-        },
         "cypress/support/event-reference-fixtures.js": {
             "kind": "fixture",
             "reason": "Creates stored event contacts without a contact writer, and an assigned kiosk for volunteer deletion tests."

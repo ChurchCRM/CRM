@@ -102,7 +102,7 @@ if ($report['params'] !== []) {
             <button type="button" id="printLabels" class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#labelsModal"<?= $rows === [] ? ' disabled' : '' ?>>
                 <i class="fa-solid fa-tags me-1"></i><?= gettext('Print Labels') ?>
             </button>
-            <?php if (AuthenticationManager::getCurrentUser()->canExportPeople()): ?>
+            <?php if (AuthenticationManager::getCurrentUser()->canExportPeopleLists()): ?>
                 <a id="downloadCsv" class="btn btn-sm btn-outline-secondary" href="<?= $reportUrl ?>/csv<?= $csvQuery !== '' ? '?' . InputUtils::escapeAttribute($csvQuery) : '' ?>">
                     <i class="fa-solid fa-file-csv me-1"></i><?= gettext('Download CSV') ?>
                 </a>
