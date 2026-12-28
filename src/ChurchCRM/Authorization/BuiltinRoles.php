@@ -52,6 +52,7 @@ final class BuiltinRoles
             'calendars.manage',
             'places.manage',
             'email.mailto',
+            'export.people',
         ];
 
         return $roles ??= [
@@ -83,6 +84,9 @@ final class BuiltinRoles
             'people.delete' => self::grantsFor([
                 'people.delete',
                 'families.delete',
+            ]),
+            'people.export' => self::grantsFor([
+                'export.people',
             ]),
             'groups.manage' => self::grantsFor([
                 'groups.manage',

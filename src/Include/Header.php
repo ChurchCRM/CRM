@@ -164,6 +164,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
           'permissions' => [
               'addRecords' => $currentUser->isAddRecordsEnabled(),
               'editRecords' => $currentUser->isEditRecordsEnabled(),
+              'exportPeopleLists' => $currentUser->canExportPeopleLists(),
           ],
           'personDeleteBlocked' => (object) PersonService::getLoginDeletionBlockedReasons(),
           'PageName' => $_SERVER['REQUEST_URI'] ?? '',

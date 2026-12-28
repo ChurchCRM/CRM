@@ -129,7 +129,7 @@ In the order the pages show them, after the Owner. Every role in this table can 
 | Role | For | Can do |
 |---|---|---|
 | Church Administrator | The person who runs ChurchCRM | Users, roles, settings, system, people, groups, events, places, ministries, email, imports and exports, finance settings. Not giving, fundraisers or notes |
-| Office Staff | The church office | Add and edit people and families; groups, Sunday School, events, calendars, places, email |
+| Office Staff | The church office | Add and edit people and families; groups, Sunday School, events, calendars, places, email, people CSV export |
 | Pastor | Pastors and care leaders | Everything Office Staff can do, plus reading and writing notes |
 | Finance Manager | Treasurer or bookkeeper | Deposits, pledges, finance reports, fundraisers, finance settings, statement wording, signature image, finance import |
 | Ministry Coordinator | Someone who leads a ministry | The teams and schedules of the ministries they coordinate |
@@ -138,13 +138,14 @@ Deleting people and families belongs to Church Administrator alone. Other people
 
 ### 4.2 Access areas
 
-What a custom role is built from. All but **Finance: Settings**, **Notes: Read** and **Manage places** also stand in for a V1 switch.
+What a custom role is built from. All but **People: Export**, **Finance: Settings**, **Notes: Read** and **Manage places** also stand in for a V1 switch.
 
 | Area | Grants (scope `all` unless stated) |
 |---|---|
 | People: Add | `people.create`, `families.create`, `cart.to-family` |
 | People: Edit | `people.update`, `families.update`, `people.properties.assign`, `whycame.update`, `people.verify`, `groups.member-properties.update` |
 | People: Delete | `people.delete`, `families.delete` |
+| People: Export | `export.people` |
 | Notes: Read | `notes.read` |
 | Notes: Read and Write | `notes.read`, `notes.create` |
 | Groups: Manage | `groups.manage`, `groups.properties.manage`, `sundayschool.manage` |
@@ -166,11 +167,12 @@ Administrator access is not an area, so a custom role never decides who the last
 | Users, roles, settings, system, plugins, backups, upgrade, logs, people and attendance import, Login as Person, property types, option lists, custom fields | `system.admin` |
 | Finance settings, statement settings, signature image | `finance.settings.manage` |
 | Finance import | `finance.settings.manage` and `finance.deposits.manage` |
-| CSV export, People Report CSV | `export.people` ([#13800](https://github.com/ChurchCRM/CRM/pull/13800); `system.admin` until it merges) |
-| Other users' email log | `communication.log.read` ([#13800](https://github.com/ChurchCRM/CRM/pull/13800); `system.admin` until it merges) |
+| CSV Export page, ChMeetings export | `export.people` |
+| CSV and Print on people lists, People Report CSV, label CSV | `export.people`, or a login not yet moved to roles (A2). Group, class and check-in rosters follow the permission of their page |
+| Other users' email log | `communication.log.read` (`system.admin` until it is wired) |
 | Other users' private notes | `notes.private.read` |
 
-`AdminAppRoleAuthMiddleware` closes `/admin` to everyone but administrators. It opens the finance paths and setting names it lists to `finance.settings.manage`. A new admin page is administrators-only until it is added there. `FinanceAppRoleAuthMiddleware` closes `/finance` to everyone without `finance.deposits.manage`, except the statement settings page and its API, which open to `finance.settings.manage`. Folders on the server (signature storage, receipt archive) stay with administrators.
+`AdminAppRoleAuthMiddleware` closes `/admin` to everyone but administrators. It opens the finance paths and setting names it lists to `finance.settings.manage`, and the export paths to `export.people`. A new admin page is administrators-only until it is added there. `FinanceAppRoleAuthMiddleware` closes `/finance` to everyone without `finance.deposits.manage`, except the statement settings page and its API, which open to `finance.settings.manage`. Folders on the server (signature storage, receipt archive) stay with administrators.
 
 ## 5. Authorization service and the cutover seam
 
@@ -285,7 +287,7 @@ The server enforces every rule below; the pages explain it.
 
 | Item | Issue | When |
 |---|---|---|
-| Enforce the export and email log permissions, and offer them as access areas | [#11714](https://github.com/ChurchCRM/CRM/issues/11714), [#13800](https://github.com/ChurchCRM/CRM/pull/13800) | Next, after #13899 |
+| Enforce the email log permission, and offer it as an access area | [#11714](https://github.com/ChurchCRM/CRM/issues/11714) | Next |
 | Release notes, upgrade guide, user manual | [#11725](https://github.com/ChurchCRM/CRM/issues/11725) | With the release |
 | Show who gave each role and when, read from `role_audit_rau` | [#11720](https://github.com/ChurchCRM/CRM/issues/11720) | Follow-up |
 | Record the Owner's reads of private notes; email the Owner when their password or 2FA changes | [#11722](https://github.com/ChurchCRM/CRM/issues/11722) | Follow-up |

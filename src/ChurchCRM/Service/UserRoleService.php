@@ -280,6 +280,7 @@ final class UserRoleService
             'people.add' => ['group' => $people, 'name' => gettext('People: Add'), 'description' => gettext('Adds people and families, and makes a family from the cart.')],
             'people.edit' => ['group' => $people, 'name' => gettext('People: Edit'), 'description' => gettext('Edits people and families, their properties, and why they came.')],
             'people.delete' => ['group' => $people, 'name' => gettext('People: Delete'), 'description' => gettext('Deletes people and families.')],
+            'people.export' => ['group' => $people, 'name' => gettext('People: Export'), 'description' => gettext('Exports people and families to CSV.')],
             'notes.view' => ['group' => $people, 'name' => gettext('Notes: Read'), 'description' => gettext('Reads notes that are not private.')],
             'notes' => ['group' => $people, 'name' => gettext('Notes: Read and Write'), 'description' => gettext('Reads and writes notes. Private notes stay with the person who wrote them.')],
             'groups.manage' => ['group' => gettext('Groups'), 'name' => gettext('Groups: Manage'), 'description' => gettext('Creates and manages every group, group properties, and Sunday School.')],

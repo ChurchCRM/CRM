@@ -21,3 +21,12 @@ foreach ([
 ] as $path) {
     Assert::false($open('/admin' . $path), $path);
 }
+
+$permission = AdminAppRoleAuthMiddleware::permissionForPath(...);
+foreach (['/export/csv', '/api/database/people/export/chmeetings'] as $path) {
+    Assert::same('export.people', $permission('/admin' . $path, '/admin'), $path);
+    Assert::same('export.people', $permission('/crm/admin' . $path, '/crm/admin'), $path);
+}
+foreach (['/export', '/export/csv/', '/export/csvx', '/export/../system/users', '/api/database/reset', '/system/users', ''] as $path) {
+    Assert::null($permission('/admin' . $path, '/admin'), $path);
+}
