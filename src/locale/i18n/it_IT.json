@@ -8671,5 +8671,9 @@
   "These people get their access from the old permissions.": "Queste persone ricevono l'accesso dai vecchi permessi.",
   "This is the password you used to sign in.": "Questa è la password che hai usato per accedere.",
   "Tick the ones you agree with.": "Spunta quelle con cui sei d'accordo.",
-  "You were signed out because you were inactive for a while. Sign in to continue.": "Sei stato disconnesso perché sei rimasto inattivo per un po'. Accedi per continuare."
+  "You were signed out because you were inactive for a while. Sign in to continue.": "Sei stato disconnesso perché sei rimasto inattivo per un po'. Accedi per continuare.",
+  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "Quanto in avanti includere gli eventi futuri. Illimitato rimuove la data di fine. Si applica solo quando la richiesta del feed pubblico omette start, end e max.",
+  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "Quanto indietro includere gli eventi passati. Illimitato rimuove la data di inizio. Si applica solo quando la richiesta del feed pubblico omette start, end e max.",
+  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "Numero massimo di eventi da restituire. Illimitato rimuove il limite al numero di eventi. Si applica solo quando la richiesta del feed pubblico omette start, end e max.",
+  "Unlimited": "Illimitato"
 }

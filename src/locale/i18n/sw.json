@@ -8671,5 +8671,9 @@
   "These people get their access from the old permissions.": "Watu hawa wanapata ufikiaji wao kutoka kwa ruhusa za zamani.",
   "This is the password you used to sign in.": "Hili ni nenosiri ulilotumia kuingia.",
   "Tick the ones you agree with.": "Weka tiki kwa yale unayokubaliana nayo.",
-  "You were signed out because you were inactive for a while. Sign in to continue.": "Ulitolewa kwa sababu hukutumia mfumo kwa muda. Ingia ili kuendelea."
+  "You were signed out because you were inactive for a while. Sign in to continue.": "Ulitolewa kwa sababu hukutumia mfumo kwa muda. Ingia ili kuendelea.",
+  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "Ni umbali gani wa mbele wa kujumuisha matukio yajayo. Bila kikomo huondoa tarehe ya mwisho. Hutumika tu wakati ombi la mipasho ya umma ya kalenda linapoacha start, end and max.",
+  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "Ni umbali gani wa nyuma wa kujumuisha matukio yaliyopita. Bila kikomo huondoa tarehe ya kuanza. Hutumika tu wakati ombi la mipasho ya umma ya kalenda linapoacha start, end and max.",
+  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "Idadi ya juu zaidi ya matukio ya kurejesha. Bila kikomo huondoa kikomo cha matukio. Hutumika tu wakati ombi la mipasho ya umma ya kalenda linapoacha start, end and max.",
+  "Unlimited": "Bila kikomo"
 }

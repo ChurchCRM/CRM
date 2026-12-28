@@ -8911,5 +8911,9 @@
   "These people get their access from the old permissions.": "يحصل هؤلاء الأشخاص على صلاحية الوصول من الأذونات القديمة.",
   "This is the password you used to sign in.": "هذه هي كلمة المرور التي استخدمتها لتسجيل الدخول.",
   "Tick the ones you agree with.": "ضع علامة على ما توافق عليه.",
-  "You were signed out because you were inactive for a while. Sign in to continue.": "تم تسجيل خروجك لأنك كنت غير نشط لفترة. سجل الدخول للمتابعة."
+  "You were signed out because you were inactive for a while. Sign in to continue.": "تم تسجيل خروجك لأنك كنت غير نشط لفترة. سجل الدخول للمتابعة.",
+  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "ما مدى التقدم في تضمين الأحداث القادمة. يزيل خيار «غير محدود» تاريخ الانتهاء. ينطبق فقط عندما يحذف طلب الخلاصة العامة start وend وmax.",
+  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "ما مدى الرجوع في تضمين الأحداث السابقة. يزيل خيار «غير محدود» تاريخ البدء. ينطبق فقط عندما يحذف طلب الخلاصة العامة start وend وmax.",
+  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "الحد الأقصى لعدد الأحداث التي تُرجَع. يزيل خيار «غير محدود» حد الأحداث. ينطبق فقط عندما يحذف طلب الخلاصة العامة start وend وmax.",
+  "Unlimited": "غير محدود"
 }

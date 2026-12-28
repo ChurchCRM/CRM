@@ -8611,5 +8611,9 @@
   "These people get their access from the old permissions.": "這些人員透過舊權限獲得存取權。",
   "This is the password you used to sign in.": "這是您用來登入的密碼。",
   "Tick the ones you agree with.": "請勾選您同意的項目。",
-  "You were signed out because you were inactive for a while. Sign in to continue.": "由於您有一段時間沒有活動，您已被登出。登入以繼續。"
+  "You were signed out because you were inactive for a while. Sign in to continue.": "由於您有一段時間沒有活動，您已被登出。登入以繼續。",
+  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "要包含未來多長時間內的即將到來的事件。無限制會移除結束日期。僅當公開訂閱來源請求未提供 start、end 和 max 時適用。",
+  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "要包含過去多長時間內的以往事件。無限制會移除開始日期。僅當公開訂閱來源請求未提供 start、end 和 max 時適用。",
+  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "要傳回的事件數量上限。無限制會移除事件數量上限。僅當公開訂閱來源請求未提供 start、end 和 max 時適用。",
+  "Unlimited": "無限制"
 }

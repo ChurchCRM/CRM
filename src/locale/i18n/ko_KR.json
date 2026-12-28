@@ -8611,5 +8611,9 @@
   "These people get their access from the old permissions.": "이 사람들은 이전 권한을 통해 접근 권한을 얻습니다.",
   "This is the password you used to sign in.": "이것은 로그인할 때 사용한 비밀번호입니다.",
   "Tick the ones you agree with.": "동의하는 항목에 체크하세요.",
-  "You were signed out because you were inactive for a while. Sign in to continue.": "한동안 활동이 없어 로그아웃되었습니다. 계속하려면 로그인하세요."
+  "You were signed out because you were inactive for a while. Sign in to continue.": "한동안 활동이 없어 로그아웃되었습니다. 계속하려면 로그인하세요.",
+  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "앞으로의 이벤트를 얼마나 앞까지 포함할지 정합니다. 제한 없음으로 하면 종료 날짜가 사라집니다. 공개 피드 요청에서 start, end, max가 생략된 경우에만 적용됩니다.",
+  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "과거 이벤트를 얼마나 뒤까지 포함할지 정합니다. 제한 없음으로 하면 시작 날짜가 사라집니다. 공개 피드 요청에서 start, end, max가 생략된 경우에만 적용됩니다.",
+  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "반환할 최대 이벤트 수입니다. 제한 없음으로 하면 이벤트 수 상한이 사라집니다. 공개 피드 요청에서 start, end, max가 생략된 경우에만 적용됩니다.",
+  "Unlimited": "제한 없음"
 }

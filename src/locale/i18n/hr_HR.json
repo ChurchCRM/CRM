@@ -8731,5 +8731,9 @@
   "These people get their access from the old permissions.": "Te osobe dobivaju pristup na temelju starih dozvola.",
   "This is the password you used to sign in.": "Ovo je lozinka koju ste koristili za prijavu.",
   "Tick the ones you agree with.": "Označite one s kojima se slažete.",
-  "You were signed out because you were inactive for a while. Sign in to continue.": "Odjavljeni ste jer ste neko vrijeme bili neaktivni. Prijavite se za nastavak."
+  "You were signed out because you were inactive for a while. Sign in to continue.": "Odjavljeni ste jer ste neko vrijeme bili neaktivni. Prijavite se za nastavak.",
+  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "Koliko unaprijed uključiti nadolazeće događaje. Opcija Bez ograničenja uklanja završni datum. Primjenjuje se samo kada zahtjev javnog kalendarskog feeda izostavlja start, end i max.",
+  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "Koliko unatrag uključiti prošle događaje. Opcija Bez ograničenja uklanja početni datum. Primjenjuje se samo kada zahtjev javnog kalendarskog feeda izostavlja start, end i max.",
+  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "Najveći broj događaja za vraćanje. Opcija Bez ograničenja uklanja ograničenje broja događaja. Primjenjuje se samo kada zahtjev javnog kalendarskog feeda izostavlja start, end i max.",
+  "Unlimited": "Bez ograničenja"
 }

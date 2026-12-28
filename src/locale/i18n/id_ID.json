@@ -8611,5 +8611,9 @@
   "These people get their access from the old permissions.": "Orang-orang ini mendapatkan akses mereka dari izin lama.",
   "This is the password you used to sign in.": "Ini adalah kata sandi yang Anda gunakan untuk masuk.",
   "Tick the ones you agree with.": "Centang yang Anda setujui.",
-  "You were signed out because you were inactive for a while. Sign in to continue.": "Anda dikeluarkan karena tidak aktif selama beberapa waktu. Masuk untuk melanjutkan."
+  "You were signed out because you were inactive for a while. Sign in to continue.": "Anda dikeluarkan karena tidak aktif selama beberapa waktu. Masuk untuk melanjutkan.",
+  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "Seberapa jauh ke depan acara mendatang yang disertakan. Tidak terbatas menghapus tanggal akhir. Hanya berlaku apabila permintaan umpan kalender publik tidak menyertakan start, end and max.",
+  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "Seberapa jauh ke belakang acara yang telah lewat yang disertakan. Tidak terbatas menghapus tanggal mulai. Hanya berlaku apabila permintaan umpan kalender publik tidak menyertakan start, end and max.",
+  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "Jumlah maksimum acara yang ditampilkan. Tidak terbatas menghapus batas jumlah acara. Hanya berlaku apabila permintaan umpan kalender publik tidak menyertakan start, end and max.",
+  "Unlimited": "Tidak terbatas"
 }

@@ -8671,5 +8671,9 @@
   "These people get their access from the old permissions.": "Deze personen krijgen hun toegang via de oude rechten.",
   "This is the password you used to sign in.": "Dit is het wachtwoord dat u gebruikte om u aan te melden.",
   "Tick the ones you agree with.": "Vink degene aan waarmee u akkoord gaat.",
-  "You were signed out because you were inactive for a while. Sign in to continue.": "U bent afgemeld omdat u een tijdje inactief was. Meld u aan om verder te gaan."
+  "You were signed out because you were inactive for a while. Sign in to continue.": "U bent afgemeld omdat u een tijdje inactief was. Meld u aan om verder te gaan.",
+  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "Hoe ver vooruit aankomende gebeurtenissen worden opgenomen. Onbeperkt verwijdert de einddatum. Geldt alleen wanneer het verzoek om de openbare agenda-feed start, end en max weglaat.",
+  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "Hoe ver terug eerdere gebeurtenissen worden opgenomen. Onbeperkt verwijdert de begindatum. Geldt alleen wanneer het verzoek om de openbare agenda-feed start, end en max weglaat.",
+  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "Maximaal aantal gebeurtenissen dat wordt geretourneerd. Onbeperkt verwijdert de limiet voor het aantal gebeurtenissen. Geldt alleen wanneer het verzoek om de openbare agenda-feed start, end en max weglaat.",
+  "Unlimited": "Onbeperkt"
 }

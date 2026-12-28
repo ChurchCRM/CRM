@@ -8611,5 +8611,9 @@
   "These people get their access from the old permissions.": "Những người này nhận quyền truy cập từ các quyền cũ.",
   "This is the password you used to sign in.": "Đây là mật khẩu bạn đã dùng để đăng nhập.",
   "Tick the ones you agree with.": "Đánh dấu những mục bạn đồng ý.",
-  "You were signed out because you were inactive for a while. Sign in to continue.": "Bạn đã bị đăng xuất vì không hoạt động trong một lúc. Đăng nhập để tiếp tục."
+  "You were signed out because you were inactive for a while. Sign in to continue.": "Bạn đã bị đăng xuất vì không hoạt động trong một lúc. Đăng nhập để tiếp tục.",
+  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "Bao xa về phía trước để bao gồm các sự kiện sắp tới. Không giới hạn sẽ loại bỏ ngày kết thúc. Chỉ áp dụng khi yêu cầu nguồn cấp lịch công khai không có start, end and max.",
+  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "Bao xa về quá khứ để bao gồm các sự kiện đã qua. Không giới hạn sẽ loại bỏ ngày bắt đầu. Chỉ áp dụng khi yêu cầu nguồn cấp lịch công khai không có start, end and max.",
+  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "Số sự kiện tối đa để trả về. Không giới hạn sẽ loại bỏ giới hạn số sự kiện. Chỉ áp dụng khi yêu cầu nguồn cấp lịch công khai không có start, end and max.",
+  "Unlimited": "Không giới hạn"
 }

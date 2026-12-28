@@ -8611,5 +8611,9 @@
   "These people get their access from the old permissions.": "这些人员通过旧权限获得访问权限。",
   "This is the password you used to sign in.": "这是您用来登录的密码。",
   "Tick the ones you agree with.": "请勾选您同意的项。",
-  "You were signed out because you were inactive for a while. Sign in to continue.": "由于您有一段时间没有活动，您已被退出登录。登录以继续。"
+  "You were signed out because you were inactive for a while. Sign in to continue.": "由于您有一段时间没有活动，您已被退出登录。登录以继续。",
+  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "要包含未来多长时间内的即将到来的事件。无限制会移除结束日期。仅当公共订阅源请求未提供 start、end 和 max 时适用。",
+  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "要包含过去多长时间内的以往事件。无限制会移除开始日期。仅当公共订阅源请求未提供 start、end 和 max 时适用。",
+  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "要返回的事件数量上限。无限制会移除事件数量上限。仅当公共订阅源请求未提供 start、end 和 max 时适用。",
+  "Unlimited": "无限制"
 }

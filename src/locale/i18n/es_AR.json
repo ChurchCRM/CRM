@@ -8671,5 +8671,9 @@
   "These people get their access from the old permissions.": "Estas personas obtienen su acceso de los permisos antiguos.",
   "This is the password you used to sign in.": "Esta es la contraseña que usó para iniciar sesión.",
   "Tick the ones you agree with.": "Marque los que acepta.",
-  "You were signed out because you were inactive for a while. Sign in to continue.": "Se cerró su sesión porque estuvo inactivo durante un tiempo. Ingrese para continuar."
+  "You were signed out because you were inactive for a while. Sign in to continue.": "Se cerró su sesión porque estuvo inactivo durante un tiempo. Ingrese para continuar.",
+  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "Cuánto hacia adelante incluir los próximos eventos. Sin límite elimina la fecha de fin. Solo se aplica cuando la solicitud de la fuente pública omite start, end y max.",
+  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "Cuánto hacia atrás incluir los eventos pasados. Sin límite elimina la fecha de inicio. Solo se aplica cuando la solicitud de la fuente pública omite start, end y max.",
+  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "Máximo de eventos a devolver. Sin límite elimina el límite de eventos. Solo se aplica cuando la solicitud de la fuente pública omite start, end y max.",
+  "Unlimited": "Sin límite"
 }

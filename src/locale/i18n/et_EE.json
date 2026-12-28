@@ -8671,5 +8671,9 @@
   "These people get their access from the old permissions.": "Need inimesed saavad oma juurdepääsu vanadest õigustest.",
   "This is the password you used to sign in.": "See on parool, mida kasutasite sisselogimiseks.",
   "Tick the ones you agree with.": "Märkige need, millega nõustute.",
-  "You were signed out because you were inactive for a while. Sign in to continue.": "Teid logiti välja, kuna olite mõnda aega mitteaktiivne. Jätkamiseks logige sisse."
+  "You were signed out because you were inactive for a while. Sign in to continue.": "Teid logiti välja, kuna olite mõnda aega mitteaktiivne. Jätkamiseks logige sisse.",
+  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "Kui kaugele ette tulevasi sündmusi kaasata. Piiramatu eemaldab lõppkuupäeva. Kehtib ainult siis, kui avaliku voo päring jätab välja start, end ja max.",
+  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "Kui kaugele tagasi möödunud sündmusi kaasata. Piiramatu eemaldab alguskuupäeva. Kehtib ainult siis, kui avaliku voo päring jätab välja start, end ja max.",
+  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "Tagastatavate sündmuste maksimaalne arv. Piiramatu eemaldab sündmuste arvu piirangu. Kehtib ainult siis, kui avaliku voo päring jätab välja start, end ja max.",
+  "Unlimited": "Piiramatu"
 }

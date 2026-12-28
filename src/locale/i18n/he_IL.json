@@ -8671,5 +8671,9 @@
   "These people get their access from the old permissions.": "אנשים אלה מקבלים את הגישה שלהם מההרשאות הישנות.",
   "This is the password you used to sign in.": "זוהי הסיסמה שבה השתמשתם כדי להתחבר.",
   "Tick the ones you agree with.": "סמנו את אלה שאתם מסכימים איתם.",
-  "You were signed out because you were inactive for a while. Sign in to continue.": "התנתקתם כי הייתם לא פעילים זמן מה. התחברו כדי להמשיך."
+  "You were signed out because you were inactive for a while. Sign in to continue.": "התנתקתם כי הייתם לא פעילים זמן מה. התחברו כדי להמשיך.",
+  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "עד כמה קדימה לכלול אירועים קרובים. האפשרות ללא הגבלה מסירה את תאריך הסיום. חל רק כאשר בקשת ההזנה הציבורית משמיטה את start, end ו-max.",
+  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "עד כמה אחורה לכלול אירועים קודמים. האפשרות ללא הגבלה מסירה את תאריך ההתחלה. חל רק כאשר בקשת ההזנה הציבורית משמיטה את start, end ו-max.",
+  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "מספר האירועים המרבי שיוחזרו. האפשרות ללא הגבלה מסירה את מגבלת האירועים. חל רק כאשר בקשת ההזנה הציבורית משמיטה את start, end ו-max.",
+  "Unlimited": "ללא הגבלה"
 }

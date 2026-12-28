@@ -8671,5 +8671,9 @@
   "These people get their access from the old permissions.": "Këta persona e marrin aksesin e tyre nga lejet e vjetra.",
   "This is the password you used to sign in.": "Ky është fjalëkalimi që keni përdorur për të hyrë.",
   "Tick the ones you agree with.": "Shënoni ato me të cilat pajtoheni.",
-  "You were signed out because you were inactive for a while. Sign in to continue.": "Jeni dalë nga llogaria sepse keni qenë joaktiv për një kohë. Hyni për të vazhduar."
+  "You were signed out because you were inactive for a while. Sign in to continue.": "Jeni dalë nga llogaria sepse keni qenë joaktiv për një kohë. Hyni për të vazhduar.",
+  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "Sa larg përpara të përfshihen ngjarjet e ardhshme. Pa kufi heq datën e mbarimit. Zbatohet vetëm kur kërkesa për furnizimin publik nuk përfshin start, end dhe max.",
+  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "Sa larg prapa të përfshihen ngjarjet e kaluara. Pa kufi heq datën e fillimit. Zbatohet vetëm kur kërkesa për furnizimin publik nuk përfshin start, end dhe max.",
+  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "Numri maksimal i ngjarjeve për t'u kthyer. Pa kufi heq kufirin e ngjarjeve. Zbatohet vetëm kur kërkesa për furnizimin publik nuk përfshin start, end dhe max.",
+  "Unlimited": "Pa kufi"
 }

@@ -8671,5 +8671,9 @@
   "These people get their access from the old permissions.": "ഈ ആളുകൾക്ക് അവരുടെ പ്രവേശനം പഴയ അനുമതികളിൽ നിന്നാണ് ലഭിക്കുന്നത്.",
   "This is the password you used to sign in.": "നിങ്ങൾ ലോഗ്-ഇൻ ചെയ്യാൻ ഉപയോഗിച്ച പാസ്‌വേഡ്ാണിത്.",
   "Tick the ones you agree with.": "നിങ്ങൾ സമ്മതിക്കുന്നവയിൽ ടിക്ക് ചെയ്യുക.",
-  "You were signed out because you were inactive for a while. Sign in to continue.": "കുറച്ച് സമയമായി നിങ്ങൾ നിഷ്ക്രിയമായിരുന്നതിനാൽ നിങ്ങളെ സൈൻ ഔട്ട് ചെയ്തു. തുടരാൻ സൈൻ ഇൻ ചെയ്യുക."
+  "You were signed out because you were inactive for a while. Sign in to continue.": "കുറച്ച് സമയമായി നിങ്ങൾ നിഷ്ക്രിയമായിരുന്നതിനാൽ നിങ്ങളെ സൈൻ ഔട്ട് ചെയ്തു. തുടരാൻ സൈൻ ഇൻ ചെയ്യുക.",
+  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "വരാനിരിക്കുന്ന ഇവന്റുകൾ എത്രത്തോളം മുന്നോട്ട് വരെ ഉൾപ്പെടുത്തണം. പരിധി ഇല്ല എന്നത് അവസാന തീയതി നീക്കം ചെയ്യുന്നു. പൊതു ഫീഡ് അഭ്യർത്ഥനയിൽ start, end, max എന്നിവ ഒഴിവാക്കുമ്പോൾ മാത്രമേ ഇത് ബാധകമാകൂ.",
+  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "കഴിഞ്ഞ ഇവന്റുകൾ എത്രത്തോളം പിന്നോട്ട് വരെ ഉൾപ്പെടുത്തണം. പരിധി ഇല്ല എന്നത് ആരംഭ തീയതി നീക്കം ചെയ്യുന്നു. പൊതു ഫീഡ് അഭ്യർത്ഥനയിൽ start, end, max എന്നിവ ഒഴിവാക്കുമ്പോൾ മാത്രമേ ഇത് ബാധകമാകൂ.",
+  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "തിരികെ നൽകേണ്ട പരമാവധി ഇവന്റുകൾ. പരിധി ഇല്ല എന്നത് ഇവന്റുകളുടെ പരിധി നീക്കം ചെയ്യുന്നു. പൊതു ഫീഡ് അഭ്യർത്ഥനയിൽ start, end, max എന്നിവ ഒഴിവാക്കുമ്പോൾ മാത്രമേ ഇത് ബാധകമാകൂ.",
+  "Unlimited": "പരിധി ഇല്ല"
 }

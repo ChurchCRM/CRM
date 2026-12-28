@@ -8611,5 +8611,9 @@
   "These people get their access from the old permissions.": "คนเหล่านี้ได้รับสิทธิ์การเข้าถึงจากสิทธิ์แบบเดิม",
   "This is the password you used to sign in.": "นี่คือรหัสผ่านที่คุณใช้เข้าสู่ระบบ",
   "Tick the ones you agree with.": "ทำเครื่องหมายในรายการที่คุณเห็นด้วย",
-  "You were signed out because you were inactive for a while. Sign in to continue.": "คุณถูกออกจากระบบเนื่องจากไม่ได้ใช้งานเป็นเวลาสักครู่ เข้าสู่ระบบเพื่อดำเนินการต่อ"
+  "You were signed out because you were inactive for a while. Sign in to continue.": "คุณถูกออกจากระบบเนื่องจากไม่ได้ใช้งานเป็นเวลาสักครู่ เข้าสู่ระบบเพื่อดำเนินการต่อ",
+  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": "จะรวมกิจกรรมที่จะเกิดขึ้นล่วงหน้าไปไกลแค่ไหน ไม่จำกัดจะลบวันที่สิ้นสุดออก มีผลเฉพาะเมื่อคำขอฟีดปฏิทินสาธารณะละเว้น start, end and max เท่านั้น",
+  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": "จะรวมกิจกรรมที่ผ่านมาย้อนหลังไปไกลแค่ไหน ไม่จำกัดจะลบวันที่เริ่มต้นออก มีผลเฉพาะเมื่อคำขอฟีดปฏิทินสาธารณะละเว้น start, end and max เท่านั้น",
+  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": "จำนวนกิจกรรมสูงสุดที่จะส่งคืน ไม่จำกัดจะลบข้อจำกัดจำนวนกิจกรรมออก มีผลเฉพาะเมื่อคำขอฟีดปฏิทินสาธารณะละเว้น start, end and max เท่านั้น",
+  "Unlimited": "ไม่จำกัด"
 }
