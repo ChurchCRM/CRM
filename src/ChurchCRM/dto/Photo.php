@@ -40,14 +40,14 @@ class Photo
     // Heals that copy a file are capped per request, so the first render of a big list after
     // an upgrade cannot run past max_execution_time; the rest keep serving from their legacy
     // names and heal on a later request.
-    private const MAX_HEALS_PER_REQUEST = 50;
+    private const int MAX_HEALS_PER_REQUEST = 50;
 
     private static int $healsThisRequest = 0;
 
     /** @var array<string, array<int, string>> legacy {id}.Ext files with a non-lowercase extension, per photo type */
     private static array $mixedCaseLegacy = [];
 
-    private const GUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD';
+    private const string GUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD';
 
     private readonly string $photoType;
     private readonly int $id;
@@ -558,7 +558,7 @@ class Photo
         foreach (@scandir($dir) ?: [] as $entry) {
             $file = $dir . '/' . $entry;
             if (in_array(pathinfo($entry, PATHINFO_FILENAME), $stems, true)
-                && ImageSupportUtils::isAllowedExtension((string) pathinfo($entry, PATHINFO_EXTENSION))
+                && ImageSupportUtils::isAllowedExtension(pathinfo($entry, PATHINFO_EXTENSION))
                 && is_file($file)) {
                 $files[] = $file;
             }

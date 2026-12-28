@@ -5,9 +5,8 @@ declare(strict_types=1);
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
-use ChurchCRM\model\ChurchCRM\UserQuery;
-use ChurchCRM\Service\PlacesRoleService;
 use ChurchCRM\Utils\SQLUtils;
+use ChurchCRM\Volunteer\Service\VolunteerNotificationService;
 use Propel\Runtime\Connection\ConnectionManagerSingle;
 use Propel\Runtime\Propel;
 use Tester\Assert;
@@ -18,7 +17,7 @@ $dsn = getenv('UPGRADE_TEST_DSN');
 $user = getenv('UPGRADE_TEST_USER');
 $password = getenv('UPGRADE_TEST_PASSWORD');
 $admin = new PDO($dsn, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-$schema = 'places_role_audit_test_' . bin2hex(random_bytes(6));
+$schema = 'outbox_lock_test_' . bin2hex(random_bytes(6));
 
 try {
     $admin->exec("CREATE DATABASE `$schema`");
@@ -36,22 +35,21 @@ try {
     SystemURLs::init('', ['http://localhost/'], APP_ROOT);
     SystemConfig::init(ConfigQuery::create()->find());
 
-    $db->exec("INSERT INTO person_per (per_ID, per_FirstName, per_LastName, per_DateEntered) VALUES (2, 'Pat', 'Places', NOW())");
-    $db->exec('CREATE TEMPORARY TABLE user_copy SELECT * FROM user_usr WHERE usr_per_ID = 1');
-    $db->exec("UPDATE user_copy SET usr_per_ID = 2, usr_UserName = 'pat.places', usr_apiKey = NULL, usr_PortalCalendarToken = NULL");
-    $db->exec('INSERT INTO user_usr SELECT * FROM user_copy');
+    $db->exec("INSERT INTO volunteer_notification_vntf (vntf_Type, vntf_per_ID, vntf_DedupeKey, vntf_ScheduledFor)
+        VALUES ('pool_add', 1, 'lock-test', '2020-01-01 00:00:00')");
+    $status = static fn (): string => (string) $db->query('SELECT vntf_Status FROM volunteer_notification_vntf')->fetchColumn();
 
-    $actor = UserQuery::create()->findPk(1);
-    $target = UserQuery::create()->findPk(2);
-    $service = new PlacesRoleService();
-    $service->changeAssignment($actor, $target, true);
-    $service->changeAssignment($actor, $target, false);
+    // Another runner, on its own connection, is delivering this database's outbox.
+    $lock = "CONCAT('churchcrm-volunteer-outbox-', MD5(DATABASE()))";
+    Assert::same(1, (int) $db->query("SELECT GET_LOCK($lock, 0)")->fetchColumn());
+    Assert::same(['sent' => 0, 'skipped' => 0, 'failed' => 0], VolunteerNotificationService::drainOutbox());
+    Assert::same('pending', $status(), 'a second runner leaves the row to the first');
 
-    $rows = $db->query('SELECT rau_Action, rau_Detail FROM role_audit_rau WHERE rau_Subject_usr_ID = 2 ORDER BY rau_ID')->fetchAll(PDO::FETCH_NUM);
-    Assert::same(['role.assigned', 'role.revoked'], array_column($rows, 0));
-    foreach ($rows as [$action, $detail]) {
-        Assert::same(['role' => 'places-manager'], json_decode((string) $detail, true), "$action detail is the JSON object for the role");
-    }
+    $db->query("SELECT RELEASE_LOCK($lock)");
+    // Email is not configured, so a row the run handles is skipped instead of sent.
+    Assert::same(['sent' => 0, 'skipped' => 1, 'failed' => 0], VolunteerNotificationService::drainOutbox());
+    Assert::same('skipped', $status());
+    Assert::same(1, (int) $db->query("SELECT IS_FREE_LOCK($lock)")->fetchColumn(), 'the run gives the lock back');
 } finally {
     Propel::getServiceContainer()->closeConnections();
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");

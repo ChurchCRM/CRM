@@ -117,7 +117,7 @@ class PluginManager
                 } catch (\Throwable $e) {
                     if ($logDiscovery) {
                         LoggerUtils::getAppLogger()->warning(
-                            'Failed to load plugin manifest: ' . $dir->getFilename(),
+                            'Failed to load plugin manifest',
                             ['error' => $e->getMessage(), 'path' => $dir->getPathname()]
                         );
                     }
@@ -144,8 +144,8 @@ class PluginManager
                     self::loadPlugin($pluginId);
                 } catch (\Throwable $e) {
                     LoggerUtils::getAppLogger()->error(
-                        "Failed to load plugin: $pluginId",
-                        ['exception' => $e->getMessage()]
+                        'Failed to load plugin',
+                        ['plugin' => $pluginId, 'exception' => $e->getMessage()]
                     );
                     // Any throw from load/boot is grounds for automatic
                     // quarantine. Better to sideline a single plugin
@@ -216,8 +216,8 @@ class PluginManager
         $mainClass = $metadata->getMainClass();
         if (!class_exists($mainClass)) {
             LoggerUtils::getAppLogger()->error(
-                "Plugin main class not found: $mainClass",
-                ['plugin' => $pluginId]
+                'Plugin main class not found',
+                ['class' => $mainClass, 'plugin' => $pluginId]
             );
 
             return null;
@@ -264,7 +264,7 @@ class PluginManager
         $namespace = $lastSeparator !== false ? substr($mainClass, 0, $lastSeparator + 1) : '';
 
         if (!empty($namespace)) {
-            spl_autoload_register(function ($class) use ($namespace, $srcPath) {
+            spl_autoload_register(function ($class) use ($namespace, $srcPath): void {
                 if (str_starts_with($class, $namespace)) {
                     $relativeClass = substr($class, strlen($namespace));
                     $file = $srcPath . '/' . str_replace('\\', '/', $relativeClass) . '.php';
@@ -469,8 +469,6 @@ class PluginManager
     }
 
     /**
-     * Enable a plugin.
-     *
      * @throws \RuntimeException If dependencies are not met
      */
     public static function enablePlugin(string $pluginId): bool
@@ -525,8 +523,6 @@ class PluginManager
     }
 
     /**
-     * Disable a plugin.
-     *
      * @throws \RuntimeException If plugin not found or if other plugins depend on this one
      */
     public static function disablePlugin(string $pluginId): bool
@@ -539,7 +535,7 @@ class PluginManager
 
         // Check if other plugins depend on this one
         $dependents = self::getPluginDependents($pluginId);
-        if (!empty($dependents)) {
+        if ($dependents !== []) {
             throw new \RuntimeException(
                 "Cannot disable '$pluginId': required by " . implode(', ', $dependents)
             );
@@ -672,8 +668,8 @@ class PluginManager
             } catch (\Throwable $e) {
                 // Plugin has an error - still show it in the list but mark as errored
                 LoggerUtils::getAppLogger()->warning(
-                    "Error loading plugin info: $id",
-                    ['error' => $e->getMessage()]
+                    'Error loading plugin info',
+                    ['plugin' => $id, 'error' => $e->getMessage()]
                 );
 
                 $result[] = [
@@ -703,7 +699,7 @@ class PluginManager
         }
 
         // Sort: core plugins first, then by name
-        usort($result, function ($a, $b) {
+        usort($result, function (array $a, array $b): int {
             if ($a['type'] !== $b['type']) {
                 return $a['type'] === 'core' ? -1 : 1;
             }
@@ -856,8 +852,8 @@ class PluginManager
             return true;
         } catch (\Throwable $e) {
             LoggerUtils::getAppLogger()->error(
-                "Failed to update plugin setting: $pluginId.$settingKey",
-                ['error' => $e->getMessage()]
+                'Failed to update plugin setting',
+                ['plugin' => $pluginId, 'setting' => $settingKey, 'error' => $e->getMessage()]
             );
             return false;
         }
@@ -887,8 +883,8 @@ class PluginManager
                 }
             } catch (\Throwable $e) {
                 LoggerUtils::getAppLogger()->error(
-                    "Error getting head content from plugin: {$plugin->getId()}",
-                    ['error' => $e->getMessage()]
+                    'Error getting head content from plugin',
+                    ['plugin' => $plugin->getId(), 'error' => $e->getMessage()]
                 );
             }
         }
@@ -916,8 +912,8 @@ class PluginManager
                 }
             } catch (\Throwable $e) {
                 LoggerUtils::getAppLogger()->error(
-                    "Error getting footer content from plugin: {$plugin->getId()}",
-                    ['error' => $e->getMessage()]
+                    'Error getting footer content from plugin',
+                    ['plugin' => $plugin->getId(), 'error' => $e->getMessage()]
                 );
             }
         }
@@ -948,8 +944,8 @@ class PluginManager
                 }
             } catch (\Throwable $e) {
                 LoggerUtils::getAppLogger()->error(
-                    "Error getting client config from plugin: {$pluginId}",
-                    ['error' => $e->getMessage()]
+                    'Error getting client config from plugin',
+                    ['plugin' => $pluginId, 'error' => $e->getMessage()]
                 );
             }
         }
@@ -1007,8 +1003,8 @@ class PluginManager
                 }
             } catch (\Throwable $e) {
                 LoggerUtils::getAppLogger()->error(
-                    "Error getting menu items from plugin: {$pluginId}",
-                    ['error' => $e->getMessage()]
+                    'Error getting menu items from plugin',
+                    ['plugin' => $pluginId, 'error' => $e->getMessage()]
                 );
             }
         }
@@ -1044,7 +1040,8 @@ class PluginManager
                     ];
                 }
             } catch (\Throwable $e) {
-                LoggerUtils::getAppLogger()->error("Error getting portal nav items from plugin: {$pluginId}", [
+                LoggerUtils::getAppLogger()->error('Error getting portal nav items from plugin', [
+                    'plugin' => $pluginId,
                     'error' => $e->getMessage(),
                 ]);
             }
@@ -1081,7 +1078,7 @@ class PluginManager
                     self::includePortalRoutes($routesPath, new PortalPluginRoutes($group), $portalArea, $plugin);
                 });
             } catch (\Throwable $e) {
-                LoggerUtils::getAppLogger()->error("Error loading plugin portal routes: $pluginId", ['error' => $e->getMessage()]);
+                LoggerUtils::getAppLogger()->error('Error loading plugin portal routes', ['plugin' => $pluginId, 'error' => $e->getMessage()]);
             }
         }
     }
@@ -1117,8 +1114,8 @@ class PluginManager
                 $routesPath = $metadata->getPath() . '/' . $routesFile;
                 if (!file_exists($routesPath)) {
                     LoggerUtils::getAppLogger()->warning(
-                        "Plugin routes file not found: $routesPath",
-                        ['plugin' => $pluginId]
+                        'Plugin routes file not found',
+                        ['path' => $routesPath, 'plugin' => $pluginId]
                     );
                     continue;
                 }
@@ -1132,8 +1129,8 @@ class PluginManager
                 );
             } catch (\Throwable $e) {
                 LoggerUtils::getAppLogger()->error(
-                    "Error loading plugin routes: $pluginId",
-                    ['error' => $e->getMessage()]
+                    'Error loading plugin routes',
+                    ['plugin' => $pluginId, 'error' => $e->getMessage()]
                 );
             }
         }

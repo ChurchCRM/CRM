@@ -13,8 +13,8 @@ use Propel\Runtime\Propel;
  */
 class SchemaRebuildLock
 {
-    private const NAME_PREFIX = 'churchcrm-rebuild-';
-    private const BACKUP_PREFIX = 'churchcrm-backup-';
+    private const string NAME_PREFIX = 'churchcrm-rebuild-';
+    private const string BACKUP_PREFIX = 'churchcrm-backup-';
 
     public static function isHeld(): bool
     {

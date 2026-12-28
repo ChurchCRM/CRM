@@ -52,14 +52,14 @@ class ThemeValidator
      * Assets a template may ask for with `theme_asset()`. Anything referenced
      * but absent from both the theme and the default theme is a warning.
      */
-    private const THEME_ASSET_CALL = '/theme_asset\(\s*[\'"]([^\'"]+)[\'"]\s*\)/';
+    private const string THEME_ASSET_CALL = '/theme_asset\(\s*[\'"]([^\'"]+)[\'"]\s*\)/';
 
     /**
      * These two are optional by definition — the layout already guards them
      * with `portal.hasThemeCss` / `portal.hasThemeJs`, so their absence is the
      * normal case and not something to warn about.
      */
-    private const OPTIONAL_ASSETS = ['theme.css', 'theme.js'];
+    private const array OPTIONAL_ASSETS = ['theme.css', 'theme.js'];
 
     /**
      * @return array<int, array{file: string, line: int, message: string, level: string}>

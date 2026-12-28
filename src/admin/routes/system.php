@@ -2,10 +2,12 @@
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\Authentication\Exceptions\PasswordChangeException;
+use ChurchCRM\Authorization\AuthorizationService;
 use ChurchCRM\data\Countries;
 use ChurchCRM\data\GradePresets;
 use ChurchCRM\dto\ChurchMetaData;
 use ChurchCRM\dto\LocaleInfo;
+use ChurchCRM\dto\Prerequisite;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
@@ -21,9 +23,10 @@ use ChurchCRM\Service\GradeService;
 use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Service\LoginAsPersonHistoryService;
-use ChurchCRM\Service\PlacesRoleService;
 use ChurchCRM\Service\UpgradeService;
 use ChurchCRM\Service\UserPermissionsService;
+use ChurchCRM\Service\OwnerService;
+use ChurchCRM\Service\UserRoleService;
 use ChurchCRM\Service\UserService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\InputSanitizationMiddleware;
@@ -36,6 +39,7 @@ use ChurchCRM\Utils\GeoUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\VersionUtils;
 use ChurchCRM\view\PageHeader;
+use Propel\Runtime\Propel;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Exception\HttpNotFoundException;
@@ -67,17 +71,38 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
     // Users page
     $group->get('/users', function (Request $request, Response $response): Response {
         $renderer = new PhpRenderer(__DIR__ . '/../views/');
-        
+        $roleService = new UserRoleService();
+        $roles = ['owner' => UserRoleService::ownerRole()] + $roleService->catalog();
+        $rolesByUser = $roleService->rolesByUser();
+        $legacyLogins = (new UserService())->getLoginsRelyingOnLegacyPermissions();
+        $params = $request->getQueryParams();
+        $filterRole = is_string($params['role'] ?? null) && isset($roles[$params['role']]) ? $params['role'] : null;
+        $filterLegacy = ($params['access'] ?? null) === 'legacy';
+
         $pageArgs = [
             'sRootPath' => SystemURLs::getRootPath(),
             'sPageTitle' => gettext('System Users'),
             'sPageSubtitle' => gettext('Manage system users, permissions, and two-factor authentication settings'),
+            'owner' => (new OwnerService())->current(),
+            'mayChooseOwner' => (new OwnerService())->mayChoose(AuthenticationManager::getCurrentUser()),
+            'roles' => $roles,
+            'rolesByUser' => $rolesByUser,
+            'legacyLogins' => $legacyLogins,
+            'filterLabel' => $filterLegacy ? gettext('Legacy permissions') : ($filterRole === null ? null : $roles[$filterRole]['name']),
+            'filterIds' => match (true) {
+                $filterLegacy => array_keys($legacyLogins),
+                $filterRole === 'owner' => array_filter([(int) (new OwnerService())->current()?->getId()]),
+                $filterRole !== null => array_keys(array_filter($rolesByUser, static fn (array $keys): bool => in_array($filterRole, $keys, true))),
+                default => null,
+            },
             'aBreadcrumbs' => PageHeader::breadcrumbs([
                 [gettext('Admin'), '/admin/'],
+                [gettext('Users & Roles'), '/admin/system/access'],
                 [gettext('System Users')],
             ]),
             'sPageHeaderButtons' => PageHeader::buttons([
                 ['label' => gettext('Security Settings'), 'url' => '/admin/settings#securitySettings', 'icon' => 'fa-shield-halved'],
+                ['label' => gettext('Manage Roles'), 'url' => '/admin/system/roles', 'icon' => 'fa-user-shield'],
                 ['label' => gettext('Add User'), 'url' => '/admin/system/users/new', 'icon' => 'fa-user-plus'],
             ]),
         ];
@@ -307,7 +332,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         $hasOrphanedFiles = count($orphanedFiles) > 0;
         $prerequisiteWarnings = array_filter(
             AppIntegrityService::getPhpPrerequisites(),
-            fn ($check): bool => $check->isSoft() && !$check->isPrerequisiteMet()
+            fn (Prerequisite $check): bool => $check->isSoft() && !$check->isPrerequisiteMet()
         );
         $hasWarnings = $integrityCheckFailed || $hasOrphanedFiles || $prerequisiteWarnings !== [];
         
@@ -377,14 +402,17 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             return $setting;
         }, SystemConfig::getSettingsConfig(array_keys($labels)));
 
+        $isAdmin = AuthenticationManager::getCurrentUser()->isAdmin();
+
         return $renderer->render($response, 'report-settings.php', [
             'csrfToken' => CSRFUtils::generateToken(),
-            'letterSettings' => $letterSettings,
+            // Server folders are an administrator's choice, not a treasurer's.
+            'letterSettings' => $isAdmin ? $letterSettings : [],
             'sRootPath' => SystemURLs::getRootPath(),
             'sPageTitle' => gettext('Report Settings'),
             'sPageSubtitle' => gettext('Set the letterhead that PDF letters print'),
             'aBreadcrumbs' => PageHeader::breadcrumbs([
-                [gettext('Admin'), '/admin/'],
+                $isAdmin ? [gettext('Admin'), '/admin/'] : [gettext('Finance Settings'), '/admin/finance'],
                 [gettext('Report Settings')],
             ]),
         ]);
@@ -468,24 +496,33 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             $socialNetworks[$index]['url'] = trim($body[$network['config']] ?? '');
         }
 
-        // Validation: Required fields
-        $validationError = '';
-        if (empty($churchName)) {
-            $validationError = gettext('Church name is required.');
-        } elseif (empty($churchAddress)) {
-            $validationError = gettext('Street address is required.');
-        } elseif (empty($churchCity)) {
-            $validationError = gettext('City is required.');
-        } elseif (empty($churchState)) {
-            $validationError = gettext('State is required.');
-        } elseif (empty($churchZip)) {
-            $validationError = gettext('ZIP code is required.');
-        } elseif (empty($churchCountry)) {
-            $validationError = gettext('Country is required.');
-        } elseif (empty($churchPhone)) {
-            $validationError = gettext('Phone number is required.');
-        } elseif (empty($churchEmail)) {
-            $validationError = gettext('Email address is required.');
+        // All eight identity/contact/location fields are required (setup
+        // checks only the church name because the name cannot be saved until
+        // the whole form is complete). Name every missing field, not just
+        // the first one.
+        $requiredFields = [
+            gettext('Church Name')     => $churchName,
+            gettext('Phone Number')    => $churchPhone,
+            gettext('Email Address')   => $churchEmail,
+            gettext('Street Address')  => $churchAddress,
+            gettext('Country')         => $churchCountry,
+            gettext('City')            => $churchCity,
+            gettext('State / Province') => $churchState,
+            gettext('Postal Code')     => $churchZip,
+        ];
+        $missingFields = [];
+        foreach ($requiredFields as $label => $value) {
+            if ($value === '') {
+                $missingFields[] = $label;
+            }
+        }
+        $validationError = $missingFields === []
+            ? ''
+            : sprintf(gettext('Please fill in the required fields: %s.'), implode(', ', $missingFields));
+
+        if ($churchEmail !== '' && filter_var($churchEmail, FILTER_VALIDATE_EMAIL) === false) {
+            $emailError = gettext('Email address is not valid.');
+            $validationError = $validationError === '' ? $emailError : $validationError . ' ' . $emailError;
         }
 
         // Social link validation — blank is fine ("not set"); anything else
@@ -583,7 +620,10 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         if ($manualLat !== null && $manualLng !== null) {
             $latitude  = (string) $manualLat;
             $longitude = (string) $manualLng;
-        } elseif ($address !== '') {
+        } elseif ($address !== '' && !$firstSave) {
+            // The first save completes setup; it must not stall on a
+            // synchronous address lookup. Coordinates can be added
+            // afterwards with "Generate Coordinates" on this page.
             $coords = GeoUtils::getLatLong($address, $city, $state, $zip, $country);
             if ($coords['Latitude'] !== 0.0 || $coords['Longitude'] !== 0.0) {
                 $latitude  = (string) $coords['Latitude'];
@@ -690,7 +730,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         try {
             $availableSystem = LocaleService::getAvailableSystemLocales();
             $availableNormalized = array_unique(array_map(
-                static fn ($l) => preg_replace('/(\.[^.]*)?(@.*)?$/', '', $l),
+                static fn (string $l) => preg_replace('/(\.[^.]*)?(@.*)?$/', '', $l),
                 $availableSystem
             ));
         } catch (\Throwable) {
@@ -920,8 +960,14 @@ function adminViewUserAccount(Request $request, Response $response, array $args)
         'user' => $user,
         'statusRows' => $statusRows,
         'canAdminister' => $canAdminister,
+        'canEdit' => OwnerService::protectedReason($user, AuthenticationManager::getCurrentUser()) === null,
         'canDelete' => $canAdminister && (new UserService())->getUserDeletionBlockedReason($user, AuthenticationManager::getCurrentUser()) === null,
         'canResetPassword' => $canAdminister && SystemConfig::isEmailEnabled() && !empty($user->getEmail()),
+        'roleNames' => $user->getIsOwner() ? [] : array_values(array_map(
+            static fn (array $role): string => $role['disabled'] ? sprintf(gettext('%s (disabled)'), $role['name']) : $role['name'],
+            array_intersect_key((new UserRoleService())->catalog(), array_flip((new AuthorizationService())->assignedRoleKeys($user))),
+        ))
+            + ((new AuthorizationService())->reliesOnLegacyPermissions($user) ? [PHP_INT_MAX => gettext('Legacy permissions')] : []),
         'permissionGroups' => (new UserPermissionsService())->getEffectivePermissions($user),
         'loginAsPersonHistory' => (new LoginAsPersonHistoryService())->cardForUser($personId),
         'aBreadcrumbs' => PageHeader::breadcrumbs([
@@ -950,6 +996,10 @@ function adminChangeUserPassword(Request $request, Response $response, array $ar
     if ($user->equals($curUser)) {
         // An administrator changes their own password through the self-service form, which checks the old one.
         return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/account/password');
+    }
+
+    if (OwnerService::protectedReason($user, $curUser) !== null) {
+        return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/system/users/' . $userId);
     }
 
     $pageArgs = [
@@ -990,6 +1040,35 @@ function adminChangeUserPassword(Request $request, Response $response, array $ar
 }
 
 /**
+ * Role cards, preview and old permissions for the user editor. Saving replaces the old permissions
+ * with the chosen roles, so the preview leaves them out unless this administrator may not change them.
+ *
+ * @param list<string> $roles
+ */
+function userEditorAccessArgs(?User $target, array $roles): array
+{
+    $roleService = new UserRoleService();
+    $actor = AuthenticationManager::getCurrentUser();
+    $catalog = $roleService->catalog();
+    $authorization = new AuthorizationService();
+    $legacy = $target === null ? [] : $authorization->legacySwitchRoleKeys($target);
+    $legacyLocked = $roleService->refusal($actor, $target) !== null;
+
+    $ownerService = new OwnerService();
+
+    return [
+        'isOwner' => (bool) $target?->getIsOwner(),
+        'canMakeOwner' => $target !== null && $ownerService->isVacant() && $target->isAdmin() && $target->canSignIn(),
+        'roleGroups' => $roleService->cards($actor, $target, $roles),
+        'preview' => $roleService->preview($target, $roles, $legacyLocked ? $legacy : []),
+        'legacyNames' => array_combine($legacy, array_map(static fn (string $key): string => $catalog[$key]['name'], $legacy)),
+        'legacyLocked' => $legacyLocked,
+        'legacyHonored' => $authorization->legacyFallbackEnabled(),
+        'heldRoleCount' => $target === null ? 0 : count(array_intersect($authorization->assignedRoleKeys($target), array_keys($catalog))),
+    ];
+}
+
+/**
  * User editor — add a new user account.
  *
  * GET  /admin/system/users/new            — shows form (person picker or pre-selected person)
@@ -1000,9 +1079,8 @@ function adminUserEditorNew(Request $request, Response $response): Response
 {
     $renderer    = new PhpRenderer(__DIR__ . '/../views/');
     $userService = new UserService();
-    $placesRole = new PlacesRoleService();
+    $roleService = new UserRoleService();
     $actor = AuthenticationManager::getCurrentUser();
-    $canAssignPlacesRole = $placesRole->canAssign($actor);
 
     // Common page args
     $pageArgs = [
@@ -1020,28 +1098,23 @@ function adminUserEditorNew(Request $request, Response $response): Response
         'isNew'        => true,
         'configRows'   => [],
         'bEmailEnabled'  => SystemConfig::isEmailEnabled(),
-        'eventsEnabled'  => User::isEventsEnabled(),
-        'placesRoleAssigned' => $canAssignPlacesRole ? false : null,
+        'editorUserId' => 0,
     ];
 
     if ($request->getMethod() === 'POST') {
         $body       = (array) $request->getParsedBody();
-        $assignPlaces = $canAssignPlacesRole && isset($body['placesRole']);
-        if ($canAssignPlacesRole) {
-            $pageArgs['placesRoleAssigned'] = $assignPlaces;
-        }
+        $roles      = $roleService->selection($body['roles'] ?? []);
         $personId   = (int) ($body['PersonID'] ?? 0);
         $userName   = InputUtils::sanitizeText((string) ($body['UserName'] ?? ''));
-        $perms      = $userService->normalizeAccessMode($body);
 
         // Re-load person name for re-render on error
         $person = $personId > 0 ? PersonQuery::create()->findPk($personId) : null;
         $sUser  = $person ? ($person->getLastName() . ', ' . $person->getFirstName()) : '';
 
+        $pageArgs = array_merge($pageArgs, userEditorAccessArgs(null, $roles));
         $pageArgs['editorPersonId']      = $personId;
         $pageArgs['sUser']             = $sUser;
         $pageArgs['sUserName']         = $userName;
-        $pageArgs['perms']             = $perms;
         $pageArgs['showPersonSelect']  = false;
         $pageArgs['people']            = [];
         $pageArgs['formAction']        = SystemURLs::getRootPath() . '/admin/system/users/new';
@@ -1051,23 +1124,26 @@ function adminUserEditorNew(Request $request, Response $response): Response
             $pageArgs['showPersonSelect'] = true;
             $pageArgs['people']           = $userService->getAssignablePeople();
             $pageArgs['sUserName']        = '';
-            $pageArgs['perms']            = ['admin' => 0, 'addRecords' => 0,
-                                             'editRecords' => 0, 'deleteRecords' => 0,
-                                             'manageGroups' => 0,
-                                             'finance' => 0, 'manageFundraisers' => 0,
-                                             'manageMinistries' => 0, 'manageMyMinistries' => 0, 'notes' => 0,
-                                             'addEvent' => 0];
             return $renderer->render($response, 'user-editor.php', $pageArgs);
         }
 
         try {
-            $newUser = $userService->createUser($personId, $perms, $userName);
-            if ($assignPlaces) {
-                $placesRole->changeAssignment($actor, $newUser, true);
+            $roleService->assertAllowed($actor, null, $roles);
+            $con = Propel::getWriteConnection('default');
+            $sendWelcomeEmail = null;
+            [$newUser, $changes] = $con->transaction(function () use ($con, $userService, $roleService, $actor, $personId, $userName, $roles, &$sendWelcomeEmail): array {
+                return $userService->createFromEditor($roleService, $actor, $personId, $userName, $roles, static function (\Closure $send) use (&$sendWelcomeEmail): void {
+                    $sendWelcomeEmail = $send;
+                }, $con);
+            });
+            if ($sendWelcomeEmail !== null) {
+                $sendWelcomeEmail();
             }
+            $roleService->notify($actor, $newUser, $changes);
             return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/system/users');
         } catch (\Throwable $e) {
-            \ChurchCRM\Utils\LoggerUtils::getAppLogger()->error('createUser failed: ' . $e->getMessage(), [
+            \ChurchCRM\Utils\LoggerUtils::getAppLogger()->error('createUser failed', [
+                'error' => $e->getMessage(),
                 'personId'  => $personId,
                 'userName'  => $userName,
                 'exception' => $e::class,
@@ -1105,13 +1181,7 @@ function adminUserEditorNew(Request $request, Response $response): Response
         $pageArgs['people']           = $userService->getAssignablePeople();
     }
 
-    $pageArgs['perms'] = [
-        'admin' => 0, 'addRecords' => 0,
-        'editRecords' => 0, 'deleteRecords' => 0,
-        'manageGroups' => 0,
-        'finance' => 0, 'manageFundraisers' => 0, 'manageMinistries' => 0, 'manageMyMinistries' => 0, 'notes' => 0,
-        'addEvent' => 0,
-    ];
+    $pageArgs = array_merge($pageArgs, userEditorAccessArgs(null, []));
     $pageArgs['formAction'] = SystemURLs::getRootPath() . '/admin/system/users/new';
     $pageArgs['sErrorText'] = '';
 
@@ -1122,7 +1192,7 @@ function adminUserEditorNew(Request $request, Response $response): Response
  * User editor — edit an existing user account.
  *
  * GET  /admin/system/users/{personId}/edit  — shows the edit form
- * POST /admin/system/users/{personId}/edit  — saves account + per-user config; re-renders on error
+ * POST /admin/system/users/{personId}/edit  — saves account, roles and per-user config; re-renders on error
  *
  * @param array<string, mixed> $args
  */
@@ -1130,6 +1200,7 @@ function adminUserEditorEdit(Request $request, Response $response, array $args):
 {
     $renderer    = new PhpRenderer(__DIR__ . '/../views/');
     $userService = new UserService();
+    $roleService = new UserRoleService();
     $personId    = (int) $args['personId'];
 
     $user = UserQuery::create()->findPk($personId);
@@ -1137,16 +1208,19 @@ function adminUserEditorEdit(Request $request, Response $response, array $args):
         return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/system/users');
     }
 
+    $actor = AuthenticationManager::getCurrentUser();
+    if (OwnerService::protectedReason($user, $actor) !== null) {
+        return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/system/users/' . $personId);
+    }
+
     $person = $user->getPerson();
     $sUser  = $person ? ($person->getLastName() . ', ' . $person->getFirstName()) : '';
-    $placesRole = new PlacesRoleService();
-    $showPlacesRole = $placesRole->canChangeAssignment(AuthenticationManager::getCurrentUser(), $user);
 
     // Common page args
     $pageArgs = [
         'sRootPath'          => SystemURLs::getRootPath(),
         'sPageTitle'         => gettext('User Editor'),
-        'sPageSubtitle'      => gettext('Manage user account details and permissions'),
+        'sPageSubtitle'      => gettext('Manage user account details and roles'),
         'aBreadcrumbs'       => PageHeader::breadcrumbs([
             [gettext('Admin'), '/admin/'],
             [gettext('Users'), '/admin/system/users'],
@@ -1158,27 +1232,28 @@ function adminUserEditorEdit(Request $request, Response $response, array $args):
         ])),
         'isNew'            => false,
         'editorPersonId'   => $personId,
+        'editorUserId'     => $personId,
         'sUser'            => $sUser,
         'showPersonSelect' => false,
         'people'           => [],
         'bEmailEnabled'    => SystemConfig::isEmailEnabled(),
-        'eventsEnabled'    => User::isEventsEnabled(),
         'formAction'       => SystemURLs::getRootPath() . '/admin/system/users/' . $personId . '/edit',
         'sErrorText'       => '',
-        'placesRoleAssigned' => $showPlacesRole ? $placesRole->isAssigned($user) : null,
     ];
 
     if ($request->getMethod() === 'POST') {
         $body     = (array) $request->getParsedBody();
         $userName = InputUtils::sanitizeText((string) ($body['UserName'] ?? ''));
-        $perms    = $userService->normalizeAccessMode($body);
+        $roles    = $roleService->selection($body['roles'] ?? []);
+        // Null leaves the old permissions of someone this administrator may not change.
+        $legacy   = $roleService->refusal($actor, $user) === null ? [] : null;
+        if ($user->getIsOwner()) {
+            // The page shows the Owner every role, locked. What is stored stays as it is.
+            $roles = (new AuthorizationService())->assignedRoleKeys($user);
+        }
 
         $pageArgs['sUserName'] = $userName;
-        $pageArgs['perms']     = $perms;
-        $assignPlaces = isset($body['placesRole']);
-        if ($showPlacesRole) {
-            $pageArgs['placesRoleAssigned'] = $assignPlaces;
-        }
+        $pageArgs = array_merge($pageArgs, userEditorAccessArgs($user, $roles));
         // configRows is initialised to [] here so the template always has the
         // key; getUserConfigRows() is called inside the try so that a DB error
         // during the load is also caught and surfaced via sErrorText.
@@ -1189,10 +1264,9 @@ function adminUserEditorEdit(Request $request, Response $response, array $args):
             $newValue      = (array) ($body['new_value'] ?? []);
             $newPermission = (array) ($body['new_permission'] ?? []);
             $types         = (array) ($body['type'] ?? []);
-            $userService->updateUserWithConfig($personId, $perms, $userName, $newValue, $newPermission, $types);
-            if ($showPlacesRole) {
-                $placesRole->changeAssignment(AuthenticationManager::getCurrentUser(), $user, $assignPlaces);
-            }
+            $con = Propel::getWriteConnection('default');
+            $changes = $con->transaction(fn (): array => $userService->saveEditorChanges($roleService, $actor, $user, $userName, $roles, $legacy, $newValue, $newPermission, $types, $con));
+            $roleService->notify($actor, $user, $changes);
             return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/system/users');
         } catch (\Throwable $e) {
             $pageArgs['sErrorText'] = $e->getMessage();
@@ -1202,21 +1276,8 @@ function adminUserEditorEdit(Request $request, Response $response, array $args):
 
     // GET — load current values
     $pageArgs['sUserName']  = $user->getUserName();
-    $pageArgs['perms']      = [
-        'admin'        => $user->getAdmin(),
-        'addRecords'   => $user->getAddRecords(),
-        'editRecords'  => $user->getEditRecords(),
-        'deleteRecords' => $user->getDeleteRecords(),
-        'manageGroups'       => $user->getManageGroups(),
-        'finance'            => $user->getFinance(),
-        'manageFundraisers'  => $user->getManageFundraisers(),
-        'manageMinistries'   => $user->getManageMinistries(),
-        'manageMyMinistries' => $user->getManageMyMinistries(),
-        'notes'              => $user->getNotes(),
-        'addEvent'           => $userService->getAddEventPermission($personId),
-    ];
+    $pageArgs = array_merge($pageArgs, userEditorAccessArgs($user, (new AuthorizationService())->assignedRoleKeys($user)));
     $pageArgs['configRows'] = $userService->getUserConfigRows($personId);
 
     return $renderer->render($response, 'user-editor.php', $pageArgs);
 }
-

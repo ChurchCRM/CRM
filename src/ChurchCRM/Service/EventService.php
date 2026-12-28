@@ -76,7 +76,7 @@ class EventService
     /**
      * Fallback start time when neither the caller nor the event type supplies one.
      */
-    private const DEFAULT_START_TIME = '09:00:00';
+    private const string DEFAULT_START_TIME = '09:00:00';
 
     private readonly RecurrenceDateGenerator $recurrenceDateGenerator;
 
@@ -151,7 +151,7 @@ class EventService
             $rangeEnd = new \DateTime($data['rangeEnd'] ?? '');
             $rangeEnd->setTime(23, 59, 59);
         } catch (\Throwable $e) {
-            throw new \InvalidArgumentException(gettext('Invalid date format for rangeStart or rangeEnd'));
+            throw new \InvalidArgumentException(gettext('Invalid date format for rangeStart or rangeEnd'), previous: $e);
         }
 
         if ($rangeStart > $rangeEnd) {
@@ -496,7 +496,7 @@ class EventService
      */
     public function deleteImpact(array $ids): array
     {
-        $ids = array_values(array_unique(array_filter(array_map('intval', $ids), static fn (int $id): bool => $id > 0)));
+        $ids = array_values(array_unique(array_filter(array_map(intval(...), $ids), static fn (int $id): bool => $id > 0)));
         $events = [];
         $attendanceTotal = 0;
         $refusedCount = 0;
@@ -532,7 +532,7 @@ class EventService
      */
     public function deleteEvents(array $ids, string $actorName): int
     {
-        $ids = array_values(array_unique(array_filter(array_map('intval', $ids), static fn (int $id): bool => $id > 0)));
+        $ids = array_values(array_unique(array_filter(array_map(intval(...), $ids), static fn (int $id): bool => $id > 0)));
         sort($ids);
         if ($ids === []) {
             return 0;

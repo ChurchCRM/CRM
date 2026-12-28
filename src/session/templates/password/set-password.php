@@ -2,6 +2,7 @@
 
 use ChurchCRM\dto\ChurchMetaData;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\view\ChurchLogo;
@@ -24,7 +25,7 @@ require SystemURLs::getDocumentRoot() . '/Include/HeaderNotLoggedIn.php';
       <div class="mb-3">
         <label for="password" class="form-label"><?= gettext('New Password') ?></label>
         <input id="password" name="password" type="password" class="form-control" autocomplete="new-password" required minlength="<?= (int) $minPasswordLength ?>" aria-describedby="password-help">
-        <div id="password-help" class="form-text"><?= InputUtils::escapeHTML(gettext('Your new password must be at least') . ' ' . $minPasswordLength . ' ' . gettext('characters')) ?></div>
+        <div id="password-help" class="form-text"><?= InputUtils::escapeHTML(User::getPasswordRules(false)) ?></div>
       </div>
 
     <div class="mb-3" id="PasswordStrengthContainer" data-min-length="<?= (int) $minPasswordLength ?>" hidden>
@@ -53,7 +54,7 @@ require SystemURLs::getDocumentRoot() . '/Include/HeaderNotLoggedIn.php';
         <input id="passwordConfirmation" name="passwordConfirmation" type="password" class="form-control" autocomplete="new-password" required>
       </div>
       <button id="setPassword" type="submit" class="btn-reset"><?= gettext('Reset Password') ?></button>
-      <div class="form-footer justify-content-center"><a href="<?= $sRootPath ?>/session/begin"><?= gettext('Back to Login') ?></a></div>
+      <div class="form-footer justify-content-center"><a href="<?= $sRootPath ?>/session/begin"><?= gettext('Back to sign-in') ?></a></div>
       <?php require __DIR__ . '/../partials/back-to-chooser.php'; ?>
     </form>
   </div>

@@ -258,7 +258,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
             <button class="btn btn-ghost-success AddToCart" id="AddFamilyToCart" data-cart-id="<?= $family->getId() ?>" data-cart-type="family">
                 <i class="fa-solid fa-cart-plus me-1"></i><span class="cartActionDescription"><?= gettext('Cart') ?></span>
             </button>
-            <?php if (AuthenticationManager::getCurrentUser()->isNotesEnabled()) { ?>
+            <?php if (AuthenticationManager::getCurrentUser()->canWriteNotes()) { ?>
             <button type="button" class="btn btn-ghost-info" data-open-note-family="<?= (int) $family->getId() ?>">
                 <i class="fa-solid fa-note-sticky me-1"></i><?= gettext('Add Note') ?>
             </button>
@@ -452,7 +452,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
 
         // Helper: standard member table (Key People / Other)
         function renderMemberTable(array $members, string $label, string $icon, string $color, bool $canSendEmail = false, array $portalStatuses = []): void {
-            if (empty($members)) { return; } ?>
+            if ($members === []) { return; } ?>
             <div class="mb-1">
                 <?php renderSectionHeader($label, $icon, $color, count($members)); ?>
                 <div class="table-clip-x">
@@ -493,7 +493,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
 
         // Helper: children table (no Role column, adds Sunday School column if enabled)
         function renderChildrenTable(array $members, string $label, string $icon, string $color, bool $canSendEmail = false, array $portalStatuses = []): void {
-            if (empty($members)) { return; }
+            if ($members === []) { return; }
 
             $ssEnabled = SystemConfig::getBooleanValue('bEnabledSundaySchool');
 
@@ -502,7 +502,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
             if ($ssEnabled) {
                 try {
                     $childIds = array_map(fn($p) => $p->getId(), $members);
-                    if (!empty($childIds)) {
+                    if ($childIds !== []) {
                         $groups = GroupQuery::create()
                             ->filterByType(4) // Sunday School type
                             ->usePerson2group2roleP2g2rQuery()

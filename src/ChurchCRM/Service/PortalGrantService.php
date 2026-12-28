@@ -40,11 +40,11 @@ use Propel\Runtime\Propel;
  */
 final class PortalGrantService
 {
-    public const REASON_MAX_LENGTH = 255;
-    public const SCOPE_CHOICE_LIMIT = 25;
+    public const int REASON_MAX_LENGTH = 255;
+    public const int SCOPE_CHOICE_LIMIT = 25;
 
     /** Scope types the person page can pick a scope for. */
-    public const GIVABLE_SCOPE_TYPES = [
+    public const array GIVABLE_SCOPE_TYPES = [
         Scope::NONE,
         Scope::FAMILY,
         Scope::TEAM,
@@ -106,7 +106,7 @@ final class PortalGrantService
             ->setGrantedAt($now);
         SignInAudit::withChange(
             function () use ($grant, $scope): void {
-                $this->lockFamilyScope((string) $scope->type, (int) $scope->id, true);
+                $this->lockFamilyScope($scope->type, $scope->id, true);
                 $grant->save();
             },
             static fn (): ?int => SignInAudit::record(

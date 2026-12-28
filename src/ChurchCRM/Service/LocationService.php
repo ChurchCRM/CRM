@@ -19,7 +19,7 @@ use Propel\Runtime\Propel;
 
 final class LocationService
 {
-    private const TEXT_FIELDS = [
+    private const array TEXT_FIELDS = [
         'Name' => [256, false],
         'Address' => [255, false],
         'City' => [255, false],

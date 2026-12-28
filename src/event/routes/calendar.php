@@ -4,6 +4,7 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\CalendarQuery;
+use ChurchCRM\Service\CalendarTheme;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\view\PageHeader;
 use ChurchCRM\Volunteer\Service\VolunteerCalendarService;
@@ -26,26 +27,25 @@ $app->get('/calendars', function (Request $request, Response $response) {
         $headerButtons[] = ['label' => gettext('Holiday Settings'), 'icon' => 'fa-calendar-days', 'url' => '/plugins/management/holidays', 'adminOnly' => true];
     }
 
+    $userTheme = AuthenticationManager::getCurrentUser()->getSettingValue('ui.calendar.theme');
+    $calendarTheme = CalendarTheme::configured($userTheme);
+
     $calendarJSArgs = [
         'isModifiable'               => AuthenticationManager::getCurrentUser()->isAddEvent(),
         'grantMinistries'            => (new VolunteerCalendarService())->grantableMinistries(AuthenticationManager::getCurrentUser()),
         'countCalendarAccessTokens'  => CalendarQuery::create()->filterByAccessToken(null, Criteria::NOT_EQUAL)->count(),
         'bEnableExternalCalendarAPI' => SystemConfig::getBooleanValue('bEnableExternalCalendarAPI'),
         'sTimeZone'                  => SystemConfig::getValue('sTimeZone'),
-        'desktopDefaultView'         => SystemConfig::getValue('sCalendarDefaultView'),
-        'mobileDefaultView'          => SystemConfig::getValue('sCalendarMobileDefaultView'),
         'firstDay'                   => SystemConfig::getValue('sCalendarFirstDay'),
-        'theme'                      => SystemConfig::getValue('sCalendarTheme'),
+        'theme'                      => $calendarTheme['theme'],
         'printView'                  => SystemConfig::getValue('sCalendarPrintView'),
         'printStyle'                 => SystemConfig::getValue('sCalendarPrintStyle'),
         'userCalendarSettings'       => [
             'view' => AuthenticationManager::getCurrentUser()->getSettingValue('ui.calendar.view'),
-            'theme' => AuthenticationManager::getCurrentUser()->getSettingValue('ui.calendar.theme'),
             'printView' => AuthenticationManager::getCurrentUser()->getSettingValue('ui.calendar.printView'),
             'printStyle' => AuthenticationManager::getCurrentUser()->getSettingValue('ui.calendar.printStyle'),
         ],
-        'strictMonth'                => SystemConfig::getBooleanValue('bCalendarStrictMonth'),
-        'strictPrint'                => SystemConfig::getBooleanValue('bCalendarStrictPrint'),
+        ...CalendarTheme::viewSettings(),
     ];
 
     return $renderer->render($response, 'calendar.php', [
@@ -56,6 +56,7 @@ $app->get('/calendars', function (Request $request, Response $response) {
             [gettext('Calendar')],
         ]),
         'sPageHeaderButtons'   => PageHeader::buttons($headerButtons),
+        'calendarTheme'        => $calendarTheme,
         'isAdmin'              => $isAdmin,
         'calendarJSArgs'       => $calendarJSArgs,
     ]);
@@ -90,8 +91,11 @@ $app->get('/calendars/print', function (Request $request, Response $response) {
 
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
+    $calendarTheme = CalendarTheme::configured(AuthenticationManager::getCurrentUser()->getSettingValue('ui.calendar.theme'));
+
     return $renderer->render($response, 'calendar-print.php', [
         'sPageTitle'       => gettext('Calendar'),
+        'calendarTheme'    => $calendarTheme,
         'view'             => $view,
         'gridViewUrl'      => $printUrl($month->format('Y-m'), 'grid'),
         'listViewUrl'      => $printUrl($month->format('Y-m'), 'list'),
@@ -101,6 +105,7 @@ $app->get('/calendars/print', function (Request $request, Response $response) {
             'month'     => $month->format('Y-m'),
             'calendars' => $calendars,
             'view'      => $view,
+            'theme'     => $calendarTheme['theme'],
             'timeZone'  => DateTimeUtils::getConfiguredTimezone()->getName(),
             'firstDay'  => SystemConfig::getValue('sCalendarFirstDay'),
             'strict'    => SystemConfig::getBooleanValue('bCalendarStrictPrint'),

@@ -21,7 +21,7 @@ use Propel\Runtime\ActiveQuery\FilterExpression\ColumnToQueryFilter;
  */
 class PledgeQuery extends BasePledgeQuery
 {
-    public const PAYMENT_FLAGGED = 'PaymentFlagged';
+    public const string PAYMENT_FLAGGED = 'PaymentFlagged';
 
     /**
      * The group keys, among these payments, of those with a fund row flagged as a problem. A payment
@@ -115,7 +115,7 @@ class PledgeQuery extends BasePledgeQuery
         $this->filterByPledgeOrPayment('Payment');
         $this->filterByDateRange($dateStart, $dateEnd, $byDepositDate);
 
-        if (!empty($fundIds)) {
+        if ($fundIds !== []) {
             $this->filterByFundId($fundIds, Criteria::IN);
         }
         $this->filterByFamiliesAndClassifications($familyIds, $classificationIds);
@@ -155,12 +155,12 @@ class PledgeQuery extends BasePledgeQuery
 
         $this->filterByDateRange($dateStart, $dateEnd, $datetype === 'Deposit');
 
-        if (!empty($fundIds)) {
+        if ($fundIds !== []) {
             $this->filterByFundId($fundIds, Criteria::IN);
         }
         $this->filterByFamiliesAndClassifications($familyIds, $classificationIds);
         // Handle payment methods - use IN clause (supports array)
-        if (!empty($methods)) {
+        if ($methods !== []) {
             $this->filterByMethod($methods, Criteria::IN);
         }
 
@@ -257,27 +257,27 @@ class PledgeQuery extends BasePledgeQuery
      */
     private function filterByFamiliesAndClassifications(array $familyIds, array $classificationIds): void
     {
-        $familyIds = array_values(array_unique(array_map('intval', $familyIds)));
+        $familyIds = array_values(array_unique(array_map(intval(...), $familyIds)));
 
-        if (!empty($classificationIds)) {
+        if ($classificationIds !== []) {
             $classifiedFamilyIds = FamilyQuery::create()
                 ->usePersonQuery()
-                    ->filterByClsId(array_map('intval', $classificationIds), Criteria::IN)
+                    ->filterByClsId(array_map(intval(...), $classificationIds), Criteria::IN)
                 ->endUse()
                 ->select('Id')
                 ->distinct()
                 ->find()
                 ->toArray();
-            $classifiedFamilyIds = array_map('intval', $classifiedFamilyIds);
-            $familyIds = empty($familyIds) ? $classifiedFamilyIds : array_values(array_intersect($familyIds, $classifiedFamilyIds));
+            $classifiedFamilyIds = array_map(intval(...), $classifiedFamilyIds);
+            $familyIds = $familyIds === [] ? $classifiedFamilyIds : array_values(array_intersect($familyIds, $classifiedFamilyIds));
 
             // No family qualifies: match nothing rather than dropping the filter.
-            if (empty($familyIds)) {
+            if ($familyIds === []) {
                 $familyIds = [-1];
             }
         }
 
-        if (!empty($familyIds)) {
+        if ($familyIds !== []) {
             $this->filterByFamId($familyIds, Criteria::IN);
         }
     }

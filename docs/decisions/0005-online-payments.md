@@ -3,7 +3,7 @@
 > **BLUF**
 > A core gateway contract with Stripe, PayPal and BTCPay Server as core plugins. Members give once or on a schedule from the Member Portal, and visitors give from a public page, through hosted checkout, so no card data reaches ChurchCRM. Every gift lands once in the existing `pledge_plg` / `deposit_dep` tables. This RFC depends on [RFC 0004](0004-portal-giving-pledges.md) for per-person credit, the shared finance fixes and the portal Giving page; a payment can optionally fulfil a pledge from it. Five decisions are open for maintainers (below). No release is committed and no implementation issues are filed until the direction is accepted.
 
-**Status:** Proposed, open for review; no release commitment  
+**Status:** Accepted (maintainer decision, 2026-12-28); no release commitment  
 **Audience:** Workflow feature — community feedback via its Feature Proposal discussion.
 **Date:** 2026-10-17  
 **Owner:** @cwhorton  
@@ -27,8 +27,11 @@
 5. Phases B–D, F and GIV-50 before the donor surfaces, and phase E after RFC 0004's Giving page (GIV-83) (§7)?
 6. Answered in #10033: the per-person attribution (GIV-05, GIV-06, GIV-07, GIV-43) is a prerequisite in RFC 0004, and #9313 stays its epic.
 
+**Answered 2026-12-28:** questions 1–5 are answered yes, as recommended in [#10033](https://github.com/ChurchCRM/CRM/issues/10033) (question 2 takes the one core webhook route, no plugin routes).
+
 **Status**
 - Proposed. No code yet. The child issues in §7 are opened only if this direction is accepted.
+- Accepted additions from #13560: a late-payment flag on the crypto gift record, and a value-confirmation action (confirming the invoice value writes `gnc_ReceiptFmv` and clears the Canadian late-payment receipt hold).
 - Related: #9313 (per-person gifts), #8178, #8180 (plugin gateways), #9600, #9472, #9575, #8977 (Member Portal), #9225, #8181.
 - Depends on RFC 0004 (prerequisites GIV-02 to GIV-07 and the Giving page GIV-83). RFC 0004 does not depend on this RFC.
 - Builds on the Member Portal (`src/portal/`, epic #8977) and the email log (`EmailLogService`, #9876), both on master. Members sign in through the [member sign-in](https://github.com/ChurchCRM/CRM/blob/feature/member-sign-in/docs/design/member-sign-in.md) design accepted for 7.9.0 (#10464), with no user account. Login as User returns with it (§6.5 there), so the guards below apply to it.

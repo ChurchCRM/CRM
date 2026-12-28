@@ -10,6 +10,7 @@ use ChurchCRM\model\ChurchCRM\EmailLogQuery;
 use ChurchCRM\model\ChurchCRM\EventAttendQuery;
 use ChurchCRM\model\ChurchCRM\EventQuery;
 use ChurchCRM\model\ChurchCRM\FamilyEmailMoveQuery;
+use ChurchCRM\model\ChurchCRM\FamilyImportantDateQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\FinanceAuditQuery;
 use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
@@ -72,12 +73,12 @@ use Propel\Runtime\Propel;
  */
 final class PersonMergeService
 {
-    public const NOTE_TYPE = 'merge';
-    public const TAKE_DUPLICATE = 'duplicate';
-    public const FAMILY_ROLE_PICK = 'familyRole';
+    public const string NOTE_TYPE = 'merge';
+    public const string TAKE_DUPLICATE = 'duplicate';
+    public const string FAMILY_ROLE_PICK = 'familyRole';
 
     /** Geocoding follows the address it was computed from. */
-    private const ADDRESS_GEOCODE_COLUMNS = ['Latitude', 'Longitude', 'GeocodeTriedAt'];
+    private const array ADDRESS_GEOCODE_COLUMNS = ['Latitude', 'Longitude', 'GeocodeTriedAt'];
 
     /**
      * What the merge would do, for the confirmation screen.
@@ -309,7 +310,7 @@ final class PersonMergeService
      */
     private function familyIds(array $personIds, ConnectionInterface $con): array
     {
-        $ids = array_map('intval', PersonQuery::create()->filterById($personIds, Criteria::IN)->select(['FamId'])->find($con)->toArray());
+        $ids = array_map(intval(...), PersonQuery::create()->filterById($personIds, Criteria::IN)->select(['FamId'])->find($con)->toArray());
         $ids = array_values(array_unique(array_filter($ids)));
         sort($ids);
 
@@ -392,7 +393,7 @@ final class PersonMergeService
         return match ($key) {
             'Gender' => $person->getGenderName(),
             'BirthDate' => $this->displayBirthDate($person),
-            'Address' => implode(', ', array_filter(array_map('trim', [
+            'Address' => implode(', ', array_filter(array_map(trim(...), [
                 (string) $person->getAddress1(), (string) $person->getAddress2(), (string) $person->getCity(),
                 (string) $person->getState(), (string) $person->getZip(), (string) $person->getCountry(),
             ]), fn (string $part): bool => $part !== '')),
@@ -460,6 +461,12 @@ final class PersonMergeService
         if ((int) $duplicate->getId() === $actorId) {
             $blockers[] = gettext('You are signed in as the duplicate record. Merge it while signed in as another administrator, or keep your own record instead.');
         }
+        // A merge can change the email that receives the Owner's password reset link.
+        $actor = UserQuery::create()->findPk($actorId, $con);
+        $ownerReason = OwnerService::protectedReason($winnerUser, $actor) ?? OwnerService::protectedReason($duplicateUser, $actor);
+        if ($ownerReason !== null) {
+            $blockers[] = $ownerReason;
+        }
         if ($winnerUser !== null && $duplicateUser !== null) {
             if ($duplicateUser->getIsOwner() && !$winnerUser->getIsOwner()) {
                 $blockers[] = gettext("The duplicate's login is the owner of this install, and the kept record's login is not. Keep the owner's record instead.");
@@ -483,6 +490,9 @@ final class PersonMergeService
             && (new UserService())->isLastSignInCapableAdmin((int) $winner->getId())) {
             $blockers[] = gettext("The duplicate is marked deceased, and that date would fill in on the kept record, whose login is the only administrator who can sign in.");
         }
+        if ($winnerUser?->getIsOwner() && empty($winner->getDateDeceased()) && !empty($duplicate->getDateDeceased())) {
+            $blockers[] = gettext("The duplicate is marked deceased, and that date would fill in on the kept record, whose login is the Owner's. Clear the date on the duplicate first.");
+        }
 
         $familyId = (int) $duplicate->getFamId();
         if ($familyId > 0 && $familyId !== (int) $winner->getFamId()
@@ -492,13 +502,7 @@ final class PersonMergeService
             $blockers[] = gettext("The duplicate is the only member of a family with pledges or payments. Merge the two families first, so that giving is not left on a family with no members.");
         }
 
-        $winnerTypes = PersonImportantDateQuery::create()->filterByPersonId($winner->getId())->select(['TypeId'])->find($con)->getData();
-        if ($winnerTypes !== [] && PersonImportantDateQuery::create()
-            ->filterByPersonId($duplicate->getId())
-            ->filterByTypeId($winnerTypes)
-            ->useTypeQuery()->filterByAllowMultiple(false)->endUse()
-            ->exists($con)
-        ) {
+        if ((new ImportantDateService())->mergeHasConflictingDates($winner, $duplicate, $con)) {
             $blockers[] = gettext('Both records have an important date of the same single-date type. Resolve the dates before merging.');
         }
 
@@ -531,7 +535,7 @@ final class PersonMergeService
      */
     private function familiesLeftWithoutHead(Person $winner, Person $duplicate, bool $takeDuplicateRole, ?ConnectionInterface $con): array
     {
-        $headRoles = array_map('intval', array_filter(explode(',', (string) SystemConfig::getValue('sDirRoleHead')), 'is_numeric'));
+        $headRoles = array_map(intval(...), array_filter(explode(',', (string) SystemConfig::getValue('sDirRoleHead')), is_numeric(...)));
         $winnerRole = $takeDuplicateRole && $this->hasFamilyRolePick($winner, $duplicate) ? (int) $duplicate->getFmrId() : (int) $winner->getFmrId();
         $names = [];
         foreach (array_unique(array_filter([(int) $winner->getFamId(), (int) $duplicate->getFamId()])) as $familyId) {
@@ -642,7 +646,7 @@ final class PersonMergeService
             if ($winnerProperty === null || $duplicateValue === '' || $duplicateValue === trim((string) $winnerProperty->getPropertyValue())) {
                 continue;
             }
-            $conflicts[$propertyId] = [(string) gettext($duplicateProperty->getProperty($con)->getProName()), (string) $winnerProperty->getPropertyValue(), $duplicateValue];
+            $conflicts[$propertyId] = [gettext($duplicateProperty->getProperty($con)->getProName()), (string) $winnerProperty->getPropertyValue(), $duplicateValue];
         }
 
         return $conflicts;
@@ -972,6 +976,8 @@ final class PersonMergeService
     private function repointActors(int $winnerId, int $duplicateId, ConnectionInterface $con): void
     {
         $actorColumns = [
+            [PersonImportantDateQuery::class, ['EnteredBy', 'EditedBy']],
+            [FamilyImportantDateQuery::class, ['EnteredBy', 'EditedBy']],
             [PersonQuery::class, ['EnteredBy', 'EditedBy']],
             [FamilyQuery::class, ['EnteredBy', 'EditedBy']],
             [NoteQuery::class, ['EnteredBy', 'EditedBy']],

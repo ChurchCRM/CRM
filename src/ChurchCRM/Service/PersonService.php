@@ -47,20 +47,23 @@ class PersonService
             return self::$loginDeletionBlockedReasons = [];
         }
 
-        $personIds = array_map('intval', UserQuery::create()->select('PersonId')->find()->toArray());
+        $personIds = array_map(intval(...), UserQuery::create()->select('PersonId')->find()->toArray());
         $currentUser = AuthenticationManager::getCurrentUser();
         $currentId = (int) $currentUser->getId();
         $isAdmin = $currentUser->isAdmin();
         // The signed-in administrator is always another signed-in-capable administrator for everyone else.
-        $othersAreSafe = $isAdmin && $currentUser->getAdmin() && $currentUser->canSignIn();
+        $othersAreSafe = $isAdmin && $currentUser->canSignIn();
 
         $reasons = [];
         $userService = new UserService();
+        $owner = (new OwnerService())->current();
         foreach ($personIds as $personId) {
             if ($personId === $currentId) {
                 $reasons[$personId] = gettext("Can't delete yourself");
             } elseif (!$isAdmin) {
                 $reasons[$personId] = gettext('Only an administrator can delete a person who has a login.');
+            } elseif ($personId === (int) $owner?->getId()) {
+                $reasons[$personId] = OwnerService::protectedReason($owner, $currentUser);
             } elseif (!$othersAreSafe && $userService->isLastAdmin($personId)) {
                 $reasons[$personId] = gettext('The last administrator cannot be deleted.');
             }
@@ -163,7 +166,7 @@ class PersonService
 
         // Step 3: Batch-load all needed Group rows (single query — avoids N+1 on getGroup() calls).
         $groupMap = [];
-        if (!empty($allGroupIds)) {
+        if ($allGroupIds !== []) {
             $groups = GroupQuery::create()->findPks(array_keys($allGroupIds));
             foreach ($groups as $g) {
                 $groupMap[$g->getId()] = $g;
@@ -186,7 +189,7 @@ class PersonService
 
         // Batch-load all ListOption rows needed for role names: [listId][optionId] => optionName
         $roleNameMap = [];
-        if (!empty($roleLookupsNeeded)) {
+        if ($roleLookupsNeeded !== []) {
             foreach ($roleLookupsNeeded as $listId => $optionIds) {
                 $optionIdArray = array_keys($optionIds);
                 $roles = ListOptionQuery::create()
@@ -249,7 +252,7 @@ class PersonService
             return [];
         }
         $query = RecordPropertyQuery::create()->filterByPropertyId($propId);
-        if (!empty($personIds)) {
+        if ($personIds !== []) {
             $query->filterByRecordId($personIds);
         }
         $set = [];
@@ -422,7 +425,7 @@ class PersonService
         if ($hasClassification) {
             // Get family IDs that have persons with this classification
             $familyIds = PersonQuery::create()
-                ->filterByClsId((int) $classification)
+                ->filterByClsId($classification)
                 ->filterByFamId(null, Criteria::ISNOTNULL)
                 ->select(['FamId'])
                 ->distinct()
@@ -442,7 +445,7 @@ class PersonService
         $families = $familyQuery->orderByName()->find();
 
         // Build head of household roles array
-        $headRoles = array_filter(array_map('intval', explode(',', $dirRoleHead ?: '1')));
+        $headRoles = array_filter(array_map(intval(...), explode(',', $dirRoleHead ?: '1')));
         $spouseRole = max(0, (int) $dirRoleSpouse);
         if ($spouseRole > 0) {
             $headRoles[] = $spouseRole;
@@ -563,6 +566,12 @@ class PersonService
         if ($fields['isDeceased'] && $person !== null && !$person->isNew()
             && (new UserService())->isLastSignInCapableAdmin((int) $person->getId())) {
             $errors['dateDeceased'] = gettext("Can't mark the only administrator who can sign in as deceased");
+        }
+        if ($fields['isDeceased'] && $person !== null && !$person->isNew() && empty($person->getDateDeceased())) {
+            $ownerReason = OwnerService::statusRefusal((int) $person->getId(), $editor);
+            if ($ownerReason !== null) {
+                $errors['dateDeceased'] = $ownerReason;
+            }
         }
 
         if ($fields['email'] !== '' && !EmailAddress::isValid($fields['email'])) {

@@ -25,8 +25,6 @@ class CsvExporter
 {
     private readonly Writer $writer;
     /**
-     * Constructor
-     *
      * @param string $charset Character set for encoding (default: UTF-8)
      * @throws Exception
      */
@@ -130,7 +128,7 @@ class CsvExporter
      */
     public function insertHeaders(array $headers): self
     {
-        $processed = array_map([$this, 'processValue'], $headers);
+        $processed = array_map($this->processValue(...), $headers);
         $this->writer->insertOne($processed);
         return $this;
     }
@@ -143,7 +141,7 @@ class CsvExporter
      */
     public function insertRow(array $row): self
     {
-        $processed = array_map([$this, 'processValue'], $row);
+        $processed = array_map($this->processValue(...), $row);
         $this->writer->insertOne($processed);
         return $this;
     }

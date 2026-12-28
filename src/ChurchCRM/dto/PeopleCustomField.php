@@ -15,9 +15,6 @@ class PeopleCustomField
     private string $icon = 'fa fa-tag';
     private readonly string $displayValue;
 
-    /**
-     * PeopleCustomField constructor.
-     */
     public function __construct($masterField, $value)
     {
         $this->value = trim($value);

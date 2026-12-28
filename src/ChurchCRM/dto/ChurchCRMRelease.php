@@ -14,7 +14,7 @@ class ChurchCRMRelease implements \Stringable
     private string $versionString = '0.0.0';
     private bool $hasVersion = false;
 
-    private const VERSION_PATTERN = '/^\d+\.\d+\.\d+/';
+    private const string VERSION_PATTERN = '/^\d+\.\d+\.\d+/';
 
     /**
      * @param array<string, mixed> $releaseArray

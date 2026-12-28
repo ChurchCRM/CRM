@@ -41,13 +41,13 @@ use ChurchCRM\Service\DashboardLandingService;
 class PortalExtension extends AbstractExtension implements GlobalsInterface
 {
     /** Session key holding the flash messages the next portal page renders. */
-    private const FLASH_SESSION_KEY = 'aPortalFlash';
+    private const string FLASH_SESSION_KEY = 'aPortalFlash';
 
     /** The stock logo ChurchMetaData::getChurchLogoURL() falls back to, drawn for a light background. */
-    private const STOCK_LOGO = '/Images/churchcrm-logo-ink-blue.svg';
+    private const string STOCK_LOGO = '/Images/churchcrm-logo-ink-blue.svg';
 
     /** ChurchCRM's paper + blue mark, drawn for a dark background. */
-    private const STOCK_LOGO_ON_DARK = '/Images/churchcrm-symbol-paper-blue.svg';
+    private const string STOCK_LOGO_ON_DARK = '/Images/churchcrm-symbol-paper-blue.svg';
 
     public function __construct(
         private readonly string $themeName,
@@ -72,12 +72,12 @@ class PortalExtension extends AbstractExtension implements GlobalsInterface
     public function getFunctions(): array
     {
         return [
-            new TwigFunction('url', [$this, 'url']),
-            new TwigFunction('asset', [$this, 'asset']),
-            new TwigFunction('theme_asset', [$this, 'themeAsset']),
-            new TwigFunction('csrf_field', [$this, 'csrfField'], ['is_safe' => ['html']]),
-            new TwigFunction('nonce', [$this, 'nonce']),
-            new TwigFunction('portal_can', [$this, 'portalCan']),
+            new TwigFunction('url', $this->url(...)),
+            new TwigFunction('asset', $this->asset(...)),
+            new TwigFunction('theme_asset', $this->themeAsset(...)),
+            new TwigFunction('csrf_field', $this->csrfField(...), ['is_safe' => ['html']]),
+            new TwigFunction('nonce', $this->nonce(...)),
+            new TwigFunction('portal_can', $this->portalCan(...)),
         ];
     }
 
@@ -87,7 +87,7 @@ class PortalExtension extends AbstractExtension implements GlobalsInterface
     public function getFilters(): array
     {
         return [
-            new TwigFilter('email_wrap', [$this, 'emailWrap'], ['pre_escape' => 'html', 'is_safe' => ['html']]),
+            new TwigFilter('email_wrap', $this->emailWrap(...), ['pre_escape' => 'html', 'is_safe' => ['html']]),
         ];
     }
 
@@ -284,7 +284,7 @@ class PortalExtension extends AbstractExtension implements GlobalsInterface
             return 'auto';
         }
 
-        return $user->getThemeMode() === 'default' ? 'light' : (string) $user->getThemeMode();
+        return $user->getThemeMode() === 'default' ? 'light' : $user->getThemeMode();
     }
 
     /**
@@ -374,7 +374,7 @@ class PortalExtension extends AbstractExtension implements GlobalsInterface
             'id' => (int) $person->getId(),
             'firstName' => (string) $person->getFirstName(),
             'lastName' => (string) $person->getLastName(),
-            'fullName' => (string) $person->getFullName(),
+            'fullName' => $person->getFullName(),
             // Not in design §3.4's table, but the home page greets a member with
             // their family's name; adding a field is a compatible change (§3.6).
             'familyName' => $person->getFamily() ? (string) $person->getFamily()->getName() : '',

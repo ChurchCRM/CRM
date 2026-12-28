@@ -35,8 +35,8 @@ use Propel\Runtime\Propel;
  */
 final class FamilyCreateService
 {
-    public const FAMILY_ROLE_LIST = 2;
-    public const CLASSIFICATION_LIST = 1;
+    public const int FAMILY_ROLE_LIST = 2;
+    public const int CLASSIFICATION_LIST = 1;
 
     /** @var array<string, string> field path => message */
     private array $errors = [];
@@ -135,7 +135,7 @@ final class FamilyCreateService
         $note = null;
         $noteText = trim((string) ($input['note']['text'] ?? ''));
         if ($noteText !== '') {
-            if (!$user->isNotesEnabled()) {
+            if (!$user->canWriteNotes()) {
                 $this->errors['note'] = gettext('You do not have permission to add notes');
             }
             $note = ['text' => InputUtils::sanitizeHTML($noteText), 'private' => !empty($input['note']['private'])];
@@ -412,7 +412,7 @@ final class FamilyCreateService
             ->setDateEntered(new \DateTimeImmutable())
             ->setEnteredBy($user->getId());
         if ($data['birthDate'] !== '') {
-            [$year, $month, $day] = array_map('intval', explode('-', $data['birthDate']));
+            [$year, $month, $day] = array_map(intval(...), explode('-', $data['birthDate']));
             $person->setBirthYear($year)->setBirthMonth($month)->setBirthDay($day);
         }
         $person->save($connection);

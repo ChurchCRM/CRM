@@ -33,10 +33,10 @@ class HolidayCalendarProvider implements SystemCalendar
      * Reserve [10000, PHP_INT_MAX) for plugin-contributed system calendars so
      * we never collide with the small core IDs (0..9).
      */
-    private const ID_OFFSET = 10000;
+    private const int ID_OFFSET = 10000;
 
     /** Distinct pastel background colours, one per country (black text works on all). */
-    private const CALENDAR_BG_COLORS = [
+    private const array CALENDAR_BG_COLORS = [
         '91CAF9', // blue
         '95E6B3', // green
         'FAC56E', // amber
@@ -68,7 +68,7 @@ class HolidayCalendarProvider implements SystemCalendar
     public function __construct(string $yasumiCountry, array $categories = [], ?string $locale = null, ?HolidayTitleTranslations $titles = null)
     {
         $this->yasumiCountry = $yasumiCountry;
-        $this->categories = array_map('strtolower', $categories);
+        $this->categories = array_map(strtolower(...), $categories);
         $this->locale = $locale === null ? null : HolidayLocale::resolve($locale);
         $this->titles = $titles;
     }
@@ -100,7 +100,7 @@ class HolidayCalendarProvider implements SystemCalendar
         // Stable, deterministic, unsigned ID derived from the country name.
         // Modulo keeps it inside a comfortable range; offset prevents collision
         // with built-in system calendar IDs (0..9).
-        return self::ID_OFFSET + (int) (crc32($this->yasumiCountry) & 0xffffffff) % 1000000;
+        return self::ID_OFFSET + (crc32($this->yasumiCountry) & 0xffffffff) % 1000000;
     }
 
     public function getName(): string
@@ -223,7 +223,7 @@ class HolidayCalendarProvider implements SystemCalendar
 
     private function matchesCategory(Holiday $holiday): bool
     {
-        if (empty($this->categories)) {
+        if ($this->categories === []) {
             return true;
         }
 
@@ -251,7 +251,7 @@ class HolidayCalendarProvider implements SystemCalendar
     private function yasumiHolidayToEvent(Holiday $holiday): Event
     {
         // The key ("christmasDay"), not the translated title, keeps the ID the same in every language.
-        $id = (int) (crc32($this->yasumiCountry . '|' . $holiday->getKey() . '|' . $holiday->getTimestamp()) & 0x7fffffff);
+        $id = crc32($this->yasumiCountry . '|' . $holiday->getKey() . '|' . $holiday->getTimestamp()) & 0x7fffffff;
         $event = new Event();
         $event->setId($id);
         $event->setEditable(false);

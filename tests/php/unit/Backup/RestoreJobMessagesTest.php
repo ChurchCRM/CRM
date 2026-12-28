@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use ChurchCRM\Backup\RestoreDatabaseStatementException;
 use ChurchCRM\Backup\RestoreJob;
+use ChurchCRM\Backup\RestoreMissingTablesException;
 use ChurchCRM\Backup\RestoreNewerBackupException;
 use ChurchCRM\Backup\RestoreRolledBackException;
 use ChurchCRM\Backup\RestoreTriggerCharsetException;
@@ -37,3 +38,8 @@ foreach (['"family_cyrillic"', 'character set cp1251', 'this database, not the b
     Assert::contains($words, $trigger);
 }
 Assert::false(str_contains($trigger, 'complete ChurchCRM backup'));
+
+$partial = $message(new RestoreRolledBackException('Import failed', 0, new RestoreMissingTablesException(['family_fam', 'pledge_plg'])));
+Assert::match('Restore failed: the backup does not have these tables: family_fam, pledge_plg. It looks like only part of the database was exported. Your previous data was put back, so ChurchCRM works as before. Make the backup again with every table (Admin → Backup Database, or export the whole database in phpMyAdmin), then try again.', $partial);
+$tables = array_map(static fn (int $n): string => "table_$n", range(1, 12));
+Assert::contains('table_1, table_2, table_3, table_4, table_5, table_6, table_7, table_8, table_9, table_10 and 2 more.', $message(new RestoreRolledBackException('Import failed', 0, new RestoreMissingTablesException($tables))));

@@ -157,7 +157,7 @@ class FundRaiserService
      */
     public function getListSummaries(array $fundraiserIds = []): array
     {
-        if (empty($fundraiserIds)) {
+        if ($fundraiserIds === []) {
             return [];
         }
 
@@ -166,7 +166,7 @@ class FundRaiserService
         // -- Items aggregates ------------------------------------------------
         // "Raised" mirrors getViewModel(): single-buyer sales here, multibuy purchases added below.
         $itemQuery = DonatedItemQuery::create();
-        if (!empty($fundraiserIds)) {
+        if ($fundraiserIds !== []) {
             $itemQuery->filterByFrId($fundraiserIds);
         }
         $itemRows = $itemQuery
@@ -198,7 +198,7 @@ class FundRaiserService
 
         // -- Buyer aggregates ------------------------------------------------
         $buyerQuery = PaddleNumQuery::create();
-        if (!empty($fundraiserIds)) {
+        if ($fundraiserIds !== []) {
             $buyerQuery->filterByPnFrId($fundraiserIds);
         }
         $buyerRows = $buyerQuery

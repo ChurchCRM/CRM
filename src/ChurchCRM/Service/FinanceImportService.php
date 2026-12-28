@@ -21,7 +21,7 @@ use UnexpectedValueException;
 final class FinanceImportService
 {
     // Increment when the duplicate-review policy changes so pending drafts require a new review.
-    public const DUPLICATE_REVIEW_VERSION = 2;
+    public const int DUPLICATE_REVIEW_VERSION = 2;
 
     public function families(): array
     {
@@ -248,7 +248,7 @@ final class FinanceImportService
 
     public function commit(string $id, array $records, array $matches, array $funds, array $overrides, array $reviewed, string $filename): array
     {
-        AuthService::requireUserGroupMembership('bAdmin');
+        AuthService::requireUserGroupMembership('financeSettings');
         AuthService::requireUserGroupMembership('bFinance');
         $userId = AuthenticationManager::getCurrentUser()->getId();
         $connection = Propel::getWriteConnection(PledgeTableMap::DATABASE_NAME);
