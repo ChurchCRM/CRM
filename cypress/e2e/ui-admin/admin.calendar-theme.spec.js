@@ -27,9 +27,12 @@ describe("Calendar theme and colour settings (#12190)", () => {
             }
         });
 
-        cy.visit("admin/settings#calendarSettings");
+        cy.visit("/admin/settings#calendarSettings");
         cy.get("#calendarSettings .settings-panel-fields").should("not.be.disabled");
-        cy.get('#calendarSettings select[name="sCalendarTheme"]').select("breezy");
+        cy.get("#sCalendarTheme").select("classic");
+        cy.wait("@saveTheme").its("response.statusCode").should("eq", 200);
+        cy.get("#sCalendarColor").should("be.disabled").find("option:selected").should("not.exist");
+        cy.get("#sCalendarTheme").select("breezy");
         cy.wait("@saveTheme").its("response.statusCode").should("eq", 200);
         cy.get('#calendarSettings select[name="sCalendarColor"] option:not([disabled])').then(($opts) => {
             expect(Array.from($opts, (o) => o.value)).to.deep.eq(["amber", "emerald", "indigo", "rose"]);

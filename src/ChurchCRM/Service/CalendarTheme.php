@@ -2,6 +2,8 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\dto\SystemConfig;
+
 /**
  * FullCalendar v7 theme and palette catalog. Maps each theme to its valid
  * built-in palettes and resolves the two CSS files to load so unrelated
@@ -20,6 +22,21 @@ final class CalendarTheme
         'pulse'   => ['blue', 'green', 'purple', 'red'],
         'classic' => [],
     ];
+
+    public static function configured(?string $override = null): array
+    {
+        return self::resolve($override ?: SystemConfig::getValue('sCalendarTheme'), SystemConfig::getValue('sCalendarColor'));
+    }
+
+    public static function viewSettings(): array
+    {
+        return [
+            'desktopDefaultView' => SystemConfig::getValue('sCalendarDefaultView'),
+            'mobileDefaultView' => SystemConfig::getValue('sCalendarMobileDefaultView'),
+            'strictMonth' => SystemConfig::getBooleanValue('bCalendarStrictMonth'),
+            'strictPrint' => SystemConfig::getBooleanValue('bCalendarStrictPrint'),
+        ];
+    }
 
     /**
      * All unique colour options for the Admin Settings select list.
@@ -53,22 +70,14 @@ final class CalendarTheme
         $resolvedTheme = is_string($theme) && isset(self::PALETTES[$theme]) ? $theme : self::DEFAULT_THEME;
         $validColors = self::PALETTES[$resolvedTheme];
 
-        if ($validColors === []) {
-            return [
-                'theme' => $resolvedTheme,
-                'color' => '',
-                'themeCss' => '/skin/v2/fc-themes/' . $resolvedTheme . '/theme.css',
-                'paletteCss' => '/skin/v2/fc-themes/' . $resolvedTheme . '/palette.css',
-            ];
-        }
-
-        $resolvedColor = is_string($color) && in_array($color, $validColors, true) ? $color : $validColors[0];
+        $resolvedColor = in_array($color, $validColors, true) ? $color : ($validColors[0] ?? '');
+        $base = '/skin/v2/fc-themes/' . $resolvedTheme;
 
         return [
             'theme' => $resolvedTheme,
             'color' => $resolvedColor,
-            'themeCss' => '/skin/v2/fc-themes/' . $resolvedTheme . '/theme.css',
-            'paletteCss' => '/skin/v2/fc-themes/' . $resolvedTheme . '/palettes/' . $resolvedColor . '.css',
+            'themeCss' => $base . '/theme.css',
+            'paletteCss' => $resolvedColor === '' ? $base . '/palette.css' : $base . '/palettes/' . $resolvedColor . '.css',
         ];
     }
 }

@@ -7,7 +7,7 @@ import { alertAction, confirmAction } from "./common/confirm-action";
 import { copyText } from "./common/copy-to-clipboard";
 import { applyFcLocale } from "./common/fc-locale";
 import { calendarPrintSettings, strictMonthOptions } from "./common/fc-strict-month";
-import { resolveFcTheme } from "./common/fc-theme";
+import { calendarView, resolveFcTheme } from "./common/fc-theme";
 import { escapeHtml } from "./utils/escape-html";
 
 // Source toggle handlers live outside initializeCalendar, so keep their print-state callbacks here.
@@ -630,10 +630,8 @@ function initializeCalendar() {
   const calendarSettings = window.CRM.calendarJSArgs;
   const userSettings = calendarSettings.userCalendarSettings || {};
   const isMobile = window.innerWidth < 768;
-  const systemDefaultView = isMobile ? calendarSettings.mobileDefaultView : calendarSettings.desktopDefaultView;
-  const initialView = userSettings.view || systemDefaultView;
-  const themeName = userSettings.theme || calendarSettings.theme;
-  const activeTheme = resolveFcTheme(themeName);
+  const initialView = userSettings.view || calendarView(calendarSettings);
+  const activeTheme = resolveFcTheme(calendarSettings.theme);
 
   // FullCalendar's "today" highlight is computed from `now`. Default `now` is
   // the actual current moment, but FC reads its date components in a way that
