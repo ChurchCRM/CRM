@@ -57,9 +57,18 @@ final class CashDenominations
      */
     public static function forChurch(): array
     {
+        return self::forCurrency(self::churchCurrencyCode());
+    }
+
+    /**
+     * The church's ISO 4217 currency code, derived from the configured currency
+     * symbol and church country; USD when the symbol names no known currency.
+     */
+    public static function churchCurrencyCode(): string
+    {
         $country = Countries::toISO(SystemConfig::getValue('sChurchCountry'));
 
-        return self::forCurrency(self::currencyCode(SystemConfig::getValue('sCurrencySymbol'), $country));
+        return self::currencyCode(SystemConfig::getValue('sCurrencySymbol'), $country);
     }
 
     /**

@@ -56,7 +56,28 @@ describe("Member records and follows a pledge in the Member Portal", () => {
         cy.get('#portal-pledge-lines select[name="fund"]').first().select(fundA.name);
         fillAmount(20);
         cy.get("#portal-pledge-schedule").select("Monthly");
-        cy.get("#portal-pledge-preview").invoke("text").should("match", /one gift on|\d+ gifts of/);
+        cy.window().then((win) => {
+            const { years: [year], today } = win.CRM.portalGiving;
+            const formatGiftDate = (iso) => {
+                const date = new Date(iso);
+                return new Intl.DateTimeFormat("en-US", {
+                    month: "short",
+                    day: "numeric",
+                    year: date.getUTCFullYear() === new Date().getFullYear() ? undefined : "numeric",
+                    timeZone: "UTC",
+                }).format(date);
+            };
+            const firstDay = formatGiftDate(year.startDate);
+            const lastDay = formatGiftDate(year.endDate);
+
+            cy.get("#portal-pledge-start").clear().type(year.endDate);
+            cy.get("#portal-pledge-preview").should("have.text", `$\u00a020.00 for ${year.label}: one gift on ${lastDay}`);
+
+            cy.get("#portal-pledge-start").clear().type(year.startDate);
+            cy.get("#portal-pledge-preview").should("have.text", `$\u00a0240.00 for ${year.label}: 12 gifts of $\u00a020.00, ${firstDay} to ${lastDay}`);
+
+            cy.get("#portal-pledge-start").clear().type(today);
+        });
         cy.get("#portal-pledge-save").click();
 
         card().should("contain", "You").and("contain", "Monthly").find('[data-cy="pledge-lines"]').should("contain", "20.00");

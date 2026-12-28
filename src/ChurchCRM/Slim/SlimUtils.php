@@ -7,6 +7,7 @@ use ChurchCRM\Service\SystemService;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\TransactionConflict;
 use Exception;
+use Monolog\Level;
 use Propel\Runtime\Exception\PropelException;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -160,7 +161,7 @@ class SlimUtils
             // not failures: log them at info, matching the MVC error handler,
             // so they stay out of the error stream.
             if ($status >= 500) {
-                $logger->error($msg, $logContext);
+                $logger->error('API request failed', ['response' => $msg] + $logContext);
             } else {
                 $logger->info($msg, $logContext);
             }
@@ -294,11 +295,7 @@ class SlimUtils
                 'ip' => $request->getServerParams()['REMOTE_ADDR'] ?? 'unknown',
                 'user_agent' => $request->getHeaderLine('User-Agent')
             ];
-            if ($statusCode >= 500) {
-                $logger->error('Uncaught exception: ' . $exception->getMessage(), $requestContext);
-            } else {
-                $logger->info('Uncaught exception: ' . $exception->getMessage(), $requestContext);
-            }
+            $logger->log($statusCode >= 500 ? Level::Error : Level::Info, 'Uncaught exception', $requestContext);
 
             $response = new Psr7Response();
 

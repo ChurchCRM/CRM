@@ -24,7 +24,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
  *     @OA\RequestBody(required=true,
  *         @OA\JsonContent(
  *             @OA\Property(property="target", type="string", enum={"upgrade", "release_notes"}),
- *             @OA\Property(property="version", type="string", example="7.9.1", description="Version shown in the rendered notice")
+ *             @OA\Property(property="version", type="string", example="7.9.1", description="Version shown in the rendered notice, in x.y.z format. Omit to use the cached update version.")
  *         )
  *     ),
  *     @OA\Response(response=200, description="Recorded"),
@@ -44,11 +44,12 @@ $app->post('/update-notice/click', function (Request $request, Response $respons
         return SlimUtils::renderErrorJSON($response, 'Upgrade is available to administrators only', [], 403);
     }
 
-    $version = $body['version'] ?? null;
-    if ($version !== null && (!is_string($version) || preg_match('/^\d+\.\d+\.\d+$/', $version) !== 1)) {
-        return SlimUtils::renderErrorJSON($response, 'Invalid version', [], 400);
-    }
-    if ($version === null) {
+    if (array_key_exists('version', $body)) {
+        $version = $body['version'];
+        if (!is_string($version) || preg_match('/\A\d+\.\d+\.\d+\z/', $version) !== 1) {
+            return SlimUtils::renderErrorJSON($response, 'Invalid version', [], 400);
+        }
+    } else {
         $update = ChurchCRMReleaseManager::getCachedUpdate();
         $version = $update === null ? null : $update->MAJOR . '.' . $update->MINOR . '.' . $update->PATCH;
     }

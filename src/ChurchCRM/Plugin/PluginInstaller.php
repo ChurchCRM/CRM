@@ -741,13 +741,18 @@ HTACCESS;
             @unlink($tmp);
             throw new \RuntimeException('Plugin zip exceeds the ' . self::MAX_ZIP_BYTES . ' byte download limit.');
         }
-        if ($ok === false || $errno !== 0) {
+        $transportFailed = $ok === false || $errno !== 0;
+        if ($transportFailed || $httpCode < 200 || $httpCode >= 300) {
             @unlink($tmp);
-            throw new \RuntimeException('Plugin download failed.');
-        }
-        if ($httpCode < 200 || $httpCode >= 300) {
-            @unlink($tmp);
-            throw new \RuntimeException('Plugin download failed.');
+            LoggerUtils::getAppLogger()->warning('Plugin download failed', [
+                'httpStatus' => $httpCode,
+                'curlErrno' => $errno,
+                'curlError' => $error,
+            ]);
+            $reason = $transportFailed
+                ? sprintf('cURL error %d (%s)', $errno, $error)
+                : sprintf('HTTP %d', $httpCode);
+            throw new \RuntimeException(sprintf('Plugin download failed (%s).', $reason));
         }
 
         return $tmp;
@@ -844,7 +849,7 @@ HTACCESS;
         try {
             $manifest = json_decode((string) file_get_contents($manifestPath), true, 32);
         } catch (\Throwable $e) {
-            throw new \RuntimeException('Plugin manifest is not valid JSON: ' . $e->getMessage());
+            throw new \RuntimeException('Plugin manifest is not valid JSON: ' . $e->getMessage(), previous: $e);
         }
 
         if (!is_array($manifest)) {
@@ -944,7 +949,7 @@ HTACCESS;
             throw new \RuntimeException('Zip entry is a hidden file: ' . $name);
         }
 
-        $ext = strtolower((string) pathinfo($basename, PATHINFO_EXTENSION));
+        $ext = strtolower(pathinfo($basename, PATHINFO_EXTENSION));
         if ($ext === '') {
             // Allow extension-less LICENSE / README / Makefile style files.
             if (in_array(strtoupper($basename), ['LICENSE', 'README', 'CHANGELOG', 'NOTICE'], true)) {

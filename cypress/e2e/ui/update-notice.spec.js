@@ -75,6 +75,8 @@ describe("Update notice click API", () => {
         );
         cy.makePrivateAdminAPICall("POST", "/api/update-notice/click", { target: "upgrade", version: "latest" }, 400);
         cy.makePrivateAdminAPICall("POST", "/api/update-notice/click", { target: "upgrade", version: 99 }, 400);
+        cy.makePrivateAdminAPICall("POST", "/api/update-notice/click", { target: "upgrade", version: "98.0.0\n" }, 400);
+        cy.makePrivateAdminAPICall("POST", "/api/update-notice/click", { target: "upgrade", version: null }, 400);
     });
 });
 

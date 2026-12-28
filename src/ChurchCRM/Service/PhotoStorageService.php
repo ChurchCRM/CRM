@@ -6,6 +6,7 @@ use ChurchCRM\dto\Photo;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\Utils\FileSystemUtils;
 use ChurchCRM\Utils\ImageSupportUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use FilesystemIterator;
@@ -15,6 +16,31 @@ use UnexpectedValueException;
 
 final class PhotoStorageService
 {
+    /**
+     * Empties the person and family photo folders, including the lowercase ones older versions wrote.
+     * The folders and their dotfiles stay: .htaccess blocks direct access, and a folder can be a mount or a symlink.
+     */
+    public static function deleteAll(): void
+    {
+        $logger = LoggerUtils::getAppLogger();
+
+        foreach (['Person', 'person', 'Family', 'family'] as $name) {
+            $directory = SystemURLs::getImagesRoot() . '/' . $name;
+            foreach (is_dir($directory) ? (scandir($directory) ?: []) : [] as $entry) {
+                if (str_starts_with($entry, '.')) {
+                    continue;
+                }
+                $path = $directory . '/' . $entry;
+                if (is_dir($path) && !is_link($path)) {
+                    FileSystemUtils::recursiveRemoveDirectory($path);
+                } elseif (!@unlink($path)) {
+                    $logger->warning('Could not delete a photo', ['file' => $name . '/' . $entry]);
+                }
+            }
+        }
+        $logger->info('Cleared the person and family photo folders');
+    }
+
     public static function removeUnreferencedGuidPhotos(): void
     {
         $logger = LoggerUtils::getAppLogger();

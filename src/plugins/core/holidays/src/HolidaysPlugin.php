@@ -75,7 +75,7 @@ class HolidaysPlugin extends AbstractPlugin
     public function registerSystemCalendars(array $calendars): array
     {
         $countries = $this->getConfiguredCountries();
-        if (empty($countries)) {
+        if ($countries === []) {
             return $calendars;
         }
 

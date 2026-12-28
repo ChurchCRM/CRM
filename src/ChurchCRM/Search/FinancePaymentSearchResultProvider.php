@@ -25,7 +25,7 @@ class FinancePaymentSearchResultProvider extends BaseSearchResultProvider
         if (AuthenticationManager::getCurrentUser()->isFinanceEnabled()) {
             if (SystemConfig::getBooleanValue('bSearchIncludePayments')) {
                 $this->addSearchResults($this->getPaymentSearchResults($SearchQuery));
-                if (count(explode('-', $SearchQuery)) == 2) {
+                if (count(explode('-', $SearchQuery)) === 2) {
                     $range = explode('-', $SearchQuery);
                     $this->addSearchResults($this->getPaymentsWithValuesInRange((int) $range[0], (int) $range[1]));
                 }
@@ -63,7 +63,7 @@ class FinancePaymentSearchResultProvider extends BaseSearchResultProvider
                 }
             }
         } catch (\Exception $e) {
-            LoggerUtils::getAppLogger()->warning($e->getMessage());
+            LoggerUtils::getAppLogger()->warning('Payment search failed', ['exception' => $e]);
         }
 
         return array_slice($searchResults, 0, SystemConfig::getIntValue('bSearchIncludePaymentsMax')); // since Propel ORM won't handle limit() nicely, do it in PHP
@@ -93,7 +93,7 @@ class FinancePaymentSearchResultProvider extends BaseSearchResultProvider
                 }
             }
         } catch (\Exception $e) {
-            LoggerUtils::getAppLogger()->warning($e->getMessage());
+            LoggerUtils::getAppLogger()->warning('Payment search failed', ['exception' => $e]);
         }
 
         return $searchResults;
