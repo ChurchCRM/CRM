@@ -2,6 +2,9 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\EmailLogQuery;
 use ChurchCRM\model\ChurchCRM\EventAttendQuery;
@@ -22,13 +25,15 @@ use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
+use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserQuery;
+use ChurchCRM\model\ChurchCRM\VolunteerSchedule;
 use ChurchCRM\model\ChurchCRM\VolunteerScheduleQuery;
+use ChurchCRM\model\ChurchCRM\VolunteerTeam;
 use ChurchCRM\model\ChurchCRM\VolunteerTeamQuery;
-use ChurchCRM\Authentication\AuthenticationManager;
-use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
+use ChurchCRM\Volunteer\Service\VolunteerAuthorizationService;
 use DomainException;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\ActiveQuery\ModelCriteria;
@@ -555,8 +560,20 @@ final class ImportBatchService
         $details = [];
         $batchIds = [];
         // The page is for administrators, who do not all have Finance access.
-        $canSeeGiving = AuthenticationManager::getCurrentUser()->isFinanceEnabled();
+        $currentUser = AuthenticationManager::getCurrentUser();
+        $canSeeGiving = $currentUser->isFinanceEnabled();
         $givingHelp = gettext('Ask someone with Finance permission to open these records.');
+        // Each kind of record follows the gate of the page it links to.
+        $denied = array_filter([
+            'gift' => $canSeeGiving ? null : $givingHelp,
+            'event' => $currentUser->canViewEvents() ? null : gettext('Ask someone with access to Events to open these records.'),
+            'audience' => $currentUser->canViewEvents() ? null : gettext('Ask someone with access to Events to open these records.'),
+            'eventType' => $currentUser->canManageEvents() ? null : gettext('Ask someone with Add Event permission to open these records.'),
+            'fundraiser' => SystemConfig::getBooleanValue('bEnabledFundraiser') && $currentUser->isManageFundraisersEnabled()
+                ? null
+                : gettext('Ask someone with access to Fundraisers to open these records.'),
+        ]);
+        $ministryHelp = gettext('Ask someone with access to these ministries to open these records.');
         // Several rows can stand for one record: fund splits of a gift, or one event matched twice.
         $identity = ['gift' => 'GroupKey', 'event' => 'Id', 'audience' => 'EventId'];
         foreach (self::blockerChecks($records, $id) as $check) {
@@ -579,8 +596,12 @@ final class ImportBatchService
 
                     continue;
                 }
-                $total += (clone $query)->count($connection);
-                array_push($rows, ...$query->limit(self::MAX_BLOCKER_ITEMS)->find($connection)->getData());
+                // Ministry access is decided per record, so it is filtered below, before the limit.
+                if ($type !== 'ministry') {
+                    $query->limit(self::MAX_BLOCKER_ITEMS);
+                }
+                $total += (clone $query)->limit(-1)->count($connection);
+                array_push($rows, ...$query->find($connection)->getData());
             }
             if (isset($identity[$type])) {
                 $keys = array_values(array_unique($keys));
@@ -597,16 +618,26 @@ final class ImportBatchService
             if ($total === 0) {
                 continue;
             }
-            $hidden = $type === 'gift' && !$canSeeGiving;
+            $help = $denied[$type] ?? null;
+            $hidden = $help !== null;
+            if ($type === 'ministry') {
+                $visible = self::manageableByMinistryAccess($rows, $currentUser);
+                $hidden = $visible === [];
+                $help = count($visible) < count($rows) ? $ministryHelp : null;
+                $total = count($visible);
+                $rows = array_slice($visible, 0, self::MAX_BLOCKER_ITEMS);
+            }
             $items = $hidden ? [] : self::blockerItems($type, $rows, $connection);
             $details[] = [
-                'label' => $type === 'fundraiser'
-                    ? sprintf($check['label'], implode(', ', array_column($items, 'name')))
-                    : $check['label'],
+                'label' => match (true) {
+                    $type !== 'fundraiser' => $check['label'],
+                    $hidden => gettext('fundraisers that use these funds'),
+                    default => sprintf($check['label'], implode(', ', array_column($items, 'name'))),
+                },
                 'items' => $items,
                 'total' => $hidden ? 0 : $total,
                 'help' => match (true) {
-                    $hidden => $givingHelp,
+                    $help !== null => $help,
                     $type === 'email' => gettext('These emails are waiting to be sent or are being sent. Remove the batch after they have gone out. Emails that were already sent do not block removal.'),
                     default => null,
                 },
@@ -644,6 +675,25 @@ final class ImportBatchService
         }
 
         return ['records' => $details, 'batches' => $batches];
+    }
+
+    /**
+     * The volunteer schedules and teams this user may open: the Ministries pages' coordinator
+     * gate, then the record's own ministry or team scope.
+     *
+     * @param list<VolunteerSchedule|VolunteerTeam> $rows
+     * @return list<VolunteerSchedule|VolunteerTeam>
+     */
+    private static function manageableByMinistryAccess(array $rows, User $user): array
+    {
+        if (!$user->isVolunteerCoordinatorEnabled()) {
+            return [];
+        }
+        $authorization = new VolunteerAuthorizationService();
+
+        return array_values(array_filter($rows, static fn ($row): bool => $row instanceof VolunteerSchedule
+            ? $authorization->canManageSchedule($user, $row)
+            : $authorization->canManageTeam($user, (int) $row->getId())));
     }
 
     /**

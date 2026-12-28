@@ -42,6 +42,8 @@ try {
     SystemConfig::init();
 
     $provider = new class () implements IAuthenticationProvider {
+        public ?User $user = null;
+
         public function authenticate(AuthenticationRequest $AuthenticationRequest): AuthenticationResult
         {
             return new AuthenticationResult();
@@ -54,7 +56,7 @@ try {
 
         public function getCurrentUser(): ?User
         {
-            return (new User())->setPersonId(1)->setAdmin(true);
+            return $this->user ??= (new User())->setPersonId(1)->setAdmin(true);
         }
 
         public function endSession(): void
@@ -113,6 +115,44 @@ try {
     Assert::same(0, $pledges['total']);
     Assert::contains('Finance permission', $pledges['help']);
     Assert::count(1, $found['events that list these people as a contact']['items']);
+
+    // Events, event types and fundraisers follow their own module and permission gates.
+    $db->exec("INSERT INTO import_batch (id, source_file, created_at) VALUES (9, 'groups.csv', NOW())");
+    $db->exec("INSERT INTO group_grp (grp_ID, grp_Name, import_batch_id) VALUES (60, 'Choir', 9)");
+    $db->exec("INSERT INTO event_types (type_id, type_name, type_grpid) VALUES (70, 'Rehearsal', 60)");
+    $db->exec("INSERT INTO event_audience (event_id, group_id) VALUES (5, 60)");
+    $db->exec("INSERT INTO volunteer_ministry_vmin (vmin_ID, vmin_Name, vmin_CreatedDate) VALUES (80, 'Music', NOW())");
+    $db->exec("INSERT INTO volunteer_team_vtem (vtem_ID, vtem_vmin_ID, vtem_Name, vtem_grp_ID) VALUES (90, 80, 'Singers', 60)");
+
+    $groups = static function (): array {
+        $found = [];
+        foreach ((new ImportBatchService())->verification(9)['blockers']['records'] as $blocker) {
+            $found[$blocker['label']] = $blocker;
+        }
+
+        return $found;
+    };
+    $assertHidden = static function (array $blocker, string $help): void {
+        Assert::same([], $blocker['items']);
+        Assert::same(0, $blocker['total']);
+        Assert::contains($help, $blocker['help']);
+    };
+
+    SystemConfig::setValue('bEnabledEvents', '1');
+    $found = $groups();
+    Assert::count(1, $found['event audiences for these groups']['items']);
+    Assert::count(1, $found['event types linked to these groups']['items']);
+    Assert::count(1, $found['volunteer teams for these groups']['items']);
+
+    SystemConfig::setValue('bEnabledEvents', '0');
+    $found = $groups();
+    $assertHidden($found['event audiences for these groups'], 'access to Events');
+    $assertHidden($found['event types linked to these groups'], 'Add Event permission');
+    $assertHidden($records()['events that list these people as a contact'], 'access to Events');
+
+    // Someone without Ministries access learns that a team blocks removal, and nothing about it.
+    $provider->user = (new User())->setPersonId(2)->setAdmin(false);
+    $assertHidden($groups()['volunteer teams for these groups'], 'access to these ministries');
 } finally {
     unset($_SESSION['AuthenticationProvider']);
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");
