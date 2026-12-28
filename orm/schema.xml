@@ -2622,11 +2622,11 @@
             <reference local="lcr_lct_ID" foreign="lct_ID"/>
         </foreign-key>
         <foreign-key foreignTable="person_per" name="LifecycleRecordPerson" phpName="Person"
-                     refPhpName="LifecycleRecord" onDelete="cascade">
+                     refPhpName="LifecycleRecord" onDelete="restrict">
             <reference local="lcr_per_ID" foreign="per_ID"/>
         </foreign-key>
         <foreign-key foreignTable="person_per" name="LifecycleRecordPartner" phpName="Partner"
-                     refPhpName="LifecycleRecordAsPartner" onDelete="setnull">
+                     refPhpName="LifecycleRecordAsPartner" onDelete="restrict">
             <reference local="lcr_partner_per_ID" foreign="per_ID"/>
         </foreign-key>
         <foreign-key foreignTable="person_per" name="LifecycleRecordOfficiant" phpName="Officiant"

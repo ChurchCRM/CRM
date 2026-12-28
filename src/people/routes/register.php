@@ -2,6 +2,7 @@
 
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\LifecycleRegisterService;
+use ChurchCRM\Slim\Middleware\Request\Auth\EditRecordsRoleAuthMiddleware;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -58,4 +59,4 @@ $app->get('/register', function (Request $request, Response $response): Response
         'tiles'              => $service->countsForYear($year),
         'rows'               => $service->register($year, $typeId),
     ]);
-});
+})->add(EditRecordsRoleAuthMiddleware::class);

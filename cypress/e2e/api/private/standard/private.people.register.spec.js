@@ -115,4 +115,11 @@ describe("API - church register entries on people", () => {
         });
         family().its("Weddingdate").should("match", /^2019-06-15/);
     });
+
+    it("lets staff without Edit Records read the register but not change it", () => {
+        cy.makePrivatePlainAuthAPICall("GET", `/api/person/${headId}/register`, null, 200);
+        cy.makePrivatePlainAuthAPICall("POST", `/api/person/${headId}/register`, { typeId: BAPTISM, date: "2019-04-21" }, 403);
+        cy.makePrivatePlainAuthAPICall("PUT", `/api/person/${headId}/register/1`, { typeId: BAPTISM, date: "2019-04-21" }, 403);
+        cy.makePrivatePlainAuthAPICall("DELETE", `/api/person/${headId}/register/1`, null, 403);
+    });
 });

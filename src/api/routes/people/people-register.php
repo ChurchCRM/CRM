@@ -6,6 +6,7 @@ use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\Service\LifecycleRegisterService;
 use ChurchCRM\Slim\Middleware\Api\PersonMiddleware;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
+use ChurchCRM\Slim\Middleware\Request\Auth\EditRecordsRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -59,7 +60,8 @@ function registerPayload(LifecycleRegisterService $service, Person $person, arra
  *         @OA\Property(property="remarks", type="string", maxLength=1000)
  *     )),
  *     @OA\Response(response=201, description="The person's entries after the change, with notices"),
- *     @OA\Response(response=400, description="Invalid type, date, partner or field length")
+ *     @OA\Response(response=400, description="Invalid type, date, partner or field length"),
+ *     @OA\Response(response=403, description="Edit Records permission required")
  * )
  * @OA\Put(
  *     path="/person/{personId}/register/{entryId}",
@@ -71,6 +73,7 @@ function registerPayload(LifecycleRegisterService $service, Person $person, arra
  *     @OA\Parameter(name="entryId", in="path", required=true, @OA\Schema(type="integer")),
  *     @OA\Response(response=200, description="The person's entries after the change, with notices"),
  *     @OA\Response(response=400, description="Invalid input"),
+ *     @OA\Response(response=403, description="Edit Records permission required"),
  *     @OA\Response(response=404, description="Entry not found on this person")
  * )
  * @OA\Delete(
@@ -82,6 +85,7 @@ function registerPayload(LifecycleRegisterService $service, Person $person, arra
  *     @OA\Parameter(name="personId", in="path", required=true, @OA\Schema(type="integer")),
  *     @OA\Parameter(name="entryId", in="path", required=true, @OA\Schema(type="integer")),
  *     @OA\Response(response=200, description="The person's entries after the change"),
+ *     @OA\Response(response=403, description="Edit Records permission required"),
  *     @OA\Response(response=404, description="Entry not found on this person")
  * )
  */
@@ -101,7 +105,7 @@ $app->group('/person/{personId:[0-9]+}/register', function (RouteCollectorProxy 
         }
 
         return SlimUtils::renderJSON($response, registerPayload($service, $person, $notices), 201);
-    });
+    })->add(EditRecordsRoleAuthMiddleware::class);
 
     $group->put('/{entryId:[0-9]+}', function (Request $request, Response $response, array $args): Response {
         /** @var Person $person */
@@ -118,7 +122,7 @@ $app->group('/person/{personId:[0-9]+}/register', function (RouteCollectorProxy 
         }
 
         return SlimUtils::renderJSON($response, registerPayload($service, $person, $notices));
-    });
+    })->add(EditRecordsRoleAuthMiddleware::class);
 
     $group->delete('/{entryId:[0-9]+}', function (Request $request, Response $response, array $args): Response {
         /** @var Person $person */
@@ -131,5 +135,5 @@ $app->group('/person/{personId:[0-9]+}/register', function (RouteCollectorProxy 
         $service->remove($record);
 
         return SlimUtils::renderJSON($response, registerPayload($service, $person));
-    });
+    })->add(EditRecordsRoleAuthMiddleware::class);
 })->add(new CSRFMiddleware())->add(new PersonMiddleware());

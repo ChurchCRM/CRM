@@ -3,6 +3,7 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\Exceptions\RegisterEntryRefusedException;
+use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\LifecycleRecord;
 use ChurchCRM\model\ChurchCRM\LifecycleRecordQuery;
 use ChurchCRM\model\ChurchCRM\LifecycleType;
@@ -13,6 +14,8 @@ use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Connection\ConnectionInterface;
+use Propel\Runtime\Propel;
 
 /**
  * The church register: baptisms, marriages, funerals and other milestones
@@ -107,9 +110,8 @@ class LifecycleRegisterService
         $record->setDateEntered(DateTimeUtils::getNowDateTime());
         $record->setEnteredBy($actorId);
         $type = $this->apply($record, $person, $input);
-        $record->save();
 
-        return $this->afterSave($record, $type, $person);
+        return $this->save($record, $type, $person);
     }
 
     /**
@@ -123,9 +125,8 @@ class LifecycleRegisterService
         $type = $this->apply($record, $subject, $input);
         $record->setDateLastEdited(DateTimeUtils::getNowDateTime());
         $record->setEditedBy($actorId);
-        $record->save();
 
-        return $this->afterSave($record, $type, $subject);
+        return $this->save($record, $type, $subject);
     }
 
     /** The family wedding date and date deceased stay as they are. */
@@ -331,8 +332,28 @@ class LifecycleRegisterService
         return $person;
     }
 
-    /** @return list<array{type: string, message: string}> */
-    private function afterSave(LifecycleRecord $record, LifecycleType $type, ?Person $subject): array
+    /**
+     * The entry and the family wedding date commit together, so a failed family write leaves nothing to retry around.
+     *
+     * @return list<array{type: string, message: string}>
+     */
+    private function save(LifecycleRecord $record, LifecycleType $type, ?Person $subject): array
+    {
+        $connection = Propel::getWriteConnection(LifecycleRecordTableMap::DATABASE_NAME);
+
+        return $connection->transaction(function () use ($connection, $record, $type, $subject): array {
+            $record->save($connection);
+
+            return $this->afterSave($record, $type, $subject, $connection);
+        });
+    }
+
+    /**
+     * Reads the partners' families and the wedding date under a lock, so another save cannot change them mid-fill.
+     *
+     * @return list<array{type: string, message: string}>
+     */
+    private function afterSave(LifecycleRecord $record, LifecycleType $type, ?Person $subject, ConnectionInterface $connection): array
     {
         if ($subject === null) {
             return [];
@@ -347,20 +368,29 @@ class LifecycleRegisterService
             return [];
         }
 
-        $partner = $record->getPartnerPersonId() === null ? null : PersonQuery::create()->findPk((int) $record->getPartnerPersonId());
-        $family = $subject->getFamily();
-        if ($partner === null || $family === null || (int) $partner->getFamId() !== (int) $family->getId()) {
+        $partnerId = $record->getPartnerPersonId();
+        $familyIds = [];
+        if ($partnerId !== null) {
+            foreach ([(int) $subject->getId(), (int) $partnerId] as $personId) {
+                $familyIds[] = (int) PersonQuery::create()->select(['FamId'])->filterById($personId)->lockForUpdate()->findOne($connection);
+            }
+        }
+        $stored = count($familyIds) === 2 && $familyIds[0] > 0 && $familyIds[0] === $familyIds[1]
+            ? FamilyQuery::create()->select(['Id', 'Weddingdate'])->filterById($familyIds[0])->lockForUpdate()->findOne($connection)
+            : null;
+        if ($stored === null) {
             return [[
                 'type' => 'info',
                 'message' => gettext('The partners are not in the same family, so no family wedding date was changed.'),
             ]];
         }
+        $family = FamilyQuery::create()->findPk($familyIds[0], $connection);
 
         $entryDate = (string) $record->getDate('Y-m-d');
-        $familyDate = $family->getWeddingdate('Y-m-d');
-        if ($familyDate === null || $familyDate === '') {
+        $familyDate = (string) $stored['Weddingdate'];
+        if ($familyDate === '' || str_starts_with($familyDate, '0000')) {
             $family->setWeddingdate($entryDate);
-            $family->save();
+            $family->save($connection);
 
             return [[
                 'type' => 'success',

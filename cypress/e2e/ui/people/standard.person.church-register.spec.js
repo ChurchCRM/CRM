@@ -100,3 +100,21 @@ describe("Church secretary records a wedding in the register and prints the year
         entries(brideId).should("have.length", 0);
     });
 });
+
+describe("Church register without Edit Records", () => {
+    beforeEach(() => {
+        cy.clearCookies();
+        cy.visit("session/begin");
+        cy.get("input[name=User]").type("noperm.user");
+        cy.get("input[name=Password]").type("changeme{enter}");
+        cy.url({ timeout: 10000 }).should("not.include", "/session/begin");
+    });
+
+    it("refuses the register page and offers no way to add an entry", () => {
+        cy.visit("people/register");
+        cy.url().should("match", /\/v2\/access-denied\?role=EditRecords$/);
+        cy.visit("people/view/1");
+        cy.get("#register-card").should("exist");
+        cy.get("#register-add").should("not.exist");
+    });
+});

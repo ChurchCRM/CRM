@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -10,17 +11,21 @@ use ChurchCRM\Utils\InputUtils;
  * @var int $registerPersonId
  */
 ?>
+<?php $canEditRegister = AuthenticationManager::getCurrentUser()->isEditRecordsEnabled(); ?>
 <div class="card mb-3" id="register-card"
+     data-can-edit="<?= $canEditRegister ? '1' : '0' ?>"
      data-person-id="<?= (int) $registerPersonId ?>"
      data-csrf-token="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>"
      data-register-url="<?= SystemURLs::getRootPath() ?>/people/register">
     <div class="card-header d-flex align-items-center">
         <h3 class="card-title m-0"><i class="fa-solid fa-book-bible me-1"></i><?= gettext('Church Register') ?></h3>
+        <?php if ($canEditRegister) { ?>
         <div class="ms-auto">
             <button type="button" class="btn btn-sm btn-ghost-primary d-print-none" id="register-add">
                 <i class="fa-solid fa-plus me-1"></i><?= gettext('Add Entry') ?>
             </button>
         </div>
+        <?php } ?>
     </div>
     <div class="card-body">
         <div id="register-notices" aria-live="polite"></div>

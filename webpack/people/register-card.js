@@ -97,7 +97,7 @@ function initCard(card) {
           ${witnesses}
           ${remarks}
         </div>
-        <div class="text-nowrap d-print-none">
+        <div class="text-nowrap d-print-none${card.dataset.canEdit === "1" ? "" : " d-none"}">
           <button type="button" class="btn btn-sm btn-ghost-secondary register-entry-edit" data-id="${entry.id}" title="${edit}" aria-label="${edit}"><i class="fa-solid fa-pen"></i></button>
           <button type="button" class="btn btn-sm btn-ghost-danger register-entry-remove" data-id="${entry.id}" title="${remove}" aria-label="${remove}"><i class="fa-solid fa-trash"></i></button>
         </div>
@@ -204,7 +204,7 @@ function initCard(card) {
     }
   }
 
-  card.querySelector("#register-add").addEventListener("click", () => openForm());
+  card.querySelector("#register-add")?.addEventListener("click", () => openForm());
   typeSelect.addEventListener("change", syncKind);
 
   form.addEventListener("submit", async (event) => {

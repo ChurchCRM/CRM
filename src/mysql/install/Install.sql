@@ -1976,9 +1976,9 @@ CREATE TABLE `lifecycle_record_lcr` (
   CONSTRAINT `fk_lcr_type` FOREIGN KEY (`lcr_lct_ID`)
       REFERENCES `lifecycle_type_lct` (`lct_ID`) ON DELETE RESTRICT,
   CONSTRAINT `fk_lcr_person` FOREIGN KEY (`lcr_per_ID`)
-      REFERENCES `person_per` (`per_ID`) ON DELETE CASCADE,
+      REFERENCES `person_per` (`per_ID`) ON DELETE RESTRICT,
   CONSTRAINT `fk_lcr_partner` FOREIGN KEY (`lcr_partner_per_ID`)
-      REFERENCES `person_per` (`per_ID`) ON DELETE SET NULL,
+      REFERENCES `person_per` (`per_ID`) ON DELETE RESTRICT,
   CONSTRAINT `fk_lcr_officiant` FOREIGN KEY (`lcr_officiant_per_ID`)
       REFERENCES `person_per` (`per_ID`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
