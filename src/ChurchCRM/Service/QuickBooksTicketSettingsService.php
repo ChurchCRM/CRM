@@ -9,7 +9,7 @@ use ChurchCRM\dto\SystemConfig;
  */
 class QuickBooksTicketSettingsService
 {
-    private const MAX_MM = 1000;
+    private const int MAX_MM = 1000;
 
     /** Field name => path inside the stored JSON. */
     public const FIELDS = [

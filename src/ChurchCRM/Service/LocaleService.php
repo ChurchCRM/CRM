@@ -18,9 +18,9 @@ class LocaleService
 {
     public const DEFAULT_LOCALE = 'en_US';
 
-    private const LANGUAGE_ALIASES = ['fil' => 'tl', 'iw' => 'he', 'no' => 'nb'];
+    private const array LANGUAGE_ALIASES = ['fil' => 'tl', 'iw' => 'he', 'no' => 'nb'];
 
-    private const TRADITIONAL_CHINESE_REGIONS = ['tw', 'hk', 'mo'];
+    private const array TRADITIONAL_CHINESE_REGIONS = ['tw', 'hk', 'mo'];
 
     /**
      * Resolve the document root even when SystemURLs has not been
@@ -189,7 +189,7 @@ class LocaleService
         $supportedLocales ??= self::getSupportedLocales();
         $availableLocales = self::getAvailableSystemLocales();
 
-        $availableNormalized = array_map(static function ($locale) {
+        $availableNormalized = array_map(static function (string $locale) {
             return preg_replace('/(\.[^.]*)?(@.*)?$/', '', $locale);
         }, $availableLocales);
         $availableNormalized = array_unique($availableNormalized);

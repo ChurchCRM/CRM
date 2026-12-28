@@ -37,14 +37,14 @@ describe("Issue #7864 - Advanced Deposit Report Summary Data Fund Totals", () =>
             cy.contains("Deposit Reports").should("be.visible");
 
             // CRITICAL: Select "Summary Data" report type (this is where the bug occurred)
-            cy.get("input[name='detail_level'][value='summary']").check({ force: true });
+            cy.get("input[name='detail_level'][value='summary']").check();
 
             // Configure CSV output (easier to parse than PDF)
-            cy.get("input[name='output'][value='csv']").check({ force: true });
+            cy.get("input[name='output'][value='csv']").check();
 
             // Set broad date range to capture all test data with multiple funds
-            cy.get("input[name='DateStart']").clear({ force: true }).type("2018-01-01", { force: true });
-            cy.get("input[name='DateEnd']").clear({ force: true }).type(getTodayDate(), { force: true });
+            cy.get("input[name='DateStart']").clear().type("2018-01-01");
+            cy.get("input[name='DateEnd']").clear().type(getTodayDate());
 
             // Intercept the CSV download
             cy.intercept("POST", "**/finance/reports/deposits/download").as("csvDownload");
@@ -136,14 +136,14 @@ describe("Issue #7864 - Advanced Deposit Report Summary Data Fund Totals", () =>
             cy.get("#depositAdvancedSettings > summary").click();
 
             // Summary Data report type
-            cy.get("input[name='detail_level'][value='summary']").check({ force: true });
+            cy.get("input[name='detail_level'][value='summary']").check();
             
             // Sort by deposit
-            cy.get("input[name='sort'][value='deposit']").check({ force: true });
+            cy.get("input[name='sort'][value='deposit']").check();
             
-            cy.get("input[name='output'][value='csv']").check({ force: true });
-            cy.get("input[name='DateStart']").clear({ force: true }).type("2018-01-01", { force: true });
-            cy.get("input[name='DateEnd']").clear({ force: true }).type(getTodayDate(), { force: true });
+            cy.get("input[name='output'][value='csv']").check();
+            cy.get("input[name='DateStart']").clear().type("2018-01-01");
+            cy.get("input[name='DateEnd']").clear().type(getTodayDate());
 
             cy.intercept("POST", "**/finance/reports/deposits/download").as("reportGeneration");
             cy.get("#createReport").click();
@@ -163,14 +163,14 @@ describe("Issue #7864 - Advanced Deposit Report Summary Data Fund Totals", () =>
             cy.get("#depositAdvancedSettings > summary").click();
 
             // Summary Data report type
-            cy.get("input[name='detail_level'][value='summary']").check({ force: true });
+            cy.get("input[name='detail_level'][value='summary']").check();
             
             // Sort by fund (this path should also correctly preserve fund names)
-            cy.get("input[name='sort'][value='fund']").check({ force: true });
+            cy.get("input[name='sort'][value='fund']").check();
             
-            cy.get("input[name='output'][value='csv']").check({ force: true });
-            cy.get("input[name='DateStart']").clear({ force: true }).type("2018-01-01", { force: true });
-            cy.get("input[name='DateEnd']").clear({ force: true }).type(getTodayDate(), { force: true });
+            cy.get("input[name='output'][value='csv']").check();
+            cy.get("input[name='DateStart']").clear().type("2018-01-01");
+            cy.get("input[name='DateEnd']").clear().type(getTodayDate());
 
             cy.intercept("POST", "**/finance/reports/deposits/download").as("reportGeneration");
             cy.get("#createReport").click();
@@ -190,14 +190,14 @@ describe("Issue #7864 - Advanced Deposit Report Summary Data Fund Totals", () =>
             cy.get("#depositAdvancedSettings > summary").click();
 
             // Summary Data report type
-            cy.get("input[name='detail_level'][value='summary']").check({ force: true });
+            cy.get("input[name='detail_level'][value='summary']").check();
             
             // Sort by family (this path should also correctly preserve fund names)
-            cy.get("input[name='sort'][value='family']").check({ force: true });
+            cy.get("input[name='sort'][value='family']").check();
             
-            cy.get("input[name='output'][value='csv']").check({ force: true });
-            cy.get("input[name='DateStart']").clear({ force: true }).type("2018-01-01", { force: true });
-            cy.get("input[name='DateEnd']").clear({ force: true }).type(getTodayDate(), { force: true });
+            cy.get("input[name='output'][value='csv']").check();
+            cy.get("input[name='DateStart']").clear().type("2018-01-01");
+            cy.get("input[name='DateEnd']").clear().type(getTodayDate());
 
             cy.intercept("POST", "**/finance/reports/deposits/download").as("reportGeneration");
             cy.get("#createReport").click();
@@ -219,10 +219,10 @@ describe("Issue #7864 - Advanced Deposit Report Summary Data Fund Totals", () =>
             cy.visit("/finance/reports/deposits");
             cy.get("#depositAdvancedSettings > summary").click();
 
-            cy.get("input[name='detail_level'][value='summary']").check({ force: true });
-            cy.get("input[name='output'][value='csv']").check({ force: true });
-            cy.get("input[name='DateStart']").clear({ force: true }).type("2018-01-01", { force: true });
-            cy.get("input[name='DateEnd']").clear({ force: true }).type(getTodayDate(), { force: true });
+            cy.get("input[name='detail_level'][value='summary']").check();
+            cy.get("input[name='output'][value='csv']").check();
+            cy.get("input[name='DateStart']").clear().type("2018-01-01");
+            cy.get("input[name='DateEnd']").clear().type(getTodayDate());
 
             cy.intercept("POST", "**/finance/reports/deposits/download").as("summaryReport");
             cy.get("#createReport").click();
@@ -238,10 +238,10 @@ describe("Issue #7864 - Advanced Deposit Report Summary Data Fund Totals", () =>
                 cy.visit("/finance/reports/deposits");
                 cy.get("#depositAdvancedSettings > summary").click();
 
-                cy.get("input[name='detail_level'][value='detail']").check({ force: true });
-                cy.get("input[name='output'][value='csv']").check({ force: true });
-                cy.get("input[name='DateStart']").clear({ force: true }).type("2018-01-01", { force: true });
-                cy.get("input[name='DateEnd']").clear({ force: true }).type(getTodayDate(), { force: true });
+                cy.get("input[name='detail_level'][value='detail']").check();
+                cy.get("input[name='output'][value='csv']").check();
+                cy.get("input[name='DateStart']").clear().type("2018-01-01");
+                cy.get("input[name='DateEnd']").clear().type(getTodayDate());
 
                 cy.intercept("POST", "**/finance/reports/deposits/download").as("detailReport");
                 cy.get("#createReport").click();

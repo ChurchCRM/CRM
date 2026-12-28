@@ -85,9 +85,27 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
         cy.get('#setupChoiceImport a[href$="/admin/import"]').should("be.visible");
     });
 
-    it("links the people and finance practice files from the import page", () => {
+    it("helps an admin prepare migration files in order before starting an import", () => {
         cy.adminRequestLogin();
         cy.visit("/admin/import");
+        cy.get('[aria-labelledby="importPlan"] ol a').then(($steps) => {
+            expect(Array.from($steps, (step) => step.hash)).to.deep.equal(["#importSpreadsheet", "#importRosters", "#importFinance"]);
+        });
+        cy.contains("Keep a separate copy of your attendance history. This screen cannot import it.").should("be.visible");
+        const guides = [
+            ["planning-center", "Start Export", "member list", "By Donation"],
+            ["breeze", "Manage Account", "Open the tag", "Contributions"],
+            ["churchtrac", "Export to CSV", "Group Reports", "Category Detail by Date"],
+            ["church-community-builder", "Export Individuals", "Export All Groups", "Transaction Detail"],
+        ];
+        for (const [source, people, roster, giving] of guides) {
+            cy.get("#import-source").select(source);
+            cy.get("#import-source-guide [data-source]:visible")
+                .should("have.length", 1)
+                .and("contain.text", people)
+                .and("contain.text", roster)
+                .and("contain.text", giving);
+        }
         ["people", "giving-detail", "pledges"].forEach((file) => {
             cy.get(`#importSources a[href$="/admin/demo/import-pack/${file}.csv"]`).should("be.visible");
             cy.request(absoluteUrl(`/admin/demo/import-pack/${file}.csv`)).its("status").should("eq", 200);

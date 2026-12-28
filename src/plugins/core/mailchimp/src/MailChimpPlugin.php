@@ -236,7 +236,7 @@ class MailChimpPlugin extends AbstractPlugin
 
             $accountInfo = $service->getAccountInfo();
 
-            if (empty($accountInfo)) {
+            if ($accountInfo === []) {
                 return [
                     'success' => false,
                     'message' => gettext('Could not connect to MailChimp. Please check your API key.'),
@@ -252,7 +252,7 @@ class MailChimpPlugin extends AbstractPlugin
                 ),
                 'details' => $accountInfo,
             ];
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             return [
                 'success' => false,
                 'message' => gettext('MailChimp connection failed.'),

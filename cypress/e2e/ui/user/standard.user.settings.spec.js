@@ -222,4 +222,44 @@ describe("Standard User Settings Page", () => {
         cy.get("#tablePageLength").select("10");
         cy.wait("@resetTableSize");
     });
+
+    it("Shows the saved page length in a table dropdown", () => {
+        cy.setupAdminSession();
+        cy.intercept("POST", "**/api/user/*/setting/ui.table.size").as("saveSize");
+
+        for (const size of ["5", "15", "10"]) {
+            cy.visit("/account");
+            cy.get('#settingsNav a[href="#tab-appearance"]').click();
+            cy.get("#tablePageLength").then(($select) => {
+                if ($select.val() !== size) {
+                    cy.wrap($select).select(size);
+                    cy.wait("@saveSize");
+                }
+            });
+            cy.visit("/admin/system/users");
+            cy.get(".dt-length select").should("have.value", size);
+        }
+    });
+
+    it("Reads an old saved page length the same way in My Account and tables", () => {
+        cy.setupAdminSession();
+        const save = (value) =>
+            cy.window().then((win) =>
+                cy.request({
+                    method: "POST",
+                    url: `/api/user/${win.CRM.userId}/setting/ui.table.size`,
+                    body: { value },
+                }),
+            );
+
+        cy.visit("/account");
+        for (const [saved, shown] of [["05", "5"], ["0", "10"], ["-2", "10"]]) {
+            save(saved);
+            cy.visit("/account");
+            cy.get("#tablePageLength").should("have.value", shown);
+            cy.visit("/admin/system/users");
+            cy.get(".dt-length select").should("have.value", shown);
+        }
+        save("10");
+    });
 });
