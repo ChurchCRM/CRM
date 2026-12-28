@@ -288,9 +288,19 @@ $app->group('/families', function (RouteCollectorProxy $group): void {
             $familyId    = isset($queryParams['familyId']) && $queryParams['familyId'] !== ''
                 ? (int) $queryParams['familyId']
                 : null;
+    $rawGroups = $queryParams['groupIds'] ?? [];
+    if (is_string($rawGroups)) {
+        $rawGroups = explode(',', $rawGroups);
+    }
+    $groupIds = array_values(array_filter(array_map('intval', (array) $rawGroups), fn (int $id): bool => $id > 0));
+    $groupIds = $groupIds !== [] ? $groupIds : null;
+    $cartIds = !empty($queryParams['cart'])
+        ? array_values(array_map('intval', array_filter(explode(',', Cart::getCartIdString()))))
+        : null;
+
 
             $service = new ConfirmReportService();
-            $preview = $service->getEmailPreview($familyId);
+            $preview = $service->getEmailPreview($familyId, $groupIds, $cartIds);
 
             return SlimUtils::renderJSON($response, $preview);
         } catch (\Throwable $e) {

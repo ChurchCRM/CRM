@@ -1,8 +1,10 @@
 <?php
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\dto\Cart;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
@@ -46,8 +48,11 @@ function viewPeopleVerify(Request $request, Response $response, array $args): Re
 
     $queryParams = $request->getQueryParams();
 
+    $cartIds = array_values(array_filter(explode(',', Cart::getCartIdString())));
     $pageArgs = [
         'sRootPath' => SystemURLs::getRootPath(),
+        'verifyGroups' => iterator_to_array(GroupQuery::create()->orderByName()->find(), false),
+        'cartPeopleCount' => count($cartIds),
     ];
 
     // Structured email-error alert (replaces generic ?EmailsError=true toast)
@@ -87,10 +92,20 @@ function generateVerifyReport(Request $request, Response $response, array $args)
     $familyId = isset($queryParams['familyId']) && $queryParams['familyId'] !== ''
         ? InputUtils::filterInt($queryParams['familyId'])
         : null;
+    $rawGroups = $queryParams['groupIds'] ?? [];
+    if (is_string($rawGroups)) {
+        $rawGroups = explode(',', $rawGroups);
+    }
+    $groupIds = array_values(array_filter(array_map('intval', (array) $rawGroups), fn (int $id): bool => $id > 0));
+    $groupIds = $groupIds !== [] ? $groupIds : null;
+    $cartIds = !empty($queryParams['cart'])
+        ? array_values(array_map('intval', array_filter(explode(',', Cart::getCartIdString()))))
+        : null;
+
 
     try {
         $service = new ConfirmReportService();
-        $result = $service->generateDownloadPDF($familyId);
+        $result = $service->generateDownloadPDF($familyId, $groupIds, $cartIds);
 
         return PdfResponse::create($response, $result['bytes'], $result['label']);
     } catch (\Throwable $e) {
@@ -130,10 +145,20 @@ function sendVerifyReportEmail(Request $request, Response $response, array $args
         ? InputUtils::filterInt($params['familyId'])
         : null;
     $updated = !empty($params['updated']);
+    $rawGroups = $params['groupIds'] ?? [];
+    if (is_string($rawGroups)) {
+        $rawGroups = explode(',', $rawGroups);
+    }
+    $groupIds = array_values(array_filter(array_map('intval', (array) $rawGroups), fn (int $id): bool => $id > 0));
+    $groupIds = $groupIds !== [] ? $groupIds : null;
+    $cartIds = !empty($params['cart'])
+        ? array_values(array_map('intval', array_filter(explode(',', Cart::getCartIdString()))))
+        : null;
+
 
     try {
         $service = new ConfirmReportService();
-        $result  = $service->sendFamilyEmails($familyId, $updated);
+        $result  = $service->sendFamilyEmails($familyId, $updated, $groupIds, $cartIds);
     } catch (\Throwable $e) {
         LoggerUtils::getAppLogger()->error('sendVerifyReportEmail error', ['exception' => $e]);
         if ($isAjax) {
