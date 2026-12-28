@@ -163,8 +163,8 @@ import { escapeAttribute } from "./utils/escape-html";
         return el.value || null;
       },
     },
-    // A single pick whose stored value may be a comma-separated ranking: the first name in the
-    // stored value selects the option that starts with it.
+    // A single pick whose stored value is a comma-separated ranking. A saved ranking that matches no
+    // option is offered as written, so the picker never shows a policy the server is not following.
     ranking: {
       render: (setting, value) => SettingTypes.choice.render(setting, value).replace('"choice"', '"ranking"'),
       getValue: (el) => el.value,
@@ -541,9 +541,18 @@ import { escapeAttribute } from "./utils/escape-html";
 
       const input = inputs[0];
       if (input.dataset.type === "ranking") {
-        const first = (ranking) => ranking.split(",")[0].trim().toLowerCase();
-        const match = Array.from(input.options).find((o) => first(o.value) === first(String(value ?? "")));
-        input.value = match ? match.value : "";
+        const normalize = (ranking) =>
+          ranking
+            .split(",")
+            .map((name) => name.trim().toLowerCase())
+            .join(",");
+        const stored = String(value ?? "").trim();
+        let match = Array.from(input.options).find((o) => normalize(o.value) === normalize(stored));
+        if (!match) {
+          match = new Option(stored, stored);
+          input.add(match);
+        }
+        input.value = match.value;
         return;
       }
       if (input.dataset.type === "boolean") {

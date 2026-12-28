@@ -4,11 +4,14 @@ namespace ChurchCRM\Service;
 
 use ChurchCRM\data\Countries;
 use ChurchCRM\data\States;
+use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Map\FamilyTableMap;
 use ChurchCRM\model\ChurchCRM\Person;
+use ChurchCRM\model\ChurchCRM\ConfigQuery;
+use ChurchCRM\model\ChurchCRM\Map\ConfigTableMap;
 use ChurchCRM\model\ChurchCRM\PersonCustom;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\User;
@@ -168,9 +171,8 @@ class FamilyService
                 'geocodeWithReason: incomplete address (no city/state/zip)',
                 ['familyId' => $family->getId()]
             );
-            $family->recordGeocode(null);
-            $family->saveWithoutUpdateNote();
-            return ['success' => false, 'reason' => 'incomplete_address'];
+            $stored = $family->storeGeocodeIfUnchanged(null);
+            return ['success' => false, 'reason' => $stored ? 'incomplete_address' : 'unavailable'];
         }
 
         try {
@@ -605,9 +607,10 @@ class FamilyService
                 $isNew ? 0 : (int) ($family->getEnvelope() ?? 0),
             ))
             ->setWeddingdate($fields['weddingDate'])
-            ->setLatitude($fields['latitude'])
-            ->setLongitude($fields['longitude'])
             ->setExternalId($fields['externalId'] !== '' ? $fields['externalId'] : null);
+        if (empty($fields['keepCoordinates'])) {
+            $family->setLatitude($fields['latitude'])->setLongitude($fields['longitude']);
+        }
 
         $envelope = (int) $family->getEnvelope();
         $lockEnvelope = $editor->isFinanceEnabled()
@@ -744,6 +747,9 @@ class FamilyService
         // not wait for it: the lookup runs after the response is sent (#14031).
         // The family map's bulk geocode fills in anything it misses.
         AfterResponse::defer(static function () use ($familyId, $addressChanged): void {
+            // An administrator may have changed the geocoding service since this request loaded its settings.
+            ConfigTableMap::clearInstancePool();
+            SystemConfig::init(ConfigQuery::create()->find());
             $deferredFamily = FamilyQuery::create()->findPk($familyId);
             if ($deferredFamily === null) {
                 return;
