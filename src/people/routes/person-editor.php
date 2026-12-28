@@ -200,6 +200,9 @@ function personEditorPostedForm(array $body, ?Person $person, array &$errors): a
     return $form;
 }
 
+/**
+ * @param array<string, mixed> $args
+ */
 function personEditor(Request $request, Response $response, array $args): Response
 {
     $user = AuthenticationManager::getCurrentUser();
@@ -238,7 +241,7 @@ function personEditor(Request $request, Response $response, array $args): Respon
 
         if ($canAssignGroups && isset($body['GroupIds']) && is_array($body['GroupIds'])) {
             $selectedGroupIds = array_values(array_unique(array_intersect(
-                array_map('intval', array_filter($body['GroupIds'], 'is_scalar')),
+                array_map(intval(...), array_filter($body['GroupIds'], is_scalar(...))),
                 $availableGroupIds
             )));
         }
@@ -415,6 +418,8 @@ function personEditor(Request $request, Response $response, array $args): Respon
 
 /**
  * Retries the group assignments that failed when a person was added, without saving the person again.
+ *
+ * @param array<string, mixed> $args
  */
 function personGroupRetry(Request $request, Response $response, array $args): Response
 {
@@ -429,7 +434,7 @@ function personGroupRetry(Request $request, Response $response, array $args): Re
     foreach ($availableGroups as $group) {
         $availableGroupIds[] = (int) $group->getId();
     }
-    $retryGroupIds = array_map('intval', explode(',', (string) ($request->getQueryParams()['groupIds'] ?? '')));
+    $retryGroupIds = array_map(intval(...), explode(',', (string) ($request->getQueryParams()['groupIds'] ?? '')));
     $selectedGroupIds = array_values(array_intersect($retryGroupIds, $availableGroupIds));
     if ($selectedGroupIds === []) {
         return personEditorDenied($response);
@@ -437,7 +442,7 @@ function personGroupRetry(Request $request, Response $response, array $args): Re
 
     if ($request->getMethod() === 'POST') {
         $posted = ((array) $request->getParsedBody())['GroupIds'] ?? [];
-        $requested = is_array($posted) ? array_map('intval', array_filter($posted, 'is_scalar')) : [];
+        $requested = is_array($posted) ? array_map(intval(...), array_filter($posted, is_scalar(...))) : [];
         $retry = array_values(array_unique(array_intersect($requested, $selectedGroupIds)));
 
         // Groups left unselected stay for a later attempt.

@@ -1,4 +1,5 @@
 import { checkImportLayout } from "../../support/import-layout";
+import { createPersonInEditor } from "../../support/person-editor";
 
 const selectCsvFile = (csv, fileName) => {
     cy.get("#csvFile").selectFile(
@@ -87,7 +88,9 @@ describe("Import people and their groups", () => {
             cy.wrap($row).should("contain.text", `Jordan ${lastName}`).and("contain.text", "Row will be skipped.");
         });
         cy.get("#preview-repeated-name-help").should("be.visible");
-        cy.get("#preview-existing-name-help, #preview-new-namesake-help").should("not.be.visible");
+        cy.get(
+            "#preview-existing-name-help, #preview-shared-external-id-help, #preview-new-namesake-help",
+        ).should("not.be.visible");
         checkImportLayout("#group-preview-card", "#preview-repeated-name-help", "#execute-group-import");
         cy.request("/api/groups/").its("body").should((groups) => {
             expect(groups.some(({ Name }) => Name === newGroup)).to.eq(false);
@@ -118,8 +121,15 @@ describe("Import people and their groups", () => {
         cy.get("#preview-unknown-roles").should("not.be.visible");
         cy.get("#preview-people-review-rows tr").should("have.length", 2)
             .first().should("contain.text", "A new person will be added.");
-        cy.get("#preview-existing-name-help, #preview-new-namesake-help").should("be.visible");
-        cy.get("#preview-repeated-name-help").should("not.be.visible");
+        // Noah is repeated in the file and already saved, so one row carries both
+        // conditions and both pieces of recovery advice.
+        cy.get("#preview-people-review-rows tr").eq(1)
+            .should("contain.text", "Name repeated in the file. Row will be skipped.")
+            .and("contain.text", "Name already in ChurchCRM. Row will be skipped.");
+        cy.get(
+            "#preview-repeated-name-help, #preview-existing-name-help, #preview-new-namesake-help",
+        ).should("be.visible");
+        cy.get("#preview-shared-external-id-help").should("not.be.visible");
         checkImportLayout("#group-preview-card", "#preview-new-namesake-help", "#execute-group-import");
 
         cy.request(`/api/groups/${existingGroupId}/members`).its("body.Person2group2roleP2g2rs").should((members) => {
@@ -225,6 +235,55 @@ describe("Import people and their groups", () => {
             cy.get("#preview-people-review-rows tr").should("have.length", 1)
                 .find("td").eq(2).should("have.text", `${name} (person ID ${matches[0].objid})`);
         });
+    });
+});
+
+describe("Shared saved External Person ID in the group import preview", () => {
+    const lastName = `SharedId${Date.now()}`;
+    const group = `${lastName} Study`;
+    const sharedId = `${lastName}-shared`;
+
+    after(() => {
+        cy.makePrivateAdminAPICall("GET", `/api/persons/search/${lastName}`, null, 200).then(({ body }) => {
+            cy.cleanupImportedPeople(body.map(({ objid }) => objid));
+        });
+    });
+
+    it("shows the shared-ID advice without claiming the CSV name exists", () => {
+        createPersonInEditor({ FirstName: "SharedOne", LastName: lastName, ExternalID: sharedId });
+        createPersonInEditor({ FirstName: "SharedTwo", LastName: lastName, ExternalID: sharedId });
+
+        cy.adminRequestLogin();
+        cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
+        cy.intercept("POST", "**/admin/api/import/csv/preview-groups").as("preview");
+        cy.visit("/admin/import/people");
+        selectCsvFile(
+            [
+                "FirstName,LastName,ExternalPersonID,Group",
+                `Different,${lastName},${sharedId},${group}`,
+            ].join("\n"),
+            "shared-id.csv",
+        );
+        cy.contains("#csv-import-form button", "Upload CSV").click();
+        cy.wait("@upload");
+        cy.get("#mapping-card").should("be.visible");
+        cy.get("#import-group-type").select("Bible Study");
+        cy.get("#preview-import").click();
+        cy.wait("@preview").its("response.statusCode").should("eq", 200);
+
+        cy.get("#preview-people-review-rows tr").should("have.length", 1)
+            .should(
+                "contain.text",
+                "External Person ID matches multiple people in ChurchCRM. Row will be skipped.",
+            )
+            .and("not.contain.text", "Name already in ChurchCRM")
+            .and("not.contain.text", "Name repeated in the file");
+        cy.get("#preview-shared-external-id-help").should("be.visible")
+            .and("contain.text", "correct the External Person IDs stored in ChurchCRM")
+            .and("contain.text", "add the group membership in ChurchCRM");
+        cy.get(
+            "#preview-repeated-name-help, #preview-existing-name-help, #preview-new-namesake-help",
+        ).should("not.be.visible");
     });
 });
 

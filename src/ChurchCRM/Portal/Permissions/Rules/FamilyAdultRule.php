@@ -28,10 +28,10 @@ use Propel\Runtime\ActiveQuery\Criteria;
  */
 final class FamilyAdultRule implements BulkPortalRule
 {
-    public const KEY = 'core.family-adult';
-    public const ADULT_AGE = 18;
+    public const string KEY = 'core.family-adult';
+    public const int ADULT_AGE = 18;
 
-    private const CAPABILITIES = [
+    private const array CAPABILITIES = [
         CorePortalCapabilities::FAMILY_CONTACTS_VIEW,
         CorePortalCapabilities::FAMILY_EDIT,
         CorePortalCapabilities::FAMILY_CONFIRM,

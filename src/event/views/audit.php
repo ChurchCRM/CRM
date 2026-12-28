@@ -2,7 +2,7 @@
 
 use ChurchCRM\dto\SystemURLs;
 
-$sRootPath = $sRootPath ?? SystemURLs::getRootPath();
+$sRootPath ??= SystemURLs::getRootPath();
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>

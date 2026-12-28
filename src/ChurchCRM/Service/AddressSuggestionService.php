@@ -26,11 +26,11 @@ use Propel\Runtime\Propel;
  */
 class AddressSuggestionService
 {
-    private const SETTING = 'bSuggestAddressCorrections';
+    private const string SETTING = 'bSuggestAddressCorrections';
 
-    private const MAX_LENGTH = 50;
+    private const int MAX_LENGTH = 50;
 
-    private const MAX_FAMILY_STREET_LENGTH = 255;
+    private const int MAX_FAMILY_STREET_LENGTH = 255;
 
     public function isEnabled(): bool
     {
@@ -299,7 +299,7 @@ class AddressSuggestionService
             'type'     => $isFamily ? 'family' : 'person',
             'recordId' => $record->getId(),
             'name'     => $isFamily ? (string) $record->getName() : $record->getFullName(),
-            'address'  => (string) $record->getAddress(),
+            'address'  => $record->getAddress(),
             'url'      => SystemURLs::getRootPath() . ($isFamily ? '/people/family/' : '/people/view/') . $record->getId(),
             'provider' => $suggestion->getProvider(),
             'changes'  => $changes,

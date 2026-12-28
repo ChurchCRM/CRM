@@ -12,8 +12,8 @@ use Propel\Runtime\ActiveQuery\Criteria;
 
 class FamilyPledgeSummaryService
 {
-    private const ANONYMOUS = 0;
-    private const NO_FAMILY = -1;
+    private const int ANONYMOUS = 0;
+    private const int NO_FAMILY = -1;
 
     /**
      * Get family pledge summary for a given fiscal year
@@ -71,9 +71,7 @@ class FamilyPledgeSummaryService
             $fundId = $fund ? (int) $fund->getId() : ($rawFundId ?: -1);
             $fundName = $fund ? $fund->getName() : gettext('Other');
             
-            if (!isset($familyPayments[$famId])) {
-                $familyPayments[$famId] = [];
-            }
+            $familyPayments[$famId] ??= [];
             if (!isset($familyPayments[$famId][$fundId])) {
                 $familyPayments[$famId][$fundId] = 0.0;
             }
@@ -81,17 +79,11 @@ class FamilyPledgeSummaryService
             $familyPayments[$famId][$fundId] += (float) $payment->getAmount();
 
             // Save family/fund metadata so we can backfill payment-only rows later
-            if (!isset($familyInfo[$famId])) {
-                $familyInfo[$famId] = $this->familyRow($payment->getFamily(), $famId);
-            }
-            if (!isset($fundInfo[$fundId])) {
-                $fundInfo[$fundId] = $fundName;
-            }
+            $familyInfo[$famId] ??= $this->familyRow($payment->getFamily(), $famId);
+            $fundInfo[$fundId] ??= $fundName;
 
             // Count individual payment records per fund
-            if (!isset($fundPaymentCounts[$fundId])) {
-                $fundPaymentCounts[$fundId] = 0;
-            }
+            $fundPaymentCounts[$fundId] ??= 0;
             $fundPaymentCounts[$fundId]++;
         }
 
@@ -126,7 +118,7 @@ class FamilyPledgeSummaryService
             // Aggregate pledges by fund (sum amounts for same family-fund combination)
             if (!isset($familiesPledges[$famId]['pledges'][$fundId])) {
                 // Get payment amount for this family/fund combination
-                $paymentAmount = isset($familyPayments[$famId][$fundId]) ? $familyPayments[$famId][$fundId] : 0.0;
+                $paymentAmount = $familyPayments[$famId][$fundId] ?? 0.0;
                 
                 $familiesPledges[$famId]['pledges'][$fundId] = [
                     'fund_id' => $fundId,
@@ -139,9 +131,7 @@ class FamilyPledgeSummaryService
             }
             
             // Count individual pledge records per fund
-            if (!isset($fundPledgeCounts[$fundId])) {
-                $fundPledgeCounts[$fundId] = 0;
-            }
+            $fundPledgeCounts[$fundId] ??= 0;
             $fundPledgeCounts[$fundId]++;
 
             // Add this pledge amount to the fund total
@@ -187,7 +177,7 @@ class FamilyPledgeSummaryService
         // Convert pledges associative array to indexed array and sort by fund name
         foreach ($familiesPledges as &$family) {
             $family['pledges'] = array_values($family['pledges']);
-            usort($family['pledges'], function ($a, $b) {
+            usort($family['pledges'], function (array $a, array $b): int {
                 return strcasecmp($a['fund_name'], $b['fund_name']);
             });
         }
@@ -273,7 +263,7 @@ class FamilyPledgeSummaryService
         }
 
         // Sort by family name
-        usort($familiesPledges, function ($a, $b) {
+        usort($familiesPledges, function (array $a, array $b): int {
             return strcasecmp($a['family_name'], $b['family_name']);
         });
 
@@ -368,8 +358,6 @@ class FamilyPledgeSummaryService
     }
 
     /**
-     * Get current fiscal year ID
-     *
      * @return int Current fiscal year ID
      */
     public function getCurrentFiscalYearId(): int

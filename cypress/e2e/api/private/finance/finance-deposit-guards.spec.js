@@ -396,5 +396,27 @@ describe("A pledge is never money on a deposit", () => {
             });
         });
     });
+
+    it("refuses a payment sent to a deposit that no longer exists", () => {
+        openDeposit("Pledge guard: gone").then((depositId) => {
+            cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${depositId}`, null, 200);
+            cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", body("Payment", 41, depositId), 400).then((resp) => {
+                expect(resp.body.message).to.equal("Deposit not found");
+            });
+        });
+    });
+
+    it("cleans up legacy denomination counts when deleting an open deposit", () => {
+        openDeposit("Pledge guard: cash counts").then((depositId) => {
+            record("Payment", 40, depositId).then((paymentKey) => {
+                cy.dbQuery(
+                    "INSERT INTO pledge_denominations_pdem (pdem_plg_GroupKey, plg_depID, pdem_denominationID, pdem_denominationQuantity) VALUES (?, ?, 1, 2)",
+                    [paymentKey, depositId],
+                ).its("error").should("be.null");
+                cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${depositId}`, null, 200);
+                cy.makePrivateAdminAPICall("GET", `/api/payments/pledges/${encodeURIComponent(paymentKey)}`, null, 404);
+            });
+        });
+    });
 });
 }

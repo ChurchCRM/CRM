@@ -27,7 +27,7 @@ $app->get('/dashboard', function (Request $request, Response $response) {
 
     $EventYear = !empty($params['year'])
         ? (int) $params['year']
-        : (int) DateTimeUtils::getCurrentYear();
+        : DateTimeUtils::getCurrentYear();
 
     // Month filter — null means "all months" (full-year view, default behavior).
     // Clamp to 1-12; ignore out-of-range values.
@@ -196,14 +196,12 @@ $app->get('/dashboard', function (Request $request, Response $response) {
         // events without that count name do not dilute the average.
         $averages = [];
         $allMonthEvents = array_merge($currentEvents, $pastEvents);
-        if (!empty($allMonthEvents)) {
+        if ($allMonthEvents !== []) {
             $countTotals = []; // ['Adults' => ['total' => 60, 'n' => 2], ...]
             foreach ($allMonthEvents as $evt) {
                 foreach ($evt['counts'] ?? [] as $c) {
                     $name = $c['name'];
-                    if (!isset($countTotals[$name])) {
-                        $countTotals[$name] = ['total' => 0, 'n' => 0];
-                    }
+                    $countTotals[$name] ??= ['total' => 0, 'n' => 0];
                     $countTotals[$name]['total'] += (int) $c['count'];
                     $countTotals[$name]['n']++;
                 }
@@ -296,7 +294,7 @@ $app->post('/dashboard', function (Request $request, Response $response) {
         $query['month'] = (int) $body['month'];
     }
     $target = SystemURLs::getRootPath() . '/event/dashboard';
-    if (!empty($query)) {
+    if ($query !== []) {
         $target .= '?' . http_build_query($query);
     }
 

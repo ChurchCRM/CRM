@@ -103,7 +103,7 @@ class VolunteerNotificationService
 
     public const GAP_ALERT_BATCH_DATE_CONFIG = 'sLastVolunteerGapAlertBatchDate';
 
-    private LoggerInterface $logger;
+    private readonly LoggerInterface $logger;
 
     public function __construct()
     {
@@ -724,7 +724,7 @@ class VolunteerNotificationService
     /** Today once its batch time has passed, else null. */
     private function gapAlertBatchDayDue(\DateTimeInterface $now): ?string
     {
-        [$hour, $minute] = array_map('intval', explode(':', self::gapAlertBatchTime()));
+        [$hour, $minute] = array_map(intval(...), explode(':', self::gapAlertBatchTime()));
         $batchTime = DateTimeUtils::createDateTime($now->format('Y-m-d'))->setTime($hour, $minute);
 
         return $now < $batchTime ? null : $batchTime->format('Y-m-d');
@@ -887,11 +887,26 @@ class VolunteerNotificationService
      * `SystemService.php` (design §3.4); the work is an instance method so the service's
      * own collaborators and logger are available the ordinary way.
      *
+     * One drain runs at a time per database: the scheduler and a page load can overlap,
+     * and a row stays `pending` until its send returns, so both would mail it. The
+     * server frees the lock if the process dies.
+     *
      * @return array{sent: int, skipped: int, failed: int}
      */
     public static function drainOutbox(int $batchSize = 50): array
     {
-        return (new self())->drain($batchSize);
+        $connection = Propel::getConnection();
+        $lock = "CONCAT('churchcrm-volunteer-outbox-', MD5(DATABASE()))";
+        if ((int) $connection->query("SELECT GET_LOCK($lock, 0)")->fetchColumn() !== 1) {
+            LoggerUtils::getAppLogger()->debug('Volunteer notification outbox is already being drained');
+
+            return ['sent' => 0, 'skipped' => 0, 'failed' => 0];
+        }
+        try {
+            return (new self())->drain($batchSize);
+        } finally {
+            $connection->query("SELECT RELEASE_LOCK($lock)");
+        }
     }
 
     /**
@@ -1443,7 +1458,7 @@ class VolunteerNotificationService
         VolunteerEmailContext $context
     ): ?BaseEmail {
         $to = [$address];
-        $recipientName = (string) $recipient->getFullName();
+        $recipientName = $recipient->getFullName();
 
         $alertTypes = [self::TYPE_DECLINE_ALERT, self::TYPE_GAP_ALERT, self::TYPE_SWAP_PROPOSED];
         if (in_array($row->getType(), $alertTypes, true) && $this->usesPortalLinks($recipient)) {

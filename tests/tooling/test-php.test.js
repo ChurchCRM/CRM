@@ -43,7 +43,7 @@ test('integration requires an explicit disposable database', (t) => {
 test('integration mutates only an isolated copy and cleans it after failure', (t) => {
     const repo = fixture(t);
     let isolatedRoot;
-    assert.throws(() => run(options(['integration'], repo), {
+    const status = run(options(['integration', '--junit'], repo), {
         repo,
         env: { PHP_TEST_DISPOSABLE_DB: '1', UPGRADE_TEST_DSN: 'mysql:host=localhost', UPGRADE_TEST_USER: 'test', UPGRADE_TEST_PASSWORD: 'test' },
         spawn: (bin, args, { env }) => {
@@ -52,9 +52,13 @@ test('integration mutates only an isolated copy and cleans it after failure', (t
             assert.notEqual(isolatedRoot, path.join(repo, 'src'));
             assert.equal(fs.existsSync(path.join(isolatedRoot, 'Include/Config.php')), false);
             fs.writeFileSync(path.join(isolatedRoot, 'mysql/upgrade.json'), 'changed');
-            throw new Error('test failure');
+            fs.writeFileSync(path.join(isolatedRoot, 'logs', 'app.log'), 'test failure');
+            return { status: 1 };
         },
-    }), /test failure/);
+    });
+    assert.equal(status, 1);
+    const [log] = fs.globSync('temp/php-tests/logs/*/src/logs/app.log', { cwd: repo });
+    assert.equal(fs.readFileSync(path.join(repo, log), 'utf8'), 'test failure');
     assert.equal(fs.existsSync(isolatedRoot), false);
     assert.equal(fs.readFileSync(path.join(repo, 'src/mysql/upgrade.json'), 'utf8'), 'src/mysql/upgrade.json');
     assert.equal(fs.existsSync(path.join(repo, 'src/Include/Config.php')), true);

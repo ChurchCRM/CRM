@@ -1,0 +1,223 @@
+<?php
+
+declare(strict_types=1);
+
+namespace ChurchCRM\Service;
+
+use ChurchCRM\Authentication\SignInThrottle;
+use ChurchCRM\Authorization\AuthorizationService;
+use ChurchCRM\Authorization\DisabledRoles;
+use ChurchCRM\dto\ChurchMetaData;
+use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\Emails\users\OwnerChangedEmail;
+use ChurchCRM\model\ChurchCRM\Map\UserConfigTableMap;
+use ChurchCRM\model\ChurchCRM\Map\UserTableMap;
+use ChurchCRM\model\ChurchCRM\RoleAudit;
+use ChurchCRM\model\ChurchCRM\RoleQuery;
+use ChurchCRM\model\ChurchCRM\User;
+use ChurchCRM\model\ChurchCRM\UserQuery;
+use ChurchCRM\model\ChurchCRM\UserRole;
+use ChurchCRM\Utils\LoggerUtils;
+use DateTimeImmutable;
+use Propel\Runtime\Connection\ConnectionInterface;
+use Propel\Runtime\Propel;
+use RuntimeException;
+use Throwable;
+
+/**
+ * The Owner: the one login that can do everything. Who it is, who may choose it,
+ * and what other administrators may not do to it.
+ */
+final class OwnerService
+{
+    public function current(?ConnectionInterface $con = null): ?User
+    {
+        return UserQuery::create()->filterByIsOwner(true)->findOne($con);
+    }
+
+    /** True when any administrator may choose the Owner: there is none, or it can no longer sign in. */
+    public function isVacant(): bool
+    {
+        return !($this->current()?->canSignIn() ?? false);
+    }
+
+    public function mayChoose(User $actor): bool
+    {
+        return (bool) $actor->getIsOwner() || ($actor->isAdmin() && $this->isVacant());
+    }
+
+    /**
+     * Administrators who can sign in, without the current Owner.
+     *
+     * @return list<User>
+     */
+    public function candidates(): array
+    {
+        return array_values(array_filter(
+            UserQuery::create()->filterByIsOwner(false)->orderByUserName()->find()->getData(),
+            static fn (User $user): bool => $user->isAdmin() && $user->canSignIn(),
+        ));
+    }
+
+    /** Why the actor may not delete, disable, reset or change the roles of this login, or null when it is not the Owner's. */
+    public static function protectedReason(?User $target, ?User $actor): ?string
+    {
+        if ($target === null || !$target->getIsOwner() || (int) $target->getId() === (int) $actor?->getId()) {
+            return null;
+        }
+
+        return gettext("Only the Owner can change the Owner's login.");
+    }
+
+    /**
+     * Why the actor may not mark this person inactive or deceased. Either leaves the Owner's place open, so
+     * it takes an administrator, who may then fill it.
+     */
+    public static function statusRefusal(int $personId, User $actor): ?string
+    {
+        if ($actor->isAdmin() || !UserQuery::create()->findPk($personId)?->getIsOwner()) {
+            return null;
+        }
+
+        return gettext('Only an administrator can mark the Owner inactive or deceased.');
+    }
+
+    /**
+     * Handing over a login that is in use needs its Owner's password; filling a vacancy does not.
+     *
+     * @throws RuntimeException when the password is wrong, the actor may not choose this person, or the actor would not stay an administrator
+     */
+    public function choose(User $actor, int $userId, string $password): User
+    {
+        if (!$this->isVacant()) {
+            $this->assertPassword($actor, $password);
+        }
+
+        $con = Propel::getWriteConnection(UserTableMap::DATABASE_NAME);
+        $previous = null;
+        $owner = $con->transaction(function () use ($con, $actor, $userId, &$previous): User {
+            // The row every role save locks first, so two choices cannot both win.
+            $administrator = RoleQuery::create()->filterByKind('builtin')->filterByKey('administrator')->lockForUpdate()->findOne($con);
+            DisabledRoles::reloadCommitted($con);
+            UserTableMap::clearInstancePool();
+            $actor = UserQuery::create()->findPk($actor->getId(), $con);
+            if ($actor === null || !$this->mayChoose($actor)) {
+                throw new RuntimeException(gettext('Only the Owner can choose a new Owner.'));
+            }
+            $target = array_find($this->candidates(), static fn (User $user): bool => (int) $user->getId() === $userId);
+            if ($target === null) {
+                throw new RuntimeException(gettext('Choose an administrator who can sign in.'));
+            }
+
+            $previous = $this->current($con);
+            // A bulk update: usr_IsOwner loads lazily, so a setter given false sees no change to save.
+            UserQuery::create()->filterByIsOwner(true)->update(['IsOwner' => false], $con);
+            UserQuery::create()->filterByPersonId($target->getId())->update(['IsOwner' => true], $con);
+            (new RoleAudit())
+                ->setActorUserId($actor->getId())
+                ->setSubjectUserId($target->getId())
+                ->setAction('owner.changed')
+                ->setDetail(json_encode(['from' => $previous?->getId()], JSON_THROW_ON_ERROR))
+                ->setTime(new DateTimeImmutable())
+                ->save($con);
+            if ((int) $previous?->getId() === (int) $actor->getId()) {
+                $this->stepDown($actor, (int) $administrator->getId(), $con);
+            }
+
+            return $target;
+        });
+        $this->notify($actor, $owner, $previous);
+
+        return $owner;
+    }
+
+    /**
+     * Permission switches from before roles would count again once the actor is not the Owner, so they are turned off.
+     * Owning needs no role, so an Owner who hands over may hold none. They stay an administrator.
+     */
+    private function stepDown(User $actor, int $administratorRoleId, ConnectionInterface $con): void
+    {
+        UserTableMap::clearInstancePool();
+        UserConfigTableMap::clearInstancePool();
+        $actor = UserQuery::create()->findPk($actor->getId(), $con);
+        $switches = (new AuthorizationService())->legacySwitchRoleKeys($actor);
+        if ($switches !== []) {
+            $users = new UserService();
+            $users->updateUserWithConfig((int) $actor->getId(), $users->legacyPermsKeeping([]), $actor->getUserName(), [], [], []);
+            foreach ($switches as $key) {
+                (new RoleAudit())
+                    ->setActorUserId($actor->getId())
+                    ->setSubjectUserId($actor->getId())
+                    ->setAction('legacy.revoked')
+                    ->setDetail(json_encode(['role' => $key], JSON_THROW_ON_ERROR))
+                    ->setTime(new DateTimeImmutable())
+                    ->save($con);
+            }
+            UserTableMap::clearInstancePool();
+            UserConfigTableMap::clearInstancePool();
+        }
+        if (UserQuery::create()->findPk($actor->getId(), $con)->isAdmin()) {
+            return;
+        }
+        if (in_array('administrator', DisabledRoles::keys(), true)) {
+            throw new RuntimeException(gettext('The Church Administrator role is disabled, and you need it to stay an administrator. Enable the role, then choose the new Owner.'));
+        }
+        $now = new DateTimeImmutable();
+        (new UserRole())
+            ->setUserId($actor->getId())
+            ->setRoleId($administratorRoleId)
+            ->setAssignedByUserId($actor->getId())
+            ->setAssignedAt($now)
+            ->save($con);
+        (new RoleAudit())
+            ->setActorUserId($actor->getId())
+            ->setSubjectUserId($actor->getId())
+            ->setAction('role.assigned')
+            ->setDetail(json_encode(['role' => 'administrator'], JSON_THROW_ON_ERROR))
+            ->setTime($now)
+            ->save($con);
+    }
+
+    private function assertPassword(User $actor, string $password): void
+    {
+        if (SignInThrottle::isIpThrottled() || SignInThrottle::isAccountLocked($actor)) {
+            throw new RuntimeException(gettext('Too many wrong passwords. Try again later.'));
+        }
+        if (!$actor->isPasswordValid($password)) {
+            SignInThrottle::recordFailure($actor);
+
+            throw new RuntimeException(gettext('That is not your password.'));
+        }
+    }
+
+    /**
+     * Tells every administrator, the previous Owner even when they can no longer sign in, and the church's
+     * own address, which someone other than the administrators may read.
+     */
+    private function notify(User $actor, User $owner, ?User $previous): void
+    {
+        if (!SystemConfig::isEmailEnabled()) {
+            return;
+        }
+        $recipients = [];
+        foreach ([$owner, $previous, ...$this->candidates()] as $admin) {
+            $address = trim((string) $admin?->getEmail());
+            if ($address !== '') {
+                $recipients[mb_strtolower($address)] ??= [$address, $admin->getPerson()->getFirstName(), (int) $admin->getId()];
+            }
+        }
+        $churchEmail = trim(ChurchMetaData::getChurchEmail());
+        if ($churchEmail !== '') {
+            $recipients[mb_strtolower($churchEmail)] ??= [$churchEmail, ChurchMetaData::getChurchName(), null];
+        }
+        foreach ($recipients as [$address, $name, $personId]) {
+            try {
+                (new OwnerChangedEmail($address, $name, $owner->getFullName(), $actor->getFullName()))
+                    ->setLogContext($personId, sentByUserId: (int) $actor->getId())
+                    ->send();
+            } catch (Throwable $e) {
+                LoggerUtils::getAppLogger()->warning('Owner change notification failed', ['exception' => $e]);
+            }
+        }
+    }
+}

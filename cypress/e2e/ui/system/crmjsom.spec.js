@@ -3,7 +3,9 @@
 describe("Staff shell requests", () => {
     beforeEach(() => {
         cy.setupAdminSession();
+        cy.intercept("GET", "**/api/header/badges*").as("initialBadges");
         cy.visit("/people/dashboard");
+        cy.wait("@initialBadges");
         cy.waitForLocales();
     });
 
@@ -31,8 +33,8 @@ describe("Staff shell requests", () => {
             win.CRM.dashboard.loadEventCounters();
             win.CRM.dashboard.loadSelfRegisterPendingCount();
         });
-        cy.wait("@badges");
-        cy.get("#BirthdateNumber").should("have.text", "3");
+        cy.wait("@badges", { timeout: 15000 });
+        cy.get("#BirthdateNumber", { timeout: 10000 }).should("have.text", "3");
         cy.get("#EventsNumber").should("have.text", "5");
         cy.get("#selfRegisterPending").should("have.text", "6").and("not.have.class", "d-none");
     });

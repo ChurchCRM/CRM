@@ -29,7 +29,7 @@ use ChurchCRM\Utils\MiscUtils;
 class ConfirmReportService
 {
     /** Regex pattern matching valid person_custom column names (c1, c2, ...). */
-    private const CUSTOM_FIELD_PATTERN = '/^c\d+$/';
+    private const string CUSTOM_FIELD_PATTERN = '/^c\d+$/';
 
     /** @var array<string,string> Cache for ListOption role name lookups (key: "listId:optionId"). */
     private array $roleNameCache = [];
@@ -143,7 +143,8 @@ class ConfirmReportService
                 $sentCount++;
             } else {
                 LoggerUtils::getAppLogger()->error(
-                    'ConfirmReportService email error for family "' . $famName . '": ' . $mail->getError()
+                    'ConfirmReportService email error',
+                    ['family' => $famName, 'error' => $mail->getError()]
                 );
                 $failedFamilies[] = $famName;
             }

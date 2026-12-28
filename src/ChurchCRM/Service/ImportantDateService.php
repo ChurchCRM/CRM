@@ -24,7 +24,7 @@ use Propel\Runtime\ActiveQuery\Criteria;
  */
 class ImportantDateService
 {
-    private const MIN_YEAR = 1800;
+    private const int MIN_YEAR = 1800;
 
     /**
      * Suggested types a church can add in one step: key => [label, applies to].
@@ -324,7 +324,7 @@ class ImportantDateService
             $daysUntil = (int) round(($occurrence['date']->setTime(12, 0)->getTimestamp() - $from->setTime(12, 0)->getTimestamp()) / 86400);
             $rows[] = [
                 'ownerKind'  => $owner instanceof Person ? ImportantDateType::APPLIES_TO_PERSON : ImportantDateType::APPLIES_TO_FAMILY,
-                'ownerName'  => $owner instanceof Person ? (string) $owner->getFullName() : (string) $owner->getName(),
+                'ownerName'  => $owner instanceof Person ? $owner->getFullName() : (string) $owner->getName(),
                 'ownerUrl'   => (string) $owner->getViewURI(),
                 'type'       => (string) $occurrence['type']->getName(),
                 'typeId'     => (int) $occurrence['type']->getId(),
@@ -370,8 +370,8 @@ class ImportantDateService
             ->with('Type')
             ->with('Family');
         if ($typeIds !== []) {
-            $personQuery->filterByTypeId(array_map('intval', $typeIds));
-            $familyQuery->filterByTypeId(array_map('intval', $typeIds));
+            $personQuery->filterByTypeId(array_map(intval(...), $typeIds));
+            $familyQuery->filterByTypeId(array_map(intval(...), $typeIds));
         }
 
         $fromDay = $from->format('Y-m-d');
@@ -499,7 +499,11 @@ class ImportantDateService
         return $type;
     }
 
-    /** Month and day are required; the year is optional, and the whole date must exist. */
+    /**
+     * Month and day are required; the year is optional, and the whole date must exist.
+     *
+     * @param array<string, mixed> $input
+     */
     private function applyDate(PersonImportantDate|FamilyImportantDate $record, array $input): void
     {
         $month = filter_var($input['month'] ?? null, FILTER_VALIDATE_INT);
