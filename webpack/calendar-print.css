@@ -64,6 +64,11 @@
   text-decoration: none;
 }
 
+/* Theme stylesheets load after this file and tint event rows, so this needs the higher specificity. */
+.calendar-print-list .calendar-print-chip {
+  background-color: #fff;
+}
+
 .calendar-print-list a {
   color: #000;
   pointer-events: none;
