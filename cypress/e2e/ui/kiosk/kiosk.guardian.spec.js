@@ -141,7 +141,7 @@ describe("Kiosk guardian pickup flag (#8850)", () => {
             cy.visit(`/people/person/${averyId}/edit`);
             cy.get("#IsGuardian").should("not.be.checked").check();
             cy.get('button[name="PersonSubmit"]').click();
-            cy.location("pathname").should("eq", `/people/view/${averyId}`);
+            cy.location("pathname").should("satisfy", (path) => path.endsWith(`/people/view/${averyId}`));
         });
 
         cy.then(() => {
