@@ -48,7 +48,7 @@ describe("Kiosk guardian pickup flag (#8850)", () => {
 
         cy.adminRequestLogin();
         cy.visit("/people/family/new");
-        cy.get("#Name").type(familyName);
+        cy.get("#FamilyName").type(familyName);
 
         // Member 1: Avery (Head, not marked guardian)
         cy.get("#FirstName1").type("Avery");
