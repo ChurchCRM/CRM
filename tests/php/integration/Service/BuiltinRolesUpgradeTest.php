@@ -78,18 +78,22 @@ try {
     $owners = static fn (PDO $connection): array => $connection->query('SELECT usr_per_ID FROM user_usr WHERE usr_IsOwner = 1')->fetchAll(PDO::FETCH_COLUMN);
     Assert::same([1], $owners($db['fresh']));
     $setOwner = static fn () => SQLUtils::sqlImport(APP_ROOT . '/mysql/upgrade/7.10.0-owner.sql', $legacy);
+    $mode = static fn (PDO $connection): array => $connection->query("SELECT cfg_value FROM config_cfg WHERE cfg_name = 'sAuthorizationMode'")->fetchAll(PDO::FETCH_COLUMN);
     $legacy->exec('UPDATE user_usr SET usr_Admin = 0');
     $setOwner();
     Assert::same([], $owners($legacy), 'an upgrade raises nobody');
+    Assert::same([], $mode($legacy), 'without an Owner, old permissions keep working');
     $legacy->exec("INSERT INTO person_per (per_ID, per_FirstName, per_LastName, per_DateEntered) VALUES (2, 'Second', 'Login', NOW())");
     $legacy->exec("INSERT INTO user_usr (usr_per_ID, usr_UserName, usr_Admin) VALUES (2, 'second.login', 0)");
     $legacy->exec('UPDATE user_usr SET usr_Admin = 1 WHERE usr_per_ID = 1');
     $setOwner();
     Assert::same([], $owners($legacy), 'with several logins an administrator chooses');
+    Assert::same([], $mode($legacy), 'with several logins, old permissions keep working');
     $legacy->exec('DELETE FROM user_usr WHERE usr_per_ID = 2');
     $setOwner();
     $setOwner();
     Assert::same([1], $owners($legacy));
+    Assert::same(['roles-only'], $mode($legacy), 'the only login is the Owner, so the church uses roles only');
 
     // A role administrator must remain protected when the other administrator
     // holds only the legacy switch and roles-only mode is active.
