@@ -40,7 +40,7 @@ foreach ([30, 0] as $retryAfter) {
     } else {
         Assert::notContains('http-equiv="refresh"', $output, 'a zero retry interval renders no refresh meta tag');
     }
-    Assert::contains('<title>Database unavailable</title>', $output);
-    Assert::contains('Please wait', $output);
+    Assert::contains('<title>ChurchCRM Error</title>', $output);
+    Assert::contains('Database unavailable', $output);
     Assert::notContains('renderer exploded', $output . $errors);
 }
