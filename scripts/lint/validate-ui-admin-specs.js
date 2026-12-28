@@ -11,23 +11,30 @@ const path = require('path');
 const root = path.join(__dirname, '..', '..');
 const dir = path.join(root, 'cypress', 'e2e', 'ui-admin');
 
-// Specs tracked for relocation out of ui-admin/ in follow-up work for #14045.
-const LEGACY_ALLOWLIST = new Set([
-    'admin-page-load-health.spec.js',
-    'portal.e2e-staff.spec.js',
-]);
+const ADMIN_PAGE_REF = /(?:\/?admin\/|\/plugins\/management|runPageGates\s*\([^)]*["']admin["']|ADMIN_HEALTH_PAGES|visitPeopleImport)/;
 
-const invalid = fs
-    .readdirSync(dir)
-    .filter((name) => name.endsWith('.spec.js'))
-    .filter((name) => !name.startsWith('admin.') && !LEGACY_ALLOWLIST.has(name));
+const specs = fs.readdirSync(dir).filter((name) => name.endsWith('.spec.js'));
 
-if (invalid.length > 0) {
-    console.error('✖ Specs in cypress/e2e/ui-admin/ must start with `admin.` (or belong in cypress/e2e/ui/):');
-    for (const name of invalid) {
-        console.error(`  - ${name}`);
+const invalid = specs.filter((name) => !name.startsWith('admin.'));
+const missingAdminRef = specs.filter((name) => {
+    const content = fs.readFileSync(path.join(dir, name), 'utf8');
+    return !ADMIN_PAGE_REF.test(content);
+});
+
+if (invalid.length > 0 || missingAdminRef.length > 0) {
+    if (invalid.length > 0) {
+        console.error('✖ Specs in cypress/e2e/ui-admin/ must start with `admin.` (or belong in cypress/e2e/ui/):');
+        for (const name of invalid) {
+            console.error(`  - ${name}`);
+        }
+    }
+    if (missingAdminRef.length > 0) {
+        console.error('✖ Specs in cypress/e2e/ui-admin/ must open at least one admin page (/admin/ or /plugins/management):');
+        for (const name of missingAdminRef) {
+            console.error(`  - ${name}`);
+        }
     }
     process.exit(1);
 }
 
-console.log('✓ cypress/e2e/ui-admin/ spec naming check passed.');
+console.log('✓ cypress/e2e/ui-admin/ spec naming and admin-page check passed.');

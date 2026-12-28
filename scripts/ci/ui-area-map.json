@@ -307,7 +307,7 @@
         "cypress/e2e/ui-admin/admin.member-sign-in-cutover.spec.js",
         "cypress/e2e/ui-admin/admin.login-as-person*.spec.js",
         "cypress/e2e/ui-admin/admin.portal*.spec.js",
-        "cypress/e2e/ui-admin/portal.e2e-staff.spec.js"
+        "cypress/e2e/ui/portal/portal.e2e-staff.spec.js"
       ]
     },
     "kiosk": {
@@ -394,8 +394,8 @@
       "specs": [
         "cypress/e2e/ui/user/**",
         "cypress/e2e/ui-admin/admin.user*.spec.js",
-        "cypress/e2e/ui/security/2fa-per-user-required.spec.js",
-        "cypress/e2e/ui/security/api-key.forced-steps.spec.js"
+        "cypress/e2e/ui-admin/admin.2fa-per-user-required.spec.js",
+        "cypress/e2e/ui-admin/admin.api-key.forced-steps.spec.js"
       ]
     },
     "registration": {
@@ -446,7 +446,7 @@
         "webpack/upgrade-wizard*"
       ],
       "specs": [
-        "cypress/e2e/ui-admin/admin-page-load-health.spec.js",
+        "cypress/e2e/ui-admin/admin.page-load-health.spec.js",
         "cypress/e2e/ui-admin/admin.api-request.spec.js",
         "cypress/e2e/ui-admin/admin.backup.spec.js",
         "cypress/e2e/ui-admin/admin.calendar-strict-month.spec.js",

@@ -1,6 +1,6 @@
     /// <reference types="cypress" />
 
-import { ACCOUNT_VIEWPORTS, captureAccountLayout } from "../../../support/account-layout";
+import { ACCOUNT_VIEWPORTS, captureAccountLayout } from "../../support/account-layout";
 
 describe("User 2FA", () => {
     beforeEach(() => cy.setupStandardSession());
