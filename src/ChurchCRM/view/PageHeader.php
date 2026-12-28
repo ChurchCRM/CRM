@@ -73,7 +73,7 @@ class PageHeader
      */
     public static function buttons(array $buttons): string
     {
-        if (empty($buttons)) {
+        if ($buttons === []) {
             return '';
         }
 

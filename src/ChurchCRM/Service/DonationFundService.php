@@ -85,7 +85,7 @@ class DonationFundService
     public function createFund(string $name, string $desc, bool $active = true, ?string $category = null, ?int $batchId = null): DonationFund
     {
         $name = InputUtils::sanitizeText($name);
-        if (strlen($name) === 0) {
+        if ($name === '') {
             throw new \InvalidArgumentException('Fund name cannot be empty.');
         }
 
@@ -130,7 +130,7 @@ class DonationFundService
 
         if (array_key_exists('name', $data)) {
             $name = InputUtils::sanitizeText((string) $data['name']);
-            if (strlen($name) === 0) {
+            if ($name === '') {
                 throw new \InvalidArgumentException('Fund name cannot be empty.');
             }
             // Reject rename to a name already used by another fund

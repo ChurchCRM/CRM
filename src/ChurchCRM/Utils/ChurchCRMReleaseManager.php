@@ -370,11 +370,11 @@ class ChurchCRMReleaseManager
 
         if (null === $nextStepRelease) {
             // Check if current version is at or ahead of all available releases (e.g., development version)
-            if (!empty($rs) && $currentRelease->compareTo($rs[0]) >= 0) {
+            if ($rs !== [] && $currentRelease->compareTo($rs[0]) >= 0) {
                 $logger->debug('Current version ' . $currentRelease . ' is at or ahead of highest available release ' . $rs[0] . '. No upgrade available.');
                 return null;
             }
-            $logger->warning('Could not identify a suitable upgrade target release', ['current' => (string) $currentRelease, 'highest' => !empty($rs) ? (string) $rs[0] : null]);
+            $logger->warning('Could not identify a suitable upgrade target release', ['current' => (string) $currentRelease, 'highest' => $rs !== [] ? (string) $rs[0] : null]);
             return null;
         }
 
@@ -973,7 +973,7 @@ class ChurchCRMReleaseManager
         $latestStable = self::populateReleases()[0] ?? null;
         $isAheadOfStable = false;
 
-        if (empty($releasesAhead) && $latestStable !== null) {
+        if ($releasesAhead === [] && $latestStable !== null) {
             if (version_compare($installedVersionStr, $latestStable->__toString()) > 0) {
                 // Running a prerelease/dev build ahead of latest stable.
                 // Offer latest stable as a "reinstall" target.
@@ -1008,7 +1008,7 @@ class ChurchCRMReleaseManager
         }
 
         $nextVersionStr = $nextRelease?->__toString();
-        $latestVersionStr = !empty($releasesAhead)
+        $latestVersionStr = $releasesAhead !== []
             ? end($releasesAhead)->__toString()
             : ($latestStable !== null ? $latestStable->__toString() : $installedVersionStr);
 
