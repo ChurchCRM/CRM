@@ -374,11 +374,17 @@ class TelemetryService
     /** The MySQL error number behind a failed connection, or 0 when none is given. */
     public static function databaseErrorCode(\Throwable $e): int
     {
-        if ($e instanceof \PDOException && isset($e->errorInfo[1])) {
-            return (int) $e->errorInfo[1];
-        }
+        // A failed host lookup raises a warning without a number beneath the exception that has one.
+        do {
+            if ($e instanceof \PDOException && isset($e->errorInfo[1])) {
+                return (int) $e->errorInfo[1];
+            }
+            if (preg_match('/\[(\d{3,4})\]/', $e->getMessage(), $matches) === 1) {
+                return (int) $matches[1];
+            }
+        } while ($e = $e->getPrevious());
 
-        return preg_match('/\[(\d{3,4})\]/', $e->getMessage(), $matches) === 1 ? (int) $matches[1] : 0;
+        return 0;
     }
 
     /** Maps a MySQL client or server error number to a fixed failure reason. */

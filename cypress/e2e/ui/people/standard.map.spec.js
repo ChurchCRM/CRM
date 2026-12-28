@@ -22,6 +22,20 @@ describe("Congregation Map (/people/map)", () => {
         });
     });
 
+    describe("Tile server", () => {
+        const defaultUrl = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+        after(() => cy.setSystemConfig("sMapTileUrl", defaultUrl));
+
+        it("draws tiles from the configured server with a report link", () => {
+            cy.setSystemConfig("sMapTileUrl", "https://tiles.example.org/osm/{z}/{x}/{y}.png");
+            cy.visit("people/map");
+            cy.get("#map img.leaflet-tile", { timeout: 10000 })
+                .should("have.attr", "src")
+                .and("include", "https://tiles.example.org/osm/");
+            cy.get('#map .leaflet-control-attribution a[href="https://www.openstreetmap.org/fixthemap"]').should("exist");
+        });
+    });
+
     describe("Fullscreen map", () => {
         const readZoom = () =>
             cy.get("#map .leaflet-tile-pane img.leaflet-tile")

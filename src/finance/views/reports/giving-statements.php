@@ -326,7 +326,7 @@ require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
 
             <div class="mb-3">
                 <label class="form-label" for="personId"><?= gettext('Filter by Donor') ?></label>
-                <select name="personId" id="personId" class="form-select">
+                <select name="personId" id="personId" class="form-select" data-preset-default="0">
                     <option value="0"><?= gettext('All donors') ?></option>
                     <?php foreach ($people as $person) : ?>
                         <option value="<?= (int) $person['id'] ?>" <?= $selectedPersonId === $person['id'] ? 'selected' : '' ?>><?= InputUtils::escapeHTML($person['label']) ?></option>

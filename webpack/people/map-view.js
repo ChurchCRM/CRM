@@ -9,6 +9,7 @@
 
 import { confirmAction } from "../common/confirm-action";
 import L from "../leaflet-global";
+import { addTileLayer } from "../map-tiles";
 
 // Resolve i18next lazily on every call — this module can load before the
 // global i18next is ready, so capturing t at module load would freeze it to a
@@ -422,11 +423,7 @@ if (cfg && document.getElementById("map")) {
     }
   });
 
-  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-    maxZoom: 19,
-    attribution:
-      '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors',
-  }).addTo(map);
+  addTileLayer(map);
 
   // Church marker using the existing church icon
   const churchIcon = L.icon({
