@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 05:58+0000\n"
+"POT-Creation-Date: 2026-12-28 07:58+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3346,9 +3346,6 @@ msgstr ""
 msgid "Built-in"
 msgstr ""
 
-msgid "Built-in FullCalendar visual style"
-msgstr ""
-
 msgid "Built-in roles"
 msgstr ""
 
@@ -3480,9 +3477,6 @@ msgid "Calendar ready to print."
 msgstr ""
 
 msgid "Calendar saved"
-msgstr ""
-
-msgid "Calendar theme colour palette"
 msgstr ""
 
 msgid "Calendar time zone:"
@@ -10488,6 +10482,12 @@ msgstr ""
 msgid "How far ahead occurrences are created for the events each schedule follows. A daily background job keeps every schedule filled up to this point."
 msgstr ""
 
+msgid "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max."
+msgstr ""
+
+msgid "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max."
+msgstr ""
+
 #. plugin:gravatar:section:0:title
 #. plugin:openlp:section:1:title
 msgid "How it works"
@@ -12701,6 +12701,9 @@ msgstr ""
 msgid "Maximum allowed for {{position}}"
 msgstr ""
 
+msgid "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max."
+msgstr ""
+
 msgid "Maximum height"
 msgstr ""
 
@@ -12729,9 +12732,6 @@ msgid "Maximum number of Payments"
 msgstr ""
 
 msgid "Maximum number of People"
-msgstr ""
-
-msgid "Maximum number of events returned by the public external calendar feed. A whole number from 0 to 10000. This setting applies only when the request passes none of start, end, and max. The shipped default is 1000; 0 disables the limit, so the feed has no cap."
 msgstr ""
 
 msgid "Maximum number of tax year documents to show per family profile (0 = no limit)"
@@ -13231,12 +13231,6 @@ msgstr ""
 msgid "Months"
 msgstr ""
 
-msgid "Months of past events included in the public external calendar feed. A whole number from 0 to 120. This setting applies only when the request passes none of start, end, and max. The shipped default is 1; 0 includes past events without a lower bound."
-msgstr ""
-
-msgid "Months of upcoming events included in the public external calendar feed. A whole number from 0 to 120. This setting applies only when the request passes none of start, end, and max. The shipped default is 12; 0 includes upcoming events without an upper bound."
-msgstr ""
-
 msgid "Months without a 5th one are skipped."
 msgstr ""
 
@@ -13718,9 +13712,6 @@ msgid "No Changes"
 msgstr ""
 
 msgid "No Check-ins"
-msgstr ""
-
-msgid "No Class"
 msgstr ""
 
 msgid "No Data Found"
@@ -23646,6 +23637,9 @@ msgid "Unknown user configuration key"
 msgstr ""
 
 msgid "Unknown volunteer ministry"
+msgstr ""
+
+msgid "Unlimited"
 msgstr ""
 
 msgid "Unmatched IDs"
