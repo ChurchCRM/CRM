@@ -8805,5 +8805,10 @@
   "Same person (CSV row {{row}})": "Тот же человек (строка CSV {{row}})",
   "Separate people": "Отдельные люди",
   "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "Дубликат написал личные заметки, а учётная запись сохранённой записи смогла бы их прочитать. Попросите Владельца объединить эти записи.",
-  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "Откуда берутся изображения карты. Используйте адрес сервера плиток карты на основе OpenStreetMap, содержащий {z}, {x} и {y}."
+  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "Откуда берутся изображения карты. Используйте адрес сервера плиток карты на основе OpenStreetMap, содержащий {z}, {x} и {y}.",
+  "Email: Log": "Эл. почта: Журнал",
+  "If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own.": "Если ChurchCRM работал раньше, сервер, скорее всего, перезапускается, и эта страница попробует снова сама.",
+  "If this keeps happening, ask your web host to check the database server.": "Если это будет повторяться, попросите своего хостинг-провайдера проверить сервер базы данных.",
+  "Reads every email ChurchCRM sent, whoever sent it.": "Читает каждое электронное письмо, отправленное ChurchCRM, независимо от того, кто его отправил.",
+  "The database server is not answering.": "Сервер базы данных не отвечает."
 }

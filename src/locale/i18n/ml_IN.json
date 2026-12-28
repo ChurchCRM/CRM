@@ -8685,5 +8685,10 @@
   "Same person (CSV row {{row}})": "ഒരേ വ്യക്തി (CSV വരി {{row}})",
   "Separate people": "വേറെ വേറെ ആളുകൾ",
   "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "തനിപ്പകർപ്പ് സ്വകാര്യ കുറിപ്പുകൾ എഴുതി, സൂക്ഷിക്കുന്ന രേഖയുടെ ലോഗിൻ അവ വായിക്കാൻ കഴിയും. ഈ രേഖകൾ ലയിപ്പിക്കാൻ ഉടമയോട് ആവശ്യപ്പെടുക.",
-  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "മാപ്പ് ചിത്രങ്ങൾ എവിടെ നിന്ന് വരുന്നു. {z}, {x}, {y} എന്നിവ അടങ്ങിയ OpenStreetMap അടിസ്ഥാനമാക്കിയുള്ള ടൈൽ സെർവർ വിലാസം ഉപയോഗിക്കുക."
+  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "മാപ്പ് ചിത്രങ്ങൾ എവിടെ നിന്ന് വരുന്നു. {z}, {x}, {y} എന്നിവ അടങ്ങിയ OpenStreetMap അടിസ്ഥാനമാക്കിയുള്ള ടൈൽ സെർവർ വിലാസം ഉപയോഗിക്കുക.",
+  "Email: Log": "ഇമെയിൽ: രേഖ",
+  "If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own.": "ChurchCRM മുമ്പ് പ്രവർത്തിച്ചിരുന്നെങ്കിൽ, സെർവർ മിക്കവാറും പുനരാരംഭിക്കുകയായിരിക്കും, ഈ പേജ് സ്വയം വീണ്ടും ശ്രമിക്കും.",
+  "If this keeps happening, ask your web host to check the database server.": "ഇത് തുടരുകയാണെങ്കിൽ, ഡാറ്റാബേസ് സെർവർ പരിശോധിക്കാൻ നിങ്ങളുടെ വെബ് ഹോസ്റ്റിനോട് ആവശ്യപ്പെടുക.",
+  "Reads every email ChurchCRM sent, whoever sent it.": "ആരാണ് അയച്ചതെന്നത് പരിഗണിക്കാതെ, ChurchCRM അയച്ച എല്ലാ ഇമെയിലുകളും വായിക്കുന്നു.",
+  "The database server is not answering.": "ഡാറ്റാബേസ് സെർവർ പ്രതികരിക്കുന്നില്ല."
 }

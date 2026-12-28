@@ -8685,5 +8685,10 @@
   "Same person (CSV row {{row}})": "La misma persona (fila {{row}} de CSV)",
   "Separate people": "Personas separadas",
   "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "El duplicado escribió notas privadas, y el inicio de sesión del registro conservado podría leerlas. Pide al Propietario que fusione estos registros.",
-  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "De dónde proceden las imágenes del mapa. Utiliza una dirección de servidor de teselas basada en OpenStreetMap que contenga {z}, {x} y {y}."
+  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "De dónde proceden las imágenes del mapa. Utiliza una dirección de servidor de teselas basada en OpenStreetMap que contenga {z}, {x} y {y}.",
+  "Email: Log": "Correo: Registro",
+  "If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own.": "Si ChurchCRM funcionaba antes, lo más probable es que el servidor se esté reiniciando, y esta página lo intentará de nuevo por sí sola.",
+  "If this keeps happening, ask your web host to check the database server.": "Si esto sigue ocurriendo, pide a tu proveedor de alojamiento web que compruebe el servidor de base de datos.",
+  "Reads every email ChurchCRM sent, whoever sent it.": "Lee todos los correos que ChurchCRM envió, sin importar quién los envió.",
+  "The database server is not answering.": "El servidor de base de datos no responde."
 }
