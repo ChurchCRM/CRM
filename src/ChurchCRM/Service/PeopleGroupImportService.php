@@ -88,25 +88,28 @@ final readonly class PeopleGroupImportService
                 $firstLineByName[$key] ??= $line;
             }
         }
-        if (!$hasGroups) {
-            return $this->groups->plan([]) + compact('personMatches', 'reusedPeople', 'ambiguousPeople', 'newNamesakes', 'repeatedNames');
-        }
-
-        foreach ($rows as $line => ['group' => $group, 'name' => $name, 'externalId' => $externalId, 'role' => $role]) {
+        foreach ($rows as $line => ['name' => $name, 'externalId' => $externalId]) {
             $nameKey = ImportPersonMatcher::nameKey($name);
-            $isRepeatedWithoutId = $externalId === '' && ($namesWithoutId[$nameKey] ?? 0) > 1;
-            $existingName = $isRepeatedWithoutId && $people->hasSavedName($name);
-            if ($isRepeatedWithoutId && !$existingName && $line !== $firstLineByName[$nameKey]) {
+            if ($externalId === '' && ($namesWithoutId[$nameKey] ?? 0) > 1 && !$people->hasSavedName($name) && $line !== $firstLineByName[$nameKey]) {
                 $repeatedNames[] = [
                     'line' => $line,
                     'name' => $name,
                     'firstLine' => $firstLineByName[$nameKey],
                 ];
             }
+        }
+        if (!$hasGroups) {
+            return $this->groups->plan([]) + compact('personMatches', 'reusedPeople', 'ambiguousPeople', 'newNamesakes', 'repeatedNames');
+        }
+
+        foreach ($rows as $line => ['group' => $group, 'name' => $name, 'externalId' => $externalId, 'role' => $role]) {
             if ($group === '' && $externalId === '') {
                 continue;
             }
 
+            $nameKey = ImportPersonMatcher::nameKey($name);
+            $isRepeatedWithoutId = $externalId === '' && ($namesWithoutId[$nameKey] ?? 0) > 1;
+            $existingName = $isRepeatedWithoutId && $people->hasSavedName($name);
             $personId = match (true) {
                 isset($contactReview[$line]) => null,
                 $externalId !== '' => $people->byExternalId($externalId),
