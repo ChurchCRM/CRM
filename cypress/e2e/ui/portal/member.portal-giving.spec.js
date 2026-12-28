@@ -162,6 +162,7 @@ describe("Member downloads statements from the Giving tab while pledges are on",
     const fund = { name: `Statement Spec ${stamp}` };
     const thisYear = () => cy.get("#history-year option:selected").invoke("val");
     let today;
+    let spouseGrant;
     const thisYearPage = () => `/portal/giving?year=${today.slice(0, 4)}`;
 
     const recordPayment = (giver, amount) =>
@@ -199,6 +200,9 @@ describe("Member downloads statements from the Giving tab while pledges are on",
     });
 
     after(() => {
+        if (spouseGrant) {
+            cy.makePrivateAdminAPICall("POST", `/admin/api/person/100/sign-in/grants/${spouseGrant}/remove`, null, [200, 404]);
+        }
         savePersonEditor(4, { Family: 1, FamilyRole: 4 }).its("status").should("eq", 302);
         createdKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404]));
         cy.then(() => cy.makePrivateAdminAPICall("DELETE", `/finance/api/funds/${fund.id}`, null, [200, 404]));
@@ -249,14 +253,19 @@ describe("Member downloads statements from the Giving tab while pledges are on",
             endsOn: "2099-01-01",
             reason: `household statement ${stamp}`,
         }, 201).then(({ body }) => {
-            cy.signInAsMember(100);
-            cy.visit(thisYearPage());
-            cy.get('[data-cy="household-statement"]').should("contain", "Household statement");
-            cy.get('[data-cy="history-statement"]').should("contain", "My gifts");
-            statementLines(2018).then((lines) => {
-                expect(householdName(lines), "household name").to.equal("Black");
-            });
-            cy.makePrivateAdminAPICall("POST", `/admin/api/person/100/sign-in/grants/${body.grantId}/remove`, null, 200);
+            spouseGrant = body.grantId;
+        });
+        cy.signInAsMember(100);
+        cy.visit(thisYearPage());
+        cy.get('[data-cy="household-statement"]').should("contain", "Household statement");
+        // With the grant her gifts are the household's, so, as for a head, there is no second PDF.
+        cy.get('[data-cy="history-statement"]').should("not.exist");
+        statementLines(2018).then((lines) => {
+            expect(householdName(lines), "household name").to.equal("Black");
+        });
+        cy.then(() => cy.makePrivateAdminAPICall("POST", `/admin/api/person/100/sign-in/grants/${spouseGrant}/remove`, null, 200));
+        cy.then(() => {
+            spouseGrant = undefined;
         });
     });
 
