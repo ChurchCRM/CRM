@@ -61,6 +61,7 @@ trap cleanup EXIT
 trap 'exit 1' INT TERM HUP
 
 missing_schema=0
+half_restored=0
 if [ "${1:-}" = --missing-schema ]; then
     missing_schema=1
     shift
@@ -70,6 +71,7 @@ fi
 if [ "${1:-}" = --pre-restore ]; then
     shift
     [ -d "$lock" ] || fail 'The pre-restore backup requires the restore lock.'
+    [ ! -f .restore.unfinished ] || half_restored=1
     if [ "${1:-}" = --missing-schema ]; then
         missing_schema=1
         shift
@@ -193,6 +195,9 @@ signature_dir=$(folder_setting sTaxSignatureStoragePath) || exit 1
 if [ -n "$signature_dir" ] && [ "$signature_dir" != /var/www/html/Images/TaxSignatures ]; then
     fail "Report Settings sets the signature storage folder to $signature_dir, which this backup does not cover. Clear that setting to use the built-in folder (the tax-signatures volume), upload the signature again, and run the backup again."
 fi
+# An interrupted restore can load the database before the theme it selects.
+# Refusing that state would block putting the safety copy back.
+if [ "$half_restored" = 0 ]; then
 theme=$(folder_setting sMemberPortalTheme) || exit 1
 case $theme in
     '' | default) ;;
@@ -202,6 +207,7 @@ case $theme in
             || fail "The Member Portal theme $theme is not in /var/lib/churchcrm/themes (the churchcrm-data volume), so this backup would lose it. Move the theme folder there, restart the web service, and run the backup again."
         ;;
 esac
+fi
 fi
 
     docker compose exec -T db \

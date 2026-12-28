@@ -99,6 +99,8 @@ if (joined === 'compose ps --all --quiet web') {
 } else if (joined.includes(' mariadb ') && !joined.includes(' -e ') && env.FAKE_IMPORT_FAIL === '1') {
     if (env.FAKE_IMPORT_ERROR) process.stderr.write(env.FAKE_IMPORT_ERROR + '\\n');
     process.exit(1);
+} else if (joined.includes('xzf') && env.FAKE_REPLACE_FAIL === '1') {
+    process.exit(1);
 } else if (joined.includes('mountinfo')) {
     process.exit(env.FAKE_MOUNTED === '1' ? 0 : 1);
 } else if (joined.includes('czf')) {
@@ -897,4 +899,27 @@ test('backup refuses a configured theme that is not on the data volume', { skip 
     const result = run('backup.sh', 'out');
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, /Member Portal theme church is not in \/var\/lib\/churchcrm\/themes/);
+});
+
+test('the safety copy goes back after a restore stops before its theme is installed', { skip }, (t) => {
+    const env = {};
+    const { stack, run, backup } = fixture(t, env);
+    const unfinished = path.join(stack, '.restore.unfinished');
+    env.FAKE_REPLACE_FAIL = '1';
+    const stopped = run('restore.sh', backup());
+    assert.notEqual(stopped.status, 0);
+    const safety = stopped.stderr.match(/\.\/restore\.sh (\S+) puts it back/)[1];
+    assert.equal(fs.readFileSync(unfinished, 'utf8').trim(), safety);
+
+    Object.assign(env, { FAKE_REPLACE_FAIL: '0', FAKE_THEME: 'church', FAKE_THEME_PRESENT: '0' });
+    assert.notEqual(run('backup.sh', 'out').status, 0, 'an ordinary backup still refuses the missing theme');
+    const recovered = run('restore.sh', safety);
+    assert.equal(recovered.status, 0, recovered.stderr);
+    assert.notEqual(index(recovered.calls, /mariadb-dump/), -1, 'the half-restored data is saved first');
+    assert.equal(fs.existsSync(unfinished), false);
+
+    const ordinary = run('restore.sh', safety);
+    assert.notEqual(ordinary.status, 0);
+    assert.match(ordinary.stderr, /Member Portal theme church is not in/);
+    assert.match(ordinary.stderr, /Nothing was changed/);
 });

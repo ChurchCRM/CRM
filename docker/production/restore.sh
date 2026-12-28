@@ -47,6 +47,9 @@ scratch=${db}_restore_check
 
 # Two restores would interleave their database and volume writes.
 lock=.restore.lock
+# Present from the first live change until a restore succeeds. It lets backup.sh
+# save a half-restored site, so the safety copy can be put back.
+unfinished=.restore.unfinished
 mkdir "$lock" 2>/dev/null \
     || fail "A backup or another restore is running from this folder. If none is, remove the $lock folder and run this again."
 
@@ -311,6 +314,7 @@ if [ "$registered" = 1 ]; then
     years=$(cut -c1-4 "$work/later" | grep -E '^[0-9]{4}$' | sort -u | tr '\n' ',' | sed 's/,$//') || years=
 fi
 
+printf '%s\n' "$safety" > "$unfinished"
 stage=replacing
 # IF EXISTS: a database someone already dropped is recreated and loaded.
 sql -e "DROP DATABASE IF EXISTS \`$db\`; CREATE DATABASE \`$db\`"
@@ -353,6 +357,7 @@ case $root in
 esac
 [ "$sign_in" = 200 ] || fail "The sign-in page answered '$sign_in' after the restore, so the web service was stopped."
 stage=done
+rm -f "$unfinished"
 echo "Restored $backup. The data from before the restore is in $safety."
 if [ "$has_scheduler" = 1 ]; then
     # Its bootstrap can migrate the database too, so it needs the checked image.
