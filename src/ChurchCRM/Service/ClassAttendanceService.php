@@ -8,25 +8,27 @@ use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
 
 /**
  * Class attendance sheet: for each Sunday School class, a grid of its students and teachers
- * against the Sundays of the school year.
+ * against the class days of the school year, one a week.
  */
 class ClassAttendanceService
 {
     public const MAX_SUNDAYS = 60;
     public const MAX_EXTRA_ROWS = 50;
-    private const SUNDAY_SCHOOL_GROUP_TYPE = 4;
-    private const PAGE_WIDTH_MM = 245;
-    private const NAME_WIDTH_MM = 55;
-    private const PHOTO_WIDTH_MM = 10;
-    private const MAX_DAY_WIDTH_MM = 7;
+    private const int SUNDAY_SCHOOL_GROUP_TYPE = 4;
+    private const int PAGE_WIDTH_MM = 245;
+    private const int NAME_WIDTH_MM = 55;
+    private const int PHOTO_WIDTH_MM = 10;
+    private const int MAX_DAY_WIDTH_MM = 7;
 
     /**
-     * The Sundays from $first to $last (inclusive, one week apart), each flagged when school is closed.
+     * The class days from $first to $last (inclusive, one week apart), each flagged when there is no class.
+     * The first one is the first $meetingDay on or after $first.
      *
      * @param string[] $noSchool dates as Y-m-d
+     * @param string $meetingDay one of RecurrenceDateGenerator::WEEKDAYS
      * @return array<int, array{day: string, month: string, label: string, closed: bool}>
      */
-    public static function sundays(string $first, string $last, array $noSchool): array
+    public static function sundays(string $first, string $last, array $noSchool, string $meetingDay = 'Sunday'): array
     {
         $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $first);
         $end = \DateTimeImmutable::createFromFormat('!Y-m-d', $last);
@@ -34,6 +36,7 @@ class ClassAttendanceService
             return [];
         }
 
+        $date = $date->modify($meetingDay);
         $labels = self::monthLabels();
         $sundays = [];
         while ($date <= $end && count($sundays) < self::MAX_SUNDAYS) {
@@ -75,7 +78,7 @@ class ClassAttendanceService
     }
 
     /**
-     * Month headings, each spanning its run of Sundays.
+     * Month headings, each spanning its run of class days.
      *
      * @param array<int, array{month: string, label: string}> $sundays
      * @return array<int, array{label: string, span: int}>
@@ -96,7 +99,7 @@ class ClassAttendanceService
     }
 
     /**
-     * Column widths in mm so the grid fits the page: the name column, the photo column, one column per Sunday.
+     * Column widths in mm so the grid fits the page: the name column, the photo column, one column per class day.
      *
      * @return array{name: int, photo: int, day: float}
      */

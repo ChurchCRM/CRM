@@ -41,7 +41,7 @@ class APITokenAuthentication implements IAuthenticationProvider
         $authenticationResult = new AuthenticationResult();
         $authenticationResult->isAuthenticated = false;
         $authenticationResult->preventRedirect = true;
-        $token = (string) $AuthenticationRequest->APIToken;
+        $token = $AuthenticationRequest->APIToken;
         $hash = User::hashApiKey($token);
         $this->currentUser = $token === '' ? null : UserQuery::create()->findOneByApiKey($hash);
         if ($this->currentUser !== null && !hash_equals((string) $this->currentUser->getApiKey(), $hash)) {

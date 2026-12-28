@@ -13,9 +13,53 @@ use Monolog\Level;
 class   SystemConfig
 {
     // Built-in giving statement wording; getStatementWording() translates it when unchanged.
-    private const STATEMENT_OPENING = 'This letter shows our record of your contributions for';
-    private const STATEMENT_CLOSING = 'Thank you for your help in making a difference. We greatly appreciate your gift!';
-    private const STATEMENT_QUESTIONS = 'If you have any questions or corrections for this statement, please contact the church office.';
+    private const string STATEMENT_OPENING = 'This letter shows our record of your contributions for';
+    private const string STATEMENT_CLOSING = 'Thank you for your help in making a difference. We greatly appreciate your gift!';
+    private const string STATEMENT_QUESTIONS = 'If you have any questions or corrections for this statement, please contact the church office.';
+    private const string RECEIPT_CLOSING = 'Sincerely';
+
+    /**
+     * Whole-number ranges for the public calendar feed settings (#13296).
+     * The config API rejects values outside these ranges and the settings
+     * panel renders them as the controls' min, max and step, so the two
+     * stay in agreement. 0 always means unbounded: no lower bound, no
+     * upper bound, and (for the event cap) no limit.
+     *
+     * @var array<string, array{0: int, 1: int}>
+     */
+    private const WHOLE_NUMBER_RANGES = [
+        'iCalendarFeedMonthsBack'  => [0, 120],
+        'iCalendarFeedMonthsAhead' => [0, 120],
+        'iCalendarFeedMaxEvents'   => [0, 10000],
+    ];
+
+    /**
+     * The whole-number range for a setting, or null when it has none.
+     *
+     * @return array{0: int, 1: int}|null
+     */
+    public static function wholeNumberRange(string $name): ?array
+    {
+        return self::WHOLE_NUMBER_RANGES[$name] ?? null;
+    }
+
+    /**
+     * Why a value is not a whole number inside the setting's range, or
+     * null when the value is acceptable (or the setting has no range).
+     */
+    public static function rangedWholeNumberError(string $name, mixed $value): ?string
+    {
+        $range = self::wholeNumberRange($name);
+        if ($range === null) {
+            return null;
+        }
+        $text = is_int($value) ? (string) $value : trim((string) (is_scalar($value) ? $value : ''));
+        if (!preg_match('/^\d+$/', $text) || (int) $text < $range[0] || (int) $text > $range[1]) {
+            return sprintf(gettext('Enter a whole number from %1$d to %2$d.'), $range[0], $range[1]);
+        }
+
+        return null;
+    }
 
     /**
      * @var \ChurchCRM\model\ChurchCRM\Config[]|null
@@ -105,7 +149,7 @@ class   SystemConfig
             foreach ($familyRoles as $familyRole) {
                 $roles[] = $familyRole->getOptionName() . ':' . $familyRole->getOptionId();
             }
-        } catch (Exception $e) {
+        } catch (Exception) {
         }
 
         return ['Choices' => $roles];
@@ -131,6 +175,9 @@ class   SystemConfig
         ];
     }
 
+    /**
+     * @return array<string, ConfigItem>
+     */
     private static function buildConfigs(): array
     {
         return [
@@ -139,6 +186,7 @@ class   SystemConfig
             'sDirRoleHead'                         => new ConfigItem('sDirRoleHead', 'choice', '1', gettext('Family roles treated as head of household in the directory and member sign-in.'), '', json_encode(SystemConfig::getFamilyRoleChoices())),
             'sDirRoleSpouse'                       => new ConfigItem('sDirRoleSpouse', 'choice', '2', gettext('Family roles treated as spouse in the directory and member sign-in.'), '', json_encode(SystemConfig::getFamilyRoleChoices())),
             'sDirRoleChild'                        => new ConfigItem('sDirRoleChild', 'choice', '3', gettext('Family roles treated as children in the directory.'), '', json_encode(SystemConfig::getFamilyRoleChoices())),
+            'sAuthorizationMode'                   => new ConfigItem('sAuthorizationMode', 'choice', 'both', gettext('Whether old permissions still give access alongside roles. A church on roles only cannot go back.'), '', json_encode(['Choices' => [gettext('Roles and Legacy Permissions') . ':both', gettext('Roles Only') . ':roles-only']])),
             'iSessionTimeout'                      => new ConfigItem('iSessionTimeout', 'number', '3600', gettext('Signs out a user after this many seconds without activity. 0 never signs out.')),
             'iMinPasswordLength'                   => new ConfigItem('iMinPasswordLength', 'number', '8', ''),
             'iMinPasswordChange'                   => new ConfigItem('iMinPasswordChange', 'number', '4', gettext('How many characters a new password must differ from the old one. 0 turns this off.')),
@@ -164,6 +212,7 @@ class   SystemConfig
             'sCalendarDefaultView'                 => new ConfigItem('sCalendarDefaultView', 'choice', 'dayGridMonth', gettext('Default calendar view on desktop'), '', json_encode(['Choices' => [gettext('Month') . ':dayGridMonth', gettext('Week') . ':timeGridWeek', gettext('Day') . ':timeGridDay', gettext('Agenda') . ':listMonth']])),
             'sCalendarMobileDefaultView'            => new ConfigItem('sCalendarMobileDefaultView', 'choice', 'listMonth', gettext('Default calendar view on phones'), '', json_encode(['Choices' => [gettext('Month') . ':dayGridMonth', gettext('Week') . ':timeGridWeek', gettext('Day') . ':timeGridDay', gettext('Agenda') . ':listMonth']])),
             'sCalendarTheme'                       => new ConfigItem('sCalendarTheme', 'choice', 'forma', gettext('Built-in FullCalendar visual style'), '', json_encode(['Choices' => [gettext('Forma') . ':forma', gettext('Classic') . ':classic', gettext('Breezy') . ':breezy', gettext('Monarch') . ':monarch', gettext('Pulse') . ':pulse']])),
+            'sCalendarColor'                       => new ConfigItem('sCalendarColor', 'choice', 'blue', gettext('Calendar theme colour palette'), '', json_encode(\ChurchCRM\Service\CalendarTheme::colorChoices())),
             'sCalendarPrintView'                   => new ConfigItem('sCalendarPrintView', 'choice', 'current', gettext('View used when printing the calendar'), '', json_encode(['Choices' => [gettext('Current View') . ':current', gettext('Month') . ':dayGridMonth', gettext('Week') . ':timeGridWeek', gettext('Agenda') . ':listMonth']])),
             'sCalendarPrintStyle'                  => new ConfigItem('sCalendarPrintStyle', 'choice', 'standard', gettext('Print layout density'), '', json_encode(['Choices' => [gettext('Standard') . ':standard', gettext('Compact') . ':compact']])),
             'iChurchLatitude'                      => new ConfigItem('iChurchLatitude', 'number', '', ''),
@@ -221,7 +270,7 @@ class   SystemConfig
             'sCharityRegisteredAddress' => new ConfigItem('sCharityRegisteredAddress', 'text', '', gettext('Charity Registered Address')),
             'sCharityRegistrationNumber' => new ConfigItem('sCharityRegistrationNumber', 'text', '', gettext('Charity Registration Number')),
             'sReceiptIssueLocality' => new ConfigItem('sReceiptIssueLocality', 'text', '', gettext('City or town where receipts are issued, printed on official receipts. Leave blank to use the church city.')),
-            'sReceiptClosing' => new ConfigItem('sReceiptClosing', 'text', 'Sincerely', gettext('Closing printed before the signer on official receipts.')),
+            'sReceiptClosing' => new ConfigItem('sReceiptClosing', 'text', self::RECEIPT_CLOSING, gettext('Closing printed before the signer on official receipts.')),
             'iCanadianReceiptPageSize'             => new ConfigItem('iCanadianReceiptPageSize', 'number', '50', gettext('How many families one page of the Canadian receipt review holds, from 1 to 100.')),
             'sTaxSignatureAsset'           => new ConfigItem('sTaxSignatureAsset', 'text', '', gettext('Private giving-statement signature asset identifier. Managed by signature upload.')),
             'sTaxSignatureStoragePath'             => new ConfigItem('sTaxSignatureStoragePath', 'text', '', gettext('Folder where the private giving-statement signature is stored. Leave blank to use the built-in private folder, Images/TaxSignatures, which blocks direct web access. To use another folder, enter an absolute path outside the ChurchCRM folder that the web server can write to.')),
@@ -301,9 +350,9 @@ class   SystemConfig
             'bCalendarStrictMonth'                 => new ConfigItem('bCalendarStrictMonth', 'boolean', '0', gettext('Leave out the days of the previous and next months from the month view.')),
             'bCalendarStrictPrint'                 => new ConfigItem('bCalendarStrictPrint', 'boolean', '0', gettext('Leave out the days of the previous and next months when a calendar is printed.')),
             'bEnableExternalCalendarAPI'           => new ConfigItem('bEnableExternalCalendarAPI', 'boolean', '0', gettext('Allow unauthenticated reads of events from the external calendar API')),
-            'iCalendarFeedMonthsBack'              => new ConfigItem('iCalendarFeedMonthsBack', 'number', '1', gettext('Months of past events included in the public external calendar feed when the request does not specify a start and end window. The shipped default is 1; 0 includes past events without a lower bound.')),
-            'iCalendarFeedMonthsAhead'             => new ConfigItem('iCalendarFeedMonthsAhead', 'number', '12', gettext('Months of upcoming events included in the public external calendar feed when the request does not specify a start and end window. The shipped default is 12; 0 includes upcoming events without an upper bound.')),
-            'iCalendarFeedMaxEvents'               => new ConfigItem('iCalendarFeedMaxEvents', 'number', '1000', gettext('Maximum number of events returned by the public external calendar feed when the request does not specify a max. The shipped default is 1000; 0 means no limit.')),
+            'iCalendarFeedMonthsBack'              => new ConfigItem('iCalendarFeedMonthsBack', 'number', '1', gettext('Months of past events included in the public external calendar feed. A whole number from 0 to 120. This setting applies only when the request passes none of start, end, and max. The shipped default is 1; 0 includes past events without a lower bound.')),
+            'iCalendarFeedMonthsAhead'             => new ConfigItem('iCalendarFeedMonthsAhead', 'number', '12', gettext('Months of upcoming events included in the public external calendar feed. A whole number from 0 to 120. This setting applies only when the request passes none of start, end, and max. The shipped default is 12; 0 includes upcoming events without an upper bound.')),
+            'iCalendarFeedMaxEvents'               => new ConfigItem('iCalendarFeedMaxEvents', 'number', '1000', gettext('Maximum number of events returned by the public external calendar feed. A whole number from 0 to 10000. This setting applies only when the request passes none of start, end, and max. The shipped default is 1000; 0 disables the limit, so the feed has no cap.')),
             'sCalendarEmbedOrigins'                => new ConfigItem('sCalendarEmbedOrigins', 'text', '*', gettext('Space-separated list of origins allowed to embed the public external calendar page in an <iframe> (CSP frame-ancestors). Default "*" allows any origin. Restrict to specific origins for tighter security, e.g. "https://mysite.org https://embed.example.com".')),
             
             'sNewPersonNotificationRecipientIDs'   => new ConfigItem('sNewPersonNotificationRecipientIDs', 'text', '', gettext('People to notify when a new family or person is added')),
@@ -373,17 +422,11 @@ class   SystemConfig
             'sDefaultZip'                          => new ConfigItem('sDefaultZip', 'text', '', gettext('Default ZIP Code')),
             'sSystemID'                            => new ConfigItem('sSystemID', 'text', ''),
 
-            'sTelemetryLevel'                      => new ConfigItem('sTelemetryLevel', 'choice', 'default', gettext('Send error reports, install/upgrade events and system info so problems can be fixed. No page views, no church data.'), '', json_encode(self::getTelemetryLevelChoices())),
+            'sTelemetryLevel'                      => new ConfigItem('sTelemetryLevel', 'choice', '', gettext('ChurchCRM sends the project one small report a day, plus a note when an install, an upgrade or an error happens. It is about the software, never your people, your giving or your church.'), '', json_encode(self::getTelemetryLevelChoices())),
             'sInstallDataProfile'                  => new ConfigItem('sInstallDataProfile', 'choice', 'production', '', '', json_encode(['production' => 'production', 'demo' => 'demo', 'test' => 'test'])),
             'aDemoPortalMembers'                   => new ConfigItem('aDemoPortalMembers', 'json', '{}', ''),
             'sSetupLocale'                         => new ConfigItem('sSetupLocale', 'text', ''),
             'sInstallSource'                       => new ConfigItem('sInstallSource', 'text', ''),
-            'sTelemetryAskedVersion'               => new ConfigItem('sTelemetryAskedVersion', 'text', ''),
-            'sTelemetryLifecycleVersion'            => new ConfigItem('sTelemetryLifecycleVersion', 'text', ''),
-            'sTelemetryUpgradeFromVersion'         => new ConfigItem('sTelemetryUpgradeFromVersion', 'text', ''),
-            'sTelemetryUpgradeStartedVersion'      => new ConfigItem('sTelemetryUpgradeStartedVersion', 'text', ''),
-            'sTelemetryHeartbeatDate'               => new ConfigItem('sTelemetryHeartbeatDate', 'text', ''),
-            'sTelemetryUpgradeFailureKey'           => new ConfigItem('sTelemetryUpgradeFailureKey', 'text', ''),
         ];
     }
 
@@ -420,7 +463,7 @@ class   SystemConfig
                 //don't delete dynamic keys like plugin.* configs - they're managed by plugins
                 // Preserve the pre-rename wording snapshot for downgrades.
                 $downgradeKeys = ['sTaxReport1', 'sTaxReport2', 'sTaxReport3'];
-                if (strpos($config->getName(), 'plugin.') !== 0 && !in_array($config->getName(), $downgradeKeys, true)) {
+                if (!str_starts_with($config->getName(), 'plugin.') && !in_array($config->getName(), $downgradeKeys, true)) {
                     $config->delete();
                 }
             }
@@ -497,6 +540,12 @@ class   SystemConfig
                 if ($entry['type'] === 'choice') {
                     $entry['choices'] = self::getChoices($settingName);
                 }
+                $range = self::wholeNumberRange($settingName);
+                if ($entry['type'] === 'number' && $range !== null) {
+                    $entry['min'] = $range[0];
+                    $entry['max'] = $range[1];
+                    $entry['step'] = 1;
+                }
 
                 $configurations[] = $entry;
             }
@@ -510,26 +559,20 @@ class   SystemConfig
      */
     private static function mapConfigTypeToSettingType(string $configType): string
     {
-        switch ($configType) {
-            case 'number':
-                return 'number';
-            case 'boolean':
-                return 'boolean';
-            case 'choice':
-                return 'choice';
-            case 'password':
-                return 'password';
-            case 'text':
-            default:
-                return 'text';
-        }
+        return match ($configType) {
+            'number' => 'number',
+            'boolean' => 'boolean',
+            'choice' => 'choice',
+            'password' => 'password',
+            default => 'text',
+        };
     }
 
     public static function getValue(string $name)
     {
         if (!isset(self::$configs[$name])) {
             // For dynamic config keys (like plugin.*), query the database directly
-            if (strpos($name, 'plugin.') === 0) {
+            if (str_starts_with($name, 'plugin.')) {
                 $dbConfig = \ChurchCRM\model\ChurchCRM\ConfigQuery::create()->findOneByName($name);
                 return $dbConfig ? $dbConfig->getValue() : '';
             }
@@ -560,6 +603,7 @@ class   SystemConfig
             'sGivingStatementOpening' => gettext('This letter shows our record of your contributions for'),
             'sGivingStatementClosing' => gettext('Thank you for your help in making a difference. We greatly appreciate your gift!'),
             'sGivingStatementQuestions' => gettext('If you have any questions or corrections for this statement, please contact the church office.'),
+            'sReceiptClosing' => gettext('Sincerely'),
             default => throw new \InvalidArgumentException('Not a giving statement wording setting: ' . $name),
         };
     }
@@ -622,7 +666,7 @@ class   SystemConfig
 
         if (!isset(self::$configs[$name])) {
             // For dynamic config keys (like plugin.*), handle directly via database
-            if (strpos($name, 'plugin.') === 0) {
+            if (str_starts_with($name, 'plugin.')) {
                 // Find or create the config row by name
                 $dbConfig = ConfigQuery::create()->findOneByName($name);
                 if (!$dbConfig) {
@@ -643,7 +687,7 @@ class   SystemConfig
             try {
                 $decoded = InputUtils::validateJson($value);
             } catch (\InvalidArgumentException $e) {
-                throw new \Exception(gettext('Invalid JSON provided for configuration') . ': ' . $name . ' - ' . $e->getMessage());
+                throw new \Exception(gettext('Invalid JSON provided for configuration') . ': ' . $name . ' - ' . $e->getMessage(), previous: $e);
             }
 
             // Recursively sanitize any string values to reduce XSS risk
@@ -652,7 +696,7 @@ class   SystemConfig
             try {
                 $value = json_encode($sanitized);
             } catch (\JsonException $e) {
-                throw new \Exception(gettext('Unable to re-encode JSON for configuration') . ': ' . $name . ' - ' . $e->getMessage());
+                throw new \Exception(gettext('Unable to re-encode JSON for configuration') . ': ' . $name . ' - ' . $e->getMessage(), previous: $e);
             }
         }
 

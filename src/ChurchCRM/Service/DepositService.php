@@ -270,6 +270,8 @@ class DepositService {
      *   amountMax   float   Filter by maximum total deposit amount
      *
      * Returns an array of deposit row arrays, each including 'totalAmount' and 'tellerName'.
+     *
+     * @param array<string, mixed> $filters
      */
     public function searchDeposits(array $filters = []): array
     {
@@ -329,7 +331,7 @@ class DepositService {
         // Bulk-load teller names to avoid N+1 queries
         $tellerMap = [];
         $uniqueTellerIds = array_unique(array_filter($tellerIds));
-        if (!empty($uniqueTellerIds)) {
+        if ($uniqueTellerIds !== []) {
             $persons = PersonQuery::create()->filterById($uniqueTellerIds)->find();
             foreach ($persons as $person) {
                 $tellerMap[(int) $person->getId()] = trim($person->getFirstName() . ' ' . $person->getLastName());
@@ -374,11 +376,11 @@ class DepositService {
 
         // Sanitise / whitelist IDs to positive integers
         $safeIds = array_values(array_filter(
-            array_map('intval', $ids),
+            array_map(intval(...), $ids),
             fn(int $id): bool => $id > 0
         ));
 
-        if (empty($safeIds)) {
+        if ($safeIds === []) {
             return [];
         }
 

@@ -516,6 +516,33 @@ describe("Public Calendar Feed - configurable defaults (issue #13276)", () => {
             expect(resp.body).to.have.length(4);
         });
     });
+
+    it("accepts only whole numbers inside the feed setting ranges (#13296)", () => {
+        const ranges = {
+            iCalendarFeedMonthsBack: 120,
+            iCalendarFeedMonthsAhead: 120,
+            iCalendarFeedMaxEvents: 10000,
+        };
+        Object.entries(ranges).forEach(([key, max]) => {
+            // Accepted: 0 (unbounded / limit disabled) and the range top.
+            setConfig(key, "0");
+            setConfig(key, String(max));
+            // Rejected: fractional, negative and above the range top, and
+            // the stored value keeps the last accepted one.
+            ["1.5", "-1", String(max + 1)].forEach((bad) => {
+                cy.makePrivateAdminAPICall("POST", `/admin/api/system/config/${key}`, { value: bad }, 400);
+            });
+            cy.getSystemConfig(key).should("eq", String(max));
+        });
+        // The rejected writes leave the feed on the accepted values:
+        // back 0 + ahead 0 + max 10000 serves the full calendar.
+        setConfig("iCalendarFeedMonthsBack", "0");
+        setConfig("iCalendarFeedMonthsAhead", "0");
+        cy.request(`/api/public/calendar/${accessToken}/events`).then((resp) => {
+            expect(resp.status).to.eq(200);
+            expect(resp.body).to.have.length(4);
+        });
+    });
 });
 }
 

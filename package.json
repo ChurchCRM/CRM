@@ -1,6 +1,6 @@
 {
     "name": "churchcrm",
-    "version": "7.9.3",
+    "version": "7.10.0",
     "description": "Free Church CRM Software",
     "repository": {
         "type": "git",
@@ -24,7 +24,7 @@
         "env:check": "node scripts/dev/check-environment.js",
         "build": "node scripts/build/build.js",
         "build:frontend": "NODE_ENV=production npm run build:webpack",
-        "build:webpack": "webpack",
+        "build:webpack": "node scripts/build/copy-fc-themes.js && webpack",
         "build:webpack:watch": "webpack --watch",
         "build:php": "npm run composer:install",
         "build:orm": "cd src/ && composer run orm-gen",

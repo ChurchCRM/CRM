@@ -10,6 +10,7 @@ import { notifyAPIError } from "../api-utils";
 import { confirmAction, promptAction } from "../common/confirm-action";
 import { notifySuccess, notifyWarning } from "../common/notify";
 import { initPersonSelect } from "../common/person-select";
+import { escapeHtml } from "../utils/escape-html";
 import {
   addPersonToGroup,
   getGroupRoles,
@@ -491,7 +492,7 @@ function initDataTable() {
         data: "RoleId",
         render: (data) => {
           const thisRole = (window.CRM.groupRoles || []).filter((item) => String(item.OptionId) === String(data))[0];
-          const escapedRoleName = $("<div>").text(i18next.t(thisRole?.OptionName)).html();
+          const escapedRoleName = escapeHtml(i18next.t(thisRole?.OptionName));
           return '<span class="badge bg-secondary-lt text-secondary">' + escapedRoleName + "</span>";
         },
       },
@@ -504,7 +505,7 @@ function initDataTable() {
           if (!data) return '<span class="text-muted">—</span>';
           // GHSA-m649-24q9-q6r4: attribute-escape the href value to prevent quote breakout;
           // escapeAttribute preserves @ and + (not HTML-special) while encoding "
-          const escaped = $("<div>").text(data).html();
+          const escaped = escapeHtml(data);
           return '<a href="tel:' + window.CRM.escapeAttribute(data) + '">' + escaped + "</a>";
         },
       },
@@ -517,7 +518,7 @@ function initDataTable() {
           if (!data) return '<span class="text-muted">—</span>';
           // GHSA-m649-24q9-q6r4: attribute-escape the href value to prevent quote breakout;
           // escapeAttribute preserves @ and + (not HTML-special) while encoding "
-          const escaped = $("<div>").text(data).html();
+          const escaped = escapeHtml(data);
           return (
             '<a href="mailto:' +
             window.CRM.escapeAttribute(data) +

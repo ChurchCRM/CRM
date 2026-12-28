@@ -11,15 +11,15 @@ describe("Session Password Reset", () => {
 
         it("Should display password reset form with correct elements", () => {
             cy.contains("Reset your password").should("be.visible");
-            cy.contains("Enter your login name and we will email you a link to reset your password.").should("be.visible");
+            cy.contains("Enter the username you sign in with. A reset link will go to the email address on your account.").should("be.visible");
             cy.get("input[name='username']").should("exist").should("be.visible");
             cy.get("#resetPassword").should("exist").should("be.visible").should("be.enabled").should("contain", "Send Reset Email");
-            cy.contains("Back to Login").should("exist").should("be.visible");
+            cy.contains("Back to sign-in").should("exist").should("be.visible");
         });
 
         it("Should show validation error when username is empty", () => {
             cy.get("#resetPassword").click();
-            cy.contains("Login Name is required").should("be.visible");
+            cy.contains("#crm-toasts .toast", "Enter your username").should("be.visible");
             cy.get("#resetPassword").should("not.be.disabled");
         });
 
@@ -125,7 +125,7 @@ describe("Session Password Reset", () => {
 
             cy.get(".alert-buttons").should("be.visible");
             cy.get(".alert-buttons").contains("Request Password Reset");
-            cy.get(".alert-buttons").contains("Back to Login");
+            cy.get(".alert-buttons").contains("Back to sign-in");
         });
 
         it("Should show error page when token does not exist", () => {
@@ -141,10 +141,10 @@ describe("Session Password Reset", () => {
             cy.url().should("include", "/session/forgot-password/reset-request");
         });
 
-        it("Should navigate back to login when clicking Back to Login button", () => {
+        it("Should navigate back to login when clicking Back to sign-in button", () => {
             cy.visit("/session/forgot-password/set/bad-token-123");
 
-            cy.get(".alert-buttons").contains("Back to Login").click();
+            cy.get(".alert-buttons").contains("Back to sign-in").click();
             cy.location("pathname").should("match", /\/session\/begin$/);
         });
     });
@@ -412,11 +412,15 @@ describe("Session Password Reset", () => {
 
         it("rejects missing CSRF and invalid passwords without consuming the link", () => {
             cy.then(() => seedToken());
+            const lengthRule = "Passwords must be at least 8 characters long.";
             cy.visit(url());
+            cy.get("#password-help").should("have.text", `${lengthRule} Do not use your name or a common password.`);
             post({ csrf_token: "", password, passwordConfirmation: password }).its("body").should("include", "Password Reset Error");
             csrf().then((csrf_token) => {
                 for (const [value, confirmation, message] of [
-                    ["short", "short", "Your new password must be at least"],
+                    ["short", "short", lengthRule],
+                    // 7 characters, 14 bytes
+                    ["éàüñéàü", "éàüñéàü", lengthRule],
                     ["password", "password", "Your password choice is too obvious"],
                     [password, "different", "Passwords do not match"],
                     ["", "", "Enter a new password"],

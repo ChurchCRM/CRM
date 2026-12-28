@@ -31,7 +31,7 @@ require(SystemURLs::getDocumentRoot() ."/Include/HeaderNotLoggedIn.php");
         <i class="fa-solid fa-rotate me-2"></i><?= gettext('Request Password Reset') ?>
       </a>
       <a href="<?= AuthenticationManager::getStaffSignInURL() ?>" class="btn btn-secondary">
-        <i class="fa-solid fa-arrow-right-to-bracket me-2"></i><?= gettext('Back to Login') ?>
+        <i class="fa-solid fa-arrow-right-to-bracket me-2"></i><?= gettext('Back to sign-in') ?>
       </a>
     </div>
     <?php require __DIR__ . '/partials/back-to-chooser.php'; ?>

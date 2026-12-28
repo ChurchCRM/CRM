@@ -295,6 +295,26 @@ describe("Deposit editor: what a treasurer does", { defaultCommandTimeout: 30000
             cy.get("#fundsBody").should("be.visible");
         });
     });
+
+    it("escapes HTML in a deposit save error toast instead of rendering it", () => {
+        const payload = '<img src=x onerror="window.__notifyXss=1">Save blocked';
+
+        createDeposit(`Escape toast ${Date.now()}`).then((id) => {
+            cy.intercept("POST", `**/api/deposits/${id}`, {
+                statusCode: 400,
+                body: { message: payload },
+            }).as("saveDeposit");
+
+            cy.visit(`/finance/deposit/${id}`);
+            cy.wait("@loadPayments");
+            cy.get("#saveDeposit").should("be.visible").click();
+
+            cy.wait("@saveDeposit");
+            cy.get("#crm-toasts .toast").should("be.visible").and("contain.text", payload);
+            cy.get("#crm-toasts .toast img").should("not.exist");
+            cy.window().its("__notifyXss").should("be.undefined");
+        });
+    });
 });
 
 describe("Deposit editor: a treasurer closes a deposit and keeps its payments", { defaultCommandTimeout: 30000 }, () => {

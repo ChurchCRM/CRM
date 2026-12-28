@@ -135,7 +135,7 @@ function registerFamilyAPI(Request $request, Response $response, array $args): R
             $familyMetadata[$key] = InputUtils::sanitizeAndEscapeText($value);
         } elseif (is_array($value) && $key === 'people') {
             // Sanitize nested people array
-            $familyMetadata[$key] = array_map(function ($person) {
+            $familyMetadata[$key] = array_map(function ($person): array {
                 $sanitized = [];
                 foreach ($person as $pKey => $pValue) {
                     if (is_string($pValue)) {
@@ -215,7 +215,7 @@ function registerFamilyAPI(Request $request, Response $response, array $args): R
         }
 
         if (!$person->validate()) {
-            LoggerUtils::getAppLogger()->error('Public Reg Error with the following data: ' . json_encode($personMetaData));
+            LoggerUtils::getAppLogger()->error('Public registration failed validation', ['fields' => array_map(static fn ($failure): string => $failure->getPropertyPath(), iterator_to_array($person->getValidationFailures()))]);
 
             return SlimUtils::renderJSON($response, ['error' => gettext('Validation Error'),
                 'failures' => ORMUtils::getValidationErrors($person->getValidationFailures())], 401);

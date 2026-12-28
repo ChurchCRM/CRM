@@ -93,7 +93,10 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     <div class="card-body">
         <form id="csv-import-form" enctype="multipart/form-data" data-csrf="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>" data-import-mode="<?= $rosterImport ? 'roster' : 'csv' ?>" data-max-bytes="<?= (int) SystemService::getMaxUploadFileSize(false) ?>" data-too-large="<?= InputUtils::escapeAttribute(sprintf(gettext('File size exceeds the server limit of %s'), SystemService::getMaxUploadFileSize())) ?>">
             <?php if ($rosterImport): ?>
-                <p><?= gettext('Include the group name and the person’s External Person ID or first and last name. Add a role column if you have one.') ?></p>
+                <p>
+                    <?= gettext('Include the group name and the person’s External Person ID, full name, or separate first and last name columns. Add a role column if you have one.') ?>
+                    <a href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/admin/demo/import-pack/group-roster.csv') ?>" download><?= gettext('Sample group roster file') ?></a>
+                </p>
             <?php else: ?>
                 <?php
                 $importSource = ImportSourceProfiles::GENERIC;
@@ -238,6 +241,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <div class="alert alert-warning" role="status" id="summary-unused-notice"></div>
         <h4><?= gettext('Values Not Imported') ?></h4>
         <p><?= gettext('For values that can only be imported when a family is created, edit the family record. For other values, review the reason before retrying the import.') ?></p>
+        <p id="summary-unused-shown" class="d-none"></p>
         <div class="table-responsive">
             <table class="table table-sm mb-0">
                 <thead>
@@ -422,6 +426,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <p id="preview-ambiguous-people-help" class="d-none"><?= gettext('To import skipped rows, correct them in the CSV and upload it again. If you have already imported this file, upload only the skipped rows.') ?></p>
             <p id="preview-repeated-name-help" class="d-none"><?= gettext('Name repeated in the file: give rows for the same person the same External Person ID. Give different people different IDs.') ?></p>
             <p id="preview-existing-name-help" class="d-none"><?= gettext('Name already in ChurchCRM: add the group membership in ChurchCRM, or enter that person’s External Person ID if you also want to update their details from the CSV. A new ID adds another person.') ?></p>
+            <p id="preview-shared-external-id-help" class="d-none"><?= gettext('External Person ID matches multiple people in ChurchCRM: correct the External Person IDs stored in ChurchCRM so each person has their own ID, or add the group membership in ChurchCRM.') ?></p>
             <p id="preview-new-namesake-help" class="d-none"><?= gettext('Rows with a blank Group and no External Person ID add a new person. Remove the row if the person exists, or use their External Person ID to update their details from the CSV.') ?></p>
             <div class="table-responsive" id="preview-people-review-table">
                 <table class="table table-sm mb-0">

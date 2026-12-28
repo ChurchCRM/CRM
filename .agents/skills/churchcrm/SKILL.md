@@ -56,6 +56,7 @@ Row actions: [`table-action-menu.md`](./table-action-menu.md). Settings UI: copy
 | [Locale Translation](./locale-translation-workflow.md) | Translation agents |
 | [Currency Localization](./currency-localization.md) | Money display |
 | [Error Reporting & Issue Filing](./error-reporting.md) | Error pages |
+| [Telemetry](./telemetry.md) | Any event, property or log message sent to the project |
 
 ## Security
 

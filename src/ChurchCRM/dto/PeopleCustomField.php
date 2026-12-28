@@ -13,11 +13,8 @@ class PeopleCustomField
     private string $formattedValue;
     private ?string $link = null;
     private string $icon = 'fa fa-tag';
-    private string $displayValue;
+    private readonly string $displayValue;
 
-    /**
-     * PeopleCustomField constructor.
-     */
     public function __construct($masterField, $value)
     {
         $this->value = trim($value);
