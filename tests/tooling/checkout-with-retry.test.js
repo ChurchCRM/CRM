@@ -2,16 +2,16 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const YAML = require('yaml');
 
 const repoRoot = path.join(__dirname, '../..');
 const action = fs.readFileSync(path.join(repoRoot, '.github/actions/checkout-with-retry/action.yml'), 'utf8');
 
 const expectedCallSites = [
     { file: '.github/workflows/build-test-package.yml', expectedCount: 6 },
-    { file: '.github/workflows/test-cypress.yml', expectedCount: 2 },
 ];
 
-test('all eight workflow call sites reference the same-repository action with $/', () => {
+test('the build workflow references the checkout retry action with $/', () => {
     const workflowsDir = path.join(repoRoot, '.github/workflows');
     const workflowFiles = fs.readdirSync(workflowsDir).filter((name) => name.endsWith('.yml') || name.endsWith('.yaml')).sort();
 
@@ -29,8 +29,19 @@ test('all eight workflow call sites reference the same-repository action with $/
         }
     }
 
-    assert.equal(total, 8, 'expected exactly eight checkout-with-retry workflow call sites');
+    assert.equal(total, 6, 'expected exactly six checkout-with-retry workflow call sites');
     assert.deepEqual(found, expectedCallSites);
+});
+
+test('Cypress jobs check out the workspace before loading its local actions', () => {
+    const workflow = YAML.parse(fs.readFileSync(path.join(repoRoot, '.github/workflows/test-cypress.yml'), 'utf8'));
+
+    for (const [name, job] of Object.entries(workflow.jobs)) {
+        assert.match(job.steps[0].uses, /^actions\/checkout@[0-9a-f]{40}$/, name);
+        for (const step of job.steps) {
+            assert.doesNotMatch(step.uses ?? '', /^(?:\$\/|ChurchCRM\/CRM\/)/i, name);
+        }
+    }
 });
 
 test('retries checkout with the same pinned SHA, 20s/40s backoff, and terminal failure propagation', () => {
