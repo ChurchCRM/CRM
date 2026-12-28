@@ -56,6 +56,55 @@ describe("Sunday School class attendance sheet", () => {
 });
 
 
+describe("Attendance sheet for a class that does not meet on Sunday (#5314)", () => {
+    const CLOSED_SHADE = "0.784 0.784 0.784";
+    // 1 September 2026 is a Tuesday, 30 September 2026 a Wednesday.
+    const range = "FirstSunday=2026-09-01&LastSunday=2026-09-30";
+    const sheet = (query) => cy.request({ url: attendance(`GroupID=${ANGELS_CLASS_GROUP_ID}&${range}${query}`), encoding: "binary" });
+    const columns = (query, count) => sheet(query)
+        .then((response) => pdfDrawing(response.body))
+        .then((drawing) => {
+            const month = drawing.findIndex((item) => item.text === "Sep");
+            expect(month, "Sep heading").to.be.at.least(0);
+            return drawing.slice(month).filter((item) => /^\d\d$/.test(item.text)).slice(0, count).map((item) => item.text);
+        });
+
+    beforeEach(() => cy.setupAdminSession());
+
+    it("every column falls on the chosen weekday", () => {
+        columns("&MeetingDay=Wednesday", 5).should("deep.eq", ["02", "09", "16", "23", "30"]);
+        columns("&MeetingDay=Saturday", 4).should("deep.eq", ["05", "12", "19", "26"]);
+    });
+
+    it("uses Sundays without a meeting day or with an unknown one", () => {
+        ["", "&MeetingDay=Sunday", "&MeetingDay=Someday"].forEach((query) => {
+            columns(query, 4).should("deep.eq", ["06", "13", "20", "27"]);
+        });
+    });
+
+    it("marks a no-class date on the chosen weekday only", () => {
+        const shaded = (query) => sheet(query).then((response) => pdfFillCount(response.body, CLOSED_SHADE));
+        shaded("&MeetingDay=Wednesday&NoSchool1=2026-09-16").should("be.greaterThan", 0);
+        shaded("&MeetingDay=Wednesday&NoSchool1=2026-09-20").should("eq", 0);
+    });
+
+    it("the form offers the weekdays, starts on Sunday and sends the chosen one", () => {
+        cy.visit("/groups/sundayschool/reports");
+        cy.get("#MeetingDay option").should("have.length", 7);
+        cy.get("#MeetingDay").should("have.value", "Sunday");
+        cy.contains("label", "First Class Date");
+        cy.contains("label", "Last Class Date");
+        cy.contains("label", "No Class");
+        cy.request({
+            method: "POST",
+            url: "/groups/sundayschool/reports",
+            form: true,
+            followRedirect: false,
+            body: { "GroupID[]": ANGELS_CLASS_GROUP_ID, FirstSunday: "2026-09-01", LastSunday: "2026-09-30", MeetingDay: "Wednesday" },
+        }).its("headers.location").should("include", "MeetingDay=Wednesday");
+    });
+});
+
 describe("Attendance month headings follow the church's language", () => {
     const CLOSED_SHADE = "0.784 0.784 0.784";
     const range = "FirstSunday=2027-01-03&LastSunday=2027-05-30";
