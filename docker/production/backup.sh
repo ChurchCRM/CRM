@@ -227,8 +227,9 @@ if [ -n "$web_container" ]; then
     theme_listing=$(mktemp)
     docker cp "$web_container:/var/www/html/Include/themes/." - > "$theme_listing" \
         || { rm -f "$theme_listing"; fail 'The themes folder in the web container could not be read, so the backup stopped.'; }
-    misplaced=$(tar -tvf - < "$theme_listing" | awk '$1 ~ /^d/ && $NF ~ /^\.\/[^\/]+\/?$/ { sub(/^\.\//, "", $NF); sub(/\/$/, "", $NF); if ($NF != "default") print $NF }') \
+    listing=$(tar -tvf - < "$theme_listing") \
         || { rm -f "$theme_listing"; fail 'The themes folder in the web container could not be listed, so the backup stopped.'; }
+    misplaced=$(printf '%s\n' "$listing" | awk '$1 ~ /^d/ && $NF ~ /^\.\/[^\/]+\/?$/ { sub(/^\.\//, "", $NF); sub(/\/$/, "", $NF); if ($NF != "default") print $NF }')
     rm -f "$theme_listing"
     if [ -n "$misplaced" ]; then
         fail "Custom theme folders in Include/themes are not on the churchcrm-data volume, so this backup would lose them: $(printf '%s' "$misplaced" | tr '\n' ' '). Move each folder to /var/lib/churchcrm/themes/<name>, restart the web service, and run the backup again."

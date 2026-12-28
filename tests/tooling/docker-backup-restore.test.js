@@ -61,7 +61,8 @@ if (joined === 'compose ps --all --quiet web') {
 } else if (/ test web -d /.test(joined)) {
     process.exit(env.FAKE_THEME_PRESENT === '0' ? 1 : 0);
 } else if (args[0] === 'cp') {
-    process.stdout.write(fs.readFileSync(env.FAKE_THEMES_TAR));
+    // docker cp streams an uncompressed tar, which GNU tar needs on stdin.
+    process.stdout.write(require('node:zlib').gunzipSync(fs.readFileSync(env.FAKE_THEMES_TAR)));
 } else if (joined.includes('sCanadianReceiptArchivePath') || joined.includes('sTaxSignatureStoragePath')) {
     if (!joined.includes('_restore_check') && env.FAKE_LIVE_SCHEMA === '0') process.exit(1);
     const receipt = joined.includes('sCanadianReceiptArchivePath');
