@@ -176,6 +176,25 @@ describe('Admin Restore Database', () => {
         );
     });
 
+    it('puts the previous data back when the restored backup cannot be upgraded, and says so', () => {
+        cy.request('/api/deposits').its('body.Deposits').should('be.an', 'array').and('not.be.empty').as('depositsBefore', { type: 'static' });
+        cy.fixture('restore/version-without-upgrade-path.sql', null).then((withoutUpgradePath) =>
+            sqlBackup().then((backup) => {
+                const footer = backup.lastIndexOf('-- Dump completed');
+                cy.adminRequestLogin();
+                submitRestore(Cypress.Buffer.concat([backup.subarray(0, footer), withoutUpgradePath, backup.subarray(footer)]), 'Church Backup.sql');
+            }),
+        );
+        cy.get('#restoreSuccessModal', { timeout: 120000 }).should('be.visible');
+        cy.get('#db-restore-undone', { timeout: 60000 }).should('contain', 'upgrading it to ChurchCRM').and('contain', 'previous data was put back');
+        cy.get('@depositsBefore').then((depositsBefore) => {
+            cy.request('/api/deposits').its('body.Deposits').should('deep.equal', depositsBefore);
+        });
+        cy.adminRequestLogin();
+        cy.visit('/dashboard');
+        cy.expectStaffSignedIn();
+    });
+
     it('refuses a backup made for another database, in words that say how to export it again', () => {
         cy.fixture('restore/use-another-database.sql', null).then((header) =>
             keepsLiveDataAfter(

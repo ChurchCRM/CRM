@@ -15,6 +15,7 @@ use ChurchCRM\model\ChurchCRM\Version;
 use ChurchCRM\Portal\MemberLanguage;
 use ChurchCRM\Service\DatabaseBelowMinimumException;
 use ChurchCRM\Service\DatabaseVersionService;
+use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\SystemService;
 use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Service\PhotoStorageService;
@@ -213,6 +214,7 @@ class Bootstrapper
                         }
                         self::$bootStrapLogger->info('Database auto-upgrade completed successfully');
                     } catch (DatabaseBelowMinimumException $e) {
+                        self::putBackRestoreThatCannotUpgrade();
                         self::stopForUnsupportedDatabase($e->getMessage());
 
                         return;
@@ -231,6 +233,7 @@ class Bootstrapper
                         // message in session — the error page is unauthenticated, so we must
                         // not expose SQL, table names, or filesystem paths.
                         self::$bootStrapLogger->error('Database auto-upgrade failed: ' . $e->getMessage(), ['exception' => $e]);
+                        self::putBackRestoreThatCannotUpgrade();
                         TelemetryService::capturePendingUpgradeStarted($dbVersion, $softwareVersion);
                         $_SESSION['dbUpgradeError'] = gettext('An automatic database upgrade was attempted but failed. Please check the server logs or contact your system administrator.');
                         RedirectUtils::redirect('external/system/db-upgrade');
@@ -246,6 +249,11 @@ class Bootstrapper
                     RedirectUtils::redirect('external/system/db-upgrade');
                 }
             }
+        }
+
+        if (!empty($_SESSION['dbRestoreUndone']) && RedirectUtils::isPageNavigation()
+            && parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) !== SystemURLs::getRootPath() . '/external/system/db-upgrade') {
+            RedirectUtils::redirect('external/system/db-upgrade');
         }
 
         // The system ID file is canonical: sSystemID mirrors it, and a lost file is rewritten from sSystemID.
@@ -593,6 +601,26 @@ class Bootstrapper
         if ($rebuilding) {
             self::gettingReady();
         }
+    }
+
+    /**
+     * A restored backup whose upgrade failed gives way to the database it replaced, which
+     * already runs on this version. Returns only when no restore was waiting on the upgrade.
+     */
+    private static function putBackRestoreThatCannotUpgrade(): void
+    {
+        try {
+            if (!LiveSchemaSetAside::putBackFailedUpgrade()) {
+                return;
+            }
+        } catch (\Throwable $e) {
+            self::$bootStrapLogger->error('Could not put the previous database back after the upgrade failed: ' . $e->getMessage(), ['exception' => $e]);
+
+            return;
+        }
+        unset($_SESSION['dbUpgradePending'], $_SESSION['dbUpgradeError'], $_SESSION['dbUpgradeBlocked'], $_SESSION[InstallSetupService::CHURCHINFO_MOVE_SESSION_KEY]);
+        $_SESSION['dbRestoreUndone'] = true;
+        RedirectUtils::redirect('external/system/db-upgrade');
     }
 
     /**

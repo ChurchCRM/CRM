@@ -1,0 +1,204 @@
+<?php
+
+declare(strict_types=1);
+
+use ChurchCRM\Backup\BackupJob;
+use ChurchCRM\Backup\BackupType;
+use ChurchCRM\Backup\LiveSchemaSetAside;
+use ChurchCRM\Backup\RestoreJob;
+use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\UpgradeProgressRepository;
+use ChurchCRM\Service\UpgradeService;
+use ChurchCRM\Utils\LoggerUtils;
+use ChurchCRM\Utils\SQLImportException;
+use ChurchCRM\Utils\SQLUtils;
+use ChurchCRM\Utils\VersionUtils;
+use Monolog\Handler\NullHandler;
+use Monolog\Logger;
+use Propel\Runtime\Connection\ConnectionManagerSingle;
+use Propel\Runtime\Propel;
+use Tester\Assert;
+
+require dirname(__DIR__) . '/bootstrap.php';
+
+// A restored backup from an older version keeps the previous database aside until its upgrade
+// finishes over the following page loads, and gives way to it when an upgrade file fails (#14148).
+(new ReflectionProperty(LoggerUtils::class, 'appLogger'))->setValue(null, new Logger('test', [new NullHandler()]));
+$dsn = getenv('UPGRADE_TEST_DSN');
+$user = getenv('UPGRADE_TEST_USER');
+$password = getenv('UPGRADE_TEST_PASSWORD');
+$admin = new PDO($dsn, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+$schema = 'restore_handoff_' . bin2hex(random_bytes(6));
+$older = $schema . '_older';
+$root = sys_get_temp_dir() . '/crm-handoff-' . bin2hex(random_bytes(6));
+mkdir($root . '/mysql', 0700, true);
+mkdir($root . '/scripts');
+mkdir($root . '/Images/Person', 0700, true);
+mkdir($root . '/dumps');
+symlink(APP_ROOT . '/mysql/install', $root . '/mysql/install');
+symlink(APP_ROOT . '/locale', $root . '/locale');
+symlink(APP_ROOT . '/vendor', $root . '/vendor');
+file_put_contents($root . '/composer.json', '{"version":"90.0.1"}');
+file_put_contents($root . '/mysql/upgrade.json', json_encode([
+    ['versions' => ['90.0.0'], 'scripts' => ['/scripts/first.sql', '/scripts/second.sql'], 'dbVersion' => '90.0.1'],
+], JSON_THROW_ON_ERROR));
+file_put_contents($root . '/scripts/first.sql', 'CREATE TABLE upgrade_marker (id INT PRIMARY KEY);');
+$secondSucceeds = static fn () => file_put_contents($root . '/scripts/second.sql', 'INSERT INTO upgrade_marker VALUES (1);');
+$secondFails = static fn () => file_put_contents($root . '/scripts/second.sql', 'SELECT missing_upgrade_column FROM upgrade_marker;');
+SystemURLs::init('', [], $root);
+SystemConfig::init();
+
+$recover = static function (): bool {
+    VersionUtils::resetCache();
+
+    return LiveSchemaSetAside::recoverAbandoned();
+};
+$restore = static function (string $file): RestoreJob {
+    VersionUtils::resetCache();
+    $job = (new ReflectionClass(RestoreJob::class))->newInstanceWithoutConstructor();
+    (new ReflectionProperty(RestoreJob::class, 'BackupType'))->setValue($job, (string) BackupType::SQL);
+    (new ReflectionMethod(RestoreJob::class, 'restoreSQLBackup'))->invoke($job, $file);
+
+    return $job;
+};
+$families = static fn ($db): array => $db->query('SELECT fam_Name FROM family_fam ORDER BY fam_ID')->fetchAll(PDO::FETCH_COLUMN);
+$setAsideNames = static fn ($db): array => array_values(array_filter(
+    $db->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN),
+    static fn (string $name): bool => str_starts_with($name, LiveSchemaSetAside::PREFIX),
+));
+$signIn = static fn ($db): array => $db->query('SELECT usr_per_ID, usr_Password FROM user_usr INNER JOIN person_per ON per_ID = usr_per_ID ORDER BY usr_per_ID')->fetchAll(PDO::FETCH_NUM);
+$database = static function (string $name, string $version, string $family) use ($admin, $dsn, $user, $password): void {
+    $admin->exec("CREATE DATABASE `$name`");
+    $db = new PDO($dsn . ';dbname=' . $name, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    SQLUtils::sqlImport(APP_ROOT . '/mysql/install/Install.sql', $db);
+    $db->prepare('INSERT INTO version_ver (ver_version, ver_update_start, ver_update_end) VALUES (?, NOW(), NOW())')->execute([$version]);
+    $db->prepare('INSERT INTO family_fam (fam_ID, fam_Name, fam_DateEntered) VALUES (10, ?, NOW())')->execute([$family]);
+};
+
+try {
+    $database($schema, '90.0.1', 'Previous');
+    $container = Propel::getServiceContainer();
+    $container->closeConnections();
+    $container->setAdapterClass('default', 'mysql');
+    $manager = new ConnectionManagerSingle('default');
+    $manager->setConfiguration(['dsn' => $dsn . ';dbname=' . $schema, 'user' => $user, 'password' => $password]);
+    $container->setConnectionManager($manager);
+    $container->setDefaultDatasource('default');
+    Propel::disableInstancePooling();
+    require_once APP_ROOT . '/ChurchCRM/Config/PropelDatabaseMap.php';
+    $database($older, '90.0.0', 'Restored');
+    $admin->exec("UPDATE `$schema`.user_usr SET usr_Password = 'previous-hash'");
+    BackupJob::dumpDatabase($dsn . ';dbname=' . $older, $user, $password, "$root/dumps/older.sql");
+    $db = Propel::getConnection();
+    BackupJob::dumpDatabase($dsn . ';dbname=' . $schema, $user, $password, "$root/dumps/previous.sql");
+    $previousSignIn = $signIn($db);
+    $startOver = static function () use ($restore, $root, $db, $families, $setAsideNames): void {
+        $restore("$root/dumps/previous.sql");
+        Assert::same(['Previous'], $families($db));
+        Assert::same([], $setAsideNames($db), 'A backup of the running version is kept at once');
+    };
+
+    // The upgrade runs one file per page load; the previous database stays aside until it is done.
+    $secondSucceeds();
+    $restore("$root/dumps/older.sql");
+    Assert::same(['Restored'], $families($db));
+    Assert::notSame([], $setAsideNames($db));
+    Assert::true($recover());
+    Assert::notSame([], $setAsideNames($db), 'A page load before the upgrade keeps waiting');
+    Assert::false(UpgradeService::upgradeDatabaseVersion(true));
+    Assert::true($recover());
+    Assert::notSame([], $setAsideNames($db), 'A page load part way through the upgrade keeps waiting');
+    Assert::true(UpgradeService::upgradeDatabaseVersion(true));
+    Assert::true($recover());
+    Assert::same([], $setAsideNames($db), 'The finished upgrade keeps the restored database');
+    Assert::same(['Restored'], $families($db));
+    Assert::same('90.0.1', VersionUtils::getDBVersion());
+    Assert::false(LiveSchemaSetAside::putBackFailedUpgrade(), 'Nothing waits after the restore is kept');
+
+    // A failed upgrade file puts the previous database back, and staff sign in to it as before.
+    $startOver();
+    $secondFails();
+    $restore("$root/dumps/older.sql");
+    Assert::false(UpgradeService::upgradeDatabaseVersion(true));
+    Assert::exception(static fn () => UpgradeService::upgradeDatabaseVersion(true), SQLImportException::class);
+    Assert::true(LiveSchemaSetAside::putBackFailedUpgrade());
+    Assert::same(['Previous'], $families($db));
+    Assert::same($previousSignIn, $signIn($db));
+    Assert::same('90.0.1', VersionUtils::getDBVersion());
+    Assert::same([], $setAsideNames($db));
+    Assert::false((bool) $db->query("SHOW TABLES LIKE 'upgrade_marker'")->fetchColumn());
+
+    // A request that ended inside an upgrade file leaves a started row: the next page load puts the previous database back.
+    $startOver();
+    $restore("$root/dumps/older.sql");
+    Assert::false(UpgradeService::upgradeDatabaseVersion(true));
+    (new UpgradeProgressRepository($db))->start('90.0.1', '/scripts/second.sql', date('Y-m-d H:i:s'));
+    Assert::true($recover());
+    Assert::same(['Previous'], $families($db));
+    Assert::same([], $setAsideNames($db));
+
+    // Unfinished rows a backup carries from its own past are not this upgrade's.
+    $secondSucceeds();
+    $admin->exec("CREATE TABLE `$older`.database_upgrade_progress (target_version VARCHAR(50) NOT NULL, script_path VARCHAR(255) NOT NULL, status VARCHAR(10) NOT NULL, started_at DATETIME NOT NULL, PRIMARY KEY (target_version, script_path))");
+    $admin->exec("INSERT INTO `$older`.database_upgrade_progress VALUES ('80.0.0', '/scripts/old.sql', 'reported', NOW())");
+    BackupJob::dumpDatabase($dsn . ';dbname=' . $older, $user, $password, "$root/dumps/older-journal.sql");
+    $restore("$root/dumps/older-journal.sql");
+    Assert::true($recover());
+    Assert::notSame([], $setAsideNames($db));
+    Assert::false(UpgradeService::upgradeDatabaseVersion(true));
+    Assert::true(UpgradeService::upgradeDatabaseVersion(true));
+    Assert::true($recover());
+    Assert::same(['Restored'], $families($db));
+    Assert::same([], $setAsideNames($db));
+
+    // Photos the restored data does not use stay until the restore is kept: a put-back still needs them.
+    $startOver();
+    $photo = "$root/Images/Person/0f9b6c3e-2a41-4d7e-9c55-6f1d2e3a4b5c.jpg";
+    file_put_contents($photo, 'jpg');
+    $restore("$root/dumps/older.sql");
+    Assert::true(is_file($photo));
+    Assert::false(UpgradeService::upgradeDatabaseVersion(true));
+    Assert::true(UpgradeService::upgradeDatabaseVersion(true));
+    Assert::true($recover());
+    Assert::false(is_file($photo), 'The kept restore removes the photos its people do not use');
+
+    // Real ChurchInfo and ChurchCRM backups still upgrade, one file per page load, and are kept at the end.
+    SystemURLs::init('', [], APP_ROOT);
+    VersionUtils::resetCache();
+    $running = VersionUtils::getInstalledVersion();
+    $db->exec('DELETE FROM version_ver');
+    $db->prepare('INSERT INTO version_ver (ver_version, ver_update_start, ver_update_end) VALUES (?, NOW(), NOW())')->execute([$running]);
+    BackupJob::dumpDatabase($dsn . ';dbname=' . $schema, $user, $password, "$root/dumps/previous-current.sql");
+    foreach (['churchinfo-1.3.1.sql', 'churchcrm-6.0.0.sql'] as $fixture) {
+        $restore("$root/dumps/previous-current.sql");
+        Assert::same([], $setAsideNames($db));
+        $restore(dirname(__DIR__, 4) . '/cypress/fixtures/upgrade/' . $fixture);
+        $loads = 0;
+        do {
+            Assert::true($recover(), $fixture);
+            Assert::notSame([], $setAsideNames($db), "$fixture: the previous database waits through load $loads");
+            $_SESSION = [];
+            $done = UpgradeService::upgradeDatabaseVersion(true);
+        } while (!$done && ++$loads < 500);
+        Assert::true($done, "$fixture upgrades");
+        Assert::true($loads > 20, "$fixture upgrades over $loads page loads");
+        Assert::true($recover());
+        Assert::same([], $setAsideNames($db), "$fixture is kept once upgraded");
+        Assert::same($running, VersionUtils::getDBVersion());
+    }
+} finally {
+    Propel::getServiceContainer()->closeConnections();
+    $admin->exec("DROP DATABASE IF EXISTS `$schema`");
+    $admin->exec("DROP DATABASE IF EXISTS `$older`");
+    foreach (['mysql/install', 'locale', 'vendor'] as $link) {
+        unlink("$root/$link");
+    }
+    foreach (glob("$root/{scripts,dumps,mysql,Images/Person}/*", GLOB_BRACE) as $file) {
+        unlink($file);
+    }
+    array_map('unlink', array_filter([$root . '/composer.json'], 'is_file'));
+    foreach (['Images/Person', 'Images', 'scripts', 'dumps', 'mysql', ''] as $folder) {
+        rmdir("$root/$folder");
+    }
+}

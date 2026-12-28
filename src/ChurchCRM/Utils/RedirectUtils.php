@@ -25,6 +25,19 @@ class RedirectUtils
         exit;
     }
 
+    /**
+     * True when a person opened this page, false for a background request (fetch, XHR)
+     * that would follow a redirect without showing it.
+     */
+    public static function isPageNavigation(): bool
+    {
+        if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest') {
+            return false;
+        }
+
+        return ($_SERVER['HTTP_SEC_FETCH_MODE'] ?? 'navigate') === 'navigate';
+    }
+
     public static function absoluteRedirect(string $sTargetURL): void
     {
         header('Location: ' . $sTargetURL);

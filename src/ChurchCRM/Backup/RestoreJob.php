@@ -25,6 +25,8 @@ class RestoreJob extends JobBase
     public array $Messages = [];
     private bool $databaseReplaced = false;
 
+    private bool $waitsForUpgrade = false;
+
     private function isIncomingFileFailed(): bool
     {
         // Not actually sure what this is supposed to do, but it was working before??
@@ -169,8 +171,14 @@ class RestoreJob extends JobBase
             // The importer and the scan read a backslash in a value as an escape; so must the server.
             $connection->exec("SET SESSION sql_mode = TRIM(BOTH ',' FROM REPLACE(CONCAT(',', @@SESSION.sql_mode, ','), ',NO_BACKSLASH_ESCAPES,', ','))");
             SQLUtils::sqlImport($SQLFileInfo, $connection);
-            $setAside->confirmRestored(VersionUtils::getInstalledVersion());
-            $setAside->discard();
+            $runningVersion = VersionUtils::getInstalledVersion();
+            $restoredVersion = $setAside->confirmRestored($runningVersion);
+            if (version_compare($restoredVersion, $runningVersion, '<')) {
+                $this->waitsForUpgrade = true;
+                $setAside->keepUntilUpgraded($restoredVersion, $this->sweepsPhotos());
+            } else {
+                $setAside->discard();
+            }
         } catch (\Throwable $importError) {
             try {
                 $setAside->putBack();
@@ -454,6 +462,11 @@ class RestoreJob extends JobBase
         return gettext('Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.');
     }
 
+    private function sweepsPhotos(): bool
+    {
+        return in_array((int) $this->BackupType, [BackupType::SQL, BackupType::GZSQL], true);
+    }
+
     public function databaseWasReplaced(): bool
     {
         return $this->databaseReplaced;
@@ -478,7 +491,7 @@ class RestoreJob extends JobBase
                     $this->restoreFullBackup();
                     break;
             }
-            if (in_array((int) $this->BackupType, [BackupType::SQL, BackupType::GZSQL], true)) {
+            if ($this->sweepsPhotos() && !$this->waitsForUpgrade) {
                 PhotoStorageService::removeUnreferencedGuidPhotos();
             }
             $this->postRestoreCleanup();

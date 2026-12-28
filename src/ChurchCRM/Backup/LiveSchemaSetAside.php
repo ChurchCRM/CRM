@@ -2,8 +2,11 @@
 
 namespace ChurchCRM\Backup;
 
+use ChurchCRM\Service\PhotoStorageService;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\SchemaRebuildLock;
+use ChurchCRM\Utils\SystemIdentity;
+use ChurchCRM\Utils\VersionUtils;
 use Propel\Runtime\Propel;
 
 /**
@@ -19,9 +22,12 @@ use Propel\Runtime\Propel;
  * table in the same database: a request that dies part way leaves enough behind for the next
  * page load to finish the restore's decision.
  *
- * The record moves through three marks, each written before the step it allows:
+ * The record moves through these marks, each written before the step it allows:
  * - no 'ready' row: the list of objects is incomplete and nothing has moved yet;
  * - 'ready': objects may have moved, and the restore is undecided;
+ * - 'upgrading': the restored database is in use while its schema upgrades over the next
+ *   page loads; the copies stay until the upgrade reaches the running version, and come
+ *   back if an upgrade file fails or stops part way;
  * - 'committed': the restored database is kept, and only the recorded copies are dropped.
  * Objects named crmrb_ are touched only through that record. Every method runs while the
  * caller holds SchemaRebuildLock.
@@ -34,6 +40,8 @@ final class LiveSchemaSetAside
     private const array PROBE_TABLES = [self::PROBE, self::PROBE . '_moved'];
     private const string PROBE_COMMENT = 'ChurchCRM restore privilege probe';
     private const string READY = 'ready';
+    private const string UPGRADING = 'upgrading';
+    private const string SWEEP_PHOTOS = 'sweep_photos';
     private const string COMMITTED = 'committed';
     private const string DEFAULTS = 'database';
     // A rollback reads a trigger's text in UTF-8 and sends it back in the character set it was created with.
@@ -100,8 +108,9 @@ final class LiveSchemaSetAside
 
     /**
      * Finish a restore that stopped part way: put the live schema back, or drop what a kept
-     * restore left. Skipped while another request holds the rebuild lock: that request is
-     * still restoring.
+     * restore left. A restore waiting on its upgrade is kept once the upgrade is done, and put
+     * back once an upgrade file has failed or stopped. Skipped while another request holds the
+     * rebuild lock: that request is still restoring or upgrading.
      *
      * @return bool true when the database can serve requests
      */
@@ -112,6 +121,29 @@ final class LiveSchemaSetAside
         }
         try {
             (new self(Propel::getConnection()))->finishAbandoned();
+        } finally {
+            SchemaRebuildLock::release();
+        }
+
+        return true;
+    }
+
+    /**
+     * The upgrade of a restored database failed: put the previous database back.
+     *
+     * @return bool true when the previous database is back; false when no restore was waiting on the upgrade
+     */
+    public static function putBackFailedUpgrade(): bool
+    {
+        if (!SchemaRebuildLock::acquire()) {
+            return false;
+        }
+        try {
+            $setAside = new self(Propel::getConnection());
+            if (!$setAside->exists(self::STATE) || $setAside->stateRows([self::UPGRADING]) === [] || $setAside->stateRows([self::COMMITTED]) !== []) {
+                return false;
+            }
+            $setAside->putBackAfterUpgrade();
         } finally {
             SchemaRebuildLock::release();
         }
@@ -159,10 +191,12 @@ final class LiveSchemaSetAside
      *
      * Every other table it needs must be there too, so a partial export is not kept.
      *
+     * @return string the restored schema version
+     *
      * @throws RestoreNewerBackupException when the backup comes from a newer ChurchCRM than $runningVersion
      * @throws RestoreMissingTablesException when the backup lacks tables that neither the upgrade creates nor the replaced database lacked
      */
-    public function confirmRestored(string $runningVersion): void
+    public function confirmRestored(string $runningVersion): string
     {
         $this->resetConnection('COMMIT');
         $users = (int) $this->connection->query('SELECT COUNT(*) FROM `user_usr` INNER JOIN `person_per` ON `per_ID` = `usr_per_ID`')->fetchColumn();
@@ -189,6 +223,24 @@ final class LiveSchemaSetAside
         if ($missing !== []) {
             throw new RestoreMissingTablesException($missing);
         }
+
+        return $version;
+    }
+
+    /**
+     * Use the restored database while its schema upgrades over the next page loads, and keep
+     * the previous one aside until the upgrade reaches the running version.
+     *
+     * @param bool $sweepPhotos remove photo files the restored people and families do not use, once the restore is kept
+     */
+    public function keepUntilUpgraded(string $restoredVersion, bool $sweepPhotos): void
+    {
+        $insert = $this->connection->prepare('INSERT INTO ' . self::quote(self::STATE) . ' (`kind`, `tbl`, `name`, `definition`) VALUES (?, \'\', \'\', ?)');
+        if ($sweepPhotos) {
+            $insert->execute([self::SWEEP_PHOTOS, '']);
+        }
+        $insert->execute([self::UPGRADING, $restoredVersion]);
+        LoggerUtils::getAppLogger()->info('Restored database in use; the previous database stays aside until the upgrade finishes', ['from' => $restoredVersion]);
     }
 
     /**
@@ -282,8 +334,59 @@ final class LiveSchemaSetAside
 
             return;
         }
+        $upgrading = $this->stateRows([self::UPGRADING]);
+        if ($upgrading !== []) {
+            $this->settleUpgrade((string) $upgrading[0]['definition']);
+
+            return;
+        }
         LoggerUtils::getAppLogger()->warning('Found a restore that stopped part way; putting the previous database back');
         $this->putBack();
+    }
+
+    private function settleUpgrade(string $restoredVersion): void
+    {
+        $version = $this->exists('version_ver') ? (string) $this->connection->query('SELECT `ver_version` FROM `version_ver` ORDER BY `ver_id` DESC LIMIT 1')->fetchColumn() : '';
+        if ($version !== '' && version_compare($version, VersionUtils::getInstalledVersion(), '>=')) {
+            $sweepPhotos = $this->stateRows([self::SWEEP_PHOTOS]) !== [];
+            $this->discard();
+            if ($sweepPhotos) {
+                PhotoStorageService::removeUnreferencedGuidPhotos();
+            }
+
+            return;
+        }
+        if ($this->upgradeStopped($restoredVersion)) {
+            $this->putBackAfterUpgrade();
+        }
+    }
+
+    /**
+     * An upgrade file of this restore failed, or its request ended before the file finished.
+     * Rows for versions up to the restored one come with the backup.
+     */
+    private function upgradeStopped(string $restoredVersion): bool
+    {
+        if (!$this->exists('database_upgrade_progress')) {
+            return false;
+        }
+        foreach ($this->connection->query("SELECT `target_version` FROM `database_upgrade_progress` WHERE `status` <> 'complete'")->fetchAll(\PDO::FETCH_COLUMN) as $target) {
+            if (version_compare((string) $target, $restoredVersion, '>')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function putBackAfterUpgrade(): void
+    {
+        LoggerUtils::getAppLogger()->warning('The restored database did not upgrade; putting the previous database back');
+        $this->putBack();
+        $systemId = $this->connection->query("SELECT `cfg_value` FROM `config_cfg` WHERE `cfg_name` = 'sSystemID'")->fetchColumn();
+        if (is_string($systemId)) {
+            SystemIdentity::adopt($systemId);
+        }
     }
 
     private function dropCommitted(): void
@@ -623,7 +726,7 @@ final class LiveSchemaSetAside
      */
     private function stateRows(array $kinds): array
     {
-        $rows = $this->connection->query('SELECT `kind`, `tbl`, `name` FROM ' . self::quote(self::STATE) . ' ORDER BY `id`')->fetchAll(\PDO::FETCH_ASSOC);
+        $rows = $this->connection->query('SELECT `kind`, `tbl`, `name`, `definition` FROM ' . self::quote(self::STATE) . ' ORDER BY `id`')->fetchAll(\PDO::FETCH_ASSOC);
 
         return array_values(array_filter($rows, static fn (array $row): bool => in_array($row['kind'], $kinds, true)));
     }
