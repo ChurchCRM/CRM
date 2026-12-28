@@ -377,6 +377,8 @@ CREATE TABLE `groupprop_master` (
   `type_ID` smallint(5) unsigned NOT NULL default '0',
   `prop_Special` mediumint(9) unsigned default NULL,
   `prop_PersonDisplay` enum('false','true') NOT NULL default 'false',
+  `prop_pk` int unsigned NOT NULL AUTO_INCREMENT,
+  PRIMARY KEY (`prop_pk`),
   KEY `groupprop_master_grp_idx` (`grp_ID`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci COMMENT='Group-specific properties order, name, description, type';
 

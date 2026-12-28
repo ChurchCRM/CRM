@@ -20,6 +20,7 @@ use ChurchCRM\Utils\CustomFieldUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use InvalidArgumentException;
 use PDO;
+use Propel\Generator\Model\Datatype\ColumnType;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\ActiveQuery\ModelCriteria;
 use Propel\Runtime\Connection\ConnectionInterface;
@@ -731,7 +732,7 @@ class CustomFieldService
                 ->getDatabaseMap(PersonCustomTableMap::DATABASE_NAME)
                 ->getTable(PersonCustomTableMap::TABLE_NAME);
             if (!$tableMap->hasColumn($column)) {
-                $tableMap->addColumn($column, strtoupper($column), 'INTEGER', false, null, null);
+                $tableMap->addColumn($column, strtoupper($column), ColumnType::INTEGER, false, null, null);
             }
         }
 
