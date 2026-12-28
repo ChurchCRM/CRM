@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\CalendarTheme;
 use Tester\Assert;
 
@@ -43,3 +45,18 @@ Assert::same(
     ],
     CalendarTheme::resolve('classic', 'red')
 );
+
+SystemURLs::init('', [], APP_ROOT);
+SystemConfig::init();
+Assert::same(CalendarTheme::resolve('forma', 'blue'), CalendarTheme::configured());
+Assert::same('amber', CalendarTheme::configured('breezy')['color']);
+Assert::same('dayGridMonth', CalendarTheme::viewSettings()['desktopDefaultView']);
+Assert::same('listMonth', CalendarTheme::viewSettings()['mobileDefaultView']);
+$colors = array_column(SystemConfig::getChoices('sCalendarColor'), 'value');
+foreach (CalendarTheme::PALETTES as $theme => $palettes) {
+    Assert::contains($theme, array_column(SystemConfig::getChoices('sCalendarTheme'), 'value'));
+    foreach ($palettes as $palette) {
+        Assert::contains($palette, $colors);
+        Assert::same($palette, CalendarTheme::resolve($theme, $palette)['color']);
+    }
+}

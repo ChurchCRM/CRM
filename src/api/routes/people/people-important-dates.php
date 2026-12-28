@@ -143,7 +143,9 @@ $app->group('/person/{personId:[0-9]+}/important-dates', function (RouteCollecto
             return SlimUtils::renderErrorJSON($response, gettext('Date not found'), [], 404);
         }
         try {
-            $service->updateDate($record, (array) $request->getParsedBody(), AuthenticationManager::getCurrentUser());
+            if (!$service->updateDate($record, (array) $request->getParsedBody(), AuthenticationManager::getCurrentUser())) {
+                return SlimUtils::renderErrorJSON($response, gettext('Date not found'), [], 404);
+            }
         } catch (ImportantDateRefusedException $e) {
             return importantDateRefused($response, $e);
         }
@@ -156,10 +158,9 @@ $app->group('/person/{personId:[0-9]+}/important-dates', function (RouteCollecto
         $person = $request->getAttribute('person');
         $service = new ImportantDateService();
         $record = $service->findPersonDate($person, (int) $args['dateId']);
-        if ($record === null) {
+        if ($record === null || !$service->removeDate($record)) {
             return SlimUtils::renderErrorJSON($response, gettext('Date not found'), [], 404);
         }
-        $service->removeDate($record);
 
         return SlimUtils::renderJSON($response, $payload($person));
     })->add(new EditRecordsRoleAuthMiddleware());
@@ -248,7 +249,9 @@ $app->group('/family/{familyId:[0-9]+}/important-dates', function (RouteCollecto
             return SlimUtils::renderErrorJSON($response, gettext('Date not found'), [], 404);
         }
         try {
-            $service->updateDate($record, (array) $request->getParsedBody(), AuthenticationManager::getCurrentUser());
+            if (!$service->updateDate($record, (array) $request->getParsedBody(), AuthenticationManager::getCurrentUser())) {
+                return SlimUtils::renderErrorJSON($response, gettext('Date not found'), [], 404);
+            }
         } catch (ImportantDateRefusedException $e) {
             return importantDateRefused($response, $e);
         }
@@ -261,10 +264,9 @@ $app->group('/family/{familyId:[0-9]+}/important-dates', function (RouteCollecto
         $family = $request->getAttribute('family');
         $service = new ImportantDateService();
         $record = $service->findFamilyDate($family, (int) $args['dateId']);
-        if ($record === null) {
+        if ($record === null || !$service->removeDate($record)) {
             return SlimUtils::renderErrorJSON($response, gettext('Date not found'), [], 404);
         }
-        $service->removeDate($record);
 
         return SlimUtils::renderJSON($response, $payload($family));
     })->add(new EditRecordsRoleAuthMiddleware());

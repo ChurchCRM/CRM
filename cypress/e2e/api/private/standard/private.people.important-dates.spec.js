@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { absoluteUrl } from "../../../../support/urls";
+
 describe("API - important dates on people and families", () => {
     let personType;
     let repeatType;
@@ -129,6 +131,35 @@ describe("API - important dates on people and families", () => {
             cy.makePrivateAdminAPICall("POST", "/api/family/1/activate/true", null, 200);
             cy.makePrivateAdminAPICall("DELETE", `/api/family/1/important-dates/${date.id}`, null, 200);
         });
+    });
+
+    it("accepts only one concurrent add for a single-date person or family type", () => {
+        cy.rememberTestEnv(["admin.api.key"]);
+        for (const [path, getTypeId] of [
+            ["/api/person/3/important-dates", () => personType.id],
+            ["/api/family/2/important-dates", () => familyType.id],
+        ]) {
+            cy.then(() => {
+                const typeId = getTypeId();
+                cy.then(() =>
+                    Promise.all(
+                        [1, 2].map((day) =>
+                            fetch(absoluteUrl(path), {
+                                method: "POST",
+                                credentials: "omit",
+                                headers: { "x-api-key": Cypress.testEnv("admin.api.key"), "content-type": "application/json" },
+                                body: JSON.stringify({ typeId, month: 3, day }),
+                            }).then((response) => response.status),
+                        ),
+                    ),
+                ).then((statuses) => expect(statuses.sort()).to.deep.equal([201, 409]));
+                cy.makePrivateAdminAPICall("GET", path).then(({ body }) => {
+                    const dates = body.dates.filter((date) => date.typeId === typeId);
+                    expect(dates).to.have.length(1);
+                    cy.makePrivateAdminAPICall("DELETE", `${path}/${dates[0].id}`);
+                });
+            });
+        }
     });
 
     it("blocks merges when both records have a single-date type", () => {

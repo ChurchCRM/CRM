@@ -147,4 +147,31 @@ describe("API Private Geocoder — provider chain (#9848)", () => {
         cy.wait(1100);
         geocode().then((response) => expectNear(response.body));
     });
+
+    it("does not ask Postcodes.io about a non-UK country", () => {
+        setConfig("sGeocoderProviders", "Postcodes.io");
+        setCountries("US", "");
+        geocode().then((response) => expectNotFound(response.body));
+    });
+
+    it("does not ask Postcodes.io when a UK address has no valid postcode", () => {
+        setConfig("sGeocoderProviders", "Postcodes.io");
+        setCountries("GB", "");
+        geocode("10 Downing Street, London").then((response) => expectNotFound(response.body));
+    });
+
+    it("resolves a valid UK postcode with Postcodes.io", () => {
+        setConfig("sGeocoderProviders", "Postcodes.io");
+        setCountries("GB", "");
+        geocode("Buckingham Palace, London, SW1A 1AA").then(({ body }) => {
+            expect(body.Status).to.be.oneOf(["found", "unavailable"]);
+            if (body.Status === "unavailable") {
+                expect(body.Latitude).to.equal(0);
+                expect(body.Longitude).to.equal(0);
+                return;
+            }
+            expect(Math.abs(body.Latitude - 51.501009)).to.be.lessThan(TOLERANCE);
+            expect(Math.abs(body.Longitude - -0.141588)).to.be.lessThan(TOLERANCE);
+        });
+    });
 });

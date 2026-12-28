@@ -108,6 +108,8 @@ function openNoteEditor(personId: string, familyId: string, noteId: string): voi
       if (quill && note?.text) quill.root.innerHTML = note.text;
       byId<HTMLInputElement>("notePrivate").checked = !!note?.private;
       setBusy(fields, false);
+      // Only the author decides whether a note is private.
+      setBusy(["notePrivate"], Number(note?.enteredBy) !== Number(window.CRM?.userId));
       quill?.enable(true);
     })
     .catch(() => {

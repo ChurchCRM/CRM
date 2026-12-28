@@ -46,6 +46,7 @@ class GeocoderChain
     private const array PROVIDERS = [
         'nominatim' => NominatimGeocoder::class,
         'us census' => CensusGeocoder::class,
+        'postcodes.io' => PostcodesIoProvider::class,
     ];
 
     /** @var array<string, GeocoderProviderInterface[]> providers per ranking string, resolved once per request */

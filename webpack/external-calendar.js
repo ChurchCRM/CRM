@@ -5,7 +5,7 @@ import { Calendar } from "fullcalendar/all";
 import "fullcalendar/skeleton.css";
 import { applyFcLocale } from "./common/fc-locale";
 import { calendarPrintSettings, strictMonthOptions } from "./common/fc-strict-month";
-import { resolveFcTheme } from "./common/fc-theme";
+import { calendarView, readOnlyToolbar, resolveFcTheme } from "./common/fc-theme";
 
 document.addEventListener("DOMContentLoaded", () => {
   // Server-side data is passed via window.CRM.externalCalendarArgs set by calendar.php.
@@ -20,12 +20,9 @@ document.addEventListener("DOMContentLoaded", () => {
       ...printSettings.callbacks,
       plugins: [resolveFcTheme(args.theme)],
       ...strictMonthOptions(args.strictMonth),
-      headerToolbar: {
-        start: "prev,next today",
-        center: "title",
-        end: "dayGridMonth,timeGridWeek,timeGridDay,listMonth",
-      },
-      height: 600,
+      initialView: calendarView(args),
+      ...readOnlyToolbar(),
+      height: "auto",
       selectable: false,
       editable: false,
       selectMirror: true,

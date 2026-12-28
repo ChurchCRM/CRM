@@ -33,7 +33,7 @@ $app->get('/people', function (Request $request, Response $response): Response {
             'iGradePromotionMonth', 'iGradePromotionDay',
         ]],
         'peopleMap' => [gettext('Map Settings'), 'fa-solid fa-map', [
-            'iMapZoom', 'bHideLatLon', 'sGeocoderProviders', 'bSuggestAddressCorrections',
+            'iMapZoom', 'sMapTileUrl', 'bHideLatLon', 'sGeocoderProviders', 'bSuggestAddressCorrections',
         ]],
         'peopleDirectory' => [gettext('Directory'), 'fa-solid fa-address-book', [
             'sDirectoryDisclaimer1', 'sDirectoryDisclaimer2',
@@ -65,6 +65,7 @@ $app->get('/people', function (Request $request, Response $response): Response {
         'sDefaultCity'                         => gettext('Default City'),
         'sDefaultZip'                          => gettext('Default ZIP Code'),
         'iMapZoom'                             => gettext('Default Map View'),
+        'sMapTileUrl'                          => gettext('Map Tile Server'),
         'bHideLatLon'                          => gettext('Hide Latitude/Longitude'),
         'sGeocoderProviders'                   => gettext('Geocoding service'),
         'bSuggestAddressCorrections'           => gettext('Suggest address corrections from geocoding'),

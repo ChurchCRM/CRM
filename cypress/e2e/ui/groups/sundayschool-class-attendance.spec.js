@@ -94,7 +94,7 @@ describe("Attendance sheet for a class that does not meet on Sunday (#5314)", ()
         cy.get("#MeetingDay").should("have.value", "Sunday");
         cy.contains("label", "First Class Date");
         cy.contains("label", "Last Class Date");
-        cy.contains("label", "No Class");
+        cy.contains("label", "No class");
         cy.request({
             method: "POST",
             url: "/groups/sundayschool/reports",

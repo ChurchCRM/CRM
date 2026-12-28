@@ -311,7 +311,13 @@ class AppIntegrityService
                 telemetryName: 'GD library (image handling)',
             ),
             new Prerequisite('fileinfo', gettext('FileInfo extension (image file types)'), fn (): bool => function_exists('finfo_open') || function_exists('mime_content_type'), telemetryName: 'FileInfo extension (image file types)'),
-            new Prerequisite('curl', 'cURL', fn (): bool => function_exists('curl_init')),
+            new Prerequisite(
+                'curl',
+                'cURL',
+                fn (): bool => function_exists('curl_init'),
+                soft: true,
+                warningMessage: gettext('Cloud backups, plugin installs, Mailchimp and some upgrades will not work until your web host enables the cURL PHP extension.'),
+            ),
             new Prerequisite(
                 'gettext',
                 gettext('gettext (translations)'),
@@ -342,7 +348,7 @@ class AppIntegrityService
     /**
      * @return Prerequisite[]
      */
-    public static function getUnmetPrerequisites(): array
+    public static function getUnmetPrerequisites(bool $includeSoft = false): array
     {
         $allPrerequisites = array_merge(
             AppIntegrityService::getApplicationPrerequisites(),
@@ -356,9 +362,7 @@ class AppIntegrityService
         if ($unmet !== []) {
             self::getIntegrityCheckData();
         }
-        $unmet = array_filter($unmet, fn (Prerequisite $prereq): bool => !$prereq->isSoft());
-
-        return $unmet;
+        return $includeSoft ? $unmet : array_filter($unmet, fn (Prerequisite $prereq): bool => !$prereq->isSoft());
     }
 
     private static function reportInstallGaps(array $missingFiles, array $changedFiles): void

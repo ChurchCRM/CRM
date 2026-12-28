@@ -40,6 +40,8 @@ function run(selected, { repo = root, env = process.env, spawn = spawnSync } = {
     let status = 1;
     try {
         const childEnv = { ...env, PHP_TEST_APP_ROOT: path.join(repo, 'src'), PHP_TEST_ISOLATED: '0' };
+        // Left over from an integration run, it would make the unit tests see a test install.
+        if (selected.suite === 'unit') delete childEnv.PHP_TEST_DISPOSABLE_DB;
         if (selected.suite === 'integration') {
             isolated = fs.mkdtempSync(path.join(os.tmpdir(), 'churchcrm-php-'));
             childEnv.PHP_TEST_APP_ROOT = path.join(isolated, 'src');
