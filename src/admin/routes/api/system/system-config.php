@@ -80,7 +80,7 @@ function getConfigValueByNameAPI(Request $request, Response $response, array $ar
  *     @OA\Response(response=200, description="Setting saved (password settings return an empty value)",
  *         @OA\JsonContent(@OA\Property(property="value", type="string", example="10"))
  *     ),
- *     @OA\Response(response=400, description="A number setting was given a value that is not a number, or a Member Portal sign-in setting failed its check (for example, member sign-in while email is off), or Roles Only was chosen while active logins still rely on legacy permissions"),
+ *     @OA\Response(response=400, description="A number setting was given a value that is not a number, a calendar setting is not an available choice, or a Member Portal sign-in setting failed its check (for example, member sign-in while email is off), or Roles Only was chosen while active logins still rely on legacy permissions"),
  *     @OA\Response(response=401, description="Unauthorized"),
  *     @OA\Response(response=403, description="Admin role required, or the CSRF token is missing for sAuthorizationMode"),
  *     @OA\Response(response=404, description="Configuration item not found")
@@ -115,6 +115,13 @@ function setConfigValueByNameAPI(Request $request, Response $response, array $ar
     $blankAllowed = $value === '' && $configItem->getDefault() === '';
     if ($configItem->getType() === 'number' && !is_numeric($value) && !$blankAllowed) {
         return SlimUtils::renderErrorJSON($response, gettext('This setting must be a number'), [], 400, null, $request);
+    }
+
+    if ($configItem->getType() === 'choice' && (str_starts_with($configName, 'sCalendar') || in_array($configName, SystemConfig::CALENDAR_FEED_SETTINGS, true))) {
+        $allowed = array_column(SystemConfig::getChoices($configName), 'value');
+        if ((!is_string($value) && !is_int($value)) || !in_array((string) $value, $allowed, true)) {
+            return SlimUtils::renderErrorJSON($response, sprintf(gettext('Invalid value for %s.'), $configName), [], 400, null, $request);
+        }
     }
 
     if (MemberSignInSettingsService::owns($configName)) {

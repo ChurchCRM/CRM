@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-27 23:29+0000\n"
+"POT-Creation-Date: 2026-12-28 07:58+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1293,7 +1293,7 @@ msgstr ""
 msgid "A weekly sign-in grid for each class. Class lists and photo books are on the Sunday School dashboard and each class page."
 msgstr ""
 
-msgid "A weekly sign-in grid for the school year, one column for each Sunday"
+msgid "A weekly sign-in grid for the school year, one column for each class day"
 msgstr ""
 
 msgid "A4"
@@ -2253,6 +2253,9 @@ msgstr ""
 msgid "Always granted"
 msgstr ""
 
+msgid "Amber"
+msgstr ""
+
 msgid "Ambiguous match in ChurchCRM. Row will be skipped."
 msgstr ""
 
@@ -2980,9 +2983,6 @@ msgstr ""
 msgid "Back to Home"
 msgstr ""
 
-msgid "Back to Login"
-msgstr ""
-
 msgid "Back to Mapping"
 msgstr ""
 
@@ -3407,9 +3407,6 @@ msgid "Buildings and addresses your church uses, most used first"
 msgstr ""
 
 msgid "Built-in"
-msgstr ""
-
-msgid "Built-in FullCalendar visual style"
 msgstr ""
 
 msgid "Built-in roles"
@@ -4366,6 +4363,9 @@ msgstr ""
 msgid "Choose one deposit to review its payments or print its bank slip. A selected deposit overrides the date range."
 msgstr ""
 
+msgid "Choose one that is clearly different from your current password."
+msgstr ""
+
 msgid "Choose only payments of this family in the gift year."
 msgstr ""
 
@@ -4618,6 +4618,9 @@ msgid "Church information saved, but the address could not be auto-located. Plea
 msgstr ""
 
 msgid "Church leadership must confirm eligibility under the church bylaws. This list only shows people matching the selected filters."
+msgstr ""
+
+msgid "Church management software"
 msgstr ""
 
 msgid "Church name is required. Please fill in the Church Identity section above."
@@ -5020,9 +5023,6 @@ msgid "Communication"
 msgstr ""
 
 msgid "Communication & Email"
-msgstr ""
-
-msgid "Community Management Platform"
 msgstr ""
 
 msgid "Community Plugins"
@@ -6016,6 +6016,9 @@ msgstr ""
 msgid "Days users have to set up two-factor authentication after it becomes required. 0 enforces it at once. Shortening an active grace period can lock users out."
 msgstr ""
 
+msgid "Days with no class are shaded on the sheet."
+msgstr ""
+
 msgid "Deactivate"
 msgstr ""
 
@@ -6704,6 +6707,9 @@ msgstr ""
 msgid "Do not show"
 msgstr ""
 
+msgid "Do not use your name or a common password."
+msgstr ""
+
 msgid "Do you have any suggestions for us?"
 msgstr ""
 
@@ -6935,6 +6941,9 @@ msgid "Each sign-in email works once, for a limited time, and a newer email repl
 msgstr ""
 
 msgid "Each staffing need must name a position"
+msgstr ""
+
+msgid "Each suggestion is the closest role, with what the person would gain or lose."
 msgstr ""
 
 msgid "Each time you sign in, you'll need to confirm with a code from your authenticator app"
@@ -7306,6 +7315,9 @@ msgstr ""
 msgid "Emails people and groups from ChurchCRM."
 msgstr ""
 
+msgid "Emerald"
+msgstr ""
+
 msgid "Emptied into Event"
 msgstr ""
 
@@ -7660,6 +7672,9 @@ msgstr ""
 msgid "Enter the start date as YYYY-MM-DD."
 msgstr ""
 
+msgid "Enter the username you sign in with. A reset link will go to the email address on your account."
+msgstr ""
+
 msgid "Enter the web address, starting with http:// or https://."
 msgstr ""
 
@@ -7687,9 +7702,6 @@ msgstr ""
 msgid "Enter your current password, then your new password twice."
 msgstr ""
 
-msgid "Enter your current password, then your new password twice.  Passwords must be at least"
-msgstr ""
-
 msgid "Enter your email address."
 msgstr ""
 
@@ -7697,12 +7709,6 @@ msgid "Enter your email address. You will sign in with it."
 msgstr ""
 
 msgid "Enter your first name."
-msgstr ""
-
-msgid "Enter your login name"
-msgstr ""
-
-msgid "Enter your login name and we will email you a link to reset your password."
 msgstr ""
 
 msgid "Enter your message…"
@@ -7717,10 +7723,16 @@ msgstr ""
 msgid "Enter your password or a code from your authenticator app to change two-factor authentication."
 msgstr ""
 
+msgid "Enter your username"
+msgstr ""
+
 msgid "Enter your username and password as usual"
 msgstr ""
 
 msgid "Enter your username or email"
+msgstr ""
+
+msgid "Enter your username or email and your password to continue."
 msgstr ""
 
 msgid "Entering a Prompt value will allow the association of a free-form value."
@@ -9186,6 +9198,9 @@ msgstr ""
 msgid "First"
 msgstr ""
 
+msgid "First Class Date"
+msgstr ""
+
 msgid "First Communion"
 msgstr ""
 
@@ -9193,9 +9208,6 @@ msgid "First Fiscal Year"
 msgstr ""
 
 msgid "First Name"
-msgstr ""
-
-msgid "First Sunday"
 msgstr ""
 
 msgid "First date"
@@ -9939,9 +9951,6 @@ msgstr ""
 msgid "Go to Database Backup"
 msgstr ""
 
-msgid "Go to Login"
-msgstr ""
-
 msgid "Go to home"
 msgstr ""
 
@@ -10536,6 +10545,12 @@ msgstr ""
 msgid "How far ahead occurrences are created for the events each schedule follows. A daily background job keeps every schedule filled up to this point."
 msgstr ""
 
+msgid "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max."
+msgstr ""
+
+msgid "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max."
+msgstr ""
+
 #. plugin:gravatar:section:0:title
 #. plugin:openlp:section:1:title
 msgid "How it works"
@@ -10711,6 +10726,9 @@ msgid ""
 "2. Verify the recipient number is correct and can receive SMS\n"
 "3. Some carriers may block messages from unknown numbers\n"
 "4. Check if the destination country has SMS restrictions"
+msgstr ""
+
+msgid "If none fits, choose other roles for the person, or make a role of your own first."
 msgstr ""
 
 msgid "If retained originals are lost or damaged, upload a register export here. Each PDF is written back only when it matches the fingerprint the register recorded."
@@ -10925,6 +10943,9 @@ msgstr ""
 msgid "In Giving, open the By Donation report and export it as a spreadsheet file (CSV)."
 msgstr ""
 
+msgid "In Groups, open Reports and choose Export All Groups. Use that list to collect the member roster for each group you want to keep."
+msgstr ""
+
 msgid "In People, open Actions, choose Import & Export CSV, then Start Export. Choose Generate and send CSV. Download the file from the email within 48 hours."
 msgstr ""
 
@@ -11028,9 +11049,6 @@ msgid "Incomplete"
 msgstr ""
 
 msgid "Incomplete Upload"
-msgstr ""
-
-msgid "Incorrect password supplied for current user"
 msgstr ""
 
 #. Context: countries
@@ -11553,6 +11571,9 @@ msgstr ""
 msgid "Keep Both"
 msgstr ""
 
+msgid "Keep a separate copy of your attendance history. This screen cannot import it."
+msgstr ""
+
 msgid "Keep a separate copy of your photos. Ask donors to set up recurring gifts again in your new giving system."
 msgstr ""
 
@@ -11741,6 +11762,9 @@ msgstr ""
 msgid "Last Campaign"
 msgstr ""
 
+msgid "Last Class Date"
+msgstr ""
+
 msgid "Last Gift"
 msgstr ""
 
@@ -11757,9 +11781,6 @@ msgid "Last Subscriber"
 msgstr ""
 
 msgid "Last Successful Backup"
-msgstr ""
-
-msgid "Last Sunday"
 msgstr ""
 
 msgid "Last attempt"
@@ -12206,9 +12227,6 @@ msgstr ""
 msgid "Log in to ChurchCRM as an administrator"
 msgstr ""
 
-msgid "Log in to your account"
-msgstr ""
-
 msgid "Log settings saved"
 msgstr ""
 
@@ -12219,9 +12237,6 @@ msgid "Login Accounts"
 msgstr ""
 
 msgid "Login Name"
-msgstr ""
-
-msgid "Login Name is required"
 msgstr ""
 
 msgid "Login already in use, please select a different login!"
@@ -12749,6 +12764,9 @@ msgstr ""
 msgid "Maximum allowed for {{position}}"
 msgstr ""
 
+msgid "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max."
+msgstr ""
+
 msgid "Maximum height"
 msgstr ""
 
@@ -12779,9 +12797,6 @@ msgstr ""
 msgid "Maximum number of People"
 msgstr ""
 
-msgid "Maximum number of events returned by the public external calendar feed when the request does not specify a max. The shipped default is 1000; 0 means no limit."
-msgstr ""
-
 msgid "Maximum number of tax year documents to show per family profile (0 = no limit)"
 msgstr ""
 
@@ -12808,6 +12823,9 @@ msgid "Mayotte"
 msgstr ""
 
 msgid "Me"
+msgstr ""
+
+msgid "Meeting Day"
 msgstr ""
 
 msgid "Meetings of {{name}}"
@@ -13274,12 +13292,6 @@ msgid "Monthly, on a weekday"
 msgstr ""
 
 msgid "Months"
-msgstr ""
-
-msgid "Months of past events included in the public external calendar feed when the request does not specify a start and end window. The shipped default is 1; 0 includes past events without a lower bound."
-msgstr ""
-
-msgid "Months of upcoming events included in the public external calendar feed when the request does not specify a start and end window. The shipped default is 12; 0 includes upcoming events without an upper bound."
 msgstr ""
 
 msgid "Months without a 5th one are skipped."
@@ -14923,9 +14935,6 @@ msgstr ""
 msgid "Offline"
 msgstr ""
 
-msgid "Old Password"
-msgstr ""
-
 msgid "Old permissions"
 msgstr ""
 
@@ -14955,6 +14964,9 @@ msgstr ""
 
 #, php-format
 msgid "On statements, to confirm: %d"
+msgstr ""
+
+msgid "On the People screen, open Reports and choose Group Reports. Save the member list for each group you plan to import."
 msgstr ""
 
 msgid "On the People screen, open the Reports tab. Choose Export to CSV to save your people as a spreadsheet file."
@@ -15278,6 +15290,9 @@ msgid "Open the ministry"
 msgstr ""
 
 msgid "Open the occurrence"
+msgstr ""
+
+msgid "Open the tag for each group and export its people to Excel. Include the group name on each membership row."
 msgstr ""
 
 msgid "Open these families and compare them with your old system."
@@ -15777,9 +15792,6 @@ msgstr ""
 msgid "Passwords do not match"
 msgstr ""
 
-msgid "Passwords must be at least"
-msgstr ""
-
 #, php-format
 msgid "Passwords must be at least %s character long."
 msgid_plural "Passwords must be at least %s characters long."
@@ -16237,6 +16249,9 @@ msgid "Pitcairn Islands"
 msgstr ""
 
 msgid "Places"
+msgstr ""
+
+msgid "Plan your CSV imports"
 msgstr ""
 
 msgid "Planning"
@@ -18196,6 +18211,9 @@ msgstr ""
 msgid "Root Path"
 msgstr ""
 
+msgid "Rose"
+msgstr ""
+
 #, php-format
 msgid "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d."
 msgstr ""
@@ -19584,6 +19602,9 @@ msgstr ""
 msgid "Showing the first %d matches. Type more of the name to find the person you are looking for."
 msgstr ""
 
+msgid "Showing the first {{shown}} of {{total}}."
+msgstr ""
+
 msgid "Showing total for selected fund only"
 msgstr ""
 
@@ -20409,9 +20430,6 @@ msgstr ""
 msgid "Sundays"
 msgstr ""
 
-msgid "Sundays with no class are left off the sheet."
-msgstr ""
-
 msgid "Support"
 msgstr ""
 
@@ -21155,6 +21173,9 @@ msgid "The coordinator could not be added"
 msgstr ""
 
 msgid "The coordinator list could not be loaded"
+msgstr ""
+
+msgid "The current password you entered is not correct."
 msgstr ""
 
 msgid "The dashboard you open on after signing in"
@@ -22203,7 +22224,7 @@ msgstr ""
 msgid "These people exist in ChurchCRM with email addresses but are not subscribed to this MailChimp audience. Consider inviting them to subscribe."
 msgstr ""
 
-msgid "These people get their access from the old permissions. Each suggestion is the closest role, with what the person would gain or lose. Tick the ones you agree with. If none fits, choose other roles for the person, or make a role of your own first."
+msgid "These people get their access from the old permissions."
 msgstr ""
 
 msgid "These people still get access from old permissions. Move them to roles."
@@ -22573,6 +22594,9 @@ msgid "This is the mailing address"
 msgstr ""
 
 msgid "This is the only role in this group."
+msgstr ""
+
+msgid "This is the password you used to sign in."
 msgstr ""
 
 msgid "This is where people will open ChurchCRM. Change it only if they will use a different address than this page."
@@ -22968,6 +22992,9 @@ msgid "Through Grade"
 msgstr ""
 
 msgid "Thursdays"
+msgstr ""
+
+msgid "Tick the ones you agree with."
 msgstr ""
 
 msgid "Ticket"
@@ -23673,6 +23700,9 @@ msgid "Unknown user configuration key"
 msgstr ""
 
 msgid "Unknown volunteer ministry"
+msgstr ""
+
+msgid "Unlimited"
 msgstr ""
 
 msgid "Unmatched IDs"
@@ -24795,9 +24825,6 @@ msgstr ""
 msgid "Welcome Back!"
 msgstr ""
 
-msgid "Welcome back! Please enter your details to continue"
-msgstr ""
-
 msgid "Welcome to"
 msgstr ""
 
@@ -25411,6 +25438,9 @@ msgstr ""
 msgid "You received this email because we received a request for activity on your account. If you didn't request this you can safely delete this email."
 msgstr ""
 
+msgid "You were signed out because you were inactive for a while. Sign in to continue."
+msgstr ""
+
 msgid "You will be back on the list for this one."
 msgstr ""
 
@@ -25631,9 +25661,6 @@ msgstr ""
 msgid "Your new password is too similar to your old one."
 msgstr ""
 
-msgid "Your new password must be at least"
-msgstr ""
-
 msgid "Your new password must not match your old one."
 msgstr ""
 
@@ -25669,9 +25696,6 @@ msgstr ""
 
 #, php-format
 msgid "Your previous data was put back, so ChurchCRM works as before."
-msgstr ""
-
-msgid "Your previous session timed out. Log in again."
 msgstr ""
 
 msgid "Your privacy is important. We never share your information with third parties."
@@ -25805,12 +25829,6 @@ msgid "by the family in the portal"
 msgstr ""
 
 msgid "calendarIds must be a list of calendar IDs"
-msgstr ""
-
-msgid "characters"
-msgstr ""
-
-msgid "characters in length."
 msgstr ""
 
 msgid "check-outs"

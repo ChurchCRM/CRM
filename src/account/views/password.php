@@ -2,6 +2,7 @@
 
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\view\ChurchLogo;
@@ -37,7 +38,8 @@ if ($isForced) {
 
                 <div class="mb-3">
                     <label for="OldPassword"><?= gettext('Current Password') ?>:</label>
-                    <input type="password" name="OldPassword" id="OldPassword" class="form-control" placeholder="<?= gettext('Enter your current password') ?>" autofocus>
+                    <input type="password" name="OldPassword" id="OldPassword" class="form-control" placeholder="<?= gettext('Enter your current password') ?>" autocomplete="current-password" aria-describedby="OldPasswordHelp" autofocus>
+                    <div id="OldPasswordHelp" class="form-text"><?= gettext('This is the password you used to sign in.') ?></div>
                     <?php if (!empty($sOldPasswordError ?? '')): ?>
                         <span class="text-danger"><?= $sOldPasswordError ?></span>
                     <?php endif; ?>
@@ -45,7 +47,7 @@ if ($isForced) {
 
                 <div class="mb-3">
                     <label for="NewPassword1"><?= gettext('New Password') ?>:</label>
-                    <input type="password" name="NewPassword1" id="NewPassword1" class="form-control" placeholder="<?= gettext('Enter your new password') ?>">
+                    <input type="password" name="NewPassword1" id="NewPassword1" class="form-control" placeholder="<?= gettext('Enter your new password') ?>" autocomplete="new-password" aria-describedby="PasswordRules">
                 </div>
                 <div class="mb-3" id="PasswordStrengthContainer" data-min-length="<?= InputUtils::escapeAttribute((string) SystemConfig::getIntValue('iMinPasswordLength')) ?>" hidden>
                     <span><?= gettext('Password strength') ?>: <span id="PasswordStrengthLabel" aria-live="polite"></span></span>
@@ -57,13 +59,11 @@ if ($isForced) {
 
                 <div class="mb-3">
                     <label for="NewPassword2"><?= gettext('Confirm New Password') ?>:</label>
-                    <input type="password" name="NewPassword2" id="NewPassword2" class="form-control" placeholder="<?= gettext('Confirm your new password') ?>">
+                    <input type="password" name="NewPassword2" id="NewPassword2" class="form-control" placeholder="<?= gettext('Confirm your new password') ?>" autocomplete="new-password">
                     <span id="NewPasswordError" class="text-danger"><?= $sNewPasswordError ?? '' ?></span>
                 </div>
 
-                <p class="text-body-secondary small mb-3">
-                    <?= gettext('Passwords must be at least') ?> <?= SystemConfig::getValue('iMinPasswordLength') ?> <?= gettext('characters in length.') ?>
-                </p>
+                <p id="PasswordRules" class="text-body-secondary small mb-3"><?= InputUtils::escapeHTML(User::getPasswordRules(true)) ?></p>
 
                 <button type="submit" name="Submit" class="btn-sign-in"><?= gettext('Set New Password') ?></button>
             </form>
@@ -76,20 +76,21 @@ if ($isForced) {
     <div class="col-md-8">
         <!-- general form elements -->
         <div class="card">
-            <div class="card-header d-flex align-items-center">
-                <?= gettext('Enter your current password, then your new password twice.  Passwords must be at least') . ' ' . SystemConfig::getValue('iMinPasswordLength') . ' ' . gettext('characters in length.') ?>
+            <div class="card-header d-block">
+                <?= gettext('Enter your current password, then your new password twice.') ?>
+                <span id="PasswordRules"><?= InputUtils::escapeHTML(User::getPasswordRules(true)) ?></span>
             </div>
             <!-- form start -->
             <form method="post" action="<?= SystemURLs::getRootPath() ?>/account/password" id="passwordChangeForm">
                 <?= CSRFUtils::getTokenInputField('user_change_password') ?>
                 <div class="card-body">
                     <div class="mb-3">
-                        <label for="OldPassword"><?= gettext('Old Password') ?>:</label>
-                        <input type="password" name="OldPassword" id="OldPassword" class="form-control" autofocus><span id="oldPasswordError" class="text-danger"><?= $sOldPasswordError ?? '' ?></span>
+                        <label for="OldPassword"><?= gettext('Current Password') ?>:</label>
+                        <input type="password" name="OldPassword" id="OldPassword" class="form-control" autocomplete="current-password" autofocus><span id="oldPasswordError" class="text-danger"><?= $sOldPasswordError ?? '' ?></span>
                     </div>
                     <div class="mb-3">
                             <label for="NewPassword1"><?= gettext('New Password') ?>:</label>
-                        <input type="password" name="NewPassword1" id="NewPassword1" class="form-control">
+                        <input type="password" name="NewPassword1" id="NewPassword1" class="form-control" autocomplete="new-password" aria-describedby="PasswordRules">
                     </div>
                     <div class="mb-3" id="PasswordStrengthContainer" data-min-length="<?= InputUtils::escapeAttribute((string) SystemConfig::getIntValue('iMinPasswordLength')) ?>" hidden>
                         <span><?= gettext('Password strength') ?>: <span id="PasswordStrengthLabel" aria-live="polite"></span></span>
@@ -100,7 +101,7 @@ if ($isForced) {
                     </div>
                     <div class="mb-3">
                         <label for="NewPassword2"><?= gettext('Confirm New Password') ?>:</label>
-                        <input type="password" name="NewPassword2" id="NewPassword2"  class="form-control"><span id="NewPasswordError" class="text-danger"><?= $sNewPasswordError ?? '' ?></span>
+                        <input type="password" name="NewPassword2" id="NewPassword2" class="form-control" autocomplete="new-password"><span id="NewPasswordError" class="text-danger"><?= $sNewPasswordError ?? '' ?></span>
                     </div>
                 </div>
 

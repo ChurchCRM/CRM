@@ -1003,7 +1003,7 @@ class User extends BaseUser
     public function userChangePassword($oldPassword, $newPassword): void
     {
         if (!$this->isPasswordValid($oldPassword)) {
-            throw new PasswordChangeException('Old', gettext('Incorrect password supplied for current user'));
+            throw new PasswordChangeException('Old', gettext('The current password you entered is not correct.'));
         }
 
         $this->validateNewPassword($newPassword);
@@ -1032,9 +1032,27 @@ class User extends BaseUser
             throw new PasswordChangeException('New', gettext('Your password choice is too obvious. Please choose something else.'));
         }
 
-        if (strlen($newPassword) < SystemConfig::getIntValue('iMinPasswordLength')) {
-            throw new PasswordChangeException('New', gettext('Your new password must be at least') . ' ' . SystemConfig::getIntValue('iMinPasswordLength') . ' ' . gettext('characters'));
+        if (mb_strlen($newPassword) < SystemConfig::getIntValue('iMinPasswordLength')) {
+            throw new PasswordChangeException('New', self::getPasswordLengthRule());
         }
+    }
+
+    public static function getPasswordLengthRule(): string
+    {
+        $minLength = SystemConfig::getIntValue('iMinPasswordLength');
+
+        return sprintf(ngettext('Passwords must be at least %s character long.', 'Passwords must be at least %s characters long.', $minLength), $minLength);
+    }
+
+    /** Every rule a new password has to meet, for display next to the field. */
+    public static function getPasswordRules(bool $replacesCurrentPassword): string
+    {
+        $rules = [self::getPasswordLengthRule(), gettext('Do not use your name or a common password.')];
+        if ($replacesCurrentPassword) {
+            $rules[] = gettext('Choose one that is clearly different from your current password.');
+        }
+
+        return implode(' ', $rules);
     }
 
     private function getIsPasswordPermissible($newPassword): bool

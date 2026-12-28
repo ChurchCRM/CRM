@@ -192,7 +192,6 @@ HTACCESS;
                 throw new ImageStorageException(gettext('Signature updated but the previous private signature file could not be removed.'));
             }
         } finally {
-            imagedestroy($image);
             if (is_resource($stream)) {
                 fclose($stream);
             }
