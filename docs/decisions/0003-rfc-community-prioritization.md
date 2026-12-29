@@ -77,6 +77,8 @@ Update the post's status when the PR or issue changes, and add the release link 
 
 The state shows in three places: the RFC's `Status:` line, its Discussion post and its [#10550](https://github.com/ChurchCRM/CRM/issues/10550) entry. All three change when implementation starts and again at release. The PR that starts implementation updates the `Status:` line.
 
+An RFC's `Status:` line starts with one of **Draft**, **Proposed**, **Accepted**, **Building**, **Shipped**, **Shipped in part** or **Rejected**.
+
 An RFC is a record: it stays in `docs/decisions/` after it ships.
 
 An accepted design can stay unscheduled. The RFC holds the decision; the Discussion and the index link to it. Certify `good first issue` only under the [issue-readiness guide](../contributing/issue-readiness.md).

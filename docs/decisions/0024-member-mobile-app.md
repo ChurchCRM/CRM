@@ -3,7 +3,7 @@
 > **BLUF**
 > ChurchCRM publishes one mobile app, **Church Member**, for iOS and Android. A member adds their church by scanning a QR code or typing a web address. The app then shows a church-branded Start screen (photo slideshow, logo, **Member Login**, **Learn More**) and tabs for Visit, Calendar, Contact, Give and Members. Signing in opens the Member Portal full-screen, and push notifications come from the church. A church that wants an app in its own name builds the same code with its church preset and publishes it under its own developer account. On the server, the app needs one new public endpoint, a **Mobile App** admin page, a sign-in handoff, a device registry and a notification model. It needs no change to the portal's pages. Two questions are open for maintainers: a push relay run by the project, and the legal identity that would own the store accounts.
 
-**Status:** Proposed, open for review; no release commitment
+**Status:** Accepted as the design direction ([#12915](https://github.com/ChurchCRM/CRM/issues/12915)); no release commitment.
 **Audience:** Workflow feature — community feedback via its Feature Proposal discussion.
 **Date:** 2026-12-08
 **Owner:** @cwhorton
