@@ -181,6 +181,25 @@ class CustomFieldService
      */
     public function saveCreateValues(string $scope, int $recordId, array $values): void
     {
+        if ($values !== []) {
+            $connection = Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME);
+            $fieldIds = array_keys($values);
+            $person = $scope === 'person';
+            $idColumn = $person ? 'Id' : 'Field';
+            $query = $person
+                ? PersonCustomMasterQuery::create()->filterById($fieldIds)
+                : FamilyCustomMasterQuery::create()->filterByField($fieldIds);
+            // Read current permissions without Propel's instance pool and hold them through commit.
+            $security = array_column($query->select([$idColumn, 'FieldSecurity'])->lockForUpdate()->find($connection)->toArray(), 'FieldSecurity', $idColumn);
+            foreach ($values as $fieldId => $value) {
+                if (!array_key_exists($fieldId, $security) || !$this->canView($security[$fieldId])) {
+                    if ($value !== '') {
+                        throw new CreateRefusedException('customFields.' . $fieldId, gettext('This custom field can no longer be saved. Reload the page and try again.'));
+                    }
+                    unset($values[$fieldId]);
+                }
+            }
+        }
         $written = $scope === 'person' ? $this->savePersonValues($recordId, $values) : $this->saveFamilyValues($recordId, $values);
         foreach ($values as $fieldId => $value) {
             if ($value !== '' && !in_array($fieldId, $written, true)) {

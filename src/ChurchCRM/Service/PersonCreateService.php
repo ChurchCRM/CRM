@@ -15,6 +15,7 @@ use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\EmailAddress;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\LoggerUtils;
+use ChurchCRM\Volunteer\VolunteerException;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 
@@ -203,7 +204,11 @@ final class PersonCreateService
         $groupService = new GroupService();
         foreach ($data['groups'] as [$group, $roleId, $roleName]) {
             $roleId = $this->lockGroupRole($group, $roleId, $roleName, $path . 'groups', $connection);
-            $groupService->addMembership($group, (int) $person->getId(), $roleId, $connection);
+            try {
+                $groupService->addMembership($group, (int) $person->getId(), $roleId, $connection);
+            } catch (VolunteerException $e) {
+                throw new CreateRefusedException($path . 'groups', $e->getMessage());
+            }
         }
 
         return $person;

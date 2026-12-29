@@ -73,6 +73,29 @@ try {
     Assert::hasKey('c1', $check('entered')['errors']);
     Assert::hasKey('c1', $check(42)['errors']);
     Assert::same(['values' => [], 'errors' => []], $check(''));
+
+    $fields = new class () extends CustomFieldService {
+        public function canView(?int $fieldSecurityOptionId): bool
+        {
+            return $fieldSecurityOptionId === 1;
+        }
+
+        public function savePersonValues(int $personId, array $submitted): array
+        {
+            Assert::fail('The writer must not be called with a restricted field.');
+        }
+    };
+    Propel::enableInstancePooling();
+    $reviewedValues = $fields->checkCreateValues('person', ['c1' => 'restricted later'])['values'];
+    Assert::same(['c1' => 'restricted later'], $reviewedValues);
+    $admin->exec("UPDATE `$name`.person_custom_master SET custom_FieldSec = 2 WHERE custom_Field = 'c1'");
+    $connection->beginTransaction();
+    try {
+        $e = Assert::exception(static fn () => $fields->saveCreateValues('person', 1, $reviewedValues), CreateRefusedException::class);
+        Assert::same('customFields.c1', $e->path);
+    } finally {
+        $connection->rollBack();
+    }
 } finally {
     Propel::getServiceContainer()->closeConnections();
     $admin->exec("DROP DATABASE IF EXISTS `$name`");
