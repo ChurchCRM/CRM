@@ -92,12 +92,13 @@ if ($_idx_isWebRoot && !AuthenticationManager::validateUserSessionIsActive(false
 // Only a real page is remembered for after sign-in.
 AuthenticationManager::ensureAuthentication($_idx_safeShortPath !== null);
 
-// On a fresh install (sChurchName empty), redirect admin users to complete setup.
+// On a fresh install (sChurchName empty), send admin users to the same
+// Setup Dashboard sign-in lands on, not straight to the church-info form.
 if (empty(SystemConfig::getValue('sChurchName'))) {
     try {
         $currentUser = AuthenticationManager::getCurrentUser();
         if ($currentUser->isAdmin()) {
-            RedirectUtils::redirect('admin/system/church-info');
+            RedirectUtils::redirect(DashboardLandingService::SETUP_PATH);
         }
     } catch (\Throwable) {
         // ensureAuthentication() above should have handled any auth failure;

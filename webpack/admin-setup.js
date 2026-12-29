@@ -27,7 +27,7 @@ document.addEventListener("click", (e) => {
         })
         .catch(() => {
           btn.disabled = false;
-          window.CRM.notify(i18next.t("Error"), { type: "danger" });
+          window.CRM.notify(i18next.t("Finish setup failed. Please try again."), { type: "danger" });
         });
     },
     { tone: "primary", confirmLabel: i18next.t("Finish setup"), cancelLabel: i18next.t("Cancel") },
