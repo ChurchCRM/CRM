@@ -214,19 +214,71 @@ describe("Admin API group membership imports", () => {
             const rosterCsv = `Group,Person,\n${sunday},${taylorId},Teacher\n${sunday},No matching person,Teacher`;
             upload("roster", csrf, rosterCsv).then((token) => {
                 const request = { token, mapping: { Group: "Group", Person: "Person" }, groupType: 4 };
-                post("roster/preview", csrf, request).should("deep.eq", {
-                    groups: [{ name: sunday, id: null, membershipsAdded: 1, membershipsSkipped: 0 }],
-                    newGroups: [sunday],
-                    unresolved: [],
-                    unmatched: [{ line: 3, person: "No matching person", group: sunday }],
-                    blockedTeachers: [],
-                    unknownRoles: [],
+                post("roster/preview", csrf, request).then((body) => {
+                    expect(body).to.deep.include({
+                        groups: [{ name: sunday, id: null, membershipsAdded: 1, membershipsSkipped: 0 }],
+                        newGroups: [sunday],
+                        unresolved: [],
+                        unresolvedDetails: [],
+                        unmatched: [{ line: 3, person: "No matching person", group: sunday }],
+                        blockedTeachers: [],
+                        unknownRoles: [],
+                    });
+                    expect(body.rowPreview).to.have.length(1);
+                    expect(body.rowPreview[0]).to.deep.include({
+                        line: 2,
+                        personName: `TaylorUpdated ${surname}`,
+                        group: sunday,
+                        status: "add",
+                    });
+                    expect(body.rowPreview[0].role).to.be.a("string").and.not.be.empty;
                 });
                 post("roster/execute", csrf, request, 400).its("success").should("eq", false);
                 post("roster/preview", csrf, { ...request, reviewUnmatched: true }).its("newGroups").should("deep.eq", [sunday]);
                 post("roster/execute", csrf, request).should("deep.include", {
                     groupsCreated: 1, membershipsAdded: 1, membershipsSkipped: 0, unresolvedGroupRows: 0,
                     unmatchedPeopleRows: [3], blockedTeachers: [],
+                });
+            });
+
+            // Unresolved group rows report distinct problem reasons and fixes (#13407).
+            const badRosterCsv = [
+                "Group,Person",
+                `,${taylorId}`,
+                `${"x".repeat(51)},${taylorId}`,
+            ].join("\n");
+            upload("roster", csrf, badRosterCsv).then((token) => {
+                const request = { token, mapping: { Group: "Group", Person: "Person" }, groupType: 3 };
+                post("roster/preview", csrf, request).then((body) => {
+                    expect(body.unresolved).to.deep.eq([2, 3]);
+                    expect(body.unresolvedDetails.map(({ line, reason }) => [line, reason])).to.deep.eq([
+                        [2, "blank"],
+                        [3, "too_long"],
+                    ]);
+                    expect(body.unresolvedDetails[0].message).to.include("blank");
+                    expect(body.unresolvedDetails[1].message).to.include("50 characters");
+                });
+            });
+
+            // Coordinator can override an automatic match via resolutions (#13407).
+            cy.request(`/api/persons/search/${surname}`).its("body").then((people) => {
+                const casey = people.find(({ text }) => text.includes("Casey"));
+                const caseyId = Number(casey.objid);
+                const overrideCsv = `Group,Person\n${kitchen},${taylorId}`;
+                upload("roster", csrf, overrideCsv).then((token) => {
+                    const request = {
+                        token,
+                        mapping: { Group: "Group", Person: "Person" },
+                        groupType: 3,
+                        resolutions: { 2: String(caseyId) },
+                    };
+                    post("roster/preview", csrf, request).its("rowPreview.0").should("deep.include", {
+                        line: 2,
+                        personId: caseyId,
+                        personName: `Casey ${surname}`,
+                        group: kitchen,
+                        status: "add",
+                    });
                 });
             });
 

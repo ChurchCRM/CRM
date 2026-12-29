@@ -171,6 +171,8 @@ $chosen = array_map(strval(...), $canadianPage !== null ? $canadianPage['selecti
 <?php elseif ($summary !== null) : ?>
 <div class="card mb-3" id="givingPreview">
     <div class="card-body">
+        <?php $previewCombined = $criteria['personId'] > 0 && $criteria['familyIds'] !== []; ?>
+        <div class="alert <?= $previewCombined ? 'alert-warning' : 'alert-info' ?> mb-3" role="status" id="previewScope"><?= InputUtils::escapeHTML($scopeDescription) ?></div>
         <div class="row g-3 align-items-center">
             <div class="col-6 col-md-2">
                 <div class="text-secondary"><?= gettext('Giving Statements') ?></div>
@@ -380,6 +382,13 @@ require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
     </div>
     </div>
 
+    <?php $formCombined = $criteria['personId'] > 0 && $criteria['familyIds'] !== []; ?>
+    <div class="alert <?= $formCombined ? 'alert-warning' : 'alert-info' ?> mb-3" role="status" id="givingScopeNotice"
+        data-scope-all="<?= InputUtils::escapeAttribute(gettext('Scope: All matching families and donors.')) ?>"
+        data-scope-donor="<?= InputUtils::escapeAttribute(gettext('Scope: All gifts credited to the selected donor across all families (individual donor statement).')) ?>"
+        data-scope-families="<?= InputUtils::escapeAttribute(gettext('Scope: Matching gifts in the selected families (household statements).')) ?>"
+        data-scope-combined="<?= InputUtils::escapeAttribute(gettext("Scope: Selected donor's credited gifts plus all matching gifts in the selected families (combined OR filter).")) ?>"><?= InputUtils::escapeHTML($scopeDescription) ?></div>
+
     <div class="d-flex gap-2">
         <a class="btn btn-secondary" href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/finance/reports/year-end') ?>"><?= gettext('Back') ?></a>
         <button type="submit" class="btn btn-primary" id="previewReport"><i class="fa-solid fa-eye me-1"></i><?= gettext('Preview') ?></button>
@@ -394,6 +403,7 @@ require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= InputUtils::escapeAttribute(gettext('Close')) ?>"></button>
             </div>
             <div class="modal-body">
+                <div class="alert alert-info mb-3 d-none" role="status" id="modalScope"></div>
                 <div class="row g-3" id="modalSummary">
                     <div class="col-12 col-sm-4">
                         <div class="text-secondary"><?= gettext('Giving Statements') ?></div>

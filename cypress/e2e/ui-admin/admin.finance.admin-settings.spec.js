@@ -1,4 +1,4 @@
-import { editorAccess, saveEditorRoles, setLegacySwitches } from "../../../support/user-access";
+import { editorAccess, saveEditorRoles, setLegacySwitches } from "../../support/user-access";
 
 const editors = [
     ["/admin/finance/pledge-reminders", "Pledge Reminders", ["sReminder1", "sReminderSigner", "sReminderNoPledge", "sReminderNoPayments"]],

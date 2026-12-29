@@ -173,7 +173,8 @@
         "cypress/e2e/ui-admin/admin.family-merge.spec.js",
         "cypress/e2e/ui-admin/admin.property-*.spec.js",
         "cypress/e2e/ui-admin/admin.external-*-id.spec.js",
-        "cypress/e2e/ui/security/xss-search-escaping.spec.js"
+        "cypress/e2e/ui/security/xss-search-escaping.spec.js",
+        "cypress/e2e/ui-admin/admin.person.account-timeline.spec.js"
       ]
     },
     "import": {
@@ -225,7 +226,9 @@
         "cypress/e2e/ui/finance/**",
         "cypress/e2e/ui-admin/admin.finance-import.spec.js",
         "cypress/e2e/ui-admin/admin.import-batches.spec.js",
-        "cypress/e2e/ui/security/finance-page-guards.spec.js"
+        "cypress/e2e/ui/security/finance-page-guards.spec.js",
+        "cypress/e2e/ui-admin/admin.finance.*.spec.js",
+        "cypress/e2e/ui-admin/admin.settings-panel.choices.spec.js"
       ]
     },
     "fundraiser": {
@@ -263,7 +266,8 @@
       "specs": [
         "cypress/e2e/ui/ministries/**",
         "cypress/e2e/ui-admin/admin.ministry-settings.spec.js",
-        "cypress/e2e/ui-admin/admin.volunteer*.spec.js"
+        "cypress/e2e/ui-admin/admin.volunteer*.spec.js",
+        "cypress/e2e/ui-admin/admin.settings-panel.save.spec.js"
       ]
     },
     "events": {
@@ -307,7 +311,7 @@
         "cypress/e2e/ui-admin/admin.member-sign-in-cutover.spec.js",
         "cypress/e2e/ui-admin/admin.login-as-person*.spec.js",
         "cypress/e2e/ui-admin/admin.portal*.spec.js",
-        "cypress/e2e/ui-admin/portal.e2e-staff.spec.js"
+        "cypress/e2e/ui/portal/portal.e2e-staff.spec.js"
       ]
     },
     "kiosk": {
@@ -338,7 +342,9 @@
         "src/ChurchCRM/Plugin/**"
       ],
       "specs": [
-        "cypress/e2e/ui/plugins/**"
+        "cypress/e2e/ui/plugins/**",
+        "cypress/e2e/ui-admin/admin.plugin-*.spec.js",
+        "cypress/e2e/ui-admin/admin.community-plugin-lifecycle.spec.js"
       ]
     },
     "email": {
@@ -359,7 +365,8 @@
       "specs": [
         "cypress/e2e/ui/email/**",
         "cypress/e2e/ui/communication/**",
-        "cypress/e2e/ui-admin/admin.email-log.spec.js"
+        "cypress/e2e/ui-admin/admin.email-log.spec.js",
+        "cypress/e2e/ui-admin/admin.communication.*.spec.js"
       ]
     },
     "reports": {
@@ -394,8 +401,11 @@
       "specs": [
         "cypress/e2e/ui/user/**",
         "cypress/e2e/ui-admin/admin.user*.spec.js",
-        "cypress/e2e/ui/security/2fa-per-user-required.spec.js",
-        "cypress/e2e/ui/security/api-key.forced-steps.spec.js"
+        "cypress/e2e/ui-admin/admin.2fa-per-user-required.spec.js",
+        "cypress/e2e/ui-admin/admin.api-key.forced-steps.spec.js",
+        "cypress/e2e/ui-admin/admin.account.password-lockout.spec.js",
+        "cypress/e2e/ui-admin/admin.standard.user.password.spec.js",
+        "cypress/e2e/ui-admin/admin.session.*.spec.js"
       ]
     },
     "registration": {
@@ -446,7 +456,7 @@
         "webpack/upgrade-wizard*"
       ],
       "specs": [
-        "cypress/e2e/ui-admin/admin-page-load-health.spec.js",
+        "cypress/e2e/ui-admin/admin.page-load-health.spec.js",
         "cypress/e2e/ui-admin/admin.api-request.spec.js",
         "cypress/e2e/ui-admin/admin.backup.spec.js",
         "cypress/e2e/ui-admin/admin.calendar-strict-month.spec.js",

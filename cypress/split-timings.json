@@ -845,7 +845,15 @@
       "duration": 8000
     },
     {
-      "spec": "cypress/e2e/ui-admin/admin-page-load-health.spec.js",
+      "spec": "cypress/e2e/ui-admin/admin.2fa-per-user-required.spec.js",
+      "duration": 14000
+    },
+    {
+      "spec": "cypress/e2e/ui-admin/admin.account.password-lockout.spec.js",
+      "duration": 26000
+    },
+    {
+      "spec": "cypress/e2e/ui-admin/admin.api-key.forced-steps.spec.js",
       "duration": 10000
     },
     {
@@ -883,6 +891,18 @@
     {
       "spec": "cypress/e2e/ui-admin/admin.church-logo.spec.js",
       "duration": 34000
+    },
+    {
+      "spec": "cypress/e2e/ui-admin/admin.communication.dashboard.spec.js",
+      "duration": 13000
+    },
+    {
+      "spec": "cypress/e2e/ui-admin/admin.communication.email-settings.spec.js",
+      "duration": 11000
+    },
+    {
+      "spec": "cypress/e2e/ui-admin/admin.community-plugin-lifecycle.spec.js",
+      "duration": 15000
     },
     {
       "spec": "cypress/e2e/ui-admin/admin.copy-to-clipboard.spec.js",
@@ -963,6 +983,14 @@
     {
       "spec": "cypress/e2e/ui-admin/admin.finance-import.spec.js",
       "duration": 74000
+    },
+    {
+      "spec": "cypress/e2e/ui-admin/admin.finance.admin-settings.spec.js",
+      "duration": 11000
+    },
+    {
+      "spec": "cypress/e2e/ui-admin/admin.finance.check-number-optional.spec.js",
+      "duration": 13000
     },
     {
       "spec": "cypress/e2e/ui-admin/admin.first-run-setup.spec.js",
@@ -1061,12 +1089,24 @@
       "duration": 31000
     },
     {
+      "spec": "cypress/e2e/ui-admin/admin.page-load-health.spec.js",
+      "duration": 10000
+    },
+    {
       "spec": "cypress/e2e/ui-admin/admin.pdf-settings.spec.js",
       "duration": 9000
     },
     {
       "spec": "cypress/e2e/ui-admin/admin.people-grades.spec.js",
       "duration": 40000
+    },
+    {
+      "spec": "cypress/e2e/ui-admin/admin.people.admin-settings.spec.js",
+      "duration": 18000
+    },
+    {
+      "spec": "cypress/e2e/ui-admin/admin.people.inactive-classification-outputs.spec.js",
+      "duration": 15000
     },
     {
       "spec": "cypress/e2e/ui-admin/admin.people.spec.js",
@@ -1081,8 +1121,20 @@
       "duration": 15000
     },
     {
+      "spec": "cypress/e2e/ui-admin/admin.person.account-timeline.spec.js",
+      "duration": 9000
+    },
+    {
       "spec": "cypress/e2e/ui-admin/admin.places-role.spec.js",
       "duration": 10000
+    },
+    {
+      "spec": "cypress/e2e/ui-admin/admin.plugin-management.spec.js",
+      "duration": 15000
+    },
+    {
+      "spec": "cypress/e2e/ui-admin/admin.plugin-setting-defaults.spec.js",
+      "duration": 7000
     },
     {
       "spec": "cypress/e2e/ui-admin/admin.portal-staff.spec.js",
@@ -1121,8 +1173,24 @@
       "duration": 27000
     },
     {
+      "spec": "cypress/e2e/ui-admin/admin.session.empty-password.spec.js",
+      "duration": 5000
+    },
+    {
+      "spec": "cypress/e2e/ui-admin/admin.session.password-change-invalidates.spec.js",
+      "duration": 29000
+    },
+    {
       "spec": "cypress/e2e/ui-admin/admin.settings-index.spec.js",
       "duration": 5000
+    },
+    {
+      "spec": "cypress/e2e/ui-admin/admin.settings-panel.choices.spec.js",
+      "duration": 6000
+    },
+    {
+      "spec": "cypress/e2e/ui-admin/admin.settings-panel.save.spec.js",
+      "duration": 6000
     },
     {
       "spec": "cypress/e2e/ui-admin/admin.setup-dashboard.spec.js",
@@ -1135,6 +1203,10 @@
     {
       "spec": "cypress/e2e/ui-admin/admin.sign-in-email-fixes.spec.js",
       "duration": 16000
+    },
+    {
+      "spec": "cypress/e2e/ui-admin/admin.standard.user.password.spec.js",
+      "duration": 29000
     },
     {
       "spec": "cypress/e2e/ui-admin/admin.system-settings.scheduled-tasks.spec.js",
@@ -1213,10 +1285,6 @@
       "duration": 13000
     },
     {
-      "spec": "cypress/e2e/ui-admin/portal.e2e-staff.spec.js",
-      "duration": 9000
-    },
-    {
       "spec": "cypress/e2e/ui/avatar-click.spec.js",
       "duration": 28000
     },
@@ -1227,14 +1295,6 @@
     {
       "spec": "cypress/e2e/ui/communication/communication.admin-menu.spec.js",
       "duration": 9000
-    },
-    {
-      "spec": "cypress/e2e/ui/communication/communication.dashboard.spec.js",
-      "duration": 13000
-    },
-    {
-      "spec": "cypress/e2e/ui/communication/communication.email-settings.spec.js",
-      "duration": 11000
     },
     {
       "spec": "cypress/e2e/ui/community-feedback.spec.js",
@@ -1485,16 +1545,8 @@
       "duration": 5000
     },
     {
-      "spec": "cypress/e2e/ui/finance/finance.admin-settings.spec.js",
-      "duration": 11000
-    },
-    {
       "spec": "cypress/e2e/ui/finance/finance.anonymous-gifts.spec.js",
       "duration": 5000
-    },
-    {
-      "spec": "cypress/e2e/ui/finance/finance.check-number-optional.spec.js",
-      "duration": 13000
     },
     {
       "spec": "cypress/e2e/ui/finance/finance.dashboard.spec.js",
@@ -1997,10 +2049,6 @@
       "duration": 12000
     },
     {
-      "spec": "cypress/e2e/ui/people/people.admin-settings.spec.js",
-      "duration": 18000
-    },
-    {
       "spec": "cypress/e2e/ui/people/people.custom-field-visibility.spec.js",
       "duration": 8000
     },
@@ -2049,10 +2097,6 @@
       "duration": 10000
     },
     {
-      "spec": "cypress/e2e/ui/people/people.inactive-classification-outputs.spec.js",
-      "duration": 15000
-    },
-    {
       "spec": "cypress/e2e/ui/people/people.inactive-classification.spec.js",
       "duration": 8000
     },
@@ -2071,10 +2115,6 @@
     {
       "spec": "cypress/e2e/ui/people/person-signin-email.spec.js",
       "duration": 11000
-    },
-    {
-      "spec": "cypress/e2e/ui/people/person.account-timeline.spec.js",
-      "duration": 9000
     },
     {
       "spec": "cypress/e2e/ui/people/person.attendance.spec.js",
@@ -2277,10 +2317,6 @@
       "duration": 19000
     },
     {
-      "spec": "cypress/e2e/ui/plugins/community-plugin-lifecycle.spec.js",
-      "duration": 15000
-    },
-    {
       "spec": "cypress/e2e/ui/plugins/custom-links.spec.js",
       "duration": 8000
     },
@@ -2289,16 +2325,8 @@
       "duration": 6000
     },
     {
-      "spec": "cypress/e2e/ui/plugins/plugin-management.spec.js",
-      "duration": 15000
-    },
-    {
       "spec": "cypress/e2e/ui/plugins/plugin-menu-visibility.spec.js",
       "duration": 10000
-    },
-    {
-      "spec": "cypress/e2e/ui/plugins/plugin-setting-defaults.spec.js",
-      "duration": 7000
     },
     {
       "spec": "cypress/e2e/ui/portal/member.portal-calendar-legend.spec.js",
@@ -2435,6 +2463,10 @@
     {
       "spec": "cypress/e2e/ui/portal/portal.e2e-proposed-member.spec.js",
       "duration": 14000
+    },
+    {
+      "spec": "cypress/e2e/ui/portal/portal.e2e-staff.spec.js",
+      "duration": 9000
     },
     {
       "spec": "cypress/e2e/ui/portal/portal.e2e-team-leader.spec.js",
@@ -2601,14 +2633,6 @@
       "duration": 7000
     },
     {
-      "spec": "cypress/e2e/ui/security/2fa-per-user-required.spec.js",
-      "duration": 14000
-    },
-    {
-      "spec": "cypress/e2e/ui/security/api-key.forced-steps.spec.js",
-      "duration": 10000
-    },
-    {
       "spec": "cypress/e2e/ui/security/csp-header.spec.js",
       "duration": 2289
     },
@@ -2645,10 +2669,6 @@
       "duration": 4000
     },
     {
-      "spec": "cypress/e2e/ui/session/session.empty-password.spec.js",
-      "duration": 5000
-    },
-    {
       "spec": "cypress/e2e/ui/session/session.incomplete-login.spec.js",
       "duration": 3000
     },
@@ -2669,10 +2689,6 @@
       "duration": 3000
     },
     {
-      "spec": "cypress/e2e/ui/session/session.password-change-invalidates.spec.js",
-      "duration": 29000
-    },
-    {
       "spec": "cypress/e2e/ui/session/session.password-reset.spec.js",
       "duration": 23000
     },
@@ -2683,14 +2699,6 @@
     {
       "spec": "cypress/e2e/ui/session/session.two-factor-recovery.spec.js",
       "duration": 4000
-    },
-    {
-      "spec": "cypress/e2e/ui/settings-panel/settings-panel.choices.spec.js",
-      "duration": 6000
-    },
-    {
-      "spec": "cypress/e2e/ui/settings-panel/settings-panel.save.spec.js",
-      "duration": 6000
     },
     {
       "spec": "cypress/e2e/ui/standard.desktop-sidebar-toggle.spec.js",
@@ -2741,10 +2749,6 @@
       "duration": 11000
     },
     {
-      "spec": "cypress/e2e/ui/user/account.password-lockout.spec.js",
-      "duration": 26000
-    },
-    {
       "spec": "cypress/e2e/ui/user/account.spec.js",
       "duration": 33000
     },
@@ -2759,10 +2763,6 @@
     {
       "spec": "cypress/e2e/ui/user/standard.user.api-key.spec.js",
       "duration": 5000
-    },
-    {
-      "spec": "cypress/e2e/ui/user/standard.user.password.spec.js",
-      "duration": 29000
     },
     {
       "spec": "cypress/e2e/ui/user/standard.user.settings.spec.js",

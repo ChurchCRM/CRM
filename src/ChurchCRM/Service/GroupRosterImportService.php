@@ -49,7 +49,7 @@ final readonly class GroupRosterImportService
             if ($personId && !$people->isLiving($personId)) {
                 $personId = null;
             }
-            if (!$personId && isset($resolutions[$line])) {
+            if (isset($resolutions[$line])) {
                 $personId = filter_var($resolutions[$line], FILTER_VALIDATE_INT);
                 if (!$personId || !$people->isLiving($personId)) {
                     throw new DomainException(gettext('A selected person is unavailable. Choose another person.'));
@@ -74,6 +74,7 @@ final readonly class GroupRosterImportService
             ['personId' => $personId, 'role' => $role] = $entries[$line];
             $members[$line] = ['personId' => $personId, 'name' => $people->nameFor($personId), 'role' => $role];
         }
+        $plan['memberNames'] = array_map(static fn (array $member): string => $member['name'], $members);
         return $this->groups->planMemberships($plan, $members);
     }
 
@@ -89,18 +90,34 @@ final readonly class GroupRosterImportService
         }
         unset($group);
 
+        $rowPreview = [];
         foreach ($plan['rows'] as $line => [$key]) {
-            if (isset($plan['blocked'][$line][$key])) {
-                continue;
+            $entry = $plan['entries'][$line];
+            $status = match (true) {
+                isset($plan['blocked'][$line][$key]) => 'blocked_teacher',
+                isset($plan['additions'][$line][$key]) => 'add',
+                default => 'skip_existing',
+            };
+            if ($status !== 'blocked_teacher') {
+                $column = $status === 'add' ? 'membershipsAdded' : 'membershipsSkipped';
+                $groups[$key][$column]++;
             }
-            $column = isset($plan['additions'][$line][$key]) ? 'membershipsAdded' : 'membershipsSkipped';
-            $groups[$key][$column]++;
+            $rowPreview[] = [
+                'line' => $line,
+                'personId' => $entry['personId'],
+                'personName' => $plan['memberNames'][$line] ?? '',
+                'group' => $groups[$key]['name'],
+                'role' => $this->groups->effectiveRoleName($key, $entry['role']),
+                'status' => $status,
+            ];
         }
 
         return [
             'groups' => array_values($groups),
             'newGroups' => $plan['newGroups'],
             'unresolved' => $plan['unresolved'],
+            'unresolvedDetails' => $plan['unresolvedDetails'] ?? [],
+            'rowPreview' => $rowPreview,
             'unmatched' => $plan['unmatched'],
             'blockedTeachers' => $plan['blockedTeachers'],
             'unknownRoles' => $plan['unknownRoles'],

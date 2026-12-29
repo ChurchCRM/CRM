@@ -20,6 +20,7 @@ use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Message\ResponseInterface;
+use Slim\Routing\RouteContext;
 use Slim\Views\PhpRenderer;
 
 class PublicCalendarMiddleware implements MiddlewareInterface
@@ -133,6 +134,20 @@ class PublicCalendarMiddleware implements MiddlewareInterface
         return false;
     }
 
+    /**
+     * Slim matches routes on the decoded path, so the matched route (not the raw
+     * request URI) decides whether feed bounds apply.
+     */
+    private function isFeedRoute(ServerRequestInterface $request): bool
+    {
+        $route = RouteContext::fromRequest($request)->getRoute();
+        if ($route === null) {
+            return false;
+        }
+
+        return preg_match('#/calendar/\{CalendarAccessToken\}/(events|ics)$#', $route->getPattern()) === 1;
+    }
+
     private function getEvents(ServerRequestInterface $request, Calendar $calendar): mixed
     {
         $params = $request->getQueryParams();
@@ -177,7 +192,7 @@ class PublicCalendarMiddleware implements MiddlewareInterface
         // full, unfiltered calendar even when an administrator sets bounds.
         // Date-only and max-only requests keep the behavior they had before
         // these settings existed.
-        $is_feed_route = preg_match('#/api/public/calendar/[^/]+/(events|ics)$#', $request->getUri()->getPath()) === 1;
+        $is_feed_route = $this->isFeedRoute($request);
         $apply_feed_defaults = $is_feed_route && !isset($params['start']) && !isset($params['end']) && !isset($params['max']);
         if ($apply_feed_defaults) {
             $months_back = max(0, SystemConfig::getIntValue('iCalendarFeedMonthsBack'));
