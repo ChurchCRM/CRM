@@ -22,7 +22,7 @@ class DepositQuery extends BaseDepositQuery
         $this->joinPledge();
         $this->addJoinCondition('Pledge', PledgeTableMap::COL_PLG_PLEDGEORPAYMENT . ' = ?', Pledge::TYPE_PAYMENT, null, \PDO::PARAM_STR);
         $this->groupBy('Deposit.Id');
-        $this->addAsColumn('totalAmount', 'SUM(' . PledgeTableMap::COL_PLG_AMOUNT . ')');
+        $this->addAsColumn('totalAmount', 'SUM(' . PledgeQuery::bankAmountSql() . ')');
         parent::preSelect($con);
     }
 }

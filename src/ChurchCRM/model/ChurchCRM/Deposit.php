@@ -66,7 +66,7 @@ class Deposit extends BaseDeposit
     public function getOFX(): \stdClass
     {
         $OFXReturn = new \stdClass();
-        if ($this->getPayments()->count() === 0) {
+        if (PledgeQuery::create()->filterByDepositPayments($this->getId())->filterOutGiftsInKind()->count() === 0) {
             throw new \Exception('No Payments on this Deposit', 404);
         }
 
@@ -210,10 +210,14 @@ class Deposit extends BaseDeposit
             ->count();
     }
 
+    /**
+     * Money per fund on this deposit, as the bank receives it: gifts in kind are left out.
+     */
     public function getFundTotals()
     {
         return PledgeQuery::create()
         ->filterByDepositPayments($this->getId())
+        ->filterOutGiftsInKind()
         ->groupByFundId()
         ->addAsColumn('Total', 'SUM(' . PledgeTableMap::COL_PLG_AMOUNT . ')')
         ->joinDonationFund()

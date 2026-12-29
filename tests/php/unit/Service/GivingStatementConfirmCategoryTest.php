@@ -22,6 +22,10 @@ $cases = [
     'imported card, no deposit' => [[false, 'CREDITCARD', null, true], GivingStatementService::CONFIRM_IMPORTED],
     'imported, later deposited' => [[false, 'CHECK', true, true], null],
     'no method, closed deposit' => [[false, null, true, false], null],
+    'gift in kind, no deposit' => [[false, 'NONCASH', null, false], null],
+    'gift in kind, open deposit' => [[false, 'NONCASH', false, false], null],
+    'flagged gift in kind' => [[true, 'NONCASH', true, false], null],
+    'imported gift in kind' => [[false, 'NONCASH', null, true], null],
 ];
 
 foreach ($cases as $name => [$arguments, $expected]) {

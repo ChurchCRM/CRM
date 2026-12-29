@@ -70,9 +70,9 @@
 
     {% if not summary %}<p>{{ opening }}</p>{% endif %}
 
-    {% if family.gifts is empty %}
+    {% if family.gifts is empty and family.property_gifts|default([]) is empty %}
       <p class="empty">{{ empty_message|default(gettext('No contributions were recorded for this period.')) }}</p>
-    {% else %}
+    {% elseif family.gifts is not empty %}
       <table class="gifts">
         <thead>
           <tr>
@@ -122,6 +122,31 @@
         </tr>
         {% endif %}
       </table>
+    {% endif %}
+
+    {% if family.property_gifts|default([]) %}
+      <div class="property-gifts" style="page-break-inside: avoid;">
+        <p><strong>{{ gettext('Gifts of property') }}</strong></p>
+        <table class="gifts">
+          <thead>
+            <tr>
+              <th>{{ gettext('Date') }}</th>
+              <th>{{ gettext('What was given') }}</th>
+              {% if family.show_given_by %}<th>{{ gettext('Given by') }}</th>{% endif %}
+            </tr>
+          </thead>
+          <tbody>
+            {% for gift in family.property_gifts %}
+              <tr>
+                <td>{{ gift.date }}</td>
+                <td>{{ gift.description }}</td>
+                {% if family.show_given_by %}<td>{{ gift.given_by }}</td>{% endif %}
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <p>{{ family.property_note }}</p>
+      </div>
     {% endif %}
 
     {% if family.quid_pro_quo|default([]) and not summary %}

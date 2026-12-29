@@ -126,7 +126,8 @@ import { escapeHtml } from "./utils/escape-html";
     const settings = {
       ajax: {
         url: `${window.CRM.root}/api/deposits/${config.depositId}/payments`,
-        dataSrc: "",
+        // Gifts in kind are not money in the deposit: the page lists them in their own card.
+        dataSrc: (rows) => rows.filter((row) => row.Method !== "NONCASH"),
         error: () => window.CRM.notify(i18next.t("Error loading payments"), { type: "danger", delay: 6000 }),
       },
       columns: buildColumns(),

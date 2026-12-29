@@ -112,7 +112,7 @@ class YearEndGivingService
      *   endDate: string,
      *   label: string,
      *   coveredThrough: string,
-     *   statements: array{statements: int, gifts: int, total: string},
+     *   statements: array{statements: int, gifts: int, total: string, giftsInKind: array{gifts: int, estimate: string}},
      *   emailable: int,
      *   mailOnly: int,
      *   openDeposits: int,

@@ -485,7 +485,7 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
      *             @OA\Property(property="FYID", type="integer", description="Fiscal year ID", example=29),
      *             @OA\Property(property="type", type="string", enum={"Pledge","Payment"}, description="Record type", example="Payment"),
      *             @OA\Property(property="transferReference", type="string", nullable=true, maxLength=255),
-     *             @OA\Property(property="iMethod", type="string", enum={"CHECK","CASH","CREDITCARD","BANKDRAFT","TRANSFER"}, description="Payment method", example="CHECK"),
+     *             @OA\Property(property="iMethod", type="string", enum={"CHECK","CASH","CREDITCARD","BANKDRAFT","TRANSFER","NONCASH"}, description="Payment method. NONCASH is a gift in kind: one fund, and its Comment says what was given", example="CHECK"),
      *             @OA\Property(property="iCheckNo", type="string", nullable=true, description="Check number (conditionally required when iMethod=CHECK; see bRequireCheckNumber system setting)", example="1234"),
      *             @OA\Property(property="DepositID", type="integer", nullable=true, description="Deposit slip ID (for Payments)", example=5),
      *             @OA\Property(property="schedule", type="string", nullable=true, description="Payment schedule (for Pledges)", example="Monthly"),
@@ -572,7 +572,7 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
      *             @OA\Property(property="FYID", type="integer", description="Fiscal year ID", example=29),
      *             @OA\Property(property="type", type="string", enum={"Pledge","Payment"}, description="Record type", example="Payment"),
      *             @OA\Property(property="transferReference", type="string", nullable=true, maxLength=255),
-     *             @OA\Property(property="iMethod", type="string", enum={"CHECK","CASH","CREDITCARD","BANKDRAFT","TRANSFER"}, description="Payment method", example="CHECK"),
+     *             @OA\Property(property="iMethod", type="string", enum={"CHECK","CASH","CREDITCARD","BANKDRAFT","TRANSFER","NONCASH"}, description="Payment method. NONCASH is a gift in kind: one fund, and its Comment says what was given", example="CHECK"),
      *             @OA\Property(property="FundSplit", type="string", description="JSON-encoded array of fund allocations")
      *         )
      *     ),

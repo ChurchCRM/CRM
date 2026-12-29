@@ -3,6 +3,7 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -128,6 +129,8 @@ class AdvancedDepositService
     {
         [$outer, $inner] = self::LEVELS[$criteria['sort']];
         $detail = $criteria['detail'];
+        $giftsInKind = array_values(array_filter($records, self::isGiftInKind(...)));
+        $records = self::moneyRecords($records);
 
         $grouped = [];
         foreach ($records as $record) {
@@ -166,6 +169,14 @@ class AdvancedDepositService
             'groups' => $groups,
             'report_total' => self::total(gettext('Total'), $records),
             'fund_totals' => array_map(fn (array $fund): array => ['name' => $fund['name'], 'amount' => self::money($fund['cents'])], $byFund),
+            'gifts_in_kind' => array_map(static fn (array $r): array => [
+                'date' => DateTimeUtils::formatDate($r['date']),
+                'deposit' => $r['depId'] > 0 ? sprintf(gettext('Deposit #%d'), $r['depId']) : '',
+                'family' => (string) $r['famName'],
+                'fund' => (string) $r['fundName'],
+                'description' => (string) $r['memo'],
+                'estimate' => self::money($r['cents']),
+            ], $giftsInKind),
         ];
     }
 
@@ -237,7 +248,26 @@ class AdvancedDepositService
 
     public static function summary(array $records): array
     {
-        return ['count' => count($records), 'total' => self::money(array_sum(array_column($records, 'cents')))];
+        return ['count' => count($records), 'total' => self::money(array_sum(array_column(self::moneyRecords($records), 'cents')))];
+    }
+
+    /**
+     * @param array<string, int|string> $record
+     */
+    private static function isGiftInKind(array $record): bool
+    {
+        return $record['method'] === Pledge::METHOD_GIFT_IN_KIND;
+    }
+
+    /**
+     * The records that are money. A gift in kind is listed apart and stays out of every total.
+     *
+     * @param array<int, array<string, int|string>> $records
+     * @return array<int, array<string, int|string>>
+     */
+    private static function moneyRecords(array $records): array
+    {
+        return array_values(array_filter($records, static fn (array $r): bool => !self::isGiftInKind($r)));
     }
 
     public static function fileLabel(): string

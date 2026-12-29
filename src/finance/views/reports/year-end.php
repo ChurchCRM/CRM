@@ -119,6 +119,11 @@ $icon = ['ok' => 'fa-check', 'warn' => 'fa-exclamation', 'info' => 'fa-info'];
             </div>
         <?php endforeach; ?>
     </div>
+    <?php if ($overview['statements']['giftsInKind']['gifts'] > 0) : ?>
+        <p class="text-body-secondary small mt-n2 mb-3" id="yearGiftsInKind">
+            <i class="fa-solid fa-box-open me-1"></i><?= InputUtils::escapeHTML(sprintf(ngettext('%1$d gift in kind, valued at %2$s by its giver, is not in the total.', '%1$d gifts in kind, valued at %2$s by their givers, are not in the total.', $overview['statements']['giftsInKind']['gifts']), $overview['statements']['giftsInKind']['gifts'], $overview['statements']['giftsInKind']['estimate'])) ?>
+        </p>
+    <?php endif; ?>
 
     <div class="row row-cards">
         <div class="col-lg-7">

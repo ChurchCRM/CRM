@@ -10,6 +10,7 @@ use ChurchCRM\model\ChurchCRM\Map\DepositTableMap;
 use ChurchCRM\model\ChurchCRM\Map\DonationFundTableMap;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
@@ -188,7 +189,8 @@ class DepositService {
         AuthService::requireUserGroupMembership('bFinance');
         $query = PledgeQuery::create()
             ->filterByDepId($id)
-            ->filterByPledgeOrPayment('Payment');
+            ->filterByPledgeOrPayment('Payment')
+            ->filterOutGiftsInKind();
         if ($type) {
             $query->filterByMethod($type);
         }
@@ -197,6 +199,37 @@ class DepositService {
             $total += $pledge->getAmount();
         }
         return $total;
+    }
+
+    /**
+     * The gifts in kind on a deposit, listed apart from its money: date, giver, fund, what was
+     * given and the giver's estimate, one entry per gift.
+     *
+     * @return list<array{url: string, date: string, from: string, fund: string, description: string, estimate: string}>
+     */
+    public static function giftsInKind(int $depositId): array
+    {
+        $gifts = [];
+        $rows = PledgeQuery::create()
+            ->filterByDepositPayments($depositId)
+            ->filterByMethod(Pledge::METHOD_GIFT_IN_KIND)
+            ->leftJoinWithFamily()
+            ->leftJoinWithDonationFund()
+            ->orderByDate()
+            ->orderById()
+            ->find();
+        foreach ($rows as $row) {
+            $gifts[] = [
+                'url' => FinancialService::viewUrl((string) $row->getGroupKey(), Pledge::TYPE_PAYMENT),
+                'date' => DateTimeUtils::formatDate($row->getDate('Y-m-d')),
+                'from' => $row->getFamily()?->getName() ?? gettext('Anonymous'),
+                'fund' => $row->getDonationFund()?->getName() ?? gettext('Undesignated'),
+                'description' => trim((string) $row->getComment()),
+                'estimate' => CurrencyFormatter::format((float) $row->getAmount()),
+            ];
+        }
+
+        return $gifts;
     }
 
     public function getDepositPDF($depID): void

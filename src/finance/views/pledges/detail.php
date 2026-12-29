@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\CurrencyFormatter;
@@ -42,8 +43,13 @@ $methodLabels = [
     'CREDITCARD' => gettext('Credit Card'),
     'BANKDRAFT'  => gettext('Bank Draft'),
     'TRANSFER'   => gettext('Bank Transfer'),
+    'NONCASH'    => gettext('Gift in kind'),
 ];
 $methodLabel = $methodLabels[$pledge['method']] ?? InputUtils::escapeHTML($pledge['method']);
+$isGiftInKind = $pledge['method'] === Pledge::METHOD_GIFT_IN_KIND;
+if ($isGiftInKind) {
+    $methodLabel = InputUtils::escapeHTML(sprintf(gettext('Gift in kind: %s'), trim((string) ($pledge['funds'][0]['comment'] ?? ''))));
+}
 
 ?>
 
@@ -107,7 +113,7 @@ $methodLabel = $methodLabels[$pledge['method']] ?? InputUtils::escapeHTML($pledg
                 <?php if (!$isPledge): ?>
                 <div class="col-sm-6 col-lg-3">
                     <div class="text-muted small mb-1"><?= gettext('Payment Method') ?></div>
-                    <div class="fw-bold"><?= $methodLabel ?></div>
+                    <div class="fw-bold text-break" id="pledge-method"><?= $methodLabel ?></div>
                 </div>
 
                 <?php if (!empty($pledge['checkNo'])): ?>
@@ -145,7 +151,7 @@ $methodLabel = $methodLabels[$pledge['method']] ?? InputUtils::escapeHTML($pledg
                 <?php endif; ?>
 
                 <div class="col-sm-6 col-lg-3">
-                    <div class="text-muted small mb-1"><?= gettext('Total Amount') ?></div>
+                    <div class="text-muted small mb-1"><?= $isGiftInKind ? gettext("Value (the giver's estimate)") : gettext('Total Amount') ?></div>
                     <div class="fw-bold fs-3 text-success">
                         <?= InputUtils::escapeHTML($pledge['total_formatted']) ?>
                     </div>

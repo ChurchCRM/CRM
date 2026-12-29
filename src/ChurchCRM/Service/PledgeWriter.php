@@ -356,6 +356,9 @@ final class PledgeWriter
             if ($input->method === 'TRANSFER' && mb_strlen($input->transferReference ?? '') > 255) {
                 throw new \UnexpectedValueException(gettext('Transfer reference must be 255 characters or fewer.'));
             }
+            if ($input->method === Pledge::METHOD_GIFT_IN_KIND) {
+                self::validateGiftInKind($input);
+            }
             if (DateTimeUtils::parseIsoDate($input->date, 1) === '') {
                 throw new \UnexpectedValueException(gettext('Invalid Date'));
             }
@@ -378,6 +381,28 @@ final class PledgeWriter
                     throw new \UnexpectedValueException(gettext('The non-deductible amount must be between 0 and the fund amount.'));
                 }
             }
+        }
+    }
+
+    /**
+     * A gift in kind is one item: a payment to one fund that says what was given, with nothing
+     * given back, since its statement says the church provided no goods or services in return.
+     *
+     * @throws \UnexpectedValueException
+     */
+    private static function validateGiftInKind(PledgeGroupInput $input): void
+    {
+        if ($input->type !== Pledge::TYPE_PAYMENT) {
+            throw new \UnexpectedValueException(gettext('Only a payment can be a gift in kind.'));
+        }
+        if (count($input->funds) !== 1) {
+            throw new \UnexpectedValueException(gettext('A gift in kind goes to one fund only.'));
+        }
+        if (trim($input->funds[0]['comment']) === '') {
+            throw new \UnexpectedValueException(gettext('Describe what was given.'));
+        }
+        if (round($input->funds[0]['nonDeductible'], 2) !== 0.0) {
+            throw new \UnexpectedValueException(gettext('A gift in kind has no non-deductible amount.'));
         }
     }
 
@@ -536,10 +561,10 @@ final class PledgeWriter
             ->setComment($fund['comment'])
             ->setMethod($input->method)
             ->setSchedule($input->schedule)
-            ->setCheckNo($input->method === 'TRANSFER' ? null : $input->checkNo)
+            ->setCheckNo(in_array($input->method, ['TRANSFER', Pledge::METHOD_GIFT_IN_KIND], true) ? null : $input->checkNo)
             ->setTransferReference($input->method === 'TRANSFER' && $input->transferReference !== '' ? $input->transferReference : null)
             ->setScanString($input->scanString)
-            ->setAutId($input->method === 'TRANSFER' ? 0 : ($input->autId ?? 0))
+            ->setAutId(in_array($input->method, ['TRANSFER', Pledge::METHOD_GIFT_IN_KIND], true) ? 0 : ($input->autId ?? 0))
             ->setDepId($input->type === Pledge::TYPE_PLEDGE ? null : $input->depositId)
             ->setInstallmentAmount($input->firstInstallment === null || $fund['installmentAmount'] === null ? null : round($fund['installmentAmount'], 2))
             ->setFirstInstallment($input->firstInstallment)
@@ -626,6 +651,7 @@ final class PledgeWriter
     {
         $prefix = match ($input->method) {
             'TRANSFER'   => 'transfer',
+            Pledge::METHOD_GIFT_IN_KIND => 'inkind',
             'CHECK'      => $input->checkNo ?? 'check',
             'BANKDRAFT'  => $input->autId !== null ? (string) $input->autId : 'draft',
             'CREDITCARD' => $input->autId !== null ? (string) $input->autId : 'credit',

@@ -109,7 +109,8 @@ class FinancialService
         AuthService::requireUserGroupMembership('bFinance');
         $query = PledgeQuery::create()
             ->filterByDepId((int) $id)
-            ->filterByPledgeOrPayment('Payment');
+            ->filterByPledgeOrPayment('Payment')
+            ->filterOutGiftsInKind();
         if ($type) {
             $query->filterByMethod($type);
         }
@@ -322,7 +323,7 @@ class FinancialService
             return;
         }
         $method = $payment->iMethod ?? '';
-        if ($method === 'TRANSFER') {
+        if (in_array($method, ['TRANSFER', Pledge::METHOD_GIFT_IN_KIND], true)) {
             return;
         }
         $checkNumber = trim((string) ($payment->iCheckNo ?? ''));

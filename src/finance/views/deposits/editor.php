@@ -19,6 +19,7 @@ use ChurchCRM\Utils\InputUtils;
  * @var string[]                                $fundLabels
  * @var float[]                                 $fundData
  * @var array                                   $history   FinanceHistoryPresenter::presentDeposit() entries, oldest first
+ * @var array                                   $giftsInKind DepositService::giftsInKind() entries
  */
 
 $isClosed = (bool) $deposit->getClosed();
@@ -210,6 +211,44 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
       <table class="table table-vcenter table-hover card-table" id="paymentsTable"></table>
     </div>
   </div>
+
+  <?php if ($giftsInKind !== []) : ?>
+  <div class="card mb-3" id="deposit-gifts-in-kind">
+    <div class="card-header">
+      <h3 class="card-title">
+        <i class="fa-solid fa-box-open me-2"></i><?= gettext('Gifts in kind, not in the total') ?>
+        <span class="badge bg-secondary-lt text-secondary ms-2"><?= count($giftsInKind) ?></span>
+      </h3>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-vcenter card-table">
+        <thead>
+          <tr>
+            <th class="d-none d-md-table-cell"><?= gettext('Date') ?></th>
+            <th class="d-none d-md-table-cell"><?= gettext('Family') ?></th>
+            <th><?= gettext('What was given') ?></th>
+            <th class="d-none d-md-table-cell"><?= gettext('Fund') ?></th>
+            <th class="text-end"><?= gettext("Value (the giver's estimate)") ?></th>
+          </tr>
+        </thead>
+        <tbody>
+          <?php foreach ($giftsInKind as $gift) : ?>
+          <tr>
+            <td class="text-nowrap d-none d-md-table-cell"><?= InputUtils::escapeHTML($gift['date']) ?></td>
+            <td class="d-none d-md-table-cell"><?= InputUtils::escapeHTML($gift['from']) ?></td>
+            <td class="text-break">
+              <a href="<?= InputUtils::escapeAttribute($gift['url']) ?>"><?= InputUtils::escapeHTML($gift['description']) ?></a>
+              <div class="small text-body-secondary d-md-none"><?= InputUtils::escapeHTML($gift['date']) ?> · <?= InputUtils::escapeHTML($gift['from']) ?></div>
+            </td>
+            <td class="d-none d-md-table-cell"><?= InputUtils::escapeHTML($gift['fund']) ?></td>
+            <td class="text-end text-body-secondary"><?= InputUtils::escapeHTML($gift['estimate']) ?></td>
+          </tr>
+          <?php endforeach; ?>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <?php endif; ?>
 
   <?php if ($history !== []) : ?>
   <div class="card mb-3" id="deposit-history">
