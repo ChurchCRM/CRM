@@ -117,15 +117,18 @@ final class LiveSchemaSetAside
      * back once an upgrade file has failed or stopped. Skipped while another request holds the
      * rebuild lock: that request is still restoring or upgrading.
      *
+     * @param bool $restoreUndone set to true when a restore that waited on its upgrade was put back
+     *
      * @return bool true when the database can serve requests
      */
-    public static function recoverAbandoned(): bool
+    public static function recoverAbandoned(bool &$restoreUndone = false): bool
     {
+        $restoreUndone = false;
         if (!SchemaRebuildLock::acquire()) {
             return false;
         }
         try {
-            (new self(Propel::getConnection()))->finishAbandoned();
+            $restoreUndone = (new self(Propel::getConnection()))->finishAbandoned();
         } finally {
             SchemaRebuildLock::release();
         }
@@ -362,33 +365,39 @@ final class LiveSchemaSetAside
         LoggerUtils::getAppLogger()->warning('Restore did not complete; the previous database was put back');
     }
 
-    private function finishAbandoned(): void
+    /**
+     * @return bool true when a restore that waited on its upgrade was put back
+     */
+    private function finishAbandoned(): bool
     {
         if (!$this->exists(self::STATE)) {
-            return;
+            return false;
         }
         if ($this->stateRows([self::COMMITTED]) !== []) {
             $this->dropCommitted();
 
-            return;
+            return false;
         }
+        $upgrading = $this->stateRows([self::UPGRADING]);
         if ($this->stateRows([self::PUTTING_BACK]) !== []) {
             LoggerUtils::getAppLogger()->warning('Found a put-back that stopped part way; finishing it');
             $this->putBack();
 
-            return;
+            return $upgrading !== [];
         }
-        $upgrading = $this->stateRows([self::UPGRADING]);
         if ($upgrading !== []) {
-            $this->settleUpgrade((string) $upgrading[0]['definition']);
-
-            return;
+            return $this->settleUpgrade((string) $upgrading[0]['definition']);
         }
         LoggerUtils::getAppLogger()->warning('Found a restore that stopped part way; putting the previous database back');
         $this->putBack();
+
+        return false;
     }
 
-    private function settleUpgrade(string $restoredVersion): void
+    /**
+     * @return bool true when the restored database was put back
+     */
+    private function settleUpgrade(string $restoredVersion): bool
     {
         $version = $this->exists('version_ver') ? (string) $this->connection->query('SELECT `ver_version` FROM `version_ver` ORDER BY `ver_id` DESC LIMIT 1')->fetchColumn() : '';
         if ($version !== '' && version_compare($version, VersionUtils::getInstalledVersion(), '>=')) {
@@ -398,11 +407,14 @@ final class LiveSchemaSetAside
                 PhotoStorageService::removeUnreferencedGuidPhotos();
             }
 
-            return;
+            return false;
         }
-        if ($this->upgradeStopped($restoredVersion)) {
-            $this->putBackAfterUpgrade();
+        if (!$this->upgradeStopped($restoredVersion)) {
+            return false;
         }
+        $this->putBackAfterUpgrade();
+
+        return true;
     }
 
     /**

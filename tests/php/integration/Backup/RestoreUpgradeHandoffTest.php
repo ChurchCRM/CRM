@@ -53,10 +53,11 @@ $secondFails = static fn () => file_put_contents($root . '/scripts/second.sql', 
 SystemURLs::init('', [], $root);
 SystemConfig::init();
 
-$recover = static function (): bool {
+$undone = false;
+$recover = static function (bool &$restoreUndone = false): bool {
     VersionUtils::resetCache();
 
-    return LiveSchemaSetAside::recoverAbandoned();
+    return LiveSchemaSetAside::recoverAbandoned($restoreUndone);
 };
 $restore = static function (string $file): RestoreJob {
     VersionUtils::resetCache();
@@ -143,7 +144,8 @@ try {
     Assert::true($recover());
     Assert::notSame([], $setAsideNames($db), 'A page load part way through the upgrade keeps waiting');
     Assert::true(UpgradeService::upgradeDatabaseVersion(true));
-    Assert::true($recover());
+    Assert::true($recover($undone));
+    Assert::false($undone);
     Assert::same([], $setAsideNames($db), 'The finished upgrade keeps the restored database');
     Assert::same(['Restored'], $families($db));
     Assert::same('90.0.1', VersionUtils::getDBVersion());
@@ -167,7 +169,8 @@ try {
     $restore("$root/dumps/older.sql");
     Assert::false(UpgradeService::upgradeDatabaseVersion(true));
     (new UpgradeProgressRepository($db))->start('90.0.1', '/scripts/second.sql', date('Y-m-d H:i:s'));
-    Assert::true($recover());
+    Assert::true($recover($undone));
+    Assert::true($undone, 'The page load that puts the previous database back reports the restore undone');
     Assert::same(['Previous'], $families($db));
     Assert::same([], $setAsideNames($db));
 
@@ -243,7 +246,8 @@ try {
         chmod("$root/Images/Person", 0755);
     }
     Assert::same(['Previous', 'Added'], $families($db));
-    Assert::true($recover());
+    Assert::true($recover($undone));
+    Assert::true($undone, 'The page load that finishes the put-back reports the restore undone');
     Assert::same($live, $images(), 'The resumed put-back returns the held images');
     Assert::same('previous-system-id', SystemIdentity::read());
     Assert::same([], $setAsideNames($db));
@@ -283,7 +287,8 @@ try {
 
     // A restore that ends before its images are in place leaves no upgrade waiting: the next page load puts everything back.
     $restoreArchive("$root/dumps/older-full.tar", false);
-    Assert::true($recover());
+    Assert::true($recover($undone));
+    Assert::false($undone, 'A restore put back before its upgrade started was never in use');
     Assert::same(['Previous', 'Added'], $families($db));
     Assert::same($live, $images());
     Assert::same([], $setAsideNames($db));

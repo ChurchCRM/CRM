@@ -73,6 +73,7 @@ class Bootstrapper
     private static ?array $allowableURLs = null;
 
     private static ?Logger $bootStrapLogger = null;
+    private static bool $restoreUndone = false;
     private static ?ServiceContainerInterface $serviceContainer = null;
     private static bool $initialized = false;
 
@@ -282,6 +283,9 @@ class Bootstrapper
             }
         }
 
+        if (self::$restoreUndone) {
+            self::markRestoreUndone();
+        }
         if (!empty($_SESSION['dbRestoreUndone']) && RedirectUtils::isPageNavigation()
             && parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) !== SystemURLs::getRootPath() . '/external/system/db-upgrade') {
             RedirectUtils::redirect('external/system/db-upgrade');
@@ -558,7 +562,7 @@ class Bootstrapper
             $results = $statement->fetchAll(\PDO::FETCH_COLUMN);
             if (LiveSchemaSetAside::restoreRecorded($results)) {
                 try {
-                    $ready = LiveSchemaSetAside::recoverAbandoned();
+                    $ready = LiveSchemaSetAside::recoverAbandoned(self::$restoreUndone);
                 } catch (\Throwable $e) {
                     self::$bootStrapLogger->error('Could not finish an interrupted restore', ['exception' => $e]);
                     $ready = false;
@@ -653,9 +657,14 @@ class Bootstrapper
 
             return;
         }
+        self::markRestoreUndone();
+        RedirectUtils::redirect('external/system/db-upgrade');
+    }
+
+    private static function markRestoreUndone(): void
+    {
         unset($_SESSION['dbUpgradePending'], $_SESSION['dbUpgradeError'], $_SESSION['dbUpgradeBlocked'], $_SESSION[InstallSetupService::CHURCHINFO_MOVE_SESSION_KEY]);
         $_SESSION['dbRestoreUndone'] = true;
-        RedirectUtils::redirect('external/system/db-upgrade');
     }
 
     /**
