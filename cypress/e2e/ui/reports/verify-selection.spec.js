@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { pdfText } from "../../../support/pdf-text";
+
 describe("Verify family data group and cart selection (#14680)", () => {
   const testGroupName = `VerifySelection-${Date.now()}`;
   let createdGroupId = null;
@@ -30,13 +32,16 @@ describe("Verify family data group and cart selection (#14680)", () => {
 
       // Fetch a person belonging to the selected family
       cy.request({
-        url: `/api/family/${selectedFamily.id}`,
+        url: `/api/persons/search/${encodeURIComponent(selectedFamily.name)}`,
         headers: { Accept: "application/json" },
-      }).then((familyResp) => {
-        expect(familyResp.status).to.eq(200);
-        const people = familyResp.body.People || familyResp.body.people || [];
-        expect(people.length).to.be.greaterThan(0);
-        selectedPersonId = people[0].Id || people[0].id;
+      }).then((searchResp) => {
+        expect(searchResp.status).to.eq(200);
+        const matches = Array.isArray(searchResp.body) ? searchResp.body : [];
+        const person = matches.find(
+          (entry) => Number(entry.famId ?? entry.familyId ?? entry.FamId) === Number(selectedFamily.id)
+        ) || matches[0];
+        expect(person, "expected at least one person for selected family").to.exist;
+        selectedPersonId = person.id || person.Id;
 
         // Create a deterministic test group
         cy.request({
@@ -115,6 +120,12 @@ describe("Verify family data group and cart selection (#14680)", () => {
       expect(response.status).to.eq(200);
       expect(response.headers["content-type"]).to.eq("application/pdf");
       expect(response.body.slice(0, 5)).to.eq("%PDF-");
+
+      return pdfText(response.body).then((lines) => {
+        const pdfContent = lines.join(" ");
+        expect(pdfContent).to.include(selectedFamily.name);
+        expect(pdfContent).to.not.include(unselectedFamily.name);
+      });
     });
   });
 
