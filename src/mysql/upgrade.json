@@ -437,6 +437,7 @@
     "scripts": [
       "/mysql/upgrade/7.10.0-builtin-roles.sql",
       "/mysql/upgrade/7.10.0-owner.sql",
+      "/mysql/upgrade/7.10.0-groupprop-master-key.sql",
       "/mysql/upgrade/7.10.0-guardian-flag.sql",
       "/mysql/upgrade/7.10.0-retry-volunteer-v1-conversion.php"
     ],

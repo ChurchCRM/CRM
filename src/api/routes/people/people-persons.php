@@ -299,7 +299,7 @@ function getEmailDupesAPI(Request $request, Response $response, array $args): Re
         ->groupBy('EmailKey')
         ->having('Sharers > ?', 1, \PDO::PARAM_INT)
         ->orderBy('FirstId')
-        ->select(['EmailKey', 'Ids'])
+        ->select(['EmailKey', 'Ids', 'FirstId', 'Sharers'])
         ->find();
 
     $idsByEmail = [];

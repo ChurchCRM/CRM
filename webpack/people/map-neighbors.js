@@ -15,6 +15,7 @@
  * Leaflet comes from webpack/leaflet-global.js.
  */
 import L from "../leaflet-global";
+import { addTileLayer } from "../map-tiles";
 
 $(document).ready(() => {
   window.CRM.onLocalesReady(() => {
@@ -45,11 +46,7 @@ $(document).ready(() => {
     const startLat = cfg.churchLat || 0;
     const startLng = cfg.churchLng || 0;
     map = L.map("neighborsMap").setView([startLat, startLng], cfg.zoom || 10);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-      attribution:
-        '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors',
-    }).addTo(map);
+    addTileLayer(map);
     neighborLayer = L.layerGroup().addTo(map);
 
     // Church marker (only when the church address is geocoded)

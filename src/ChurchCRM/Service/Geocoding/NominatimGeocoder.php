@@ -3,6 +3,7 @@
 namespace ChurchCRM\Service\Geocoding;
 
 use ChurchCRM\Bootstrapper;
+use ChurchCRM\Utils\VersionUtils;
 
 /**
  * OpenStreetMap's Nominatim service. Worldwide, free, no API key.
@@ -91,7 +92,7 @@ class NominatimGeocoder extends AbstractHttpGeocoder
     {
         $response = $this->fetchJson(
             self::ENDPOINT . '?' . http_build_query($params),
-            ['User-Agent: ChurchCRM/7.0 (+https://churchcrm.io)'],
+            ['User-Agent: ChurchCRM/' . VersionUtils::getInstalledVersion() . ' (+https://churchcrm.io)'],
             $timeoutSeconds
         );
         if ($response->data === null) {

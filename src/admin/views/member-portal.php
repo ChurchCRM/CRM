@@ -298,6 +298,7 @@ $themesDocUrl = SystemURLs::attributed('https://docs.churchcrm.io/administration
         <div class="tab-pane fade" id="portal-themes" role="tabpanel">
             <p class="text-secondary" id="portalThemesLead">
                 <?= gettext('A theme is a folder your church uploads to Include/themes/ on the server. The system default ships with ChurchCRM.') ?>
+                <?= gettext('On the Docker install, put each theme folder in /var/lib/churchcrm/themes/ (the churchcrm-data volume) and restart the web service, so backups and container replacement keep it.') ?>
             </p>
             <div class="alert alert-info" id="portalThemeDisclaimer">
                 <i class="fa-solid fa-circle-info me-2"></i>

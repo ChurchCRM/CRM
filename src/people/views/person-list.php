@@ -721,7 +721,7 @@ $hasDataQualityIssues = $genderDataCheckCount > 0 || $roleDataCheckCount > 0 ||
             order: [[ <?php echo $firstVisibleColumnId ?> ,"asc" ]]
         }
 
-        $.extend(dataTableConfig, window.CRM.plugin.dataTable);
+        $.extend(dataTableConfig, window.CRM.plugin.peopleDataTable);
 
         oTable = $('#members').DataTable(dataTableConfig);
 

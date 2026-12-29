@@ -177,4 +177,43 @@ describe("Saved report presets", () => {
         cy.get("#NumCols3").should("be.checked");
         deleteAll("directory", "makePrivateAdminAPICall");
     });
+
+    it("saves and restores the Giving Statements donor and resets older presets without a donor to All donors", () => {
+        cy.setupPersonaSession("finance-only");
+        deleteAll("giving-statements");
+        const legacyName = "Legacy preset without donor";
+        inOwnCookieJar(() =>
+            save("giving-statements", {
+                name: legacyName,
+                options: { DateStart: "2018-01-01", DateEnd: "2018-12-31" },
+            }),
+        );
+
+        cy.visit("/finance/reports/giving-statements");
+        cy.get("#personId option")
+            .eq(1)
+            .invoke("val")
+            .then((donorId) => {
+                expect(donorId).to.not.eq("0");
+                cy.get("#personId").select(donorId);
+                cy.get("#reportPresetName").type(name);
+                cy.get("#reportPresetSave").click();
+                cy.get("#reportPresetSelect option").should("contain", name);
+
+                // Reload page, select All donors first, then load the saved donor preset.
+                cy.visit("/finance/reports/giving-statements");
+                cy.get("#personId").should("have.value", "0");
+                cy.get("#reportPresetSelect").select(name);
+                cy.get("#reportPresetLoad").click();
+                cy.get("#personId").should("have.value", donorId);
+
+                // Loading an older preset without personId over a selected donor resets to All donors ("0").
+                cy.get("#reportPresetSelect").select(legacyName);
+                cy.get("#reportPresetLoad").click();
+                cy.get("#personId").should("have.value", "0");
+                cy.get("#DateStart").should("have.value", "2018-01-01");
+            });
+
+        deleteAll("giving-statements");
+    });
 });
