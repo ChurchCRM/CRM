@@ -8625,5 +8625,10 @@
   "Same person (CSV row {{row}})": "บุคคลเดียวกัน (แถว CSV {{row}})",
   "Separate people": "บุคคลแยกกัน",
   "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "รายการที่ซ้ำกันได้เขียนบันทึกส่วนตัวไว้ และบัญชีเข้าสู่ระบบของรายการที่เก็บไว้จะสามารถอ่านบันทึกเหล่านั้นได้ โปรดขอให้เจ้าของรวมรายการเหล่านี้เข้าด้วยกัน",
-  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "แหล่งที่มาของภาพแผนที่ ใช้ที่อยู่เซิร์ฟเวอร์ไทล์ที่อิงตาม OpenStreetMap ซึ่งมี {z}, {x} และ {y}"
+  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "แหล่งที่มาของภาพแผนที่ ใช้ที่อยู่เซิร์ฟเวอร์ไทล์ที่อิงตาม OpenStreetMap ซึ่งมี {z}, {x} และ {y}",
+  "Email: Log": "อีเมล: บันทึก",
+  "If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own.": "หาก ChurchCRM เคยทำงานได้มาก่อน เป็นไปได้มากว่าเซิร์ฟเวอร์กำลังรีสตาร์ท และหน้านี้จะลองใหม่อีกครั้งโดยอัตโนมัติ",
+  "If this keeps happening, ask your web host to check the database server.": "หากยังเกิดขึ้นต่อไป โปรดขอให้ผู้ให้บริการเว็บโฮสติ้งของคุณตรวจสอบเซิร์ฟเวอร์ฐานข้อมูล",
+  "Reads every email ChurchCRM sent, whoever sent it.": "อ่านอีเมลทุกฉบับที่ ChurchCRM ส่ง ไม่ว่าใครจะเป็นผู้ส่ง",
+  "The database server is not answering.": "เซิร์ฟเวอร์ฐานข้อมูลไม่ตอบสนอง"
 }

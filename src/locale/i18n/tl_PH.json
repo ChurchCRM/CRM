@@ -8685,5 +8685,10 @@
   "Same person (CSV row {{row}})": "Iisang tao (row ng CSV {{row}})",
   "Separate people": "Magkahiwalay na tao",
   "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "Ang duplicate ay sumulat ng mga pribadong tala, at mababasa ang mga ito ng login ng itinatagong record. Hilingin sa May-ari na pagsamahin ang mga record na ito.",
-  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "Kung saan nagmumula ang mga larawan ng mapa. Gumamit ng address ng tile server na nakabatay sa OpenStreetMap na naglalaman ng {z}, {x} at {y}."
+  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "Kung saan nagmumula ang mga larawan ng mapa. Gumamit ng address ng tile server na nakabatay sa OpenStreetMap na naglalaman ng {z}, {x} at {y}.",
+  "Email: Log": "Email: Talaan",
+  "If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own.": "Kung gumagana ang ChurchCRM dati, malamang na nagre-restart ang server, at awtomatikong susubukan muli ng pahinang ito.",
+  "If this keeps happening, ask your web host to check the database server.": "Kung patuloy itong nangyayari, hilingin sa iyong web host na suriin ang database server.",
+  "Reads every email ChurchCRM sent, whoever sent it.": "Binabasa ang bawat email na ipinadala ng ChurchCRM, sinuman ang nagpadala nito.",
+  "The database server is not answering.": "Hindi sumasagot ang database server."
 }

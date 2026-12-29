@@ -8685,5 +8685,10 @@
   "Same person (CSV row {{row}})": "Sama isik (CSV-rida {{row}})",
   "Separate people": "Eraldi isikud",
   "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.": "Duplikaat kirjutas privaatseid märkusi ja säilitatava kirje sisselogimine saaks neid lugeda. Paluge Omanikul need kirjed ühendada.",
-  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "Kust kaardipildid pärinevad. Kasutage OpenStreetMapil põhinevat kaardipaaniserveri aadressi, mis sisaldab {z}, {x} ja {y}."
+  "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.": "Kust kaardipildid pärinevad. Kasutage OpenStreetMapil põhinevat kaardipaaniserveri aadressi, mis sisaldab {z}, {x} ja {y}.",
+  "Email: Log": "E-post: Logi",
+  "If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own.": "Kui ChurchCRM töötas varem, siis server tõenäoliselt taaskäivitub ja see leht proovib ise uuesti.",
+  "If this keeps happening, ask your web host to check the database server.": "Kui see jätkub, paluge oma veebimajutajal andmebaasiserverit kontrollida.",
+  "Reads every email ChurchCRM sent, whoever sent it.": "Loeb iga e-kirja, mille ChurchCRM saatis, olenemata sellest, kes selle saatis.",
+  "The database server is not answering.": "Andmebaasiserver ei vasta."
 }
