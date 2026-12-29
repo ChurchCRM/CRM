@@ -294,9 +294,7 @@ class LifecycleRegisterService
         $text = [];
         foreach (self::TEXT_LIMITS as $field => $limit) {
             $value = InputUtils::sanitizeText(is_scalar($input[$field] ?? null) ? (string) $input[$field] : '');
-            if (mb_strlen($value) > $limit) {
-                throw new RegisterEntryRefusedException(sprintf(gettext('%1$s is longer than %2$d characters.'), $this->fieldLabel($field), $limit));
-            }
+            $this->assertFits($field, $value);
             $text[$field] = $value === '' ? null : $value;
         }
 
@@ -316,6 +314,10 @@ class LifecycleRegisterService
             }
         }
 
+        // A linked person's full name can be longer than the column that stores it.
+        $this->assertFits('officiantName', (string) $officiantName);
+        $this->assertFits('partnerName', (string) $partnerName);
+
         $record->setTypeId((int) $type->getId());
         $record->setDate($date);
         $record->setPartnerPersonId($partner === null ? null : (int) $partner->getId());
@@ -330,6 +332,14 @@ class LifecycleRegisterService
         $record->setRemarks($text['remarks']);
 
         return $type;
+    }
+
+    private function assertFits(string $field, string $value): void
+    {
+        $limit = self::TEXT_LIMITS[$field];
+        if (mb_strlen($value) > $limit) {
+            throw new RegisterEntryRefusedException(sprintf(gettext('%1$s is longer than %2$d characters.'), $this->fieldLabel($field), $limit));
+        }
     }
 
     private function linkedPerson(mixed $id): ?Person
@@ -389,9 +399,10 @@ class LifecycleRegisterService
     {
         return [
             $record->getPartnerPersonId(),
-            $record->getPartnerName(),
+            // A linked name follows the person, so only a typed name tells entries apart.
+            $record->getPartnerPersonId() === null ? $record->getPartnerName() : null,
             $record->getOfficiantPersonId(),
-            $record->getOfficiantName(),
+            $record->getOfficiantPersonId() === null ? $record->getOfficiantName() : null,
             $record->getWitnesses(),
             $record->getPlace(),
             $record->getVolume(),
