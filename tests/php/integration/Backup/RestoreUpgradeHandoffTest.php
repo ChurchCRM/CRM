@@ -14,6 +14,7 @@ use ChurchCRM\Service\UpgradeService;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\SQLImportException;
 use ChurchCRM\Utils\SQLUtils;
+use ChurchCRM\Utils\SystemIdentity;
 use ChurchCRM\Utils\VersionUtils;
 use Monolog\Handler\NullHandler;
 use Monolog\Logger;
@@ -229,8 +230,10 @@ try {
     Assert::same($live, $images(), 'The previous images are back, and the archive-only photos are gone');
     Assert::true(is_link("$root/Images/Family"));
 
-    // A put-back that stops after the tables are back finishes on the next page load and keeps the held images.
+    // A put-back that stops after the tables are back finishes on the next page load, with the held images and the previous system ID.
+    $db->exec("REPLACE INTO config_cfg (cfg_name, cfg_value) VALUES ('sSystemID', 'previous-system-id')");
     $restoreArchive("$root/dumps/older-full.tar");
+    SystemIdentity::adopt('restored-system-id');
     Assert::false(UpgradeService::upgradeDatabaseVersion(true));
     Assert::exception(static fn () => UpgradeService::upgradeDatabaseVersion(true), SQLImportException::class);
     chmod("$root/Images/Person", 0555);
@@ -242,7 +245,25 @@ try {
     Assert::same(['Previous', 'Added'], $families($db));
     Assert::true($recover());
     Assert::same($live, $images(), 'The resumed put-back returns the held images');
+    Assert::same('previous-system-id', SystemIdentity::read());
     Assert::same([], $setAsideNames($db));
+
+    // A live image that cannot be held stops the restore; the images not yet held stay where they are.
+    file_put_contents("$root/Images/Person/7.png", $png(90));
+    chmod("$root/Images/Person", 0555);
+    set_error_handler(static fn (): bool => true, E_WARNING);
+    try {
+        Assert::exception(static fn () => $restoreArchive("$root/dumps/older-full.tar"), RestoreRolledBackException::class);
+    } finally {
+        restore_error_handler();
+        chmod("$root/Images/Person", 0755);
+    }
+    Assert::same(['Previous', 'Added'], $families($db));
+    $withHeldBack = $live + ['Person/7.png' => $png(90)];
+    ksort($withHeldBack);
+    Assert::same($withHeldBack, $images());
+    Assert::same([], $setAsideNames($db));
+    unlink("$root/Images/Person/7.png");
 
     // An archive whose images cannot be copied puts the previous data back at once.
     mkdir("$root/Images/Family/blocked.png");

@@ -244,8 +244,8 @@ class RestoreJob extends JobBase
     // While the previous database waits on the upgrade, its images are held for a put-back instead of deleted.
     private function replaceImages(string $restored, string $live): void
     {
-        $this->upgradeHandoff?->replacingImages($live);
         $this->removeImageFiles($live);
+        $this->upgradeHandoff?->replacingImages($live);
         if (is_dir($restored)) {
             $this->copyImages($restored, $live);
         }

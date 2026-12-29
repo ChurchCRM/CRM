@@ -352,6 +352,9 @@ final class LiveSchemaSetAside
             }
             $putDefaultsBack();
             $this->putBackImages($rows);
+            if (in_array(self::UPGRADING, array_column($rows, 'kind'), true)) {
+                $this->adoptPreviousSystemId();
+            }
             $this->connection->exec('DROP TABLE ' . self::quote(self::STATE));
         } finally {
             $this->connection->exec('SET FOREIGN_KEY_CHECKS = 1');
@@ -424,6 +427,13 @@ final class LiveSchemaSetAside
     {
         LoggerUtils::getAppLogger()->warning('The restored database did not upgrade; putting the previous database back');
         $this->putBack();
+    }
+
+    /**
+     * The restored database ran under its own system ID; the previous one is back, and so is its ID.
+     */
+    private function adoptPreviousSystemId(): void
+    {
         $systemId = $this->connection->query("SELECT `cfg_value` FROM `config_cfg` WHERE `cfg_name` = 'sSystemID'")->fetchColumn();
         if (is_string($systemId)) {
             SystemIdentity::adopt($systemId);
