@@ -2,7 +2,6 @@
 
 namespace ChurchCRM\Utils;
 
-use ChurchCRM\Bootstrapper;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Service\Geocoding\GeocodeOutcome;
 use ChurchCRM\Service\Geocoding\GeocoderChain;
@@ -201,25 +200,6 @@ class GeoUtils
         return '';
     }
 
-    public static function drivingDistanceMatrix($address1, $address2): array
-    {
-        $logger = LoggerUtils::getAppLogger();
-        $localeInfo = Bootstrapper::getCurrentLocale();
-        $url = 'https://maps.googleapis.com/maps/api/distancematrix/json?';
-        $url = $url . 'language=' . $localeInfo->getShortLocale();
-        $url = $url . '&origins=' . urlencode($address1);
-        $url = $url . '&destinations=' . urlencode($address2);
-        $logger->debug($url);
-        $gMapsResponse = file_get_contents($url);
-        $details = json_decode($gMapsResponse, true, 512);
-        $matrixElements = $details['rows'][0]['elements'][0];
-
-        return [
-            'distance' => $matrixElements['distance']['text'],
-            'duration' => $matrixElements['duration']['text'],
-        ];
-    }
-
     // Function takes latitude and longitude
     // of two places as input and returns the
     // distance in miles.
@@ -239,7 +219,9 @@ class GeoUtils
         $lon2 = deg2rad($lon2);
 
         // determine angle between between points in radians
-        $radians = acos(sin($lat1) * sin($lat2) + cos($lat1) * cos($lat2) * cos($lon1 - $lon2));
+        $cosine = sin($lat1) * sin($lat2) + cos($lat1) * cos($lat2) * cos($lon1 - $lon2);
+        // Floating-point rounding can place the cosine outside the valid range of acos().
+        $radians = acos(max(-1.0, min(1.0, $cosine)));
 
         // mean radius of Earth in kilometers
         $radius = 6371.0;

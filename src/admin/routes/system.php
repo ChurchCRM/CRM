@@ -464,6 +464,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             'socialNetworks'     => ChurchMetaData::getChurchSocialNetworkFields(),
             'sGlobalMessage'     => $sGlobalMessage,
             'sGlobalMessageClass' => $sGlobalMessageClass,
+            'isFirstSetup'       => InstallSetupService::needsChurchSetup(),
         ];
 
         return $renderer->render($response, 'church-info.php', $pageArgs);
@@ -568,6 +569,10 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             // than wiping their entry and showing the previously-saved value).
             $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
+            $savedLat = (float) SystemConfig::getValue('iChurchLatitude');
+            $savedLng = (float) SystemConfig::getValue('iChurchLongitude');
+            $hasSavedCoords = $savedLat !== 0.0 || $savedLng !== 0.0;
+
             $churchInfo = [
                 'sChurchName'      => $churchName,
                 'sChurchAddress'   => $churchAddress,
@@ -577,8 +582,8 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
                 'sChurchCountry'   => $churchCountry,
                 'sChurchPhone'     => $churchPhone,
                 'sChurchEmail'     => $churchEmail,
-                'iChurchLatitude'  => $rawLatInput !== '' ? $rawLatInput : (string) (float) SystemConfig::getValue('iChurchLatitude'),
-                'iChurchLongitude' => $rawLngInput !== '' ? $rawLngInput : (string) (float) SystemConfig::getValue('iChurchLongitude'),
+                'iChurchLatitude'  => $rawLatInput !== '' ? $rawLatInput : ($hasSavedCoords ? (string) $savedLat : ''),
+                'iChurchLongitude' => $rawLngInput !== '' ? $rawLngInput : ($hasSavedCoords ? (string) $savedLng : ''),
                 'sChurchWebSite'   => $body['sChurchWebSite'] ?? '',
                 'sChurchTaxId'     => $body['sChurchTaxId'] ?? '',
             ];
@@ -597,6 +602,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
                 'sGlobalMessage'     => $validationError,
                 'sGlobalMessageClass' => 'danger',
                 'validationError'    => $validationError,
+                'isFirstSetup'       => $firstSave,
             ];
 
             return $renderer->render($response->withStatus(422), 'church-info.php', $pageArgs);
@@ -794,6 +800,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             'timezones'         => timezone_identifiers_list(),
             'sGlobalMessage'     => $sGlobalMessage,
             'sGlobalMessageClass' => $sGlobalMessageClass,
+            'isFirstSetup'       => InstallSetupService::needsChurchSetup(),
         ];
 
         return $renderer->render($response, 'localization.php', $pageArgs);
@@ -953,6 +960,10 @@ function adminViewUserAccount(Request $request, Response $response, array $args)
         }
     }
 
+    $authorization = new AuthorizationService();
+    $roleService = new UserRoleService();
+    $roles = $user->getIsOwner() ? [] : array_intersect_key($roleService->catalog(), array_flip($authorization->assignedRoleKeys($user)));
+
     return (new PhpRenderer(__DIR__ . '/../views/'))->render($response, 'user-view.php', [
         'sRootPath' => SystemURLs::getRootPath(),
         'sPageTitle' => gettext('User Details'),
@@ -963,11 +974,9 @@ function adminViewUserAccount(Request $request, Response $response, array $args)
         'canEdit' => OwnerService::protectedReason($user, AuthenticationManager::getCurrentUser()) === null,
         'canDelete' => $canAdminister && (new UserService())->getUserDeletionBlockedReason($user, AuthenticationManager::getCurrentUser()) === null,
         'canResetPassword' => $canAdminister && SystemConfig::isEmailEnabled() && !empty($user->getEmail()),
-        'roleNames' => $user->getIsOwner() ? [] : array_values(array_map(
-            static fn (array $role): string => $role['disabled'] ? sprintf(gettext('%s (disabled)'), $role['name']) : $role['name'],
-            array_intersect_key((new UserRoleService())->catalog(), array_flip((new AuthorizationService())->assignedRoleKeys($user))),
-        ))
-            + ((new AuthorizationService())->reliesOnLegacyPermissions($user) ? [PHP_INT_MAX => gettext('Legacy permissions')] : []),
+        'roles' => $roles,
+        'roleAssignments' => $roleService->assignmentDetails($personId, array_keys($roles)),
+        'reliesOnLegacyPermissions' => $authorization->reliesOnLegacyPermissions($user),
         'permissionGroups' => (new UserPermissionsService())->getEffectivePermissions($user),
         'loginAsPersonHistory' => (new LoginAsPersonHistoryService())->cardForUser($personId),
         'aBreadcrumbs' => PageHeader::breadcrumbs([

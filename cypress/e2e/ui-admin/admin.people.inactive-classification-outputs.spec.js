@@ -1,7 +1,7 @@
 /// <reference types="cypress" />
 
-import { createPersonInEditor, savePersonEditor } from "../../../support/person-editor";
-import { pdfText } from "../../../support/pdf-text";
+import { createPersonInEditor, savePersonEditor } from "../../support/person-editor";
+import { pdfText } from "../../support/pdf-text";
 
 /**
  * GitHub Issue #10263: every output that picks people honors the Inactive classification

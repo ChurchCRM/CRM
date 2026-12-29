@@ -211,7 +211,7 @@ $app->group('/persons', function (RouteCollectorProxy $group): void {
         $con->beginTransaction();
         try {
             $approved = 0;
-            if ($familyIds) {
+            if ($familyIds !== []) {
                 $pendingFamilyIds = FamilyQuery::create()
                     ->filterById($familyIds, Criteria::IN)
                     ->filterByEnteredBy(Person::SELF_REGISTER)
@@ -224,7 +224,7 @@ $app->group('/persons', function (RouteCollectorProxy $group): void {
                     PersonQuery::create()->filterByFamId($pendingFamilyIds, Criteria::IN)->update(['NeedsReview' => false], $con);
                 }
             }
-            if ($personIds) {
+            if ($personIds !== []) {
                 $approved += PersonService::selfRegisteredPersonQuery()
                     ->filterById($personIds, Criteria::IN)
                     ->filterByNeedsReview(true)
@@ -305,7 +305,7 @@ function getEmailDupesAPI(Request $request, Response $response, array $args): Re
         ->groupBy('EmailKey')
         ->having('Sharers > ?', 1, \PDO::PARAM_INT)
         ->orderBy('FirstId')
-        ->select(['EmailKey', 'Ids'])
+        ->select(['EmailKey', 'Ids', 'FirstId', 'Sharers'])
         ->find();
 
     $idsByEmail = [];

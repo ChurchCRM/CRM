@@ -13,6 +13,9 @@
  * Empire State Building) that both services resolve and assert the result lands
  * within ~1 km. Every lookup that reaches a service is a live call; the settings
  * are restored afterwards. GeocoderChain retries a service that times out or rate-limits (#10791).
+ *
+ * The test seed leaves `sGeocoderProviders` blank, which turns geocoding off,
+ * so every test here picks its ranking first.
  */
 describe("API Private Geocoder — provider chain (#9848)", () => {
     const CONFIG = (name) => `/admin/api/system/config/${name}`;
@@ -66,9 +69,11 @@ describe("API Private Geocoder — provider chain (#9848)", () => {
         SETTINGS.forEach((name) => cy.restoreSystemConfig(name, original[name]));
     });
 
-    it("ships with Nominatim alone as the default ranking (US Census is opt-in)", () => {
+    it("starts from the test seed's blank ranking, which keeps geocoding off (#14031)", () => {
+        // The shipped default is Nominatim alone (US Census is opt-in); the test
+        // seed overrides it with a blank ranking so no spec geocodes by accident.
         cy.makePrivateAdminAPICall("GET", CONFIG("sGeocoderProviders"), null, 200).then((response) => {
-            expect(response.body.value).to.equal(DEFAULT_RANKING);
+            expect(response.body.value).to.equal("");
         });
     });
 
@@ -141,5 +146,32 @@ describe("API Private Geocoder — provider chain (#9848)", () => {
         setConfig("sGeocoderProviders", "Nowhere");
         cy.wait(1100);
         geocode().then((response) => expectNear(response.body));
+    });
+
+    it("does not ask Postcodes.io about a non-UK country", () => {
+        setConfig("sGeocoderProviders", "Postcodes.io");
+        setCountries("US", "");
+        geocode().then((response) => expectNotFound(response.body));
+    });
+
+    it("does not ask Postcodes.io when a UK address has no valid postcode", () => {
+        setConfig("sGeocoderProviders", "Postcodes.io");
+        setCountries("GB", "");
+        geocode("10 Downing Street, London").then((response) => expectNotFound(response.body));
+    });
+
+    it("resolves a valid UK postcode with Postcodes.io", () => {
+        setConfig("sGeocoderProviders", "Postcodes.io");
+        setCountries("GB", "");
+        geocode("Buckingham Palace, London, SW1A 1AA").then(({ body }) => {
+            expect(body.Status).to.be.oneOf(["found", "unavailable"]);
+            if (body.Status === "unavailable") {
+                expect(body.Latitude).to.equal(0);
+                expect(body.Longitude).to.equal(0);
+                return;
+            }
+            expect(Math.abs(body.Latitude - 51.501009)).to.be.lessThan(TOLERANCE);
+            expect(Math.abs(body.Longitude - -0.141588)).to.be.lessThan(TOLERANCE);
+        });
     });
 });

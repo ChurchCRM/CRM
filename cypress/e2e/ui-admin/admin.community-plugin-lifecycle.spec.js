@@ -1,4 +1,4 @@
-import { absoluteUrl } from '../../../support/urls';
+import { absoluteUrl } from '../../support/urls';
 
 /**
  * Community Plugin Lifecycle

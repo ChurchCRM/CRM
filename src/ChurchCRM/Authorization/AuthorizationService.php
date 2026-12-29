@@ -82,6 +82,18 @@ final class AuthorizationService
         return false;
     }
 
+    /**
+     * CSV and print of the people a login can already list. Before roles every staff login had it,
+     * so one not yet moved to roles keeps it.
+     */
+    public function canExportPeopleLists(User $user): bool
+    {
+        return $this->can($user, 'export.people')
+            || (!$user instanceof PortalMemberUser
+                && $this->legacyFallbackEnabled()
+                && ($this->assignedRoleKeys($user) === [] || $this->reliesOnLegacyPermissions($user)));
+    }
+
     public function canUseSecuritySetting(User $user, string $name): bool
     {
         $permission = match ($name) {
@@ -238,7 +250,7 @@ final class AuthorizationService
         ]));
     }
 
-    private static function hasRoleSchema(): bool
+    public static function hasRoleSchema(): bool
     {
         return self::$roleSchemaAvailable ??= version_compare(VersionUtils::getDBVersion(), '7.8.8', '>=');
     }

@@ -237,7 +237,7 @@ export function initializeMainDashboard() {
     },
     columns: latestFamilyColumns,
   };
-  $.extend(dataTableConfig, window.CRM.plugin.dataTable);
+  $.extend(dataTableConfig, window.CRM.plugin.peopleDataTable);
   $.extend(dataTableConfig, dataTableDashboardDefaults, pagedDefaults);
   const latestFamiliesTable = $("#latestFamiliesDashboardItem").DataTable(dataTableConfig);
   latestFamiliesTable.on("draw", () => {
@@ -265,7 +265,7 @@ export function initializeMainDashboard() {
     },
     columns: updatedFamilyColumns,
   };
-  $.extend(dataTableConfig, window.CRM.plugin.dataTable);
+  $.extend(dataTableConfig, window.CRM.plugin.peopleDataTable);
   $.extend(dataTableConfig, dataTableDashboardDefaults, pagedDefaults);
   const updatedFamiliesTable = $("#updatedFamiliesDashboardItem").DataTable(dataTableConfig);
   updatedFamiliesTable.on("draw", () => {
@@ -383,7 +383,7 @@ export function initializeMainDashboard() {
     ],
     paging: true,
   };
-  $.extend(dataTableConfig, window.CRM.plugin.dataTable);
+  $.extend(dataTableConfig, window.CRM.plugin.peopleDataTable);
   $.extend(dataTableConfig, dataTableDashboardDefaults);
   // Ensure paging settings aren't overridden by dashboard defaults
   dataTableConfig.paging = true;
@@ -494,7 +494,7 @@ export function initializeMainDashboard() {
     // Paginate anniversaries after 5 items
     paging: true,
   };
-  $.extend(dataTableConfig, window.CRM.plugin.dataTable);
+  $.extend(dataTableConfig, window.CRM.plugin.peopleDataTable);
   $.extend(dataTableConfig, dataTableDashboardDefaults);
   // Ensure paging settings aren't overridden by dashboard defaults
   dataTableConfig.paging = true;
@@ -602,7 +602,7 @@ export function initializeMainDashboard() {
     },
     columns: updatedPersonColumns,
   };
-  $.extend(dataTableConfig, window.CRM.plugin.dataTable);
+  $.extend(dataTableConfig, window.CRM.plugin.peopleDataTable);
   $.extend(dataTableConfig, dataTableDashboardDefaults, pagedDefaults);
   const updatedPersonTable = $("#updatedPersonDashboardItem").DataTable(dataTableConfig);
   updatedPersonTable.on("draw", () => {
@@ -631,7 +631,7 @@ export function initializeMainDashboard() {
     },
     columns: latestPersonColumns,
   };
-  $.extend(dataTableConfig, window.CRM.plugin.dataTable);
+  $.extend(dataTableConfig, window.CRM.plugin.peopleDataTable);
   $.extend(dataTableConfig, dataTableDashboardDefaults, pagedDefaults);
   const latestPersonTable = $("#latestPersonDashboardItem").DataTable(dataTableConfig);
   latestPersonTable.on("draw", () => {

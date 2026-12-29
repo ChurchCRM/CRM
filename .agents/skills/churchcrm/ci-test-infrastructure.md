@@ -37,6 +37,7 @@ CI databases are throwaway: they run without the features a test never uses and 
 - On `pull_request` events, `selectUiSpecs()` in `scripts/ci/quick-changes.js` narrows the Staff UI and Admin UI groups to the areas in `scripts/ci/ui-area-map.json`. Shared and unmapped paths run the whole UI suite. A new `cypress/e2e/ui*` folder goes in an area or `fullSuiteOnly`, or lint (`ui area map`) fails. A new `src/` folder is unmapped, so it runs everything until it gets an area.
 - When a pull request runs some UI areas, the API group runs only if a changed file matches `apiPaths` in the map, and the setup wizard only if one matches `setupPaths`; `test-summary` names the group it did not run. Its Staff UI and Admin UI groups get one shard per 20 minutes of selected spec time in `cypress/split-timings.json` (1 to 4 Staff, 1 to 2 Admin). A whole-UI-suite run starts every group at full width.
 - The quick and full tiers keep the whole UI suite.
+- A spec that calls a live external service goes in `cypress/e2e/full/` (full tier only). The seed leaves `sGeocoderProviders` blank, so no other spec geocodes.
 
 ## Concurrency budget
 
@@ -106,7 +107,7 @@ The test database is built from two files, mounted in order by `docker/docker-co
 `seed.sql` is test data only. `npm run lint` (`seed data only`) fails on a `CREATE TABLE` for an installed table or an `INSERT` without a column list.
 
 - A schema change edits `Install.sql` and the upgrade script, never the seed. `db-schema-migration.md` covers dropped columns.
-- The seed keeps the `DELETE FROM` lines for tables `Install.sql` pre-fills, the custom-field and `groupprop_N` tables the app creates at run time, and an `ALTER TABLE … AUTO_INCREMENT` per table that needs it. `family_custom` and `person_custom` hold rows past the last family and person; a counter left at max+1 hands a new family an id those tables already hold, and every spec that creates a family then fails.
+- The seed builds on the rows `Install.sql` ships: it adds fixture rows, updates the few defaults specs need changed, and keeps a `DELETE FROM` only for a pre-filled table whose contents the fixtures replace outright. It also keeps the custom-field and `groupprop_N` tables the app creates at run time, and an `ALTER TABLE … AUTO_INCREMENT` per table that needs it. `family_custom` and `person_custom` hold rows past the last family and person; a counter left at max+1 hands a new family an id those tables already hold, and every spec that creates a family then fails.
 - `startNewRelease.js` appends the new version to the seed's `version_ver` insert at release start.
 - Specs read seeded records by their documented ids and names. A spec that needs a record it changes creates its own.
 

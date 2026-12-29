@@ -47,10 +47,10 @@ describe("Advanced Deposit Report - Deposit Date Filter (Issue Fix)", () => {
         cy.get("#DateEnd").invoke("val", "2099-12-31");
 
         // CRITICAL: select "Deposit Date" — the filter that was broken.
-        cy.get("input[name='datetype'][value='Deposit']").check({ force: true });
+        cy.get("input[name='datetype'][value='Deposit']").check();
 
         // Use CSV for reliable response inspection.
-        cy.get("input[name='output'][value='csv']").check({ force: true });
+        cy.get("input[name='output'][value='csv']").check();
 
         cy.intercept("POST", "**/finance/reports/deposits/download").as("reportRequest");
         cy.get("#createReport").click();
@@ -96,8 +96,8 @@ describe("Advanced Deposit Report - Deposit Date Filter (Issue Fix)", () => {
         cy.get("#DateStart").invoke("val", "1900-01-01");
         cy.get("#DateEnd").invoke("val", "1900-01-01");
 
-        cy.get("input[name='datetype'][value='Deposit']").check({ force: true });
-        cy.get("input[name='output'][value='csv']").check({ force: true });
+        cy.get("input[name='datetype'][value='Deposit']").check();
+        cy.get("input[name='output'][value='csv']").check();
         cy.get("#createReport").click();
 
         // Should redirect to "No Data Found" for a date range with no deposits.
@@ -119,9 +119,9 @@ describe("Advanced Deposit Report - Deposit Date Filter (Issue Fix)", () => {
         cy.get("#DateStart").invoke("val", "2018-01-01");
         cy.get("#DateEnd").invoke("val", "2099-12-31");
 
-        cy.get("input[name='datetype'][value='Deposit']").check({ force: true });
+        cy.get("input[name='datetype'][value='Deposit']").check();
         // PDF is the default output — select explicitly for clarity.
-        cy.get("input[name='output'][value='pdf']").check({ force: true });
+        cy.get("input[name='output'][value='pdf']").check();
 
         cy.intercept("POST", "**/finance/reports/deposits/download").as("pdfReport");
         cy.get("#createReport").click();
@@ -163,8 +163,8 @@ describe("Advanced Deposit Report - Deposit Date Filter (Issue Fix)", () => {
         cy.get("#DateStart").invoke("val", "2018-01-01");
         cy.get("#DateEnd").invoke("val", "2099-12-31");
 
-        cy.get("input[name='datetype'][value='Payment']").check({ force: true });
-        cy.get("input[name='output'][value='csv']").check({ force: true });
+        cy.get("input[name='datetype'][value='Payment']").check();
+        cy.get("input[name='output'][value='csv']").check();
 
         cy.intercept("POST", "**/finance/reports/deposits/download").as("paymentDateReport");
         cy.get("#createReport").click();

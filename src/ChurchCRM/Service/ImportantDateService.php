@@ -7,15 +7,20 @@ use ChurchCRM\Exceptions\ImportantDateRefusedException;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyImportantDate;
 use ChurchCRM\model\ChurchCRM\FamilyImportantDateQuery;
+use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\ImportantDateType;
 use ChurchCRM\model\ChurchCRM\ImportantDateTypeQuery;
+use ChurchCRM\model\ChurchCRM\Map\ImportantDateTypeTableMap;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonImportantDate;
 use ChurchCRM\model\ChurchCRM\PersonImportantDateQuery;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\Utils\AnnualDate;
 use ChurchCRM\Utils\DateTimeUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Connection\ConnectionInterface;
+use Propel\Runtime\Propel;
 
 /**
  * Church-defined yearly dates on people and families, and the types they are
@@ -117,47 +122,56 @@ class ImportantDateService
     /** @param array{name?: string, allowMultiple?: bool, showOnCalendar?: bool, active?: bool, sortOrder?: int} $changes */
     public function updateType(ImportantDateType $type, array $changes): ImportantDateType
     {
-        if (array_key_exists('name', $changes)) {
-            $name = $this->validName((string) $changes['name']);
-            if (mb_strtolower($name) !== mb_strtolower((string) $type->getName())) {
-                $this->assertNameFree($name, (string) $type->getAppliesTo());
-            }
-            $type->setName($name);
-        }
-        if (array_key_exists('allowMultiple', $changes)) {
-            $allow = (bool) $changes['allowMultiple'];
-            if (!$allow && $type->getAllowMultiple() && $this->hasOwnerWithSeveral($type)) {
-                throw new ImportantDateRefusedException(gettext('Some records have more than one date of this type. Remove the extra dates before allowing only one.'), true);
-            }
-            $type->setAllowMultiple($allow);
-        }
-        if (array_key_exists('showOnCalendar', $changes)) {
-            $type->setShowOnCalendar((bool) $changes['showOnCalendar']);
-        }
-        if (array_key_exists('active', $changes)) {
-            $type->setActive((bool) $changes['active']);
-        }
-        if (array_key_exists('sortOrder', $changes)) {
-            $type->setSortOrder(max(0, (int) $changes['sortOrder']));
-        }
-        $type->save();
+        $con = Propel::getWriteConnection(ImportantDateTypeTableMap::DATABASE_NAME);
 
-        return $type;
+        return $con->transaction(function () use ($type, $changes, $con): ImportantDateType {
+            $type = $this->lockType((int) $type->getId(), $con);
+            if (array_key_exists('name', $changes)) {
+                $name = $this->validName((string) $changes['name']);
+                if (mb_strtolower($name) !== mb_strtolower((string) $type->getName())) {
+                    $this->assertNameFree($name, (string) $type->getAppliesTo());
+                }
+                $type->setName($name);
+            }
+            if (array_key_exists('allowMultiple', $changes)) {
+                $allow = (bool) $changes['allowMultiple'];
+                if (!$allow && $type->getAllowMultiple() && $this->hasOwnerWithSeveral($type, $con)) {
+                    throw new ImportantDateRefusedException(gettext('Some records have more than one date of this type. Remove the extra dates before allowing only one.'), true);
+                }
+                $type->setAllowMultiple($allow);
+            }
+            if (array_key_exists('showOnCalendar', $changes)) {
+                $type->setShowOnCalendar((bool) $changes['showOnCalendar']);
+            }
+            if (array_key_exists('active', $changes)) {
+                $type->setActive((bool) $changes['active']);
+            }
+            if (array_key_exists('sortOrder', $changes)) {
+                $type->setSortOrder(max(0, (int) $changes['sortOrder']));
+            }
+            $type->save($con);
+
+            return $type;
+        });
     }
 
     public function deleteType(ImportantDateType $type): void
     {
-        if ($this->usage($type) > 0) {
-            throw new ImportantDateRefusedException(gettext('Dates are recorded under this type. Turn it off instead, so the recorded dates are kept.'), true);
-        }
-        $type->delete();
+        $con = Propel::getWriteConnection(ImportantDateTypeTableMap::DATABASE_NAME);
+        $con->transaction(function () use ($type, $con): void {
+            $type = $this->lockType((int) $type->getId(), $con);
+            if ($this->usage($type, $con) > 0) {
+                throw new ImportantDateRefusedException(gettext('Dates are recorded under this type. Turn it off instead, so the recorded dates are kept.'), true);
+            }
+            $type->delete($con);
+        });
     }
 
-    public function usage(ImportantDateType $type): int
+    public function usage(ImportantDateType $type, ?ConnectionInterface $con = null): int
     {
         return $type->appliesToPerson()
-            ? PersonImportantDateQuery::create()->filterByTypeId($type->getId())->count()
-            : FamilyImportantDateQuery::create()->filterByTypeId($type->getId())->count();
+            ? PersonImportantDateQuery::create()->filterByTypeId($type->getId())->count($con)
+            : FamilyImportantDateQuery::create()->filterByTypeId($type->getId())->count($con);
     }
 
     /** @return array<string, mixed> */
@@ -230,66 +244,139 @@ class ImportantDateService
         return $this->sortSoonestFirst($rows);
     }
 
-    /** @param array{typeId?: mixed, month?: mixed, day?: mixed, year?: mixed, note?: mixed} $input */
     public function addPersonDate(Person $person, array $input, User $user): PersonImportantDate
     {
-        $type = $this->typeForNewRecord($input['typeId'] ?? null, ImportantDateType::APPLIES_TO_PERSON);
-        if (!$type->getAllowMultiple() && PersonImportantDateQuery::create()->filterByPersonId($person->getId())->filterByTypeId($type->getId())->exists()) {
-            throw new ImportantDateRefusedException(sprintf(gettext('%s is already recorded for this person. Edit it instead.'), $type->getName()), true);
-        }
+        return $this->addDate($person, $input, $user);
+    }
 
-        $record = new PersonImportantDate();
-        $record->setPersonId($person->getId());
-        $record->setTypeId($type->getId());
-        $this->applyDate($record, $input);
-        $record->setDateEntered(DateTimeUtils::getNowDateTime());
-        $record->setEnteredBy($user->getId());
-        $record->save();
-
-        return $record;
+    public function addFamilyDate(Family $family, array $input, User $user): FamilyImportantDate
+    {
+        return $this->addDate($family, $input, $user);
     }
 
     /** @param array{typeId?: mixed, month?: mixed, day?: mixed, year?: mixed, note?: mixed} $input */
-    public function addFamilyDate(Family $family, array $input, User $user): FamilyImportantDate
+    private function addDate(Person|Family $owner, array $input, User $user): PersonImportantDate|FamilyImportantDate
     {
-        $type = $this->typeForNewRecord($input['typeId'] ?? null, ImportantDateType::APPLIES_TO_FAMILY);
-        if (!$type->getAllowMultiple() && FamilyImportantDateQuery::create()->filterByFamilyId($family->getId())->filterByTypeId($type->getId())->exists()) {
-            throw new ImportantDateRefusedException(sprintf(gettext('%s is already recorded for this family. Edit it instead.'), $type->getName()), true);
-        }
+        $con = Propel::getWriteConnection(ImportantDateTypeTableMap::DATABASE_NAME);
+        $write = function () use ($owner, $input, $user, $con): PersonImportantDate|FamilyImportantDate {
+            $ownerId = (int) $owner->getId();
+            $actorId = (int) $user->getId();
+            // Merges lock owners before checking dates. Keep the same family, person, type order.
+            if ($owner instanceof Person) {
+                PersonDeletionService::lockPeople([$ownerId, $actorId], $con);
+                $record = new PersonImportantDate();
+                $record->setPersonId($ownerId);
+                $query = PersonImportantDateQuery::create()->filterByPersonId($ownerId);
+                $appliesTo = ImportantDateType::APPLIES_TO_PERSON;
+                $duplicate = gettext('%s is already recorded for this person. Edit it instead.');
+            } else {
+                PersonDeletionService::lockFamily($ownerId, $con);
+                PersonDeletionService::lockPeople([$actorId], $con);
+                $record = new FamilyImportantDate();
+                $record->setFamilyId($ownerId);
+                $query = FamilyImportantDateQuery::create()->filterByFamilyId($ownerId);
+                $appliesTo = ImportantDateType::APPLIES_TO_FAMILY;
+                $duplicate = gettext('%s is already recorded for this family. Edit it instead.');
+            }
+            $ownerQuery = $owner instanceof Person ? PersonQuery::create() : FamilyQuery::create();
+            if (!$ownerQuery->filterById($ownerId)->lockForUpdate()->exists($con)) {
+                throw new ImportantDateRefusedException($owner instanceof Person ? gettext('Person not found') : gettext('Family not found'), true);
+            }
+            $this->assertActorExists($actorId, $con);
 
-        $record = new FamilyImportantDate();
-        $record->setFamilyId($family->getId());
-        $record->setTypeId($type->getId());
-        $this->applyDate($record, $input);
-        $record->setDateEntered(DateTimeUtils::getNowDateTime());
-        $record->setEnteredBy($user->getId());
-        $record->save();
+            $type = $this->lockType((int) ($input['typeId'] ?? 0), $con);
+            if ($type->getAppliesTo() !== $appliesTo) {
+                throw new ImportantDateRefusedException(gettext('Choose a date type'));
+            }
+            if (!$type->getActive()) {
+                throw new ImportantDateRefusedException(sprintf(gettext('%s is turned off. Turn it on in Important Date Types to record new dates.'), $type->getName()));
+            }
+            if (!$type->getAllowMultiple() && $query->filterByTypeId($type->getId())->exists($con)) {
+                throw new ImportantDateRefusedException(sprintf($duplicate, $type->getName()), true);
+            }
 
-        return $record;
+            $this->applyDate($record, $input);
+            $record->setTypeId($type->getId());
+            $record->setDateEntered(DateTimeUtils::getNowDateTime());
+            $record->setEnteredBy($actorId);
+            $record->save($con);
+
+            return $record;
+        };
+
+        return $con->inTransaction() ? $write() : $con->transaction($write);
     }
 
     /** The type stays as recorded; only the date and note change. */
-    public function updateDate(PersonImportantDate|FamilyImportantDate $record, array $input, User $user): void
+    public function updateDate(PersonImportantDate|FamilyImportantDate $record, array $input, User $user): bool
     {
         $this->applyDate($record, $input);
-        $record->setDateLastEdited(DateTimeUtils::getNowDateTime());
-        $record->setEditedBy($user->getId());
-        $record->save();
+        $con = Propel::getWriteConnection(ImportantDateTypeTableMap::DATABASE_NAME);
+
+        return $con->transaction(function () use ($record, $user, $con): bool {
+            $actorId = (int) $user->getId();
+            $this->assertActorExists($actorId, $con);
+            $query = $this->ownedDate($record);
+            if (!$query->lockForUpdate()->exists($con)) {
+                return false;
+            }
+            $query->update([
+                'Month' => $record->getMonth(),
+                'Day' => $record->getDay(),
+                'Year' => $record->getYear(),
+                'Note' => $record->getNote(),
+                'DateLastEdited' => DateTimeUtils::getNowDateTime(),
+                'EditedBy' => $actorId,
+            ], $con);
+
+            return true;
+        });
     }
 
-    public function removeDate(PersonImportantDate|FamilyImportantDate $record): void
+    public function removeDate(PersonImportantDate|FamilyImportantDate $record): bool
     {
-        $record->delete();
+        return $this->ownedDate($record)->delete() !== 0;
+    }
+
+    private function ownedDate(PersonImportantDate|FamilyImportantDate $record): PersonImportantDateQuery|FamilyImportantDateQuery
+    {
+        return $record instanceof PersonImportantDate
+            ? PersonImportantDateQuery::create()->filterByPersonId($record->getPersonId())->filterById($record->getId())
+            : FamilyImportantDateQuery::create()->filterByFamilyId($record->getFamilyId())->filterById($record->getId());
     }
 
     public function findPersonDate(Person $person, int $id): ?PersonImportantDate
     {
-        return PersonImportantDateQuery::create()->filterByPersonId($person->getId())->findPk($id);
+        return PersonImportantDateQuery::create()->filterByPersonId($person->getId())->filterById($id)->findOne();
     }
 
     public function findFamilyDate(Family $family, int $id): ?FamilyImportantDate
     {
-        return FamilyImportantDateQuery::create()->filterByFamilyId($family->getId())->findPk($id);
+        return FamilyImportantDateQuery::create()->filterByFamilyId($family->getId())->filterById($id)->findOne();
+    }
+
+    /**
+     * The merge transaction already holds both owners. Lock the types that would have
+     * several dates after the move so a concurrent change to single-date has to wait.
+     */
+    public function mergeHasConflictingDates(Person|Family $winner, Person|Family $duplicate, ?ConnectionInterface $con): bool
+    {
+        $ids = [$winner->getId(), $duplicate->getId()];
+        $dates = $winner instanceof Person
+            ? PersonImportantDateQuery::create()->filterByPersonId($ids)
+            : FamilyImportantDateQuery::create()->filterByFamilyId($ids);
+        $counts = array_count_values($dates->select(['TypeId'])->find($con)->getData());
+        $repeated = array_keys(array_filter($counts, static fn (int $count): bool => $count > 1));
+        if ($repeated === []) {
+            return false;
+        }
+
+        $types = ImportantDateTypeQuery::create()->filterById($repeated)->orderById();
+        if ($con?->inTransaction()) {
+            $types->lockForUpdate();
+        }
+
+        return in_array(false, array_map(boolval(...), $types->select(['AllowMultiple'])->find($con)->getData()), true);
     }
 
     /**
@@ -324,7 +411,7 @@ class ImportantDateService
             $daysUntil = (int) round(($occurrence['date']->setTime(12, 0)->getTimestamp() - $from->setTime(12, 0)->getTimestamp()) / 86400);
             $rows[] = [
                 'ownerKind'  => $owner instanceof Person ? ImportantDateType::APPLIES_TO_PERSON : ImportantDateType::APPLIES_TO_FAMILY,
-                'ownerName'  => $owner instanceof Person ? (string) $owner->getFullName() : (string) $owner->getName(),
+                'ownerName'  => $owner instanceof Person ? $owner->getFullName() : (string) $owner->getName(),
                 'ownerUrl'   => (string) $owner->getViewURI(),
                 'type'       => (string) $occurrence['type']->getName(),
                 'typeId'     => (int) $occurrence['type']->getId(),
@@ -486,17 +573,22 @@ class ImportantDateService
         return $rows;
     }
 
-    private function typeForNewRecord(mixed $typeId, string $appliesTo): ImportantDateType
+    private function lockType(int $typeId, ConnectionInterface $con): ImportantDateType
     {
-        $type = ImportantDateTypeQuery::create()->findPk((int) $typeId);
-        if ($type === null || $type->getAppliesTo() !== $appliesTo) {
+        ImportantDateTypeTableMap::removeInstanceFromPool($typeId);
+        $type = ImportantDateTypeQuery::create()->filterById($typeId)->lockForUpdate()->findOne($con);
+        if ($type === null) {
             throw new ImportantDateRefusedException(gettext('Choose a date type'));
-        }
-        if (!$type->getActive()) {
-            throw new ImportantDateRefusedException(sprintf(gettext('%s is turned off. Turn it on in Important Date Types to record new dates.'), $type->getName()));
         }
 
         return $type;
+    }
+
+    private function assertActorExists(int $actorId, ConnectionInterface $con): void
+    {
+        if (!PersonQuery::create()->filterById($actorId)->lockForUpdate()->exists($con)) {
+            throw new ImportantDateRefusedException(gettext('Person not found'), true);
+        }
     }
 
     /**
@@ -562,11 +654,11 @@ class ImportantDateService
         return $key;
     }
 
-    private function hasOwnerWithSeveral(ImportantDateType $type): bool
+    private function hasOwnerWithSeveral(ImportantDateType $type, ConnectionInterface $con): bool
     {
         $owners = $type->appliesToPerson()
-            ? PersonImportantDateQuery::create()->filterByTypeId($type->getId())->select(['PersonId'])->find()->getData()
-            : FamilyImportantDateQuery::create()->filterByTypeId($type->getId())->select(['FamilyId'])->find()->getData();
+            ? PersonImportantDateQuery::create()->filterByTypeId($type->getId())->select(['PersonId'])->find($con)->getData()
+            : FamilyImportantDateQuery::create()->filterByTypeId($type->getId())->select(['FamilyId'])->find($con)->getData();
 
         return count($owners) !== count(array_unique($owners));
     }

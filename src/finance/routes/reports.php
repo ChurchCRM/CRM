@@ -136,6 +136,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
             'idempotencyKey' => bin2hex(random_bytes(16)),
             'query' => $query,
             'criteria' => $criteria,
+            'scopeDescription' => GivingStatementService::scopeDescription($criteria),
             'summary' => $summary,
             'undepositedWarning' => $undepositedWarning,
             'paymentsToConfirm' => $paymentsToConfirm,
@@ -168,6 +169,8 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         $anonymous = GivingStatementService::anonymousPayments($criteria);
 
         return SlimUtils::renderJSON($response, GivingStatementService::summary($groups, $anonymous) + [
+            'scope' => GivingStatementService::scopeDescription($criteria),
+            'scopeCombined' => $criteria['personId'] > 0 && $criteria['familyIds'] !== [],
             'undepositedWarning' => GivingStatementService::undepositedWarning($criteria),
             'paymentsToConfirm' => GivingStatementService::paymentsToConfirm($criteria, $groups),
         ]);

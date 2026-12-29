@@ -52,3 +52,19 @@ export function resetCsrfFixture(user) {
             return query("DELETE FROM tokens WHERE token = ?", [key]).then(() => match[1]);
         });
 }
+
+export function personEmail(personId) {
+    return query("SELECT per_Email FROM person_per WHERE per_ID = ?", [personId]).then((rows) => rows[0].per_Email);
+}
+
+export function setUserName(personId, userName) {
+    return query("UPDATE user_usr SET usr_UserName = ? WHERE usr_per_ID = ?", [userName, personId]);
+}
+
+export function setPersonEmail(personId, email) {
+    return query("UPDATE person_per SET per_Email = ? WHERE per_ID = ?", [email, personId]);
+}
+
+export function otherUserId(personId) {
+    return query("SELECT usr_per_ID FROM user_usr WHERE usr_per_ID <> ? LIMIT 1", [personId]).then((rows) => rows[0].usr_per_ID);
+}

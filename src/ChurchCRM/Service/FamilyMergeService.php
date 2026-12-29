@@ -133,7 +133,7 @@ final class FamilyMergeService
             'members' => array_map(fn (Person $member): array => [
                 'id' => (int) $member->getId(),
                 'name' => $member->getFullName(),
-                'role' => (string) $member->getFamilyRoleName(),
+                'role' => $member->getFamilyRoleName(),
                 'url' => $member->getViewURI(),
                 'deceased' => $member->isDeceased(),
             ], $duplicateMembers),
@@ -392,13 +392,7 @@ final class FamilyMergeService
 
         $blockers = [];
 
-        $winnerTypes = FamilyImportantDateQuery::create()->filterByFamilyId($winner->getId())->select(['TypeId'])->find($con)->getData();
-        if ($winnerTypes !== [] && FamilyImportantDateQuery::create()
-            ->filterByFamilyId($duplicate->getId())
-            ->filterByTypeId($winnerTypes)
-            ->useTypeQuery()->filterByAllowMultiple(false)->endUse()
-            ->exists($con)
-        ) {
+        if ((new ImportantDateService())->mergeHasConflictingDates($winner, $duplicate, $con)) {
             $blockers[] = gettext('Both records have an important date of the same single-date type. Resolve the dates before merging.');
         }
 

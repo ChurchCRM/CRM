@@ -31,7 +31,7 @@ $root = SystemURLs::getRootPath();
 <form method="post" action="<?= $root ?>/admin/system/access/migrate" id="moveToRolesForm" class="card">
     <?= CSRFUtils::getTokenInputField('role_migration') ?>
     <div class="card-body">
-        <p class="mb-0"><?= gettext('These people get their access from the old permissions. Each suggestion is the closest role, with what the person would gain or lose. Tick the ones you agree with. If none fits, choose other roles for the person, or make a role of your own first.') ?></p>
+        <p class="mb-0"><?= gettext('These people get their access from the old permissions.') ?> <?= gettext('Each suggestion is the closest role, with what the person would gain or lose.') ?> <?= gettext('Tick the ones you agree with.') ?> <?= gettext('If none fits, choose other roles for the person, or make a role of your own first.') ?></p>
     </div>
     <div class="table-responsive">
         <table class="table table-vcenter card-table">

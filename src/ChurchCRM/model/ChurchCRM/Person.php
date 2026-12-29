@@ -1389,7 +1389,7 @@ class Person extends BasePerson implements PhotoInterface
     public function getVisibleCustomFieldValues(): array
     {
         $visibleFields = $this->getVisibleCustomFieldDefinitions();
-        if (empty($visibleFields)) {
+        if ($visibleFields === []) {
             return [];
         }
 

@@ -350,7 +350,7 @@ class CustomFieldUtils
         switch ($type) {
             case 2:
                 $data = trim((string) $data);
-                if (strlen($data) > 0) {
+                if ($data !== '') {
                     $dateString = DateTimeUtils::parseAndValidate($data);
                     if ($dateString === false) {
                         $aErrors[$col_Name] = gettext('Not a valid date');
@@ -520,7 +520,7 @@ class CustomFieldUtils
             case 6:
             case 10:
             case 11:
-                return strlen($data) > 0 ? $data : null;
+                return $data !== '' ? $data : null;
 
             default:
                 return $data;

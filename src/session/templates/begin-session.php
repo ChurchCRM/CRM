@@ -7,7 +7,7 @@ use ChurchCRM\Service\ChurchLogoService;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\view\ChurchLogo;
 
-$sPageTitle = gettext('Login');
+$sPageTitle = gettext('Sign in');
 $sBodyClass = 'page-auth page-login';
 require SystemURLs::getDocumentRoot() . '/Include/HeaderNotLoggedIn.php';
 
@@ -15,7 +15,7 @@ require SystemURLs::getDocumentRoot() . '/Include/HeaderNotLoggedIn.php';
 
 <?php
 if (isset($_GET['Timeout'])) {
-    $loginPageMsg = gettext('Your previous session timed out. Log in again.');
+    $loginPageMsg = gettext('You were signed out because you were inactive for a while. Sign in to continue.');
 }
 ?>
 
@@ -30,7 +30,7 @@ if (isset($_GET['Timeout'])) {
       <?php if (!ChurchLogoService::hasCustomLogo()): ?>
       <h2 class="login-header-church-name"><?= InputUtils::escapeHTML(ChurchMetaData::getChurchName()) ?></h2>
       <?php endif; ?>
-      <p class="login-header-tagline"><?= gettext('Community Management Platform') ?></p>
+      <p class="login-header-tagline"><?= gettext('Church management software') ?></p>
     </div>
 
     <!-- Card body -->
@@ -39,9 +39,9 @@ if (isset($_GET['Timeout'])) {
       <div class="login-form-title">
         <h1>
           <i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i>
-          <?= gettext('Log in to your account') ?>
+          <?= gettext('Sign in') ?>
         </h1>
-        <p><?= gettext('Welcome back! Please enter your details to continue') ?></p>
+        <p><?= gettext('Enter your username or email and your password to continue.') ?></p>
       </div>
 
       <!-- Sign In form -->
@@ -62,6 +62,7 @@ if (isset($_GET['Timeout'])) {
             class="form-control"
             placeholder="<?= htmlspecialchars(gettext('Enter your username or email'), ENT_QUOTES, 'UTF-8') ?>"
             value="<?= htmlspecialchars($prefilledUserName) ?>"
+            autocomplete="username"
             required
             autofocus
           >
@@ -75,6 +76,7 @@ if (isset($_GET['Timeout'])) {
             name="Password"
             class="form-control"
             placeholder="<?= gettext('Enter your password') ?>"
+            autocomplete="current-password"
             required
           >
         </div>

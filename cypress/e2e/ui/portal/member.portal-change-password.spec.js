@@ -31,6 +31,9 @@ describe("Member Portal — change-password strength meter", () => {
         cy.get(".portal-shell").should("exist");
         cy.get("#passwordChangeForm").should("exist");
         cy.get("#NewPassword1").should("exist");
+        cy.get("#passwordChangeForm")
+            .should("contain", "Passwords must be at least 8 characters long.")
+            .and("contain", "Do not use your name or a common password.");
     });
 
     it("hides the strength container until the user starts typing", () => {
