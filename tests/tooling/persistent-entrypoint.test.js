@@ -418,6 +418,19 @@ test('a theme removed from the disk loses its link and other links stay', { skip
     assert.ok(fs.lstatSync(path.join(app, 'Include', 'themes', 'unmanaged')).isSymbolicLink());
 });
 
+test('dot-prefixed theme names the portal accepts are linked and unlinked', { skip }, (t) => {
+    const { app, data, run } = fixture(t);
+    fs.mkdirSync(path.join(app, 'Include', 'themes'), { recursive: true });
+    for (const name of ['.church', '..church']) {
+        fs.mkdirSync(path.join(data, 'themes', name), { recursive: true });
+    }
+    assert.equal(run('0').status, 0);
+    assert.deepEqual(fs.readdirSync(path.join(app, 'Include', 'themes')).sort(), ['..church', '.church']);
+    fs.rmSync(path.join(data, 'themes'), { recursive: true });
+    assert.equal(run('0').status, 0);
+    assert.deepEqual(fs.readdirSync(path.join(app, 'Include', 'themes')), []);
+});
+
 test('the signature folder links to the folder TaxSignatureService follows', () => {
     const service = fs.readFileSync(path.join(__dirname, '../../src/ChurchCRM/Service/TaxSignatureService.php'), 'utf8');
     const script = fs.readFileSync(path.join(__dirname, '../../docker/apache/persistent-entrypoint.sh'), 'utf8');
