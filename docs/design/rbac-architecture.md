@@ -21,7 +21,7 @@ Decided by George, October to December 2026.
 | A9 | **Admin-only split:** `export.people`, `communication.log.read` and `notes.private.read` are permissions of their own. |
 | A10 | **Five built-in roles** (§4.1). A login holds any number of them and gets the sum. A login with no role can view people, families and events. |
 | A11 | **No second approver.** With one or two administrators in most churches there is nobody to approve. |
-| A12 | **Owner on upgrade:** the only login, when it is an administrator, becomes the Owner without being asked, and the church moves to roles only. With more than one, an administrator chooses among the administrators, and a notification asks until one is chosen. Each sign-in applies the same rule to a church that still has no Owner (`OwnerService::claimForOnlyLogin()`), such as one whose installer set only the old Admin switch. |
+| A12 | **Owner at sign-in:** in a church with no Owner, the only login, when it is an administrator, becomes the Owner at sign-in without being asked (`OwnerService::claimForOnlyLogin()`), and the church moves to roles only. With more than one, an administrator chooses among the administrators, and a notification asks until one is chosen. This covers an upgraded church and one whose installer set only the old Admin switch. |
 | A13 | **The cutover is not an automatic upgrade** (§8). The side-by-side release upgrades automatically. |
 | A14 | **Custom roles** are built from access areas. A single permission is never given to a login; a church makes a role that includes it. |
 | A15 | **Any role can be disabled.** It cannot be given and gives nothing to the people who hold it. They keep it, so enabling it restores their access. |
