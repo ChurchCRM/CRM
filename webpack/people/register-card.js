@@ -36,6 +36,8 @@ function initCard(card) {
   let state = { entries: [], types: [] };
   let editing = null;
   let createToken = "";
+  let loadCount = 0;
+  const addButton = card.querySelector("#register-add");
 
   async function request(path, method = "GET", body = undefined) {
     const headers = { "Content-Type": "application/json" };
@@ -122,6 +124,10 @@ function initCard(card) {
   }
 
   function selectedKind() {
+    // state.types holds active types only; an entry may keep a type that has since been deactivated.
+    if (editing && String(editing.typeId) === typeSelect.value) {
+      return editing.kind;
+    }
     return state.types.find((t) => String(t.id) === typeSelect.value)?.kind ?? "general";
   }
 
@@ -200,16 +206,32 @@ function initCard(card) {
     return body;
   }
 
+  // Only the latest load may draw: responses can arrive out of order.
   async function load() {
+    const count = ++loadCount;
     try {
-      state = await request(basePath);
+      const data = await request(basePath);
+      if (count !== loadCount) {
+        return;
+      }
+      state = data;
       render();
+      if (addButton) {
+        addButton.disabled = false;
+      }
     } catch (e) {
+      if (count !== loadCount) {
+        return;
+      }
       list.innerHTML = `<p class="text-danger small mb-0">${esc(e.message)}</p>`;
     }
   }
 
-  card.querySelector("#register-add")?.addEventListener("click", () => openForm());
+  if (addButton) {
+    // The dialog needs the types from the first load.
+    addButton.disabled = true;
+    addButton.addEventListener("click", () => openForm());
+  }
   typeSelect.addEventListener("change", syncKind);
 
   form.addEventListener("submit", async (event) => {
@@ -217,7 +239,7 @@ function initCard(card) {
     const entryId = form.elements.entryId.value;
     const opened = createToken;
     try {
-      state =
+      const { notices: saveNotices } =
         entryId === ""
           ? await request(basePath, "POST", { ...formBody(), createToken })
           : await request(`${basePath}/${entryId}`, "PUT", formBody());
@@ -225,11 +247,12 @@ function initCard(card) {
       if (opened === createToken) {
         window.bootstrap.Modal.getOrCreateInstance(modalEl).hide();
       }
-      render();
-      showNotices(state.notices);
+      showNotices(saveNotices);
       notifySuccess(i18next.t("Register entry saved"));
     } catch (e) {
       notifyError(esc(e.message));
+    } finally {
+      load();
     }
   });
 
@@ -256,12 +279,13 @@ function initCard(card) {
         ),
         async () => {
           try {
-            state = await request(`${basePath}/${entry.id}`, "DELETE");
-            render();
+            await request(`${basePath}/${entry.id}`, "DELETE");
             showNotices([]);
             notifySuccess(i18next.t("Register entry removed"));
           } catch (e) {
             notifyError(esc(e.message));
+          } finally {
+            load();
           }
         },
         { tone: "danger", confirmLabel: i18next.t("Remove") },
