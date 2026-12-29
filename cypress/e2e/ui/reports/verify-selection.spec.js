@@ -65,26 +65,26 @@ describe("Verify family data group and cart selection (#14680)", () => {
             });
         };
 
-        return findMatchingPerson(0);
-
-        // Create a deterministic test group
-        cy.request({
-          method: "POST",
-          url: "/api/groups/",
-          body: {
-            groupName: testGroupName,
-            description: "Deterministic E2E test group for PR #14695",
-          },
-        }).then((groupResp) => {
-          expect(groupResp.status).to.eq(200);
-          createdGroupId = groupResp.body.Id || groupResp.body.id;
-          expect(createdGroupId).to.be.a("number");
-
-          // Add only the selected family's person to the test group
+        return findMatchingPerson(0).then(() => {
+          // Create a deterministic test group
           cy.request({
             method: "POST",
-            url: `/api/groups/${createdGroupId}/addperson/${selectedPersonId}`,
-          }).its("status").should("eq", 200);
+            url: "/api/groups/",
+            body: {
+              groupName: testGroupName,
+              description: "Deterministic E2E test group for PR #14695",
+            },
+          }).then((groupResp) => {
+            expect(groupResp.status).to.eq(200);
+            createdGroupId = groupResp.body.Id || groupResp.body.id;
+            expect(createdGroupId).to.be.a("number");
+
+            // Add only the selected family's person to the test group
+            cy.request({
+              method: "POST",
+              url: `/api/groups/${createdGroupId}/addperson/${selectedPersonId}`,
+            }).its("status").should("eq", 200);
+          });
         });
       });
     });
