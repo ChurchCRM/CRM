@@ -79,7 +79,12 @@ SystemConfig::init();
 
 if ($_SERVER['REQUEST_URI'] === '/disabled') {
     SystemConfig::setValue(GeocoderChain::CONFIG_KEY, '');
-    $family = (new Family())->setName('Manual pin')->setAddress1('Main Street')->setLatitude(1.5)->setLongitude(2.5);
+    $family = (new Family())
+        ->setName('Manual pin')
+        ->setDateEntered(new DateTimeImmutable())
+        ->setAddress1('Main Street')
+        ->setLatitude(1.5)
+        ->setLongitude(2.5);
     $family->save();
     $success = (new FamilyService())->autoGeocodeFamily($family);
     $family->reload();
