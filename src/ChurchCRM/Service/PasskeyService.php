@@ -442,7 +442,7 @@ final class PasskeyService
 
     private static function webAuthn(): WebAuthn
     {
-        $name = trim((string) ChurchMetaData::getChurchName());
+        $name = trim(ChurchMetaData::getChurchName());
 
         return new WebAuthn($name !== '' ? $name : 'ChurchCRM', PasskeySite::rpId(), null, true);
     }

@@ -19,6 +19,7 @@ use ChurchCRM\Service\CustomFieldService;
 use ChurchCRM\Service\DirectoryListingService;
 use ChurchCRM\Service\EmailLogService;
 use ChurchCRM\Service\LoginAsPersonHistoryService;
+use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Service\PersonPortalAccessService;
 use ChurchCRM\Service\PersonSignInService;
 use ChurchCRM\Service\PortalGrantService;
@@ -34,6 +35,7 @@ use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\model\ChurchCRM\VolunteerMinistryQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerOccurrenceQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerScheduleQuery;
+use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\view\PageHeader;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
@@ -112,7 +114,9 @@ $app->get('/view/{personID:[0-9]+}', function (Request $request, Response $respo
         if (!$person->isUser()) {
             $headerButtons[] = ['label' => gettext('Make User'), 'url' => '/admin/system/users/new?personId=' . $iPersonID, 'icon' => 'fa-person-chalkboard'];
         } else {
-            $headerButtons[] = ['label' => gettext('Edit User'), 'url' => '/admin/system/users/' . $iPersonID . '/edit', 'icon' => 'fa-user-secret'];
+            if (OwnerService::protectedReason(UserQuery::create()->findPk($iPersonID), $currentUser) === null) {
+                $headerButtons[] = ['label' => gettext('Edit User'), 'url' => '/admin/system/users/' . $iPersonID . '/edit', 'icon' => 'fa-user-secret'];
+            }
             $headerButtons[] = ['label' => gettext('View User'), 'url' => '/admin/system/users/' . $iPersonID, 'icon' => 'fa-eye'];
         }
     } elseif ($person->isUser() && $person->getId() === $currentUser->getId()) {
@@ -419,7 +423,7 @@ $app->get('/view/{personID:[0-9]+}', function (Request $request, Response $respo
         'familyHasCoords'        => $familyHasCoords,
         'personTimeline'         => $personTimeline,
         // Email history URL used by the person timeline
-        'emailHistoryUrl'        => SystemURLs::getRootPath() . '/people/view/' . (int) $iPersonID . '/emails',
+        'emailHistoryUrl'        => SystemURLs::getRootPath() . '/people/view/' . $iPersonID . '/emails',
         // Portal sign-in card: null when the viewer lacks Edit Records
         'portalSignIn'           => $portalSignIn,
         'portalSignInCanManage'  => $currentUser->isAdmin(),
@@ -453,7 +457,12 @@ $app->get('/view/{personID:[0-9]+}/emails', function (Request $request, Response
     }
 
     $page = max(1, (int) ($request->getQueryParams()['page'] ?? 1));
-    $emailHistory = (new EmailLogService())->getForPerson($iPersonID, $page, EmailLogService::DEFAULT_PAGE_SIZE);
+    $emailLogService = new EmailLogService();
+    $emailHistory = $emailLogService->getForPerson($iPersonID, $page, EmailLogService::DEFAULT_PAGE_SIZE);
+    $emailHistory['rows'] = array_map(
+        static fn (array $row): array => $emailLogService->forViewer($row, $currentUser->isAdmin()),
+        $emailHistory['rows'],
+    );
 
     // Home / People / Family / Person / Email History — PageHeader takes [label, url] pairs.
     $emailBreadcrumbs = [[gettext('People'), '/people/dashboard']];

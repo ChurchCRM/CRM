@@ -331,6 +331,7 @@ import { escapeAttribute } from "./utils/escape-html";
      * @param {string} options.icon - Font Awesome icon class
      * @param {Array} options.settings - Array of setting names or setting config objects
      * @param {Function} options.onSave - Callback after successful save; receives {name: value} of the saved settings
+     * @param {Function} options.onLoad - Callback after saved values finish loading; receives the panel container element
      * @param {string} options.headerClass - CSS class for header (default: bg-primary-lt)
      * @param {string} options.csrfToken - Session CSRF token sent as X-CSRF-Token with each save (APIs behind CSRFMiddleware need it)
      * @param {number} options.columns - Fields per row from the lg breakpoint up: 3 (default), 2, or 1 (one full-width setting per row)
@@ -344,6 +345,7 @@ import { escapeAttribute } from "./utils/escape-html";
           icon: "fa-solid fa-cog",
           settings: [],
           onSave: null,
+          onLoad: null,
           autoSave: false,
           configApiPath: "/admin/api/system/config",
           csrfToken: "",
@@ -420,6 +422,9 @@ import { escapeAttribute } from "./utils/escape-html";
           this.container.querySelector(".settings-panel-fields").disabled = false;
           const saveBtn = this.container.querySelector(".settings-panel-save");
           if (saveBtn) saveBtn.disabled = false;
+          if (typeof this.options.onLoad === "function") {
+            this.options.onLoad(this.container);
+          }
         })
         .catch((error) => {
           console.warn("Could not load settings:", error);

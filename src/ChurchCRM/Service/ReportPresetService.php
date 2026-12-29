@@ -184,6 +184,7 @@ class ReportPresetService
             'giving-statements' => $dates + $filters + [
                 'datetype' => ['choice', ['Payment', 'Deposit']],
                 'deposit' => ['int'],
+                'personId' => ['int'],
                 'minimum' => ['amount'],
                 'remittance' => ['choice', ['yes', 'no']],
             ],

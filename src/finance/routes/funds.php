@@ -24,7 +24,7 @@ $app->get('/funds', function (Request $request, Response $response): Response {
         $fundIds[] = (int) $fund->getId();
     }
     $pledgedFundIds = [];
-    if (!empty($fundIds)) {
+    if ($fundIds !== []) {
         // Single query: get distinct fund IDs that have at least one pledge
         // 'FundId' is the Propel phpName for plg_fundID (schema.xml)
         $pledgesRaw = PledgeQuery::create()
@@ -66,7 +66,7 @@ $app->get('/funds', function (Request $request, Response $response): Response {
         'sPageSubtitle'      => gettext('Manage donation funds for financial tracking'),
         'aBreadcrumbs'       => PageHeader::breadcrumbs(array_values(array_filter([
             [gettext('Finance'), '/finance/'],
-            AuthenticationManager::getCurrentUser()->isAdmin() ? [gettext('Finance Settings'), '/admin/finance'] : null,
+            AuthenticationManager::getCurrentUser()->isManageFinanceSettingsEnabled() ? [gettext('Finance Settings'), '/admin/finance'] : null,
             [gettext('Donation Funds')],
         ]))),
         'sPageHeaderButtons' => PageHeader::financeSettingsButton(),

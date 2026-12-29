@@ -37,7 +37,8 @@ for (const file of ['compose.yaml', 'backup.sh', 'restore.sh']) {
     fs.copyFileSync(path.join(production, file), path.join(directory, file));
 }
 fs.writeFileSync(path.join(directory, 'image.yaml'),
-    ['services:', ...['web', 'scheduler'].flatMap((service) => [`  ${service}:`, `    image: ${JSON.stringify(image)}`, '    pull_policy: never']), ''].join('\n'));
+    ['services:', ...['web', 'scheduler'].flatMap((service) => [`  ${service}:`, `    image: ${JSON.stringify(image)}`, '    pull_policy: never',
+        '    environment: { CHURCHCRM_DISABLE_POSTHOG_TELEMETRY: "1" }']), ''].join('\n'));
 fs.writeFileSync(path.join(directory, '.env'), [
     'CHURCHCRM_DB_NAME=churchcrm',
     'CHURCHCRM_DB_USER=churchcrm',

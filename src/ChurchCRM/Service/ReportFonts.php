@@ -59,7 +59,8 @@ final class ReportFonts implements LanguageToFontInterface
     {
         $families = array_merge(self::GENERIC, array_column(LocaleService::getSupportedLocales(), 'pdfFont'));
         $data = array_intersect_key((new FontVariables())->getDefaults()['fontdata'], array_flip($families));
-        // Sun-ExtB holds only supplementary-plane CJK and does not ship.
+        // Sun-ExtB (supplementary-plane CJK such as 𠮷) would add about 9.5 MB to the compressed release, so those rare
+        // characters print blank in PDF reports by design.
         unset($data['sun-exta']['sip-ext']);
 
         return $data;

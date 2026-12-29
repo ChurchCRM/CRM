@@ -32,6 +32,7 @@ import { storedGuid } from "../../support/photo-guid-fixtures";
  */
 
 const firstUpgradeVersions = { '2.10.4': '3.0.0', '5.17.0': '6.0.0' };
+const legacyMigrationData = 'cypress/fixtures/upgrade/fragments/legacy-migration-data.sql';
 
 describe('Upgrade via Restore', () => {
     let dbConfig = {
@@ -42,17 +43,16 @@ describe('Upgrade via Restore', () => {
         password: 'changeme'
     };
 
-    let setupAdmin = {
-        username: 'admin',
-        password: 'changeme'
-    };
+    // The wizard's Owner signs in with their email address.
+    const ownerEmail = 'owner@testchurch.org';
 
     let upgradeSqlFile;
     let snapshotVersion;
+    const usesLegacyMigrationData = () => snapshotVersion === '2.10.4';
     let upgradeAdminUser = 'Admin';
     let upgradeAdminPass = 'changeme';
 
-    // New password set during forced password change on the fresh install.
+    // Password the Owner chooses in the setup wizard.
     // Configured in upgrade.config.ts so it can be overridden without editing this file.
     let newAdminPassword = 'AdminP@ss1234!';
 
@@ -90,8 +90,6 @@ describe('Upgrade via Restore', () => {
             'db.name',
             'db.user',
             'db.password',
-            'admin.username',
-            'admin.password',
             'UPGRADE_SQL_FILE',
             'UPGRADE_ADMIN_USER',
             'UPGRADE_ADMIN_PASS',
@@ -108,10 +106,6 @@ describe('Upgrade via Restore', () => {
                 user: Cypress.testEnv('db.user') || 'churchcrm',
                 password: Cypress.testEnv('db.password') || 'changeme'
             };
-            setupAdmin = {
-                username: Cypress.testEnv('admin.username') || 'admin',
-                password: Cypress.testEnv('admin.password') || 'changeme'
-            };
             upgradeSqlFile = Cypress.testEnv('UPGRADE_SQL_FILE');
             snapshotVersion = upgradeSqlFile?.match(/churchcrm-([\d.]+)\.sql$/)?.[1];
             upgradeAdminUser = Cypress.testEnv('UPGRADE_ADMIN_USER') || 'Admin';
@@ -124,6 +118,14 @@ describe('Upgrade via Restore', () => {
             verifyPassword = forcesPasswordChange ? postUpgradePassword : upgradeAdminPass;
         });
     });
+
+    const fillOwnerFields = () => {
+        cy.get('#OWNER_FIRST_NAME').clear().type('Church');
+        cy.get('#OWNER_LAST_NAME').clear().type('Admin');
+        cy.get('#OWNER_EMAIL').clear().type(ownerEmail);
+        cy.get('#OWNER_PASSWORD').clear().type(newAdminPassword, { log: false });
+        cy.get('#OWNER_PASSWORD_CONFIRM').clear().type(newAdminPassword, { log: false });
+    };
 
     describe('Database below the minimum', () => {
         before(function () {
@@ -142,6 +144,8 @@ describe('Upgrade via Restore', () => {
             cy.get('#DB_NAME').clear().type(dbConfig.name);
             cy.get('#DB_USER').clear().type(dbConfig.user);
             cy.get('#DB_PASSWORD').clear().type(dbConfig.password);
+
+            fillOwnerFields();
 
             cy.get('#submit-setup').click();
             cy.wait('@setupPost').its('response.body').should((body) => {
@@ -188,6 +192,8 @@ describe('Upgrade via Restore', () => {
             cy.get('#DB_USER').clear().type(dbConfig.user);
             cy.get('#DB_PASSWORD').clear().type(dbConfig.password);
 
+            fillOwnerFields();
+
             cy.get('#submit-setup').click();
             cy.wait('@setupPost').its('response.body.correct').should('eq', true);
 
@@ -210,7 +216,7 @@ describe('Upgrade via Restore', () => {
             cy.get('#continue-to-login').should('be.visible').click();
             cy.location('pathname', { timeout: 10000 }).should('match', /\/session\/begin$/);
             cy.get('input[name=User]', { timeout: 10000 }).should('be.visible');
-            cy.get('.login-form-title h1').should('contain.text', 'Log in to your account');
+            cy.get('.login-form-title h1').should('contain.text', 'Sign in');
         });
 
         describe('Unfinished database setup', () => {
@@ -245,16 +251,10 @@ describe('Upgrade via Restore', () => {
             });
         });
 
-        it('should complete forced password change', () => {
+        it('signs in as the Owner from the wizard', () => {
             cy.visit('/login');
-            cy.get('input[name=User]').type(setupAdmin.username);
-            cy.get('input[name=Password]').type(setupAdmin.password + '{enter}');
-            cy.url({ timeout: 15000 }).should('include', '/account/password');
-
-            cy.get('#OldPassword').type(setupAdmin.password);
-            cy.get('#NewPassword1').type(newAdminPassword);
-            cy.get('#NewPassword2').type(newAdminPassword);
-            cy.get('button[type=submit]').click();
+            cy.get('input[name=User]').type(ownerEmail);
+            cy.get('input[name=Password]').type(newAdminPassword + '{enter}', { log: false });
 
             cy.location('pathname', { timeout: 15000 }).should('match', /\/admin\/setup$/);
             cy.request('/admin/api/system/config/sSetupLocale').its('body.value').should('eq', 'en_US');
@@ -262,7 +262,7 @@ describe('Upgrade via Restore', () => {
 
         it('should fill church info to complete first-run setup', () => {
             cy.visit('/login');
-            cy.get('input[name=User]').type(setupAdmin.username);
+            cy.get('input[name=User]').type(ownerEmail);
             cy.get('input[name=Password]').type(newAdminPassword + '{enter}');
             cy.location('pathname', { timeout: 15000 }).should('match', /\/admin\/setup$/);
             cy.get('#startChurchSetup').click();
@@ -290,7 +290,7 @@ describe('Upgrade via Restore', () => {
 
         it('should verify fresh install is working', () => {
             cy.visit('/login');
-            cy.get('input[name=User]').type(setupAdmin.username);
+            cy.get('input[name=User]').type(ownerEmail);
             cy.get('input[name=Password]').type(newAdminPassword + '{enter}');
             cy.expectStaffSignedIn({ timeout: 15000 });
             cy.get('.page, .page-wrapper, .navbar').should('exist');
@@ -311,7 +311,7 @@ describe('Upgrade via Restore', () => {
 
         it('should navigate to restore page', () => {
             cy.visit('/login');
-            cy.get('input[name=User]').type(setupAdmin.username);
+            cy.get('input[name=User]').type(ownerEmail);
             cy.get('input[name=Password]').type(newAdminPassword + '{enter}');
             cy.expectStaffSignedIn({ timeout: 15000 });
 
@@ -321,7 +321,7 @@ describe('Upgrade via Restore', () => {
 
         it('should restore the old SQL file and auto-upgrade', () => {
             cy.visit('/login');
-            cy.get('input[name=User]').type(setupAdmin.username);
+            cy.get('input[name=User]').type(ownerEmail);
             cy.get('input[name=Password]').type(newAdminPassword + '{enter}');
             cy.expectStaffSignedIn({ timeout: 15000 });
 
@@ -335,8 +335,23 @@ describe('Upgrade via Restore', () => {
                 photosBeforeUpgrade = files;
             });
 
-            // Upload the old SQL file
-            cy.get('#restoreFile').selectFile(upgradeSqlFile, { force: true });
+            cy.then(() => {
+                if (!usesLegacyMigrationData()) {
+                    return upgradeSqlFile;
+                }
+                return cy.readFile(upgradeSqlFile, null).then((snapshot) =>
+                    cy.readFile(legacyMigrationData, null).then((migrationData) => {
+                        const footer = snapshot.lastIndexOf('\n-- Dump completed');
+                        expect(footer, 'mysqldump footer').to.be.greaterThan(0);
+                        return {
+                            contents: Cypress.Buffer.concat([snapshot.subarray(0, footer), migrationData, snapshot.subarray(footer)]),
+                            fileName: 'churchcrm-2.10.4.sql',
+                        };
+                    }),
+                );
+            }).then((file) => {
+                cy.get('#restoreFile').selectFile(file, { force: true });
+            });
             cy.get('#fileInfo').should('be.visible');
 
             // Click restore
@@ -498,6 +513,19 @@ describe('Upgrade via Restore', () => {
             cy.contains('Admin Dashboard', { timeout: 15000 }).should('be.visible');
         });
 
+        // churchinfo-1.3.1.sql has one login. churchcrm-2.10.4.sql has four, and the upgrade turns the
+        // three self-service ones into members, so both end with the administrator alone.
+        it('makes the only login the Owner and moves the church to roles only', function () {
+            if (snapshotVersion && snapshotVersion !== '2.10.4') {
+                this.skip();
+            }
+            cy.request('/admin/api/system/config/sAuthorizationMode').its('body.value').should('eq', 'roles-only');
+            cy.visit('/admin/system/access');
+            cy.get('[data-cy="legacy-card"]').should('contain', 'Only roles grant access.');
+            cy.get('[data-cy="move-to-roles"]').should('not.exist');
+            cy.get('[data-cy="owner-card"]').should('contain', 'Change the Owner');
+        });
+
         it('should have a working people API', () => {
             cy.request({
                 method: 'GET',
@@ -567,28 +595,25 @@ describe('Upgrade via Restore', () => {
             cy.request('/admin/api/system/config/sDefaultCity').its('body.value').should('eq', 'Kansas City');
         });
 
-        // churchcrm-6.0.0.sql has a cash payment (row 35) under the key of the Diaz pledge.
         it('should give a payment that shared a pledge GroupKey its own key (#10725)', function () {
-            if (!upgradeSqlFile.includes('churchcrm-6.0.0')) {
+            if (!usesLegacyMigrationData() && snapshotVersion !== '6.0.0') {
                 this.skip();
             }
             const pledgeKey = 'cash|0|9|1|2019-09-19';
             cy.request(`/api/payments/pledges/${encodeURIComponent(pledgeKey)}`).then(({ body }) => {
                 expect(body.pledgeOrPayment).to.equal('Pledge');
-                expect(body.funds).to.have.length(2);
+                expect(body.funds.map((fund) => fund.id)).to.deep.equal([20, 21]);
             });
             cy.request(`/api/payments/pledges/${encodeURIComponent(`${pledgeKey}|35`)}`).then(({ body }) => {
                 expect(body.pledgeOrPayment).to.equal('Payment');
                 expect(body.depositId).to.equal(5);
                 expect(body.total).to.be.closeTo(25, 0.01);
+                expect(body.funds.map((fund) => fund.id)).to.deep.equal([35]);
             });
         });
 
-        // churchcrm-6.0.0.sql has three Volunteer Opportunities: Greeter (people 2 and 6, twice
-        // for person 2, and a person who no longer exists), the inactive Nursery (person 7) and
-        // one with no name.
         it('should turn the Volunteer Opportunities into positions and qualifications (#10606)', function () {
-            if (!upgradeSqlFile.includes('churchcrm-6.0.0')) {
+            if (!usesLegacyMigrationData() && snapshotVersion !== '6.0.0') {
                 this.skip();
             }
             cy.request('/api/ministries/ministries').then(({ body }) => {
@@ -606,6 +631,26 @@ describe('Upgrade via Restore', () => {
                         .its('body.qualifications')
                         .then((rows) => expect(rows.map((row) => Number(row.personId))).to.deep.equal([7]));
                 });
+            });
+        });
+
+        it('converts custom group properties to utf8mb4 and preserves the value', function () {
+            if (!usesLegacyMigrationData()) {
+                this.skip();
+            }
+            cy.dbQuery(`
+                SELECT c1 AS location, COLLATION(c1) AS columnCollation, TABLE_COLLATION AS tableCollation
+                FROM groupprop_9
+                JOIN information_schema.TABLES
+                  ON TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'groupprop_9'
+                WHERE per_ID = 2
+            `).then(({ rows, error }) => {
+                expect(error).to.be.null;
+                expect(rows).to.deep.equal([{
+                    location: 'Café',
+                    columnCollation: 'utf8mb4_unicode_ci',
+                    tableCollation: 'utf8mb4_unicode_ci',
+                }]);
             });
         });
 

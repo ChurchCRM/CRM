@@ -115,7 +115,7 @@ class PledgeQuery extends BasePledgeQuery
         $this->filterByPledgeOrPayment('Payment');
         $this->filterByDateRange($dateStart, $dateEnd, $byDepositDate);
 
-        if (!empty($fundIds)) {
+        if ($fundIds !== []) {
             $this->filterByFundId($fundIds, Criteria::IN);
         }
         $this->filterByFamiliesAndClassifications($familyIds, $classificationIds);
@@ -151,16 +151,15 @@ class PledgeQuery extends BasePledgeQuery
         string $sort = 'deposit'
     ): self {
         $this->filterByPledgeOrPayment('Payment');
-        $this->addSelfSelectColumns(); // pin Pledge columns first before any leftJoinWithXxx()
 
         $this->filterByDateRange($dateStart, $dateEnd, $datetype === 'Deposit');
 
-        if (!empty($fundIds)) {
+        if ($fundIds !== []) {
             $this->filterByFundId($fundIds, Criteria::IN);
         }
         $this->filterByFamiliesAndClassifications($familyIds, $classificationIds);
         // Handle payment methods - use IN clause (supports array)
-        if (!empty($methods)) {
+        if ($methods !== []) {
             $this->filterByMethod($methods, Criteria::IN);
         }
 
@@ -259,7 +258,7 @@ class PledgeQuery extends BasePledgeQuery
     {
         $familyIds = array_values(array_unique(array_map(intval(...), $familyIds)));
 
-        if (!empty($classificationIds)) {
+        if ($classificationIds !== []) {
             $classifiedFamilyIds = FamilyQuery::create()
                 ->usePersonQuery()
                     ->filterByClsId(array_map(intval(...), $classificationIds), Criteria::IN)
@@ -269,15 +268,15 @@ class PledgeQuery extends BasePledgeQuery
                 ->find()
                 ->toArray();
             $classifiedFamilyIds = array_map(intval(...), $classifiedFamilyIds);
-            $familyIds = empty($familyIds) ? $classifiedFamilyIds : array_values(array_intersect($familyIds, $classifiedFamilyIds));
+            $familyIds = $familyIds === [] ? $classifiedFamilyIds : array_values(array_intersect($familyIds, $classifiedFamilyIds));
 
             // No family qualifies: match nothing rather than dropping the filter.
-            if (empty($familyIds)) {
+            if ($familyIds === []) {
                 $familyIds = [-1];
             }
         }
 
-        if (!empty($familyIds)) {
+        if ($familyIds !== []) {
             $this->filterByFamId($familyIds, Criteria::IN);
         }
     }

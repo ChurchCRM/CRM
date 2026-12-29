@@ -1,5 +1,6 @@
 /// <reference types="cypress" />
 
+import { leaveDemoDatePending } from "../../support/demo-important-date-fixtures.js";
 import { pdfText } from "../../support/pdf-text.js";
 
 /**
@@ -31,19 +32,18 @@ describe('02 - Demo Data Import', () => {
         return day.toISOString().slice(0, 10);
     };
 
-    // Default admin credentials after fresh install
-    const adminCredentials = {
-        username: 'admin',
-        password: 'changeme'
+    // The Owner created by the wizard in spec 01
+    const ownerCredentials = {
+        username: 'owner@testchurch.org',
+        password: 'OwnerP@ss1234!'
     };
 
-    // Helper function to login.
-    // Spec 01 resets the admin password back to 'changeme' before finishing,
-    // so we can always use the default credentials here.
+    // Helper function to login. The Owner's password is the one the wizard
+    // set in spec 01; it never changes during this suite.
     const loginAsAdmin = () => {
         cy.visit('/login');
-        cy.get('input[name=User]').type(adminCredentials.username);
-        cy.get('input[name=Password]').type(adminCredentials.password + '{enter}');
+        cy.get('input[name=User]').type(ownerCredentials.username);
+        cy.get('input[name=Password]').type(ownerCredentials.password + '{enter}');
         cy.expectStaffSignedIn({ timeout: 15000 });
     };
 
@@ -75,7 +75,7 @@ describe('02 - Demo Data Import', () => {
             // Should see the maintenance tasks
             cy.contains('Troubleshooting').should('be.visible');
 
-            // Only the admin exists yet, so the data setup bar is offered.
+            // Only the Owner exists yet, so the data setup bar is offered.
             cy.get('#setupDataBanner a[href$="/admin/setup"]').should('be.visible');
         });
 
@@ -869,9 +869,10 @@ describe('02 - Demo Data Import', () => {
                 'donna.jackson',
             ].forEach((userName) => accountRow(userName));
 
-            accountRow('stephanie.scott').find('td:nth-child(3) [title="Administrator"]').should('exist');
+            accountRow('stephanie.scott').find('[data-cy="user-roles"]').should('contain.text', 'Administrator');
+            cy.get('#user-listing-table').should('not.contain.text', 'Legacy');
             accountRow('stephanie.scott').find('[data-cy="two-factor-required-badge"]').should('exist');
-            accountRow('donna.jackson').find('td:nth-child(3) [title="Custom permissions"]').should('exist');
+            accountRow('donna.jackson').find('[data-cy="user-roles"]').should('contain.text', 'View only');
             accountRow('donna.jackson').find('td:nth-child(6)').should('contain.text', '—');
             accountRow('cynthia.thompson').find('td:nth-child(6)').should('contain.text', 'Must change password');
             accountRow('kevin.thomas').find('td:nth-child(4)').should('contain.text', 'Never');
@@ -879,11 +880,12 @@ describe('02 - Demo Data Import', () => {
             accountRow('matthew.johnson').find('td:nth-child(4)').invoke('text').should('not.contain', 'Never');
         });
 
-        it('gives the places account the places manager role', () => {
+        it('gives one demo account two roles', () => {
             cy.visit('/admin/system/users');
             accountRow('steven.thompson').find('[data-bs-toggle="dropdown"]').click();
             cy.get('#user-listing-table tbody tr a[href$="/edit"]').should('be.visible').click();
-            cy.get('#placesRole').should('be.checked');
+            cy.get('#role-pastor').should('be.checked');
+            cy.get('#role-administrator').should('be.checked');
         });
     });
 
@@ -892,7 +894,56 @@ describe('02 - Demo Data Import', () => {
             loginAsAdmin();
         });
 
-        it('preserves existing families, people, giving, ministries and calendars when reloaded', () => {
+        it('preserves existing families, people, giving, ministries, calendars and dates when reloaded', () => {
+            let baptism;
+            let dedication;
+            let houseBlessing;
+            let familyDates;
+            let datePath;
+            let sample;
+            let csrf;
+            cy.sessionCsrfToken().then((token) => { csrf = token; });
+            const changeType = (type, body) => cy.request({
+                method: 'PATCH',
+                url: `/admin/api/important-date-types/${type.id}`,
+                headers: { 'X-CSRF-Token': csrf },
+                body,
+            });
+            const editSample = (body) => cy.request({
+                method: 'PUT',
+                url: datePath,
+                headers: { 'X-CSRF-Token': csrf },
+                body,
+            });
+            cy.request('/admin/api/important-date-types').its('body.types').then((types) => {
+                baptism = types.find((type) => type.key === 'baptism');
+                dedication = types.find((type) => type.key === 'dedication');
+                houseBlessing = types.find((type) => type.key === 'house-blessing');
+                changeType(baptism, { active: false, showOnCalendar: false });
+                changeType(dedication, { allowMultiple: true });
+            });
+            cy.request('/api/persons/search/rebecca.garcia@demo.churchcrm.io').its('body.0.objid').then((id) => {
+                const path = `/api/person/${id}/important-dates`;
+                cy.request(`/api/person/${id}`).its('body.FamId').then((familyId) => {
+                    familyDates = `/api/family/${familyId}/important-dates`;
+                    cy.request(familyDates).its('body.dates').then((dates) => {
+                        const pending = dates.find((date) => date.typeId === houseBlessing.id);
+                        expect(pending).to.include({ month: 1, day: 1, year: 2012 });
+                        cy.request({
+                            method: 'DELETE',
+                            url: `${familyDates}/${pending.id}`,
+                            headers: { 'X-CSRF-Token': csrf },
+                        });
+                        leaveDemoDatePending('F-00001:house-blessing');
+                    });
+                });
+                cy.request(path).its('body.dates').then((dates) => {
+                    sample = dates.find((date) => date.typeId === baptism.id);
+                    expect(sample).to.include({ month: 2, day: 29, year: 2004 });
+                    datePath = `${path}/${sample.id}`;
+                    editSample({ month: 3, day: 1, year: 2004, note: 'Corrected from church register' });
+                });
+            });
             cy.request('/api/deposits/dashboard?all=1').then(({ body }) => {
                 const deposit = body.at(-1);
                 cy.request('POST', `/api/deposits/${deposit.Id}`, {
@@ -918,6 +969,27 @@ describe('02 - Demo Data Import', () => {
                 expect(imported.deposits).to.eq(0);
                 expect(imported.payments).to.eq(0);
                 expect(imported.users, 'new demo user accounts').to.eq(0);
+                expect(imported.important_dates, 'only the pending demo date').to.eq(1);
+            });
+            cy.request('/admin/api/important-date-types').its('body.types').then((types) => {
+                expect(types.find((type) => type.id === baptism.id)).to.include({
+                    active: false, showOnCalendar: false, usage: baptism.usage,
+                });
+                expect(types.find((type) => type.id === dedication.id)).to.include({ allowMultiple: true, usage: dedication.usage });
+                changeType(baptism, { active: baptism.active, showOnCalendar: baptism.showOnCalendar });
+                changeType(dedication, { allowMultiple: dedication.allowMultiple });
+            });
+            cy.then(() => {
+                cy.request(familyDates).its('body.dates').then((dates) => {
+                    expect(dates.find((date) => date.typeId === houseBlessing.id)).to.include({ month: 1, day: 1, year: 2012 });
+                });
+                const ownerPath = datePath.slice(0, datePath.lastIndexOf('/'));
+                cy.request(ownerPath).its('body.dates').then((dates) => {
+                    expect(dates.find((date) => date.id === sample.id && date.typeId === baptism.id)).to.include({
+                        month: 3, day: 1, year: 2004, note: 'Corrected from church register',
+                    });
+                });
+                editSample({ month: sample.month, day: sample.day, year: sample.year, note: sample.note });
             });
             cy.visit('/admin/system/users');
             accountRow('laura.lee').find('td:nth-child(6)').should('contain.text', 'Locked');
