@@ -16,6 +16,13 @@ describe('Upgrade on a configured database below the minimum', () => {
             .and('contain.text', 'MySQL 8.0')
             .and('contain.text', 'MariaDB 10.6')
             .and('contain.text', 'ChurchCRM left the database unchanged.');
+        // Unauthenticated visitors must not see ChurchCRM/DB versions or server info in the report link.
+        cy.contains('Current DB Version').should('not.exist');
+        cy.contains('Installed Software Version').should('not.exist');
+        cy.contains('a', 'Report Issue')
+            .should('have.attr', 'href')
+            .and('not.include', 'ChurchCRM%20Version')
+            .and('not.include', 'PHP%20Version');
 
         cy.dbQuery('SELECT ver_version FROM version_ver').then(({ error, rows }) => {
             expect(error).to.be.null;

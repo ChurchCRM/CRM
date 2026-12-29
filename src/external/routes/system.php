@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\DatabaseVersionService;
 use ChurchCRM\Service\InstallSetupService;
@@ -29,6 +30,12 @@ $app->get('/limited-access', function (Request $request, Response $response): Re
         if (session_status() !== PHP_SESSION_ACTIVE) {
             @session_start();
         }
+        $showVersions = false;
+        try {
+            $showVersions = AuthenticationManager::isUserAuthenticated();
+        } catch (\Throwable) {
+            $showVersions = false;
+        }
         $blockedMessage = $_SESSION['dbUpgradeBlocked'] ?? null;
         if (is_string($blockedMessage) && $blockedMessage !== '') {
             try {
@@ -47,6 +54,7 @@ $app->get('/limited-access', function (Request $request, Response $response): Re
                 'sPageTitle' => gettext('Database below the minimum'),
                 'dbVersion' => $dbVersion,
                 'softwareVersion' => $softwareVersion,
+                'showVersions' => $showVersions,
                 'errorMessage' => null,
                 'databaseNotice' => null,
                 'blockedMessage' => $blockedMessage,
@@ -96,6 +104,7 @@ $app->get('/limited-access', function (Request $request, Response $response): Re
             'sPageTitle' => gettext('Version Mismatch'),
             'dbVersion' => $dbVersion,
             'softwareVersion' => $softwareVersion,
+            'showVersions' => $showVersions,
             'errorMessage' => $errorMessage,
             'databaseNotice' => $errorMessage ? DatabaseVersionService::getSecurityRiskMessage() : null,
         ];
