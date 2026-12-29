@@ -180,7 +180,8 @@ describe("Import a season of group rosters", () => {
             .and("contain.text", splitGroup)
             .and("contain.text", "Add");
         // Override automatic match (Jordan -> Casey) directly in the preview before importing (#13407).
-        cy.get("#preview-roster-rows-section .ts-control input").click().type(suffix);
+        cy.get("#preview-roster-rows-section .ts-control").click();
+        cy.get("#preview-roster-rows-section .ts-control input").type(suffix);
         cy.wait("@splitPersonSearch");
         cy.get("body > .ts-dropdown:visible .option").contains(`Casey ${suffix}`).click();
         cy.wait("@splitPreview").its("response.statusCode").should("eq", 200);

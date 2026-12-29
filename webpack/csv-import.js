@@ -556,12 +556,14 @@ $(document).ready(() => {
       .always(() => $button.prop("disabled", false));
   });
   $(".edit-import-mapping").on("click", () => {
+    latestPreviewRequestId++;
     clearRosterMatches();
     $("#duplicate-review-rows").empty();
     $("#group-preview-card, #roster-match-card").addClass("d-none");
     $("#mapping-card").removeClass("d-none");
   });
   $("#edit-roster-matches").on("click", () => {
+    latestPreviewRequestId++;
     clearRosterPreviewRows();
     $("#group-preview-card").addClass("d-none");
     $("#roster-match-card").removeClass("d-none");
