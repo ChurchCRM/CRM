@@ -1,4 +1,0 @@
-{
-  "On a fresh installation, this import creates two demo Member Portal sign-ins that anyone can use with a published code. Start Fresh removes both sign-ins and the sample data.": "",
-  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": ""
-}

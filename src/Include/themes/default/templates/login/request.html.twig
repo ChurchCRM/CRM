@@ -11,7 +11,7 @@
   and posts the passkey's answer in `#portalPasskeyForm`.
 
   Variables: `pageTitle`, `email`, `emailError`, `loginUrl`, `passkeySignIn`,
-  `selfRegistrationEnabled`, `guestPage`.
+  `selfRegistrationEnabled`, `guestPage`, `demoMembers`.
 #}
 
 {% block nav %}{% endblock %}
@@ -64,20 +64,15 @@
     </form>
     {% endif %}
 
-    {% if demoSignInAvailable %}
+    {% if demoMembers %}
     <form class="portal-card portal-form" id="portalDemoSignInForm" method="post" action="{{ loginUrl }}/demo">
         {{ csrf_field() }}
         <h2 class="portal-card-title">{{ gettext('Demo sign-in') }}</h2>
-        <div class="portal-field">
-            <label class="portal-field-label" for="portalDemoEmail">{{ gettext('Email Address') }}</label>
-            <input class="portal-input" type="email" id="portalDemoEmail" name="email" maxlength="254" required>
-        </div>
-        <div class="portal-field">
-            <label class="portal-field-label" for="portalDemoCode">{{ gettext('Code') }}</label>
-            <input class="portal-input" type="text" id="portalDemoCode" name="code" inputmode="numeric" maxlength="6" required>
-        </div>
+        <p class="portal-card-text">{{ gettext('This site has sample data. Explore the Member Portal as one of these demo members.') }}</p>
         <div class="portal-form-actions">
-            <button class="portal-button" type="submit">{{ gettext('Sign in') }}</button>
+            {% for email, name in demoMembers %}
+            <button class="portal-button portal-button-quiet" type="submit" name="email" value="{{ email }}">{{ gettext('Sign in as %s')|format(name) }}</button>
+            {% endfor %}
         </div>
     </form>
     {% endif %}

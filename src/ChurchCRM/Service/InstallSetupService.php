@@ -75,12 +75,13 @@ class InstallSetupService
 
     /**
      * Member sign-in needs working email. A new install turns it on the first time email starts working.
+     * The demo import already turned it on, so with demo data it is only off because an administrator chose that.
      *
      * @return bool whether member sign-in was turned on
      */
     public static function turnOnMemberSignInWhenEmailStarts(bool $emailWorkedBefore): bool
     {
-        if ($emailWorkedBefore || !SystemConfig::isEmailEnabled() || !self::isWindowOpen() || SystemConfig::getBooleanValue('bMemberSignIn')) {
+        if ($emailWorkedBefore || !SystemConfig::isEmailEnabled() || !self::isWindowOpen() || self::isDemoDataLoaded() || SystemConfig::getBooleanValue('bMemberSignIn')) {
             return false;
         }
         SystemConfig::setValue('bMemberSignIn', '1');

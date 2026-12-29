@@ -159,12 +159,12 @@ class DemoDataService
 
             $reloadingDemo = InstallSetupService::isDemoDataLoaded();
 
-            // The demo sign-in code is public, and its setup replaces the portal audiences:
+            // Demo sign-in is public, and its setup replaces the portal audiences:
             // neither may happen to an install that already holds people.
             $isFreshInstall = PersonQuery::create()->count() === 1;
 
             // Load demo system configuration (if present) before importing data
-            $this->importSystemConfig();
+            $this->importSystemConfig($reloadingDemo);
             $canada = $profile === DemoCanadaService::PROFILE ? new DemoCanadaService() : null;
             $canada?->configure();
             $dateFixtures = $this->loadJsonFile('important-dates.json');
@@ -258,7 +258,7 @@ class DemoDataService
      * Demo mode also turns on usage statistics (config.json);
      * the import dialog says so, and Start Fresh resets it with every other setting.
      */
-    private function importSystemConfig(): void
+    private function importSystemConfig(bool $reloadingDemo): void
     {
         $logger = LoggerUtils::getAppLogger();
         $filePath = self::DATA_PATH . '/config.json';
@@ -282,8 +282,9 @@ class DemoDataService
         }
 
         foreach ($json as $key => $value) {
-            // The toggles in DEMO_TOGGLES are switched on below.
-            if (in_array($key, self::DEMO_TOGGLES, true)) {
+            // The toggles in DEMO_TOGGLES are switched on below. A reload keeps the administrator's choice
+            // on member sign-in, which also opens the public demo sign-in.
+            if (in_array($key, self::DEMO_TOGGLES, true) || ($reloadingDemo && $key === 'bMemberSignIn')) {
                 continue;
             }
 

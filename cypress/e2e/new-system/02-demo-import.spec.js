@@ -15,11 +15,9 @@ import { pdfText } from "../../support/pdf-text.js";
 
 describe('02 - Demo Data Import', () => {
     const signInAsDemoMember = (emailKey) => {
-        cy.env([emailKey, 'demo.portal.code']).then((credentials) => {
+        cy.env([emailKey]).then((credentials) => {
             cy.visit('/portal/login');
-            cy.get('#portalDemoEmail').type(credentials[emailKey]);
-            cy.get('#portalDemoCode').type(credentials['demo.portal.code']);
-            cy.get('#portalDemoSignInForm').submit();
+            cy.get(`#portalDemoSignInForm button[value="${credentials[emailKey]}"]`).click();
             cy.location('pathname').should('match', /\/portal\/$/);
         });
     };
@@ -94,7 +92,7 @@ describe('02 - Demo Data Import', () => {
             // Should see the confirmation content
             cy.contains('Import Demo Data').should('be.visible');
             cy.get('#demoImportMemberSignIn').should('be.visible')
-                .and('contain.text', 'two demo Member Portal sign-ins that anyone can use with a published code')
+                .and('contain.text', 'anyone who can open this site sign in to the Member Portal as two demo members')
                 .and('contain.text', 'Start Fresh removes both sign-ins and the sample data')
                 .and('contain.text', 'To keep the sample data and turn off all member sign-ins')
                 .and('contain.text', 'Admin → Member Portal → Sign-in and turn off Let members sign in with their email');
@@ -133,6 +131,12 @@ describe('02 - Demo Data Import', () => {
             cy.location('pathname', { timeout: 300000 }).should('match', /\/people\/dashboard$/);
             cy.visit('/admin/setup');
             cy.get('#keepExploring').should('be.visible');
+            cy.get('#tryMemberPortal').should('be.visible').click();
+            cy.location('pathname').should('match', /\/portal\/login$/);
+            cy.get('#portalDemoSignInForm button').should('have.length', 2);
+            cy.contains('#portalDemoSignInForm button', 'Sign in as Nancy Hernandez').should('be.visible');
+            cy.contains('#portalDemoSignInForm button', 'Sign in as Richard Scott').should('be.visible');
+            cy.visit('/admin/setup');
             cy.get('#retryDemoGiving').should('not.exist');
             cy.visit('/people/dashboard');
             cy.get('#notificationCenterMenu').click();
@@ -825,14 +829,10 @@ describe('02 - Demo Data Import', () => {
             cy.location('pathname').should('match', /\/session\/begin$/);
         });
 
-        it('refuses a demo account when the code is wrong', () => {
-            cy.env(['demo.giving.email']).then((credentials) => {
-                cy.visit('/portal/login');
-                cy.get('#portalDemoEmail').type(credentials['demo.giving.email']);
-                cy.get('#portalDemoCode').type('000000');
-                cy.get('#portalDemoSignInForm').submit();
-                cy.get('#portalSignInFailed').should('be.visible');
-            });
+        it('refuses any other imported person through demo sign-in', () => {
+            cy.visit('/portal/login');
+            cy.get('#portalDemoSignInForm button').first().invoke('val', 'edward.lee@demo.churchcrm.io').click();
+            cy.get('#portalSignInFailed').should('be.visible');
         });
     });
 
@@ -958,6 +958,7 @@ describe('02 - Demo Data Import', () => {
                     depositClosed: deposit.Closed,
                 }).its('body.Comment').should('eq', 'Sunday offering (count verified)');
             });
+            cy.request('POST', '/admin/api/system/config/bMemberSignIn', { value: '0' });
             cy.request({
                 method: 'POST',
                 url: '/admin/api/demo/load',
@@ -976,6 +977,8 @@ describe('02 - Demo Data Import', () => {
                 expect(imported.users, 'new demo user accounts').to.eq(0);
                 expect(imported.important_dates, 'only the pending demo date').to.eq(1);
             });
+            cy.request('/admin/api/system/config/bMemberSignIn').its('body.value').should('eq', '0');
+            cy.request('/portal/login').its('body').should('not.contain', 'portalDemoSignInForm');
             cy.request('/admin/api/important-date-types').its('body.types').then((types) => {
                 expect(types.find((type) => type.id === baptism.id)).to.include({
                     active: false, showOnCalendar: false, usage: baptism.usage,
@@ -1011,6 +1014,14 @@ describe('02 - Demo Data Import', () => {
                 expect(body.fundraisers.filter((fundraiser) => fundraiser.title === 'Christmas Bazaar'))
                     .to.have.length(1);
             });
+
+            // Member sign-in can only be turned on while email works.
+            const setConfig = (name, value) => cy.request('POST', `/admin/api/system/config/${name}`, { value });
+            setConfig('sSMTPHost', 'localhost');
+            setConfig('bEnabledEmail', '1');
+            setConfig('bMemberSignIn', '1');
+            setConfig('bEnabledEmail', '0');
+            setConfig('sSMTPHost', '');
 
             cy.clearCookies();
             signInAsDemoMember('demo.volunteer.email');
