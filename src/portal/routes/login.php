@@ -29,7 +29,7 @@ $renderLoginPage = static function (Response $response, string $template, array 
         'loginUrl' => PortalSignInPages::loginUrl(),
         'offerRememberDevice' => PortalSignInPages::offersRememberDevice(),
         'memberSignInEnabled' => EmailSignInService::isEnabled(),
-        'demoSignInAvailable' => DemoMemberSignIn::isAvailable(),
+        'demoMembers' => DemoMemberSignIn::members(),
     ]);
 };
 
@@ -65,10 +65,8 @@ $group->get('', $loginForm);
 $group->get('/', $loginForm);
 
 $group->post('/demo', function (Request $request, Response $response) use ($renderLoginPage, $redirect): Response {
-    $body = (array) $request->getParsedBody();
-    $email = $body['email'] ?? null;
-    $code = $body['code'] ?? null;
-    if (!is_string($email) || !is_string($code) || !DemoMemberSignIn::signIn($email, $code)) {
+    $email = ((array) $request->getParsedBody())['email'] ?? null;
+    if (!is_string($email) || !DemoMemberSignIn::signIn($email)) {
         return $renderLoginPage($response, 'login/failed.html.twig');
     }
 
