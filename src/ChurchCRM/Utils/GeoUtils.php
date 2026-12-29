@@ -2,7 +2,6 @@
 
 namespace ChurchCRM\Utils;
 
-use ChurchCRM\Bootstrapper;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Service\Geocoding\GeocodeOutcome;
 use ChurchCRM\Service\Geocoding\GeocoderChain;
@@ -199,25 +198,6 @@ class GeoUtils
             return $base . urlencode($address);
         }
         return '';
-    }
-
-    public static function drivingDistanceMatrix($address1, $address2): array
-    {
-        $logger = LoggerUtils::getAppLogger();
-        $localeInfo = Bootstrapper::getCurrentLocale();
-        $url = 'https://maps.googleapis.com/maps/api/distancematrix/json?';
-        $url = $url . 'language=' . $localeInfo->getShortLocale();
-        $url = $url . '&origins=' . urlencode($address1);
-        $url = $url . '&destinations=' . urlencode($address2);
-        $logger->debug($url);
-        $gMapsResponse = file_get_contents($url);
-        $details = json_decode($gMapsResponse, true, 512);
-        $matrixElements = $details['rows'][0]['elements'][0];
-
-        return [
-            'distance' => $matrixElements['distance']['text'],
-            'duration' => $matrixElements['duration']['text'],
-        ];
     }
 
     // Function takes latitude and longitude
