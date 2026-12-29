@@ -1,17 +1,50 @@
 {
-  "Email: Log": [
-    "src/ChurchCRM/Service/UserRoleService.php:292"
+  "Already a member": [
+    "webpack/csv-import.js:478"
   ],
-  "If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own.": [
-    "src/ChurchCRM/Bootstrapper.php:491"
+  "Assigned by %1$s on %2$s": [
+    "src/admin/views/user-view.php:139"
   ],
-  "If this keeps happening, ask your web host to check the database server.": [
-    "src/ChurchCRM/Bootstrapper.php:491"
+  "Assigned by %s": [
+    "src/admin/views/user-view.php:138"
   ],
-  "Reads every email ChurchCRM sent, whoever sent it.": [
-    "src/ChurchCRM/Service/UserRoleService.php:292"
+  "Assignment details unavailable": [
+    "src/admin/views/user-view.php:137"
   ],
-  "The database server is not answering.": [
-    "src/ChurchCRM/Bootstrapper.php:491"
+  "Change matched person for row {{row}}": [
+    "webpack/csv-import.js:487"
+  ],
+  "Group name has unreadable characters. Save the CSV as UTF-8 and upload again.": [
+    "src/ChurchCRM/Service/GroupImportService.php:87"
+  ],
+  "Group name is blank. Enter a group name in the CSV and upload again.": [
+    "src/ChurchCRM/Service/GroupImportService.php:86"
+  ],
+  "Group name is longer than 50 characters. Shorten it in the CSV and upload again.": [
+    "src/ChurchCRM/Service/GroupImportService.php:88"
+  ],
+  "More than one existing group uses this name. Rename the duplicate group in ChurchCRM or fix the CSV and upload again.": [
+    "src/ChurchCRM/Service/GroupImportService.php:89"
+  ],
+  "On the Docker install, put each theme folder in /var/lib/churchcrm/themes/ (the churchcrm-data volume) and restart the web service, so backups and container replacement keep it.": [
+    "src/admin/views/member-portal.php:301"
+  ],
+  "Please upgrade ChurchCRM to match your database version to continue.": [
+    "src/external/templates/system-db-update.php:52"
+  ],
+  "Review each matched person, group, and role. Change a person to override an automatic match before importing.": [
+    "src/admin/views/csv-import.php:398"
+  ],
+  "Roster Rows": [
+    "src/admin/views/csv-import.php:397"
+  ],
+  "Row {{row}} ({{group}}): {{message}}": [
+    "webpack/csv-import.js:454"
+  ],
+  "Row {{row}}: {{message}}": [
+    "webpack/csv-import.js:455"
+  ],
+  "Skipped (teacher managed in Ministries)": [
+    "webpack/csv-import.js:479"
   ]
 }

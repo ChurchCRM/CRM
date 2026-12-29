@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 20:48+0000\n"
+"POT-Creation-Date: 2026-12-29 17:30+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2148,6 +2148,9 @@ msgstr ""
 msgid "Already Checked In"
 msgstr ""
 
+msgid "Already a member"
+msgstr ""
+
 msgid "Already assigned to a family or another person, so it was not imported"
 msgstr ""
 
@@ -2663,6 +2666,14 @@ msgstr ""
 msgid "Assigned Kiosk"
 msgstr ""
 
+#, php-format
+msgid "Assigned by %1$s on %2$s"
+msgstr ""
+
+#, php-format
+msgid "Assigned by %s"
+msgstr ""
+
 msgid "Assigned event not found"
 msgstr ""
 
@@ -2673,6 +2684,9 @@ msgid "Assignment"
 msgstr ""
 
 msgid "Assignment canceled"
+msgstr ""
+
+msgid "Assignment details unavailable"
 msgstr ""
 
 msgid "Assignment not found"
@@ -3815,6 +3829,9 @@ msgid "Change family details"
 msgstr ""
 
 msgid "Change finance settings"
+msgstr ""
+
+msgid "Change matched person for row {{row}}"
 msgstr ""
 
 msgid "Change required"
@@ -10150,6 +10167,15 @@ msgstr ""
 msgid "Group memberships already in ChurchCRM"
 msgstr ""
 
+msgid "Group name has unreadable characters. Save the CSV as UTF-8 and upload again."
+msgstr ""
+
+msgid "Group name is blank. Enter a group name in the CSV and upload again."
+msgstr ""
+
+msgid "Group name is longer than 50 characters. Shorten it in the CSV and upload again."
+msgstr ""
+
 msgid "Group not found"
 msgstr ""
 
@@ -13262,6 +13288,9 @@ msgstr ""
 msgid "More from your church."
 msgstr ""
 
+msgid "More than one existing group uses this name. Rename the duplicate group in ChurchCRM or fix the CSV and upload again."
+msgstr ""
+
 #. Context: countries
 msgid "Morocco (‫المغرب‬‎)"
 msgstr ""
@@ -14921,6 +14950,9 @@ msgstr ""
 msgid "On statements, to confirm: %d"
 msgstr ""
 
+msgid "On the Docker install, put each theme folder in /var/lib/churchcrm/themes/ (the churchcrm-data volume) and restart the web service, so backups and container replacement keep it."
+msgstr ""
+
 msgid "On the People screen, open Reports and choose Group Reports. Save the member list for each group you plan to import."
 msgstr ""
 
@@ -16400,6 +16432,9 @@ msgid "Please try again"
 msgstr ""
 
 msgid "Please try requesting a new password reset link or contact support if you continue to experience issues."
+msgstr ""
+
+msgid "Please upgrade ChurchCRM to match your database version to continue."
 msgstr ""
 
 msgid "Please upgrade ChurchCRM to version"
@@ -18073,6 +18108,9 @@ msgstr ""
 msgid "Review date"
 msgstr ""
 
+msgid "Review each matched person, group, and role. Change a person to override an automatic match before importing."
+msgstr ""
+
 msgid "Review new families and individuals who signed up on your public registration form"
 msgstr ""
 
@@ -18181,12 +18219,21 @@ msgstr ""
 msgid "Rose"
 msgstr ""
 
+msgid "Roster Rows"
+msgstr ""
+
 #, php-format
 msgid "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d."
 msgstr ""
 
 #, php-format
 msgid "Row %d, column \"%s\" (External Person ID): %d characters, the limit is %d."
+msgstr ""
+
+msgid "Row {{row}} ({{group}}): {{message}}"
+msgstr ""
+
+msgid "Row {{row}}: {{message}}"
 msgstr ""
 
 msgid "Rows Not Imported"
@@ -19820,6 +19867,9 @@ msgid "Skip, Continue Without Backup"
 msgstr ""
 
 msgid "Skipped"
+msgstr ""
+
+msgid "Skipped (teacher managed in Ministries)"
 msgstr ""
 
 msgid "Skipped Records"

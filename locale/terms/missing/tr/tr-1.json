@@ -1,0 +1,18 @@
+{
+  "Already a member": "",
+  "Assigned by %1$s on %2$s": "",
+  "Assigned by %s": "",
+  "Assignment details unavailable": "",
+  "Change matched person for row {{row}}": "",
+  "Group name has unreadable characters. Save the CSV as UTF-8 and upload again.": "",
+  "Group name is blank. Enter a group name in the CSV and upload again.": "",
+  "Group name is longer than 50 characters. Shorten it in the CSV and upload again.": "",
+  "More than one existing group uses this name. Rename the duplicate group in ChurchCRM or fix the CSV and upload again.": "",
+  "On the Docker install, put each theme folder in /var/lib/churchcrm/themes/ (the churchcrm-data volume) and restart the web service, so backups and container replacement keep it.": "",
+  "Please upgrade ChurchCRM to match your database version to continue.": "",
+  "Review each matched person, group, and role. Change a person to override an automatic match before importing.": "",
+  "Roster Rows": "",
+  "Row {{row}} ({{group}}): {{message}}": "",
+  "Row {{row}}: {{message}}": "",
+  "Skipped (teacher managed in Ministries)": ""
+}
