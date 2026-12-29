@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\PhotoStorageService;
 use ChurchCRM\Utils\FileSystemUtils;
 use Tester\Assert;
 
@@ -27,3 +29,40 @@ Assert::true(file_exists($targetFile), 'target files outside symlinked folder mu
 @unlink($targetFile);
 @rmdir($targetDir);
 @rmdir($baseDir);
+
+// Temporarily unavailable persistent storage symlink for canonical Person/Family folders
+// must be preserved and reported rather than replaced with local storage.
+$imagesRoot = sys_get_temp_dir() . '/churchcrm-images-root-' . uniqid('', true);
+@mkdir($imagesRoot, 0777, true);
+$personLink = $imagesRoot . '/Person';
+$legacyLink = $imagesRoot . '/person';
+$missingTarget = $imagesRoot . '/unavailable-mount/Person';
+symlink($missingTarget, $personLink);
+symlink($missingTarget, $legacyLink);
+
+$rootProp = new ReflectionProperty(SystemURLs::class, 'sRootPath');
+$imagesProp = new ReflectionProperty(SystemURLs::class, 'sImagesRoot');
+$prevImagesRoot = $imagesProp->getValue();
+$imagesProp->setValue(null, $imagesRoot);
+
+try {
+    Assert::exception(
+        static fn () => PhotoStorageService::deleteAll(),
+        \RuntimeException::class
+    );
+    Assert::true(is_link($personLink), 'canonical Person symlink binding must be preserved when target is unavailable');
+
+    // Legacy lowercase dangling symlink is unlinked when canonical folders are valid directories.
+    @unlink($personLink);
+    @mkdir($personLink, 0777, true);
+    @mkdir($imagesRoot . '/Family', 0777, true);
+    PhotoStorageService::deleteAll();
+    Assert::false(is_link($legacyLink), 'legacy lowercase dangling symlink should be unlinked');
+} finally {
+    $imagesProp->setValue(null, $prevImagesRoot);
+    @unlink($legacyLink);
+    @unlink($personLink);
+    @rmdir($personLink);
+    @rmdir($imagesRoot . '/Family');
+    @rmdir($imagesRoot);
+}
