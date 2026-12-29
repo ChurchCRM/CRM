@@ -3,7 +3,7 @@
 > **BLUF**
 > ChurchCRM records money in and gains a record of money out. Finance keeps one list of what the church spends, each entry with its receipt. A member who spends for the church asks to be paid back in the Member Portal, or donates the expense, and follows the request there. Finance approves and records the payment on the staff side. A donated expense shows on the member's My Giving page and giving statement, listed apart from cash gifts. Boards see spending by category against a yearly budget. No money moves through ChurchCRM.
 
-**Status:** Accepted with changes (maintainer direction, 2026-12-27; takes effect when the pull request that records it merges). Scheduled for 7.10.0: [epic #14587](https://github.com/ChurchCRM/CRM/issues/14587).
+**Status:** Accepted with changes (2026-12-27). Scheduled for 7.10.0 in [epic #14587](https://github.com/ChurchCRM/CRM/issues/14587); not building yet.
 **Audience:** Workflow feature — community feedback via its [Feature Proposal discussion](https://github.com/ChurchCRM/CRM/discussions/11656).
 **Date:** 2026-11-05 · **Decided:** 2026-12-27
 **Owner:** @dawoudio
