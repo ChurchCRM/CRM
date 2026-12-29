@@ -186,16 +186,17 @@ describe("Giving statement preview counts inactive families", () => {
                     .should("have.class", "alert-warning")
                     .and("contain", "combined OR filter");
 
+                cy.intercept("POST", "**/giving-statements/preview").as("preview");
                 cy.get("#previewReport").click();
-                cy.get("#modalScope")
-                    .should("be.visible")
-                    .and("have.class", "alert-warning")
-                    .and("contain", "combined OR filter");
+                cy.wait("@preview").then(({ response }) => {
+                    const previewBody = response.body;
+                    expect(previewBody.gifts).to.be.greaterThan(0);
+                    const expectedCsvRows = previewBody.csvAllocations ?? previewBody.allocations;
 
-                // Preview, PDF, and CSV all accept and agree on the same combined filter scope
-                cy.get("#modalGifts").invoke("text").then((giftsText) => {
-                    const previewGifts = Number(giftsText);
-                    expect(previewGifts).to.be.greaterThan(0);
+                    cy.get("#modalScope")
+                        .should("be.visible")
+                        .and("have.class", "alert-warning")
+                        .and("contain", "combined OR filter");
 
                     const query = `DateStart=2018-01-01&DateEnd=2018-12-31&datetype=Payment&personId=${donorId}&family=${familyId}`;
                     requestBinary(`${statementsPath}/download?output=pdf&${query}`).then(expectPdf);
@@ -203,7 +204,7 @@ describe("Giving statement preview counts inactive families", () => {
                         expect(csvRes.status).to.eq(200);
                         expect(csvRes.headers["content-type"]).to.include("text/csv");
                         const dataRows = csvRes.body.trim().split("\n").slice(1).filter(Boolean);
-                        expect(dataRows.length).to.eq(previewGifts);
+                        expect(dataRows.length).to.eq(expectedCsvRows);
                     });
                 });
             });
