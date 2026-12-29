@@ -6,11 +6,9 @@ use ChurchCRM\Utils\InputUtils;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
-$accessMode = $perms['admin'] ? 'admin' : 'custom';
-
 ?>
 
-<form method="post" action="<?= InputUtils::escapeAttribute($formAction) ?>">
+<form method="post" action="<?= InputUtils::escapeAttribute($formAction) ?>" id="userEditorForm" data-user-id="<?= (int) $editorUserId ?>" data-held-roles="<?= (int) $heldRoleCount ?>"<?= $legacyHonored && !$legacyLocked && $legacyNames !== [] ? ' data-replaces="' . InputUtils::escapeAttribute(implode(', ', $legacyNames)) . '"' : '' ?>>
 <?= CSRFUtils::getTokenInputField('user_editor') ?>
 
 <?php if (!empty($sErrorText)): ?>
@@ -20,14 +18,14 @@ $accessMode = $perms['admin'] ? 'admin' : 'custom';
 </div>
 <?php endif; ?>
 
-<?php if (!$bEmailEnabled): ?>
+<?php if ($isNew && !$bEmailEnabled): ?>
 <div class="alert alert-warning d-flex align-items-center" role="alert">
     <i class="fa-solid fa-triangle-exclamation me-2 fs-3"></i>
     <div class="flex-grow-1">
         <strong><?= gettext('Email is disabled') ?></strong>
         <div class="text-secondary"><?= gettext('New users will not receive a welcome email, and the generated password is never displayed. After creating the account, set one from System Users using Change Password — or configure email first.') ?></div>
     </div>
-    <a href="<?= SystemURLs::getRootPath() ?>/admin/email" class="btn btn-warning ms-3">
+    <a href="<?= SystemURLs::getRootPath() ?>/admin/email" class="btn btn-warning ms-3 flex-shrink-0">
         <i class="fa-solid fa-envelope me-1"></i><?= gettext('Set Up Email') ?>
     </a>
 </div>
@@ -69,141 +67,55 @@ $accessMode = $perms['admin'] ? 'admin' : 'custom';
     </div>
 </div>
 
-<div class="card mt-3">
+<div class="row g-3 mt-0 align-items-start">
+<div class="col-lg-8">
+<div class="card" id="roleCard">
     <div class="card-header">
-        <h3 class="card-title"><?= gettext('Permissions') ?></h3>
+        <h3 class="card-title"><?= gettext('Roles') ?></h3>
     </div>
     <div class="card-body">
-        <div class="alert alert-info mb-3">
-            <i class="fa-solid fa-circle-info me-2"></i><?= gettext('Changes take effect at the next login.') ?>
+        <?php if ($isOwner): ?>
+        <div class="alert alert-info" role="status" data-cy="is-owner"><i class="fa-solid fa-crown me-2"></i><?= gettext('This person is the Owner and can do everything, so their roles cannot be changed.') ?></div>
+        <?php else: ?>
+        <p class="text-secondary"><?= gettext('A role is a job, and one person can hold several. Tick every job this person does: they get everything those roles allow, added together. With no role, they can still view people and families.') ?></p>
+        <?php endif; ?>
+        <?php if ($canMakeOwner): ?>
+        <div class="alert alert-warning d-flex flex-wrap align-items-center gap-3" role="status">
+            <div class="flex-fill"><i class="fa-solid fa-crown me-2"></i><?= gettext('ChurchCRM has no Owner yet. This administrator can be the Owner.') ?></div>
+            <button type="submit" class="btn btn-warning" id="makeOwner" form="makeOwnerForm"><?= gettext('Make Owner') ?></button>
         </div>
+        <?php endif; ?>
 
-        <?php
-        $accessModes = [
-            ['value' => 'admin', 'icon' => 'fa-user-shield',  'label' => gettext('Administrator'), 'desc' => gettext('Full access — grants all privileges.')],
-            ['value' => 'custom','icon' => 'fa-sliders',      'label' => gettext('Custom'), 'desc' => gettext('Choose specific permissions below.')],
-        ];
-        ?>
+        <?php require __DIR__ . '/partials/role-cards.php'; ?>
+
+        <?php if (!$isOwner && $legacyNames !== []): ?>
+        <hr>
+        <h4 class="mb-1"><?= gettext('Old permissions') ?></h4>
+        <p class="text-secondary small" data-cy="legacy-help"><?= match (true) {
+            $legacyLocked => gettext('You cannot change your own roles.'),
+            $legacyHonored => gettext('This person still gets access from these permissions. Choose their roles above. Saving turns the old permissions off.'),
+            default => gettext('These give no access any more. Saving clears them.'),
+        } ?></p>
         <div class="mb-3">
-            <label class="form-label"><?= gettext('Access level') ?></label>
-            <div class="form-selectgroup form-selectgroup-boxes d-flex flex-column flex-md-row gap-2" id="accessModeGroup">
-                <?php foreach ($accessModes as $mode): ?>
-                <label class="form-selectgroup-item flex-fill">
-                    <input type="radio" name="accessMode" value="<?= $mode['value'] ?>" class="form-selectgroup-input"<?= $accessMode === $mode['value'] ? ' checked' : '' ?>>
-                    <span class="form-selectgroup-label d-block text-start p-3">
-                        <span class="d-flex align-items-center mb-1">
-                            <i class="fa-solid <?= $mode['icon'] ?> me-2 text-primary fs-3"></i>
-                            <span class="fw-bold"><?= $mode['label'] ?></span>
-                        </span>
-                        <span class="d-block text-body-secondary small"><?= $mode['desc'] ?></span>
-                    </span>
-                </label>
-                <?php endforeach; ?>
-            </div>
-        </div>
-
-        <!-- Hidden Admin flag driven by the access-level radio selector -->
-        <input type="checkbox" class="d-none" name="Admin" id="Admin" value="1"<?= $perms['admin'] ? ' checked' : '' ?>>
-
-        <!-- People & Families panel: shown only in Custom mode -->
-        <div id="pfPanel" class="border rounded mb-3"<?= $accessMode === 'custom' ? '' : ' style="display:none;"' ?>>
-            <div class="px-3 py-2 border-bottom bg-surface-secondary">
-                <strong><i class="fa-solid fa-users me-2"></i><?= gettext('People & Families') ?></strong>
-                <p class="text-body-secondary small mb-0 mt-1"><?= gettext('All users can view congregation members. This permission cannot be removed.') ?></p>
-            </div>
-            <div class="row align-items-center px-3 py-2">
-                <label class="col-sm-5 col-form-label text-body-secondary"><?= gettext('View') ?></label>
-                <div class="col-sm-7 d-flex align-items-center gap-2">
-                    <span class="badge bg-success-lt text-success"><i class="fa-solid fa-eye me-1"></i><?= gettext('View') ?></span>
-                    <span class="badge bg-secondary-lt text-secondary"><i class="fa-solid fa-lock me-1"></i><?= gettext('Always granted') ?></span>
-                </div>
-            </div>
-            <div class="row align-items-center border-top px-3 py-2 permission-row">
-                <label class="col-sm-5 col-form-label" for="AddRecords"><?= gettext('Add') ?></label>
-                <div class="col-sm-7">
-                    <label class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" name="AddRecords" id="AddRecords" value="1"<?= $perms['addRecords'] ? ' checked' : '' ?>>
-                    </label>
-                </div>
-            </div>
-            <div class="row align-items-center border-top px-3 py-2 permission-row">
-                <label class="col-sm-5 col-form-label" for="EditRecords"><?= gettext('Edit') ?></label>
-                <div class="col-sm-7">
-                    <label class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" name="EditRecords" id="EditRecords" value="1"<?= $perms['editRecords'] ? ' checked' : '' ?>>
-                    </label>
-                </div>
-            </div>
-            <div class="row align-items-center border-top px-3 py-2 permission-row">
-                <label class="col-sm-5 col-form-label" for="DeleteRecords"><?= gettext('Delete') ?></label>
-                <div class="col-sm-7">
-                    <label class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" name="DeleteRecords" id="DeleteRecords" value="1"<?= $perms['deleteRecords'] ? ' checked' : '' ?>>
-                    </label>
-                </div>
-            </div>
-            <div class="row align-items-center border-top px-3 py-2 permission-row">
-                <label class="col-sm-5 col-form-label" for="Notes"><?= gettext('Notes') ?></label>
-                <div class="col-sm-7">
-                    <label class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" name="Notes" id="Notes" value="1"<?= $perms['notes'] ? ' checked' : '' ?>>
-                    </label>
-                </div>
-            </div>
-        </div>
-
-        <div id="customPermissions"<?= $accessMode === 'custom' ? '' : ' style="display:none;"' ?>>
-            <hr>
-            <p class="text-body-secondary small mb-3"><?= gettext('Grant individual permissions') ?>:</p>
-            <?php
-            $permissions = [
-                ['name' => 'ManageGroups', 'label' => gettext('Manage Groups and Roles'),               'checked' => $perms['manageGroups']],
-                ['name' => 'Finance',            'label' => gettext('Manage Donations and Finance'),  'checked' => $perms['finance']],
-                ['name' => 'ManageFundraisers', 'label' => gettext('Manage Fundraisers'),              'checked' => $perms['manageFundraisers']],
-                // Volunteer Management v2 (#9706). Always rendered, matching
-                // ManageFundraisers rather than the AddEvent row below: a checkbox that
-                // disappears with a system setting would be silently cleared by the next save,
-                // because extractModulePerms() reads every permission from the posted form.
-                ['name' => 'ManageMinistries', 'label' => gettext('Manage Ministries'),                'checked' => $perms['manageMinistries']],
-                // Manage My Ministries (2026-09-18): the coordinator's permission. Opens the
-                // Ministries heading for the ministries the person is made a coordinator of
-                // (on the ministry page), and grants nothing over any other ministry.
-                ['name' => 'ManageMyMinistries', 'label' => gettext('Manage My Ministries'),          'checked' => $perms['manageMyMinistries']],
-            ];
-            if ($eventsEnabled) {
-                $permissions[] = ['name' => 'AddEvent', 'label' => gettext('Manage Events'), 'checked' => !empty($perms['addEvent'])];
-            }
-            foreach ($permissions as $perm):
-            ?>
-            <div class="row mb-2 permission-row">
-                <label class="col-sm-5 col-form-label" for="<?= $perm['name'] ?>"><?= $perm['label'] ?></label>
-                <div class="col-sm-7">
-                    <label class="form-check form-switch">
-                        <input class="form-check-input" type="checkbox" name="<?= $perm['name'] ?>" id="<?= $perm['name'] ?>" value="1"<?= $perm['checked'] ? ' checked' : '' ?>>
-                    </label>
-                </div>
-            </div>
+            <?php foreach ($legacyNames as $key => $name): ?>
+            <span class="badge bg-secondary-lt text-secondary me-1 mb-1" data-legacy="<?= InputUtils::escapeAttribute($key) ?>"><?= InputUtils::escapeHTML($name) ?></span>
             <?php endforeach; ?>
         </div>
-
-        <?php if (isset($placesRoleAssigned)): ?>
-        <hr>
-        <h4><?= gettext('Roles') ?></h4>
-        <div class="row mb-2 permission-row">
-            <label class="col-sm-5 col-form-label" for="placesRole"><?= gettext('Manage places') ?></label>
-            <div class="col-sm-7">
-                <label class="form-check form-switch">
-                    <input class="form-check-input" type="checkbox" name="placesRole" id="placesRole" value="1" aria-describedby="placesRoleDescription"<?= $placesRoleAssigned ? ' checked' : '' ?>>
-                </label>
-                <div id="placesRoleDescription" class="form-text"><?= gettext('Create, edit, and remove places used by the church.') ?></div>
-            </div>
-        </div>
+        <?php if ($legacyHonored): ?>
+        <a class="btn btn-sm btn-outline-primary mb-3" data-cy="move-to-roles" href="<?= SystemURLs::getRootPath() ?>/admin/system/access/migrate?user=<?= (int) $editorUserId ?>"><i class="fa-solid fa-user-shield me-2"></i><?= gettext('See suggested roles') ?></a>
+        <?php endif; ?>
         <?php endif; ?>
     </div>
     <div class="card-footer text-end">
         <a href="<?= SystemURLs::getRootPath() ?>/admin/system/users" class="btn btn-secondary me-2"><?= gettext('Cancel') ?></a>
         <button type="submit" class="btn btn-primary" id="SaveButton" name="save"><?= gettext('Save') ?></button>
     </div>
+</div>
+</div>
+
+<div class="col-lg-4">
+<?php $previewFooter = gettext('Changes take effect as soon as you save.'); require __DIR__ . '/partials/access-preview.php'; ?>
+</div>
 </div>
 
 <?php if (!$isNew && !empty($configRows)): ?>
@@ -265,7 +177,10 @@ $accessMode = $perms['admin'] ? 'admin' : 'custom';
 <?php endif; ?>
 
 </form>
+<?php if ($canMakeOwner): ?>
+<form method="post" action="<?= SystemURLs::getRootPath() ?>/admin/system/owner" id="makeOwnerForm"><?= CSRFUtils::getTokenInputField('choose_owner') ?><input type="hidden" name="owner" value="<?= (int) $editorUserId ?>"></form>
+<?php endif; ?>
 
-<script src="<?= SystemURLs::assetVersioned('/skin/js/user-editor.js') ?>" nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/user-editor.min.js') ?>" nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
 <?php
 require SystemURLs::getDocumentRoot() . '/Include/Footer.php';

@@ -40,7 +40,7 @@ try {
     SystemURLs::init('', [], APP_ROOT);
     $upgradePath = '/mysql/upgrade/7.9.3-legacy-schema-parity.php';
     $manifest = json_decode(file_get_contents(APP_ROOT . '/mysql/upgrade.json'), true, flags: JSON_THROW_ON_ERROR);
-    Assert::contains($upgradePath, $manifest['current']['scripts']);
+    Assert::contains($upgradePath, $manifest['pre-7.9.3']['scripts']);
     $upgrade = static function () use ($upgradePath): void {
         require APP_ROOT . $upgradePath;
     };

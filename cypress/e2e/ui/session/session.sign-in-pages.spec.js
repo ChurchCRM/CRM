@@ -88,7 +88,10 @@ describe("Sign-in pages", () => {
             cy.get("#UserBox").should("be.visible");
             cy.get('label[for="UserBox"]').should("have.text", "Username or Email Address");
             cy.get("#UserBox").should("have.attr", "type", "text").and("have.attr", "placeholder", "Enter your username or email");
-            cy.get("#PasswordBox").should("be.visible");
+            cy.get("#PasswordBox").should("be.visible").and("have.attr", "autocomplete", "current-password");
+            cy.title().should("contain", "Sign in");
+            cy.get(".login-form-title h1").should("contain", "Sign in");
+            cy.get(".login-form-title").should("not.contain", "Welcome back");
             cy.get("#sessionChooserLink").should("have.attr", "href").and("match", /\/session\/$/);
             signInAtAdmin(admin());
             cy.location("pathname").should("match", /\/admin\/$/);

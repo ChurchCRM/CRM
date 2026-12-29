@@ -18,6 +18,7 @@ use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
+use ChurchCRM\Utils\MapTiles;
 use ChurchCRM\Utils\TablePageSize;
 use ChurchCRM\Utils\SystemIdentity;
 use ChurchCRM\view\MenuRenderer;
@@ -144,6 +145,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
           'maxUploadSizeBytes' => (string) SystemService::getMaxUploadFileSize(false),
           'datePickerformat' => DateTimeUtils::datePickerJsFormat(),
           'churchWebSite' => SystemConfig::getValue('sChurchWebSite'),
+          'mapTileUrl' => MapTiles::getUrl(),
           'systemConfigs' => [
               'sDateTimeFormat' => json_decode(DateTimeUtils::getDateTimeFormatForJs(), true),
           ],
@@ -153,7 +155,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
               'vonageEnabled' => PluginManager::getPlugin('vonage')?->isConfigured() ?? false,
               'defaultEmailToAddress' => $currentUser->isEmailEnabled() ? SystemConfig::getValue('sToEmailAddress') : '',
               'emailHistoryURL' => match (true) {
-                  $currentUser->isAdmin()        => SystemURLs::getRootPath() . '/admin/email/log',
+                  $currentUser->canReadCommunicationLog() => SystemURLs::getRootPath() . '/admin/email/log',
                   $currentUser->isEmailEnabled() => SystemURLs::getRootPath() . '/people/email',
                   default                        => '',
               },
@@ -162,6 +164,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
           'permissions' => [
               'addRecords' => $currentUser->isAddRecordsEnabled(),
               'editRecords' => $currentUser->isEditRecordsEnabled(),
+              'exportPeopleLists' => $currentUser->canExportPeopleLists(),
           ],
           'personDeleteBlocked' => (object) PersonService::getLoginDeletionBlockedReasons(),
           'PageName' => $_SERVER['REQUEST_URI'] ?? '',
@@ -433,6 +436,8 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
                             data-title="<?= InputUtils::escapeAttribute($notification->getTitle()) ?>"
                             data-message="<?= InputUtils::escapeAttribute($notification->getDetails() ?: $notification->getMessage()) ?>"
                             data-url="<?= InputUtils::escapeAttribute($notification->getUrl()) ?>"><?= gettext('Read more') ?></button>
+                    <?php elseif ($notification->getActionLabel() !== ''): ?>
+                    <a href="<?= InputUtils::escapeAttribute($notification->getUrl()) ?>" class="btn btn-primary btn-sm"><?= InputUtils::escapeHTML($notification->getActionLabel()) ?></a>
                     <?php else: ?>
                     <a href="<?= InputUtils::escapeAttribute($notification->getUrl()) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-primary btn-sm"><?= gettext('Learn more') ?></a>
                     <?php endif; ?>
@@ -517,7 +522,11 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
         <!-- User -->
         <?php
         $currentUserName = $currentUser->getName();
-        $userRole        = $currentUser->isAdmin() ? gettext('Administrator') : gettext('Member');
+        $userRole        = match (true) {
+            (bool) $currentUser->getIsOwner() => gettext('Owner'),
+            $currentUser->isAdmin() => gettext('Administrator'),
+            default => gettext('Member'),
+        };
 
         // Generate server-side SVG placeholder (data URI) so the avatar shows
         // immediately on page load while the client-side avatar loader runs.

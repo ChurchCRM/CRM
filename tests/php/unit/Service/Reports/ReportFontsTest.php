@@ -28,6 +28,7 @@ foreach (ReportFonts::files() as $file) {
 Assert::false(in_array('Sun-ExtB.ttf', ReportFonts::files(), true));
 Assert::false(in_array('Aegyptus.otf', ReportFonts::files(), true));
 Assert::false(isset($fontData['sun-exta']['sip-ext']));
+Assert::same('', ReportFonts::config()['backupSIPFont']);
 
 $fonts = new ReportFonts();
 Assert::same('', $fonts->getLanguageOptions('en', false)[1]);

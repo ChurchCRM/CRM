@@ -153,13 +153,13 @@ if ($person->isMale()) {
                         <button class="btn btn-sm btn-ghost-secondary py-0 px-1 copy-email-btn" type="button" data-email="<?= InputUtils::escapeAttribute($per_WorkEmail) ?>" title="<?= gettext('Copy to clipboard') ?>"><i class="fa-solid fa-copy"></i></button>
                     </span>
                     <?php endif; ?>
-                    <?php if (strlen($per_Facebook) > 0) : ?>
+                    <?php if ($per_Facebook !== '') : ?>
                     <a href="https://www.facebook.com/<?= InputUtils::escapeAttribute($per_Facebook) ?>" target="_blank" rel="noopener noreferrer" class="text-nowrap"><i class="fa-brands fa-facebook me-1"></i><?= InputUtils::escapeHTML($per_Facebook) ?></a>
                     <?php endif; ?>
-                    <?php if (strlen($per_Twitter) > 0) : ?>
+                    <?php if ($per_Twitter !== '') : ?>
                     <a href="https://www.twitter.com/<?= InputUtils::escapeAttribute($per_Twitter) ?>" target="_blank" rel="noopener noreferrer" class="text-nowrap"><i class="fa-brands fa-x-twitter me-1"></i>@<?= InputUtils::escapeHTML($per_Twitter) ?></a>
                     <?php endif; ?>
-                    <?php if (strlen($per_LinkedIn) > 0) : ?>
+                    <?php if ($per_LinkedIn !== '') : ?>
                     <a href="https://www.linkedin.com/in/<?= InputUtils::escapeAttribute($per_LinkedIn) ?>" target="_blank" rel="noopener noreferrer" class="text-nowrap"><i class="fa-brands fa-linkedin me-1"></i><?= InputUtils::escapeHTML($per_LinkedIn) ?></a>
                     <?php endif; ?>
                 </div>
@@ -173,7 +173,7 @@ if ($person->isMale()) {
             <?php } ?>
             <button class="btn btn-ghost-secondary" id="printPerson" title="<?= gettext("Print") ?>"><i class="fa-solid fa-print me-1"></i><?= gettext("Print") ?></button>
             <button class="btn btn-ghost-success AddToCart" id="AddPersonToCart" data-cart-id="<?= $iPersonID ?>" data-cart-type="person" title="<?= gettext("Add to Cart") ?>"><i class="fa-solid fa-cart-plus me-1"></i><span class="cartActionDescription"><?= gettext("Cart") ?></span></button>
-            <?php if (AuthenticationManager::getCurrentUser()->isNotesEnabled()) { ?>
+            <?php if (AuthenticationManager::getCurrentUser()->canWriteNotes()) { ?>
             <button type="button" class="btn btn-ghost-info" data-open-note-person="<?= (int) $iPersonID ?>">
                 <i class="fa-solid fa-note-sticky me-1"></i><?= gettext("Add Note") ?>
             </button>

@@ -66,7 +66,7 @@ $app->group('/custom-links/api', function (RouteCollectorProxy $group) use ($plu
             $errors[] = gettext('Link address cannot contain HTML tags');
         }
 
-        if (!empty($errors)) {
+        if ($errors !== []) {
             return SlimUtils::renderJSON(
                 $response,
                 [

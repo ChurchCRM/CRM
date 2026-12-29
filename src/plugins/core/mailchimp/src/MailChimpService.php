@@ -225,9 +225,6 @@ class MailChimpService
         return false;
     }
 
-    /**
-     * Unsubscribe from all lists.
-     */
     public function unsubscribeFromAllLists(string $email): void
     {
         $lists = $this->getLists();

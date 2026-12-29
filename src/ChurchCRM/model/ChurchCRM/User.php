@@ -87,6 +87,21 @@ class User extends BaseUser
         return $this->can('system.admin');
     }
 
+    public function canExportPeople(): bool
+    {
+        return $this->can('export.people');
+    }
+
+    public function canExportPeopleLists(): bool
+    {
+        return (new AuthorizationService())->canExportPeopleLists($this);
+    }
+
+    public function canReadCommunicationLog(): bool
+    {
+        return $this->can('communication.log.read');
+    }
+
     public function isAddRecordsEnabled(): bool
     {
         return $this->can('people.create');
@@ -115,6 +130,12 @@ class User extends BaseUser
     public function isFinanceEnabled(): bool
     {
         return $this->can('finance.deposits.manage');
+    }
+
+    /** Finance settings, statement wording and the finance import. */
+    public function isManageFinanceSettingsEnabled(): bool
+    {
+        return $this->can('finance.settings.manage');
     }
 
     public function isManageFundraisersEnabled(): bool
@@ -278,10 +299,8 @@ class User extends BaseUser
     /**
      * Returns true if the current user may read private notes authored by other users.
      *
-     * Policy: admins may read any private note (full content visible in timeline,
-     * API). Non-admin users may only read their own private notes;
-     * that author-equality check is handled in Note::isVisibleTo(), so this method
-     * governs only the "read someone else's private note" case.
+     * Being an administrator is not enough: private notes need their own permission.
+     * Everyone reads the private notes they wrote; Note::isVisibleTo() handles that.
      *
      * $personId / $familyId are reserved for future ABAC extensions (e.g. a future
      * per-record delegate granted read access to specific private notes).
@@ -291,7 +310,12 @@ class User extends BaseUser
      */
     public function canReadPrivateNotes(?int $personId = null, ?int $familyId = null): bool
     {
-        return $this->isAdmin();
+        return $this->can('notes.private.read');
+    }
+
+    public function canWriteNotes(): bool
+    {
+        return $this->can('notes.create');
     }
 
     /**
@@ -303,7 +327,7 @@ class User extends BaseUser
      */
     public function canWriteNoteOnFamily(?int $familyId = null): bool
     {
-        return $this->can('notes.create');
+        return $this->canWriteNotes();
     }
 
     /**
@@ -986,7 +1010,7 @@ class User extends BaseUser
     public function userChangePassword($oldPassword, $newPassword): void
     {
         if (!$this->isPasswordValid($oldPassword)) {
-            throw new PasswordChangeException('Old', gettext('Incorrect password supplied for current user'));
+            throw new PasswordChangeException('Old', gettext('The current password you entered is not correct.'));
         }
 
         $this->validateNewPassword($newPassword);
@@ -1015,9 +1039,27 @@ class User extends BaseUser
             throw new PasswordChangeException('New', gettext('Your password choice is too obvious. Please choose something else.'));
         }
 
-        if (strlen($newPassword) < SystemConfig::getIntValue('iMinPasswordLength')) {
-            throw new PasswordChangeException('New', gettext('Your new password must be at least') . ' ' . SystemConfig::getIntValue('iMinPasswordLength') . ' ' . gettext('characters'));
+        if (mb_strlen($newPassword) < SystemConfig::getIntValue('iMinPasswordLength')) {
+            throw new PasswordChangeException('New', self::getPasswordLengthRule());
         }
+    }
+
+    public static function getPasswordLengthRule(): string
+    {
+        $minLength = SystemConfig::getIntValue('iMinPasswordLength');
+
+        return sprintf(ngettext('Passwords must be at least %s character long.', 'Passwords must be at least %s characters long.', $minLength), $minLength);
+    }
+
+    /** Every rule a new password has to meet, for display next to the field. */
+    public static function getPasswordRules(bool $replacesCurrentPassword): string
+    {
+        $rules = [self::getPasswordLengthRule(), gettext('Do not use your name or a common password.')];
+        if ($replacesCurrentPassword) {
+            $rules[] = gettext('Choose one that is clearly different from your current password.');
+        }
+
+        return implode(' ', $rules);
     }
 
     private function getIsPasswordPermissible($newPassword): bool

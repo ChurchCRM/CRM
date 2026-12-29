@@ -17,7 +17,9 @@ require dirname(__DIR__, 2) . '/bootstrap.php';
 function curl_init(string $url): object { return new \stdClass(); }
 function curl_setopt_array(object $handle, array $options): bool
 {
-    $GLOBALS['sentIds'][] = json_decode($options[CURLOPT_POSTFIELDS], true, 512, JSON_THROW_ON_ERROR)['distinct_id'];
+    $payload = json_decode($options[CURLOPT_POSTFIELDS], true, 512, JSON_THROW_ON_ERROR);
+    $GLOBALS['sentIds'][] = $payload['distinct_id'];
+    $GLOBALS['sentUuid'] = $payload['uuid'];
     return true;
 }
 function curl_exec(object $handle): string { return 'body'; }
@@ -117,6 +119,22 @@ foreach ($events as $name => $capture) {
         Assert::same([], $sent($capture), $name);
     }
 }
+
+// A second container of one install, or a server that lost its temp folder, repeats the same uuid, so PostHog keeps one.
+$uuids = [];
+foreach (['container-1', 'container-2'] as $container) {
+    $set('logDedupeDirectory', $temp . '/' . $container);
+    foreach ($events as $name => $capture) {
+        Assert::same(['install-b'], $sent($capture), $name);
+        $uuids[$container][$name] = $GLOBALS['sentUuid'];
+    }
+}
+Assert::same($uuids['container-1'], $uuids['container-2']);
+Assert::count(count($events), array_unique($uuids['container-1']));
+$adopt('install-a');
+$sent($events['heartbeat']);
+Assert::notSame($uuids['container-1']['heartbeat'], $GLOBALS['sentUuid'], 'another install has its own uuid');
+$adopt('install-b');
 
 // A new release reports an error the old one already reported today.
 $log = $events['log_error'];

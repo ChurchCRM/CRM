@@ -39,7 +39,7 @@ $db->exec('CREATE TABLE person_per (per_ID INTEGER PRIMARY KEY, per_fam_ID INTEG
 $db->exec('INSERT INTO person_per (per_ID, per_fam_ID) VALUES (7, 2)');
 $db->exec('CREATE TABLE finance_audit_faud (faud_ID INTEGER PRIMARY KEY AUTOINCREMENT, faud_Date TEXT NOT NULL, faud_ActorPerId INTEGER NOT NULL, faud_Action TEXT NOT NULL, faud_EntityType TEXT NOT NULL, faud_EntityId TEXT NOT NULL, faud_Before TEXT, faud_After TEXT)');
 $db->exec('CREATE TABLE family_fam (fam_ID INTEGER PRIMARY KEY, fam_Name TEXT, fam_Envelope INTEGER DEFAULT NULL, fam_ExternalID TEXT DEFAULT NULL, fam_DateDeactivated TEXT DEFAULT NULL, import_batch_id INTEGER DEFAULT NULL)');
-$db->exec('CREATE TABLE group_grp (grp_ID INTEGER PRIMARY KEY, grp_Type INTEGER DEFAULT NULL, import_batch_id INTEGER DEFAULT NULL)');
+$db->exec('CREATE TABLE group_grp (grp_ID INTEGER PRIMARY KEY, grp_Type INTEGER DEFAULT NULL, grp_RoleListID INTEGER, grp_DefaultRole INTEGER, grp_Name TEXT, grp_Description TEXT, grp_hasSpecialProps INTEGER, grp_active INTEGER, grp_include_email_export INTEGER, grp_ministry_id INTEGER, import_batch_id INTEGER DEFAULT NULL)');
 $db->exec('CREATE TABLE list_lst (lst_ID INTEGER, lst_OptionID INTEGER, lst_OptionName TEXT, import_batch_id INTEGER DEFAULT NULL)');
 $db->exec('CREATE TABLE person2group2role_p2g2r (p2g2r_per_ID INTEGER, p2g2r_grp_ID INTEGER, import_batch_id INTEGER DEFAULT NULL)');
 $db->exec('CREATE TABLE record2property_r2p (r2p_record_ID INTEGER, r2p_pro_ID INTEGER, import_batch_id INTEGER DEFAULT NULL)');
@@ -50,6 +50,7 @@ $db->exec('CREATE TABLE pledge_plg (plg_plgID INTEGER PRIMARY KEY, plg_PledgeOrP
 $user = new class extends User {
     public function isFinanceEnabled(): bool { return true; }
     public function isAdmin(): bool { return true; }
+    public function isManageFinanceSettingsEnabled(): bool { return true; }
 };
 $user->setPersonId(7);
 $token = CSRFUtils::generateToken();

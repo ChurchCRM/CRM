@@ -207,7 +207,7 @@ function initializeSelfRegister() {
         },
       };
 
-      $.extend(dataTableConfig, window.CRM.plugin.dataTable);
+      $.extend(dataTableConfig, window.CRM.plugin.peopleDataTable);
       $("#selfRegistrations").DataTable(dataTableConfig);
       $("#bulkBar").toggleClass("d-none", !canApprove);
     })
