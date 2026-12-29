@@ -364,6 +364,16 @@ class TelemetryService
     /** Segments of a missing page's path that are kept; deeper ones are dropped. */
     private const int NOT_FOUND_MAX_SEGMENTS = 6;
 
+    /**
+     * The only path segments a missing page's path keeps as they are: the app's own route folders. Anything else
+     * (a surname, a phone number, a record name) becomes {other}, so a church's data cannot reach telemetry.
+     */
+    private const array NOT_FOUND_KNOWN_SEGMENTS = [
+        'account', 'admin', 'api', 'cli', 'errors', 'event', 'external', 'finance', 'fundraiser', 'groups',
+        'kiosk', 'locale', 'locations', 'logs', 'ministries', 'people', 'plugins', 'portal', 'session', 'setup',
+        'skin', 'templates', 'v2',
+    ];
+
     /** Fixed codes only: a free-text reason could carry details of a church's installation. */
     private const array INSTALL_FAILURE_REASONS = [
         'schema_import_failed',
@@ -438,6 +448,12 @@ class TelemetryService
             if ($installId === null) {
                 return;
             }
+            // Slots are claimed in order, so the last one exists only once the whole day's budget is spent. Checking
+            // it first stops a flood of new paths from creating a marker and a directory scan on every request.
+            if (self::claimedToday($installId, 'page_not_found|budget|' . (self::NOT_FOUND_DAILY_CAP - 1))) {
+                return;
+            }
+
             $path = self::cleanNotFoundPath($rawPath);
             $refererHost = strtolower((string) parse_url($referer, PHP_URL_HOST));
             $serverHost = strtolower(explode(':', (string) ($_SERVER['HTTP_HOST'] ?? ''), 2)[0]);
@@ -472,7 +488,7 @@ class TelemetryService
 
     /**
      * A request path made safe to send: no scheme, host, query string or fragment; a number becomes {id}; any
-     * segment that is not a plain lowercase page name becomes {other}. At most six segments are kept.
+     * segment that is not one of the app's own route folders becomes {other}. At most six segments are kept.
      */
     public static function cleanNotFoundPath(string $rawPath): string
     {
@@ -483,7 +499,7 @@ class TelemetryService
         foreach (array_slice($segments, 0, self::NOT_FOUND_MAX_SEGMENTS) as $segment) {
             $clean[] = match (true) {
                 ctype_digit($segment) => '{id}',
-                preg_match('/^[a-z0-9_-]{1,40}(\.php)?$/', $segment) === 1 => $segment,
+                in_array($segment, self::NOT_FOUND_KNOWN_SEGMENTS, true) => $segment,
                 default => '{other}',
             };
         }
@@ -923,13 +939,37 @@ class TelemetryService
      * send succeeds, so a failed send is tried again after an hour, and a new release starts afresh.
      * When no file can be made, nothing is sent.
      */
-    private static function claimToday(string $installId, string $key): ?string
+    /** Whether today's marker for this key already exists, without claiming it. */
+    private static function claimedToday(string $installId, string $key): bool
     {
-        $name = sha1(implode('|', [gmdate('Y-m-d'), $installId, VersionUtils::getInstalledVersion(), $key]));
-        $directories = [
+        $name = self::markerName($installId, $key);
+        foreach (self::markerDirectories() as $directory) {
+            if (@file_exists($directory . '/' . $name)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** @return list<string> */
+    private static function markerDirectories(): array
+    {
+        return [
             self::$logDedupeDirectory ??= sys_get_temp_dir() . '/churchcrm-telemetry',
             self::$fallbackMarkerDirectory ??= dirname(__DIR__, 2) . '/Include/cache/telemetry',
         ];
+    }
+
+    private static function markerName(string $installId, string $key): string
+    {
+        return sha1(implode('|', [gmdate('Y-m-d'), $installId, VersionUtils::getInstalledVersion(), $key]));
+    }
+
+    private static function claimToday(string $installId, string $key): ?string
+    {
+        $name = self::markerName($installId, $key);
+        $directories = self::markerDirectories();
         foreach ($directories as $directory) {
             $marker = $directory . '/' . $name;
             if (@file_exists($marker)) {

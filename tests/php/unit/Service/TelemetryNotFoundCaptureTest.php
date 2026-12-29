@@ -60,12 +60,16 @@ $notFound = static function (string $path, string $referer = ''): array {
 $first = $notFound('/old-page?email=maria@example.com&id=9', 'https://evil.example.net/phish');
 Assert::count(1, $first);
 Assert::same('page_not_found', $first[0]['event']);
-Assert::same('/old-page', $first[0]['properties']['path']);
+Assert::same('/{other}', $first[0]['properties']['path']);
 Assert::false($first[0]['properties']['from_same_install']);
 $serialized = json_encode($first, JSON_THROW_ON_ERROR);
 Assert::notContains('maria', $serialized);
 Assert::notContains('example.net', $serialized);
 Assert::notContains('id=9', $serialized);
+
+// Names of people and phone numbers in a path never reach telemetry: only the app's own route folders are kept.
+Assert::same('/people/{other}/{other}', TelemetryService::cleanNotFoundPath('/people/smith/555-123-4567'));
+Assert::same('/people/{id}', TelemetryService::cleanNotFoundPath('/people/12'));
 
 // The same cleaned path with the same referrer flag is not sent again on the same day.
 Assert::count(0, $notFound('/old-page?other=1', 'https://elsewhere.example.com/'));
@@ -76,8 +80,12 @@ Assert::count(1, $same);
 Assert::true($same[0]['properties']['from_same_install']);
 
 // The daily cap: 50 events per install and day, however many distinct paths are requested.
-for ($i = 1; $i <= 100; $i++) {
-    $notFound('/page-' . $i);
+// Paths are only distinct when their folders are known ones, so pair them up: 100 distinct cleaned paths.
+$folders = ['account', 'admin', 'api', 'cli', 'errors', 'event', 'external', 'finance', 'fundraiser', 'groups'];
+foreach ($folders as $first) {
+    foreach ($folders as $second) {
+        $notFound('/' . $first . '/' . $second);
+    }
 }
 Assert::same(50, $GLOBALS['sendsToday']);
-Assert::count(0, $notFound('/page-after-cap'));
+Assert::count(0, $notFound('/kiosk/setup'));
