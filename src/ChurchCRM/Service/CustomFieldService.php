@@ -3,6 +3,7 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Exceptions\CreateRefusedException;
 use ChurchCRM\model\ChurchCRM\FamilyCustom;
 use ChurchCRM\model\ChurchCRM\FamilyCustomMaster;
 use ChurchCRM\model\ChurchCRM\FamilyCustomMasterQuery;
@@ -113,35 +114,79 @@ class CustomFieldService
 
     /**
      * Checks the create wizards' custom field input (dates in ISO) against the person or
-     * family fields the user may see. Fields the user may not see are dropped.
+     * family fields the user may see. A value that cannot be saved as entered is an error,
+     * including one for a field restricted or deleted since the form opened.
      *
      * @param 'person'|'family' $scope
      * @return array{values: array<string, string>, errors: array<string, string>} both keyed by field id
      */
     public function checkCreateValues(string $scope, array $raw): array
     {
-        $fields = $scope === 'person' ? $this->getVisiblePersonFields() : $this->getVisibleFamilyFields();
+        $types = [];
+        foreach ($scope === 'person' ? PersonCustomMasterQuery::create()->find() : FamilyCustomMasterQuery::create()->find() as $field) {
+            $types[$field instanceof PersonCustomMaster ? $field->getId() : $field->getField()] = (int) $field->getTypeId();
+        }
+        $visible = [];
+        foreach ($scope === 'person' ? $this->getVisiblePersonFields() : $this->getVisibleFamilyFields() as $field) {
+            $visible[$field instanceof PersonCustomMaster ? $field->getId() : $field->getField()] = true;
+        }
+
         $values = [];
         $errors = [];
-        foreach ($fields as $field) {
-            $fieldId = $field instanceof PersonCustomMaster ? $field->getId() : $field->getField();
-            if (!array_key_exists($fieldId, $raw)) {
+        foreach ($raw as $fieldId => $rawValue) {
+            if ($rawValue === null) {
                 continue;
             }
-            $value = CustomFieldUtils::cleanInput($raw[$fieldId]);
-            if ((int) $field->getTypeId() === 2) {
+            if (!is_string($rawValue)) {
+                $errors[$fieldId] = gettext('Invalid value');
+                continue;
+            }
+            $value = CustomFieldUtils::cleanInput($rawValue);
+            $type = $types[$fieldId] ?? 0;
+            // What an untouched select sends; anything else was entered by someone.
+            $entered = !in_array($value, ['', '0', 'none'], true);
+            if (!isset($visible[$fieldId])) {
+                if ($value !== '' && CustomFieldUtils::toColumnValue($type, $value) !== null) {
+                    $errors[$fieldId] = gettext('This custom field can no longer be saved. Reload the page and try again.');
+                }
+                continue;
+            }
+            if ($type === 2) {
                 if ($value !== '' && DateTimeUtils::parseIsoDate($value) === '') {
                     $errors[$fieldId] = gettext('Not a valid date');
                     continue;
                 }
-            } elseif (!CustomFieldUtils::validate($field->getTypeId(), $value, $fieldId, $errors)) {
+            } elseif (!CustomFieldUtils::validate($type, $value, $fieldId, $errors)) {
                 continue;
             }
             unset($errors[$fieldId]);
+            if ($entered && CustomFieldUtils::toColumnValue($type, $value) === null) {
+                $errors[$fieldId] = gettext('Invalid value');
+                continue;
+            }
             $values[$fieldId] = $value;
         }
 
         return ['values' => $values, 'errors' => $errors];
+    }
+
+    /**
+     * Saves values checked by {@see checkCreateValues()}, refusing the create when the writer
+     * leaves an entered value out because access changed in between.
+     *
+     * @param 'person'|'family' $scope
+     * @param array<string, string> $values
+     *
+     * @throws CreateRefusedException
+     */
+    public function saveCreateValues(string $scope, int $recordId, array $values): void
+    {
+        $written = $scope === 'person' ? $this->savePersonValues($recordId, $values) : $this->saveFamilyValues($recordId, $values);
+        foreach ($values as $fieldId => $value) {
+            if ($value !== '' && !in_array($fieldId, $written, true)) {
+                throw new CreateRefusedException('customFields.' . $fieldId, gettext('This custom field can no longer be saved. Reload the page and try again.'));
+            }
+        }
     }
 
     /**
@@ -364,8 +409,10 @@ class CustomFieldService
      * Every other column keeps its stored value.
      *
      * @param array<string, string> $submitted field id (c1, c2, ...) => cleaned form value
+     *
+     * @return list<string> the field ids written
      */
-    public function savePersonValues(int $personId, array $submitted): void
+    public function savePersonValues(int $personId, array $submitted): array
     {
         $values = [];
         foreach ($this->getVisiblePersonFields() as $field) {
@@ -375,7 +422,7 @@ class CustomFieldService
             }
         }
         if ($values === []) {
-            return;
+            return [];
         }
 
         $con = Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME);
@@ -388,6 +435,8 @@ class CustomFieldService
             }
             $this->updateColumns('person_custom', 'per_ID', $personId, $values, $con);
         });
+
+        return array_keys($values);
     }
 
     /**
@@ -542,8 +591,10 @@ class CustomFieldService
      * Every other column keeps its stored value.
      *
      * @param array<string, string> $submitted field id (c1, c2, ...) => cleaned form value
+     *
+     * @return list<string> the field ids written
      */
-    public function saveFamilyValues(int $familyId, array $submitted): void
+    public function saveFamilyValues(int $familyId, array $submitted): array
     {
         $values = [];
         foreach ($this->getVisibleFamilyFields() as $field) {
@@ -570,6 +621,8 @@ class CustomFieldService
             $con->rollBack();
             throw $e;
         }
+
+        return array_keys($values);
     }
 
     /**

@@ -3,6 +3,7 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\dto\Cart;
+use ChurchCRM\Exceptions\CreateRefusedException;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\Map\FamilyTableMap;
 use ChurchCRM\model\ChurchCRM\Note;
@@ -21,7 +22,7 @@ use Propel\Runtime\Propel;
  *   family:       name, homePhone, weddingDate (ISO), externalId, sendNewsletter, address1, address2,
  *                 city, state, zip, country, secondAddress {address1, address2, city, state, zip, country, isMailing}
  *   members:      [{firstName, middleName, lastName, suffix, roleId, gender, birthDate (ISO), hideAge,
- *                 classificationId, gradeId, email, cellPhone, groups: [{groupId, roleId}]}]
+ *                 classificationId, gradeId, email, cellPhone, groups: [{groupId, roleId, roleName}]}]
  *   properties:   [{propertyId, value}]
  *   customFields: {c1: value, ...}
  *   note:         {text, private}
@@ -44,14 +45,16 @@ final class FamilyCreateService
     }
 
     /**
-     * @throws \InvalidArgumentException when validate() reports errors for the input
+     * @throws CreateRefusedException when anything entered cannot be saved as reviewed
      */
     public function create(array $input, User $user): Family
     {
         $this->errors = [];
         $data = $this->normalize($input, $user);
         if ($this->errors !== []) {
-            throw new \InvalidArgumentException(implode(' ', $this->errors));
+            $path = (string) array_key_first($this->errors);
+
+            throw new CreateRefusedException($path, $this->errors[$path]);
         }
 
         $connection = Propel::getWriteConnection(FamilyTableMap::DATABASE_NAME);
@@ -61,7 +64,7 @@ final class FamilyCreateService
             $personCreate = new PersonCreateService();
             $people = [];
             foreach ($data['members'] as $memberData) {
-                $people[] = $personCreate->savePerson($memberData, (int) $family->getId(), $user, $connection);
+                $people[] = $personCreate->savePerson($memberData, (int) $family->getId(), 'members.', $user, $connection);
             }
 
             foreach ($data['properties'] as [$propertyId, $value]) {
@@ -72,7 +75,7 @@ final class FamilyCreateService
                     ->save($connection);
             }
 
-            (new CustomFieldService())->saveFamilyValues((int) $family->getId(), $data['customFields']);
+            (new CustomFieldService())->saveCreateValues('family', (int) $family->getId(), $data['customFields']);
 
             if ($data['note'] !== null) {
                 $note = (new Note())

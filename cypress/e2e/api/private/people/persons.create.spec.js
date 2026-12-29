@@ -43,6 +43,19 @@ describe("POST /api/persons (Add Person wizard)", () => {
         cy.makePrivateAdminAPICall("GET", `/api/persons/search/${firstName}`, null, 200).its("body").should("be.empty");
     });
 
+    it("refuses a create rather than dropping a value or changing a group role", () => {
+        const firstName = `Annrefused${suffix}`;
+        const person = { firstName, lastName: "Wizard" };
+        const refused = (payload, path) =>
+            cy.makePrivateAdminAPICall("POST", "/api/persons", payload, 400).its("body.errors").should("have.property", path);
+
+        // A field that is not there to save, as after it is deleted with the wizard open.
+        refused({ person, customFields: { c99999: "entered" } }, "customFields.c99999");
+        refused({ person, customFields: { c1: 42 } }, "customFields.c1");
+        refused({ person: { ...person, groups: [{ groupId, roleId: 1, roleName: "Replaced role" }] } }, "person.groups");
+        cy.makePrivateAdminAPICall("GET", `/api/persons/search/${firstName}`, null, 200).its("body").should("be.empty");
+    });
+
     it("creates a person in a family with the family's last name, a classification and a group role", () => {
         const firstName = `Wizkid${suffix}`;
         cy.makePrivateAdminAPICall("GET", "/api/family/1", null, 200).then(({ body: family }) => {

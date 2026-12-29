@@ -2,6 +2,7 @@
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\Exceptions\CreateRefusedException;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
@@ -641,7 +642,8 @@ $app->get('/people/emails', function (Request $request, Response $response): Res
  *                 @OA\Property(property="gradeId", type="integer", nullable=true),
  *                 @OA\Property(property="groups", type="array", @OA\Items(type="object",
  *                     @OA\Property(property="groupId", type="integer"),
- *                     @OA\Property(property="roleId", type="integer")
+ *                     @OA\Property(property="roleId", type="integer", description="Omit or 0 for the default role"),
+ *                     @OA\Property(property="roleName", type="string", description="The role name shown to the user; refused if roleId now names another role")
  *                 ))
  *             ),
  *             @OA\Property(property="customFields", type="object")
@@ -675,8 +677,8 @@ function createPersonAPI(Request $request, Response $response, array $args): Res
 
     try {
         $person = $service->create($input, $user);
-    } catch (\InvalidArgumentException $e) {
-        return SlimUtils::renderErrorJSON($response, gettext('Please correct the highlighted fields.'), ['errors' => ['person.familyId' => $e->getMessage()]], 400);
+    } catch (CreateRefusedException $e) {
+        return SlimUtils::renderErrorJSON($response, gettext('Please correct the highlighted fields.'), ['errors' => [$e->path => $e->getMessage()]], 400);
     }
 
     return SlimUtils::renderJSON($response, ['person' => ['id' => (int) $person->getId(), 'url' => $person->getViewURI()]], 201);

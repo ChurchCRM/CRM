@@ -297,7 +297,11 @@ class PersonWizard {
         roleId: Number(this.select("roleId").value),
         classificationId: Number(this.select("classificationId").value),
         gradeId: Number(this.select("gradeId").value) || null,
-        groups: Array.from(this.groups, ([groupId, roleId]) => ({ groupId, roleId })),
+        groups: Array.from(this.groups, ([groupId, roleId]) => ({
+          groupId,
+          roleId,
+          roleName: optionName(this.config.groups.find((g) => g.id === groupId)?.roles ?? [], roleId) || undefined,
+        })),
       },
       customFields: this.customFields.values(),
     };

@@ -2,7 +2,9 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\Exceptions\CreateRefusedException;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\Group;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
@@ -23,7 +25,8 @@ use Propel\Runtime\Propel;
  *
  * Input is the Add Person wizard's JSON shape:
  *   person:       firstName, middleName, lastName, suffix, gender, birthDate (ISO), hideAge, email,
- *                 cellPhone, homePhone, familyId, roleId, classificationId, gradeId, groups: [{groupId, roleId}]
+ *                 cellPhone, homePhone, familyId, roleId, classificationId, gradeId,
+ *                 groups: [{groupId, roleId, roleName}]
  *   customFields: {c1: value, ...}
  */
 final class PersonCreateService
@@ -40,13 +43,15 @@ final class PersonCreateService
     }
 
     /**
-     * @throws \InvalidArgumentException when validate() reports errors for the input, or the family is gone
+     * @throws CreateRefusedException when anything entered cannot be saved as reviewed
      */
     public function create(array $input, User $user): Person
     {
         [$data, $errors] = $this->normalize($input, $user);
         if ($errors !== []) {
-            throw new \InvalidArgumentException(implode(' ', $errors));
+            $path = (string) array_key_first($errors);
+
+            throw new CreateRefusedException($path, $errors[$path]);
         }
 
         $connection = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
@@ -56,11 +61,11 @@ final class PersonCreateService
             if ($familyId > 0) {
                 PersonDeletionService::lockFamily($familyId, $connection);
                 if (!FamilyQuery::create()->filterById($familyId)->exists($connection)) {
-                    throw new \InvalidArgumentException(gettext('That family no longer exists. Choose a family and try again.'));
+                    throw new CreateRefusedException('person.familyId', gettext('That family no longer exists. Choose a family and try again.'));
                 }
             }
-            $person = $this->savePerson($data['person'], $familyId, $user, $connection);
-            (new CustomFieldService())->savePersonValues((int) $person->getId(), $data['customFields']);
+            $person = $this->savePerson($data['person'], $familyId, 'person.', $user, $connection);
+            (new CustomFieldService())->saveCreateValues('person', (int) $person->getId(), $data['customFields']);
             $connection->commit();
         } catch (\Throwable $e) {
             $connection->rollBack();
@@ -147,14 +152,14 @@ final class PersonCreateService
                 $errors[$path . 'groups'] = gettext('Group not found');
                 continue;
             }
+            // 0 is the group's default role, read when the membership is saved.
             $roleId = (int) ($rawGroup['roleId'] ?? 0);
-            if ($roleId === 0) {
-                $roleId = (int) $group->getDefaultRole();
-            } elseif (!$this->isListOption((int) $group->getRoleListId(), $roleId)) {
+            if ($roleId !== 0 && !$this->isListOption((int) $group->getRoleListId(), $roleId)) {
                 $errors[$path . 'groups'] = gettext('Invalid group role');
                 continue;
             }
-            $person['groups'][] = [$group, $roleId];
+            $roleName = $rawGroup['roleName'] ?? null;
+            $person['groups'][] = [$group, $roleId, is_string($roleName) ? $roleName : null];
         }
 
         return $person;
@@ -166,8 +171,10 @@ final class PersonCreateService
      * caller passes the person to {@see announceCreated()} after its commit.
      *
      * @param array<string, mixed> $data
+     *
+     * @throws CreateRefusedException
      */
-    public function savePerson(array $data, int $familyId, User $user, ConnectionInterface $connection): Person
+    public function savePerson(array $data, int $familyId, string $path, User $user, ConnectionInterface $connection): Person
     {
         $person = (new Person())
             ->setFirstName($data['firstName'])
@@ -194,7 +201,8 @@ final class PersonCreateService
         (new PersonCustom())->setPerId($person->getId())->save($connection);
 
         $groupService = new GroupService();
-        foreach ($data['groups'] as [$group, $roleId]) {
+        foreach ($data['groups'] as [$group, $roleId, $roleName]) {
+            $roleId = $this->lockGroupRole($group, $roleId, $roleName, $path . 'groups', $connection);
             $groupService->addMembership($group, (int) $person->getId(), $roleId, $connection);
         }
 
@@ -248,6 +256,34 @@ final class PersonCreateService
                 LoggerUtils::getAppLogger()->warning('New person notification email failed', ['exception' => $e]);
             }
         }
+    }
+
+    /**
+     * The role to store, read while the group row is locked so deleteGroupRole() cannot run
+     * until this transaction ends. A role id is reused after its role is deleted, so the name
+     * the user reviewed tells a replacement apart. The reads select columns because a model
+     * object would come back from Propel's instance pool.
+     */
+    private function lockGroupRole(Group $group, int $roleId, ?string $roleName, string $path, ConnectionInterface $connection): int
+    {
+        $defaultRoleId = GroupQuery::create()->filterById($group->getId())->select(['DefaultRole'])->lockForUpdate()->findOne($connection);
+        if ($defaultRoleId === null) {
+            throw new CreateRefusedException($path, gettext('Group not found'));
+        }
+        if ($roleId === 0) {
+            return (int) $defaultRoleId;
+        }
+        $currentName = ListOptionQuery::create()
+            ->filterById($group->getRoleListId())
+            ->filterByOptionId($roleId)
+            ->select(['OptionName'])
+            ->lockForUpdate()
+            ->findOne($connection);
+        if ($currentName === null || ($roleName !== null && $roleName !== $currentName)) {
+            throw new CreateRefusedException($path, gettext('The group role you chose has changed. Reload the page and choose it again.'));
+        }
+
+        return $roleId;
     }
 
     private function isListOption(int $listId, int $optionId): bool

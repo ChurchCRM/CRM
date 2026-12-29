@@ -424,7 +424,13 @@ class FamilyWizard {
         gradeId: Number(this.memberInput(member, "gradeId").value) || null,
         email: this.memberInput(member, "email").value.trim(),
         cellPhone: this.memberInput(member, "cellPhone").value.trim(),
-        groups: this.memberName(member) ? Array.from(member.groups, ([groupId, roleId]) => ({ groupId, roleId })) : [],
+        groups: this.memberName(member)
+          ? Array.from(member.groups, ([groupId, roleId]) => ({
+              groupId,
+              roleId,
+              roleName: optionName(this.config.groups.find((g) => g.id === groupId)?.roles ?? [], roleId) || undefined,
+            }))
+          : [],
       })),
       properties: this.selectedProperties().map(({ propertyId, value }) => ({ propertyId, value })),
       customFields: this.customFields.values(),
