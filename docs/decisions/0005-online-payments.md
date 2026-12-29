@@ -4,6 +4,7 @@
 > A core gateway contract with Stripe, PayPal and BTCPay Server as core plugins. Members give once or on a schedule from the Member Portal, and visitors give from a public page, through hosted checkout, so no card data reaches ChurchCRM. Every gift lands once in the existing `pledge_plg` / `deposit_dep` tables. This RFC depends on [RFC 0004](0004-portal-giving-pledges.md) for per-person credit, the shared finance fixes and the portal Giving page; a payment can optionally fulfil a pledge from it. Five decisions are open for maintainers (below). No release is committed and no implementation issues are filed until the direction is accepted.
 
 **Status:** Accepted (maintainer decision, 2026-12-28); no release commitment.  
+**Discussion:** [#10641](https://github.com/ChurchCRM/CRM/discussions/10641), [#10642](https://github.com/ChurchCRM/CRM/discussions/10642)  
 **Audience:** Workflow feature — community feedback via its Feature Proposal discussion.
 **Date:** 2026-10-17  
 **Owner:** @cwhorton  

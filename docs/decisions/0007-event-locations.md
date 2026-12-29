@@ -3,7 +3,8 @@
 > **BLUF**
 > When someone creates an event, they pick a place from the shared list in [RFC 0006](0006-places.md). Worship at North can start in the Sanctuary while the potluck at North starts in the Hall. Members see the place name. The street address follows the flag on that place. A link stays inside ChurchCRM. This RFC starts after the place list exists. It does not build that list.
 
-**Status:** Shipped in part: the slice in §6 is in 7.9.0. Accepted Dec 7, 2026.
+**Status:** Shipped in part: the slice in §6 is in 7.9.0. Accepted Dec 7, 2026.  
+**Discussion:** [#11651](https://github.com/ChurchCRM/CRM/discussions/11651)  
 **Audience:** Workflow feature — community feedback via its Feature Proposal discussion.
 **Date:** 2026-10-23
 **Owner:** George Dawoud
