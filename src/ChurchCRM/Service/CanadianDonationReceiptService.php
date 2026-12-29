@@ -827,7 +827,7 @@ class CanadianDonationReceiptService
             fputcsv($csv, array_map($cell, [
                 $receipt->getSerial(), $receipt->getYear(), $receipt->getFamId(), $receipt->getDonorName(), $receipt->getKind(), $receipt->getOrigin(),
                 $receipt->getRevision(), $receipt->getState(), $receipt->getIssueDate('Y-m-d'), $receipt->getGrossCents(), $receipt->getEligibleCents(),
-                $serials[$receipt->getReplacesId()] ?? '', $receipt->getCancelReason(), $receipt->getPdfRef(), $receipt->getPdfSha256(),
+                $serials[$receipt->getReplacesId() ?? 0] ?? '', $receipt->getCancelReason(), $receipt->getPdfRef(), $receipt->getPdfSha256(),
             ]), ',', '"', '');
             if ($receipt->hasRetainedOriginal()) {
                 $copy = $staging . '/' . $receipt->getId() . '.pdf';
@@ -846,7 +846,7 @@ class CanadianDonationReceiptService
         $events = fopen('php://temp', 'w+');
         fputcsv($events, ['id', 'receipt', 'year', 'date', 'actor', 'action', 'detail', 'data'], ',', '"', '');
         foreach ($rows['events'] as $event) {
-            fputcsv($events, array_map($cell, [$event->getId(), $serials[$event->getReceiptId()] ?? '', $event->getYear(), $event->getDate('Y-m-d H:i:s'), $event->getActorPerId(), $event->getAction(), self::eventText($event), $event->getDetail()]), ',', '"', '');
+            fputcsv($events, array_map($cell, [$event->getId(), $serials[$event->getReceiptId() ?? 0] ?? '', $event->getYear(), $event->getDate('Y-m-d H:i:s'), $event->getActorPerId(), $event->getAction(), self::eventText($event), $event->getDetail()]), ',', '"', '');
         }
         rewind($events);
         $add($zip->addFromString('events.csv', (string) stream_get_contents($events)));
