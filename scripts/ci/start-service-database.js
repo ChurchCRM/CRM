@@ -26,16 +26,14 @@ function engineOf(image) {
     throw new Error(`${usage()}; ${image} is not a mysql or mariadb image`);
 }
 
-// A throwaway CI database needs no binary log, doublewrite buffer,
-// per-table tablespaces, or flush to disk on every commit. MySQL 8's
-// transactional data dictionary also writes redo log records for every
-// CREATE TABLE and ALTER TABLE, so startServiceDatabase disables InnoDB redo
-// logging on MySQL after startup.
+// A throwaway CI database needs no binary log, doublewrite buffer, or flush to
+// disk on every commit. MySQL 8's transactional data dictionary also writes
+// redo log records for every CREATE TABLE and ALTER TABLE, so
+// startServiceDatabase disables InnoDB redo logging on MySQL after startup.
 const SERVER_FLAGS = [
     '--skip-log-bin',
     '--innodb-flush-log-at-trx-commit=0',
     '--innodb-doublewrite=0',
-    '--innodb-file-per-table=0',
 ];
 
 function containerArgs(image) {
