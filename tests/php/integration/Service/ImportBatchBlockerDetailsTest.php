@@ -127,6 +127,9 @@ try {
     $db->exec("INSERT INTO list_lst (lst_ID, lst_OptionID, lst_OptionName, import_batch_id) VALUES (130, 1, 'Alto', 9)");
     $db->exec("INSERT INTO group_grp (grp_ID, grp_Name, grp_RoleListID) VALUES (61, 'Ushers', 130)");
 
+    $db->exec("INSERT INTO import_batch (id, source_file, created_at) VALUES (10, 'later-groups.csv', NOW())");
+    $db->exec("UPDATE group_grp SET import_batch_id = 10 WHERE grp_ID = 61");
+
     $groups = static function (): array {
         $found = [];
         foreach ((new ImportBatchService())->verification(9)['blockers']['records'] as $blocker) {
@@ -147,6 +150,7 @@ try {
     Assert::count(1, $found['event types linked to these groups']['items']);
     Assert::count(1, $found['volunteer teams for these groups']['items']);
     Assert::count(1, $found['groups that use these roles']['items']);
+    Assert::count(1, (new ImportBatchService())->verification(9)['blockers']['batches']);
 
     // The list stops at 50 records and still reports how many there are.
     foreach (range(100, 150) as $eventId) {
@@ -169,6 +173,8 @@ try {
     $found = $groups();
     $assertHidden($found['volunteer teams for these groups'], 'access to these ministries');
     $assertHidden($found['groups that use these roles'], 'Manage Groups permission');
+    // Nor which import holds that group.
+    Assert::same([], (new ImportBatchService())->verification(9)['blockers']['batches']);
 
     // If the details cannot be loaded, each kind of blocker is still listed.
     $provider->user = null;

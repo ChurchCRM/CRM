@@ -631,19 +631,19 @@ final class ImportBatchService
             $withheld = 0;
             $exists = false;
             foreach ($check['queries']() as $query) {
-                // Naming the batch that holds a gift would disclose the gift.
-                if ($check['fromImports'] && ($type !== 'gift' || $canSeeGiving)) {
+                if (isset($denied[$type])) {
+                    $exists = $exists || $query->exists($connection);
+
+                    continue;
+                }
+                // A batch link says what the batch holds, so only records this user may see name one.
+                if ($check['fromImports']) {
                     foreach ((clone $query)->select(['ImportBatchId'])->distinct()->find($connection) as $value) {
                         $batchId = (int) (is_array($value) ? $value['ImportBatchId'] : $value);
                         if ($batchId > 0) {
                             $batchIds[$batchId] = $batchId;
                         }
                     }
-                }
-                if (isset($denied[$type])) {
-                    $exists = $exists || $query->exists($connection);
-
-                    continue;
                 }
                 if (isset($identity[$type])) {
                     $column = $identity[$type];
