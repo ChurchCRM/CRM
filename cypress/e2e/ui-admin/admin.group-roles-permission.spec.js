@@ -114,3 +114,98 @@ describe("Who can open the Group Member Roles Editor", () => {
         openEditor(false);
     });
 });
+
+// Saving and deleting a group role through the editor, as a login that holds only Groups: Member Roles.
+// The group starts with Member (1, the default), Leader (2) and Helper (3), one seeded person in each.
+describe("Editing group roles with only Groups: Member Roles", () => {
+    const people = { member: 2, leader: 3, helper: 4 };
+    const roleIds = { Member: 1, Leader: 2, Helper: 3 };
+    let groupId;
+    let roleListId;
+    const groupName = `Cy group roles ${Date.now()}`;
+
+    const groupApi = (method, path, body, status) =>
+        cy.makePrivateAdminAPICall(method, `/api/groups/${groupId}${path}`, body, status);
+
+    const editorRow = (roleId) => cy.get(`#optionsTable tbody tr[data-option-id="${roleId}"]`);
+
+    const openGroupInEditor = () => {
+        cy.setupPersonaSession(STAFF);
+        cy.visit(EDITOR);
+        cy.get("#groupRolesGroup").select(groupName);
+        cy.location("search").should("contain", `ListID=${roleListId}`);
+        cy.get("#groupRolesGroup option:selected").should("have.text", groupName);
+    };
+
+    const roleNamesInOrder = () =>
+        cy.get("#optionsTable tbody tr .option-name-input").then(($inputs) => $inputs.map((_, input) => input.value).get());
+
+    before(() => {
+        giveCustomRole("groups.roles");
+        cy.setupAdminSession({ forceLogin: true });
+        cy.makePrivateAdminAPICall("POST", "/api/groups/", { groupName }, 200).then((resp) => {
+            groupId = resp.body.Id;
+            roleListId = resp.body.RoleListId;
+            groupApi("POST", "/roles", { roleName: "Leader" }, 200);
+            groupApi("POST", "/roles", { roleName: "Helper" }, 200);
+            groupApi("POST", `/addperson/${people.member}`, { RoleID: roleIds.Member }, 200);
+            groupApi("POST", `/addperson/${people.leader}`, { RoleID: roleIds.Leader }, 200);
+            groupApi("POST", `/addperson/${people.helper}`, { RoleID: roleIds.Helper }, 200);
+        });
+    });
+
+    after(() => {
+        if (groupId) {
+            cy.setupAdminSession({ forceLogin: true });
+            cy.makePrivateAdminAPICall("DELETE", `/api/groups/${groupId}`, null, [200, 404]);
+        }
+        removeRole();
+    });
+
+    it("picks the group and saves a renamed role", () => {
+        openGroupInEditor();
+        roleNamesInOrder().should("deep.equal", ["Member", "Leader", "Helper"]);
+
+        editorRow(roleIds.Helper).find(".option-name-input").clear().type("Helper renamed");
+        cy.intercept("PATCH", `**/admin/api/options/${roleListId}/${roleIds.Helper}`).as("saveRole");
+        cy.get("#saveChangesBtn").click();
+        cy.wait("@saveRole").its("response.statusCode").should("eq", 200);
+
+        cy.reload();
+        editorRow(roleIds.Helper).find(".option-name-input").should("have.value", "Helper renamed");
+    });
+
+    it("deletes the default role, which moves its members to the new default", () => {
+        openGroupInEditor();
+        editorRow(roleIds.Member).find('[data-bs-toggle="dropdown"]').click();
+        editorRow(roleIds.Member).find(".delete-btn").click();
+        cy.intercept("DELETE", `**/admin/api/options/${roleListId}/${roleIds.Member}*`).as("deleteRole");
+        cy.get(".bootbox .bootbox-accept").click();
+        cy.wait("@deleteRole").its("response.statusCode").should("eq", 200);
+
+        cy.reload();
+        roleNamesInOrder().should("deep.equal", ["Leader", "Helper renamed"]);
+
+        cy.setupAdminSession({ forceLogin: true });
+        groupApi("GET", "", null, 200).its("body.DefaultRole").should("eq", roleIds.Leader);
+        groupApi("GET", "/members", null, 200).then((resp) => {
+            const members = resp.body.Person2group2roleP2g2rs
+                .map((member) => [member.PersonId, member.RoleId])
+                .sort((a, b) => a[0] - b[0]);
+            expect(members, "the deleted role's member moves to the new default").to.deep.equal([
+                [people.member, roleIds.Leader],
+                [people.leader, roleIds.Leader],
+                [people.helper, roleIds.Helper],
+            ]);
+        });
+        groupApi("GET", "/roles", null, 200).then((resp) => {
+            const order = [...resp.body]
+                .sort((a, b) => a.OptionSequence - b.OptionSequence)
+                .map((role) => [role.OptionId, role.OptionSequence]);
+            expect(order, "remaining roles keep their order").to.deep.equal([
+                [roleIds.Leader, 1],
+                [roleIds.Helper, 2],
+            ]);
+        });
+    });
+});
