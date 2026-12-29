@@ -28,22 +28,9 @@ class TimelineService
     {
         $timeline = [];
 
-        // Fetch ALL note-table rows for the family (notes AND system/audit events).
-        // The note table stores both user-entered notes (type='note') and system
-        // audit entries (type='create', 'edit', 'photo', 'group', 'delete-note', …).
-        //
-        // Visibility rules (#9036):
-        //   - plain-auth (no Notes flag): system/audit items only; user notes stripped.
-        //   - Notes=1 non-admin: user notes filtered by isVisibleTo() (own private notes
-        //     visible, other users' private notes hidden); all system/audit items visible.
-        //   - Admin: everything visible.
+        // The table holds notes and system entries; Note::isVisibleTo() decides which ones this user sees.
         $familyNotes = NoteQuery::create()->findByFamId($familyID);
         foreach ($familyNotes as $dbNote) {
-            // Strip user-entered note items for plain-auth users.
-            // System/audit types (create, edit, photo, …) are never gated on Notes.
-            if ($dbNote->getType() === 'note' && !$this->currentUser->canReadNotes()) {
-                continue;
-            }
             $item = $this->noteToTimelineItem($dbNote);
             if ($item !== null) {
                 $timeline[$item['key']] = $item;
@@ -104,28 +91,12 @@ class TimelineService
     {
         $timeline = [];
 
-        // Fetch note-table rows for this person, optionally filtered by type.
-        // When $noteType is specified (e.g. 'note' for the public notes panel)
-        // we skip the fetch entirely for plain-auth users since all rows in that
-        // subset would be stripped anyway. When $noteType is null (full timeline),
-        // we still fetch so that system/audit entries (type≠'note') are included
-        // for plain-auth users.
-        $canReadNotes = $this->currentUser->canReadNotes();
-        if ($noteType === 'note' && !$canReadNotes) {
-            return $timeline;
-        }
-
         $personQuery = NoteQuery::create()
             ->filterByPerId($personID);
         if ($noteType !== null) {
             $personQuery->filterByType($noteType);
         }
         foreach ($personQuery->find() as $dbNote) {
-            // Strip user-entered note items for plain-auth users.
-            // System/audit types (create, edit, photo, …) bypass the Notes gate.
-            if ($dbNote->getType() === 'note' && !$canReadNotes) {
-                continue;
-            }
             $item = $this->noteToTimelineItem($dbNote);
             if ($item !== null) {
                 $timeline[$item['key']] = $item;
@@ -224,40 +195,30 @@ class TimelineService
     }
 
     /**
-     * Convert a Note ORM object to a timeline item array, applying the
-     * visibility policy from #9036:
+     * A row as a timeline item, or null when this user may not see it. There is no
+     * placeholder: a hidden note is absent. The links follow what the user may do.
      *
-     * - Public notes: visible to all authenticated users with Notes access.
-     * - Private notes (author == current user): full content, edit link shown.
-     * - Private notes (viewer passes canReadPrivateNotes()): full content and edit link shown.
-     * - Private notes (Notes=1 non-admin non-author): omitted entirely (return null).
-     *   No placeholder is returned — the item is completely absent from the timeline.
-     * - Private notes (plain-auth, no Notes flag): omitted entirely (return null) —
-     *   note-type items are already stripped upstream before this method is reached.
-     *
-     * The private badge ($item['isPrivate']) is preserved so the UI can still render
-     * the "Private" chip for notes the current user can see.
-     *
-     * @return mixed|null
+     * @return array<string, mixed>|null
      */
-    public function noteToTimelineItem(Note $dbNote)
+    public function noteToTimelineItem(Note $dbNote): ?array
     {
-        // isVisibleTo() handles: public→true, private-own→true, else→false.
-        // Notes=1 non-admin non-authors get nothing, not a redacted placeholder (Issue #9039).
         if (!$dbNote->isVisibleTo($this->currentUser)) {
             return null;
         }
 
-        $displayEditedBy = $this->resolveAuthorName($dbNote);
-        $editLink   = $dbNote->getEditLink();
-        $deleteLink = 'api-delete-note-' . $dbNote->getId();
+        $byline = gettext('by') . ' ' . $this->resolveName($dbNote->getEnteredBy());
+        if ($dbNote->getDisplayEditedBy() !== $dbNote->getEnteredBy()) {
+            $byline .= ' (' . gettext('Last edited') . ': ' . $this->resolveName($dbNote->getDisplayEditedBy()) . ')';
+        }
+        $editLink   = $dbNote->canBeEditedBy($this->currentUser) ? $dbNote->getEditLink() : '';
+        $deleteLink = $dbNote->canBeDeletedBy($this->currentUser) ? 'api-delete-note-' . $dbNote->getId() : '';
 
         $item = $this->createTimeLineItem(
             $dbNote->getId(),
             $dbNote->getType(),
             $dbNote->getDisplayEditedDate(),
             $dbNote->getDisplayEditedDate('Y'),
-            gettext('by') . ' ' . $displayEditedBy,
+            $byline,
             '',
             $dbNote->getDisplayText(),
             $editLink,
@@ -271,24 +232,27 @@ class TimelineService
             $item['isPrivate'] = true;
         }
 
+        // "Read more" needs the id even when the viewer has no delete link
+        $item['noteId'] = $dbNote->getId();
+
         return $item;
     }
 
-    private function resolveAuthorName(Note $dbNote): string
+    private function resolveName(int $personId): string
     {
-        if ($dbNote->getDisplayEditedBy() === Person::SELF_REGISTER) {
+        if ($personId === Person::SELF_REGISTER) {
             return gettext('Self-Registration');
         }
-        if ($dbNote->getDisplayEditedBy() === Person::SELF_VERIFY) {
+        if ($personId === Person::SELF_VERIFY) {
             return gettext('Self Verification');
         }
-        if ($dbNote->getDisplayEditedBy() === Person::UPGRADE) {
+        if ($personId === Person::UPGRADE) {
             return gettext('System Upgrade');
         }
-        if ($dbNote->getDisplayEditedBy() === Person::SCHEDULED_TASK) {
+        if ($personId === Person::SCHEDULED_TASK) {
             return gettext('Scheduled Task');
         }
-        $editor = PersonQuery::create()->findPk($dbNote->getDisplayEditedBy());
+        $editor = PersonQuery::create()->findPk($personId);
 
         return $editor !== null ? $editor->getFullName() : gettext('Unknown');
     }

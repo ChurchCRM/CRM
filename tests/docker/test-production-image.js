@@ -195,7 +195,7 @@ php -r 'require "Include/Config.php"; exit($mounted === true ? 0 : 1);'
 }
 
 const started = docker([
-    'run', '-d', '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges',
+    'run', '-d', '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges', '-e', 'CHURCHCRM_DISABLE_POSTHOG_TELEMETRY=1',
     ...(rootBootstrap ? ['--cap-add', 'CHOWN', '--cap-add', 'SETUID', '--cap-add', 'SETGID', '--cap-add', 'DAC_OVERRIDE'] : []), image,
 ]);
 if (started.status !== 0) {

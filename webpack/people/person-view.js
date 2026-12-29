@@ -11,6 +11,7 @@
  * Leaflet comes from webpack/leaflet-global.js.
  */
 import L from "../leaflet-global";
+import { addTileLayer } from "../map-tiles";
 import { formatTimeElements } from "../ministries/components/ui";
 import { initAttendanceHistory } from "./attendance-history";
 import { initRefreshCoordinatesBtn } from "./geo-refresh";
@@ -58,11 +59,7 @@ document.addEventListener("DOMContentLoaded", () => {
         zoomControl: false,
       }).setView([lat, lng], 14);
 
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        maxZoom: 19,
-        attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors',
-      }).addTo(map);
+      addTileLayer(map);
 
       L.marker([lat, lng]).addTo(map);
     }

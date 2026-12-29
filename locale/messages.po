@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 07:58+0000\n"
+"POT-Creation-Date: 2026-12-28 20:48+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1843,9 +1843,6 @@ msgid "Administration"
 msgstr ""
 
 msgid "Administrator"
-msgstr ""
-
-msgid "Administrator permission required"
 msgstr ""
 
 msgid "Administrator permission required for this setting"
@@ -4437,6 +4434,9 @@ msgstr ""
 msgid "Choose where the schedule's dates come from"
 msgstr ""
 
+msgid "Choose whether row {{row}} is the same person"
+msgstr ""
+
 msgid "Choose whether the receipt was annual or for individual gifts."
 msgstr ""
 
@@ -4865,6 +4865,9 @@ msgid "Closing before the signer's name, for example Sincerely."
 msgstr ""
 
 msgid "Closing printed before the signer on official receipts."
+msgstr ""
+
+msgid "Cloud backups, plugin installs, Mailchimp and some upgrades will not work until your web host enables the cURL PHP extension."
 msgstr ""
 
 #. Context: countries
@@ -7234,6 +7237,9 @@ msgstr ""
 msgid "Email/Username"
 msgstr ""
 
+msgid "Email: Log"
+msgstr ""
+
 msgid "Emailed sign-in code and link canceled"
 msgstr ""
 
@@ -8125,6 +8131,9 @@ msgid "Exporting..."
 msgstr ""
 
 msgid "Exports database structure and data. Smaller file size."
+msgstr ""
+
+msgid "Exports people and families to CSV."
 msgstr ""
 
 msgid "Extended Family"
@@ -9637,7 +9646,7 @@ msgstr ""
 msgid "Geocoding services"
 msgstr ""
 
-msgid "Geocoding services to try, in the order you pick them. Nominatim (OpenStreetMap) works worldwide; US Census (US Census Bureau) covers United States addresses only. Pick US Census as well to use it. If none is picked, Nominatim is used."
+msgid "Geocoding services to try, in the order you pick them. Nominatim (OpenStreetMap) works worldwide; US Census (US Census Bureau) covers United States addresses only. Pick US Census as well to use it. If none is picked, Nominatim is used. Street addresses are sent to these services."
 msgstr ""
 
 msgid "Geocoding successful"
@@ -10630,6 +10639,9 @@ msgstr ""
 msgid "If %1$s is your new address, use the button below to confirm it. Until it is confirmed, it cannot be used to sign in. The link works once, until %2$s."
 msgstr ""
 
+msgid "If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own."
+msgstr ""
+
 #. plugin:vonage:section:3:content
 msgid ""
 "If SMS messages aren't being sent:\n"
@@ -10678,6 +10690,9 @@ msgid "If the message doesn't arrive within a few minutes, check the spam/junk f
 msgstr ""
 
 msgid "If this address can be used to sign in, we've emailed you a code. Nothing after a few minutes? Ask the church office."
+msgstr ""
+
+msgid "If this keeps happening, ask your web host to check the database server."
 msgstr ""
 
 msgid "If this message comes back, contact your hosting provider and do not delete those tables."
@@ -12552,6 +12567,9 @@ msgid "Map Coordinates"
 msgstr ""
 
 msgid "Map Settings"
+msgstr ""
+
+msgid "Map Tile Server"
 msgstr ""
 
 msgid "Map a column to First Name and a column to Last Name. Rows without both names cannot be imported."
@@ -15130,6 +15148,9 @@ msgstr ""
 msgid "Only the member can change their directory listing here. Use the person page instead."
 msgstr ""
 
+msgid "Only the note author may change whether it is private."
+msgstr ""
+
 msgid "Only the note author or an admin may delete this note"
 msgstr ""
 
@@ -15924,6 +15945,9 @@ msgid "People: Delete"
 msgstr ""
 
 msgid "People: Edit"
+msgstr ""
+
+msgid "People: Export"
 msgstr ""
 
 msgid "Per gift"
@@ -17060,6 +17084,9 @@ msgstr ""
 msgid "Reads and writes notes. Private notes stay with the person who wrote them."
 msgstr ""
 
+msgid "Reads every email ChurchCRM sent, whoever sent it."
+msgstr ""
+
 msgid "Reads notes that are not private."
 msgstr ""
 
@@ -17745,6 +17772,9 @@ msgstr ""
 msgid "Report Type"
 msgstr ""
 
+msgid "Report a map issue"
+msgstr ""
+
 msgid "Report a problem"
 msgstr ""
 
@@ -18379,6 +18409,9 @@ msgid "Same email address: {{value}}"
 msgstr ""
 
 msgid "Same location"
+msgstr ""
+
+msgid "Same person (CSV row {{row}})"
 msgstr ""
 
 msgid "Same phone number: {{value}}"
@@ -19172,6 +19205,9 @@ msgid "Sep"
 msgstr ""
 
 msgid "Separate multiple group names with semicolons. Enter one role name per row. Each group uses its default role when the role is blank or missing from its role list."
+msgstr ""
+
+msgid "Separate people"
 msgstr ""
 
 msgid "Sept"
@@ -21127,6 +21163,9 @@ msgstr ""
 msgid "The database has been cleared. The system is ready for a fresh start."
 msgstr ""
 
+msgid "The database server is not answering."
+msgstr ""
+
 msgid "The database user name or password is wrong. Check both with your web host; they are not your hosting sign-in."
 msgstr ""
 
@@ -21196,6 +21235,9 @@ msgid "The duplicate is the only member of a family with pledges or payments. Me
 msgstr ""
 
 msgid "The duplicate review policy changed. Review the updated preview before importing."
+msgstr ""
+
+msgid "The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records."
 msgstr ""
 
 #, php-format
@@ -24932,6 +24974,9 @@ msgid "Where"
 msgstr ""
 
 msgid "Where Is Your Data Now?"
+msgstr ""
+
+msgid "Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}."
 msgstr ""
 
 msgid "Where the dates come from"

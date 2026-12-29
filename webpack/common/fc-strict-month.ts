@@ -6,7 +6,7 @@ export function strictMonthOptions(strict: boolean) {
 interface StrictableCalendar {
   setOption(name: "showNonCurrentDates" | "fixedWeekCount", value: boolean): void;
   batchRendering(callback: () => void): void;
-  view: { type: string };
+  view: { type: string; currentStart: Date; activeStart: Date; activeEnd: Date };
   getDate(): Date;
   gotoDate(date: Date): void;
   on(name: "datesSet", handler: (info: { view: { type: string }; startStr: string; endStr: string }) => void): void;
@@ -22,9 +22,14 @@ interface CalendarFetchRange {
   end: number;
 }
 
+interface SourceFetch {
+  range: CalendarFetchRange;
+  failed: boolean;
+}
+
 interface PrintSourceState {
-  sourceFailed(id: string, range?: CalendarFetchRange): void;
-  sourceLoaded(id: string, range?: CalendarFetchRange): void;
+  /** Record a feed request as it starts; report its outcome through the returned callbacks. */
+  sourceFetchStarted(id: string, range: CalendarFetchRange): { loaded(): void; failed(): void };
   sourceRemoved(id: string): void;
 }
 
@@ -39,38 +44,49 @@ export function calendarPrintSettings(grid: HTMLElement, settings: StrictSetting
   const print = Boolean(settings.strictPrint);
   const preloadPrintGrid = screen && !print;
   let loading = false;
-  const failedSources = new Map<string, (CalendarFetchRange | undefined)[]>();
+  const sourceFetches = new Map<string, SourceFetch[]>();
   let untrackedFailure = false;
   let schedulePreload: (() => void) | undefined;
   let refreshStatus: () => void = () => {};
-  // Keep each failed request range so a narrower success cannot clear a wider print-preload failure.
+  let currentPrintRange: () => CalendarFetchRange | undefined = () => undefined;
+  /** The part of a fetch that the page would print; empty when start >= end. */
+  const printedPart = (range: CalendarFetchRange): CalendarFetchRange => {
+    const printRange = currentPrintRange() ?? range;
+    return { start: Math.max(range.start, printRange.start), end: Math.min(range.end, printRange.end) };
+  };
+  const hasFailedSources = () =>
+    untrackedFailure ||
+    [...sourceFetches.values()].flat().some(({ range, failed }) => {
+      const part = printedPart(range);
+      return failed && part.start < part.end;
+    });
   const sourceState: PrintSourceState = {
-    sourceFailed(id, range) {
-      const failures = failedSources.get(id) ?? [];
-      failures.push(range);
-      failedSources.set(id, failures);
-      refreshStatus();
-    },
-    sourceLoaded(id, range) {
-      if (!range) {
-        return;
-      }
-      const failures = failedSources.get(id);
-      if (!failures) {
-        return;
-      }
-      const remaining = failures.filter(
-        (failure) => !failure || range.start > failure.start || range.end < failure.end,
-      );
-      if (remaining.length === 0) {
-        failedSources.delete(id);
-      } else {
-        failedSources.set(id, remaining);
-      }
-      refreshStatus();
+    sourceFetchStarted(id, range) {
+      const started: SourceFetch = { range, failed: false };
+      sourceFetches.set(id, [...(sourceFetches.get(id) ?? []), started]);
+      return {
+        loaded() {
+          const fetches = sourceFetches.get(id) ?? [];
+          const position = fetches.indexOf(started);
+          // Only a success that covers what an older fetch would print replaces it, whatever order they finish in.
+          const remaining = fetches.filter((fetch, index) => {
+            const part = printedPart(fetch.range);
+            return (
+              index > position ||
+              (fetch !== started && part.start < part.end && (range.start > part.start || range.end < part.end))
+            );
+          });
+          sourceFetches.set(id, remaining);
+          refreshStatus();
+        },
+        failed() {
+          started.failed = true;
+          refreshStatus();
+        },
+      };
     },
     sourceRemoved(id) {
-      failedSources.delete(id);
+      sourceFetches.delete(id);
       refreshStatus();
     },
   };
@@ -97,6 +113,13 @@ export function calendarPrintSettings(grid: HTMLElement, settings: StrictSetting
   };
 
   const attach = (calendar: StrictableCalendar) => {
+    let preloaded: { month: number; range: CalendarFetchRange } | undefined;
+    const shownRange = () => ({ start: calendar.view.activeStart.getTime(), end: calendar.view.activeEnd.getTime() });
+    currentPrintRange = () =>
+      calendar.view.type === "dayGridMonth" && preloaded?.month === calendar.view.currentStart.getTime()
+        ? preloaded.range
+        : shownRange();
+
     if (screen === print) {
       return;
     }
@@ -146,7 +169,7 @@ export function calendarPrintSettings(grid: HTMLElement, settings: StrictSetting
       const message =
         pending || loading || retryAfterPrint
           ? messages.loading
-          : failedSources.size > 0 || untrackedFailure
+          : hasFailedSources()
             ? messages.failed
             : messages.ready;
       if (status.textContent !== message) {
@@ -173,6 +196,7 @@ export function calendarPrintSettings(grid: HTMLElement, settings: StrictSetting
           calendar.batchRendering(() => {
             apply(print);
             calendar.gotoDate(calendar.getDate());
+            preloaded = { month: calendar.view.currentStart.getTime(), range: shownRange() };
             apply(screen);
           });
           preloading = false;
@@ -184,6 +208,7 @@ export function calendarPrintSettings(grid: HTMLElement, settings: StrictSetting
     let shown = "";
     calendar.on("datesSet", (info) => {
       const range = `${info.view.type} ${info.startStr} ${info.endStr}`;
+      updateStatus();
       if (!printing && range !== shown) {
         shown = range;
         schedulePreload?.();
@@ -191,5 +216,5 @@ export function calendarPrintSettings(grid: HTMLElement, settings: StrictSetting
     });
   };
 
-  return { callbacks, attach, ...sourceState, hasFailedSources: () => failedSources.size > 0 || untrackedFailure };
+  return { callbacks, attach, ...sourceState, hasFailedSources };
 }
