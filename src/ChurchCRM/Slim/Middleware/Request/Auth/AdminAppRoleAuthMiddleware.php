@@ -10,7 +10,8 @@ use Psr\Http\Server\RequestHandlerInterface;
 
 /**
  * The gate of the whole /admin app. Administrators pass everywhere. Finance settings also open to
- * whoever may change them, the people exports to export.people and the email log to communication.log.read,
+ * whoever may change them, the people exports to export.people, the email log to communication.log.read and
+ * the Group Member Roles Editor to groups.roles.manage,
  * by exact path, so a new page is
  * administrators-only until it is listed here.
  */
@@ -35,7 +36,11 @@ class AdminAppRoleAuthMiddleware extends AdminRoleAuthMiddleware
         '/export/csv' => 'export.people',
         '/api/database/people/export/chmeetings' => 'export.people',
         '/email/log' => 'communication.log.read',
+        '/system/options' => 'groups.roles.manage',
     ];
+
+    /** Writes of the option lists, which the route opens to groups.roles.manage only for a group's role list. */
+    private const string OPTIONS_WRITE_PATH = '#^/api/options/[0-9]+(?:/[0-9]+(?:/(?:reorder|default))?)?\z#';
 
     public const array FINANCE_SETTINGS = [
         'sReminder1',
@@ -67,14 +72,22 @@ class AdminAppRoleAuthMiddleware extends AdminRoleAuthMiddleware
         $path = rawurldecode($request->getUri()->getPath());
         $basePath = SlimUtils::getBasePath('/admin');
         $this->financeSettingsRequest = self::isFinanceSettingsPath($path, $basePath);
-        $this->pathPermission = self::permissionForPath($path, $basePath);
+        $this->pathPermission = self::permissionForPath($path, $basePath, $request->getMethod());
 
         return parent::process($request, $handler);
     }
 
-    public static function permissionForPath(string $path, string $basePath): ?string
+    public static function permissionForPath(string $path, string $basePath, string $method = 'GET'): ?string
     {
-        return str_starts_with($path, $basePath . '/') ? self::PERMISSION_PATHS[substr($path, strlen($basePath))] ?? null : null;
+        if (!str_starts_with($path, $basePath . '/')) {
+            return null;
+        }
+        $path = substr($path, strlen($basePath));
+        if (in_array(strtoupper($method), ['POST', 'PATCH', 'DELETE'], true) && preg_match(self::OPTIONS_WRITE_PATH, $path) === 1) {
+            return 'groups.roles.manage';
+        }
+
+        return self::PERMISSION_PATHS[$path] ?? null;
     }
 
     public static function isFinanceSettingsPath(string $path, string $basePath): bool

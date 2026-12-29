@@ -91,6 +91,7 @@ final class PermissionRegistry
             self::sensitive('export.people', static fn (): string => gettext('Export people to CSV')),
             self::sensitive('communication.log.read', static fn (): string => gettext("Read other users' email and text logs")),
             self::sensitive('notes.private.read', static fn (): string => gettext("Read other users' private notes")),
+            self::ordinary('groups.roles.manage', static fn (): string => gettext('Edit the member roles of groups')),
         ];
     }
 

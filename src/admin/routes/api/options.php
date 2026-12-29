@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOption;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
@@ -8,13 +9,37 @@ use ChurchCRM\Service\GradeService;
 use ChurchCRM\Service\GroupService;
 use ChurchCRM\Slim\Middleware\InputSanitizationMiddleware;
 use ChurchCRM\Slim\SlimUtils;
+use ChurchCRM\Volunteer\Service\VolunteerClassLinkService;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Exception\HttpBadRequestException;
+use Slim\Exception\HttpForbiddenException;
 use Slim\Exception\HttpNotFoundException;
 use Slim\Routing\RouteCollectorProxy;
 
-$app->group('/api/options', function (RouteCollectorProxy $group): void {
+/**
+ * The option list writes serve every list, and administrators keep all of them. A login that is
+ * not an administrator reaches them only with groups.roles.manage, and only for a group's role list.
+ */
+$requireOptionListWrite = function (Request $request, int $listId): void {
+    $user = AuthenticationManager::getCurrentUser();
+    if ($user->isAdmin()) {
+        return;
+    }
+    if (!$user->canManageGroupRoles() || GroupQuery::create()->findOneByRoleListId($listId) === null) {
+        throw new HttpForbiddenException($request, gettext('Access Denied'));
+    }
+};
+
+/** The Teacher role of a linked Sunday School class is managed by its volunteer team (D23). */
+$teacherRoleConflict = function (Response $response, int $listId, int $optionId): ?Response {
+    $roleGroup = GroupQuery::create()->findOneByRoleListId($listId);
+    $locked = $roleGroup === null ? null : VolunteerClassLinkService::findTeacherRoleLock((int) $roleGroup->getId(), $optionId);
+
+    return $locked === null ? null : SlimUtils::renderErrorJSON($response, $locked->getMessage(), $locked->getExtra(), 409);
+};
+
+$app->group('/api/options', function (RouteCollectorProxy $group) use ($requireOptionListWrite, $teacherRoleConflict): void {
     // Get all options for a list
     $group->get('/{listId:[0-9]+}', function (Request $request, Response $response, array $args): Response {
         $listId = (int) $args['listId'];
@@ -38,6 +63,7 @@ $app->group('/api/options', function (RouteCollectorProxy $group): void {
     // Add a new option to a list
     $group->post('/{listId:[0-9]+}', function (Request $request, Response $response, array $args): Response {
         $listId = (int) $args['listId'];
+        $requireOptionListWrite($request, $listId);
         $input = (array) $request->getParsedBody();
 
         $name = (string) ($input['name'] ?? '');
@@ -84,7 +110,12 @@ $app->group('/api/options', function (RouteCollectorProxy $group): void {
     $group->patch('/{listId:[0-9]+}/{optionId:[0-9]+}', function (Request $request, Response $response, array $args): Response {
         $listId = (int) $args['listId'];
         $optionId = (int) $args['optionId'];
+        $requireOptionListWrite($request, $listId);
         $input = (array) $request->getParsedBody();
+
+        if (isset($input['name']) && ($locked = $teacherRoleConflict($response, $listId, $optionId)) !== null) {
+            return $locked;
+        }
 
         $option = ListOptionQuery::create()
             ->filterById($listId)
@@ -124,6 +155,11 @@ $app->group('/api/options', function (RouteCollectorProxy $group): void {
     $group->delete('/{listId:[0-9]+}/{optionId:[0-9]+}', function (Request $request, Response $response, array $args): Response {
         $listId = (int) $args['listId'];
         $optionId = (int) $args['optionId'];
+        $requireOptionListWrite($request, $listId);
+
+        if (($locked = $teacherRoleConflict($response, $listId, $optionId)) !== null) {
+            return $locked;
+        }
 
         // Don't delete the last option
         $count = ListOptionQuery::create()->filterById($listId)->count();
@@ -142,7 +178,7 @@ $app->group('/api/options', function (RouteCollectorProxy $group): void {
         $roleGroup = GroupQuery::create()->findOneByRoleListId($listId);
         if ($roleGroup !== null) {
             try {
-                (new GroupService())->deleteGroupRole((int) $roleGroup->getId(), $optionId);
+                (new GroupService())->deleteGroupRoleFromEditor((int) $roleGroup->getId(), $optionId);
             } catch (\InvalidArgumentException $e) {
                 if ($e->getCode() === 404) {
                     throw new HttpNotFoundException($request, gettext('Option not found'));
@@ -206,6 +242,7 @@ $app->group('/api/options', function (RouteCollectorProxy $group): void {
         $listId = (int) $args['listId'];
         $optionId = (int) $args['optionId'];
         $input = (array) $request->getParsedBody();
+        $requireOptionListWrite($request, $listId);
         $direction = $input['direction'] ?? '';
 
         if ($direction !== 'up' && $direction !== 'down') {
@@ -246,9 +283,13 @@ $app->group('/api/options', function (RouteCollectorProxy $group): void {
         $listId = (int) $args['listId'];
         $optionId = (int) $args['optionId'];
 
+        $requireOptionListWrite($request, $listId);
         $group = GroupQuery::create()->findOneByRoleListId($listId);
         if ($group === null) {
             throw new HttpNotFoundException($request, gettext('Group not found for this role list'));
+        }
+        if (ListOptionQuery::create()->filterById($listId)->filterByOptionId($optionId)->count() === 0) {
+            throw new HttpBadRequestException($request, gettext("That role is not one of this group's roles."));
         }
 
         $group->setDefaultRole($optionId);
