@@ -44,4 +44,4 @@ $app->get('/header/badges', function (Request $request, Response $response): Res
     } catch (\Throwable $e) {
         return SlimUtils::renderErrorJSON($response, gettext('Failed to load header badges'), [], 500, $e, $request);
     }
-});
+})->add(\ChurchCRM\Slim\Middleware\ReadOnlySessionMiddleware::class);

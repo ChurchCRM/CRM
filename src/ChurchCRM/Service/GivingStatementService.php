@@ -577,7 +577,7 @@ class GivingStatementService
      *
      * @param array<string, Pledge[]> $groups the run, as paymentsByStatement() returned it
      *
-     * @return array<string, array{count: int, allocations: int, total: string, text: string, statements: array<int, array{name: string, url: string, total: string, payments: array<int, array<string, string>>}>}>
+     * @return array<string, array{count: int, allocations: int, anonymous: int, total: string, text: string, statements: array<int, array{name: string, url: string, total: string, payments: array<int, array<string, string>>}>}>
      */
     public static function paymentsToConfirm(array $criteria, array $groups): array
     {
@@ -635,15 +635,16 @@ class GivingStatementService
     }
 
     /**
-     * Sorts payments into the payments-to-confirm lists. A flagged payment with no statement key
-     * is anonymous; any other payment with none is not in the run and is not listed.
+     * Sorts payments into the payments-to-confirm lists, an anonymous payment (no family, no
+     * person) under "Anonymous". Any other payment with no statement key is not in the run and is
+     * not listed.
      *
      * @param Pledge[] $payments
      * @param array<int, string> $statementOf statement key by payment id
      * @param array<int, bool> $depositClosed whether each deposit is closed, by deposit id
      * @param array<int, true> $imported ids of imported payments
      *
-     * @return array<string, array{count: int, allocations: int, total: string, text: string, statements: array<int, array{name: string, url: string, total: string, payments: array<int, array<string, string>>}>}>
+     * @return array<string, array{count: int, allocations: int, anonymous: int, total: string, text: string, statements: array<int, array{name: string, url: string, total: string, payments: array<int, array<string, string>>}>}>
      */
     public static function confirmLists(array $payments, array $statementOf, array $depositClosed, array $imported): array
     {
@@ -656,10 +657,9 @@ class GivingStatementService
                 $depositClosed[(int) $payment->getDepId()] ?? null,
                 isset($imported[$id])
             );
-            if ($category === self::CONFIRM_PROBLEM) {
-                $listed[$category][] = [$statementOf[$id] ?? 'anonymous', $payment];
-            } elseif ($category !== null && isset($statementOf[$id])) {
-                $listed[$category][] = [$statementOf[$id], $payment];
+            $key = $statementOf[$id] ?? ((int) $payment->getFamId() <= 0 && (int) $payment->getPerId() <= 0 ? 'anonymous' : null);
+            if ($category !== null && $key !== null) {
+                $listed[$category][] = [$key, $payment];
             }
         }
 
@@ -667,20 +667,63 @@ class GivingStatementService
     }
 
     /**
-     * One list: its gift and allocation counts, its total and sentence, and, except for imported
-     * payments, its payments by statement, each statement with its total.
+     * One list: its gift and allocation counts (anonymous gifts counted apart too), its total and
+     * sentence, and, except for imported payments, its payments by statement, each statement with
+     * its total. Outside the problem list an anonymous gift is in the CSV and on no statement, so
+     * it has a sentence of its own.
      *
      * @param array<int, array{0: string, 1: Pledge}> $entries statement key and payment
      *
-     * @return array{count: int, allocations: int, total: string, text: string, statements: array<int, array{name: string, url: string, total: string, payments: array<int, array<string, string>>}>}
+     * @return array{count: int, allocations: int, anonymous: int, total: string, text: string, statements: array<int, array{name: string, url: string, total: string, payments: array<int, array<string, string>>}>}
      */
     private static function confirmList(string $category, array $entries): array
     {
         $payments = array_column($entries, 1);
         $counts = self::countGiftsAndAllocations($payments);
-        $count = $counts['gifts'];
+        $anonymous = array_column(array_filter($entries, static fn (array $entry): bool => $entry[0] === 'anonymous'), 1);
+        $named = array_column(array_filter($entries, static fn (array $entry): bool => $entry[0] !== 'anonymous'), 1);
+        $text = $category === self::CONFIRM_PROBLEM
+            ? self::confirmText($category, $payments)
+            : trim(self::confirmText($category, $named) . ' ' . self::confirmAnonymousText($category, $anonymous));
+
+        $statements = [];
+        $cents = [];
+        foreach ($category === self::CONFIRM_IMPORTED ? [] : $entries as [$key, $payment]) {
+            $statements[$key] ??= ['name' => self::statementName($key, $payment), 'url' => self::statementUrl($key, $payment), 'total' => '', 'payments' => []];
+            $cents[$key] = ($cents[$key] ?? 0) + self::totals([$payment])['total'];
+            $statements[$key]['payments'][] = [
+                'url' => FinancialService::viewUrl((string) $payment->getGroupKey(), Pledge::TYPE_PAYMENT),
+                'date' => DateTimeUtils::formatDate($payment->getDate('Y-m-d')),
+                'method' => PortalGivingHistoryService::methodLabel($payment->getMethod()) . ($payment->getCheckNo() ? ' #' . $payment->getCheckNo() : ''),
+                'fund' => $payment->getDonationFund()?->getName() ?? gettext('Undesignated'),
+                'amount' => CurrencyFormatter::format((float) $payment->getAmount()),
+            ];
+        }
+        foreach ($statements as $key => $statement) {
+            $statements[$key]['total'] = CurrencyFormatter::format($cents[$key] / 100);
+        }
+
+        return [
+            'count' => $counts['gifts'],
+            'allocations' => $counts['allocations'],
+            'anonymous' => self::countGiftsAndAllocations($anonymous)['gifts'],
+            'total' => CurrencyFormatter::format(self::totals($payments)['total'] / 100),
+            'text' => $text,
+            'statements' => array_values($statements),
+        ];
+    }
+
+    /**
+     * A list's sentence for the given payments; empty when there are none.
+     *
+     * @param Pledge[] $payments
+     */
+    private static function confirmText(string $category, array $payments): string
+    {
+        $count = self::countGiftsAndAllocations($payments)['gifts'];
         $total = CurrencyFormatter::format(self::totals($payments)['total'] / 100);
-        $text = $count === 0 ? '' : sprintf(match ($category) {
+
+        return $count === 0 ? '' : sprintf(match ($category) {
             self::CONFIRM_PROBLEM => ngettext(
                 '%1$d payment (%2$s) is marked as a problem, so it is left off every statement and the CSV.',
                 '%1$d payments (%2$s) are marked as a problem, so they are left off every statement and the CSV.',
@@ -702,31 +745,35 @@ class GivingStatementService
                 $count
             ),
         }, $count, $total);
+    }
 
-        $statements = [];
-        $cents = [];
-        foreach ($category === self::CONFIRM_IMPORTED ? [] : $entries as [$key, $payment]) {
-            $statements[$key] ??= ['name' => self::statementName($key, $payment), 'url' => self::statementUrl($key, $payment), 'total' => '', 'payments' => []];
-            $cents[$key] = ($cents[$key] ?? 0) + self::totals([$payment])['total'];
-            $statements[$key]['payments'][] = [
-                'url' => FinancialService::viewUrl((string) $payment->getGroupKey(), Pledge::TYPE_PAYMENT),
-                'date' => DateTimeUtils::formatDate($payment->getDate('Y-m-d')),
-                'method' => PortalGivingHistoryService::methodLabel($payment->getMethod()) . ($payment->getCheckNo() ? ' #' . $payment->getCheckNo() : ''),
-                'fund' => $payment->getDonationFund()?->getName() ?? gettext('Undesignated'),
-                'amount' => CurrencyFormatter::format((float) $payment->getAmount()),
-            ];
-        }
-        foreach ($statements as $key => $statement) {
-            $statements[$key]['total'] = CurrencyFormatter::format($cents[$key] / 100);
-        }
+    /**
+     * The sentence for a list's anonymous payments; empty when there are none.
+     *
+     * @param Pledge[] $payments
+     */
+    private static function confirmAnonymousText(string $category, array $payments): string
+    {
+        $count = self::countGiftsAndAllocations($payments)['gifts'];
+        $total = CurrencyFormatter::format(self::totals($payments)['total'] / 100);
 
-        return [
-            'count' => $count,
-            'allocations' => $counts['allocations'],
-            'total' => $total,
-            'text' => $text,
-            'statements' => array_values($statements),
-        ];
+        return $count === 0 ? '' : sprintf(match ($category) {
+            self::CONFIRM_OPEN_DEPOSIT => ngettext(
+                '%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.',
+                '%1$d anonymous credit card or bank draft payments (%2$s) are in deposits that are not closed yet. They are in the CSV and on no statement: confirm they cleared, then close the deposits.',
+                $count
+            ),
+            self::CONFIRM_NO_DEPOSIT => ngettext(
+                '%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.',
+                '%1$d anonymous payments (%2$s) are not on any deposit. They are in the CSV and on no statement: confirm them, or put them on a deposit.',
+                $count
+            ),
+            default => ngettext(
+                '%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.',
+                '%1$d anonymous imported payments (%2$s) are not on any deposit, as imported payments never are. They are in the CSV and on no statement.',
+                $count
+            ),
+        }, $count, $total);
     }
 
     /** The name a statement is addressed by in the payments-to-confirm lists. */
