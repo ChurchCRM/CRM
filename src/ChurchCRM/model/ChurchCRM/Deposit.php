@@ -219,7 +219,7 @@ class Deposit extends BaseDeposit
         ->joinDonationFund()
         ->addAsColumn('Name', DonationFundTableMap::COL_FUN_NAME)
         ->orderBy(DonationFundTableMap::COL_FUN_NAME)
-        ->select(['Name', 'Total'])
+        ->select(['Total', 'Name'])
         ->find();
     }
 

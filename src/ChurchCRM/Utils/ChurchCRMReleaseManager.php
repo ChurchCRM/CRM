@@ -197,7 +197,7 @@ class ChurchCRMReleaseManager
                 return $cached;
             }
 
-            $releases = self::fetchReleases($client ?? self::gitHubClient(), $allowPrerelease);
+            $releases = self::fetchReleases($client, $allowPrerelease);
             if ($releases !== null) {
                 if ($releases !== []) {
                     @file_put_contents($file, serialize($releases), LOCK_EX);
@@ -222,11 +222,11 @@ class ChurchCRMReleaseManager
     /**
      * @return ChurchCRMRelease[]|null null on fetch failure
      */
-    private static function fetchReleases(Client $client, bool $allowPrerelease): ?array
+    private static function fetchReleases(?Client $client, bool $allowPrerelease): ?array
     {
-        $api = $client->repo()->releases();
-
         try {
+            // Guzzle throws here when PHP has neither cURL nor allow_url_fopen.
+            $api = ($client ?? self::gitHubClient())->repo()->releases();
             if (!$allowPrerelease) {
                 $latestRelease = $api->latest(self::GITHUB_USER_NAME, self::GITHUB_REPOSITORY_NAME);
                 if (!is_array($latestRelease) || $latestRelease === []) {
@@ -853,8 +853,8 @@ class ChurchCRMReleaseManager
             return $cached;
         }
 
-        $client = self::gitHubClient();
         try {
+            $client = self::gitHubClient();
             $pager = new ResultPager($client);
             $gitHubReleases = $pager->fetchAll(
                 $client->repo()->releases(),

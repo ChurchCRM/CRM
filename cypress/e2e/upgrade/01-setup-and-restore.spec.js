@@ -513,6 +513,19 @@ describe('Upgrade via Restore', () => {
             cy.contains('Admin Dashboard', { timeout: 15000 }).should('be.visible');
         });
 
+        // churchinfo-1.3.1.sql has one login. churchcrm-2.10.4.sql has four, and the upgrade turns the
+        // three self-service ones into members, so both end with the administrator alone.
+        it('makes the only login the Owner and moves the church to roles only', function () {
+            if (snapshotVersion && snapshotVersion !== '2.10.4') {
+                this.skip();
+            }
+            cy.request('/admin/api/system/config/sAuthorizationMode').its('body.value').should('eq', 'roles-only');
+            cy.visit('/admin/system/access');
+            cy.get('[data-cy="legacy-card"]').should('contain', 'Only roles grant access.');
+            cy.get('[data-cy="move-to-roles"]').should('not.exist');
+            cy.get('[data-cy="owner-card"]').should('contain', 'Change the Owner');
+        });
+
         it('should have a working people API', () => {
             cy.request({
                 method: 'GET',

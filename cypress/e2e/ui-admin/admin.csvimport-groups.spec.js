@@ -10,8 +10,10 @@ const selectCsvFile = (csv, fileName) => {
 
 describe("Import people and their groups", () => {
     const lastName = `RosterPeople${Date.now()}`;
+    const repeatSurname = `RepeatChoice${Date.now()}`;
     const existingGroup = `${lastName} Class`;
     const newGroup = `${lastName} Study`;
+    const repeatGroup = `RepeatGroup${Date.now()}`;
     let existingGroupId;
 
     const upload = (csv) => {
@@ -42,11 +44,14 @@ describe("Import people and their groups", () => {
 
     after(() => {
         cy.makePrivateAdminAPICall("GET", "/api/groups/", null, 200).then(({ body }) => {
-            body.filter(({ Name }) => [existingGroup, newGroup].includes(Name)).forEach(({ Id }) => {
+            body.filter(({ Name }) => [existingGroup, newGroup, repeatGroup].includes(Name)).forEach(({ Id }) => {
                 cy.makePrivateAdminAPICall("DELETE", `/api/groups/${Id}`, null, 200);
             });
         });
         cy.makePrivateAdminAPICall("GET", `/api/persons/search/${lastName}`, null, 200).then(({ body }) => {
+            cy.cleanupImportedPeople(body.map(({ objid }) => objid));
+        });
+        cy.makePrivateAdminAPICall("GET", `/api/persons/search/${repeatSurname}`, null, 200).then(({ body }) => {
             cy.cleanupImportedPeople(body.map(({ objid }) => objid));
         });
     });
@@ -83,25 +88,26 @@ describe("Import people and their groups", () => {
                 ["3", `Noah ${lastName}`, existingGroup, "Unknown role"],
             ]);
         });
-        cy.get("#preview-people-review-rows tr").should("have.length", 2).each(($row, index) => {
-            cy.wrap($row).find("td").eq(0).should("have.text", String(index + 5));
-            cy.wrap($row).should("contain.text", `Jordan ${lastName}`).and("contain.text", "Row will be skipped.");
+        cy.get("#preview-people-review-rows tr").should("have.length", 1).first().within(() => {
+            cy.get("td").eq(0).should("have.text", "6");
+            cy.get("td").eq(1).should("have.text", `Jordan ${lastName}`);
+            cy.get("select[data-repeated-line='6']").should("have.value", "separate");
         });
-        cy.get("#preview-repeated-name-help").should("be.visible");
+        cy.get("#preview-repeated-name-help").should("not.be.visible");
         cy.get(
             "#preview-existing-name-help, #preview-shared-external-id-help, #preview-new-namesake-help",
         ).should("not.be.visible");
-        checkImportLayout("#group-preview-card", "#preview-repeated-name-help", "#execute-group-import");
+        checkImportLayout("#group-preview-card", "#preview-ambiguous-people-help", "#execute-group-import");
         cy.request("/api/groups/").its("body").should((groups) => {
             expect(groups.some(({ Name }) => Name === newGroup)).to.eq(false);
         });
         execute();
         checkImportLayout("#summary-card", "#group-summary", "#restart-import-summary");
-        cy.get("#summary-imported").should("have.text", "3");
-        cy.get("#summary-skipped").should("have.text", "2");
-        cy.get("#summary-memberships-added").should("have.text", "3");
+        cy.get("#summary-imported").should("have.text", "5");
+        cy.get("#summary-skipped").should("have.text", "0");
+        cy.get("#summary-memberships-added").should("have.text", "5");
         cy.get("#summary-groups-created").should("have.text", "1");
-        cy.get("#summary-unresolved-groups").should("have.text", "3");
+        cy.get("#summary-unresolved-groups").should("have.text", "1");
 
         cy.get("#restart-import-summary").click();
         upload(csv);
@@ -136,15 +142,43 @@ describe("Import people and their groups", () => {
             expect(members.map(({ Person, RoleId }) => [Person.FirstName, RoleId])).to.have.deep.members([
                 ["Amelia", 1],
                 ["Noah", 2],
+                ["Jordan", 2],
             ]);
         });
         cy.request("/api/groups/").its("body").then((groups) => {
             const group = groups.find(({ Name }) => Name === newGroup);
             expect(group.Type).to.eq(3);
             cy.request(`/api/groups/${group.Id}/members`).its("body.Person2group2roleP2g2rs").should((members) => {
-                expect(members.map(({ Person, RoleId }) => [Person.FirstName, RoleId])).to.deep.eq([["Amelia", 1]]);
+                expect(members.map(({ Person, RoleId }) => [Person.FirstName, RoleId])).to.have.deep.members([
+                    ["Amelia", 1],
+                    ["Jordan", 1],
+                ]);
             });
         });
+    });
+
+    it("lets the admin choose Separate people or Same person for a repeated name without ExternalPersonID", () => {
+        cy.adminRequestLogin();
+        cy.intercept("POST", "**/admin/api/import/csv/upload").as("upload");
+        cy.intercept("POST", "**/admin/api/import/csv/preview-groups").as("preview");
+        cy.intercept("POST", "**/admin/api/import/csv/execute").as("execute");
+        cy.visit("/admin/import/people");
+        upload(`FirstName,LastName,ExternalPersonID,Group\nPat,${repeatSurname},,${repeatGroup}\nPAT,${repeatSurname},,${repeatGroup}`);
+        preview();
+        cy.get("#preview-people-review-rows select[data-repeated-line='3']")
+            .should("have.value", "separate")
+            .find("option").then(($options) => {
+                expect($options.toArray().map((opt) => opt.textContent)).to.deep.eq([
+                    "Separate people",
+                    "Same person (CSV row 2)",
+                ]);
+            });
+        cy.get("#preview-people-review-rows").should("not.contain.text", "Name repeated in the file. Row will be skipped.");
+        cy.get("#preview-ambiguous-people-help").should("not.be.visible");
+        cy.get("#preview-people-review-rows select[data-repeated-line='3']").select("same");
+        execute();
+        cy.get("#summary-imported").should("have.text", "1");
+        cy.get("#summary-memberships-added").should("have.text", "1");
     });
 
     it("shows retry guidance for an unresolved group and an already-imported blank-Group row", () => {

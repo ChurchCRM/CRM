@@ -170,4 +170,21 @@ describe("UI Private Notes Timeline", () => {
             });
         });
     });
+
+    it("A colleague may edit a shared note, but not delete it or make it private", () => {
+        cy.makePrivateAdminAPICall("POST", "/api/person/2/note", { text: "<p>Shared note by admin</p>", private: false }, 201)
+            .then((r) => {
+                const id = r.body.note.id;
+                cy.setupStandardSession();
+                cy.visit("/people/view/2");
+                cy.get("#nav-item-notes", { timeout: 10000 }).click();
+                cy.contains(".note-preview", "Shared note by admin").should("have.attr", "data-note-id", String(id));
+                cy.contains("Shared note by admin").closest(".card-body").as("note").find("button[data-note-id]").should("not.exist");
+                cy.get("@note").find("button[data-open-note-id]").click();
+                cy.get("#noteText .ql-editor").should("contain", "Shared note by admin");
+                cy.get("#noteWhyCameSave").should("be.enabled");
+                cy.get("#notePrivate").should("be.disabled");
+                cy.makePrivateAdminAPICall("DELETE", `/api/note/${id}`, null, 200);
+            });
+    });
 });

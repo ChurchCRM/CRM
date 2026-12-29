@@ -35,6 +35,7 @@ describe("API — Merge a duplicate person into the record that is kept", () => 
     const ids = {};
     const families = [];
     const groupKeys = [];
+    const noteIds = [];
     const dateTypeIds = [];
     let groupId;
 
@@ -85,6 +86,7 @@ describe("API — Merge a duplicate person into the record that is kept", () => 
     });
 
     after(() => {
+        cy.then(() => cy.cleanupNotes(noteIds));
         groupKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${key}`, null, [200, 404]));
         cy.then(() => cleanupMergeFixture(Object.values(ids)));
         cy.then(() => groupId && cy.makePrivateAdminAPICall("DELETE", `/api/groups/${groupId}`, null, [200, 404]));
@@ -99,6 +101,20 @@ describe("API — Merge a duplicate person into the record that is kept", () => 
     it("refuses people who are not administrators and changes nothing", () => {
         cy.makePrivateNoPermAPICall("POST", "/admin/api/person-merge", { winnerId: ids.winner, duplicateId: ids.duplicate }, 403);
         readPerson(ids.duplicate).its("Email").should("equal", `jordan.dup${suffix}@example.test`);
+    });
+
+    it("stops an administrator who cannot read private notes from merging their author into another login", () => {
+        const preview = "/admin/api/person-merge/preview?winner=96&duplicate=3";
+        const blocker = "The duplicate wrote private notes";
+        cy.makePrivateUserAPICall("POST", "/api/person/2/note", { text: "<p>Private</p>", private: true }, 201).then(({ body }) => {
+            noteIds.push(body.note.id);
+            cy.personaAPICall("core-administrator", "GET", preview, null, 200).its("body.blockers").then((blockers) => {
+                expect(blockers.join()).to.include(blocker);
+            });
+            cy.makePrivateAdminAPICall("GET", preview, null, 200).its("body.blockers").then((blockers) => {
+                expect(blockers.join()).to.not.include(blocker);
+            });
+        });
     });
 
     it("refuses to strand a family's giving on a family with no members", () => {

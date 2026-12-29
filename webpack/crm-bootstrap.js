@@ -79,6 +79,10 @@ export function installPageConfig() {
     if (pageLength !== undefined) {
       window.CRM.plugin = window.CRM.plugin || {};
       window.CRM.plugin.dataTable = dataTableConfig(pageLength, languageUrl, allLabel);
+      // Tables that list people, except rosters, which follow the page's own permission.
+      window.CRM.plugin.peopleDataTable = config.permissions?.exportPeopleLists
+        ? window.CRM.plugin.dataTable
+        : { ...window.CRM.plugin.dataTable, buttons: [] };
     }
     if (window.moment && window.CRM.shortLocale) {
       window.moment.locale(window.CRM.shortLocale);
