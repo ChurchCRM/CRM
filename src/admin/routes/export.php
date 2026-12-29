@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\CsvExportService;
@@ -34,8 +35,9 @@ $app->get('/export/csv', function (Request $request, Response $response): Respon
         'sPageTitle' => gettext('CSV Export'),
         'sPageSubtitle' => gettext('Export data to CSV format for external applications'),
         'aBreadcrumbs' => PageHeader::breadcrumbs([
-            [gettext('Admin'), '/admin/'],
-            [gettext('Export'), '/admin/export'],
+            ...(AuthenticationManager::getCurrentUser()->isAdmin()
+                ? [[gettext('Admin'), '/admin/'], [gettext('Export'), '/admin/export']]
+                : [[gettext('People'), '/people/dashboard']]),
             [gettext('CSV Export')],
         ]),
         'options' => CsvExportService::formOptions(),

@@ -112,7 +112,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 emptyTable: i18next.t("All MailChimp subscribers are in ChurchCRM!")
             }
         };
-        $.extend(dataTableConfig, window.CRM.plugin.dataTable);
+        $.extend(dataTableConfig, window.CRM.plugin.peopleDataTable);
         $("#missingTable").DataTable(dataTableConfig);
     }
 

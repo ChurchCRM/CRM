@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\dto\ChurchMetaData;
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Emails\TestEmail;
@@ -150,13 +151,14 @@ $app->post('/email', function (Request $request, Response $response): Response {
 
 $app->get('/email/log', function (Request $request, Response $response): Response {
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
+    $isAdmin = AuthenticationManager::getCurrentUser()->isAdmin();
 
     $pageArgs = [
         'sRootPath'          => SystemURLs::getRootPath(),
         'sPageTitle'         => gettext('Email Log'),
         'sPageSubtitle'      => gettext('Every email ChurchCRM sent, newest first'),
         'aBreadcrumbs'       => PageHeader::breadcrumbs([
-            [gettext('Admin'), '/admin/'],
+            ...($isAdmin ? [[gettext('Admin'), '/admin/']] : []),
             [gettext('Email Log')],
         ]),
         'sPageHeaderButtons' => PageHeader::buttons([
@@ -167,7 +169,7 @@ $app->get('/email/log', function (Request $request, Response $response): Respons
             'facets'         => (new EmailLogService())->getLogFacets(),
             'pageUrl'        => '/admin/email/log',
             'showSender'     => true,
-            'canDeleteQueue' => true,
+            'canDeleteQueue' => $isAdmin,
         ],
     ];
 

@@ -30,3 +30,16 @@ test('database regressions publish a fixed port instead of a service container',
     // each with its own JUnit file.
     assert.match(integration, /--image mysql:8\.4[\s\S]*integration-mysql-8\.4\.xml[\s\S]*if: \$\{\{ !cancelled\(\) \}\}\n\s+run: node scripts\/ci\/start-service-database\.js --image mariadb:11\.8[\s\S]*integration-mariadb-11\.8\.xml/);
 });
+
+test('PHP 8.6 runs in full CI only', () => {
+    const dir = path.join(__dirname, '../../.github/workflows');
+    const full = fs.readFileSync(path.join(dir, 'test-full-only.yml'), 'utf8');
+    const job = full.split('\n  php-8-6:')[1].split('\n  test-new-system:')[0];
+    assert.match(job, /php-version: '8\.6'/);
+    assert.match(job, /continue-on-error: true/);
+    assert.match(job, /npm run test:php\n/);
+    assert.match(job, /npm run test:php:integration/);
+    for (const name of ['build-test-package.yml', 'test-cypress.yml']) {
+        assert.equal(/8\.6/.test(fs.readFileSync(path.join(dir, name), 'utf8')), false, name);
+    }
+});

@@ -82,9 +82,6 @@ class NoteService
         } else {
             return null;
         }
-        if (!$viewer->canReadNotes($person?->getId(), $familyId > 0 ? $familyId : null)) {
-            return null;
-        }
         if ($familyId > 0 && !$viewer->canReadFamily($familyId)) {
             return null;
         }

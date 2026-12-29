@@ -743,6 +743,23 @@ function csvDuplicateDecisions(array $duplicates, mixed $decisions): array
     return $matches;
 }
 
+function csvRepeatedNameDecisions(array $repeatedNames, mixed $decisions): array
+{
+    if (!is_array($decisions)) {
+        throw new DomainException(gettext('Invalid import request'));
+    }
+    $resolved = [];
+    foreach ($repeatedNames as $entry) {
+        $line = $entry['line'];
+        $choice = $decisions[$line] ?? 'separate';
+        if ($choice !== 'separate' && $choice !== 'same') {
+            throw new DomainException(gettext('Invalid import request'));
+        }
+        $resolved[$line] = $choice === 'same' ? -$entry['firstLine'] : null;
+    }
+    return $resolved;
+}
+
 /**
  * @param array<int|string, string> $externalIds
  */
@@ -1251,7 +1268,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             $plan = $withGroups ? (new PeopleGroupImportService($con, new GroupImportService($con, $type)))
                 ->plan($csv, $mapping, $contactReview) : [];
             $_SESSION['csv_group_previews'][$token] = csvGroupPreviewKey($mapping, $type, [$plan, $duplicates]);
-            $preview = array_intersect_key($plan, array_flip(['newGroups', 'unresolved', 'reusedPeople', 'ambiguousPeople', 'newNamesakes', 'blockedTeachers', 'unknownRoles']));
+            $preview = array_intersect_key($plan, array_flip(['newGroups', 'unresolved', 'reusedPeople', 'ambiguousPeople', 'newNamesakes', 'repeatedNames', 'blockedTeachers', 'unknownRoles']));
             if ($duplicates !== []) {
                 $preview['duplicates'] = array_values($duplicates);
             }
@@ -1536,6 +1553,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     : gettext('Review the group import preview before importing.'));
             }
             $decisions = csvDuplicateDecisions($duplicates, $body['duplicateDecisions'] ?? []);
+            $repeatedDecisions = csvRepeatedNameDecisions($plan['repeatedNames'] ?? [], $body['repeatedNameDecisions'] ?? []);
 
             $peopleBySourceFamily = [];
             foreach ($duplicates as $line => $duplicate) {
@@ -1610,6 +1628,8 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                         // The record already holding the ID keeps its unique import identity.
                         $externalId = '';
                     }
+                } elseif (array_key_exists($line, $repeatedDecisions)) {
+                    $personId = $repeatedDecisions[$line];
                 }
                 if ($personId === 0) {
                     $skips['ambiguousPerson']++;

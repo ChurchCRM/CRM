@@ -1,101 +1,17 @@
 {
-  "A weekly sign-in grid for the school year, one column for each class day": [
-    "src/groups/routes/sundayschool.php:351"
+  "Email: Log": [
+    "src/ChurchCRM/Service/UserRoleService.php:292"
   ],
-  "Amber": [
-    "src/ChurchCRM/Service/CalendarTheme.php:38"
+  "If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own.": [
+    "src/ChurchCRM/Bootstrapper.php:491"
   ],
-  "Calendar theme colour palette": [
-    "src/ChurchCRM/dto/SystemConfig.php:215"
+  "If this keeps happening, ask your web host to check the database server.": [
+    "src/ChurchCRM/Bootstrapper.php:491"
   ],
-  "Choose one that is clearly different from your current password.": [
-    "src/ChurchCRM/model/ChurchCRM/User.php:1044"
+  "Reads every email ChurchCRM sent, whoever sent it.": [
+    "src/ChurchCRM/Service/UserRoleService.php:292"
   ],
-  "Church management software": [
-    "src/session/templates/begin-session.php:33"
-  ],
-  "Days with no class are shaded on the sheet.": [
-    "src/groups/views/sundayschool/reports.php:78"
-  ],
-  "Do not use your name or a common password.": [
-    "src/ChurchCRM/model/ChurchCRM/User.php:1042"
-  ],
-  "Each suggestion is the closest role, with what the person would gain or lose.": [
-    "src/admin/views/move-to-roles.php:34"
-  ],
-  "Emerald": [
-    "src/ChurchCRM/Service/CalendarTheme.php:39"
-  ],
-  "Enter the username you sign in with. A reset link will go to the email address on your account.": [
-    "src/session/templates/password/enter-username.php:26"
-  ],
-  "Enter your username": [
-    "src/api/routes/public/public-user.php:178",
-    "src/session/templates/password/enter-username.php:35",
-    "src/session/templates/password/enter-username.php:60"
-  ],
-  "Enter your username or email and your password to continue.": [
-    "src/session/templates/begin-session.php:44"
-  ],
-  "First Class Date": [
-    "src/groups/views/sundayschool/reports.php:58"
-  ],
-  "If none fits, choose other roles for the person, or make a role of your own first.": [
-    "src/admin/views/move-to-roles.php:34"
-  ],
-  "In Groups, open Reports and choose Export All Groups. Use that list to collect the member roster for each group you want to keep.": [
-    "src/admin/views/import.php:48"
-  ],
-  "Keep a separate copy of your attendance history. This screen cannot import it.": [
-    "src/admin/views/import.php:42"
-  ],
-  "Last Class Date": [
-    "src/groups/views/sundayschool/reports.php:63"
-  ],
-  "Maximum number of events returned by the public external calendar feed. A whole number from 0 to 10000. This setting applies only when the request passes none of start, end, and max. The shipped default is 1000; 0 disables the limit, so the feed has no cap.": [
-    "src/ChurchCRM/dto/SystemConfig.php:355"
-  ],
-  "Meeting Day": [
-    "src/groups/views/sundayschool/reports.php:50"
-  ],
-  "Months of past events included in the public external calendar feed. A whole number from 0 to 120. This setting applies only when the request passes none of start, end, and max. The shipped default is 1; 0 includes past events without a lower bound.": [
-    "src/ChurchCRM/dto/SystemConfig.php:353"
-  ],
-  "Months of upcoming events included in the public external calendar feed. A whole number from 0 to 120. This setting applies only when the request passes none of start, end, and max. The shipped default is 12; 0 includes upcoming events without an upper bound.": [
-    "src/ChurchCRM/dto/SystemConfig.php:354"
-  ],
-  "No Class": [
-    "src/groups/views/sundayschool/reports.php:77",
-    "src/groups/views/sundayschool/reports.php:84"
-  ],
-  "On the People screen, open Reports and choose Group Reports. Save the member list for each group you plan to import.": [
-    "src/admin/views/import.php:47"
-  ],
-  "Open the tag for each group and export its people to Excel. Include the group name on each membership row.": [
-    "src/admin/views/import.php:46"
-  ],
-  "Plan your CSV imports": [
-    "src/admin/views/import.php:34"
-  ],
-  "Rose": [
-    "src/ChurchCRM/Service/CalendarTheme.php:41"
-  ],
-  "Showing the first {{shown}} of {{total}}.": [
-    "webpack/csv-import.js:542"
-  ],
-  "The current password you entered is not correct.": [
-    "src/ChurchCRM/model/ChurchCRM/User.php:998"
-  ],
-  "These people get their access from the old permissions.": [
-    "src/admin/views/move-to-roles.php:34"
-  ],
-  "This is the password you used to sign in.": [
-    "src/account/views/password.php:42"
-  ],
-  "Tick the ones you agree with.": [
-    "src/admin/views/move-to-roles.php:34"
-  ],
-  "You were signed out because you were inactive for a while. Sign in to continue.": [
-    "src/session/templates/begin-session.php:18"
+  "The database server is not answering.": [
+    "src/ChurchCRM/Bootstrapper.php:491"
   ]
 }
