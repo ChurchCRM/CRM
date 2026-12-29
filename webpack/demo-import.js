@@ -32,6 +32,10 @@
             <div class="modal-body" id="demoImportConfirm">
               <p class="fw-medium">${i18next.t("This will add sample data to your database")}:</p>
               <ul class="list-unstyled mb-0">${included}</ul>
+              <div id="demoImportMemberSignIn" class="alert alert-warning mt-3 mb-0">
+                <p class="mb-2">${i18next.t("On a fresh installation, this import creates two demo Member Portal sign-ins that anyone can use with a published code. Start Fresh removes both sign-ins and the sample data.")}</p>
+                <p class="mb-0">${i18next.t("To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.")}</p>
+              </div>
               <div id="demoImportInstructions" class="mt-3 pt-3 border-top">
                 <div class="fw-medium">${i18next.t("Need to remove this data later?")}</div>
                 <div class="text-secondary">${i18next.t("Start Fresh on the demo banner, or Reset Database on the Admin Dashboard, erases the demo data and every setting and returns ChurchCRM to a new install.")}</div>

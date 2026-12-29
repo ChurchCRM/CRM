@@ -79,7 +79,7 @@ describe('02 - Demo Data Import', () => {
             cy.get('#setupDataBanner a[href$="/admin/setup"]').should('be.visible');
         });
 
-        it('should click Import Demo Data button and see confirmation', () => {
+        it('discloses the public Member Portal sign-ins before importing demo data', () => {
             cy.visit('/admin/setup');
 
             // Wait for page to fully load
@@ -93,6 +93,11 @@ describe('02 - Demo Data Import', () => {
             
             // Should see the confirmation content
             cy.contains('Import Demo Data').should('be.visible');
+            cy.get('#demoImportMemberSignIn').should('be.visible')
+                .and('contain.text', 'two demo Member Portal sign-ins that anyone can use with a published code')
+                .and('contain.text', 'Start Fresh removes both sign-ins and the sample data')
+                .and('contain.text', 'To keep the sample data and turn off all member sign-ins')
+                .and('contain.text', 'Admin → Member Portal → Sign-in and turn off Let members sign in with their email');
             
             // Should have confirm and cancel buttons
             cy.get('#demoImportCancelBtn').should('be.focused');

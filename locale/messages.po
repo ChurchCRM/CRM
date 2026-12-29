@@ -14914,6 +14914,9 @@ msgstr ""
 msgid "On %1$s we signed out a device that you had asked the %2$s Member Portal to remember, because its saved sign-in was used twice."
 msgstr ""
 
+msgid "On a fresh installation, this import creates two demo Member Portal sign-ins that anyone can use with a published code. Start Fresh removes both sign-ins and the sample data."
+msgstr ""
+
 msgid "On staff calendar"
 msgstr ""
 
@@ -23094,6 +23097,9 @@ msgid "To fix"
 msgstr ""
 
 msgid "To import skipped rows, correct them in the CSV and upload it again. If you have already imported this file, upload only the skipped rows."
+msgstr ""
+
+msgid "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records."
 msgstr ""
 
 msgid "To restore member photos, use a full backup (.tar.gz) that includes the database and photo files."

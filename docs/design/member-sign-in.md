@@ -340,6 +340,7 @@ Login as Person lets an administrator see the Member Portal exactly as a member 
   1. the site is running with demo data loaded (`isDemoDataLoaded()`);
   2. member sign-in (`bMemberSignIn`) is turned on; and
   3. `aDemoPortalMembers` has seeded entries populated during a fresh-install demo import (`DemoDataService::import()` passes `$isFreshInstall ? $this->personMap : []` to `DemoMemberSignIn::seed()`).
+- **Keeping the sample data:** Adding records leaves Demo sign-in available under those conditions so evaluators can create their own practice records. Before adding real records, turn off **Let members sign in with their email** under **Admin → Member Portal → Sign-in** to end all member sign-ins, or choose **Start Fresh** to clear the demo data and its sign-ins.
 - **Which accounts it reaches:** `POST /portal/login/demo` accepts the static demo code (`121040`) for the two seeded non-staff demo member accounts (`nancy.hernandez@demo.churchcrm.io` and `richard.scott2@demo.churchcrm.io`). `aDemoPortalMembers` binds each entry by person ID and family ID, and `PortalSignInRules::refusalReason()` enforces `DemoMemberSignIn::allows($person)` both at sign-in and on every subsequent portal request alongside living, active, non-staff, and family rules.
 - **What it cannot do:**
   - **Remembered devices:** `SignInMethod::DEMO->isEmail()` is `false` and `POST /portal/login/demo` passes `$chosen = false` to `PortalSignInPages::rememberDevice()`, so demo sessions never set a remembered-device cookie.

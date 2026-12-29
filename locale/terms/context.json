@@ -1,17 +1,8 @@
 {
-  "Email: Log": [
-    "src/ChurchCRM/Service/UserRoleService.php:292"
+  "On a fresh installation, this import creates two demo Member Portal sign-ins that anyone can use with a published code. Start Fresh removes both sign-ins and the sample data.": [
+    "webpack/demo-import.js:36"
   ],
-  "If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own.": [
-    "src/ChurchCRM/Bootstrapper.php:491"
-  ],
-  "If this keeps happening, ask your web host to check the database server.": [
-    "src/ChurchCRM/Bootstrapper.php:491"
-  ],
-  "Reads every email ChurchCRM sent, whoever sent it.": [
-    "src/ChurchCRM/Service/UserRoleService.php:292"
-  ],
-  "The database server is not answering.": [
-    "src/ChurchCRM/Bootstrapper.php:491"
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": [
+    "webpack/demo-import.js:37"
   ]
 }
