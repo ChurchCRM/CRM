@@ -59,8 +59,12 @@ describe("Treasurer sees a Canadian receipt held back for a gift in kind", () =>
         family("Property").find(".alert-danger")
             .should("contain", "Gift of property: official receipts for gifts in kind are not supported yet.");
         family("Property").find('input[name="family[]"]').should("be.disabled").and("not.be.checked");
+        family("Property").find("[data-gift-list] summary").invoke("text").should("match", /^1 gift totaling \$\s?45\.00, plus 1 gift in kind \(estimate \$\s?200\.00\)$/);
         family("Property").find("[data-gift-list] summary").click();
-        family("Property").find("tr[data-gift-row]").should("have.length", 2).and("contain", "Gift in kind").and("contain", "Winter coats");
+        family("Property").find("tr[data-gift-row]").should("have.length", 2);
+        family("Property").contains("tr[data-gift-row]", "Gift in kind").should("contain", "Winter coats").invoke("text").should("match", /200\.00 \(giver's estimate\)/);
+        family("Property").contains("tr[data-gift-row]", "Cash").should("contain", "45.00").and("not.contain", "estimate");
+        family("Money").find("[data-gift-list] summary").invoke("text").should("match", /^1 gift totaling \$\s?30\.00$/);
         family("Money").find(".alert-danger").should("not.exist");
         family("Money").find('input[name="family[]"]').should("be.enabled");
     });

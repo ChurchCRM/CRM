@@ -145,7 +145,7 @@
             {% endfor %}
           </tbody>
         </table>
-        <p>{{ family.property_note }}</p>
+        {% if summary or not family.property_note_covered|default(false) %}<p>{{ family.property_note }}</p>{% endif %}
       </div>
     {% endif %}
 

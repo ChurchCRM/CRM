@@ -146,9 +146,6 @@ $giverLocked = !$showGivenBy && $givenByPersonId !== null;
                         <option value="BANKDRAFT"  <?= $pledgeMethod === 'BANKDRAFT'  ? 'selected' : '' ?>><?= gettext('Bank Draft') ?></option>
                         <option value="NONCASH"    <?= $pledgeMethod === 'NONCASH'    ? 'selected' : '' ?>><?= gettext('Gift in kind') ?></option>
                     </select>
-                    <div class="form-text<?= $pledgeMethod === 'NONCASH' ? '' : ' d-none' ?>" id="giftInKindHint">
-                        <i class="fa-solid fa-circle-info me-1"></i><?= gettext('Bought this for the church? Use an expense request and donate it.') ?>
-                    </div>
                 </div>
 
                 <!-- Check Number -->

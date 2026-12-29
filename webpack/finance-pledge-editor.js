@@ -201,7 +201,6 @@ window.CRM.onLocalesReady(() => {
 
   function toggleGiftInKind() {
     const giftInKind = isGiftInKind();
-    document.getElementById("giftInKindHint")?.classList.toggle("d-none", !giftInKind);
     document.getElementById("addFundRow")?.classList.toggle("d-none", giftInKind);
     document.getElementById("allocationCommentRequired")?.classList.toggle("d-none", !giftInKind);
     for (const id of ["allocationAmountLabel", "allocationCommentLabel"]) {

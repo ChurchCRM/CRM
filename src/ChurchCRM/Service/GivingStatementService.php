@@ -321,11 +321,13 @@ class GivingStatementService
             }
         }
 
-        // The minimum applies to a statement's total for the period, never to a single gift.
+        // The minimum applies to a statement's total for the period, never to a single gift. A
+        // statement with a gift of property always goes out: it is that gift's acknowledgment.
         if ($criteria['minimumCents'] > 0) {
             $groups = array_filter(
                 $groups,
                 static fn (array $payments): bool => self::totals($payments)['total'] >= $criteria['minimumCents']
+                    || array_filter($payments, static fn (Pledge $pledge): bool => $pledge->isGiftInKind()) !== []
             );
         }
 
@@ -553,11 +555,11 @@ class GivingStatementService
      */
     public static function confirmCategory(bool $problem, ?string $method, ?bool $depositClosed, bool $imported): ?string
     {
-        if ($method === Pledge::METHOD_GIFT_IN_KIND) {
-            return null;
-        }
         if ($problem) {
             return self::CONFIRM_PROBLEM;
+        }
+        if ($method === Pledge::METHOD_GIFT_IN_KIND) {
+            return null;
         }
         if ($depositClosed === null) {
             return $imported ? self::CONFIRM_IMPORTED : self::CONFIRM_NO_DEPOSIT;
@@ -717,7 +719,9 @@ class GivingStatementService
                 'date' => DateTimeUtils::formatDate($payment->getDate('Y-m-d')),
                 'method' => PortalGivingHistoryService::methodLabel($payment->getMethod()) . ($payment->getCheckNo() ? ' #' . $payment->getCheckNo() : ''),
                 'fund' => $payment->getDonationFund()?->getName() ?? gettext('Undesignated'),
-                'amount' => CurrencyFormatter::format((float) $payment->getAmount()),
+                'amount' => $payment->isGiftInKind()
+                    ? sprintf(gettext("%s (giver's estimate)"), CurrencyFormatter::format((float) $payment->getAmount()))
+                    : CurrencyFormatter::format((float) $payment->getAmount()),
             ];
         }
         foreach ($statements as $key => $statement) {
@@ -918,6 +922,9 @@ class GivingStatementService
 
             $termsSet = self::statementTermsSet();
             $usTerms = $termsSet === self::TERMS_US;
+            $disclosure = $usTerms
+                ? self::disclosure($totals['nonDeductible'] > 0, count($quidProQuo) < count($payments) - count($property))
+                : self::plainTerms();
 
             $families[] = [
                 'terms_set' => $termsSet,
@@ -928,13 +935,13 @@ class GivingStatementService
                 'total' => CurrencyFormatter::format($totals['total'] / 100),
                 'goods_services' => CurrencyFormatter::format($totals['nonDeductible'] / 100),
                 'deductible' => CurrencyFormatter::format(($totals['total'] - $totals['nonDeductible']) / 100),
-                'disclosure' => $usTerms
-                    ? self::disclosure($totals['nonDeductible'] > 0, count($quidProQuo) < count($payments) - count($property))
-                    : self::plainTerms(),
+                'disclosure' => $disclosure,
                 'gifts' => $gifts,
                 'quid_pro_quo' => $usTerms ? $quidProQuo : [],
                 'property_gifts' => $property,
                 'property_note' => $property === [] ? '' : gettext('The church provided no goods or services in return.'),
+                // The US affirmation covers a gift of property too, so the note prints only where it does not.
+                'property_note_covered' => $usTerms && $disclosure !== '',
                 'quid_pro_quo_note' => !$usTerms || $quidProQuo === [] ? '' : gettext('Goods or services were provided in exchange for the gifts listed below.') . ' ' . gettext('The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.') . ' ' . gettext('The value shown is our good-faith estimate.'),
             ];
         }
@@ -1475,7 +1482,7 @@ class GivingStatementService
 
     /**
      * The selected families with everything the review step shows: the address,
-     * a suggested donor name, the gift count and total, and any problem that
+     * a suggested donor name, the money gift count and total (gifts in kind counted apart), and any problem that
      * would stop that family's receipt, receipts already in the register included,
      * and the family's issued annual receipt for the year, if it has one.
      * The date check waits for issuance.
@@ -1496,8 +1503,15 @@ class GivingStatementService
             }
             $payments = $groups[$id] ?? [];
             $cents = 0;
+            $inKindCents = 0;
+            $inKindGifts = 0;
             foreach ($payments as $payment) {
                 try {
+                    if ($payment->isGiftInKind()) {
+                        $inKindCents += self::exactCents($payment->getAmount());
+                        ++$inKindGifts;
+                        continue;
+                    }
                     $cents += self::exactCents($payment->getAmount());
                 } catch (InvalidArgumentException) {
                     // canadianFamilyProblems() reports the invalid amount.
@@ -1511,10 +1525,11 @@ class GivingStatementService
                 'snapshot' => self::canadianSnapshot($family, $payments),
                 'address' => $family->getMailingAddressLines(),
                 'suggestedName' => self::canadianSuggestedName($family),
-                'gifts' => count($payments),
+                'gifts' => count($payments) - $inKindGifts,
                 'giftRows' => self::canadianGiftRows($payments),
                 'cents' => $cents,
                 'total' => CurrencyFormatter::format($cents / 100),
+                'giftsInKind' => ['gifts' => $inKindGifts, 'estimate' => CurrencyFormatter::format($inKindCents / 100)],
                 'problems' => array_values(array_unique(array_merge(self::canadianFamilyProblems($family, $payments, null, $holders), $register))),
                 'registerProblems' => $register,
                 'issued' => $issued[$id] ?? null,
@@ -1538,7 +1553,9 @@ class GivingStatementService
             'method' => PortalGivingHistoryService::methodLabel($payment->getMethod()) . ($payment->getCheckNo() ? ' #' . $payment->getCheckNo() : ''),
             'fund' => $payment->getDonationFund()?->getName() ?? gettext('Undesignated'),
             'memo' => trim((string) $payment->getComment()),
-            'amount' => CurrencyFormatter::format($payment->getAmount()),
+            'amount' => $payment->isGiftInKind()
+                ? sprintf(gettext("%s (giver's estimate)"), CurrencyFormatter::format($payment->getAmount()))
+                : CurrencyFormatter::format($payment->getAmount()),
         ], $payments);
     }
 

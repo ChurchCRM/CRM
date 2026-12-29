@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
 import { pdfText } from "../../../support/pdf-text";
+import { flagAsProblem } from "../../../support/problem-payment-fixtures";
 
 // A gift in kind (#14138) is property, not money: the deposit lists it apart and the bank
 // total leaves it out, the US statement describes it with no value, and nothing asks the
@@ -8,6 +9,8 @@ import { pdfText } from "../../../support/pdf-text";
 const statements = "/finance/reports/giving-statements";
 const year = 1993;
 const plain = (text) => text.replace(/\s+/g, " ").trim();
+const affirmation = "No goods or services were provided in exchange for these contributions, other than intangible religious benefits.";
+const propertyNote = "The church provided no goods or services in return.";
 const pdf = (url) =>
     cy.request({ url, encoding: "binary" }).then((response) => {
         expect(response.headers["content-type"]).to.include("application/pdf");
@@ -59,9 +62,7 @@ describe("Treasurer records a gift in kind", () => {
     it("switches the payment editor to what was given and its estimate, on no deposit", () => {
         cy.intercept("POST", "**/api/payments/pledges").as("save");
         cy.visit(`/finance/payment/new?familyId=${familyId}`);
-        cy.get("#giftInKindHint").should("not.be.visible");
         cy.get("#Method").select("NONCASH");
-        cy.get("#giftInKindHint").should("be.visible").and("contain", "Bought this for the church? Use an expense request and donate it.");
         cy.get("#allocationAmountLabel").should("have.text", "Value (the giver's estimate)");
         cy.get("#allocationCommentLabel").should("have.text", "What was given");
         cy.get("#allocationCommentRequired").should("be.visible");
@@ -93,7 +94,6 @@ describe("Treasurer records a gift in kind", () => {
         cy.visit(`/finance/payment/new?familyId=${familyId}`);
         cy.get("#Method").select("NONCASH");
         cy.get("#Method").select("CASH");
-        cy.get("#giftInKindHint").should("not.be.visible");
         cy.get("#allocationAmountLabel").should("have.text", "Amount ($)");
         cy.get("#allocationCommentLabel").should("have.text", "Comment");
         cy.get("#addFundRow").should("be.visible");
@@ -145,7 +145,8 @@ describe("Treasurer records a gift in kind", () => {
             expect(text).to.include("Gifts of property");
             expect(text).to.include("Upright piano");
             expect(text).to.include("Box of hymnals");
-            expect(text).to.include("The church provided no goods or services in return.");
+            expect(text).to.include(affirmation);
+            expect(text, "the affirmation already covers the property").to.not.include(propertyNote);
             expect(text).to.include("65.00");
             expect(text).to.not.include("300.00");
             expect(text).to.not.include("120.00");
@@ -167,5 +168,84 @@ describe("Treasurer records a gift in kind", () => {
         cy.visit(`/people/family/${familyId}?fyid=0#giving-history`);
         cy.wait("@allTime");
         cy.contains("#pledge-payment-v2-table tr", "Gift in kind: Upright piano").should("contain", "300.00").and("contain", "The giver's estimate");
+    });
+});
+
+describe("A gift of property always gets its acknowledgment", () => {
+    const run = `${Date.now()}`.slice(-6);
+    const propertyYear = 1994;
+    const families = {};
+    const keys = [];
+
+    const createFamily = (label) =>
+        cy.makePrivateAdminAPICall("POST", "/api/families", {
+            family: { name: `Property${run}${label}`, address1: "3 Sample Way", city: "Sample City", state: "MI", zip: "48000", country: "US" },
+            members: [{ firstName: "Giver", roleId: 1, gender: 2 }],
+        }, 201).then(({ body }) => { families[label] = body.family.id; });
+    const pay = (label, method, amount, comment = "", nonDeductible = 0) =>
+        cy.then(() => cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", {
+            type: "Payment", iMethod: method, FYID: 30, FamilyID: String(families[label]), Date: `${propertyYear}-05-10`,
+            FundSplit: JSON.stringify([{ FundID: "1", Amount: amount, NonDeductible: nonDeductible, Comment: comment }]),
+        }, 200)).then(({ body }) => { keys.push(body.groupKey); return body.groupKey; });
+    const statementOf = (label, query = "") => pdf(`${statements}/download?output=pdf&year=${propertyYear}&familyId=${families[label]}${query}`);
+    const run3 = () => `year=${propertyYear}&family=${families.property},${families.dinner},${families.small}`;
+
+    before(() => {
+        cy.setupAdminSession();
+        ["property", "dinner", "small", "flagged"].forEach(createFamily);
+        pay("property", "NONCASH", 900, "Folding tables");
+        pay("dinner", "CASH", 100, "Gala dinner", 40);
+        pay("dinner", "NONCASH", 75, "Altar flowers");
+        pay("small", "CASH", 20);
+        pay("flagged", "CASH", 30);
+        pay("flagged", "NONCASH", 60, "Disputed lawnmower").then((key) => flagAsProblem(key));
+    });
+    beforeEach(() => cy.setupAdminSession());
+    after(() => {
+        cy.setupAdminSession();
+        cy.then(() => keys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404])));
+        cy.then(() => cy.cleanupFamilies(Object.values(families)));
+    });
+
+    it("keeps a statement with a gift of property in the run, whatever the minimum", () => {
+        cy.visit(`${statements}?preview=1&${run3()}&minimum=50`);
+        cy.get("#previewStatements").should("have.text", "2");
+        cy.get("#previewRecipients").should("contain", `Property${run}property`).and("contain", `Property${run}dinner`).and("not.contain", `Property${run}small`);
+
+        pdf(`${statements}/download?output=pdf&${run3()}&minimum=50`).then((text) => {
+            expect(text).to.include("Folding tables");
+            expect(text).to.include("Altar flowers");
+            expect(text).to.not.include(`Property${run}small`);
+        });
+        cy.request({ url: `${statements}/download?output=pdf&year=${propertyYear}&familyId=${families.small}&minimum=50`, followRedirect: false })
+            .its("status").should("eq", 302);
+    });
+
+    it("prints the property note only when the affirmation is not on the statement", () => {
+        statementOf("property").then((text) => {
+            expect(text).to.include("Gifts of property").and.include("Folding tables");
+            expect(text).to.include(affirmation);
+            expect(text).to.not.include(propertyNote);
+            expect(text).to.not.include("900.00");
+        });
+        statementOf("dinner").then((text) => {
+            expect(text).to.include("Altar flowers").and.include("Gala dinner");
+            expect(text, "every money gift had goods or services in return").to.not.include(affirmation);
+            expect(text).to.include(propertyNote);
+        });
+    });
+
+    it("lists a flagged gift in kind under the problems and leaves it off the statement", () => {
+        cy.visit(`${statements}?preview=1&year=${propertyYear}&familyId=${families.flagged}`);
+        cy.get('#paymentsToConfirm [data-confirm="problem"]').should("contain", "Gift in kind")
+            .and("contain", `Property${run}flagged`).invoke("text").should("match", /60\.00 \(giver's estimate\)/);
+        statementOf("flagged").then((text) => {
+            expect(text).to.include("30.00");
+            expect(text).to.not.include("Gifts of property");
+            expect(text).to.not.include("Disputed lawnmower");
+        });
+
+        cy.visit(`/finance/reports/year-end?year=${propertyYear}`);
+        cy.get('#yearConfirmDetails [data-confirm="problem"]').should("contain", "Gift in kind");
     });
 });
