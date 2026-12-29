@@ -39,6 +39,7 @@ class DirectoryReportPreferences
         'personalEmail',
         'personalWorkEmail',
         'photo',
+        'classification',
     ];
 
     private const int MAX_VALUE = 50;
