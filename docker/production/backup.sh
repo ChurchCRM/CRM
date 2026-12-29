@@ -231,12 +231,19 @@ web_container=$(docker compose ps --all --quiet web) \
     || fail 'The web container could not be found, so the backup cannot check for custom themes outside the data volume.'
 if [ -n "$web_container" ]; then
     theme_listing=$(mktemp)
-    docker cp "$web_container:/var/www/html/Include/themes/." - > "$theme_listing" \
-        || { rm -f "$theme_listing"; fail 'The themes folder in the web container could not be read, so the backup stopped.'; }
-    listing=$(tar -tvf - < "$theme_listing") \
-        || { rm -f "$theme_listing"; fail 'The themes folder in the web container could not be listed, so the backup stopped.'; }
-    misplaced=$(printf '%s\n' "$listing" | awk '$1 ~ /^d/ && $NF ~ /^\.\/[^\/]+\/?$/ { sub(/^\.\//, "", $NF); sub(/\/$/, "", $NF); if ($NF != "default") print $NF }')
+    theme_path=/var/www/html/Include/themes/.
+    listing=
+    if copy_error=$(docker cp "$web_container:$theme_path" - 2>&1 > "$theme_listing"); then
+        listing=$(tar -tvf - < "$theme_listing") \
+            || { rm -f "$theme_listing"; fail 'The themes folder in the web container could not be listed, so the backup stopped.'; }
+    # Images from before the Member Portal shipped do not have this folder.
+    elif [ "$copy_error" != "Error response from daemon: Could not find the file $theme_path in container $web_container" ]; then
+        rm -f "$theme_listing"
+        printf '%s\n' "$copy_error" >&2
+        fail 'The themes folder in the web container could not be read, so the backup stopped.'
+    fi
     rm -f "$theme_listing"
+    misplaced=$(printf '%s\n' "$listing" | awk '$1 ~ /^d/ && $NF ~ /^\.\/[^\/]+\/?$/ { sub(/^\.\//, "", $NF); sub(/\/$/, "", $NF); if ($NF != "default") print $NF }')
     if [ -n "$misplaced" ]; then
         fail "Custom theme folders in Include/themes are not on the churchcrm-data volume, so this backup would lose them: $(printf '%s' "$misplaced" | tr '\n' ' '). Move each folder to /var/lib/churchcrm/themes/<name>, restart the web service, and run the backup again."
     fi

@@ -61,6 +61,10 @@ if (joined === 'compose ps --all --quiet web') {
 } else if (/ test web -d /.test(joined)) {
     process.exit(env.FAKE_THEME_PRESENT === '0' ? 1 : 0);
 } else if (args[0] === 'cp') {
+    if (env.FAKE_CP_ERROR) {
+        process.stderr.write(env.FAKE_CP_ERROR + '\\n');
+        process.exit(1);
+    }
     // docker cp streams an uncompressed tar, which GNU tar needs on stdin.
     process.stdout.write(require('node:zlib').gunzipSync(fs.readFileSync(env.FAKE_THEMES_TAR)));
 } else if (joined.includes('sCanadianReceiptArchivePath') || joined.includes('sTaxSignatureStoragePath')) {
@@ -884,6 +888,25 @@ test('backup refuses a custom theme installed as a directory in the web containe
     assert.match(result.stderr, /Custom theme folders in Include\/themes are not on the churchcrm-data volume.*church/);
     assert.match(result.stderr, /\/var\/lib\/churchcrm\/themes\/<name>/);
     assert.equal(fs.existsSync(path.join(stack, 'out', 'SHA256SUMS')), false);
+    assert.ok(fs.existsSync(path.join(stack, 'out', 'BACKUP-INCOMPLETE')));
+});
+
+test('restore saves the live data when the older web image has no themes directory', { skip }, (t) => {
+    const { run, backup } = fixture(t, {
+        FAKE_SCHEMA: '7.7.1',
+        FAKE_IMAGE: '7.7.1',
+        FAKE_CP_ERROR: 'Error response from daemon: Could not find the file /var/www/html/Include/themes/. in container web-container',
+    });
+    const result = run('restore.sh', backup());
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /Restored/);
+});
+
+test('backup stays incomplete when Docker cannot inspect the themes directory', { skip }, (t) => {
+    const { stack, run } = fixture(t, { FAKE_CP_ERROR: 'Error response from daemon: No such container: web-container' });
+    const result = run('backup.sh', 'out');
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /themes folder in the web container could not be read/);
     assert.ok(fs.existsSync(path.join(stack, 'out', 'BACKUP-INCOMPLETE')));
 });
 
