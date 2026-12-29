@@ -112,9 +112,8 @@ class GeoUtils
      * Geocode an address to latitude/longitude.
      *
      * The street line is normalised first (see normalizeStreet()), then the
-     * providers configured in the `sGeocoderProviders` setting (Nominatim,
-     * then the US Census Bureau by default) are tried in order until one
-     * answers. No API key is needed for either.
+     * providers configured in `sGeocoderProviders` are tried in order until
+     * one answers. By default Dutch addresses try PDOK before Nominatim.
      * Supports both concatenated address strings and structured components.
      *
      * @param string $address The address to geocode (can be full address or just street)

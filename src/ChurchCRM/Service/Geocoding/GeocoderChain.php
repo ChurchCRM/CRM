@@ -12,7 +12,7 @@ use Psr\Log\NullLogger;
 /**
  * Asks the configured geocoding providers one by one. The order comes from the
  * `sGeocoderProviders` setting, a comma-separated list such as "Nominatim, US Census"
- * (just "Nominatim" by default; US Census is opt-in). Unknown names are logged and
+ * ("PDOK, Nominatim" by default; PDOK covers only the Netherlands). Unknown names are logged and
  * ignored; an empty or entirely invalid list falls back to Nominatim.
  *
  * results() is lazy: a provider is only called when the caller asks for the next
@@ -42,6 +42,7 @@ class GeocoderChain
 
     /** Registry of providers that ship with ChurchCRM, keyed by lower-case name. */
     private const array PROVIDERS = [
+        'pdok' => PdokProvider::class,
         'nominatim' => NominatimGeocoder::class,
         'us census' => CensusGeocoder::class,
         'postcodes.io' => PostcodesIoProvider::class,
