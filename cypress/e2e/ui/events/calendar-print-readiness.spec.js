@@ -214,9 +214,13 @@ describe("Calendar print readiness", () => {
     });
 
     [
-        { name: "a church time zone ahead of UTC", option: "timeZone", value: "Asia/Tokyo" },
-        { name: "a locale whose week starts on Monday", option: "locale", value: { code: "fr", week: { dow: 1, doy: 4 } } },
-    ].forEach(({ name, option, value }) => {
+        { name: "a church time zone ahead of UTC", options: { timeZone: "Asia/Tokyo" } },
+        {
+            name: "a locale whose week starts on Monday",
+            options: { timeZone: "UTC", locales: [{ code: "fr", week: { dow: 1, doy: 4 } }], locale: "fr" },
+            aprilGridStart: "2031-03-31",
+        },
+    ].forEach(({ name, options, aprilGridStart }) => {
         it(`clears a network failure once the next month loads with ${name}`, () => {
             let requests = 0;
             openCalendar((request) => {
@@ -224,13 +228,22 @@ describe("Calendar print readiness", () => {
                 request.destroy();
             });
             cy.window().then((win) => {
-                win.CRM.fullcalendar.setOption(option, value);
+                Object.entries(options).forEach(([option, value]) => win.CRM.fullcalendar.setOption(option, value));
                 win.CRM.fullcalendar.changeView("dayGridMonth", `${MONTH}-15`);
             });
             cy.wrap(null).should(() => expect(requests, "print preload requested").to.be.greaterThan(0));
             cy.get(PRINT_STATUS).should("contain.text", FAILED_MESSAGE);
 
+            if (aprilGridStart) {
+                cy.intercept({
+                    pathname: "**/api/calendars/1/fullcalendar",
+                    query: { start: `${aprilGridStart}*` },
+                }).as("mondayGrid");
+            }
             cy.window().then((win) => win.CRM.fullcalendar.changeView("dayGridMonth", "2031-04-15"));
+            if (aprilGridStart) {
+                cy.wait("@mondayGrid");
+            }
             cy.get(PRINT_STATUS).should("contain.text", READY_MESSAGE).and("not.contain.text", FAILED_MESSAGE);
         });
     });

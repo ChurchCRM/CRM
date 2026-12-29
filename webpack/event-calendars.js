@@ -1083,7 +1083,8 @@ async function fetchCalendarFeed(sourceId, feedUrl, { start, end, startStr, endS
   try {
     const params = new URLSearchParams({ start: startStr, end: endStr });
     if (timeZone !== "local") params.set("timeZone", timeZone);
-    const response = await fetch(`${feedUrl}?${params}`);
+    // Chrome queues identical URLs behind each other; a refetch must not wait for a hung request.
+    const response = await fetch(`${feedUrl}?${params}`, { cache: "no-store" });
     if (!response.ok) throw new Error(`Calendar feed ${sourceId} failed with status ${response.status}`);
     const events = await response.json();
     tracked?.loaded();
