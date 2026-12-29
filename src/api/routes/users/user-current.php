@@ -4,6 +4,7 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\Authentication\AuthenticationProviders\LocalAuthentication;
 use ChurchCRM\Authentication\SignInThrottle;
 use ChurchCRM\model\ChurchCRM\User;
+use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use Endroid\QrCode\Writer\PngWriter;
@@ -192,7 +193,11 @@ function remove2fasecret(Request $request, Response $response, array $args): Res
     if (!twoFactorChangeConfirmed($request, $user)) {
         return twoFactorConfirmationRequired($response);
     }
+    $wasEnabled = $user->is2FactorAuthEnabled();
     $user->remove2FAKey();
+    if ($wasEnabled) {
+        OwnerService::notifySecurityChange($user, gettext('Two-factor authentication was turned off for your ChurchCRM account.'));
+    }
 
     return SlimUtils::renderJSON($response, []);
 }
@@ -242,10 +247,14 @@ function test2FAEnrollmentCode(Request $request, Response $response, array $args
     if (!twoFactorChangeConfirmed($request, $user)) {
         return twoFactorConfirmationRequired($response);
     }
+    $wasEnabled = $user->is2FactorAuthEnabled();
     $result = $user->confirmProvisional2FACode((string) ($requestParsedBody['enrollmentCode'] ?? ''));
     if ($result) {
         // The wizard asks for recovery codes right after this.
         rememberTwoFactorChangeConfirmed($user);
+        OwnerService::notifySecurityChange($user, $wasEnabled
+            ? gettext('Two-factor authentication was reset for your ChurchCRM account.')
+            : gettext('Two-factor authentication was turned on for your ChurchCRM account.'));
         LoggerUtils::getAuthLogger()->info('Completed 2FA enrollment for user: ' . $user->getUserName());
     } else {
         LoggerUtils::getAuthLogger()->warning('Unsuccessful 2FA enrollment for user: ' . $user->getUserName());

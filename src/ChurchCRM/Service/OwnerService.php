@@ -10,6 +10,7 @@ use ChurchCRM\Authorization\DisabledRoles;
 use ChurchCRM\dto\ChurchMetaData;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Emails\users\OwnerChangedEmail;
+use ChurchCRM\Emails\users\OwnerSecurityEmail;
 use ChurchCRM\model\ChurchCRM\Map\UserConfigTableMap;
 use ChurchCRM\model\ChurchCRM\Map\UserTableMap;
 use ChurchCRM\model\ChurchCRM\RoleAudit;
@@ -67,6 +68,21 @@ final class OwnerService
         }
 
         return gettext("Only the Owner can change the Owner's login.");
+    }
+
+    public static function notifySecurityChange(User $user, string $message): void
+    {
+        try {
+            if (!$user->getIsOwner() || !SystemConfig::isEmailEnabled() || empty($user->getEmail())) {
+                return;
+            }
+
+            if (!(new OwnerSecurityEmail($user, $message))->send()) {
+                LoggerUtils::getAuthLogger()->warning('Owner security notification could not be sent', ['userId' => $user->getId()]);
+            }
+        } catch (Throwable $e) {
+            LoggerUtils::getAuthLogger()->warning('Owner security notification failed', ['userId' => $user->getId(), 'exception' => $e]);
+        }
     }
 
     /**
