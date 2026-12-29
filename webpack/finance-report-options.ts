@@ -363,13 +363,8 @@ function wireScopeNotice(): void {
   const update = (): void => {
     const hasFamilies = familySelect.selectedOptions.length > 0;
     const hasDonor = Number(donorSelect.value || "0") > 0;
-    const key = hasDonor && hasFamilies
-      ? "scopeCombined"
-      : hasDonor
-        ? "scopeDonor"
-        : hasFamilies
-          ? "scopeFamilies"
-          : "scopeAll";
+    const key =
+      hasDonor && hasFamilies ? "scopeCombined" : hasDonor ? "scopeDonor" : hasFamilies ? "scopeFamilies" : "scopeAll";
     notice.textContent = notice.dataset[key] ?? "";
     notice.classList.toggle("alert-warning", hasDonor && hasFamilies);
     notice.classList.toggle("alert-info", !(hasDonor && hasFamilies));
