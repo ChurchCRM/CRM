@@ -1,0 +1,41 @@
+// Lazy-loaded entity images (webpack/avatar-loader.ts toggles .loading/.loaded/.error)
+img[data-image-entity-type] {
+  background: linear-gradient(90deg, var(--tblr-bg-surface-secondary) 0%, var(--tblr-border-color) 50%, var(--tblr-bg-surface-secondary) 100%);
+  background-size: 200% 100%;
+  min-height: 50px;
+  min-width: 50px;
+  object-fit: cover;
+}
+
+// The alt text stays for screen readers but is not painted while the image has no source.
+img[data-image-entity-type][alt] {
+  color: transparent;
+  font-size: 0;
+}
+
+// A transparent pixel stands in until there is a source, so no broken-image icon is drawn.
+img[data-image-entity-type]:not([src]) {
+  content: url("data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7");
+}
+
+img[data-image-entity-type].loading {
+  opacity: 0.7;
+  animation: shimmer 1.5s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+img[data-image-entity-type].loaded {
+  opacity: 1;
+  transition: opacity 0.3s ease-in-out;
+  background: transparent;
+}
+
+img[data-image-entity-type].error {
+  background: #ffebee;
+  border: 2px dashed #ef5350;
+  opacity: 0.8;
+}

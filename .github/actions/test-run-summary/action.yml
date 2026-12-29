@@ -1,0 +1,11 @@
+name: 'Test run overview'
+description: 'Links jobs, failed steps, timings and Cypress artifacts in the workflow summary. Run actions/checkout first.'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Write test overview
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: node scripts/ci/test-run-summary.js

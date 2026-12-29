@@ -1,0 +1,124 @@
+<?php
+
+use ChurchCRM\dto\SystemURLs;
+
+require SystemURLs::getDocumentRoot() . '/Include/Header.php';
+
+?>
+<!-- Breadcrumb Navigation with Actions -->
+<div class="row mb-3">
+    <div class="col-12 d-flex align-items-center">
+        <nav aria-label="breadcrumb" class="flex-grow-1">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a href="<?= SystemURLs::getRootPath() ?>/people/dashboard"><i class="fa-solid fa-home"></i></a></li>
+                <li class="breadcrumb-item"><a href="<?= SystemURLs::getRootPath() ?>/plugins/management"><?= gettext('Plugins') ?></a></li>
+                <li class="breadcrumb-item"><a href="<?= SystemURLs::getRootPath() ?>/plugins/mailchimp/dashboard">Mailchimp</a></li>
+                <li class="breadcrumb-item active" aria-current="page"><?= gettext('Not in CRM') ?></li>
+            </ol>
+        </nav>
+        <div class="btn-group btn-group-sm ms-2">
+            <a href="https://login.mailchimp.com/" target="_blank" class="btn btn-outline-warning" title="<?= gettext('Open MailChimp') ?>">
+                <i class="fa-brands fa-mailchimp fa-fw"></i>
+            </a>
+            <a href="<?= SystemURLs::getRootPath() ?>/plugins/management/mailchimp" class="btn btn-outline-secondary" title="<?= gettext('Plugin Settings') ?>">
+                <i class="fa-solid fa-cog fa-fw"></i>
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-12">
+        <div class="card border border-warning">
+            <div class="card-header d-flex align-items-center">
+                <h3 class="card-title">
+                    <i class="fa-solid fa-user-slash me-2"></i><?= gettext('Subscribers Not in CRM') ?>
+                </h3>
+                <div class="card-tools ms-auto">
+                    <span class="badge bg-warning text-dark" id="count-badge">
+                        <i class="fa-solid fa-spinner fa-spin"></i>
+                    </span>
+                </div>
+            </div>
+            <div class="card-body p-0">
+                <p class="text-body-secondary mb-3 px-3 pt-3">
+                    <i class="fa-solid fa-circle-info me-1"></i>
+                    <?= gettext('These people are subscribed to your MailChimp audience but do not exist in ChurchCRM. Consider adding them to your database or removing them from MailChimp.') ?>
+                </p>
+                    <table id="missingTable" class="table table-vcenter table-hover card-table">
+                        <thead>
+                            <tr>
+                                <th><?= gettext('Name') ?></th>
+                                <th><?= gettext('Email') ?></th>
+                                <th><?= gettext('Status') ?></th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+            </div>
+            <div class="card-footer">
+                <a href="<?= SystemURLs::getRootPath() ?>/plugins/mailchimp/dashboard" class="btn btn-secondary">
+                    <i class="fa-solid fa-arrow-left me-1"></i><?= gettext('Back to Dashboard') ?>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script nonce="<?= SystemURLs::getCSPNonce() ?>">
+    function initializeMissingTable() {
+        var dataTableConfig = {
+            ajax: {
+                url: window.CRM.root +"/plugins/mailchimp/api/list/<?= $listId ?>/missing",
+                dataSrc: function(json) {
+                    var count = json.data.members ? json.data.members.length : 0;
+                    $("#count-badge").text(count +"" + i18next.t("people"));
+                    return json.data.members || [];
+                }
+            },
+            responsive: true,
+            autoWidth: false,
+            columns: [
+                {
+                    title: i18next.t('Name'),
+                    data: 'last',
+                    render: function (data, type, row) {
+                        return '<i class="fa-solid fa-user text-body-secondary me-2"></i>' + window.CRM.escapeHtml(row.first || '') +"" + window.CRM.escapeHtml(row.last || '');
+                    },
+                    searchable: true
+                },
+                {
+                    title: i18next.t('Email'),
+                    data: 'email',
+                    render: function(data) {
+                        var escaped = window.CRM.escapeHtml(data);
+                        return '<a href="mailto:' + encodeURIComponent(data) + '" target="_blank" rel="noopener noreferrer">' + escaped + '</a>';
+                    }
+                },
+                {
+                    title: i18next.t('Status'),
+                    data: 'status',
+                    render: function(data) {
+                        var badgeClass = 'bg-secondary';
+                        var status = window.CRM.escapeHtml(data);
+                        if (data === 'subscribed') badgeClass = 'bg-success';
+                        else if (data === 'unsubscribed') badgeClass = 'bg-warning';
+                        else if (data === 'cleaned') badgeClass = 'bg-danger';
+                        return '<span class="badge ' + badgeClass + '">' + status + '</span>';
+                    }
+                }
+            ],
+            language: {
+                emptyTable: i18next.t("All MailChimp subscribers are in ChurchCRM!")
+            }
+        };
+        $.extend(dataTableConfig, window.CRM.plugin.peopleDataTable);
+        $("#missingTable").DataTable(dataTableConfig);
+    }
+
+    $(document).ready(function () {
+        window.CRM.onLocalesReady(initializeMissingTable);
+    });
+</script>
+<?php
+require SystemURLs::getDocumentRoot() . '/Include/Footer.php';

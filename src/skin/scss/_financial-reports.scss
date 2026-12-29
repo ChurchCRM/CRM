@@ -1,0 +1,47 @@
+// Report option forms.
+// The element selectors below apply site-wide.
+
+td.LabelColumn {
+  width: 220px;
+  vertical-align: top;
+  padding-top: 8px;
+  font-weight: 600;
+}
+
+td.TextColumn {
+  padding-bottom: 14px;
+}
+
+select,
+input[type="text"],
+.ts-wrapper {
+  max-width: 100%;
+}
+
+select[name="deposit"],
+select[name="funds[]"],
+select[name="method[]"],
+select#family {
+  width: 100%;
+}
+
+select[multiple] {
+  min-height: 90px;
+}
+
+input.date-picker {
+  width: 160px;
+  display: inline-block;
+}
+
+@media (max-width: 767px) {
+  td.LabelColumn {
+    display: block;
+    width: 100%;
+    padding-top: 6px;
+  }
+  td.TextColumn {
+    display: block;
+    width: 100%;
+  }
+}

@@ -1,0 +1,52 @@
+# docker-compose.frankenphp.yaml — Example FrankenPHP deployment for ChurchCRM
+#
+# This is a REFERENCE CONFIGURATION for self-hosted deployments using FrankenPHP
+# instead of Apache or nginx + PHP-FPM. FrankenPHP bundles Caddy and PHP in a
+# single container, resulting in a simpler two-service stack (web + database).
+# It is NOT used by the automated test suite (which uses docker-compose.yaml
+# with Apache). Use this as a starting point for your own deployment.
+#
+# See README.md beside this file for the release inputs and quick start.
+
+services:
+
+  database:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: churchcrm
+      MYSQL_USER: churchcrm
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+    volumes:
+      - churchcrm-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      timeout: 20s
+      retries: 10
+    hostname: database
+
+  churchcrm:
+    build:
+      context: ../../temp/docker-reference
+      dockerfile: ../../docker/Dockerfile.churchcrm-frankenphp
+      target: prod
+      additional_contexts:
+        caddy: ./frankenphp
+    # No `image:` tag: no image is published for this example, so Compose
+    # names the local build itself instead of pointing at a missing tag.
+    restart: unless-stopped
+    ports:
+      # Loopback only. Put a TLS reverse proxy in front for anything public.
+      - "127.0.0.1:${WEBSERVER_PORT:-80}:80"
+    volumes:
+      # An empty volume is populated with the compiled release from the image.
+      - churchcrm-www:/var/www/html
+    depends_on:
+      database:
+        condition: service_healthy
+    hostname: churchcrm
+
+volumes:
+  churchcrm-db:
+  churchcrm-www:

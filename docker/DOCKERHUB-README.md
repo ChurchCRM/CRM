@@ -1,0 +1,44 @@
+# ChurchCRM
+
+[ChurchCRM](https://churchcrm.io) is free, open-source church management software: people and families, groups, events and attendance, giving and financial tracking, volunteers, and reports. It runs in 49 languages.
+
+ChurchCRM publishes this image from [ChurchCRM/CRM](https://github.com/ChurchCRM/CRM) on every stable release. The Apache image and production Compose stack are the official Docker installation path for VPS and managed container hosting.
+
+## Tags
+
+| Tag | Contents |
+| --- | --- |
+| `latest`, `latest-php8-apache` | Current release, PHP 8 + Apache |
+| `latest-php8-fpm` | Current release, PHP 8 + PHP-FPM. Published, not supported |
+| `<version>-php8-apache`, `<version>-php8-fpm` | A pinned release (e.g. `7.9.0-php8-apache`) |
+
+Use `churchcrm/crm:latest-php8-apache` in production. ChurchCRM supports the latest stable Apache build. Your church or hosting provider maintains the host OS, reverse proxy, and TLS.
+
+## Quick start
+
+The supported way to run it is the compose stack in the CRM repo:
+
+1. Copy `docker/production/` from [ChurchCRM/CRM](https://github.com/ChurchCRM/CRM) somewhere of your own.
+2. Copy `.env.example` to `.env` and fill it in.
+3. `docker compose up -d`, then open `http://127.0.0.1:8080` and sign in as `Admin` with `CHURCHCRM_ADMIN_PASSWORD` (or `changeme` when unset).
+
+That stack runs MariaDB 11.4.5 in its own container (reachable only on the compose network, never from the host) and ChurchCRM on Apache, which listens on port **8080** inside the image — not 80.
+
+Full instructions, backup and upgrade procedure: https://docs.churchcrm.io/installation/docker
+
+## Notes
+
+- The image ships no database — bring MariaDB/MySQL, as the compose stack does.
+- The compose stack writes `Include/Config.php` from `.env` on every start, so replacing or upgrading the container keeps the install and the setup wizard stays closed. This needs a 7.9.0 or later image; older tags ignore these variables. Keep `Include/Config.php` unmounted.
+- Hosting platforms get the same with the Apache image: set `CHURCHCRM_DB_HOST`, `CHURCHCRM_DB_NAME`, `CHURCHCRM_DB_USER`, `CHURCHCRM_DB_PASSWORD` and `CHURCHCRM_URL` (optional `CHURCHCRM_DB_PORT`), and it writes `Include/Config.php` from them on every start, for an install at the site root. A `CHURCHCRM_URL` without a trailing slash gets one added. A value the app would reject stops the container at start and names the variable: `CHURCHCRM_DB_HOST=db:3306` (keep the port in `CHURCHCRM_DB_PORT`), a non-numeric port, or the `tcp://…` value Kubernetes injects when a Service named `churchcrm-db` is linked — set `CHURCHCRM_DB_PORT` to the port number, usually `3306`.
+- Set `CHURCHCRM_URL` on its own when an install already has `Include/Config.php` and only the site address is wrong. The next start updates that address in the file and leaves the database settings. The setup wizard pre-fills the same value. With no variable set, the wizard uses `https://` when the request is HTTPS, including a proxy listed in `CHURCHCRM_TRUSTED_PROXIES`.
+- `CHURCHCRM_INSTALL_SOURCE` names the install channel shown under Admin → System → Debug. The images set `docker`; a hosting provider can set its own name before the first start. The first recorded value is kept.
+- The Compose stack binds to loopback by default. For remote access, put a TLS reverse proxy in front of it.
+- `CHURCHCRM_ADMIN_PASSWORD` becomes the password of the `Admin` account each time the schema is installed (first start or a system reset), replacing the default `changeme` that the setup and reset screens show.
+
+## Links
+
+- Website: https://churchcrm.io
+- Documentation: https://docs.churchcrm.io
+- Source & issues: https://github.com/ChurchCRM/CRM
+- Docker install guide: https://docs.churchcrm.io/installation/docker

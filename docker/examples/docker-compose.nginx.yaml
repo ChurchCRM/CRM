@@ -1,0 +1,70 @@
+# docker-compose.nginx.yaml — Example nginx + PHP-FPM deployment for ChurchCRM
+#
+# This is a REFERENCE CONFIGURATION for self-hosted deployments using nginx +
+# PHP-FPM instead of Apache. It is NOT used by the automated test suite (which
+# uses docker-compose.yaml with Apache). Use this as a starting point for your
+# own production or staging environment.
+#
+# See README.md beside this file for the release inputs and quick start.
+
+services:
+
+  database:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: churchcrm
+      MYSQL_USER: churchcrm
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Set MYSQL_PASSWORD}
+    volumes:
+      - churchcrm-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      timeout: 20s
+      retries: 10
+    hostname: database
+
+  php-fpm:
+    build:
+      context: ../../temp/docker-reference
+      dockerfile: ../../docker/Dockerfile.churchcrm-fpm-php8
+      target: prod
+    # No `image:` tag: no image is published for this example, so Compose
+    # names the local build itself instead of pointing at a missing tag.
+    restart: unless-stopped
+    volumes:
+      # An empty volume is populated with the compiled release from the image.
+      - churchcrm-www:/var/www/html
+    depends_on:
+      database:
+        condition: service_healthy
+    hostname: php-fpm
+
+  webserver:
+    image: nginx:stable-alpine
+    restart: unless-stopped
+    ports:
+      # Loopback only. Put a TLS reverse proxy in front for anything public.
+      - "127.0.0.1:${WEBSERVER_PORT:-80}:80"
+    volumes:
+      # Same source volume as php-fpm so nginx can serve static files directly
+      - type: volume
+        source: churchcrm-www
+        target: /var/www/html
+        read_only: true
+        volume:
+          nocopy: true
+      - type: bind
+        source: ./nginx/default.conf
+        target: /etc/nginx/conf.d/default.conf
+        read_only: true
+        bind:
+          create_host_path: false
+    depends_on:
+      - php-fpm
+    hostname: webserver
+
+volumes:
+  churchcrm-db:
+  churchcrm-www:

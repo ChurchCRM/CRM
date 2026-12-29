@@ -1,0 +1,107 @@
+{#
+  The add / edit dialog, the end dialog and the delete confirmation for
+  pledges. `funds`, `canPledgeForHousehold` and `scheduleLabels` come from the page.
+  A pledge has one line per fund; the bundle adds the lines from the template.
+#}
+<dialog class="portal-dialog" id="portal-pledge-dialog" aria-labelledby="portal-pledge-title">
+    <form id="portal-pledge-form" novalidate>
+        {{ csrf_field() }}
+        <h2 class="portal-card-title" id="portal-pledge-title">{{ gettext('Add a pledge') }}</h2>
+        <fieldset class="portal-field" data-field-for="funds">
+            <legend class="portal-field-label">{{ gettext('Funds and amount per gift') }}</legend>
+            <div id="portal-pledge-lines"></div>
+            <template id="portal-pledge-line">
+                <div class="portal-pledge-line">
+                    <select name="fund" class="portal-input" aria-label="{{ gettext('Fund') }}" required>
+                        {% for fund in funds %}
+                        <option value="{{ fund.id }}" title="{{ fund.description }}">{{ fund.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <input type="number" name="amount" class="portal-input" aria-label="{{ gettext('Amount per gift') }}" min="0.01" max="999999.99" step="0.01" inputmode="decimal" required>
+                    <button type="button" class="portal-button portal-button-quiet" data-line-remove aria-label="{{ gettext('Remove') }}">
+                        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </template>
+            {% if funds|length > 1 %}
+            <button type="button" class="portal-button portal-button-quiet" id="portal-pledge-add-line">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                <span>{{ gettext('Add another fund') }}</span>
+            </button>
+            {% endif %}
+        </fieldset>
+        {% if canPledgeForHousehold %}
+        <fieldset class="portal-field" data-field-for="owner">
+            <legend class="portal-field-label">{{ gettext('Pledge as') }}</legend>
+            <label class="portal-choice"><input type="radio" name="owner" value="me" checked> {{ gettext('Me') }}</label>
+            <label class="portal-choice"><input type="radio" name="owner" value="household"> {{ gettext('Our household') }}</label>
+        </fieldset>
+        {% endif %}
+        <div class="portal-field">
+            <label class="portal-field-label" for="portal-pledge-schedule">{{ gettext('How often') }}</label>
+            <select id="portal-pledge-schedule" name="schedule" class="portal-input" required>
+                {% for value, label in scheduleLabels %}
+                <option value="{{ value }}"{% if value == 'Monthly' %} selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="portal-field">
+            <label class="portal-field-label" for="portal-pledge-start">{{ gettext('Start Date') }}</label>
+            <input type="date" id="portal-pledge-start" name="start" class="portal-input" required>
+        </div>
+        <div class="portal-field" data-field-for="end">
+            <label class="portal-field-label" for="portal-pledge-end">{{ gettext('End date (optional)') }}</label>
+            <input type="date" id="portal-pledge-end" name="end" class="portal-input">
+        </div>
+        <p class="portal-card-text" id="portal-pledge-preview" aria-live="polite"></p>
+        <p class="portal-field-error" id="portal-pledge-error" role="alert"></p>
+        <div class="portal-form-actions">
+            <button type="submit" class="portal-button" id="portal-pledge-save">
+                <i class="fa-solid fa-check" aria-hidden="true"></i>
+                <span>{{ gettext('Save') }}</span>
+            </button>
+            <button type="button" class="portal-button portal-button-quiet" data-dialog-close>
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                <span>{{ gettext('Cancel') }}</span>
+            </button>
+        </div>
+    </form>
+</dialog>
+
+<dialog class="portal-dialog" id="portal-pledge-end-dialog" aria-labelledby="portal-pledge-end-title">
+    <form id="portal-pledge-end-form" novalidate>
+        <h2 class="portal-card-title" id="portal-pledge-end-title">{{ gettext('End this pledge') }}</h2>
+        <p class="portal-card-text">{{ gettext('What you have given stays. The pledge shrinks to the gifts scheduled up to the end date.') }}</p>
+        <div class="portal-field">
+            <label class="portal-field-label" for="portal-pledge-end-date">{{ gettext('End Date') }}</label>
+            <input type="date" id="portal-pledge-end-date" name="date" class="portal-input" required>
+        </div>
+        <p class="portal-field-error" id="portal-pledge-end-error" role="alert"></p>
+        <div class="portal-form-actions">
+            <button type="submit" class="portal-button">
+                <i class="fa-solid fa-circle-stop" aria-hidden="true"></i>
+                <span>{{ gettext('End pledge') }}</span>
+            </button>
+            <button type="button" class="portal-button portal-button-quiet" data-dialog-close>
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                <span>{{ gettext('Cancel') }}</span>
+            </button>
+        </div>
+    </form>
+</dialog>
+
+<dialog class="portal-dialog" id="portal-pledge-delete-dialog" aria-labelledby="portal-pledge-delete-title">
+    <h2 class="portal-card-title" id="portal-pledge-delete-title">{{ gettext('Delete this pledge?') }}</h2>
+    <p class="portal-card-text">{{ gettext('Nothing has been given toward it yet. This cannot be undone.') }}</p>
+    <p class="portal-field-error" id="portal-pledge-delete-error" role="alert"></p>
+    <div class="portal-form-actions">
+        <button type="button" class="portal-button portal-button-danger" id="portal-pledge-delete-confirm">
+            <i class="fa-solid fa-trash" aria-hidden="true"></i>
+            <span>{{ gettext('Delete') }}</span>
+        </button>
+        <button type="button" class="portal-button portal-button-quiet" data-dialog-close>
+            <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            <span>{{ gettext('Cancel') }}</span>
+        </button>
+    </div>
+</dialog>

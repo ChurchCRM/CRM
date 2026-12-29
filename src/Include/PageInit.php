@@ -1,0 +1,86 @@
+<?php
+
+use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\dto\Cart;
+use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Plugin\PluginManager;
+use ChurchCRM\Service\InstallSetupService;
+use ChurchCRM\Service\PersonService;
+use ChurchCRM\Service\SystemService;
+use ChurchCRM\Utils\RedirectUtils;
+
+$personService = new PersonService();
+$systemService = new SystemService();
+
+// Basic security checks:
+if (empty($bSuppressSessionTests)) {  // This is used for the login page only.
+    AuthenticationManager::ensureAuthentication();
+
+    // Legacy pages get the same gate ChurchInfoRequiredMiddleware gives the MVC apps.
+    if (AuthenticationManager::getCurrentUser()->isAdmin() && InstallSetupService::needsChurchSetup()) {
+        RedirectUtils::redirect('admin/setup');
+    }
+
+    // Boot plugins early so hook listeners are registered before any ORM saves.
+    // Legacy pages process form submissions before including Header.php, so without
+    // this the PERSON_CREATED / FAMILY_CREATED hooks never fire on those pages.
+    // PluginManager::init() is idempotent — Header.php's later call is a no-op.
+    PluginManager::init(SystemURLs::getDocumentRoot() . '/plugins');
+}
+
+$sGlobalMessageClass = 'success';
+
+// Handle session-based messages (from redirects)
+if (isset($_SESSION['sGlobalMessage'])) {
+    $sGlobalMessage = $_SESSION['sGlobalMessage'];
+    $sGlobalMessageClass = $_SESSION['sGlobalMessageClass'] ?? 'success';
+    unset($_SESSION['sGlobalMessage']);
+    unset($_SESSION['sGlobalMessageClass']);
+}
+
+if (isset($_GET['PDFEmailed'])) {
+    if ($_GET['PDFEmailed'] == 1) {
+        $sGlobalMessage = gettext('Verification email sent to family members.');
+        $sGlobalMessageClass = 'success';
+    } else {
+        $sGlobalMessage = gettext('Failed to email PDF to family members.');
+        $sGlobalMessageClass = 'danger';
+    }
+}
+
+// Are they adding an entire group to the cart?
+// Note: AddGroupToPeopleCart is legacy - cart now managed through API routes
+if (isset($_GET['AddGroupToPeopleCart'])) {
+    $sGlobalMessage = gettext('Group successfully added to the Cart.');
+    $sGlobalMessageClass = 'success';
+}
+
+// Are they removing an entire group from the Cart?
+// Note: RemoveGroupFromPeopleCart is legacy - cart now managed through API routes
+if (isset($_GET['RemoveGroupFromPeopleCart'])) {
+    $sGlobalMessage = gettext('Group successfully removed from the Cart.');
+    $sGlobalMessageClass = 'success';
+}
+
+// Are they removing a person from the Cart?
+// Note: RemoveFromPeopleCart is legacy - cart now managed through API routes
+if (isset($_GET['RemoveFromPeopleCart'])) {
+    $sGlobalMessage = gettext('Selected record successfully removed from the Cart.');
+    $sGlobalMessageClass = 'success';
+}
+
+if (isset($_POST['BulkAddToCart'])) {
+    $aItemsToProcess = explode(',', $_POST['BulkAddToCart']);
+
+    if (isset($_POST['AndToCartSubmit'])) {
+        Cart::intersectArrayWithPeopleCart($aItemsToProcess);
+    } elseif (isset($_POST['NotToCartSubmit'])) {
+        Cart::removePersonArray($aItemsToProcess);
+    } else {
+        for ($iCount = 0; $iCount < count($aItemsToProcess); $iCount++) {
+            Cart::addPerson(str_replace(',', '', $aItemsToProcess[$iCount]));
+        }
+        $sGlobalMessage = sprintf(ngettext('%d Person added to the Cart.', '%d People added to the Cart.', $iCount), $iCount);
+        $sGlobalMessageClass = 'success';
+    }
+}

@@ -1,0 +1,196 @@
+name: "Release: bookkeeping"
+
+# Fires automatically when a release is published.
+# Can also be triggered manually to retry or back-fill any version.
+#
+# Deterministic bookkeeping only — no model call. The changelog sync
+# (changelog/<version>.md and its CHANGELOG.md row) is not a job in this
+# workflow: it is agent-run at Publish and lands as a bookkeeping/<version>
+# PR — see docs/maintainers/release-process.md, step 4.4.
+#
+# Do not put `inputs.*` on workflow-level `env`. GitHub evaluates that on
+# every push of this file; `inputs` is not defined for the `release` trigger,
+# so parse fails and Actions records a 0-second failed `push` run with no jobs.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to sync (e.g. 7.3.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.release.tag_name || github.event.inputs.tag || github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  resolve:
+    if: (github.event_name == 'release' && !github.event.release.prerelease) || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: scripts/release
+          persist-credentials: false
+      - id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_ID: ${{ github.event.release.id }}
+          EVENT_TAG: ${{ github.event.release.tag_name }}
+          INPUT_TAG: ${{ github.event.inputs.tag }}
+        run: node scripts/release/resolve-release-tag.js
+
+  publish-summary:
+    if: (github.event_name == 'release' && !github.event.release.prerelease) || github.event_name == 'workflow_dispatch'
+    needs: resolve
+    name: Publish hosted release summary
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TAG: ${{ needs.resolve.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: master
+
+      - uses: ./.github/actions/setup-node
+        with:
+          node-version: '22'
+
+      - name: Append the published release to External
+        run: |
+          set -euo pipefail
+          if ! [[ "$TAG" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            exit 0
+          fi
+          external="$RUNNER_TEMP/churchcrm-external"
+          git fetch origin External
+          git worktree add --detach "$external" FETCH_HEAD
+          gh release view "$TAG" --json body,publishedAt,isDraft,isPrerelease \
+            | node scripts/release/publish-release-summary.js "$TAG" "$external/release-summary.json"
+          git -C "$external" add release-summary.json
+          if ! git -C "$external" diff --cached --quiet; then
+            git -C "$external" -c user.name='github-actions[bot]' -c user.email='github-actions[bot]@users.noreply.github.com' \
+              commit -m "Add $TAG to the release summary"
+            git -C "$external" push origin HEAD:External
+          fi
+
+  # Run on stable publication; manual dispatch supports retries and backfills.
+  manage-milestones:
+    if: (github.event_name == 'release' && !github.event.release.prerelease) || github.event_name == 'workflow_dispatch'
+    needs: resolve
+    name: Advance CRM release milestone
+    timeout-minutes: 10
+    runs-on: ubuntu-24.04
+    permissions:
+      issues: write
+      pull-requests: write
+    env:
+      GH_TOKEN:     ${{ github.token }}
+      GH_REPO:      ${{ github.repository }}
+      CURRENT_TAG:  ${{ needs.resolve.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: master
+          persist-credentials: false
+          sparse-checkout: scripts/release
+          filter: blob:none
+
+      - name: Determine next version
+        id: next_version
+        run: echo "next_version=$(node scripts/release/next-version.js "$CURRENT_TAG")" >> "$GITHUB_OUTPUT"
+
+      - name: Date the CRM milestone, and close it when it has no open items
+        env:
+          NEXT_VERSION: ${{ steps.next_version.outputs.next_version }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$CURRENT_TAG" ]; then
+            echo "::error::No release tag. Re-run this workflow with tag=<version>."
+            exit 1
+          fi
+
+          current_milestone=$(gh api --paginate "repos/$GH_REPO/milestones?state=all&per_page=100" \
+            --jq ".[] | select(.title == \"$CURRENT_TAG\") | .number" | head -n 1)
+
+          next_milestone=$(gh api --paginate "repos/$GH_REPO/milestones?state=all&per_page=100" \
+            --jq ".[] | select(.title == \"$NEXT_VERSION\") | .number" | head -n 1)
+
+          if [ -z "$next_milestone" ]; then
+            next_milestone=$(gh api "repos/$GH_REPO/milestones" -f title="$NEXT_VERSION" --jq '.number')
+            echo "Created CRM milestone #$next_milestone ($NEXT_VERSION)"
+          fi
+
+          if [ -z "$current_milestone" ]; then
+            echo "No CRM milestone found for $CURRENT_TAG; next milestone is still synchronized."
+            exit 0
+          fi
+
+          # Midday UTC keeps the date stable in every US timezone.
+          shipped=$(gh release view "$CURRENT_TAG" --json publishedAt --jq '.publishedAt[:10]')
+          gh api -X PATCH "repos/$GH_REPO/milestones/$current_milestone" -f due_on="${shipped}T12:00:00Z" --silent
+          echo "Set CRM milestone $CURRENT_TAG due date to $shipped"
+
+          # Open items are the maintainer's call (release-process.md Phase 7): the milestone stays open for them.
+          open_items=$(gh api "repos/$GH_REPO/milestones/$current_milestone" --jq '.open_issues')
+          if [ "$open_items" = "0" ]; then
+            gh api -X PATCH "repos/$GH_REPO/milestones/$current_milestone" -f state=closed --silent
+            echo "Closed CRM milestone $CURRENT_TAG"
+          else
+            echo "::notice::CRM milestone $CURRENT_TAG has $open_items open item(s); left open."
+          fi
+
+  docs-release:
+    if: (github.event_name == 'release' && !github.event.release.prerelease) || github.event_name == 'workflow_dispatch'
+    needs: resolve
+    name: Publish the docs
+    timeout-minutes: 10
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    env:
+      DOCS_REPO:    ChurchCRM/docs.churchcrm.io
+      CURRENT_TAG:  ${{ needs.resolve.outputs.tag }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # A dispatch on a pull request validates that revision. A release keeps using master.
+          ref: ${{ github.event_name == 'workflow_dispatch' && github.sha || 'master' }}
+          persist-credentials: false
+          sparse-checkout: scripts/release
+          filter: blob:none
+
+      - name: Determine next version
+        id: next_version
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: echo "next_version=$(node scripts/release/next-version.js "$CURRENT_TAG")" >> "$GITHUB_OUTPUT"
+
+      # The docs repo owns its milestones and the release-docs/<next> branch, so
+      # nothing here writes to them.
+      - name: Publish the docs for this release
+        env:
+          GH_TOKEN: ${{ secrets.DOCS_RELEASE_TOKEN }}
+          VERSION: ${{ env.CURRENT_TAG }}
+          NEXT_VERSION: ${{ steps.next_version.outputs.next_version }}
+          MERGE: 'true'
+        run: node scripts/release/notify-docs-release.js

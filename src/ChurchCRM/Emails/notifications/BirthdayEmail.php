@@ -1,0 +1,68 @@
+<?php
+
+namespace ChurchCRM\Emails\notifications;
+
+use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\Emails\BaseEmail;
+use ChurchCRM\model\ChurchCRM\Person;
+
+class BirthdayEmail extends BaseEmail
+{
+    /**
+     * @param string[] $toAddresses
+     */
+    public function __construct(array $toAddresses, private readonly Person $person)
+    {
+        parent::__construct($toAddresses);
+        $this->setLogContext((int) $this->person->getId());
+        $this->mail->Subject = $this->getSubSubject();
+        $this->mail->isHTML(true);
+        $this->mail->msgHTML($this->buildMessage());
+    }
+
+    protected function getSubSubject(): string
+    {
+        return gettext('Happy Birthday') . ', ' . $this->person->getFullName() . '!';
+    }
+
+    protected function getLogKind(): string
+    {
+        return 'birthday';
+    }
+
+    public function getTokens(): array
+    {
+        $age = $this->person->getNumericAge();
+
+        $body = gettext('Happy Birthday') . ', ' . $this->person->getFullName() . '!';
+        $body .= "\n\n";
+        if ($age > 0) {
+            $body .= sprintf(gettext('Wishing you a wonderful birthday as you turn %d!'), $age);
+        } else {
+            $body .= gettext('Wishing you a wonderful birthday!');
+        }
+        $body .= "\n\n" . SystemConfig::getValue('sChurchName') . ' ' . gettext('is thinking of you today.');
+
+        $myTokens = [
+            'toName' => $this->person->getFullName(),
+            'body'   => $body,
+        ];
+
+        return array_merge($this->getCommonTokens(), $myTokens);
+    }
+
+    protected function getFullURL(): string
+    {
+        return '';
+    }
+
+    protected function getButtonText(): string
+    {
+        return '';
+    }
+
+    protected function getPreheader(): string
+    {
+        return $this->getSubSubject();
+    }
+}

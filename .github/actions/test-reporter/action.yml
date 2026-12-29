@@ -1,0 +1,41 @@
+name: 'JUnit test report'
+description: 'Uploads the JUnit XML and writes a local summary for this job. Run actions/checkout first.'
+
+inputs:
+  name:
+    description: 'Test report name'
+    required: true
+  path:
+    description: 'Glob of JUnit XML files'
+    required: true
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Name the JUnit artifact
+      id: junit
+      if: always()
+      shell: bash
+      env:
+        REPORT_NAME: ${{ inputs.name }}
+      run: |
+        slug=$(printf '%s' "$REPORT_NAME" | tr ': /' '---' | tr -cd 'A-Za-z0-9._()-')
+        echo "slug=$slug" >> "$GITHUB_OUTPUT"
+
+    - name: Upload JUnit report
+      if: always()
+      uses: ./.github/actions/upload-artifact
+      with:
+        name: cypress-junit-${{ steps.junit.outputs.slug }}-${{ github.run_id }}
+        path: ${{ inputs.path }}
+        retention-days: '1'
+        if-no-files-found: ignore
+
+    - name: Write test report
+      if: always()
+      continue-on-error: true
+      shell: bash
+      env:
+        REPORT_PATH: ${{ inputs.path }}
+        REPORT_NAME: ${{ inputs.name }}
+      run: node scripts/ci/test-run-summary.js junit "$REPORT_PATH" "$REPORT_NAME"

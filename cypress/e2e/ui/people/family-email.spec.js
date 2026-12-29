@@ -1,0 +1,52 @@
+/// <reference types="cypress" />
+
+/**
+ * Member sign-in row 11 (design §10.2): families have no email of their own.
+ * Seed family 2 (Hart): head Constance (person 6) and spouse Marion each have an email.
+ */
+describe("Family email belongs to the adults", () => {
+    const hartFamilyId = 2;
+    const constanceId = 6;
+
+    beforeEach(() => {
+        cy.setupAdminSession();
+    });
+
+    afterEach(() => {
+        cy.makePrivateAdminAPICall("POST", `/api/person/${constanceId}/activate/true`, null, 200);
+    });
+
+    it("shows each adult's own email in the member rows", () => {
+        cy.visit(`/people/family/${hartFamilyId}`);
+        cy.get(".copy-email-btn[data-email]").should("have.length.at.least", 2);
+        cy.contains("table a", "constance.hart@example.com").should("be.visible");
+        cy.contains("table a", "marion.sutton@example.com").should("be.visible");
+        cy.get("#family-email-composer")
+            .should("have.attr", "data-email-family-id", String(hartFamilyId))
+            .and("have.attr", "data-email-address", "constance.hart@example.com");
+    });
+
+    it("leaves an inactive adult out of the family email", () => {
+        cy.makePrivateAdminAPICall("POST", `/api/person/${constanceId}/activate/false`, null, 200);
+        cy.visit(`/people/family/${hartFamilyId}`);
+        cy.get("#family-email-composer").should("have.attr", "data-email-address", "marion.sutton@example.com");
+    });
+
+    it("has no Email field in the family editor", () => {
+        cy.visit(`/people/family/${hartFamilyId}/edit`);
+        cy.contains("Family Info");
+        cy.get('input[name="HomePhone"]').should("exist");
+        cy.get('input[name="Email"]').should("not.exist");
+    });
+
+    it("shows the head of household's email in the family list", () => {
+        cy.visit("/people/family/");
+        cy.get("#families_wrapper input[type='search']").type("Hart");
+        cy.contains("#families tbody tr", "Hart").should("contain.text", "constance.hart@example.com");
+    });
+
+    it("no longer marks the person editor's Email label for a family email", () => {
+        cy.visit("/people/person/6/edit");
+        cy.get('label[for="Email"]').should("be.visible").find(".text-danger").should("not.exist");
+    });
+});

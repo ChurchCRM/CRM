@@ -1,0 +1,37 @@
+<?php
+
+use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\Service\TelemetryService;
+use ChurchCRM\Slim\SlimUtils;
+use Psr\Http\Message\ResponseInterface as Response;
+use Psr\Http\Message\ServerRequestInterface as Request;
+
+/**
+ * @OA\Post(
+ *     path="/admin/api/system/telemetry-consent",
+ *     summary="Record admin consent decision for anonymous telemetry",
+ *     tags={"System"},
+ *     security={{"ApiKeyAuth":{}}},
+ *     @OA\RequestBody(required=true,
+ *         @OA\JsonContent(
+ *             @OA\Property(property="level", type="string",
+ *                 enum={"default","full"},
+ *                 description="Telemetry collection level. Every choice dismisses the one-time consent prompt.")
+ *         )
+ *     ),
+ *     @OA\Response(response=403, description="Admin role required"),
+ *     @OA\Response(response=200, description="OK",
+ *         @OA\JsonContent(@OA\Property(property="status", type="string"))
+ *     )
+ * )
+ */
+$app->post('/api/system/telemetry-consent', function (Request $request, Response $response, array $args): Response {
+    $data  = json_decode((string) $request->getBody(), true);
+    $level = ($data['level'] ?? '') === TelemetryService::LEVEL_FULL
+        ? TelemetryService::LEVEL_FULL
+        : TelemetryService::LEVEL_DEFAULT;
+
+    SystemConfig::setValue('sTelemetryLevel', $level);
+
+    return SlimUtils::renderJSON($response, ['status' => 'ok']);
+});

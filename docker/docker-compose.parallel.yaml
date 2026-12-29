@@ -1,0 +1,191 @@
+# Parallel test configuration for GitHub Actions
+# Supports running root and subdirectory tests in parallel with separate databases
+# Use with: docker compose -f docker-compose.yaml -f docker-compose.parallel.yaml --profile ci-root up
+#       or: docker compose -f docker-compose.yaml -f docker-compose.parallel.yaml --profile ci-subdir up
+
+services:
+  # Root path database (separate from subdirectory)
+  database-root:
+    profiles: [ci-root]
+    image: mariadb:10.11
+    ports:
+      - ${DOCKER_BIND_ADDRESS:-127.0.0.1}:${DATABASE_PORT:-3306}:3306
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:-changeme}
+      - MYSQL_DATABASE=${MYSQL_DATABASE:-churchcrm}
+      - MYSQL_USER=${MYSQL_USER:-churchcrm}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD:-changeme}
+    volumes:
+      - ../src/mysql/install/Install.sql:/docker-entrypoint-initdb.d/00-install.sql:ro
+      - ../cypress/data/seed.sql:/docker-entrypoint-initdb.d/10-seed.sql:ro
+    hostname: crm-database-root
+    # Throwaway CI database: no binary log, no flush to disk on every commit.
+    command: ["--skip-log-bin", "--innodb-flush-log-at-trx-commit=2"]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 20s
+      retries: 10
+      start_period: 60s
+      start_interval: 1s
+
+  # Subdirectory path database (separate from root)
+  database-subdir:
+    profiles: [ci-subdir]
+    image: mariadb:10.11
+    ports:
+      - ${DOCKER_BIND_ADDRESS:-127.0.0.1}:${DATABASE_SUBDIR_PORT:-3307}:3306
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:-changeme}
+      - MYSQL_DATABASE=${MYSQL_DATABASE:-churchcrm}
+      - MYSQL_USER=${MYSQL_USER:-churchcrm}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD:-changeme}
+    volumes:
+      - ../src/mysql/install/Install.sql:/docker-entrypoint-initdb.d/00-install.sql:ro
+      - ../cypress/data/seed.sql:/docker-entrypoint-initdb.d/10-seed.sql:ro
+    hostname: crm-database-subdir
+    command: ["--skip-log-bin", "--innodb-flush-log-at-trx-commit=2"]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 20s
+      retries: 10
+      start_period: 60s
+      start_interval: 1s
+
+  # Root path webserver
+  webserver-root:
+    profiles: [ci-root]
+    build:
+      context: .
+      dockerfile: Dockerfile.churchcrm-apache-php8
+      target: ci
+    image: churchcrm/crm:php8-debian
+    ports:
+      - ${DOCKER_BIND_ADDRESS:-127.0.0.1}:${WEBSERVER_PORT:-80}:80
+    volumes:
+      - ../src:/var/www/html
+      - ..:/home/ChurchCRM
+      - ../cypress/data/images/people:/var/www/html/Images/Person
+      - ../cypress/data/images/family:/var/www/html/Images/Family
+    hostname: crm-webserver-root
+    env_file:
+      - .env
+    environment:
+      - CHURCHCRM_PLUGIN_FIXTURES=/home/ChurchCRM/cypress/fixtures/plugin-registry
+      - CHURCHCRM_CENTRAL_SERVICES_FIXTURES=/home/ChurchCRM/cypress/fixtures/central-services
+      - CHURCHCRM_DISABLE_POSTHOG_TELEMETRY=1
+    depends_on:
+      database-root:
+        condition: service_healthy
+    # Use specific user for GitHub Actions
+    user: "1001:121"
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: '4.0'
+        reservations:
+          memory: 1G
+          cpus: '2.0'
+
+  # Subdirectory path webserver
+  webserver-subdir:
+    profiles: [ci-subdir]
+    build:
+      context: .
+      dockerfile: Dockerfile.churchcrm-apache-php8
+      target: ci
+    image: churchcrm/crm:php8-debian
+    ports:
+      - ${DOCKER_BIND_ADDRESS:-127.0.0.1}:${WEBSERVER_SUBDIR_PORT:-8080}:80
+    volumes:
+      - ../src:/var/www/html/churchcrm
+      - ..:/home/ChurchCRM
+      - ../cypress/data/images/people:/var/www/html/churchcrm/Images/Person
+      - ../cypress/data/images/family:/var/www/html/churchcrm/Images/Family
+    hostname: crm-webserver-subdir
+    env_file:
+      - .env
+    environment:
+      - CHURCHCRM_PLUGIN_FIXTURES=/home/ChurchCRM/cypress/fixtures/plugin-registry
+      - CHURCHCRM_CENTRAL_SERVICES_FIXTURES=/home/ChurchCRM/cypress/fixtures/central-services
+      - CHURCHCRM_DISABLE_POSTHOG_TELEMETRY=1
+      - CHURCHCRM_SUBDIR=churchcrm
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:-changeme}
+      - MYSQL_DATABASE=${MYSQL_DATABASE:-churchcrm}
+      - MYSQL_USER=${MYSQL_USER:-churchcrm}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD:-changeme}
+    depends_on:
+      database-subdir:
+        condition: service_healthy
+    # Use specific user for GitHub Actions
+    user: "1001:121"
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: '4.0'
+        reservations:
+          memory: 1G
+          cpus: '2.0'
+
+  # New system test database (empty - no demo data, for fresh install testing)
+  database-new-system:
+    profiles: [ci-new-system]
+    image: mariadb:10.11
+    ports:
+      - ${DOCKER_BIND_ADDRESS:-127.0.0.1}:${DATABASE_NEW_SYSTEM_PORT:-3308}:3306
+    environment:
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:-changeme}
+      - MYSQL_DATABASE=${MYSQL_DATABASE:-churchcrm}
+      - MYSQL_USER=${MYSQL_USER:-churchcrm}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD:-changeme}
+    # No volume mount for demo data - database starts empty
+    hostname: crm-database-new-system
+    # The MySQL and MariaDB upgrade overrides inherit these flags.
+    command: ["--skip-log-bin", "--innodb-flush-log-at-trx-commit=2"]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 20s
+      retries: 10
+      start_period: 60s
+      start_interval: 1s
+
+  # New system test webserver (no Config.php - runs setup wizard)
+  webserver-new-system:
+    profiles: [ci-new-system]
+    build:
+      context: .
+      dockerfile: Dockerfile.churchcrm-apache-php8
+      target: ci
+    image: churchcrm/crm:php8-debian
+    ports:
+      - ${DOCKER_BIND_ADDRESS:-127.0.0.1}:${WEBSERVER_NEW_SYSTEM_PORT:-8081}:80
+    volumes:
+      - ../src:/var/www/html
+      - ..:/home/ChurchCRM
+      - ./php-new-system-uploads.ini:/usr/local/etc/php/conf.d/zz-uploads.ini:ro
+    hostname: crm-webserver-new-system
+    env_file:
+      - .env
+    environment:
+      - CHURCHCRM_DISABLE_POSTHOG_TELEMETRY=1
+      - MYSQL_ROOT_PASSWORD=${MYSQL_ROOT_PASSWORD:-changeme}
+      - MYSQL_DATABASE=${MYSQL_DATABASE:-churchcrm}
+      - MYSQL_USER=${MYSQL_USER:-churchcrm}
+      - MYSQL_PASSWORD=${MYSQL_PASSWORD:-changeme}
+    depends_on:
+      database-new-system:
+        condition: service_healthy
+    # Use specific user for GitHub Actions
+    user: "1001:121"
+    deploy:
+      resources:
+        limits:
+          memory: 2G
+          cpus: '4.0'
+        reservations:
+          memory: 1G
+          cpus: '2.0'

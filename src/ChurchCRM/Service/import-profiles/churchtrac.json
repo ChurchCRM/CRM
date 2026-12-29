@@ -1,0 +1,32 @@
+{
+  "name": "ChurchTrac",
+  "peopleIgnoredHeaders": ["Family Name"],
+  "people": {
+    "ExternalPersonID": ["Person ID", "Individual ID"],
+    "FirstName": ["First Name"],
+    "MiddleName": ["Middle Name"],
+    "LastName": ["Last Name"],
+    "Gender": ["Gender"],
+    "Email": ["Email", "Email Address"],
+    "MobilePhone": ["Mobile Phone", "Cell Phone"],
+    "BirthDate": ["Birthday", "Birth Date"]
+  },
+  "family": {
+    "ExternalFamilyID": ["Family ID"],
+    "Address1": ["Family Address", "Street Address", "Address"],
+    "Address2": ["Address Line 2"],
+    "City": ["Family City", "City"],
+    "State": ["Family State", "State"],
+    "Zip": ["Family Zip", "Zip Code", "Zip", "Postal Code"],
+    "Country": ["Country"],
+    "HomePhone": ["Home Phone"],
+    "WeddingDate": ["Anniversary"]
+  },
+  "giving": {
+    "family": ["Family ID", "Family Name", "Giver"],
+    "fund": ["Category"],
+    "date": ["Date"],
+    "amount": ["Amount"],
+    "note": ["Memo"]
+  }
+}

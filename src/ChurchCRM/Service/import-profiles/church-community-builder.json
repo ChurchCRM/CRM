@@ -1,0 +1,34 @@
+{
+  "name": "Church Community Builder (Pushpay ChMS)",
+  "people": {
+    "ExternalPersonID": ["Individual ID"],
+    "FirstName": ["First Name"],
+    "MiddleName": ["Middle Name"],
+    "LastName": ["Last Name"],
+    "Gender": ["Gender"],
+    "Email": ["Primary Email", "Email"],
+    "MobilePhone": ["Mobile Phone", "Cell Phone"],
+    "WorkPhone": ["Work Phone"],
+    "BirthDate": ["Birth Date", "Birthday"]
+  },
+  "family": {
+    "ExternalFamilyID": ["Family ID"],
+    "Address1": ["Mailing Street Address", "Mailing Street", "Street Address", "Address"],
+    "Address2": ["Mailing Street 2", "Address Line 2"],
+    "City": ["Mailing City", "City"],
+    "State": ["Mailing State", "State"],
+    "Zip": ["Mailing Zip", "Mailing Postal Code", "Zip", "Postal Code"],
+    "Country": ["Mailing Country", "Country"],
+    "HomePhone": ["Home Phone"],
+    "WeddingDate": ["Anniversary"]
+  },
+  "giving": {
+    "family": ["Family ID", "Family Name", "Donor Name", "Donor"],
+    "fund": ["Fund Name", "Fund", "Category"],
+    "date": ["Transaction Date", "Date"],
+    "amount": ["Transaction Amount", "Amount"],
+    "method": ["Payment Method"],
+    "check": ["Check Number", "Check #"],
+    "note": ["Memo", "Note"]
+  }
+}

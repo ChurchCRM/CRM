@@ -1,0 +1,1011 @@
+{
+  "people": [
+    {
+      "type": "baptism",
+      "month": 2,
+      "day": 29,
+      "year": 2004,
+      "note": "Leap-day baptism",
+      "externalId": "P-00001"
+    },
+    {
+      "type": "baptism",
+      "month": 4,
+      "day": 12,
+      "year": 1997,
+      "note": "Baptized at the lake retreat",
+      "externalId": "P-00002"
+    },
+    {
+      "type": "baptism",
+      "month": 6,
+      "day": 8,
+      "year": 1997,
+      "externalId": "P-00003"
+    },
+    {
+      "type": "baptism",
+      "month": 12,
+      "day": 2,
+      "externalId": "P-00005"
+    },
+    {
+      "type": "baptism",
+      "month": 3,
+      "day": 13,
+      "year": 2000,
+      "externalId": "P-00006"
+    },
+    {
+      "type": "baptism",
+      "month": 2,
+      "day": 26,
+      "externalId": "P-00008"
+    },
+    {
+      "type": "baptism",
+      "month": 5,
+      "day": 9,
+      "year": 2000,
+      "externalId": "P-00009"
+    },
+    {
+      "type": "baptism",
+      "month": 11,
+      "day": 3,
+      "year": 2002,
+      "externalId": "P-00011"
+    },
+    {
+      "type": "baptism",
+      "month": 4,
+      "day": 22,
+      "externalId": "P-00012"
+    },
+    {
+      "type": "confirmation",
+      "month": 5,
+      "day": 24,
+      "year": 2024,
+      "externalId": "P-00013"
+    },
+    {
+      "type": "dedication",
+      "month": 3,
+      "day": 14,
+      "year": 2023,
+      "externalId": "P-00014"
+    },
+    {
+      "type": "baptism",
+      "month": 9,
+      "day": 1,
+      "year": 1981,
+      "externalId": "P-00017"
+    },
+    {
+      "type": "confirmation",
+      "month": 5,
+      "day": 3,
+      "year": 2026,
+      "externalId": "P-00019"
+    },
+    {
+      "type": "baptism",
+      "month": 5,
+      "day": 19,
+      "year": 1990,
+      "externalId": "P-00024"
+    },
+    {
+      "type": "baptism",
+      "month": 8,
+      "day": 2,
+      "year": 1964,
+      "externalId": "P-00025"
+    },
+    {
+      "type": "baptism",
+      "month": 7,
+      "day": 15,
+      "year": 2017,
+      "externalId": "P-00026"
+    },
+    {
+      "type": "baptism",
+      "month": 10,
+      "day": 26,
+      "year": 2017,
+      "externalId": "P-00027"
+    },
+    {
+      "type": "dedication",
+      "month": 5,
+      "day": 1,
+      "year": 2019,
+      "externalId": "P-00028"
+    },
+    {
+      "type": "baptism",
+      "month": 12,
+      "day": 22,
+      "year": 1999,
+      "externalId": "P-00029"
+    },
+    {
+      "type": "dedication",
+      "month": 8,
+      "day": 4,
+      "year": 2016,
+      "externalId": "P-00031"
+    },
+    {
+      "type": "baptism",
+      "month": 8,
+      "day": 12,
+      "year": 2023,
+      "externalId": "P-00036"
+    },
+    {
+      "type": "confirmation",
+      "month": 5,
+      "day": 3,
+      "year": 2022,
+      "externalId": "P-00037"
+    },
+    {
+      "type": "baptism",
+      "month": 10,
+      "day": 8,
+      "year": 2004,
+      "externalId": "P-00041"
+    },
+    {
+      "type": "baptism",
+      "month": 1,
+      "day": 19,
+      "externalId": "P-00042"
+    },
+    {
+      "type": "dedication",
+      "month": 10,
+      "day": 18,
+      "year": 2014,
+      "externalId": "P-00045"
+    },
+    {
+      "type": "baptism",
+      "month": 3,
+      "day": 15,
+      "externalId": "P-00046"
+    },
+    {
+      "type": "baptism",
+      "month": 11,
+      "day": 5,
+      "year": 1995,
+      "externalId": "P-00049"
+    },
+    {
+      "type": "dedication",
+      "month": 5,
+      "day": 25,
+      "year": 2020,
+      "externalId": "P-00052"
+    },
+    {
+      "type": "baptism",
+      "month": 1,
+      "day": 1,
+      "year": 2004,
+      "externalId": "P-00054"
+    },
+    {
+      "type": "baptism",
+      "month": 4,
+      "day": 12,
+      "year": 2001,
+      "externalId": "P-00055"
+    },
+    {
+      "type": "baptism",
+      "month": 6,
+      "day": 8,
+      "year": 1981,
+      "externalId": "P-00056"
+    },
+    {
+      "type": "confirmation",
+      "month": 5,
+      "day": 10,
+      "year": 2024,
+      "externalId": "P-00059"
+    },
+    {
+      "type": "dedication",
+      "month": 5,
+      "day": 10,
+      "year": 2016,
+      "externalId": "P-00064"
+    },
+    {
+      "type": "baptism",
+      "month": 4,
+      "day": 22,
+      "year": 2003,
+      "externalId": "P-00065"
+    },
+    {
+      "type": "baptism",
+      "month": 7,
+      "day": 5,
+      "year": 2004,
+      "externalId": "P-00066"
+    },
+    {
+      "type": "baptism",
+      "month": 9,
+      "day": 1,
+      "year": 1983,
+      "externalId": "P-00067"
+    },
+    {
+      "type": "dedication",
+      "month": 10,
+      "day": 15,
+      "year": 2014,
+      "externalId": "P-00069"
+    },
+    {
+      "type": "confirmation",
+      "month": 5,
+      "day": 3,
+      "year": 2023,
+      "externalId": "P-00071"
+    },
+    {
+      "type": "baptism",
+      "month": 5,
+      "day": 19,
+      "year": 2003,
+      "externalId": "P-00073"
+    },
+    {
+      "type": "confirmation",
+      "month": 5,
+      "day": 10,
+      "year": 2025,
+      "externalId": "P-00075"
+    },
+    {
+      "type": "baptism",
+      "month": 7,
+      "day": 15,
+      "year": 2011,
+      "externalId": "P-00076"
+    },
+    {
+      "type": "baptism",
+      "month": 12,
+      "day": 22,
+      "year": 2010,
+      "externalId": "P-00078"
+    },
+    {
+      "type": "baptism",
+      "month": 8,
+      "day": 12,
+      "year": 2002,
+      "externalId": "P-00081"
+    },
+    {
+      "type": "baptism",
+      "month": 10,
+      "day": 8,
+      "year": 2008,
+      "externalId": "P-00082"
+    },
+    {
+      "type": "baptism",
+      "month": 1,
+      "day": 19,
+      "year": 2006,
+      "externalId": "P-00083"
+    },
+    {
+      "type": "baptism",
+      "month": 3,
+      "day": 15,
+      "year": 2015,
+      "externalId": "P-00084"
+    },
+    {
+      "type": "baptism",
+      "month": 11,
+      "day": 5,
+      "externalId": "P-00087"
+    },
+    {
+      "type": "dedication",
+      "month": 5,
+      "day": 7,
+      "year": 2020,
+      "externalId": "P-00088"
+    },
+    {
+      "type": "baptism",
+      "month": 1,
+      "day": 1,
+      "externalId": "P-00090"
+    },
+    {
+      "type": "baptism",
+      "month": 4,
+      "day": 12,
+      "year": 2002,
+      "externalId": "P-00091"
+    },
+    {
+      "type": "dedication",
+      "month": 9,
+      "day": 11,
+      "year": 2023,
+      "externalId": "P-00092"
+    },
+    {
+      "type": "baptism",
+      "month": 6,
+      "day": 8,
+      "year": 1982,
+      "externalId": "P-00093"
+    },
+    {
+      "type": "dedication",
+      "month": 12,
+      "day": 14,
+      "year": 2014,
+      "externalId": "P-00095"
+    },
+    {
+      "type": "dedication",
+      "month": 6,
+      "day": 20,
+      "year": 2022,
+      "externalId": "P-00101"
+    },
+    {
+      "type": "dedication",
+      "month": 8,
+      "day": 22,
+      "year": 2019,
+      "externalId": "P-00103"
+    },
+    {
+      "type": "baptism",
+      "month": 4,
+      "day": 22,
+      "year": 2007,
+      "externalId": "P-00104"
+    },
+    {
+      "type": "baptism",
+      "month": 7,
+      "day": 5,
+      "year": 2008,
+      "externalId": "P-00105"
+    },
+    {
+      "type": "baptism",
+      "month": 9,
+      "day": 1,
+      "year": 1989,
+      "externalId": "P-00108"
+    },
+    {
+      "type": "baptism",
+      "month": 5,
+      "day": 19,
+      "year": 1997,
+      "externalId": "P-00111"
+    },
+    {
+      "type": "baptism",
+      "month": 7,
+      "day": 15,
+      "year": 2008,
+      "externalId": "P-00112"
+    },
+    {
+      "type": "baptism",
+      "month": 10,
+      "day": 26,
+      "externalId": "P-00113"
+    },
+    {
+      "type": "baptism",
+      "month": 12,
+      "day": 22,
+      "externalId": "P-00114"
+    },
+    {
+      "type": "dedication",
+      "month": 9,
+      "day": 8,
+      "year": 2014,
+      "externalId": "P-00116"
+    },
+    {
+      "type": "dedication",
+      "month": 11,
+      "day": 10,
+      "year": 2016,
+      "externalId": "P-00118"
+    },
+    {
+      "type": "baptism",
+      "month": 8,
+      "day": 12,
+      "year": 1997,
+      "externalId": "P-00120"
+    },
+    {
+      "type": "dedication",
+      "month": 2,
+      "day": 13,
+      "year": 2014,
+      "externalId": "P-00121"
+    },
+    {
+      "type": "baptism",
+      "month": 10,
+      "day": 8,
+      "year": 2002,
+      "externalId": "P-00123"
+    },
+    {
+      "type": "baptism",
+      "month": 1,
+      "day": 19,
+      "year": 2000,
+      "externalId": "P-00124"
+    },
+    {
+      "type": "dedication",
+      "month": 6,
+      "day": 17,
+      "year": 2021,
+      "externalId": "P-00125"
+    },
+    {
+      "type": "baptism",
+      "month": 3,
+      "day": 15,
+      "year": 2014,
+      "externalId": "P-00128"
+    },
+    {
+      "type": "baptism",
+      "month": 11,
+      "day": 5,
+      "year": 2012,
+      "externalId": "P-00131"
+    },
+    {
+      "type": "dedication",
+      "month": 7,
+      "day": 14,
+      "year": 2016,
+      "externalId": "P-00132"
+    },
+    {
+      "type": "baptism",
+      "month": 1,
+      "day": 1,
+      "year": 2002,
+      "externalId": "P-00133"
+    },
+    {
+      "type": "baptism",
+      "month": 4,
+      "day": 12,
+      "year": 2007,
+      "externalId": "P-00134"
+    },
+    {
+      "type": "dedication",
+      "month": 3,
+      "day": 26,
+      "year": 2018,
+      "externalId": "P-00135"
+    },
+    {
+      "type": "dedication",
+      "month": 5,
+      "day": 1,
+      "year": 2021,
+      "externalId": "P-00137"
+    },
+    {
+      "type": "baptism",
+      "month": 6,
+      "day": 8,
+      "year": 1979,
+      "externalId": "P-00138"
+    },
+    {
+      "type": "confirmation",
+      "month": 5,
+      "day": 10,
+      "year": 2022,
+      "externalId": "P-00143"
+    },
+    {
+      "type": "baptism",
+      "month": 2,
+      "day": 26,
+      "year": 1997,
+      "externalId": "P-00145"
+    },
+    {
+      "type": "baptism",
+      "month": 4,
+      "day": 22,
+      "year": 1996,
+      "externalId": "P-00146"
+    },
+    {
+      "type": "confirmation",
+      "month": 5,
+      "day": 24,
+      "year": 2023,
+      "externalId": "P-00147"
+    },
+    {
+      "type": "dedication",
+      "month": 4,
+      "day": 12,
+      "year": 2019,
+      "externalId": "P-00148"
+    },
+    {
+      "type": "confirmation",
+      "month": 5,
+      "day": 24,
+      "year": 2024,
+      "externalId": "P-00149"
+    },
+    {
+      "type": "baptism",
+      "month": 9,
+      "day": 1,
+      "year": 2015,
+      "externalId": "P-00150"
+    },
+    {
+      "type": "baptism",
+      "month": 5,
+      "day": 19,
+      "year": 2016,
+      "externalId": "P-00153"
+    },
+    {
+      "type": "baptism",
+      "month": 7,
+      "day": 15,
+      "year": 2002,
+      "externalId": "P-00154"
+    },
+    {
+      "type": "baptism",
+      "month": 10,
+      "day": 26,
+      "year": 2001,
+      "externalId": "P-00155"
+    },
+    {
+      "type": "dedication",
+      "month": 12,
+      "day": 20,
+      "year": 2022,
+      "externalId": "P-00156"
+    },
+    {
+      "type": "dedication",
+      "month": 2,
+      "day": 22,
+      "year": 2019,
+      "externalId": "P-00158"
+    },
+    {
+      "type": "baptism",
+      "month": 12,
+      "day": 22,
+      "year": 1990,
+      "externalId": "P-00160"
+    },
+    {
+      "type": "dedication",
+      "month": 6,
+      "day": 26,
+      "year": 2019,
+      "externalId": "P-00162"
+    },
+    {
+      "type": "baptism",
+      "month": 8,
+      "day": 12,
+      "externalId": "P-00167"
+    },
+    {
+      "type": "confirmation",
+      "month": 5,
+      "day": 3,
+      "year": 2024,
+      "externalId": "P-00168"
+    },
+    {
+      "type": "dedication",
+      "month": 2,
+      "day": 7,
+      "year": 2019,
+      "externalId": "P-00170"
+    },
+    {
+      "type": "baptism",
+      "month": 10,
+      "day": 8,
+      "externalId": "P-00171"
+    },
+    {
+      "type": "baptism",
+      "month": 1,
+      "day": 19,
+      "year": 2019,
+      "externalId": "P-00172"
+    },
+    {
+      "type": "baptism",
+      "month": 3,
+      "day": 15,
+      "year": 2014,
+      "externalId": "P-00176"
+    },
+    {
+      "type": "dedication",
+      "month": 10,
+      "day": 15,
+      "year": 2022,
+      "externalId": "P-00178"
+    },
+    {
+      "type": "baptism",
+      "month": 11,
+      "day": 5,
+      "year": 1987,
+      "externalId": "P-00182"
+    },
+    {
+      "type": "dedication",
+      "month": 5,
+      "day": 22,
+      "year": 2018,
+      "externalId": "P-00185"
+    },
+    {
+      "type": "baptism",
+      "month": 1,
+      "day": 1,
+      "year": 1992,
+      "externalId": "P-00186"
+    },
+    {
+      "type": "baptism",
+      "month": 4,
+      "day": 12,
+      "year": 1998,
+      "externalId": "P-00187"
+    },
+    {
+      "type": "dedication",
+      "month": 10,
+      "day": 27,
+      "year": 2022,
+      "externalId": "P-00190"
+    },
+    {
+      "type": "dedication",
+      "month": 12,
+      "day": 2,
+      "year": 2023,
+      "externalId": "P-00192"
+    },
+    {
+      "type": "dedication",
+      "month": 4,
+      "day": 6,
+      "year": 2015,
+      "externalId": "P-00196"
+    },
+    {
+      "type": "baptism",
+      "month": 4,
+      "day": 22,
+      "year": 2016,
+      "externalId": "P-00199"
+    },
+    {
+      "type": "baptism",
+      "month": 9,
+      "day": 1,
+      "externalId": "P-00201"
+    },
+    {
+      "type": "confirmation",
+      "month": 5,
+      "day": 3,
+      "year": 2024,
+      "externalId": "P-00203"
+    },
+    {
+      "type": "baptism",
+      "month": 5,
+      "day": 19,
+      "year": 2013,
+      "externalId": "P-00205"
+    },
+    {
+      "type": "dedication",
+      "month": 2,
+      "day": 16,
+      "year": 2016,
+      "externalId": "P-00206"
+    },
+    {
+      "type": "baptism",
+      "month": 7,
+      "day": 15,
+      "year": 2001,
+      "externalId": "P-00208"
+    },
+    {
+      "type": "baptism",
+      "month": 10,
+      "day": 26,
+      "year": 1999,
+      "externalId": "P-00209"
+    },
+    {
+      "type": "baptism",
+      "month": 12,
+      "day": 22,
+      "year": 2005,
+      "externalId": "P-00210"
+    },
+    {
+      "type": "dedication",
+      "month": 11,
+      "day": 25,
+      "year": 2016,
+      "externalId": "P-00215"
+    },
+    {
+      "type": "baptism",
+      "month": 10,
+      "day": 8,
+      "year": 2003,
+      "externalId": "P-00216"
+    },
+    {
+      "type": "baptism",
+      "month": 1,
+      "day": 19,
+      "year": 2004,
+      "externalId": "P-00217"
+    },
+    {
+      "type": "confirmation",
+      "month": 5,
+      "day": 10,
+      "year": 2022,
+      "externalId": "P-00219"
+    },
+    {
+      "type": "dedication",
+      "month": 4,
+      "day": 3,
+      "year": 2020,
+      "externalId": "P-00220"
+    },
+    {
+      "type": "baptism",
+      "month": 3,
+      "day": 15,
+      "year": 1997,
+      "externalId": "P-00222"
+    },
+    {
+      "type": "dedication",
+      "month": 8,
+      "day": 7,
+      "year": 2014,
+      "externalId": "P-00224"
+    },
+    {
+      "type": "confirmation",
+      "month": 5,
+      "day": 17,
+      "year": 2024,
+      "externalId": "P-00226"
+    },
+    {
+      "type": "baptism",
+      "month": 1,
+      "day": 1,
+      "year": 1994,
+      "externalId": "P-00231"
+    },
+    {
+      "type": "baptism",
+      "month": 4,
+      "day": 12,
+      "year": 1997,
+      "externalId": "P-00232"
+    },
+    {
+      "type": "baptism",
+      "month": 6,
+      "day": 8,
+      "year": 2005,
+      "externalId": "P-00233"
+    },
+    {
+      "type": "baptism",
+      "month": 2,
+      "day": 26,
+      "year": 2006,
+      "externalId": "P-00236"
+    },
+    {
+      "type": "dedication",
+      "month": 4,
+      "day": 9,
+      "year": 2015,
+      "externalId": "P-00237"
+    },
+    {
+      "type": "baptism",
+      "month": 4,
+      "day": 22,
+      "year": 2010,
+      "externalId": "P-00238"
+    },
+    {
+      "type": "baptism",
+      "month": 9,
+      "day": 1,
+      "year": 1999,
+      "externalId": "P-00240"
+    }
+  ],
+  "families": [
+    {
+      "type": "house-blessing",
+      "month": 1,
+      "day": 1,
+      "year": 2012,
+      "externalId": "F-00001"
+    },
+    {
+      "type": "house-blessing",
+      "month": 1,
+      "day": 21,
+      "year": 2016,
+      "externalId": "F-00005"
+    },
+    {
+      "type": "house-blessing",
+      "month": 1,
+      "day": 13,
+      "year": 2020,
+      "externalId": "F-00009"
+    },
+    {
+      "type": "house-blessing",
+      "month": 1,
+      "day": 5,
+      "year": 2024,
+      "externalId": "F-00013"
+    },
+    {
+      "type": "house-blessing",
+      "month": 1,
+      "day": 25,
+      "year": 2015,
+      "externalId": "F-00017"
+    },
+    {
+      "type": "house-blessing",
+      "month": 1,
+      "day": 17,
+      "year": 2019,
+      "externalId": "F-00021"
+    },
+    {
+      "type": "house-blessing",
+      "month": 1,
+      "day": 9,
+      "year": 2023,
+      "externalId": "F-00025"
+    },
+    {
+      "type": "house-blessing",
+      "month": 1,
+      "day": 1,
+      "year": 2014,
+      "externalId": "F-00029"
+    },
+    {
+      "type": "house-blessing",
+      "month": 1,
+      "day": 21,
+      "year": 2018,
+      "externalId": "F-00033"
+    },
+    {
+      "type": "house-blessing",
+      "month": 1,
+      "day": 13,
+      "year": 2022,
+      "externalId": "F-00037"
+    },
+    {
+      "type": "house-blessing",
+      "month": 1,
+      "day": 5,
+      "year": 2013,
+      "externalId": "F-00041"
+    },
+    {
+      "type": "house-blessing",
+      "month": 1,
+      "day": 25,
+      "year": 2017,
+      "externalId": "F-00045"
+    },
+    {
+      "type": "house-blessing",
+      "month": 1,
+      "day": 17,
+      "year": 2021,
+      "externalId": "F-00049"
+    },
+    {
+      "type": "house-blessing",
+      "month": 1,
+      "day": 9,
+      "year": 2012,
+      "externalId": "F-00053"
+    },
+    {
+      "type": "house-blessing",
+      "month": 1,
+      "day": 1,
+      "year": 2016,
+      "externalId": "F-00057"
+    },
+    {
+      "type": "house-blessing",
+      "month": 1,
+      "day": 21,
+      "year": 2020,
+      "externalId": "F-00061"
+    },
+    {
+      "type": "house-blessing",
+      "month": 1,
+      "day": 13,
+      "year": 2024,
+      "externalId": "F-00065"
+    }
+  ]
+}

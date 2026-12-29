@@ -1,0 +1,41 @@
+{
+  "id": "setting-defaults",
+  "name": "Setting Defaults",
+  "description": "Cypress fixture plugin: one setting of each type with a declared default, and a route that lists the stored values.",
+  "version": "1.0.0",
+  "author": "ChurchCRM Team",
+  "type": "community",
+  "minimumCRMVersion": "7.0.0",
+  "mainClass": "ChurchCRM\\Plugins\\SettingDefaults\\SettingDefaultsPlugin",
+  "dependencies": [],
+  "routesFile": "routes/routes.php",
+  "settings": [
+    {
+      "key": "greeting",
+      "label": "Greeting",
+      "type": "text",
+      "default": "Welcome home"
+    },
+    {
+      "key": "speed",
+      "label": "Speed",
+      "type": "select",
+      "options": ["High", "Medium", "Low"],
+      "default": "Medium"
+    },
+    {
+      "key": "acceptGifts",
+      "label": "Accept new gifts",
+      "type": "boolean",
+      "default": true
+    },
+    {
+      "key": "apiKey",
+      "label": "API key",
+      "type": "password",
+      "default": "not-a-real-key"
+    }
+  ],
+  "menuItems": [],
+  "hooks": []
+}

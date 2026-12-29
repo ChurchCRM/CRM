@@ -1,0 +1,101 @@
+## Directory-based project format:
+.vscode/*
+!.vscode/launch.json
+.idea/
+.DS_Store
+
+# Environment variables (local and overrides)
+.env
+.env.local
+
+#Exclude folders
+vendor
+node_modules
+temp
+
+# Generated output from PHP tests
+tests/php/**/output/
+
+# Locale build artifacts (all intermediate build output in one place)
+locale/.work
+
+# Uploaded Images
+src/Images/Family/*
+src/Images/Person/*
+# Uploaded church logo (Admin -> Church Information)
+src/Images/church-logo.png
+# Private giving-statement signature (Admin -> Report Settings)
+src/Images/TaxSignatures/*
+# Keep the directories for CI/fresh installs
+!src/Images/Family/.gitkeep
+!src/Images/Person/.gitkeep
+# Keep the access-control deny files (GHSA-r286-h493-ppwj)
+!src/Images/Family/.htaccess
+!src/Images/Person/.htaccess
+!src/Images/TaxSignatures/.htaccess
+!src/Images/TaxSignatures/index.html
+
+#skins
+src/skin/v2/
+src/skin/external
+
+# Configuration files with passwords
+src/Include/Config.php
+src/Include/SystemID.php
+src/Include/SetupOwner.php
+src/Include/Config.php.*.bak
+orm/propel.php
+
+# Perpl/Propel generated config
+src/generated-conf/
+
+# Community plugins are installed at runtime — not committed to git
+src/plugins/community/*
+# ...except the checked-in .htaccess deny block (GHSA-37mf-vq43-5qp9)
+!src/plugins/community/.htaccess
+
+# Member Portal themes are uploaded by the church and live in their own repo;
+# only the system theme that ships with the release is committed here.
+src/Include/themes/*
+!src/Include/themes/default
+# Twig's compile cache for the portal (created at runtime)
+src/Include/cache/
+
+src/admin/data/signatures.json
+src/ChurchCRM/model/ChurchCRM/Base
+src/ChurchCRM/model/ChurchCRM/Map
+
+src/integrityCheck.json
+# Throwaway setup root built by cypress/configs/new-system.config.ts
+src/cypress-isolated-setup/
+src/logs/*.log
+
+cypress/screenshots
+cypress/videos
+cypress/downloads
+cypress.config.ts
+cypress.env.json
+
+playwright/artifacts/
+playwright/.auth
+playwright/.playwright-output
+playwright-report
+test-results
+
+.claude/settings.json
+cy.log
+/MEMORY.md
+
+/.obsidian
+.claude/settings.local.json
+cypress/fixtures/plugin-registry
+
+# Generated gettext catalogs — compiled from src/locale/i18n at build time (npm run locale:compile), never committed
+src/locale/textdomain/
+
+# Dev tooling scratch output
+/.dev-container-probe
+/pr-screenshots/
+
+# Photos uploaded through the test stack, which mounts these folders
+cypress/data/images/*/????????-????-????-????-????????????.*

@@ -1,0 +1,338 @@
+# ChurchCRM Caddyfile for FrankenPHP
+#
+# This file configures FrankenPHP (Caddy + PHP) to correctly route requests
+# to ChurchCRM's multiple PHP entry points. ChurchCRM uses a Slim 4 architecture
+# where each module (session, api, v2, admin, finance, etc.) is an independent
+# PHP application with its own entry point (index.php) in its own subdirectory.
+#
+# Apache handles this automatically via per-directory .htaccess mod_rewrite rules.
+# With FrankenPHP, each sub-application path must be explicitly mapped to its own
+# index.php. Routing all requests to the root index.php causes an infinite
+# redirect loop when unauthenticated users are redirected to /session/begin.
+#
+# HOW TO USE
+# ----------
+# 1. Mount this file to /etc/caddy/Caddyfile in your FrankenPHP container.
+# 2. Update `root` to the path where ChurchCRM's `src/` contents are served from.
+# 3. For subdirectory installs (e.g., http://example.com/churchcrm/), see the
+#     SUBDIRECTORY INSTALLATION section at the bottom of this file.
+#
+# AUTOMATIC HTTPS
+# ---------------
+# Caddy enables HTTPS automatically when a real domain name is used. When
+# running on localhost or with an IP address, HTTP is used. To force HTTP
+# on a real domain, replace `:80` below with `http://yourdomain.com`.
+
+{
+    # Enable FrankenPHP PHP runtime
+    frankenphp
+
+    # php_server must run before file_server so PHP files are executed, not downloaded
+    order php_server before file_server
+
+    # Caddy normally sorts handle before respond. Deny matchers must run first.
+    order respond before handle
+}
+
+:80 {
+    # Document root: path to ChurchCRM's src/ directory
+    root * /var/www/html
+
+    redir /setup /setup/
+
+    # Enable compression for all responses
+    encode zstd br gzip
+
+    # HSTS applies once the site is served over HTTPS (Caddy's automatic HTTPS on a real domain).
+    # header Strict-Transport-Security "max-age=31536000"
+
+    # ── Security: block access to sensitive paths ─────────────────────────
+
+    # Block .htaccess and other dot-files
+    @dotfiles path_regexp hidden (^|/)\.
+    respond @dotfiles 404
+
+    # Block public HTTP access to build/version metadata (PHP reads it from disk).
+    @metadata path_regexp metadata (^|/)(composer\.json|composer\.lock|package(-lock)?\.json|upgrade\.json|installed\.json)$
+    handle @metadata {
+        respond 404
+    }
+
+    # Block access to PHP error/session logs
+    @logs path /logs/*
+    respond @logs 404
+
+    # Block access to uploaded file attachments (served via API only)
+    @tmp_attach path /tmp_attach/*
+    respond @tmp_attach 404
+
+    # Block access to install-time configuration (Config.php, config-values.json,
+    # bootstrap scripts). Nothing under Include/ should ever be served directly.
+    # See GHSA-mp2w-4q3r-ppx7.
+    @include path /Include /Include/*
+    respond @include 404
+
+    # Deny CLI scripts and internal PHP templates/route definitions directly.
+    # These files must only execute through their application's index.php.
+    @cli path /cli /cli/*
+    respond @cli 404
+
+    @internalPhp path_regexp internalphp (?i)^/(v2/templates|admin/views|finance/views|people/views|groups/views|event/views|fundraiser/views|ministries/views|locations/views|account/views)/.*\.php(/|$)
+    respond @internalPhp 404
+
+    @portalRoutes path_regexp portalroutes (?i)^/portal/routes/.*\.php$
+    respond @portalRoutes 404
+
+    # Block direct HTTP execution of community/core plugin PHP files (GHSA-37mf-vq43-5qp9).
+    # Caddy does not honour .htaccess — this explicit rule is required.
+    @pluginPhp path_regexp pluginphp (?i)^/plugins/(community|core)/.+\.(php|phar|phtml|pht|php[3-9])$
+    respond @pluginPhp 404
+
+    # Uploaded photos are served only through the authenticated API
+    # (/api/person/{id}/photo, /api/family/{id}/photo). See GHSA-r286-h493-ppwj.
+    # The private tax signature is served only by /admin/api/system/tax-signature/image.
+    @photos path /Images/Person /Images/Person/* /Images/Family /Images/Family/* /Images/TaxSignatures /Images/TaxSignatures/*
+    respond @photos 404
+
+    # Images/ serves only safe image types plus the bundled brand SVGs. Caddy does
+    # not read Images/.htaccess. See GHSA-v5mx-w5g6-fjpc. Keep in sync with
+    # src/Images/.htaccess and docker/examples/nginx/default.conf.
+    @imagesUnsafe {
+        path /Images/*
+        not path_regexp imagesok (?i)\.(jpg|jpeg|png|gif|webp)$
+        not path_regexp brandsvg (?i)^/Images/churchcrm-(logo|symbol)-(ink|paper)-blue\.svg$
+    }
+    respond @imagesUnsafe 403
+
+    # ── Slim sub-application routing ──────────────────────────────────────
+    #
+    # Each block below handles one of ChurchCRM's Slim 4 sub-applications.
+    # The pattern:
+    #   try_files {path} /<subdir>/index.php
+    # serves real static files directly and falls back to the sub-app's
+    # index.php for all other requests (including clean URLs like /session/begin).
+
+    # Session management: /session/begin, /session/end, /session/two-factor, etc.
+    handle /session/* {
+        try_files {path} /session/index.php
+        php_server
+    }
+
+    # REST API: /api/persons, /api/families, /api/events, etc.
+    handle /api/* {
+        try_files {path} /api/index.php
+        php_server
+    }
+
+    # Modern MVC pages: /v2/dashboard, /v2/people, etc.
+    handle /v2/* {
+        try_files {path} /v2/index.php
+        php_server
+    }
+
+    # Admin panel: /admin/settings, /admin/users, etc.
+    handle /admin/* {
+        try_files {path} /admin/index.php
+        php_server
+    }
+
+    # Finance module: /finance/deposits, /finance/pledges, etc.
+    handle /finance/* {
+        try_files {path} /finance/index.php
+        php_server
+    }
+
+    # Additional Slim applications: member portal, directory, groups,
+    # events, ministries, places and fundraisers. Preserve direct static assets
+    # (including portal theme CSS) before falling back to each index.php.
+    handle /portal/* {
+        try_files {path} /portal/index.php
+        php_server
+    }
+
+    handle /people/* {
+        try_files {path} /people/index.php
+        php_server
+    }
+
+    handle /groups/* {
+        try_files {path} /groups/index.php
+        php_server
+    }
+
+    handle /event/* {
+        try_files {path} /event/index.php
+        php_server
+    }
+
+    handle /ministries/* {
+        try_files {path} /ministries/index.php
+        php_server
+    }
+
+    handle /locations/* {
+        try_files {path} /locations/index.php
+        php_server
+    }
+
+    @account path /account /account/*
+    handle @account {
+        try_files {path} /account/index.php
+        php_server
+    }
+
+    handle /fundraiser/* {
+        try_files {path} /fundraiser/index.php
+        php_server
+    }
+
+    # Kiosk / check-in module
+    handle /kiosk/* {
+        try_files {path} /kiosk/index.php
+        php_server
+    }
+
+    # Plugin system
+    handle /plugins/* {
+        try_files {path} /plugins/index.php
+        php_server
+    }
+
+    # External integrations (public calendar, self-registration, etc.)
+    handle /external/* {
+        try_files {path} /external/index.php
+        php_server
+    }
+
+    # Setup wizard (only needed on first install)
+    handle /setup/* {
+        try_files {path} /setup/index.php
+        php_server
+    }
+
+    # ── Legacy / root routing ─────────────────────────────────────────────
+    #
+    # The root index.php is the legacy router for classic .php pages
+    # (PersonEditor.php, FamilyEditor.php, etc.) as well as the smart URL
+    # handler that converts dashed paths (e.g. /list-events -> ListEvents.php).
+    # It is NOT a catch-all for the Slim sub-applications above.
+
+    handle {
+        try_files {path} {path}/ /index.php
+        php_server
+    }
+}
+
+# ── SUBDIRECTORY INSTALLATION ─────────────────────────────────────────────────
+#
+# If ChurchCRM is installed at a subdirectory (e.g., http://example.com/churchcrm/),
+# set $sRootPath = '/churchcrm' in Include/Config.php and replace the server block
+# above (keep the global options block, including `order respond before handle`) with the following (prefix all handle paths with /churchcrm):
+#
+# :80 {
+#     root * /var/www/html
+#     encode zstd br gzip
+#
+#     @dotfiles path_regexp hidden (^|/)\.
+#     respond @dotfiles 404
+#     @logs path /churchcrm/logs/*
+#     respond @logs 404
+#     @tmp_attach path /churchcrm/tmp_attach/*
+#     respond @tmp_attach 404
+#     @include path /churchcrm/Include/*
+#     respond @include 404
+#     @metadata path_regexp metadata (^|/)(composer\.json|composer\.lock|package(-lock)?\.json|upgrade\.json|installed\.json)$
+#     handle @metadata {
+#         respond 404
+#     }
+#     @cli path /churchcrm/cli /churchcrm/cli/*
+#     respond @cli 404
+#     @internalPhp path_regexp internalphp (?i)^/churchcrm/(v2/templates|admin/views|finance/views|people/views|groups/views|event/views|fundraiser/views|ministries/views|locations/views|account/views)/.*\.php(/|$)
+#     respond @internalPhp 404
+#     @portalRoutes path_regexp portalroutes (?i)^/churchcrm/portal/routes/.*\.php$
+#     respond @portalRoutes 404
+#     @pluginPhp path_regexp pluginphp (?i)^/churchcrm/plugins/(community|core)/.+\.(php|phar|phtml|pht|php[3-9])$
+#     respond @pluginPhp 404
+#     @photos path /churchcrm/Images/Person /churchcrm/Images/Person/* /churchcrm/Images/Family /churchcrm/Images/Family/* /churchcrm/Images/TaxSignatures /churchcrm/Images/TaxSignatures/*
+#     respond @photos 404
+#     @imagesUnsafe {
+#         path /churchcrm/Images/*
+#         not path_regexp imagesok (?i)\.(jpg|jpeg|png|gif|webp)$
+#         not path_regexp brandsvg (?i)^/churchcrm/Images/churchcrm-(logo|symbol)-(ink|paper)-blue\.svg$
+#     }
+#     respond @imagesUnsafe 403
+#
+#     handle /churchcrm/session/* {
+#         try_files {path} /churchcrm/session/index.php
+#         php_server
+#     }
+#     handle /churchcrm/api/* {
+#         try_files {path} /churchcrm/api/index.php
+#         php_server
+#     }
+#     handle /churchcrm/v2/* {
+#         try_files {path} /churchcrm/v2/index.php
+#         php_server
+#     }
+#     handle /churchcrm/admin/* {
+#         try_files {path} /churchcrm/admin/index.php
+#         php_server
+#     }
+#     handle /churchcrm/finance/* {
+#         try_files {path} /churchcrm/finance/index.php
+#         php_server
+#     }
+#     handle /churchcrm/portal/* {
+#         try_files {path} /churchcrm/portal/index.php
+#         php_server
+#     }
+#     handle /churchcrm/people/* {
+#         try_files {path} /churchcrm/people/index.php
+#         php_server
+#     }
+#     handle /churchcrm/groups/* {
+#         try_files {path} /churchcrm/groups/index.php
+#         php_server
+#     }
+#     handle /churchcrm/event/* {
+#         try_files {path} /churchcrm/event/index.php
+#         php_server
+#     }
+#     handle /churchcrm/ministries/* {
+#         try_files {path} /churchcrm/ministries/index.php
+#         php_server
+#     }
+#     handle /churchcrm/locations/* {
+#         try_files {path} /churchcrm/locations/index.php
+#         php_server
+#     }
+#     @account path /churchcrm/account /churchcrm/account/*
+#     handle @account {
+#         try_files {path} /churchcrm/account/index.php
+#         php_server
+#     }
+#     handle /churchcrm/fundraiser/* {
+#         try_files {path} /churchcrm/fundraiser/index.php
+#         php_server
+#     }
+#     handle /churchcrm/kiosk/* {
+#         try_files {path} /churchcrm/kiosk/index.php
+#         php_server
+#     }
+#     handle /churchcrm/plugins/* {
+#         try_files {path} /churchcrm/plugins/index.php
+#         php_server
+#     }
+#     handle /churchcrm/external/* {
+#         try_files {path} /churchcrm/external/index.php
+#         php_server
+#     }
+#     handle /churchcrm/setup/* {
+#         try_files {path} /churchcrm/setup/index.php
+#         php_server
+#     }
+#     handle /churchcrm/* {
+#         try_files {path} {path}/ /churchcrm/index.php
+#         php_server
+#     }
+# }

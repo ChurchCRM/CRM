@@ -1,0 +1,2586 @@
+<?xml version="1.0" encoding="utf-8"?>
+<database name="default" defaultIdMethod="native" defaultPhpNamingMethod="underscore" nameSpace="ChurchCRM\model\ChurchCRM">
+
+    <table name="version_ver" idMethod="native" phpName="Version" description="History of all version upgrades applied to this database">
+        <column name="ver_ID" phpName="Id" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true"
+                autoIncrement="true" required="true"/>
+        <column name="ver_version" phpName="Version" type="VARCHAR" size="50" required="true" defaultValue=""/>
+        <column name="ver_update_start" phpName="UpdateStart" type="TIMESTAMP"/>
+        <column name="ver_update_end" phpName="UpdateEnd" type="TIMESTAMP"/>
+        <unique name="ver_version">
+            <unique-column name="ver_version"/>
+        </unique>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="person_per" idMethod="native" phpName="Person" description="This contains the main person data, including person names, person addresses, person phone numbers, and foreign keys to the family table">
+        <column name="per_ID" phpName="Id" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true"
+                autoIncrement="true" required="true"/>
+        <column name="per_Title" phpName="Title" type="VARCHAR" size="50"/>
+        <column name="per_FirstName" phpName="FirstName" type="VARCHAR" size="50"/>
+        <column name="per_MiddleName" phpName="MiddleName" type="VARCHAR" size="50"/>
+        <column name="per_LastName" phpName="LastName" type="VARCHAR" size="50"/>
+        <column name="per_Suffix" phpName="Suffix" type="VARCHAR" size="50"/>
+        <column name="per_Address1" phpName="Address1" type="VARCHAR" size="50"/>
+        <column name="per_Address2" phpName="Address2" type="VARCHAR" size="50"/>
+        <column name="per_City" phpName="City" type="VARCHAR" size="50"/>
+        <column name="per_State" phpName="State" type="VARCHAR" size="50"/>
+        <column name="per_Zip" phpName="Zip" type="VARCHAR" size="50"/>
+        <column name="per_Country" phpName="Country" type="VARCHAR" size="50"/>
+        <column name="per_HomePhone" phpName="HomePhone" type="VARCHAR" size="30"/>
+        <column name="per_WorkPhone" phpName="WorkPhone" type="VARCHAR" size="30"/>
+        <column name="per_CellPhone" phpName="CellPhone" type="VARCHAR" size="30"/>
+        <column name="per_Email" phpName="Email" type="VARCHAR" size="100"/>
+        <column name="per_WorkEmail" phpName="WorkEmail" type="VARCHAR" size="50"/>
+        <column name="per_BirthMonth" phpName="BirthMonth" type="TINYINT" size="3" sqlType="tinyint(3) unsigned"
+                required="true" defaultValue="0"/>
+        <column name="per_BirthDay" phpName="BirthDay" type="TINYINT" size="3" sqlType="tinyint(3) unsigned"
+                required="true" defaultValue="0"/>
+        <column name="per_BirthYear" phpName="BirthYear" type="SMALLINT" size="4" sqlType="smallint(4)"/>
+        <column name="per_MembershipDate" phpName="MembershipDate" type="DATE"/>
+        <column name="per_DateDeceased" phpName="DateDeceased" type="DATE"
+                description="Date the person died; NULL means living/unknown"/>
+        <column name="per_Gender" phpName="Gender" type="TINYINT" size="1" sqlType="tinyint(1) unsigned" required="true"
+                defaultValue="false"/>
+        <column name="per_fmr_ID" phpName="FmrId" type="TINYINT" size="3" sqlType="tinyint(3) unsigned" required="true"
+                defaultValue="0"/>
+        <column name="per_cls_ID" phpName="ClsId" type="TINYINT" size="3" sqlType="tinyint(3) unsigned" required="true"
+                defaultValue="0"/>
+        <column name="per_fam_ID" phpName="FamId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="per_Envelope" phpName="Envelope" type="SMALLINT" size="9" sqlType="mediumint(9)" description="Donation envelope number. NULL or 0 means this person has no envelope."/>
+        <column name="per_DateLastEdited" phpName="DateLastEdited" type="TIMESTAMP"/>
+        <column name="per_DateEntered" phpName="DateEntered" type="TIMESTAMP" required="true" />
+        <column name="per_EnteredBy" phpName="EnteredBy" type="SMALLINT" size="5" sqlType="smallint(5)"
+                required="true" defaultValue="0"/>
+        <column name="per_EditedBy" phpName="EditedBy" type="SMALLINT" size="5" sqlType="smallint(5) unsigned"
+                defaultValue="0"/>
+        <column name="per_FriendDate" phpName="FriendDate" type="DATE"/>
+        <column name="per_Flags" phpName="Flags" type="SMALLINT" size="9" required="true" defaultValue="0"/>
+        <column name="per_Facebook" phpName="Facebook" type="VARCHAR" size="50" Description="Facebook username" />
+        <column name="per_Twitter" phpName="Twitter" type="VARCHAR" size="50" Description="Twitter username" />
+        <column name="per_LinkedIn" phpName="LinkedIn" type="VARCHAR" size="50" Description="LinkedIn name" />
+        <column name="per_DateDeactivated" phpName="DateDeactivated" type="DATE"/>
+        <column name="per_NeedsReview" phpName="NeedsReview" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="True when this self-registered person is awaiting admin review/approval"/>
+        <column name="per_grd_ID" phpName="GradeId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned" description="School grade: lst_OptionID in the grades list (GradeService::listId()); NULL means no grade"/>
+        <column name="per_Latitude" phpName="Latitude" type="DOUBLE" description="Geocoded latitude of the person's own address; NULL when not geocoded"/>
+        <column name="per_Longitude" phpName="Longitude" type="DOUBLE" description="Geocoded longitude of the person's own address; NULL when not geocoded"/>
+        <column name="per_GeocodeTriedAt" phpName="GeocodeTriedAt" type="TIMESTAMP" description="When geocoding last answered for the person's own address; set with no coordinates means no match was found, NULL means never tried"/>
+        <column name="per_ExternalID" phpName="ExternalId" lazyLoad="true" type="VARCHAR" size="50" description="The member number the church uses in its other systems; imports match on it"/>
+        <column name="per_Guid" phpName="Guid" lazyLoad="true" mutatorVisibility="protected" type="CHAR" size="36" required="false"/>
+        <column name="import_batch_id" phpName="ImportBatchId" lazyLoad="true" type="INTEGER" sqlType="int(10) unsigned"/>
+        <column name="per_DirectoryOptOut" phpName="DirectoryOptOut" lazyLoad="true" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="True when the person is left out of every church directory"/>
+        <column name="per_DirectoryHideAddress" phpName="DirectoryHideAddress" lazyLoad="true" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="True when the directories hide the person's own address, one that differs from the family's"/>
+        <column name="per_DirectoryHideHomePhone" phpName="DirectoryHideHomePhone" lazyLoad="true" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="True when the directories hide the person's own home phone, one that differs from the family's"/>
+        <column name="per_DirectoryHideCellPhone" phpName="DirectoryHideCellPhone" lazyLoad="true" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="True when the directories hide the person's cell phone"/>
+        <column name="per_DirectoryHideWorkPhone" phpName="DirectoryHideWorkPhone" lazyLoad="true" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="True when the directories hide the person's work phone"/>
+        <column name="per_DirectoryHideEmail" phpName="DirectoryHideEmail" lazyLoad="true" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="True when the directories hide the person's email address"/>
+        <column name="per_DirectoryHideWorkEmail" phpName="DirectoryHideWorkEmail" lazyLoad="true" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="True when the directories hide the person's work email address"/>
+        <column name="per_DirectoryHideBirthday" phpName="DirectoryHideBirthday" lazyLoad="true" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="True when the directories hide the person's birthday"/>
+        <column name="per_DirectoryHideWedding" phpName="DirectoryHideWedding" lazyLoad="true" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="True when a head of household or spouse hides the family's wedding date in the directories"/>
+        <index name="person_per_import_batch_idx">
+            <index-column name="import_batch_id"/>
+        </index>
+        <unique name="per_guid_uidx">
+            <unique-column name="per_Guid"/>
+        </unique>
+        <index name="per_ID">
+            <index-column name="per_ID"/>
+        </index>
+        <index name="idx_per_fam_ID">
+            <index-column name="per_fam_ID"/>
+        </index>
+        <index name="idx_per_cls_ID">
+            <index-column name="per_cls_ID"/>
+        </index>
+        <index name="idx_per_fmr_ID">
+            <index-column name="per_fmr_ID"/>
+        </index>
+        <index name="idx_per_grd_ID">
+            <index-column name="per_grd_ID"/>
+        </index>
+        <index name="idx_per_ExternalID">
+            <index-column name="per_ExternalID"/>
+        </index>
+        <index name="idx_per_Envelope">
+            <index-column name="per_Envelope"/>
+        </index>
+        <index name="idx_per_BirthDate">
+            <index-column name="per_BirthMonth"/>
+            <index-column name="per_BirthDay"/>
+        </index>
+        <index name="idx_per_NeedsReview_EnteredBy">
+            <index-column name="per_NeedsReview"/>
+            <index-column name="per_EnteredBy"/>
+        </index>
+        <foreign-key foreignTable="family_fam" onDelete="setnull">
+            <reference local="per_fam_ID" foreign="fam_ID"/>
+        </foreign-key>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+        <behavior name="validate">
+            <parameter name="rule1" value="{column: per_firstname, validator: NotNull}" />
+            <parameter name="rule2" value="{column: per_firstname, validator: NotBlank}" />
+            <parameter name="rule3" value="{column: per_firstname, validator: Length, options: {min: 2, max: 50}}" />
+            <parameter name="rule4" value="{column: per_lastname, validator: NotNull}" />
+            <parameter name="rule5" value="{column: per_lastname, validator: NotBlank}" />
+            <parameter name="rule6" value="{column: per_lastname, validator: Length, options: {min: 2, max: 50}}" />
+        </behavior>
+    </table>
+
+    <table name="menu_links" idMethod="native" phpName="MenuLink">
+        <column name="linkId" phpName="Id" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true"
+                autoIncrement="true" required="true"/>
+        <column name="linkName" phpName="Name" type="VARCHAR" size="50"/>
+        <column name="linkUri" phpName="Uri" type="VARCHAR" size="500"/>
+        <column name="linkOrder" phpName="Order" type="SMALLINT"/>
+        <index name="linkId">
+            <index-column name="linkId"/>
+        </index>
+        <behavior name="validate">
+            <parameter name="rule1" value="{column: linkname, validator: NotNull}" />
+            <parameter name="rule2" value="{column: linkname, validator: NotBlank}" />
+            <parameter name="rule3" value="{column: linkname, validator: Length, options: {min: 2, max: 50}}" />
+            <parameter name="rule4" value="{column: linkuri, validator: Url}" />
+        </behavior>
+    </table>
+
+    <table name="whycame_why" idMethod="native" phpName="WhyCame" description="This contains the comments related to why people came">
+        <column name="why_ID" phpName="Id" type="SMALLINT" size="9" primaryKey="true" autoIncrement="true"
+                required="true"/>
+        <column name="why_per_ID" phpName="PerId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="why_join" phpName="Join" type="LONGVARCHAR" required="true"/>
+        <column name="why_come" phpName="Come" type="LONGVARCHAR" required="true"/>
+        <column name="why_suggest" phpName="Suggest" type="LONGVARCHAR" required="true"/>
+        <column name="why_hearOfUs" phpName="HearOfUs" type="LONGVARCHAR" required="true"/>
+        <index name="why_person_idx"><index-column name="why_per_ID"/></index>
+        <foreign-key foreignTable="person_per" onDelete="cascade">
+            <reference local="why_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="person_custom" idMethod="native" phpName="PersonCustom" description="Person custom fields">
+        <column name="per_ID" phpName="PerId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true" required="true"/>
+        <foreign-key foreignTable="person_per" onDelete="cascade">
+            <reference local="per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="person_custom_master" idMethod="native" phpName="PersonCustomMaster" description="This contains definitions for the custom person fields">
+        <column name="custom_Order" phpName="Order" type="SMALLINT" required="true" defaultValue="0"/>
+        <column name="custom_Field" phpName="Id" type="VARCHAR" primaryKey="true" size="5" required="true" defaultValue=""/>
+        <column name="custom_Name" phpName="Name" type="VARCHAR" size="40" required="true" defaultValue=""/>
+        <column name="custom_Special" phpName="Special" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned"/>
+        <column name="custom_FieldSec" phpName="FieldSecurity" type="TINYINT" required="true"/>
+        <column name="type_ID" phpName="TypeId" type="TINYINT" required="true" defaultValue="0"/>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="family_fam" idMethod="native" phpName="Family" description="This contains the main family data, including family name, family addresses, and family phone numbers">
+        <column name="fam_ID" phpName="Id" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true"
+                autoIncrement="true" required="true"/>
+        <column name="fam_Name" phpName="Name" type="VARCHAR" size="50"/>
+        <column name="fam_Address1" phpName="Address1" type="VARCHAR" size="255"/>
+        <column name="fam_Address2" phpName="Address2" type="VARCHAR" size="255"/>
+        <column name="fam_City" phpName="City" type="VARCHAR" size="50"/>
+        <column name="fam_State" phpName="State" type="VARCHAR" size="50"/>
+        <column name="fam_Zip" phpName="Zip" type="VARCHAR" size="50"/>
+        <column name="fam_Country" phpName="Country" type="VARCHAR" size="50"/>
+        <column name="fam_SecondAddress1" phpName="SecondAddress1" type="VARCHAR" size="255"/>
+        <column name="fam_SecondAddress2" phpName="SecondAddress2" type="VARCHAR" size="255"/>
+        <column name="fam_SecondCity" phpName="SecondCity" type="VARCHAR" size="50"/>
+        <column name="fam_SecondState" phpName="SecondState" type="VARCHAR" size="50"/>
+        <column name="fam_SecondZip" phpName="SecondZip" type="VARCHAR" size="50"/>
+        <column name="fam_SecondCountry" phpName="SecondCountry" type="VARCHAR" size="50"/>
+        <column name="fam_SecondIsMailing" phpName="SecondIsMailing" type="BOOLEAN" size="1"
+                sqlType="tinyint(1) unsigned" required="true" defaultValue="0"
+                description="When true the second address is the family's mailing address; otherwise it is a second home"/>
+        <column name="fam_HomePhone" phpName="HomePhone" type="VARCHAR" size="30"/>
+        <column name="fam_WeddingDate" phpName="Weddingdate" type="DATE"/>
+        <column name="fam_DateEntered" phpName="DateEntered" type="TIMESTAMP" required="true"/>
+        <column name="fam_DateLastEdited" phpName="DateLastEdited" type="TIMESTAMP"/>
+        <column name="fam_EnteredBy" phpName="EnteredBy" type="SMALLINT" size="5" sqlType="smallint(5)"
+                required="true" defaultValue="0"/>
+        <column name="fam_EditedBy" phpName="EditedBy" type="SMALLINT" size="5" sqlType="smallint(5) unsigned"
+                defaultValue="0"/>
+        <column name="fam_scanCheck" phpName="ScanCheck" type="LONGVARCHAR"/>
+        <column name="fam_scanCredit" phpName="ScanCredit" type="LONGVARCHAR"/>
+        <column name="fam_SendNewsLetter" phpName="SendNewsletter" type="CHAR" sqlType="enum('FALSE','TRUE')"
+                required="true" defaultValue="FALSE"/>
+        <column name="fam_DateDeactivated" phpName="DateDeactivated" type="DATE"/>
+        <column name="fam_Latitude" phpName="Latitude" type="DOUBLE"/>
+        <column name="fam_Longitude" phpName="Longitude" type="DOUBLE"/>
+        <column name="fam_GeocodeTriedAt" phpName="GeocodeTriedAt" type="TIMESTAMP" description="When geocoding last answered for the address; set with no coordinates means no match was found, NULL means never tried"/>
+        <column name="fam_Envelope" phpName="Envelope" type="SMALLINT" size="9" required="true" defaultValue="0"/>
+        <column name="fam_NeedsReview" phpName="NeedsReview" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="True when this self-registered family is awaiting admin review/approval"/>
+        <column name="fam_ExternalID" phpName="ExternalId" lazyLoad="true" type="VARCHAR" size="50" description="The household number the church uses in its other systems; imports match on it"/>
+        <column name="fam_Guid" phpName="Guid" lazyLoad="true" mutatorVisibility="protected" type="CHAR" size="36" required="false"/>
+        <column name="import_batch_id" phpName="ImportBatchId" lazyLoad="true" type="INTEGER" sqlType="int(10) unsigned"/>
+        <column name="fam_DirectoryHideAddress" phpName="DirectoryHideAddress" lazyLoad="true" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="True when the head of household hides the family's addresses in the directories"/>
+        <column name="fam_DirectoryHideHomePhone" phpName="DirectoryHideHomePhone" lazyLoad="true" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="True when the head of household hides the family's home phone in the directories"/>
+        <index name="family_fam_import_batch_idx">
+            <index-column name="import_batch_id"/>
+        </index>
+        <unique name="fam_guid_uidx">
+            <unique-column name="fam_Guid"/>
+        </unique>
+        <index name="fam_ID">
+            <index-column name="fam_ID"/>
+        </index>
+        <index name="idx_fam_ExternalID">
+            <index-column name="fam_ExternalID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+        <behavior name="validate">
+            <parameter name="rule1" value="{column: fam_name, validator: NotNull}" />
+            <parameter name="rule2" value="{column: fam_name, validator: NotBlank}" />
+            <parameter name="rule3" value="{column: fam_name, validator: Length, options: {min: 2, max: 50}}" />
+        </behavior>
+    </table>
+
+    <table name="family_email_move_fem" idMethod="native" phpName="FamilyEmailMove" description="One row per family email the upgrade moved to people (member sign-in design 10.1). fem_per_ID is the person who has the address afterwards: the head or spouse who received it, or the person who already held it. fem_NeedsConfirm marks an address moved into a family of two or more living, active people, which may not be used to sign in until staff confirm it.">
+        <column name="fem_ID" phpName="Id" type="INTEGER" size="10" sqlType="int(10) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="fem_fam_ID" phpName="FamilyId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="fem_Email" phpName="Email" type="VARCHAR" size="100" required="true"/>
+        <column name="fem_Outcome" phpName="Outcome" type="CHAR" sqlType="enum('pending','head','spouse','held','noted')" required="true" defaultValue="pending"/>
+        <column name="fem_Reason" phpName="Reason" type="CHAR" sqlType="enum('both_have_email','no_adult','other_person')"/>
+        <column name="fem_per_ID" phpName="PersonId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="fem_NeedsConfirm" phpName="NeedsConfirm" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0"/>
+        <column name="fem_DateMoved" phpName="DateMoved" type="TIMESTAMP" required="true"/>
+        <foreign-key foreignTable="family_fam" phpName="Family">
+            <reference local="fem_fam_ID" foreign="fam_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="person_per" phpName="Person">
+            <reference local="fem_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <index name="fem_fam_idx">
+            <index-column name="fem_fam_ID"/>
+        </index>
+        <index name="fem_per_idx">
+            <index-column name="fem_per_ID"/>
+        </index>
+        <index name="fem_outcome_idx">
+            <index-column name="fem_Outcome"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="family_custom_master" idMethod="native" phpName="FamilyCustomMaster">
+        <column name="fam_custom_Order" phpName="Order" type="SMALLINT" required="true" defaultValue="0"/>
+        <column name="fam_custom_Field" phpName="Field" type="VARCHAR" size="5" required="true" defaultValue="" primaryKey="true"/>
+        <column name="fam_custom_Name" phpName="Name" type="VARCHAR" size="40" required="true" defaultValue=""/>
+        <column name="fam_custom_Special" phpName="CustomSpecial" type="SMALLINT" size="8"
+                sqlType="mediumint(8) unsigned"/>
+        <column name="fam_custom_FieldSec" phpName="FieldSecurity" type="TINYINT" required="true" defaultValue="1"/>
+        <column name="type_ID" phpName="TypeId" type="TINYINT" required="true" defaultValue="0"/>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="family_custom" idMethod="native" phpName="FamilyCustom">
+        <column name="fam_ID" phpName="FamId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true" required="true"/>
+        <foreign-key foreignTable="family_fam" onDelete="cascade">
+          <reference local="fam_ID" foreign="fam_ID"/>
+        </foreign-key>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="note_nte" idMethod="native" phpName="Note" description="Contains all person and family notes, including the date, time, and person who entered the note">
+        <column name="nte_ID" phpName="Id" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned" primaryKey="true"
+                autoIncrement="true" required="true"/>
+        <column name="nte_per_ID" phpName="PerId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned"/>
+        <column name="nte_fam_ID" phpName="FamId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned"/>
+        <column name="nte_Private" phpName="Private" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned"
+                required="true" defaultValue="0"/>
+        <column name="nte_Text" phpName="Text" type="LONGVARCHAR"/>
+        <column name="nte_DateEntered" phpName="DateEntered" type="TIMESTAMP" required="true" />
+        <column name="nte_DateLastEdited" phpName="DateLastEdited" type="TIMESTAMP"/>
+        <column name="nte_EnteredBy" phpName="EnteredBy" type="SMALLINT" size="8" sqlType="mediumint(8)"
+                required="true" defaultValue="0"/>
+        <column name="nte_EditedBy" phpName="EditedBy" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned"
+                required="true" defaultValue="0"/>
+        <column name="nte_Type" phpName="Type" type="VARCHAR" size="50"/>
+        <index name="idx_nte_per_ID">
+            <index-column name="nte_per_ID"/>
+        </index>
+        <index name="idx_nte_fam_ID">
+            <index-column name="nte_fam_ID"/>
+        </index>
+        <index name="idx_nte_EnteredBy">
+            <index-column name="nte_EnteredBy"/>
+        </index>
+        <index name="idx_nte_EditedBy">
+            <index-column name="nte_EditedBy"/>
+        </index>
+        <foreign-key foreignTable="person_per" onDelete="restrict">
+            <reference local="nte_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="family_fam" onDelete="restrict">
+            <reference local="nte_fam_ID" foreign="fam_ID"/>
+        </foreign-key>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="config_cfg" idMethod="none" phpName="Config" description="This table contains all non-default configuration parameter names and values">
+        <column name="cfg_name" phpName="Name" type="VARCHAR" size="50" primaryKey="true" required="true" defaultValue=""/>
+        <column name="cfg_value" phpName="Value" type="LONGVARCHAR"/>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="group_grp" idMethod="native" phpName="Group" description="This contains the name and description for each group, as well as foreign keys to the list of group roles">
+        <column name="grp_ID" phpName="Id" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned" primaryKey="true"
+                autoIncrement="true" required="true"/>
+        <column name="grp_Type" phpName="Type" type="TINYINT" required="true" defaultValue="0" description="The group type.  This is defined in list_lst.OptionId where lst_ID=3"/>
+        <column name="grp_RoleListID" phpName="RoleListId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned"
+                required="true" defaultValue="0" description="The lst_ID containing the names of the roles for this group"/>
+        <column name="grp_DefaultRole" phpName="DefaultRole" type="SMALLINT" size="9" required="true" defaultValue="0" description="The ID of the default role in this group's RoleList" />
+        <column name="grp_Name" phpName="Name" type="VARCHAR" size="50" required="true" defaultValue=""/>
+        <column name="grp_Description" phpName="Description" type="LONGVARCHAR"/>
+        <column name="grp_hasSpecialProps" phpName="HasSpecialProps" type="BOOLEAN" defaultValue="0"/>
+        <column name="grp_active" phpName="Active" type="BOOLEAN" size="1" required="true"/>
+        <column name="grp_include_email_export" phpName="IncludeInEmailExport" type="BOOLEAN" size="1" required="true" description="Should members of this group be included in MailChimp Export"/>
+        <column name="grp_ministry_id" phpName="MinistryId" type="INTEGER" required="false"
+                description="Volunteer v2 (D19): the volunteer ministry whose pool this group is (volunteer_ministry_vmin.vmin_ID). NULL = an ordinary group; the model hooks and the Groups module behave exactly as before."/>
+        <column name="import_batch_id" phpName="ImportBatchId" lazyLoad="true" type="INTEGER" sqlType="int(10) unsigned"/>
+        <index name="group_grp_import_batch_idx">
+            <index-column name="import_batch_id"/>
+        </index>
+        <foreign-key foreignTable="list_lst">
+            <reference local="grp_RoleListID" foreign="lst_ID"/>
+            <reference local="grp_Type" foreign="lst_OptionID"/>
+        </foreign-key>
+        <!--
+            ON DELETE SET NULL so a cascade can never remove a church group. Deleting a
+            ministry removes its pool group explicitly, in the service, inside the same
+            transaction (design D19, §2.3).
+        -->
+        <foreign-key foreignTable="volunteer_ministry_vmin" name="GroupMinistry" phpName="Ministry"
+                     refPhpName="PoolGroup" onDelete="setnull">
+            <reference local="grp_ministry_id" foreign="vmin_ID"/>
+        </foreign-key>
+        <index name="grp_ministry_idx">
+            <index-column name="grp_ministry_id"/>
+        </index>
+        <index name="grp_ID_2">
+            <index-column name="grp_ID"/>
+        </index>
+        <unique name="grp_ID">
+            <unique-column name="grp_ID"/>
+        </unique>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="groupprop_master" idMethod="native" phpName="GroupPropMaster" description="This contains definitions for the group-specific fields">
+        <column name="grp_ID" phpName="GrpId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"
+                defaultValue="0"/>
+        <column name="prop_ID" phpName="PropId" type="TINYINT" size="3" sqlType="tinyint(3) unsigned" required="true"
+                defaultValue="0"/>
+        <column name="prop_Field" phpName="Field" type="VARCHAR" size="5" required="true" defaultValue="0"/>
+        <column name="prop_Name" phpName="Name" type="VARCHAR" size="40"/>
+        <column name="prop_Description" phpName="Description" type="VARCHAR" size="60"/>
+        <column name="type_ID" phpName="TypeId" type="SMALLINT" size="5" sqlType="smallint(5) unsigned" required="true"
+                defaultValue="0"/>
+        <column name="prop_Special" phpName="Special" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="prop_PersonDisplay" phpName="PersonDisplay" type="CHAR" sqlType="enum('false','true')"
+                required="true" defaultValue="false"/>
+        <column name="prop_pk" phpName="Key" type="INTEGER" sqlType="int(10) unsigned" primaryKey="true"
+                autoIncrement="true" required="true"/>
+        <index name="groupprop_master_grp_idx">
+            <index-column name="grp_ID"/>
+        </index>
+        <foreign-key foreignTable="group_grp" onDelete="cascade">
+            <reference local="grp_ID" foreign="grp_ID"/>
+        </foreign-key>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="person2group2role_p2g2r" isCrossRef="true" description="This table stores the information of which people are in which groups, and what group role each person holds in that group">
+        <column name="p2g2r_per_ID" phpName="PersonId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned"
+                primaryKey="true" required="true" defaultValue="0"/>
+        <column name="p2g2r_grp_ID" phpName="GroupId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned"
+                primaryKey="true" required="true" defaultValue="0"/>
+        <column name="p2g2r_rle_ID" phpName="RoleId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned"
+                required="true" defaultValue="0"/>
+        <column name="import_batch_id" phpName="ImportBatchId" lazyLoad="true" type="INTEGER" sqlType="int(10) unsigned"/>
+        <index name="person2group2role_p2g2r_import_batch_idx">
+            <index-column name="import_batch_id"/>
+        </index>
+        <index name="p2g2r_per_ID">
+            <index-column name="p2g2r_per_ID"/>
+            <index-column name="p2g2r_grp_ID"/>
+            <index-column name="p2g2r_rle_ID"/>
+        </index>
+        <index name="person2group2role_p2g2r_grp_idx">
+            <index-column name="p2g2r_grp_ID"/>
+        </index>
+        <foreign-key foreignTable="person_per" onDelete="cascade">
+            <reference local="p2g2r_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="group_grp" onDelete="cascade">
+            <reference local="p2g2r_grp_ID" foreign="grp_ID"/>
+        </foreign-key>
+
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="deposit_dep" idMethod="native" phpName="Deposit" description="This records deposits / payments">
+        <column name="dep_ID" phpName="Id" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true"
+                autoIncrement="true" required="true"/>
+        <column name="dep_Date" phpName="Date" type="DATE"/>
+        <column name="dep_Comment" phpName="Comment" type="LONGVARCHAR"/>
+        <column name="dep_EnteredBy" phpName="Enteredby" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="dep_Closed" phpName="Closed" type="BOOLEAN" size="1" required="true" defaultValue="false"/>
+        <column name="dep_Type" phpName="Type" type="CHAR" sqlType="enum('Bank','CreditCard','BankDraft')"
+                required="true" defaultValue="Bank"/>
+        <index name="idx_dep_Closed">
+            <index-column name="dep_Closed"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="donateditem_di" idMethod="native" phpName="DonatedItem">
+        <column name="di_ID" phpName="Id" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true"
+                autoIncrement="true" required="true"/>
+        <column name="di_item" phpName="Item" type="VARCHAR" size="32" required="true"/>
+        <column name="di_FR_ID" phpName="FrId"
+                type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="di_donor_ID" phpName="DonorId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="di_buyer_ID" phpName="BuyerId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="di_multibuy" phpName="Multibuy" type="SMALLINT" size="1" required="true" defaultValue="0"/>
+        <column name="di_title" phpName="Title" type="VARCHAR" size="128" required="true"/>
+        <column name="di_description" phpName="Description" type="LONGVARCHAR"/>
+        <column name="di_sellprice" phpName="Sellprice" type="DECIMAL" size="8" scale="2"/>
+        <column name="di_estprice" phpName="Estprice" type="DECIMAL" size="8" scale="2"/>
+        <column name="di_minimum" phpName="Minimum" type="DECIMAL" size="8" scale="2"/>
+        <column name="di_materialvalue" phpName="MaterialValue" type="DECIMAL" size="8" scale="2"/>
+        <column name="di_EnteredBy" phpName="Enteredby" type="SMALLINT" size="5" sqlType="smallint(5) unsigned"
+                required="true" defaultValue="0"/>
+        <column name="di_EnteredDate" phpName="Entereddate" type="DATE" required="true"/>
+        <column name="di_picture" phpName="Picture" type="LONGVARCHAR"/>
+        <unique name="di_ID">
+            <unique-column name="di_ID"/>
+        </unique>
+        <foreign-key foreignTable="fundraiser_fr" name="fk_di_fundraiser" phpName="FundRaiser" refPhpName="DonatedItem" onDelete="restrict">
+            <reference local="di_FR_ID" foreign="fr_ID"/>
+        </foreign-key>
+        <index name="donateditem_di_di_FR_ID_idx">
+            <index-column name="di_FR_ID"/>
+        </index>
+        <foreign-key foreignTable="person_per" name="fk_di_donor" phpName="Donor" refPhpName="DonatedItemDonation" onDelete="restrict">
+            <reference local="di_donor_ID" foreign="per_ID"/>
+        </foreign-key>
+        <index name="donateditem_di_di_donor_ID_idx">
+            <index-column name="di_donor_ID"/>
+        </index>
+        <foreign-key foreignTable="person_per" name="fk_di_buyer" phpName="Buyer" refPhpName="DonatedItemPurchase" onDelete="restrict">
+            <reference local="di_buyer_ID" foreign="per_ID"/>
+        </foreign-key>
+        <index name="donateditem_di_di_buyer_ID_idx">
+            <index-column name="di_buyer_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="donationfund_fun" idMethod="native" phpName="DonationFund" description="This contains the defined donation funds">
+        <column name="fun_ID" phpName="Id" type="TINYINT" size="3" primaryKey="true" autoIncrement="true"
+                required="true"/>
+        <column name="fun_Active" phpName="Active" type="CHAR" sqlType="enum('true','false')" required="true"
+                defaultValue="true"/>
+        <column name="fun_Name" phpName="Name" type="VARCHAR" size="30"/>
+        <column name="fun_Description" phpName="Description" type="VARCHAR" size="100"/>
+        <column name="fun_Order" phpName="Order" type="INTEGER" required="true" defaultValue="0"/>
+        <column name="fun_Category" phpName="Category" type="VARCHAR" size="50"/>
+        <column name="import_batch_id" phpName="ImportBatchId" type="INTEGER" sqlType="int(10) unsigned"/>
+        <index name="donationfund_fun_import_batch_idx">
+            <index-column name="import_batch_id"/>
+        </index>
+        <unique name="fun_ID">
+            <unique-column name="fun_ID"/>
+        </unique>
+        <unique name="fun_Name_unique">
+            <unique-column name="fun_Name"/>
+        </unique>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="event_attend" idMethod="native" phpName="EventAttend" description="this indicates which people attended which events">
+        <column name="attend_id" phpName="AttendId" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="event_id" phpName="EventId" type="INTEGER" required="true"/>
+        <column name="person_id" phpName="PersonId" type="INTEGER" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="checkin_date" phpName="CheckinDate" type="TIMESTAMP"/>
+        <column name="checkin_id" phpName="CheckinId" type="INTEGER"/>
+        <column name="checkout_date" phpName="CheckoutDate" type="TIMESTAMP"/>
+        <column name="checkout_id" phpName="CheckoutId" type="INTEGER"/>
+        <column name="import_batch_id" phpName="ImportBatchId" type="INTEGER" sqlType="int(10) unsigned"/>
+        <index name="event_attend_import_batch_idx">
+            <index-column name="import_batch_id"/>
+        </index>
+        <index name="idx_event_attend_checkout_checkin">
+            <index-column name="checkout_date"/>
+            <index-column name="checkin_date"/>
+        </index>
+        <foreign-key foreignTable="events_event" onDelete="cascade">
+            <reference local="event_id" foreign="event_id"/>
+        </foreign-key>
+        <foreign-key foreignTable="person_per" onDelete="restrict">
+            <reference local="person_id" foreign="per_ID"/>
+        </foreign-key>
+        <unique name="event_id">
+            <unique-column name="event_id"/>
+            <unique-column name="person_id"/>
+        </unique>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+        <index name="event_attend_person_idx">
+            <index-column name="person_id"/>
+        </index>
+    </table>
+    <table name="event_types" idMethod="native" phpName="EventType">
+        <column name="type_id" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="type_name" phpName="Name" type="VARCHAR" size="255" required="true" defaultValue=""/>
+        <column name="type_defstarttime" phpName="DefStartTime" type="TIME" required="true" defaultValue="00:00:00"/>
+        <column name="type_defrecurtype" phpName="DefRecurType" type="CHAR"
+                sqlType="enum('none','weekly','monthly','yearly')" required="true" defaultValue="none"/>
+        <column name="type_defrecurDOW" phpName="DefRecurDOW" type="CHAR"
+                sqlType="enum('Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday')" required="true"
+                defaultValue="Sunday"/>
+        <column name="type_defrecurDOM" phpName="DefRecurDOM" type="CHAR" size="2" required="true" defaultValue="0"/>
+        <column name="type_defrecurDOY" phpName="DefRecurDOY" type="DATE" required="true" defaultValue="2016-01-01"/>
+        <column name="type_active" phpName="Active" type="INTEGER" size="1" required="true" defaultValue="1"/>
+        <column name="type_grpid" phpName="GroupId" type="INTEGER" sqlType="mediumint(8) unsigned"/>
+        <foreign-key foreignTable="group_grp" onDelete="setnull">
+            <reference local="type_grpid" foreign="grp_ID"/>
+        </foreign-key>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+        <index name="event_types_group_idx">
+            <index-column name="type_grpid"/>
+        </index>
+    </table>
+    <table name="eventcountnames_evctnm" idMethod="native" phpName="EventCountName">
+        <column name="evctnm_countid" phpName="Id" type="INTEGER" size="5" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="evctnm_eventtypeid" phpName="TypeId" type="INTEGER" required="true"/>
+        <column name="evctnm_countname" phpName="Name" type="VARCHAR" size="20" required="true" defaultValue=""/>
+        <unique name="evctnm_eventtypeid">
+            <unique-column name="evctnm_eventtypeid"/>
+            <unique-column name="evctnm_countname"/>
+        </unique>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+        <foreign-key foreignTable="event_types" onDelete="cascade">
+            <reference local="evctnm_eventtypeid" foreign="type_id"/>
+        </foreign-key>
+    </table>
+    <table name="eventcounts_evtcnt" idMethod="native" phpName="EventCounts">
+        <column name="evtcnt_eventid" phpName="EvtcntEventid" type="INTEGER" primaryKey="true" required="true"/>
+        <column name="evtcnt_countid" phpName="EvtcntCountid" type="INTEGER" size="5" primaryKey="true" required="true"
+                defaultValue="0"/>
+        <column name="evtcnt_countname" phpName="EvtcntCountname" type="VARCHAR" size="20"/>
+        <column name="evtcnt_countcount" phpName="EvtcntCountcount" type="INTEGER" size="6"/>
+        <column name="evtcnt_notes" phpName="EvtcntNotes" type="VARCHAR" size="20"/>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+        <foreign-key foreignTable="events_event" onDelete="cascade">
+            <reference local="evtcnt_eventid" foreign="event_id"/>
+        </foreign-key>
+    </table>
+    <table name="events_event" idMethod="native" phpName="Event" description="This contains events">
+        <column name="event_id" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="event_type" phpName="Type" type="INTEGER"/>
+        <column name="event_title" phpName="Title" type="VARCHAR" size="255" required="true" defaultValue=""/>
+        <column name="event_desc" phpName="Desc" type="VARCHAR" size="255"/>
+        <column name="event_text" phpName="Text" type="LONGVARCHAR"/>
+        <column name="event_start" phpName="Start" type="TIMESTAMP" required="true"/>
+        <column name="event_end" phpName="End" type="TIMESTAMP" required="true"/>
+        <column name="inactive" phpName="InActive" type="INTEGER" size="1" required="true" defaultValue="0"/>
+        <column name="location_id" phpName="LocationId" type="INTEGER"/>
+        <column name="event_room" phpName="Room" type="VARCHAR" size="100" description="Room inside the place, copied from the event type's usual room for that place"/>
+        <column name="primary_contact_person_id" phpName="PrimaryContactPersonId" type="INTEGER" sqlType="mediumint(9) unsigned"/>
+        <column name="secondary_contact_person_id" phpName="SecondaryContactPersonId" type="INTEGER" sqlType="mediumint(9) unsigned"/>
+        <column name="event_ministry_id" phpName="MinistryId" type="INTEGER" required="false"
+                description="Volunteer v2 (#9713, D9): optional owning volunteer ministry (volunteer_ministry_vmin.vmin_ID). NULL = no ministry owner; the event behaves exactly as before."/>
+        <column name="event_url" phpName="URL" type="LONGVARCHAR"/>
+
+        <foreign-key foreignTable="event_types" name="EventType" refPhpName="EventType" onDelete="restrict">
+            <reference local="event_type" foreign="type_id"/>
+        </foreign-key>
+        <foreign-key foreignTable="volunteer_ministry_vmin" name="EventMinistry" phpName="Ministry"
+                     refPhpName="Event" onDelete="setnull">
+            <reference local="event_ministry_id" foreign="vmin_ID"/>
+        </foreign-key>
+
+        <foreign-key foreignTable="person_per" name="PrimaryContact" refPhpName="PrimaryContactPerson" onDelete="setnull">
+            <reference local="primary_contact_person_id" foreign="per_ID"/>
+        </foreign-key>
+
+        <foreign-key foreignTable="person_per" name="SecondaryContact" refPhpName="SecondaryContactPerson" onDelete="setnull">
+            <reference local="secondary_contact_person_id" foreign="per_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="locations" onDelete="restrict">
+            <reference local="location_id" foreign="location_id"/>
+        </foreign-key>
+        <index name="event_txt">
+            <index-column name="event_text"/>
+        </index>
+        <index name="event_ministry_idx">
+            <index-column name="event_ministry_id"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+        <index name="events_event_type_idx">
+            <index-column name="event_type"/>
+        </index>
+        <index name="events_event_location_idx">
+            <index-column name="location_id"/>
+        </index>
+        <index name="events_event_primary_contact_idx">
+            <index-column name="primary_contact_person_id"/>
+        </index>
+        <index name="events_event_secondary_contact_idx">
+            <index-column name="secondary_contact_person_id"/>
+        </index>
+    </table>
+
+    <table name="fundraiser_fr" idMethod="native" phpName="FundRaiser">
+        <column name="fr_ID" phpName="Id" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true"
+                autoIncrement="true" required="true"/>
+        <column name="fr_date" phpName="Date" type="DATE"/>
+        <column name="fr_title" phpName="Title" type="VARCHAR" size="128" required="true"/>
+        <column name="fr_description" phpName="Description" type="LONGVARCHAR"/>
+        <column name="fr_EnteredBy" phpName="EnteredBy" type="SMALLINT" size="5" sqlType="smallint(5) unsigned"
+                required="true" defaultValue="0"/>
+        <column name="fr_EnteredDate" phpName="EnteredDate" type="DATE" required="true"/>
+        <column name="fr_EndDate" phpName="EndDate" type="DATE"/>
+        <column name="fr_Status" phpName="Status" type="VARCHAR" size="15" defaultValue="Active"/>
+        <column name="fr_GoalAmount" phpName="GoalAmount" type="DECIMAL" size="10" scale="2"/>
+        <column name="fr_Type" phpName="Type" type="VARCHAR" size="20" defaultValue="Auction"/>
+        <column name="fr_fund_ID" phpName="FundId" type="TINYINT" size="3"/>
+        <unique name="fr_ID">
+            <unique-column name="fr_ID"/>
+        </unique>
+        <foreign-key foreignTable="donationfund_fun" name="fk_fr_fund" phpName="DonationFund" refPhpName="FundRaiser" onDelete="restrict">
+            <reference local="fr_fund_ID" foreign="fun_ID"/>
+        </foreign-key>
+        <index name="fundraiser_fr_fr_fund_ID_idx">
+            <index-column name="fr_fund_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="pledge_plg" idMethod="native" phpName="Pledge" description="This contains all payment/pledge information">
+        <column name="plg_plgID" phpName="Id" type="SMALLINT" size="9" sqlType="mediumint(9)" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="plg_FamID" phpName="FamId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="plg_PerID" phpName="PerId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" description="Person the row is credited to; NULL for the family as a whole or an anonymous gift"/>
+        <column name="plg_FYID" phpName="FyId" type="SMALLINT" size="9" sqlType="mediumint(9)"/>
+        <column name="plg_date" phpName="Date" type="DATE"/>
+        <column name="plg_amount" phpName="Amount" type="DECIMAL" size="8" scale="2"/>
+        <column name="plg_installment_amount" phpName="InstallmentAmount" type="DECIMAL" size="8" scale="2"/>
+        <column name="plg_first_installment" phpName="FirstInstallment" type="DATE"/>
+        <column name="plg_last_installment" phpName="LastInstallment" type="DATE"/>
+        <column name="plg_schedule" phpName="Schedule" type="CHAR" sqlType="enum('Weekly','Monthly','Quarterly','Once','Other')"/>
+        <column name="plg_method" phpName="Method" type="CHAR" sqlType="enum('CREDITCARD','CHECK','CASH','BANKDRAFT','TRANSFER')"/>
+        <column name="plg_comment" phpName="Comment" type="LONGVARCHAR"/>
+        <column name="plg_DateLastEdited" phpName="DateLastEdited" type="DATE" required="true" defaultValue="2016-01-01"/>
+        <column name="plg_EditedBy" phpName="EditedBy" type="SMALLINT" size="9" sqlType="mediumint(9)" required="true" defaultValue="0"/>
+        <column name="plg_PledgeOrPayment" phpName="PledgeOrPayment" type="CHAR" sqlType="enum('Pledge','Payment')" required="true" defaultValue="Pledge"/>
+        <column name="plg_fundID" phpName="FundId" type="TINYINT" size="3"/>
+        <column name="plg_depID" phpName="DepId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="plg_CheckNo" phpName="CheckNo" type="BIGINT" size="16" sqlType="bigint(16) unsigned"/>
+        <column name="plg_TransferReference" phpName="TransferReference" type="VARCHAR" size="255"/>
+        <column name="plg_Problem" phpName="Problem" type="BOOLEAN" size="1"/>
+        <column name="plg_scanString" phpName="ScanString" type="LONGVARCHAR"/>
+        <column name="plg_aut_ID" phpName="AutId" type="SMALLINT" size="9" sqlType="mediumint(9)" required="true" defaultValue="0"/>
+        <column name="plg_aut_Cleared" phpName="AutCleared" type="BOOLEAN" size="1" required="true" defaultValue="false"/>
+        <column name="plg_aut_ResultID" phpName="AutResultId" type="SMALLINT" size="9" sqlType="mediumint(9)" required="true" defaultValue="0"/>
+        <column name="plg_NonDeductible" phpName="Nondeductible" type="DECIMAL" size="8" scale="2" required="true"/>
+        <column name="plg_GroupKey" phpName="GroupKey" type="VARCHAR" size="64" required="true"/>
+        <column name="import_batch_id" phpName="ImportBatchId" type="INTEGER" sqlType="int(10) unsigned"/>
+        <index name="pledge_plg_import_batch_idx">
+            <index-column name="import_batch_id"/>
+        </index>
+        <index name="idx_plg_FamID">
+            <index-column name="plg_FamID"/>
+        </index>
+        <index name="idx_plg_FYID">
+            <index-column name="plg_FYID"/>
+        </index>
+        <index name="idx_plg_fundID">
+            <index-column name="plg_fundID"/>
+        </index>
+        <index name="idx_plg_depID">
+            <index-column name="plg_depID"/>
+        </index>
+        <index name="idx_plg_PerID">
+            <index-column name="plg_PerID"/>
+        </index>
+        <index name="idx_plg_GroupKey">
+            <index-column name="plg_GroupKey"/>
+        </index>
+        <foreign-key foreignTable="deposit_dep" name="fk_plg_deposit" onDelete="restrict">
+            <reference local="plg_depID" foreign="dep_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="donationfund_fun" name="fk_plg_fund" onDelete="restrict">
+            <reference local="plg_fundID" foreign="fun_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="family_fam" name="fk_plg_family" onDelete="restrict">
+            <reference local="plg_FamID" foreign="fam_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="person_per" phpName="Person" refPhpName="Pledge">
+            <reference local="plg_EditedBy" foreign="per_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="person_per" phpName="Donor" refPhpName="DonatedPledge" name="fk_plg_donor" onDelete="restrict">
+            <reference local="plg_PerID" foreign="per_ID"/>
+        </foreign-key>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="email_log_eml" idMethod="native" phpName="EmailLog" description="One row per recipient for every email ChurchCRM sent through BaseEmail::send(): composer messages, birthday greetings, verification links, account emails, notifications. Links to the person/family the address belonged to at send time and to the user who sent a composer message. The rendered body is stored only for email classes that allow it (composer); account emails never store a body. Composer messages are queued here first (status queued) and sent by the email queue timer job.">
+        <column name="eml_ID" phpName="Id" type="INTEGER" size="10" sqlType="int(10) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="eml_per_ID" phpName="PerId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="eml_fam_ID" phpName="FamId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="eml_usr_ID" phpName="UsrId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="eml_Address" phpName="Address" type="VARCHAR" size="255" required="true"/>
+        <column name="eml_Kind" phpName="Kind" type="VARCHAR" size="50" required="true"/>
+        <column name="eml_Subject" phpName="Subject" type="VARCHAR" size="255" required="true" defaultValue=""/>
+        <column name="eml_Body" phpName="Body" type="LONGVARCHAR"/>
+        <column name="eml_Status" phpName="Status" type="VARCHAR" size="20" required="true"/>
+        <column name="eml_Error" phpName="Error" type="LONGVARCHAR"/>
+        <column name="eml_MessageID" phpName="MessageId" type="VARCHAR" size="255"/>
+        <column name="eml_DateSent" phpName="DateSent" type="TIMESTAMP" required="true"/>
+        <column name="eml_Batch" phpName="Batch" type="VARCHAR" size="32" description="Composer send this row was queued with (EmailQueueService); NULL for a direct send"/>
+        <column name="eml_Attempts" phpName="Attempts" type="TINYINT" size="3" sqlType="tinyint(3) unsigned" required="true" defaultValue="0"/>
+        <column name="eml_NextAttempt" phpName="NextAttempt" type="TIMESTAMP" description="queued: when the row is due; sending: when an interrupted claim may be taken over"/>
+        <index name="idx_eml_per_ID">
+            <index-column name="eml_per_ID"/>
+        </index>
+        <index name="idx_eml_fam_ID">
+            <index-column name="eml_fam_ID"/>
+        </index>
+        <index name="idx_eml_DateSent">
+            <index-column name="eml_DateSent"/>
+        </index>
+        <index name="idx_eml_Status">
+            <index-column name="eml_Status"/>
+        </index>
+        <index name="idx_eml_Batch">
+            <index-column name="eml_Batch"/>
+        </index>
+        <foreign-key foreignTable="person_per" phpName="Person" name="fk_eml_person" onDelete="cascade">
+            <reference local="eml_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="family_fam" phpName="Family" name="fk_eml_family" onDelete="cascade">
+            <reference local="eml_fam_ID" foreign="fam_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="user_usr" phpName="SentByUser">
+            <reference local="eml_usr_ID" foreign="usr_per_ID"/>
+        </foreign-key>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="pledge_denominations_pdem" idMethod="native" phpName="PledgeDenomination" description="Cash denomination counts recorded per pledge/payment GroupKey for a deposit (cash-counting workflow). Column plg_depID mirrors the name used in FinancialService raw SQL.">
+        <column name="pdem_id" phpName="Id" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="pdem_plg_GroupKey" phpName="GroupKey" type="VARCHAR" size="64" required="true"/>
+        <column name="plg_depID" phpName="DepId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="pdem_denominationID" phpName="DenominationId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true" defaultValue="0"/>
+        <column name="pdem_denominationQuantity" phpName="DenominationQuantity" type="INTEGER"/>
+        <index name="pdem_groupkey_idx">
+            <index-column name="pdem_plg_GroupKey"/>
+        </index>
+        <index name="pdem_deposit_denom_idx">
+            <index-column name="plg_depID"/>
+            <index-column name="pdem_denominationID"/>
+        </index>
+        <unique name="pdem_groupkey_denom_uidx">
+            <unique-column name="pdem_plg_GroupKey"/>
+            <unique-column name="pdem_denominationID"/>
+        </unique>
+        <foreign-key foreignTable="deposit_dep" name="fk_pdem_deposit" onDelete="restrict">
+            <reference local="plg_depID" foreign="dep_ID"/>
+        </foreign-key>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="list_lst" idMethod="native" phpName="ListOption" description="This table stores the options for most of the drop down lists in churchCRM, including person classifications, family roles, group types, group roles, group-specific property types, and custom field value lists.">
+        <column name="lst_ID" phpName="Id" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned" required="true" defaultValue="0" primaryKey="true" description="The ID of the list.  Since this is a composite primary key, there may be multiple List IDs"/>
+        <column name="lst_OptionID" phpName="OptionId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned" required="true" defaultValue="0" primaryKey="true" description="The ID of the option in this list.  ***List ID + List Option ID must be unique***"/>
+        <column name="lst_OptionSequence" phpName="OptionSequence" type="TINYINT" size="3" sqlType="tinyint(3) unsigned" required="true" defaultValue="0" description="The order in which to display items in this list" />
+        <column name="lst_OptionName" phpName="OptionName" type="VARCHAR" size="50" required="true" defaultValue="" description="The actual value for this list option"/>
+        <column name="import_batch_id" phpName="ImportBatchId" lazyLoad="true" type="INTEGER" sqlType="int(10) unsigned"/>
+        <index name="list_lst_import_batch_idx">
+            <index-column name="import_batch_id"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="user_usr" idMethod="native" phpName="User" description="This contains the login information and specific settings for each ChurchCRM user">
+        <column name="usr_per_ID" phpName="PersonId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true" required="true" defaultValue="0"/>
+        <column name="usr_Password" phpName="Password" type="VARCHAR" size="500" required="true" defaultValue=""/>
+        <column name="usr_NeedPasswordChange" phpName="NeedPasswordChange" type="BOOLEAN" size="1" sqlType="tinyint(3) unsigned" required="true" defaultValue="1"/>
+        <column name="usr_LastLogin" phpName="LastLogin" type="TIMESTAMP" required="true" defaultValue="2016-01-01 00:00:00"/>
+        <column name="usr_LoginCount" phpName="LoginCount" type="SMALLINT" size="5" sqlType="smallint(5) unsigned" required="true" defaultValue="0"/>
+        <column name="usr_FailedLogins" phpName="FailedLogins" type="TINYINT" size="3" sqlType="tinyint(3) unsigned" required="true" defaultValue="0"/>
+        <column name="usr_AddRecords" phpName="AddRecords" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0"/>
+        <column name="usr_EditRecords" phpName="EditRecords" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0"/>
+        <column name="usr_DeleteRecords" phpName="DeleteRecords" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0"/>
+        <column name="usr_ManageGroups" phpName="ManageGroups" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0"/>
+        <column name="usr_Finance" phpName="Finance" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0"/>
+        <column name="usr_ManageFundraisers" phpName="ManageFundraisers" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0"/>
+        <column name="usr_ManageMinistries" phpName="ManageMinistries" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="Volunteer v2 (#9706): global Volunteer Manager - authority over every ministry and team, without being a system administrator"/>
+        <column name="usr_ManageMyMinistries" phpName="ManageMyMinistries" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="Volunteer v2 (2026-09-18): Manage My Ministries - opens the Ministries heading, the Ministry Dashboard and the pages of the ministries this login coordinates (volunteer_scope_vscp); grants nothing over other ministries"/>
+        <column name="usr_Notes" phpName="Notes" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0"/>
+        <column name="usr_Admin" phpName="Admin" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0"/>
+        <column name="usr_IsOwner" phpName="IsOwner" lazyLoad="true" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="At most one true row is enforced in PHP, not with a partial unique index"/>
+        <column name="usr_defaultFY" phpName="DefaultFY" type="SMALLINT" size="9" required="true" defaultValue="10"/>
+        <column name="usr_currentDeposit" phpName="CurrentDeposit" type="SMALLINT" size="9" required="true" defaultValue="0"/>
+        <column name="usr_UserName" phpName="UserName" type="VARCHAR" size="50" required="true"/>
+        <column name="usr_Style" phpName="UserStyle" type="VARCHAR" size="50" />
+        <column name="usr_ApiKey" phpName="ApiKey" type="VARCHAR" size="255" />
+        <column name="usr_ApiKeyPrefix" phpName="ApiKeyPrefix" type="VARCHAR" size="16" />
+        <column name="usr_TwoFactorAuthSecret" phpName="TwoFactorAuthSecret" type="VARCHAR" size="255" />
+        <column name="usr_TwoFactorAuthLastKeyTimestamp" phpName="TwoFactorAuthLastKeyTimestamp" type="SMALLINT" size="9" />
+        <column name="usr_TwoFactorAuthRecoveryCodes" phpName="TwoFactorAuthRecoveryCodes" type="LONGVARCHAR"/>
+        <column name="usr_TwoFactorAuthGracePeriodStart" phpName="TwoFactorAuthGracePeriodStart" type="TIMESTAMP" />
+        <column name="usr_TwoFactorAuthRequired" phpName="TwoFactorAuthRequired" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="An administrator requires this user to use 2FA, even when bRequire2FA is off (#9690)"/>
+        <column name="usr_SearchFamily" phpName="Searchfamily" type="TINYINT" size="3"/>
+        <!-- Member Portal (#9864): when this account last opened a portal page.
+             Stamped by PortalAccessMiddleware at most once every five minutes,
+             and read by the Admin → Member Portal statistics tab to answer
+             "active in the last 15 minutes". NULL = never opened the portal. -->
+        <column name="usr_LastPortalActivity" phpName="LastPortalActivity" type="TIMESTAMP"/>
+        <!-- Member Portal calendar subscription (design §5.3, "Subscribing").
+             The token is the bearer secret in the member's feed URL — 32 random
+             bytes as hex — minted on the first save and rotated by "Reset link";
+             NULL means this account has no feed. The selection is a JSON array
+             of the calendar ids the member ticked ("calendar:3", "system:0"),
+             always intersected with what the administrator currently shares
+             before a feed is built. -->
+        <column name="usr_PortalCalendarToken" phpName="PortalCalendarToken" type="VARCHAR" size="64"/>
+        <column name="usr_PortalCalendarSelection" phpName="PortalCalendarSelection" type="LONGVARCHAR"/>
+        <index name="usr_per_ID">
+            <index-column name="usr_per_ID"/>
+        </index>
+        <unique name="usr_UserName">
+            <unique-column name="usr_UserName"/>
+        </unique>
+        <unique name="usr_ApiKey">
+            <unique-column name="usr_ApiKey"/>
+        </unique>
+        <unique name="usr_PortalCalendarToken">
+            <unique-column name="usr_PortalCalendarToken"/>
+        </unique>
+        <foreign-key foreignTable="person_per" onDelete="cascade">
+            <reference local="usr_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="import_batch" idMethod="native" phpName="ImportBatch">
+        <column name="id" phpName="Id" type="INTEGER" sqlType="int(10) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="source_file" phpName="SourceFile" type="VARCHAR" size="255" required="true"/>
+        <column name="record_counts" phpName="RecordCounts" type="LONGVARCHAR"/>
+        <column name="report" phpName="Report" type="LONGVARCHAR"/>
+        <column name="created_at" phpName="CreatedAt" type="TIMESTAMP" required="true"/>
+    </table>
+
+    <table name="finance_import_receipt_fir" idMethod="none" phpName="FinanceImportReceipt">
+        <column name="fir_id" phpName="Id" type="VARCHAR" size="32" primaryKey="true" required="true"/>
+        <column name="fir_user_id" phpName="UserId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="fir_created_at" phpName="CreatedAt" type="TIMESTAMP" required="true"/>
+        <column name="fir_summary" phpName="Summary" type="LONGVARCHAR" required="true"/>
+        <index name="idx_fir_user_created">
+            <index-column name="fir_user_id"/>
+            <index-column name="fir_created_at"/>
+        </index>
+    </table>
+
+    <table name="report_preset_rpp" idMethod="native" phpName="ReportPreset">
+        <column name="rpp_ID" phpName="Id" type="INTEGER" size="10" sqlType="int(10) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="rpp_per_ID" phpName="UserId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="rpp_report" phpName="Report" type="VARCHAR" size="64" required="true"/>
+        <column name="rpp_name" phpName="Name" type="VARCHAR" size="100" required="true"/>
+        <column name="rpp_options" phpName="Options" type="LONGVARCHAR" required="true"/>
+        <foreign-key foreignTable="user_usr" name="fk_report_preset_user" onDelete="cascade">
+            <reference local="rpp_per_ID" foreign="usr_per_ID"/>
+        </foreign-key>
+        <unique name="uq_rpp_user_report_name">
+            <unique-column name="rpp_per_ID"/>
+            <unique-column name="rpp_report"/>
+            <unique-column name="rpp_name"/>
+        </unique>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="family_relationship_famrel" idMethod="native" phpName="FamilyRelationship" description="A link between two separate family records (a married son's household and his parents' household). Each pair is stored once with the lower family ID in famrel_fam_ID; famrel_type names the related family as seen from famrel_fam_ID.">
+        <column name="famrel_ID" phpName="Id" type="INTEGER" size="10" sqlType="int(10) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="famrel_fam_ID" phpName="FamilyId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="famrel_related_fam_ID" phpName="RelatedFamilyId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="famrel_type" phpName="Type" type="VARCHAR" size="20" required="true"/>
+        <foreign-key foreignTable="family_fam" name="fk_famrel_family" phpName="Family" refPhpName="FamilyRelationship" onDelete="cascade">
+            <reference local="famrel_fam_ID" foreign="fam_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="family_fam" name="fk_famrel_related_family" phpName="RelatedFamily" refPhpName="RelatedFamilyRelationship" onDelete="cascade">
+            <reference local="famrel_related_fam_ID" foreign="fam_ID"/>
+        </foreign-key>
+        <unique name="famrel_pair_uidx">
+            <unique-column name="famrel_fam_ID"/>
+            <unique-column name="famrel_related_fam_ID"/>
+        </unique>
+        <index name="famrel_related_fam_idx">
+            <index-column name="famrel_related_fam_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="userconfig_ucfg" idMethod="native" phpName="UserConfig">
+        <column name="ucfg_per_id" phpName="PeronId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true" required="true"/>
+        <column name="ucfg_id" phpName="Id" type="INTEGER" primaryKey="true" required="true" defaultValue="0"/>
+        <column name="ucfg_name" phpName="Name" type="VARCHAR" size="50" required="true" defaultValue=""/>
+        <column name="ucfg_value" phpName="Value" type="LONGVARCHAR"/>
+        <column name="ucfg_type" phpName="Type" type="CHAR" sqlType="enum('text','number','date','boolean','textarea')" required="true" defaultValue="text"/>
+        <column name="ucfg_tooltip" phpName="Tooltip" type="LONGVARCHAR" required="true"/>
+        <column name="ucfg_permission" phpName="Permission" type="CHAR" sqlType="enum('FALSE','TRUE')" required="true" defaultValue="FALSE"/>
+        <column name="ucfg_cat" phpName="Cat" type="VARCHAR" size="20" required="true"/>
+
+        <foreign-key foreignTable="user_usr" onDelete="cascade">
+            <reference local="ucfg_per_id" foreign="usr_per_ID"/>
+        </foreign-key>
+
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="userconfig_default" idMethod="native" phpName="UserConfigDefault">
+        <column name="ucfg_id" phpName="Id" type="INTEGER" primaryKey="true" required="true" defaultValue="0"/>
+        <column name="ucfg_name" phpName="Name" type="VARCHAR" size="50" required="true" defaultValue=""/>
+        <column name="ucfg_value" phpName="Value" type="LONGVARCHAR"/>
+        <column name="ucfg_type" phpName="Type" type="CHAR" sqlType="enum('text','number','date','boolean','textarea')" required="true" defaultValue="text"/>
+        <column name="ucfg_tooltip" phpName="Tooltip" type="LONGVARCHAR" required="true" defaultValue=""/>
+        <column name="ucfg_permission" phpName="Permission" type="CHAR" sqlType="enum('FALSE','TRUE')" required="true" defaultValue="FALSE"/>
+        <column name="ucfg_cat" phpName="Cat" type="VARCHAR" size="20" required="true" defaultValue=""/>
+
+
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="user_settings" idMethod="native" phpName="UserSetting">
+        <column name="user_id" phpName="UserId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true" required="true"/>
+        <column name="setting_name" phpName="Name" type="VARCHAR" size="50" primaryKey="true" required="true"/>
+        <column name="setting_value" phpName="Value" type="VARCHAR" size="50" />
+
+        <foreign-key foreignTable="user_usr" name="fk_user_settings_user" onDelete="cascade">
+            <reference local="user_id" foreign="usr_per_ID"/>
+        </foreign-key>
+
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+
+     <table name="kioskdevice_kdev" idMethod="native" phpName="KioskDevice" description="This contains a list of all (un)registered kiosk devices">
+      <column name="kdev_ID" phpName="Id" type="INTEGER" size="9" sqlType="mediumint(9) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
+      <column name="kdev_GUIDHash" phpName="GUIDHash" type="VARCHAR" size="36" description="SHA256 Hash of the GUID stored in the kiosk's cookie"/>
+      <column name="kdev_Name" phpName="Name" type="VARCHAR" size="50" description="Name of the kiosk" />
+      <column name="kdev_deviceType" phpName="DeviceType" type="LONGVARCHAR" description="Kiosk device type" />
+      <column name="kdev_lastHeartbeat" phpName="LastHeartbeat" type="LONGVARCHAR" description="Last time the kiosk sent a heartbeat" />
+      <column name="kdev_Accepted" phpName="Accepted" type="BOOLEAN" description="Has the admin accepted the kiosk after initial registration?" />
+      <column name="kdev_PendingCommands" phpName="PendingCommands" type="LONGVARCHAR" description="Commands waiting to be sent to the kiosk" />
+      <index name="kdev_ID">
+        <index-column name="kdev_ID"/>
+      </index>
+     </table>
+
+    <table name="kioskassginment_kasm" idMethod="native" phpName="KioskAssignment">
+      <column name="kasm_ID" phpName="Id" type="INTEGER" size="9" sqlType="mediumint(9) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
+      <column name="kasm_kdevId" phpName="KioskId" type="INTEGER" sqlType="mediumint(9) unsigned" required="true"/>
+      <column name="kasm_AssignmentType" phpName="AssignmentType" type="INTEGER" size="9" description="The kiosk's current role."/>
+      <column name="kasm_EventId" phpName="EventId" type="INTEGER" description="Optional.  If the current role is for event check-in, populate this value" />
+      <index name="kasm_ID">
+        <index-column name="kasm_ID"/>
+      </index>
+
+      <foreign-key foreignTable="kioskdevice_kdev" onDelete="cascade">
+        <reference local="kasm_kdevId" foreign="kdev_ID"/>
+      </foreign-key>
+
+      <foreign-key foreignTable="events_event" onDelete="restrict">
+        <reference local="kasm_EventId" foreign="event_id"/>
+      </foreign-key>
+      <index name="kiosk_assignment_device_idx">
+        <index-column name="kasm_kdevId"/>
+      </index>
+      <index name="kiosk_assignment_event_idx">
+        <index-column name="kasm_EventId"/>
+      </index>
+    </table>
+
+    <table name="tokens" idMethod="native" phpName="Token">
+        <column name="token" phpName="Token" type="VARCHAR" primaryKey="true" required="true"/>
+        <column name="type" phpName="Type" type="VARCHAR" required="true"/>
+        <column name="valid_until_date" phpName="ValidUntilDate" type="TIMESTAMP"/>
+        <column name="reference_id" phpName="ReferenceId" type="INTEGER" defaultValue=""/>
+        <column name="remainingUses" phpName="RemainingUses" type="INTEGER" defaultValue="0"/>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="rate_limit_rlm" idMethod="native" phpName="RateLimit" description="Attempt counters for RateLimiter (#10197): one row per bucket and key, counting hits in a window that starts at the first hit. The key is stored only as a SHA-256 hash, and a row is deleted once its window has ended.">
+        <column name="rlm_ID" phpName="Id" type="INTEGER" size="10" sqlType="int(10) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="rlm_Bucket" phpName="Bucket" type="VARCHAR" size="64" required="true"/>
+        <column name="rlm_KeyHash" phpName="KeyHash" type="CHAR" size="64" required="true"/>
+        <column name="rlm_Hits" phpName="Hits" type="INTEGER" size="10" sqlType="int(10) unsigned" required="true" defaultValue="0"/>
+        <column name="rlm_ResetAt" phpName="ResetAt" type="INTEGER" size="10" sqlType="int(10) unsigned" required="true" description="Unix time when the window ends"/>
+        <unique name="rlm_bucket_key_uidx">
+            <unique-column name="rlm_Bucket"/>
+            <unique-column name="rlm_KeyHash"/>
+        </unique>
+        <index name="rlm_reset_at_idx">
+            <index-column name="rlm_ResetAt"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="record2property_r2p" idMethod="native" phpName="RecordProperty" isCrossRef="true" description="This table indicates which persons, families, or groups are assigned specific properties and what the values of those properties are.">
+        <column name="r2p_pro_ID" phpName="PropertyId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned" required="true"  primaryKey="true"/>
+        <column name="r2p_record_ID" phpName="RecordId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned" required="true"  primaryKey="true"/>
+        <column name="r2p_Value" phpName="PropertyValue" type="LONGVARCHAR" required="true" />
+
+        <column name="import_batch_id" phpName="ImportBatchId" type="INTEGER" sqlType="int(10) unsigned"/>
+        <index name="record2property_r2p_import_batch_idx">
+            <index-column name="import_batch_id"/>
+        </index>
+        <index name="r2p_property_idx"><index-column name="r2p_pro_ID"/></index>
+        <foreign-key foreignTable="property_pro" onDelete="cascade" description="This contains the definition of all person, family, and group properties">
+            <reference local="r2p_pro_ID" foreign="pro_ID"/>
+        </foreign-key>
+
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="property_pro" idMethod="native" phpName="Property" >
+        <column name="pro_ID" phpName="ProId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned" primaryKey="true"
+        autoIncrement="true" required="true"/>
+        <column name="pro_Class" phpName="ProClass" type="VARCHAR" size="10" required="true" defaultValue=""/>
+        <column name="pro_prt_ID" phpName="ProPrtId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="pro_Name" phpName="ProName" type="VARCHAR" size="200" required="true" defaultValue="0"/>
+        <column name="pro_Description" phpName="ProDescription" type="LONGVARCHAR" required="true"/>
+        <column name="pro_Prompt" phpName="ProPrompt" type="VARCHAR" size="255"/>
+        <index name="property_type_idx"><index-column name="pro_prt_ID"/></index>
+        <foreign-key foreignTable="propertytype_prt" onDelete="restrict">
+            <reference local="pro_prt_ID" foreign="prt_ID"/>
+        </foreign-key>
+        <index name="pro_ID_2">
+            <index-column name="pro_ID"/>
+        </index>
+        <unique name="pro_ID">
+            <unique-column name="pro_ID"/>
+        </unique>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="propertytype_prt" idMethod="native" phpName="PropertyType" description="This contains all the defined property types">
+        <column name="prt_ID" phpName="PrtId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="prt_Class" phpName="PrtClass" type="VARCHAR" size="10" required="true" defaultValue=""/>
+        <column name="prt_Name" phpName="PrtName" type="VARCHAR" size="50" required="true" defaultValue=""/>
+        <column name="prt_Description" phpName="PrtDescription" type="LONGVARCHAR" required="true"/>
+        <index name="prt_ID_2">
+            <index-column name="prt_ID"/>
+        </index>
+        <unique name="prt_ID">
+            <unique-column name="prt_ID"/>
+        </unique>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="event_audience" idMethod="native" phpName="EventAudience" isCrossRef="true" description="This is a join-table to link an event with a prospective audience for the purpose of advertising / outreach">
+        <column name="event_id" phpName="EventId" type="INTEGER" primaryKey="true" required="true"/>
+        <column name="group_id" phpName="GroupId" type="INTEGER" sqlType="mediumint(8) unsigned" primaryKey="true" required="true"/>
+
+        <foreign-key foreignTable="events_event" onDelete="cascade">
+          <reference local="event_id" foreign="event_id"/>
+        </foreign-key>
+        <foreign-key foreignTable="group_grp" onDelete="cascade">
+          <reference local="group_id" foreign="grp_ID"/>
+        </foreign-key>
+
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+        <index name="event_audience_group_idx">
+            <index-column name="group_id"/>
+        </index>
+    </table>
+
+    <table name="locations" idMethod="native" phpName="Location"  description="This is a table for storing all physical locations (Church Offices, Events, etc) ">
+        <column name="location_id" phpName="LocationId" type="INTEGER" required="true" primaryKey="true" autoIncrement="true"/>
+        <column name="location_typeId" phpName="LocationType" type="INTEGER" required="true"/>
+        <column name="location_name" type="VARCHAR" size="256" required="true" description="Location Name (e.g 'Main Campus')"/>
+        <column name="location_address" type="VARCHAR" size="255" required="true"/>
+        <column name="location_city" type="VARCHAR" size="255" required="true"/>
+        <column name="location_state" type="VARCHAR" size="45" required="true"/>
+        <column name="location_zip" type="VARCHAR" size="45" required="true"/>
+        <column name="location_country" type="VARCHAR" size="45" required="true"/>
+        <column name="location_phone" type="VARCHAR" size="45"/>
+        <column name="location_email" type="VARCHAR" size="255"/>
+        <column name="location_timzezone" type="VARCHAR" size="45"/>
+        <column name="is_active" type="BOOLEAN" required="true" defaultValue="true"/>
+        <column name="show_address" type="BOOLEAN" required="true" defaultValue="true"/>
+
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="calendars" idMethod="native" phpName="Calendar"  description="">
+      <column name="calendar_id" phpName="Id" type="INTEGER" autoIncrement="true" required="true"  primaryKey="true"/>
+      <column name="name" phpName="Name" type="VARCHAR" size="99" required="true"/>
+      <column name="accesstoken" phpName="AccessToken" type="VARCHAR" size="255"/>
+      <column name="backgroundColor" phpName="BackgroundColor" type="VARCHAR" size="6"/>
+      <column name="foregroundColor" phpName="ForegroundColor" type="VARCHAR" size="6"/>
+      <!-- The volunteer ministry this calendar belongs to; NULL for a church-wide
+           calendar. -->
+      <column name="ministry_id" phpName="MinistryId" type="INTEGER"/>
+
+      <unique name="accesstoken">
+        <unique-column name="accesstoken"/>
+      </unique>
+
+      <!--
+          ON DELETE SET NULL so a cascade can never remove a church calendar. Deleting a
+          ministry removes its own calendar explicitly, in the service, inside the same
+          transaction — the same shape as the pool group (D19) and the ministry's events
+          (§2.16). Member Portal design §5.3.
+      -->
+      <foreign-key foreignTable="volunteer_ministry_vmin" name="CalendarMinistry" phpName="Ministry"
+                   refPhpName="MinistryCalendar" onDelete="setnull">
+        <reference local="ministry_id" foreign="vmin_ID"/>
+      </foreign-key>
+
+      <index name="calendars_ministry_idx">
+        <index-column name="ministry_id"/>
+      </index>
+
+      <vendor type="mysql">
+          <parameter name="Engine" value="InnoDB"/>
+      </vendor>
+    </table>
+
+    <table name="calendar_events" idMethod="native" phpName="CalendarEvent" isCrossRef="true" description="This is a join-table to link an event with a calendar">
+      <column name="calendar_id" phpName="CalendarId" type="INTEGER" primaryKey="true" required="true"/>
+      <column name="event_id" phpName="EventId" type="INTEGER" primaryKey="true" required="true"/>
+
+      <foreign-key foreignTable="calendars" onDelete="cascade">
+        <reference local="calendar_id" foreign="calendar_id"/>
+      </foreign-key>
+      <foreign-key foreignTable="events_event" onDelete="cascade">
+        <reference local="event_id" foreign="event_id"/>
+      </foreign-key>
+
+      <vendor type="mysql">
+          <parameter name="Engine" value="InnoDB"/>
+      </vendor>
+      <index name="calendar_events_event_idx">
+        <index-column name="event_id"/>
+      </index>
+    </table>
+
+
+
+    <table name="multibuy_mb" idMethod="native" phpName="Multibuy">
+        <column name="mb_ID" phpName="MbId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="mb_per_ID" phpName="MbPerId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="mb_item_ID" phpName="MbItemId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="mb_count" phpName="MbCount" type="DECIMAL" size="8" scale="0"/>
+        <unique name="mb_ID">
+            <unique-column name="mb_ID"/>
+        </unique>
+        <foreign-key foreignTable="person_per" name="fk_mb_person" phpName="Person" refPhpName="Multibuy" onDelete="restrict">
+            <reference local="mb_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <index name="multibuy_mb_mb_per_ID_idx">
+            <index-column name="mb_per_ID"/>
+        </index>
+        <foreign-key foreignTable="donateditem_di" name="fk_mb_item" phpName="DonatedItem" refPhpName="MultibuyPurchase" onDelete="restrict">
+            <reference local="mb_item_ID" foreign="di_ID"/>
+        </foreign-key>
+        <index name="multibuy_mb_mb_item_ID_idx">
+            <index-column name="mb_item_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="paddlenum_pn" idMethod="native" phpName="PaddleNum" >
+        <column name="pn_ID" phpName="PnId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="pn_fr_ID" phpName="PnFrId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="pn_Num" phpName="PnNum" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="pn_per_ID" phpName="PnPerId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <unique name="pn_ID">
+            <unique-column name="pn_ID"/>
+        </unique>
+        <unique name="paddlenum_pn_fr_num_uidx">
+            <unique-column name="pn_fr_ID"/>
+            <unique-column name="pn_Num"/>
+        </unique>
+        <foreign-key foreignTable="fundraiser_fr" name="fk_pn_fundraiser" phpName="FundRaiser" refPhpName="PaddleNum" onDelete="restrict">
+            <reference local="pn_fr_ID" foreign="fr_ID"/>
+        </foreign-key>
+        <index name="paddlenum_pn_pn_fr_ID_idx">
+            <index-column name="pn_fr_ID"/>
+        </index>
+        <foreign-key foreignTable="person_per" name="fk_pn_person" phpName="Person" refPhpName="PaddleNum" onDelete="restrict">
+            <reference local="pn_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <index name="paddlenum_pn_pn_per_ID_idx">
+            <index-column name="pn_per_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="result_res" idMethod="native" phpName="ResultRes" description="contains the results of authorizations from electronic payments">
+        <column name="res_ID" phpName="ResId" type="SMALLINT" size="9" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="res_echotype1" phpName="ResEchotype1" type="LONGVARCHAR" required="true"/>
+        <column name="res_echotype2" phpName="ResEchotype2" type="LONGVARCHAR" required="true"/>
+        <column name="res_echotype3" phpName="ResEchotype3" type="LONGVARCHAR" required="true"/>
+        <column name="res_authorization" phpName="ResAuthorization" type="LONGVARCHAR" required="true"/>
+        <column name="res_order_number" phpName="ResOrderNumber" type="LONGVARCHAR" required="true"/>
+        <column name="res_reference" phpName="ResReference" type="LONGVARCHAR" required="true"/>
+        <column name="res_status" phpName="ResStatus" type="LONGVARCHAR" required="true"/>
+        <column name="res_avs_result" phpName="ResAvsResult" type="LONGVARCHAR" required="true"/>
+        <column name="res_security_result" phpName="ResSecurityResult" type="LONGVARCHAR" required="true"/>
+        <column name="res_mac" phpName="ResMac" type="LONGVARCHAR" required="true"/>
+        <column name="res_decline_code" phpName="ResDeclineCode" type="LONGVARCHAR" required="true"/>
+        <column name="res_tran_date" phpName="ResTranDate" type="LONGVARCHAR" required="true"/>
+        <column name="res_merchant_name" phpName="ResMerchantName" type="LONGVARCHAR" required="true"/>
+        <column name="res_version" phpName="ResVersion" type="LONGVARCHAR" required="true"/>
+        <column name="res_EchoServer" phpName="ResEchoserver" type="LONGVARCHAR" required="true"/>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <!-- ===================================================================
+         Volunteer Management v2 (#9705, epic #9701)
+
+         Thirteen tables covering ministry, team, pool, position,
+         qualification, schedule, occurrence, staffing requirement,
+         assignment, response, swap, notification outbox and scope.
+
+         Conventions (design docs/design/volunteer-v2.md
+         §2.0): InnoDB, utf8mb4 in SQL, `<prefix>_ID` primary keys named
+         phpName="Id", enums as CHAR + sqlType, BOOLEAN as tinyint(1)
+         unsigned, index names `_idx` / `_uidx`, and foreign-key column types
+         matched to the PARENT column rather than to the inconsistent widths
+         used by person2group2role_p2g2r / event_audience.
+
+         Two columns are deliberately polymorphic and therefore carry no
+         foreign key: volunteer_pool_vpol.vpol_OwnerId and
+         volunteer_scope_vscp.vscp_ScopeId. Referential integrity for those
+         is a service concern, as it already is for record2property_r2p.
+         =================================================================== -->
+
+    <table name="volunteer_ministry_vmin" idMethod="native" phpName="VolunteerMinistry"
+           description="Volunteer v2: an organizational area (Coffee Bar, Worship, Children's Ministry) that owns teams, positions, schedules and coordinator scope">
+        <column name="vmin_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="vmin_Name" phpName="Name" type="VARCHAR" size="100" required="true"/>
+        <column name="vmin_Description" phpName="Description" type="VARCHAR" size="255"/>
+        <column name="vmin_Active" phpName="Active" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned"
+                required="true" defaultValue="1"
+                description="Deactivate rather than delete once occurrences exist"/>
+        <column name="vmin_CreatedDate" phpName="CreatedDate" type="TIMESTAMP" required="true"
+                description="Naive wall-clock in sTimeZone"/>
+        <column name="vmin_CreatedBy_per_ID" phpName="CreatedByPersonId" type="SMALLINT" size="9"
+                sqlType="mediumint(9) unsigned"/>
+        <column name="vmin_HelpWanted" phpName="HelpWanted" type="BOOLEAN" size="1" sqlType="tinyint(1)"
+                required="true" defaultValue="0"
+                description="Volunteer v2 (D19): advertise this ministry on the Open Opportunities page"/>
+        <column name="vmin_HelpWantedText" phpName="HelpWantedText" type="LONGVARCHAR"
+                description="Volunteer v2 (D19): what the ministry wants to say to a volunteer reading the Open Opportunities page"/>
+        <column name="vmin_SundaySchool" phpName="SundaySchool" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned"
+                required="true" defaultValue="0"
+                description="Volunteer v2 (D29): the ministry may provide teachers for Sunday School — link teams to classes, schedule class meetings, give its events a class"/>
+        <foreign-key foreignTable="person_per" name="VolunteerMinistryCreatedBy" phpName="CreatedByPerson"
+                     refPhpName="CreatedVolunteerMinistry" onDelete="setnull">
+            <reference local="vmin_CreatedBy_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <unique name="vmin_name_uidx">
+            <unique-column name="vmin_Name"/>
+        </unique>
+        <index name="vmin_active_idx">
+            <index-column name="vmin_Active"/>
+        </index>
+        <index name="vmin_created_by_idx">
+            <index-column name="vmin_CreatedBy_per_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="volunteer_team_vtem" idMethod="native" phpName="VolunteerTeam"
+           description="Volunteer v2: an operational team inside a ministry; the finest authorization scope. Exactly one level - ministries are never nested">
+        <column name="vtem_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="vtem_vmin_ID" phpName="MinistryId" type="INTEGER" required="true"/>
+        <column name="vtem_Name" phpName="Name" type="VARCHAR" size="100" required="true"/>
+        <column name="vtem_Description" phpName="Description" type="VARCHAR" size="255"/>
+        <column name="vtem_Active" phpName="Active" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned"
+                required="true" defaultValue="1"/>
+        <column name="vtem_grp_ID" phpName="ClassGroupId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned"
+                required="false"
+                description="Volunteer v2 (D23): the Sunday School class (group_grp type 4) this team staffs; qualifications write its Teacher role. NULL = not linked"/>
+        <foreign-key foreignTable="volunteer_ministry_vmin" name="VolunteerTeamMinistry" phpName="Ministry"
+                     refPhpName="VolunteerTeam" onDelete="cascade">
+            <reference local="vtem_vmin_ID" foreign="vmin_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="group_grp" name="VolunteerTeamClassGroup" phpName="ClassGroup"
+                     refPhpName="LinkedVolunteerTeam" onDelete="setnull">
+            <reference local="vtem_grp_ID" foreign="grp_ID"/>
+        </foreign-key>
+        <unique name="vtem_ministry_name_uidx">
+            <unique-column name="vtem_vmin_ID"/>
+            <unique-column name="vtem_Name"/>
+        </unique>
+        <unique name="vtem_class_group_uidx">
+            <unique-column name="vtem_grp_ID"/>
+        </unique>
+        <index name="vtem_ministry_idx">
+            <index-column name="vtem_vmin_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="volunteer_position_vpos" idMethod="native" phpName="VolunteerPosition"
+           description="Volunteer v2: a role a volunteer can serve in (Espresso, Song Leader, Nursery Teacher). Owned by a ministry, optionally narrowed to a team">
+        <column name="vpos_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="vpos_vmin_ID" phpName="MinistryId" type="INTEGER" required="true"/>
+        <column name="vpos_vtem_ID" phpName="TeamId" type="INTEGER" required="true"
+                description="Every position belongs to a team; a ministry is never created without one"/>
+        <column name="vpos_Name" phpName="Name" type="VARCHAR" size="100" required="true"/>
+        <column name="vpos_Description" phpName="Description" type="VARCHAR" size="255"
+                description="Operational requirements for the position, as prose"/>
+        <column name="vpos_Active" phpName="Active" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned"
+                required="true" defaultValue="1"
+                description="Deactivate rather than delete once assignments exist, so history survives"/>
+        <column name="vpos_Recruiting" phpName="Recruiting" type="BOOLEAN" size="1" sqlType="tinyint(1)"
+                required="true" defaultValue="0"
+                description="Advertise this position by name on the Open Opportunities page; independent of the ministry-level Help wanted advert"/>
+        <column name="vpos_SelfAssignable" phpName="SelfAssignable" type="BOOLEAN" size="1" sqlType="tinyint(1)"
+                required="true" defaultValue="1"
+                description="Qualified volunteers may sign themselves up for open dates of this position (2026-09-18). Off: only a team leader or coordinator assigns it, and the Member Portal never offers it"/>
+        <column name="vpos_Order" phpName="Order" type="INTEGER" required="true" defaultValue="0"
+                description="Display order within the ministry"/>
+        <foreign-key foreignTable="volunteer_ministry_vmin" name="VolunteerPositionMinistry" phpName="Ministry"
+                     refPhpName="VolunteerPosition" onDelete="cascade">
+            <reference local="vpos_vmin_ID" foreign="vmin_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="volunteer_team_vtem" name="VolunteerPositionTeam" phpName="Team"
+                     refPhpName="VolunteerPosition" onDelete="cascade">
+            <reference local="vpos_vtem_ID" foreign="vtem_ID"/>
+        </foreign-key>
+        <unique name="vpos_ministry_team_name_uidx">
+            <unique-column name="vpos_vmin_ID"/>
+            <unique-column name="vpos_vtem_ID"/>
+            <unique-column name="vpos_Name"/>
+        </unique>
+        <index name="vpos_ministry_active_idx">
+            <index-column name="vpos_vmin_ID"/>
+            <index-column name="vpos_Active"/>
+        </index>
+        <index name="vpos_team_idx">
+            <index-column name="vpos_vtem_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="volunteer_qualification_vqal" idMethod="native" phpName="VolunteerQualification"
+           description="Volunteer v2: person-to-position eligibility, many to many. Deliberately not a group role - person2group2role_p2g2r permits only one role per person per group">
+        <column name="vqal_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="vqal_per_ID" phpName="PersonId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"
+                required="true"/>
+        <column name="vqal_vpos_ID" phpName="PositionId" type="INTEGER" required="true"/>
+        <column name="vqal_Active" phpName="Active" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned"
+                required="true" defaultValue="1"
+                description="Revocation is deactivation, never deletion, so historical assignments stay readable"/>
+        <column name="vqal_GrantedDate" phpName="GrantedDate" type="TIMESTAMP" required="true"/>
+        <column name="vqal_GrantedBy_per_ID" phpName="GrantedByPersonId" type="SMALLINT" size="9"
+                sqlType="mediumint(9) unsigned"/>
+        <column name="vqal_Notes" phpName="Notes" type="VARCHAR" size="255"/>
+        <foreign-key foreignTable="person_per" name="VolunteerQualificationPerson" phpName="Person"
+                     refPhpName="VolunteerQualification" onDelete="cascade">
+            <reference local="vqal_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="volunteer_position_vpos" name="VolunteerQualificationPosition" phpName="Position"
+                     refPhpName="VolunteerQualification" onDelete="cascade">
+            <reference local="vqal_vpos_ID" foreign="vpos_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="person_per" name="VolunteerQualificationGrantedBy" phpName="GrantedByPerson"
+                     refPhpName="GrantedVolunteerQualification" onDelete="setnull">
+            <reference local="vqal_GrantedBy_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <unique name="vqal_person_position_uidx">
+            <unique-column name="vqal_per_ID"/>
+            <unique-column name="vqal_vpos_ID"/>
+        </unique>
+        <index name="vqal_position_active_idx">
+            <index-column name="vqal_vpos_ID"/>
+            <index-column name="vqal_Active"/>
+        </index>
+        <index name="vqal_person_idx">
+            <index-column name="vqal_per_ID"/>
+        </index>
+        <index name="vqal_granted_by_idx">
+            <index-column name="vqal_GrantedBy_per_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="volunteer_schedule_vsch" idMethod="native" phpName="VolunteerSchedule"
+           description="Volunteer v2: which calendar events a team staffs. Every occurrence is anchored to an event (D20); the link mode says how the events are found (D22)">
+        <column name="vsch_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="vsch_vmin_ID" phpName="MinistryId" type="INTEGER" required="true"/>
+        <column name="vsch_vtem_ID" phpName="TeamId" type="INTEGER" required="true"
+                description="Every schedule belongs to a team; a ministry is never created without one"/>
+        <column name="vsch_Name" phpName="Name" type="VARCHAR" size="100" required="true"/>
+        <column name="vsch_LinkMode" phpName="LinkMode" type="CHAR"
+                sqlType="enum('event_type','class','ministry','event')" required="true"/>
+        <column name="vsch_event_type_id" phpName="EventTypeId" type="INTEGER"
+                description="Required when LinkMode is event_type"/>
+        <column name="vsch_TitleFilter" phpName="TitleFilter" type="VARCHAR" size="255"
+                description="Optional LIKE narrowing of the event title (event_type and ministry modes)"/>
+        <column name="vsch_grp_ID" phpName="GroupId" type="SMALLINT" size="8" sqlType="mediumint(8) unsigned"
+                description="Required when LinkMode is class: the events whose Linked Group this is"/>
+        <column name="vsch_event_id" phpName="EventId" type="INTEGER"
+                description="Required when LinkMode is event: the one event a Staff this event schedule staffs"/>
+        <column name="vsch_StartOffsetMinutes" phpName="StartOffsetMinutes" type="INTEGER" required="true"
+                defaultValue="0" description="Added to the event start to give the volunteers' start, within +/-720"/>
+        <column name="vsch_EndOffsetMinutes" phpName="EndOffsetMinutes" type="INTEGER" required="true"
+                defaultValue="0" description="Added to the event end to give the volunteers' end, within +/-720"/>
+        <column name="vsch_WindowStart" phpName="WindowStart" type="DATE" required="true"
+                description="No occurrence is ever generated before this date"/>
+        <column name="vsch_WindowEnd" phpName="WindowEnd" type="DATE" description="NULL means open ended"/>
+        <column name="vsch_Active" phpName="Active" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned"
+                required="true" defaultValue="1"/>
+        <column name="vsch_OneOff" phpName="OneOff" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned"
+                required="true" defaultValue="0"
+                description="A Staff this event schedule (D22): hidden from the Schedules tab, deleted with its only occurrence"/>
+        <foreign-key foreignTable="volunteer_ministry_vmin" name="VolunteerScheduleMinistry" phpName="Ministry"
+                     refPhpName="VolunteerSchedule" onDelete="cascade">
+            <reference local="vsch_vmin_ID" foreign="vmin_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="volunteer_team_vtem" name="VolunteerScheduleTeam" phpName="Team"
+                     refPhpName="VolunteerSchedule" onDelete="cascade">
+            <reference local="vsch_vtem_ID" foreign="vtem_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="event_types" name="VolunteerScheduleEventType" phpName="EventType"
+                     refPhpName="VolunteerSchedule" onDelete="setnull">
+            <reference local="vsch_event_type_id" foreign="type_id"/>
+        </foreign-key>
+        <foreign-key foreignTable="group_grp" name="VolunteerScheduleGroup" phpName="Group"
+                     refPhpName="VolunteerSchedule" onDelete="setnull">
+            <reference local="vsch_grp_ID" foreign="grp_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="events_event" name="VolunteerScheduleEvent" phpName="Event"
+                     refPhpName="VolunteerSchedule" onDelete="setnull">
+            <reference local="vsch_event_id" foreign="event_id"/>
+        </foreign-key>
+        <index name="vsch_ministry_idx">
+            <index-column name="vsch_vmin_ID"/>
+        </index>
+        <index name="vsch_team_idx">
+            <index-column name="vsch_vtem_ID"/>
+        </index>
+        <index name="vsch_type_idx">
+            <index-column name="vsch_event_type_id"/>
+        </index>
+        <index name="vsch_group_idx">
+            <index-column name="vsch_grp_ID"/>
+        </index>
+        <index name="vsch_event_idx">
+            <index-column name="vsch_event_id"/>
+        </index>
+        <index name="vsch_active_window_idx">
+            <index-column name="vsch_Active"/>
+            <index-column name="vsch_WindowStart"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="volunteer_occurrence_vocc" idMethod="native" phpName="VolunteerOccurrence"
+           description="Volunteer v2: one concrete opportunity to serve, anchored to a calendar event (D20). Its times are read lazily from events_event plus the schedule's offsets; several occurrences from different schedules may point at the same event">
+        <column name="vocc_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="vocc_vsch_ID" phpName="ScheduleId" type="INTEGER" required="true"/>
+        <column name="vocc_event_id" phpName="EventId" type="INTEGER"
+                description="Set on every insert; NULL only after the event was deleted, so service history survives"/>
+        <column name="vocc_OccurrenceDate" phpName="OccurrenceDate" type="DATE" required="true"
+                description="Sort and range-filter key, copied from the event; the only date left once the event is deleted"/>
+        <column name="vocc_Status" phpName="Status" type="CHAR" sqlType="enum('scheduled','cancelled')"
+                required="true" defaultValue="scheduled"/>
+        <column name="vocc_Notes" phpName="Notes" type="VARCHAR" size="255"/>
+        <column name="vocc_GeneratedDate" phpName="GeneratedDate" type="TIMESTAMP" required="true"/>
+        <foreign-key foreignTable="volunteer_schedule_vsch" name="VolunteerOccurrenceSchedule" phpName="Schedule"
+                     refPhpName="VolunteerOccurrence" onDelete="cascade">
+            <reference local="vocc_vsch_ID" foreign="vsch_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="events_event" name="VolunteerOccurrenceEvent" phpName="Event"
+                     refPhpName="VolunteerOccurrence" onDelete="setnull">
+            <reference local="vocc_event_id" foreign="event_id"/>
+        </foreign-key>
+        <unique name="vocc_schedule_event_uidx">
+            <unique-column name="vocc_vsch_ID"/>
+            <unique-column name="vocc_event_id"/>
+        </unique>
+        <index name="vocc_date_idx">
+            <index-column name="vocc_OccurrenceDate"/>
+        </index>
+        <index name="vocc_event_idx">
+            <index-column name="vocc_event_id"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <!-- The SQL files also add CHECK vreq_one_parent_chk: exactly one of vreq_vsch_ID / vreq_vocc_ID is set.
+         Propel cannot express CHECK constraints, so it lives in SQL only. -->
+    <table name="volunteer_requirement_vreq" idMethod="native" phpName="VolunteerRequirement"
+           description="Volunteer v2: how many people in which position an occurrence needs. Exactly one of the schedule (template) and occurrence (override) columns is set">
+        <column name="vreq_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="vreq_vsch_ID" phpName="ScheduleId" type="INTEGER" description="Template level"/>
+        <column name="vreq_vocc_ID" phpName="OccurrenceId" type="INTEGER" description="Per-occurrence override"/>
+        <column name="vreq_vpos_ID" phpName="PositionId" type="INTEGER" required="true"/>
+        <column name="vreq_MinCount" phpName="MinCount" type="INTEGER" required="true" defaultValue="1"
+                description="The number below which a gap exists"/>
+        <column name="vreq_MaxCount" phpName="MaxCount" type="INTEGER"
+                description="NULL means the same as MinCount. Capacity ceiling for self-signup"/>
+        <column name="vreq_Notes" phpName="Notes" type="VARCHAR" size="255"/>
+        <foreign-key foreignTable="volunteer_schedule_vsch" name="VolunteerRequirementSchedule" phpName="Schedule"
+                     refPhpName="VolunteerRequirement" onDelete="cascade">
+            <reference local="vreq_vsch_ID" foreign="vsch_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="volunteer_occurrence_vocc" name="VolunteerRequirementOccurrence" phpName="Occurrence"
+                     refPhpName="VolunteerRequirement" onDelete="cascade">
+            <reference local="vreq_vocc_ID" foreign="vocc_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="volunteer_position_vpos" name="VolunteerRequirementPosition" phpName="Position"
+                     refPhpName="VolunteerRequirement" onDelete="cascade">
+            <reference local="vreq_vpos_ID" foreign="vpos_ID"/>
+        </foreign-key>
+        <unique name="vreq_schedule_position_uidx">
+            <unique-column name="vreq_vsch_ID"/>
+            <unique-column name="vreq_vpos_ID"/>
+        </unique>
+        <unique name="vreq_occurrence_position_uidx">
+            <unique-column name="vreq_vocc_ID"/>
+            <unique-column name="vreq_vpos_ID"/>
+        </unique>
+        <index name="vreq_position_idx">
+            <index-column name="vreq_vpos_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+    <table name="volunteer_requirement_default_vrdf" idMethod="native" phpName="VolunteerRequirementDefault"
+           description="Volunteer v2 (D35): a schedule's default volunteers for one staffing need, several per position, assigned in vrdf_Sort order on every occurrence the schedule creates while they stay qualified. Template requirements only">
+        <column name="vrdf_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="vrdf_vreq_ID" phpName="RequirementId" type="INTEGER" required="true"/>
+        <column name="vrdf_per_ID" phpName="PersonId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"
+                required="true"/>
+        <column name="vrdf_Accepted" phpName="Accepted" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned"
+                required="true" defaultValue="0"
+                description="Recorded as having accepted, by the coordinator channel, instead of being asked to respond"/>
+        <column name="vrdf_SetBy_per_ID" phpName="SetByPersonId" type="SMALLINT" size="9"
+                sqlType="mediumint(9) unsigned"
+                description="Who chose the default: the assigner and, for an accepted default, the responder when the daily top-up assigns it"/>
+        <column name="vrdf_Sort" phpName="Sort" type="SMALLINT" required="true" defaultValue="0"/>
+        <foreign-key foreignTable="volunteer_requirement_vreq" name="VolunteerRequirementDefaultRequirement"
+                     phpName="Requirement" refPhpName="VolunteerRequirementDefault" onDelete="cascade">
+            <reference local="vrdf_vreq_ID" foreign="vreq_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="person_per" name="VolunteerRequirementDefaultPerson" phpName="Person"
+                     refPhpName="VolunteerRequirementDefault" onDelete="cascade">
+            <reference local="vrdf_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="person_per" name="VolunteerRequirementDefaultSetBy" phpName="SetByPerson"
+                     refPhpName="SetVolunteerRequirementDefault" onDelete="setnull">
+            <reference local="vrdf_SetBy_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <unique name="vrdf_requirement_person_uidx">
+            <unique-column name="vrdf_vreq_ID"/>
+            <unique-column name="vrdf_per_ID"/>
+        </unique>
+        <index name="vrdf_person_idx">
+            <index-column name="vrdf_per_ID"/>
+        </index>
+        <index name="vrdf_set_by_idx">
+            <index-column name="vrdf_SetBy_per_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="volunteer_assignment_vasg" idMethod="native" phpName="VolunteerAssignment"
+           description="Volunteer v2: a person serving a position on an occurrence, with an explicit lifecycle. One row per person per position per occurrence - the same person may hold two different positions on one occurrence">
+        <column name="vasg_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="vasg_vocc_ID" phpName="OccurrenceId" type="INTEGER" required="true"/>
+        <column name="vasg_vpos_ID" phpName="PositionId" type="INTEGER" required="true"/>
+        <column name="vasg_per_ID" phpName="PersonId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"
+                required="true"/>
+        <column name="vasg_vreq_ID" phpName="RequirementId" type="INTEGER"
+                description="Which requirement this fills. Nullable so an assignment survives a requirement being restructured"/>
+        <column name="vasg_Status" phpName="Status" type="CHAR"
+                sqlType="enum('pending','accepted','declined','cancelled','substituted','completed')"
+                required="true" defaultValue="pending"/>
+        <column name="vasg_Source" phpName="Source" type="CHAR"
+                sqlType="enum('coordinator','self_signup','substitute')" required="true" defaultValue="coordinator"/>
+        <column name="vasg_AssignedDate" phpName="AssignedDate" type="TIMESTAMP" required="true"/>
+        <column name="vasg_AssignedBy_per_ID" phpName="AssignedByPersonId" type="SMALLINT" size="9"
+                sqlType="mediumint(9) unsigned" description="NULL for self-signup"/>
+        <column name="vasg_RespondedDate" phpName="RespondedDate" type="TIMESTAMP"
+                description="Denormalised from the latest response row"/>
+        <column name="vasg_Replaces_vasg_ID" phpName="ReplacesAssignmentId" type="INTEGER"
+                description="Links a substitute back to the assignment it replaced"/>
+        <column name="vasg_Notes" phpName="Notes" type="VARCHAR" size="255"/>
+        <foreign-key foreignTable="volunteer_occurrence_vocc" name="VolunteerAssignmentOccurrence" phpName="Occurrence"
+                     refPhpName="VolunteerAssignment" onDelete="cascade">
+            <reference local="vasg_vocc_ID" foreign="vocc_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="volunteer_position_vpos" name="VolunteerAssignmentPosition" phpName="Position"
+                     refPhpName="VolunteerAssignment" onDelete="restrict">
+            <reference local="vasg_vpos_ID" foreign="vpos_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="person_per" name="VolunteerAssignmentPerson" phpName="Person"
+                     refPhpName="VolunteerAssignment" onDelete="cascade">
+            <reference local="vasg_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="volunteer_requirement_vreq" name="VolunteerAssignmentRequirement" phpName="Requirement"
+                     refPhpName="VolunteerAssignment" onDelete="setnull">
+            <reference local="vasg_vreq_ID" foreign="vreq_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="person_per" name="VolunteerAssignmentAssignedBy" phpName="AssignedByPerson"
+                     refPhpName="AssignedVolunteerAssignment" onDelete="setnull">
+            <reference local="vasg_AssignedBy_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="volunteer_assignment_vasg" name="VolunteerAssignmentReplaces"
+                     phpName="ReplacedAssignment" refPhpName="ReplacementAssignment" onDelete="setnull">
+            <reference local="vasg_Replaces_vasg_ID" foreign="vasg_ID"/>
+        </foreign-key>
+        <unique name="vasg_occ_pos_per_uidx">
+            <unique-column name="vasg_vocc_ID"/>
+            <unique-column name="vasg_vpos_ID"/>
+            <unique-column name="vasg_per_ID"/>
+        </unique>
+        <index name="vasg_occurrence_idx">
+            <index-column name="vasg_vocc_ID"/>
+            <index-column name="vasg_Status"/>
+        </index>
+        <index name="vasg_person_status_idx">
+            <index-column name="vasg_per_ID"/>
+            <index-column name="vasg_Status"/>
+        </index>
+        <index name="vasg_position_idx">
+            <index-column name="vasg_vpos_ID"/>
+        </index>
+        <index name="vasg_requirement_idx">
+            <index-column name="vasg_vreq_ID"/>
+        </index>
+        <index name="vasg_assigned_by_idx">
+            <index-column name="vasg_AssignedBy_per_ID"/>
+        </index>
+        <index name="vasg_replaces_idx">
+            <index-column name="vasg_Replaces_vasg_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="volunteer_response_vrsp" idMethod="native" phpName="VolunteerResponse"
+           description="Volunteer v2: append-only history of every response to an assignment. Rows are never updated or deleted; vasg_Status is the denormalised current state">
+        <column name="vrsp_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="vrsp_vasg_ID" phpName="AssignmentId" type="INTEGER" required="true"/>
+        <column name="vrsp_per_ID" phpName="PersonId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"
+                required="true" description="Who responded - the volunteer, or a coordinator acting on their behalf"/>
+        <column name="vrsp_Response" phpName="Response" type="CHAR"
+                sqlType="enum('accepted','declined','cancelled','substitute_proposed','substitute_approved','substitute_rejected','substitute_withdrawn')"
+                required="true"/>
+        <column name="vrsp_ResponseDate" phpName="ResponseDate" type="TIMESTAMP" required="true"/>
+        <column name="vrsp_Channel" phpName="Channel" type="CHAR" sqlType="enum('web','coordinator')"
+                required="true" defaultValue="web"/>
+        <column name="vrsp_Comment" phpName="Comment" type="VARCHAR" size="255"/>
+        <foreign-key foreignTable="volunteer_assignment_vasg" name="VolunteerResponseAssignment" phpName="Assignment"
+                     refPhpName="VolunteerResponse" onDelete="cascade">
+            <reference local="vrsp_vasg_ID" foreign="vasg_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="person_per" name="VolunteerResponsePerson" phpName="Person"
+                     refPhpName="VolunteerResponse" onDelete="cascade">
+            <reference local="vrsp_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <index name="vrsp_assignment_idx">
+            <index-column name="vrsp_vasg_ID"/>
+            <index-column name="vrsp_ResponseDate"/>
+        </index>
+        <index name="vrsp_person_idx">
+            <index-column name="vrsp_per_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="volunteer_swap_vswp" idMethod="native" phpName="VolunteerSwap"
+           description="Volunteer v2: a volunteer proposes a named substitute who has already agreed; a coordinator approves or rejects. Approval never edits the original assignment beyond its status, so the audit trail survives">
+        <column name="vswp_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="vswp_vasg_ID" phpName="AssignmentId" type="INTEGER" required="true"
+                description="The original assignment being handed over"/>
+        <column name="vswp_ProposedBy_per_ID" phpName="ProposedByPersonId" type="SMALLINT" size="9"
+                sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="vswp_Proposed_per_ID" phpName="ProposedPersonId" type="SMALLINT" size="9"
+                sqlType="mediumint(9) unsigned" required="true" description="The substitute"/>
+        <column name="vswp_Status" phpName="Status" type="CHAR"
+                sqlType="enum('proposed','approved','rejected','withdrawn')" required="true" defaultValue="proposed"/>
+        <column name="vswp_ProposedDate" phpName="ProposedDate" type="TIMESTAMP" required="true"/>
+        <column name="vswp_DecidedDate" phpName="DecidedDate" type="TIMESTAMP"/>
+        <column name="vswp_DecidedBy_per_ID" phpName="DecidedByPersonId" type="SMALLINT" size="9"
+                sqlType="mediumint(9) unsigned"/>
+        <column name="vswp_Comment" phpName="Comment" type="VARCHAR" size="255"/>
+        <foreign-key foreignTable="volunteer_assignment_vasg" name="VolunteerSwapAssignment" phpName="Assignment"
+                     refPhpName="VolunteerSwap" onDelete="cascade">
+            <reference local="vswp_vasg_ID" foreign="vasg_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="person_per" name="VolunteerSwapProposedBy" phpName="ProposedByPerson"
+                     refPhpName="ProposedVolunteerSwap" onDelete="cascade">
+            <reference local="vswp_ProposedBy_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="person_per" name="VolunteerSwapProposedPerson" phpName="ProposedPerson"
+                     refPhpName="SubstituteVolunteerSwap" onDelete="cascade">
+            <reference local="vswp_Proposed_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="person_per" name="VolunteerSwapDecidedBy" phpName="DecidedByPerson"
+                     refPhpName="DecidedVolunteerSwap" onDelete="setnull">
+            <reference local="vswp_DecidedBy_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <index name="vswp_assignment_status_idx">
+            <index-column name="vswp_vasg_ID"/>
+            <index-column name="vswp_Status"/>
+        </index>
+        <index name="vswp_proposed_person_idx">
+            <index-column name="vswp_Proposed_per_ID"/>
+        </index>
+        <index name="vswp_proposed_by_idx">
+            <index-column name="vswp_ProposedBy_per_ID"/>
+        </index>
+        <index name="vswp_decided_by_idx">
+            <index-column name="vswp_DecidedBy_per_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="volunteer_notification_vntf" idMethod="native" phpName="VolunteerNotification"
+           description="Volunteer v2: the notification outbox. Idempotent enqueue keyed by vntf_DedupeKey, a due time, and a retry-safe send log drained by the background timer jobs">
+        <column name="vntf_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="vntf_Type" phpName="Type" type="CHAR"
+                sqlType="enum('assignment','reminder','decline_alert','gap_alert','signup_confirm','swap_proposed','swap_resolved','help_offer','pool_add')"
+                required="true"/>
+        <column name="vntf_Channel" phpName="Channel" type="CHAR" sqlType="enum('email')" required="true"
+                defaultValue="email" description="The delivery extension point; email is the only channel in the first release"/>
+        <column name="vntf_per_ID" phpName="PersonId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"
+                required="true" description="Recipient"/>
+        <column name="vntf_vasg_ID" phpName="AssignmentId" type="INTEGER"/>
+        <column name="vntf_vocc_ID" phpName="OccurrenceId" type="INTEGER"
+                description="Used by gap_alert, which is not assignment scoped"/>
+        <column name="vntf_Context" phpName="Context" type="VARCHAR" size="190"
+                description="Volunteer v2 (D19): JSON context for a row that hangs off neither an assignment nor an occurrence, read only by the type that wrote it (today: help_offer)"/>
+        <column name="vntf_DedupeKey" phpName="DedupeKey" type="VARCHAR" size="190" required="true"
+                description="190 rather than 255 to stay inside the InnoDB index prefix limit for utf8mb4"/>
+        <column name="vntf_ScheduledFor" phpName="ScheduledFor" type="TIMESTAMP" required="true"
+                description="Naive wall-clock in sTimeZone; now() for immediate messages"/>
+        <column name="vntf_Status" phpName="Status" type="CHAR"
+                sqlType="enum('pending','sent','failed','skipped')" required="true" defaultValue="pending"/>
+        <column name="vntf_Attempts" phpName="Attempts" type="INTEGER" required="true" defaultValue="0"/>
+        <column name="vntf_LastAttemptDate" phpName="LastAttemptDate" type="TIMESTAMP"/>
+        <column name="vntf_SentDate" phpName="SentDate" type="TIMESTAMP"/>
+        <column name="vntf_LastError" phpName="LastError" type="VARCHAR" size="255"/>
+        <foreign-key foreignTable="person_per" name="VolunteerNotificationPerson" phpName="Person"
+                     refPhpName="VolunteerNotification" onDelete="cascade">
+            <reference local="vntf_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="volunteer_assignment_vasg" name="VolunteerNotificationAssignment" phpName="Assignment"
+                     refPhpName="VolunteerNotification" onDelete="cascade">
+            <reference local="vntf_vasg_ID" foreign="vasg_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="volunteer_occurrence_vocc" name="VolunteerNotificationOccurrence" phpName="Occurrence"
+                     refPhpName="VolunteerNotification" onDelete="cascade">
+            <reference local="vntf_vocc_ID" foreign="vocc_ID"/>
+        </foreign-key>
+        <unique name="vntf_dedupe_uidx">
+            <unique-column name="vntf_DedupeKey"/>
+        </unique>
+        <index name="vntf_due_idx">
+            <index-column name="vntf_Status"/>
+            <index-column name="vntf_ScheduledFor"/>
+        </index>
+        <index name="vntf_assignment_idx">
+            <index-column name="vntf_vasg_ID"/>
+        </index>
+        <index name="vntf_person_idx">
+            <index-column name="vntf_per_ID"/>
+        </index>
+        <index name="vntf_occurrence_idx">
+            <index-column name="vntf_vocc_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="volunteer_scope_vscp" idMethod="native" phpName="VolunteerScope"
+           description="Volunteer v2: persists that a person coordinates a ministry or leads a team. Keyed on the person, not the user, so a scope may be granted before the person has a login">
+        <column name="vscp_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="vscp_per_ID" phpName="PersonId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"
+                required="true"/>
+        <column name="vscp_ScopeType" phpName="ScopeType" type="CHAR" sqlType="enum('ministry','team')"
+                required="true"/>
+        <column name="vscp_ScopeId" phpName="ScopeId" type="INTEGER" required="true"
+                description="vmin_ID or vtem_ID. Polymorphic, so no database foreign key is possible - integrity is enforced in the authorization service"/>
+        <column name="vscp_GrantedDate" phpName="GrantedDate" type="TIMESTAMP" required="true"/>
+        <column name="vscp_GrantedBy_per_ID" phpName="GrantedByPersonId" type="SMALLINT" size="9"
+                sqlType="mediumint(9) unsigned"/>
+        <foreign-key foreignTable="person_per" name="VolunteerScopePerson" phpName="Person"
+                     refPhpName="VolunteerScope" onDelete="cascade">
+            <reference local="vscp_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="person_per" name="VolunteerScopeGrantedBy" phpName="GrantedByPerson"
+                     refPhpName="GrantedVolunteerScope" onDelete="setnull">
+            <reference local="vscp_GrantedBy_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <unique name="vscp_person_scope_uidx">
+            <unique-column name="vscp_per_ID"/>
+            <unique-column name="vscp_ScopeType"/>
+            <unique-column name="vscp_ScopeId"/>
+        </unique>
+        <index name="vscp_person_idx">
+            <index-column name="vscp_per_ID"/>
+        </index>
+        <index name="vscp_scope_idx">
+            <index-column name="vscp_ScopeType"/>
+            <index-column name="vscp_ScopeId"/>
+        </index>
+        <index name="vscp_granted_by_idx">
+            <index-column name="vscp_GrantedBy_per_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="volunteer_calendar_vcal" idMethod="native" phpName="VolunteerCalendarGrant"
+           description="Volunteer v2 (D25): a church calendar an administrator has opened to a ministry. That ministry's coordinators may pin the ministry's own events to it without Add Events">
+        <!-- INTEGER, not the mediumint the calendars table above declares: calendars.calendar_id
+             is int(11) in Install.sql, seed.sql and every upgrade path, and MySQL refuses a
+             foreign key whose column type differs from its parent's. -->
+        <column name="vcal_calendar_id" phpName="CalendarId" type="INTEGER" primaryKey="true" required="true"/>
+        <column name="vcal_vmin_ID" phpName="MinistryId" type="INTEGER" primaryKey="true" required="true"/>
+        <foreign-key foreignTable="calendars" name="VolunteerCalendarGrantCalendar" phpName="Calendar"
+                     refPhpName="VolunteerCalendarGrant" onDelete="cascade">
+            <reference local="vcal_calendar_id" foreign="calendar_id"/>
+        </foreign-key>
+        <foreign-key foreignTable="volunteer_ministry_vmin" name="VolunteerCalendarGrantMinistry" phpName="Ministry"
+                     refPhpName="VolunteerCalendarGrant" onDelete="cascade">
+            <reference local="vcal_vmin_ID" foreign="vmin_ID"/>
+        </foreign-key>
+        <index name="vcal_ministry_idx">
+            <index-column name="vcal_vmin_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <!-- Member sign-in (#10463, design docs/member-sign-in-design.md §13). Every
+         table is keyed by the person, never by a user account. Tokens, codes and
+         device secrets are stored only as SHA-256 hex digests. The *_usr_ID
+         columns name the staff account that acted, with no foreign key, so the
+         record keeps the id after that account is deleted. -->
+    <table name="person_signin_psi" idMethod="native" phpName="PersonSignin"
+           description="Member sign-in state for one person: Disable sign-in, session version, proven and unconfirmed email, sign-in times, the calendar feed and the portal language">
+        <column name="psi_per_ID" phpName="PersonId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true" required="true"/>
+        <column name="psi_SessionVersion" phpName="SessionVersion" type="INTEGER" required="true" defaultValue="0"
+                description="Raised whenever every portal session of this person must end"/>
+        <column name="psi_SignInDisabled" phpName="SignInDisabled" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0"/>
+        <column name="psi_DisabledBy_usr_ID" phpName="DisabledByUserId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="psi_DisabledAt" phpName="DisabledAt" type="TIMESTAMP"/>
+        <column name="psi_DisabledReason" phpName="DisabledReason" type="VARCHAR" size="255"/>
+        <column name="psi_ProvenEmail" phpName="ProvenEmail" type="VARCHAR" size="255"
+                description="The address an email sign-in last proved this person controls"/>
+        <column name="psi_ProvenAt" phpName="ProvenAt" type="TIMESTAMP"/>
+        <column name="psi_UnconfirmedEmail" phpName="UnconfirmedEmail" type="VARCHAR" size="255"
+                description="An address that may receive mail but may not sign in until confirmed (design §9)"/>
+        <column name="psi_UnconfirmedSource" phpName="UnconfirmedSource" type="VARCHAR" size="32"
+                description="Why the address is unconfirmed, e.g. family_email, staff, import, api"/>
+        <column name="psi_UnconfirmedAt" phpName="UnconfirmedAt" type="TIMESTAMP"/>
+        <column name="psi_FirstSignIn" phpName="FirstSignIn" type="TIMESTAMP"/>
+        <column name="psi_LastSignIn" phpName="LastSignIn" type="TIMESTAMP"/>
+        <column name="psi_LastMethod" phpName="LastMethod" type="VARCHAR" size="20"/>
+        <column name="psi_LastActivity" phpName="LastActivity" type="TIMESTAMP"/>
+        <column name="psi_CalendarToken" phpName="CalendarToken" type="VARCHAR" size="71"/>
+        <column name="psi_CalendarSelection" phpName="CalendarSelection" type="LONGVARCHAR"/>
+        <column name="psi_Language" phpName="Language" type="VARCHAR" size="20"
+                description="The language the person chose for the Member Portal and its emails; NULL follows the church's sLanguage"/>
+        <column name="psi_FirstWalk" phpName="FirstWalk" type="VARCHAR" size="20"
+                description="Welcome tour: the step number while it runs, then finished or skipped; NULL never started"/>
+        <foreign-key foreignTable="person_per" name="PersonSigninPerson" phpName="Person"
+                     refPhpName="PersonSignin" onDelete="cascade">
+            <reference local="psi_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <unique name="psi_calendar_token_uidx">
+            <unique-column name="psi_CalendarToken"/>
+        </unique>
+        <index name="psi_last_signin_idx">
+            <index-column name="psi_LastSignIn"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="person_signin_request_psr" idMethod="native" phpName="PersonSigninRequest"
+           description="A pending email sign-in: hashed link token, hashed code and the hashed browser binding">
+        <column name="psr_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="psr_per_ID" phpName="PersonId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="psr_Email" phpName="Email" type="VARCHAR" size="255" required="true"
+                description="The address the code and link were sent to"/>
+        <column name="psr_TokenHash" phpName="TokenHash" type="CHAR" size="64" required="true"/>
+        <column name="psr_CodeHash" phpName="CodeHash" type="CHAR" size="64" required="true"/>
+        <column name="psr_BrowserHash" phpName="BrowserHash" type="CHAR" size="64" required="true"/>
+        <column name="psr_Attempts" phpName="Attempts" type="INTEGER" required="true" defaultValue="0"/>
+        <column name="psr_CreatedAt" phpName="CreatedAt" type="TIMESTAMP" required="true"/>
+        <column name="psr_ExpiresAt" phpName="ExpiresAt" type="TIMESTAMP" required="true"/>
+        <column name="psr_UsedAt" phpName="UsedAt" type="TIMESTAMP"/>
+        <column name="psr_CancelledAt" phpName="CancelledAt" type="TIMESTAMP"/>
+        <foreign-key foreignTable="person_per" name="PersonSigninRequestPerson" phpName="Person"
+                     refPhpName="PersonSigninRequest" onDelete="cascade">
+            <reference local="psr_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <unique name="psr_token_uidx">
+            <unique-column name="psr_TokenHash"/>
+        </unique>
+        <index name="psr_person_idx">
+            <index-column name="psr_per_ID"/>
+        </index>
+        <index name="psr_expires_idx">
+            <index-column name="psr_ExpiresAt"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="person_email_change_pec" idMethod="native" phpName="PersonEmailChange"
+           description="An emailed link that changes or confirms a person's sign-in email (member sign-in design §9). 'change' goes to the new address and makes it the person's proven email; 'confirm' goes to the previous, proven address and confirms an unconfirmed replacement">
+        <column name="pec_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="pec_per_ID" phpName="PersonId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="pec_Kind" phpName="Kind" type="CHAR" sqlType="enum('change','confirm')" required="true"/>
+        <column name="pec_Email" phpName="Email" type="VARCHAR" size="100" required="true"
+                description="The address the link makes the person's sign-in email"/>
+        <column name="pec_TokenHash" phpName="TokenHash" type="CHAR" size="64" required="true"/>
+        <column name="pec_CreatedAt" phpName="CreatedAt" type="TIMESTAMP" required="true"/>
+        <column name="pec_ExpiresAt" phpName="ExpiresAt" type="TIMESTAMP" required="true"/>
+        <column name="pec_UsedAt" phpName="UsedAt" type="TIMESTAMP"/>
+        <column name="pec_CancelledAt" phpName="CancelledAt" type="TIMESTAMP"/>
+        <foreign-key foreignTable="person_per" name="PersonEmailChangePerson" phpName="Person"
+                     refPhpName="PersonEmailChange" onDelete="cascade">
+            <reference local="pec_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <unique name="pec_token_uidx">
+            <unique-column name="pec_TokenHash"/>
+        </unique>
+        <index name="pec_person_idx">
+            <index-column name="pec_per_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="person_device_pdv" idMethod="native" phpName="PersonDevice"
+           description="A device a member chose to stay signed in on, and later app refresh tokens. Only the token hash is stored">
+        <column name="pdv_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="pdv_per_ID" phpName="PersonId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="pdv_TokenHash" phpName="TokenHash" type="CHAR" size="64" required="true"/>
+        <column name="pdv_Kind" phpName="Kind" type="CHAR" sqlType="enum('browser','app')" required="true" defaultValue="browser"/>
+        <column name="pdv_Label" phpName="Label" type="VARCHAR" size="255"/>
+        <column name="pdv_CreatedAt" phpName="CreatedAt" type="TIMESTAMP" required="true"/>
+        <column name="pdv_LastUsedAt" phpName="LastUsedAt" type="TIMESTAMP"/>
+        <column name="pdv_ExpiresAt" phpName="ExpiresAt" type="TIMESTAMP" required="true"/>
+        <column name="pdv_RevokedAt" phpName="RevokedAt" type="TIMESTAMP"/>
+        <foreign-key foreignTable="person_per" name="PersonDevicePerson" phpName="Person"
+                     refPhpName="PersonDevice" onDelete="cascade">
+            <reference local="pdv_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <unique name="pdv_token_uidx">
+            <unique-column name="pdv_TokenHash"/>
+        </unique>
+        <index name="pdv_person_idx">
+            <index-column name="pdv_per_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="person_device_token_pdt" idMethod="native" phpName="PersonDeviceToken"
+           description="Every token a remembered device replaced, by hash, so a replaced token used again is recognised. pdt_ReplacedAt is UTC, so the grace holds across a daylight-saving change">
+        <column name="pdt_TokenHash" phpName="TokenHash" type="CHAR" size="64" primaryKey="true" required="true"/>
+        <column name="pdt_pdv_ID" phpName="DeviceId" type="INTEGER" required="true"/>
+        <column name="pdt_ReplacedAt" phpName="ReplacedAt" type="TIMESTAMP" required="true"/>
+        <foreign-key foreignTable="person_device_pdv" name="PersonDeviceTokenDevice" phpName="Device"
+                     refPhpName="ReplacedToken" onDelete="cascade">
+            <reference local="pdt_pdv_ID" foreign="pdv_ID"/>
+        </foreign-key>
+        <index name="pdt_device_idx">
+            <index-column name="pdt_pdv_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="person_passkey_ppk" idMethod="native" phpName="PersonPasskey"
+           description="A WebAuthn passkey a member added. The credential id is base64url text, looked up by its SHA-256 hash">
+        <column name="ppk_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="ppk_per_ID" phpName="PersonId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="ppk_CredentialId" phpName="CredentialId" type="LONGVARCHAR" required="true"/>
+        <column name="ppk_CredentialHash" phpName="CredentialHash" type="CHAR" size="64" required="true"/>
+        <column name="ppk_PublicKey" phpName="PublicKey" type="LONGVARCHAR" required="true"/>
+        <column name="ppk_SignCount" phpName="SignCount" type="BIGINT" required="true" defaultValue="0"/>
+        <column name="ppk_UserHandle" phpName="UserHandle" type="VARCHAR" size="128"/>
+        <column name="ppk_Transports" phpName="Transports" type="VARCHAR" size="255"/>
+        <column name="ppk_Label" phpName="Label" type="VARCHAR" size="255"/>
+        <column name="ppk_CreatedAt" phpName="CreatedAt" type="TIMESTAMP" required="true"/>
+        <column name="ppk_LastUsedAt" phpName="LastUsedAt" type="TIMESTAMP"/>
+        <foreign-key foreignTable="person_per" name="PersonPasskeyPerson" phpName="Person"
+                     refPhpName="PersonPasskey" onDelete="cascade">
+            <reference local="ppk_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <unique name="ppk_credential_uidx">
+            <unique-column name="ppk_CredentialHash"/>
+        </unique>
+        <index name="ppk_person_idx">
+            <index-column name="ppk_per_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="portal_grant_pgr" idMethod="native" phpName="PortalGrant"
+           description="A portal capability an administrator gave one person on one scope (design §8.3). Rule-derived grants are never stored">
+        <column name="pgr_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="pgr_per_ID" phpName="PersonId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="pgr_Capability" phpName="Capability" type="VARCHAR" size="128" required="true"/>
+        <column name="pgr_ScopeType" phpName="ScopeType" type="VARCHAR" size="32" required="true" defaultValue="none"/>
+        <column name="pgr_ScopeId" phpName="ScopeId" type="INTEGER" required="true" defaultValue="0"
+                description="0 when the scope type is none. Polymorphic, so no foreign key"/>
+        <column name="pgr_EndsAt" phpName="EndsAt" type="TIMESTAMP"/>
+        <column name="pgr_Reason" phpName="Reason" type="VARCHAR" size="255"/>
+        <column name="pgr_GrantedBy_usr_ID" phpName="GrantedByUserId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="pgr_GrantedAt" phpName="GrantedAt" type="TIMESTAMP" required="true"/>
+        <foreign-key foreignTable="person_per" name="PortalGrantPerson" phpName="Person"
+                     refPhpName="PortalGrant" onDelete="cascade">
+            <reference local="pgr_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <unique name="pgr_person_capability_scope_uidx">
+            <unique-column name="pgr_per_ID"/>
+            <unique-column name="pgr_Capability"/>
+            <unique-column name="pgr_ScopeType"/>
+            <unique-column name="pgr_ScopeId"/>
+        </unique>
+        <index name="pgr_capability_idx">
+            <index-column name="pgr_Capability"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="portal_signin_audit_psa" idMethod="native" phpName="PortalSigninAudit"
+           description="The member sign-in audit (design §11.2). Never holds a code, link, token, password or passkey secret">
+        <column name="psa_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="psa_Time" phpName="Time" type="TIMESTAMP" required="true"/>
+        <column name="psa_per_ID" phpName="PersonId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"
+                description="NULL when a typed address matched nobody"/>
+        <column name="psa_Event" phpName="Event" type="VARCHAR" size="32" required="true"/>
+        <column name="psa_Method" phpName="Method" type="VARCHAR" size="20"/>
+        <column name="psa_Reason" phpName="Reason" type="VARCHAR" size="64"/>
+        <column name="psa_Actor_usr_ID" phpName="ActorUserId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="psa_Email" phpName="Email" type="VARCHAR" size="255"
+                description="The address that was typed or used, when there is one"/>
+        <column name="psa_IP" phpName="Ip" type="VARCHAR" size="45"/>
+        <column name="psa_Detail" phpName="Detail" type="VARCHAR" size="255"
+                description="Non-secret context, e.g. the previous address on an email change"/>
+        <foreign-key foreignTable="person_per" name="PortalSigninAuditPerson" phpName="Person"
+                     refPhpName="PortalSigninAudit" onDelete="cascade">
+            <reference local="psa_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <index name="psa_person_time_idx">
+            <index-column name="psa_per_ID"/>
+            <index-column name="psa_Time"/>
+        </index>
+        <index name="psa_time_idx">
+            <index-column name="psa_Time"/>
+        </index>
+        <index name="psa_email_time_idx">
+            <index-column name="psa_Email" size="190"/>
+            <index-column name="psa_Time"/>
+        </index>
+        <index name="psa_ip_time_idx">
+            <index-column name="psa_IP"/>
+            <index-column name="psa_Time"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="login_as_person_session_lps" idMethod="native" phpName="LoginAsPersonSession"
+           description="One row per Login as Person session (member sign-in design §6.5): the administrator acting (actor), the person signed in as (subject), when it started and ended, and why it ended: stop, signout, timeout, ended or signin_off">
+        <column name="lps_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="lps_Actor_usr_ID" phpName="ActorUserId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="lps_per_ID" phpName="PersonId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="lps_Started" phpName="Started" type="TIMESTAMP" required="true"/>
+        <column name="lps_Ended" phpName="Ended" type="TIMESTAMP"/>
+        <column name="lps_EndReason" phpName="EndReason" type="VARCHAR" size="16"/>
+        <foreign-key foreignTable="person_per" name="LoginAsPersonSessionPerson" phpName="Person"
+                     refPhpName="LoginAsPersonSession" onDelete="cascade">
+            <reference local="lps_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <index name="lps_person_started_idx">
+            <index-column name="lps_per_ID"/>
+            <index-column name="lps_Started"/>
+        </index>
+        <index name="lps_actor_started_idx">
+            <index-column name="lps_Actor_usr_ID"/>
+            <index-column name="lps_Started"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="login_as_person_action_lpa" idMethod="native" phpName="LoginAsPersonAction"
+           description="One row per write request (any method but GET, HEAD and OPTIONS) made during a Login as Person session: method, path without the query string, response status and time">
+        <column name="lpa_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="lpa_lps_ID" phpName="SessionId" type="INTEGER" required="true"/>
+        <column name="lpa_Time" phpName="Time" type="TIMESTAMP" required="true"/>
+        <column name="lpa_Method" phpName="Method" type="VARCHAR" size="10" required="true"/>
+        <column name="lpa_Path" phpName="Path" type="VARCHAR" size="255" required="true"/>
+        <column name="lpa_Status" phpName="Status" type="SMALLINT" sqlType="smallint(5) unsigned"/>
+        <foreign-key foreignTable="login_as_person_session_lps" name="LoginAsPersonActionSession" phpName="Session"
+                     refPhpName="Action" onDelete="cascade">
+            <reference local="lpa_lps_ID" foreign="lps_ID"/>
+        </foreign-key>
+        <index name="lpa_session_time_idx">
+            <index-column name="lpa_lps_ID"/>
+            <index-column name="lpa_Time"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="role_rol" idMethod="native" phpName="Role" description="A staff role: built-in, template, or a church copy">
+        <column name="rol_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="rol_Key" phpName="Key" type="VARCHAR" size="64" required="true"/>
+        <column name="rol_Name" phpName="Name" type="VARCHAR" size="128" required="true"/>
+        <column name="rol_Kind" phpName="Kind" type="VARCHAR" size="16" required="true"/>
+        <column name="rol_Version" phpName="Version" type="INTEGER" required="true" defaultValue="1"/>
+        <column name="rol_CopiedFrom" phpName="CopiedFrom" type="VARCHAR" size="64"/>
+        <column name="rol_Disabled" phpName="Disabled" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="A disabled role cannot be given and grants nothing"/>
+        <unique name="rol_key_uidx">
+            <unique-column name="rol_Key"/>
+        </unique>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="role_grant_rgr" idMethod="native" phpName="RoleGrant" description="One permission a role grants, on one scope">
+        <column name="rgr_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="rgr_rol_ID" phpName="RoleId" type="INTEGER" required="true"/>
+        <column name="rgr_Permission" phpName="Permission" type="VARCHAR" size="64" required="true"/>
+        <column name="rgr_Scope" phpName="Scope" type="VARCHAR" size="32" required="true" defaultValue="all"/>
+        <foreign-key foreignTable="role_rol" name="fk_rgr_role" phpName="Role" refPhpName="RoleGrant">
+            <reference local="rgr_rol_ID" foreign="rol_ID"/>
+        </foreign-key>
+        <unique name="rgr_role_permission_scope_uidx">
+            <unique-column name="rgr_rol_ID"/>
+            <unique-column name="rgr_Permission"/>
+            <unique-column name="rgr_Scope"/>
+        </unique>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="user_role_uro" idMethod="native" phpName="UserRole" description="A role assigned to a staff user">
+        <column name="uro_usr_ID" phpName="UserId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true" required="true"/>
+        <column name="uro_rol_ID" phpName="RoleId" type="INTEGER" primaryKey="true" required="true"/>
+        <column name="uro_AssignedBy_usr_ID" phpName="AssignedByUserId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="uro_ApprovedBy_usr_ID" phpName="ApprovedByUserId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="uro_AssignedAt" phpName="AssignedAt" type="TIMESTAMP" required="true"/>
+        <foreign-key foreignTable="user_usr" name="fk_uro_user" phpName="User" refPhpName="UserRole" onDelete="cascade">
+            <reference local="uro_usr_ID" foreign="usr_per_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="role_rol" name="fk_uro_role" phpName="Role" refPhpName="UserRole">
+            <reference local="uro_rol_ID" foreign="rol_ID"/>
+        </foreign-key>
+        <index name="uro_rol_idx">
+            <index-column name="uro_rol_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="role_audit_rau" idMethod="native" phpName="RoleAudit" description="Role changes, Owner sensitive reads, and ownership transfer">
+        <column name="rau_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="rau_Actor_usr_ID" phpName="ActorUserId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="rau_Subject_usr_ID" phpName="SubjectUserId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="rau_Action" phpName="Action" type="VARCHAR" size="32" required="true"/>
+        <column name="rau_Detail" phpName="Detail" type="LONGVARCHAR"/>
+        <column name="rau_Time" phpName="Time" type="TIMESTAMP" required="true"/>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="address_suggestion_asg" idMethod="native" phpName="AddressSuggestion" description="An address correction a geocoding service proposed for a family or a person (exactly one of the two). A NULL address column proposes no change to that field. A person accepts or rejects it; it is never applied automatically.">
+        <column name="asg_ID" phpName="Id" type="INTEGER" size="10" sqlType="int(10) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="asg_fam_ID" phpName="FamId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="asg_per_ID" phpName="PerId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="asg_Provider" phpName="Provider" type="VARCHAR" size="50" required="true" defaultValue=""/>
+        <column name="asg_Address1" phpName="Address1" type="VARCHAR" size="255"/>
+        <column name="asg_City" phpName="City" type="VARCHAR" size="50"/>
+        <column name="asg_State" phpName="State" type="VARCHAR" size="50"/>
+        <column name="asg_Zip" phpName="Zip" type="VARCHAR" size="50"/>
+        <column name="asg_Country" phpName="Country" type="VARCHAR" size="50"/>
+        <column name="asg_Status" phpName="Status" type="VARCHAR" size="20" required="true" defaultValue="pending"/>
+        <column name="asg_AddressHash" phpName="AddressHash" type="CHAR" size="40" required="true" defaultValue="" description="Fingerprint of the stored address the suggestion was made against; a changed address makes the suggestion stale"/>
+        <column name="asg_DateCreated" phpName="DateCreated" type="TIMESTAMP" required="true" defaultExpr="CURRENT_TIMESTAMP"/>
+        <column name="asg_DateResolved" phpName="DateResolved" type="TIMESTAMP"/>
+        <column name="asg_ResolvedBy_per_ID" phpName="ResolvedBy" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <index name="idx_asg_fam_ID">
+            <index-column name="asg_fam_ID"/>
+        </index>
+        <index name="idx_asg_per_ID">
+            <index-column name="asg_per_ID"/>
+        </index>
+        <index name="idx_asg_Status">
+            <index-column name="asg_Status"/>
+        </index>
+        <foreign-key foreignTable="family_fam" onDelete="cascade">
+            <reference local="asg_fam_ID" foreign="fam_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="person_per" onDelete="cascade">
+            <reference local="asg_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="important_date_type_idt" idMethod="native" phpName="ImportantDateType"
+           description="A church-defined kind of yearly date (baptism, confirmation, dedication...) recorded on people or families. Deactivate a type in use; only an unused type can be deleted">
+        <column name="idt_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="idt_Key" phpName="Key" type="VARCHAR" size="50" required="true" description="Stable slug, unique"/>
+        <column name="idt_Name" phpName="Name" type="VARCHAR" size="100" required="true"/>
+        <column name="idt_AppliesTo" phpName="AppliesTo" type="VARCHAR" size="10" required="true" description="person or family"/>
+        <column name="idt_AllowMultiple" phpName="AllowMultiple" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0"/>
+        <column name="idt_ShowOnCalendar" phpName="ShowOnCalendar" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="1"
+                description="Shown on the staff Important Dates calendar; never on the Member Portal"/>
+        <column name="idt_Active" phpName="Active" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="1"/>
+        <column name="idt_Order" phpName="SortOrder" type="SMALLINT" size="5" required="true" defaultValue="0"/>
+        <unique name="idt_key_uidx">
+            <unique-column name="idt_Key"/>
+        </unique>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    
+    <table name="finance_audit_faud" idMethod="native" phpName="FinanceAudit" description="Append-only history of finance changes: each pledge or payment group created, edited, deleted or re-credited, with the row values before and after. Written by FinanceAuditService; nothing updates or deletes a row.">
+        <column name="faud_ID" phpName="Id" type="BIGINT" sqlType="bigint(20) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="faud_Date" phpName="Date" type="TIMESTAMP" required="true"/>
+        <column name="faud_ActorPerId" phpName="ActorPerId" type="INTEGER" required="true" description="Person who made the change; 0 for the system"/>
+        <column name="faud_Action" phpName="Action" type="VARCHAR" size="40" required="true"/>
+        <column name="faud_EntityType" phpName="EntityType" type="VARCHAR" size="20" required="true"/>
+        <column name="faud_EntityId" phpName="EntityId" type="VARCHAR" size="64" required="true"/>
+        <column name="faud_Before" phpName="Before" type="LONGVARCHAR" description="JSON of the rows before the change; NULL for a create"/>
+        <column name="faud_After" phpName="After" type="LONGVARCHAR" description="JSON of the rows after the change; NULL for a delete"/>
+        <index name="idx_faud_Entity">
+            <index-column name="faud_EntityType"/>
+            <index-column name="faud_EntityId"/>
+        </index>
+        <index name="idx_faud_Date">
+            <index-column name="faud_Date"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="person_important_date_pid" idMethod="native" phpName="PersonImportantDate"
+           description="One important date recorded for a person under a church-defined type: month, day and optional year. Observed every year under the church February 29 rule; the recorded date is never changed by observance">
+        <column name="pid_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="pid_per_ID" phpName="PersonId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="pid_idt_ID" phpName="TypeId" type="INTEGER" required="true"/>
+        <column name="pid_Month" phpName="Month" type="TINYINT" size="3" sqlType="tinyint(3) unsigned" required="true"/>
+        <column name="pid_Day" phpName="Day" type="TINYINT" size="3" sqlType="tinyint(3) unsigned" required="true"/>
+        <column name="pid_Year" phpName="Year" type="SMALLINT" size="5" sqlType="smallint(5) unsigned" description="NULL when the year is not known"/>
+        <column name="pid_Note" phpName="Note" type="VARCHAR" size="255"/>
+        <column name="pid_DateEntered" phpName="DateEntered" type="TIMESTAMP" required="true"/>
+        <column name="pid_EnteredBy" phpName="EnteredBy" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="pid_DateLastEdited" phpName="DateLastEdited" type="TIMESTAMP"/>
+        <column name="pid_EditedBy" phpName="EditedBy" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <foreign-key foreignTable="person_per" name="PersonImportantDatePerson" phpName="Person"
+                     refPhpName="ImportantDate" onDelete="cascade">
+            <reference local="pid_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="important_date_type_idt" name="PersonImportantDateType" phpName="Type"
+                     refPhpName="PersonImportantDate" onDelete="restrict">
+            <reference local="pid_idt_ID" foreign="idt_ID"/>
+        </foreign-key>
+        <index name="pid_owner_type_idx">
+            <index-column name="pid_per_ID"/>
+            <index-column name="pid_idt_ID"/>
+        </index>
+        <index name="pid_type_month_day_idx">
+            <index-column name="pid_idt_ID"/>
+            <index-column name="pid_Month"/>
+            <index-column name="pid_Day"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="canadian_receipt_cdr" idMethod="native" phpName="CanadianDonationReceipt" description="Canadian official donation receipt register: one row per serial ever reserved, issued, imported or cancelled. The snapshot, amounts, serial and retained-PDF hash never change once written; only issue and cancel transitions update a row, and nothing deletes one.">
+        <column name="cdr_ID" phpName="Id" type="INTEGER" sqlType="int(11) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="cdr_Serial" phpName="Serial" type="VARCHAR" size="40" required="true" description="Globally unique receipt number, kept for ever, cancelled serials included"/>
+        <column name="cdr_FamID" phpName="FamId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" description="Family the receipt was issued for; NULL once the family is deleted"/>
+        <column name="cdr_Year" phpName="Year" type="SMALLINT" size="6" required="true" description="Donation calendar year"/>
+        <column name="cdr_Kind" phpName="Kind" type="VARCHAR" size="10" required="true" description="annual or individual"/>
+        <column name="cdr_Origin" phpName="Origin" type="VARCHAR" size="10" required="true" description="register (issued here) or imported (made before the register)"/>
+        <column name="cdr_Revision" phpName="Revision" type="SMALLINT" size="6" required="true" defaultValue="1"/>
+        <column name="cdr_State" phpName="State" type="VARCHAR" size="10" required="true" description="prepared, issued or cancelled"/>
+        <column name="cdr_ActiveAnnualKey" phpName="ActiveAnnualKey" type="VARCHAR" size="24" description="family:year while an annual receipt is prepared or issued, else NULL; unique, so a family-year has one active annual receipt"/>
+        <column name="cdr_DonorName" phpName="DonorName" type="VARCHAR" size="300" required="true"/>
+        <column name="cdr_Snapshot" phpName="Snapshot" type="LONGVARCHAR" required="true" description="JSON of everything the receipt prints: charity, donor, address, envelope, schedule, signer"/>
+        <column name="cdr_GrossCents" phpName="GrossCents" type="BIGINT" required="true"/>
+        <column name="cdr_AdvantageCents" phpName="AdvantageCents" type="BIGINT" required="true" defaultValue="0"/>
+        <column name="cdr_EligibleCents" phpName="EligibleCents" type="BIGINT" required="true"/>
+        <column name="cdr_IssueDate" phpName="IssueDate" type="DATE" required="true"/>
+        <column name="cdr_Signer" phpName="Signer" type="VARCHAR" size="255" required="true" defaultValue=""/>
+        <column name="cdr_SignatureSha256" phpName="SignatureSha256" type="CHAR" size="64" description="SHA-256 of the signature image the receipt was rendered with"/>
+        <column name="cdr_TemplateVersion" phpName="TemplateVersion" type="VARCHAR" size="20" required="true"/>
+        <column name="cdr_ReplacesID" phpName="ReplacesId" type="INTEGER" sqlType="int(11) unsigned" description="The receipt this one replaces"/>
+        <column name="cdr_ReplaceReason" phpName="ReplaceReason" type="VARCHAR" size="500"/>
+        <column name="cdr_PreparedBy" phpName="PreparedBy" type="INTEGER" required="true"/>
+        <column name="cdr_PreparedAt" phpName="PreparedAt" type="TIMESTAMP" required="true"/>
+        <column name="cdr_IssuedBy" phpName="IssuedBy" type="INTEGER"/>
+        <column name="cdr_IssuedAt" phpName="IssuedAt" type="TIMESTAMP"/>
+        <column name="cdr_CancelledBy" phpName="CancelledBy" type="INTEGER"/>
+        <column name="cdr_CancelledAt" phpName="CancelledAt" type="TIMESTAMP"/>
+        <column name="cdr_CancelReason" phpName="CancelReason" type="VARCHAR" size="500"/>
+        <column name="cdr_PdfRef" phpName="PdfRef" type="VARCHAR" size="120" description="File name of the retained original in the private receipt archive"/>
+        <column name="cdr_PdfSha256" phpName="PdfSha256" type="CHAR" size="64"/>
+        <column name="cdr_IdempotencyKey" phpName="IdempotencyKey" type="CHAR" size="64"/>
+        <column name="cdr_Evidence" phpName="Evidence" type="VARCHAR" size="1000" description="Operator note on the evidence for an imported receipt"/>
+        <foreign-key foreignTable="family_fam" onDelete="setnull">
+            <reference local="cdr_FamID" foreign="fam_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="canadian_receipt_cdr" phpName="Predecessor" refPhpName="Replacement" onDelete="restrict">
+            <reference local="cdr_ReplacesID" foreign="cdr_ID"/>
+        </foreign-key>
+        <unique name="cdr_Serial_uidx">
+            <unique-column name="cdr_Serial"/>
+        </unique>
+        <unique name="cdr_ActiveAnnualKey_uidx">
+            <unique-column name="cdr_ActiveAnnualKey"/>
+        </unique>
+        <unique name="cdr_IdempotencyKey_uidx">
+            <unique-column name="cdr_IdempotencyKey"/>
+        </unique>
+        <index name="cdr_FamYear_idx">
+            <index-column name="cdr_FamID"/>
+            <index-column name="cdr_Year"/>
+        </index>
+        <index name="cdr_Year_idx">
+            <index-column name="cdr_Year"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="family_important_date_fid" idMethod="native" phpName="FamilyImportantDate"
+           description="One important date recorded for a family under a church-defined type: month, day and optional year. Observed every year under the church February 29 rule; the recorded date is never changed by observance">
+        <column name="fid_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="fid_fam_ID" phpName="FamilyId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="fid_idt_ID" phpName="TypeId" type="INTEGER" required="true"/>
+        <column name="fid_Month" phpName="Month" type="TINYINT" size="3" sqlType="tinyint(3) unsigned" required="true"/>
+        <column name="fid_Day" phpName="Day" type="TINYINT" size="3" sqlType="tinyint(3) unsigned" required="true"/>
+        <column name="fid_Year" phpName="Year" type="SMALLINT" size="5" sqlType="smallint(5) unsigned" description="NULL when the year is not known"/>
+        <column name="fid_Note" phpName="Note" type="VARCHAR" size="255"/>
+        <column name="fid_DateEntered" phpName="DateEntered" type="TIMESTAMP" required="true"/>
+        <column name="fid_EnteredBy" phpName="EnteredBy" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="fid_DateLastEdited" phpName="DateLastEdited" type="TIMESTAMP"/>
+        <column name="fid_EditedBy" phpName="EditedBy" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <foreign-key foreignTable="family_fam" name="FamilyImportantDateFamily" phpName="Family"
+                     refPhpName="ImportantDate" onDelete="cascade">
+            <reference local="fid_fam_ID" foreign="fam_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="important_date_type_idt" name="FamilyImportantDateType" phpName="Type"
+                     refPhpName="FamilyImportantDate" onDelete="restrict">
+            <reference local="fid_idt_ID" foreign="idt_ID"/>
+        </foreign-key>
+        <index name="fid_owner_type_idx">
+            <index-column name="fid_fam_ID"/>
+            <index-column name="fid_idt_ID"/>
+        </index>
+        <index name="fid_type_month_day_idx">
+            <index-column name="fid_idt_ID"/>
+            <index-column name="fid_Month"/>
+            <index-column name="fid_Day"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="canadian_receipt_source_cdrs" idMethod="native" phpName="CanadianDonationReceiptSource" description="Payments a Canadian receipt covers, with the cents and date it receipted. The row stays when the receipt is cancelled; only an active receipt fills ActivePlgID, which is unique.">
+        <column name="cdrs_ID" phpName="Id" type="INTEGER" sqlType="int(11) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="cdrs_cdr_ID" phpName="ReceiptId" type="INTEGER" sqlType="int(11) unsigned" required="true"/>
+        <column name="cdrs_plg_ID" phpName="PledgeId" type="INTEGER" sqlType="mediumint(9)" required="true" description="pledge_plg row receipted; no foreign key, so deleting the payment keeps the evidence"/>
+        <column name="cdrs_ActivePlgID" phpName="ActivePledgeId" type="INTEGER" sqlType="mediumint(9)" description="Same as PledgeId while the receipt is active, else NULL"/>
+        <column name="cdrs_GroupKey" phpName="GroupKey" type="VARCHAR" size="64"/>
+        <column name="cdrs_Date" phpName="Date" type="DATE"/>
+        <column name="cdrs_Cents" phpName="Cents" type="BIGINT" required="true"/>
+        <foreign-key foreignTable="canadian_receipt_cdr" phpName="Receipt" refPhpName="Source" onDelete="restrict">
+            <reference local="cdrs_cdr_ID" foreign="cdr_ID"/>
+        </foreign-key>
+        <unique name="cdrs_ActivePlgID_uidx">
+            <unique-column name="cdrs_ActivePlgID"/>
+        </unique>
+        <index name="cdrs_plg_ID_idx">
+            <index-column name="cdrs_plg_ID"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="canadian_receipt_event_cdre" idMethod="native" phpName="CanadianDonationReceiptEvent" description="Append-only log of Canadian receipt events: prepare, issue, download, cancel, replace, fail, import, reconcile, export, restore. Holds no signature bytes or donor details.">
+        <column name="cdre_ID" phpName="Id" type="BIGINT" sqlType="bigint(20) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="cdre_cdr_ID" phpName="ReceiptId" type="INTEGER" sqlType="int(11) unsigned"/>
+        <column name="cdre_Year" phpName="Year" type="SMALLINT" size="6"/>
+        <column name="cdre_Date" phpName="Date" type="TIMESTAMP" required="true"/>
+        <column name="cdre_ActorPerId" phpName="ActorPerId" type="INTEGER" required="true" description="Person who acted; 0 for the system"/>
+        <column name="cdre_Action" phpName="Action" type="VARCHAR" size="20" required="true"/>
+        <column name="cdre_Detail" phpName="Detail" type="VARCHAR" size="500"/>
+        <index name="cdre_cdr_ID_idx">
+            <index-column name="cdre_cdr_ID"/>
+        </index>
+        <index name="cdre_Date_idx">
+            <index-column name="cdre_Date"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="canadian_receipt_year_cdry" idMethod="native" phpName="CanadianDonationReceiptYear" description="Donation years whose receipts made outside the register have been reconciled. Annual issuance for a year needs its row, and locks it to serialize serial allocation.">
+        <column name="cdry_Year" phpName="Year" type="SMALLINT" size="6" primaryKey="true" required="true"/>
+        <column name="cdry_ReconciledBy" phpName="ReconciledBy" type="INTEGER" required="true"/>
+        <column name="cdry_ReconciledAt" phpName="ReconciledAt" type="TIMESTAMP" required="true"/>
+        <column name="cdry_Note" phpName="Note" type="VARCHAR" size="1000"/>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+</database>

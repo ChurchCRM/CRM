@@ -1,0 +1,15 @@
+{
+  "id": "deposit-hook-recorder",
+  "name": "Deposit Hook Recorder",
+  "description": "Cypress fixture plugin: records each deposit.closed action and lists the calls.",
+  "version": "1.0.0",
+  "author": "ChurchCRM Team",
+  "type": "community",
+  "minimumCRMVersion": "7.0.0",
+  "mainClass": "ChurchCRM\\Plugins\\DepositHookRecorder\\DepositHookRecorderPlugin",
+  "dependencies": [],
+  "routesFile": "routes/routes.php",
+  "settings": [],
+  "menuItems": [],
+  "hooks": ["deposit.closed"]
+}

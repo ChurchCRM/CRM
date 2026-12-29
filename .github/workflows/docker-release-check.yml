@@ -1,0 +1,102 @@
+name: "CI: validate Docker images"
+
+on:
+  pull_request:
+    paths:
+      - 'docker/**'
+      - 'tests/docker/**'
+      - '.github/workflows/docker-release*.yml'
+      # The dev, test and CI compose files never reach an image; their security
+      # check is docker-compose-check.yml.
+      - '!docker/docker-compose*.yaml'
+      # Markdown-only edits under docker/ or tests/docker/ build nothing:
+      # they start no image build or compose validation.
+      - '!**/*.md'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  production:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        flavor: [apache, fpm]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The newest release, checked against the digest GitHub records for it.
+      - name: Prepare the latest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh release view --repo ChurchCRM/CRM --json tagName --jq .tagName)
+          zip="ChurchCRM-$tag.zip"
+          gh release download "$tag" --repo ChurchCRM/CRM --pattern "$zip"
+          digest=$(gh release view "$tag" --repo ChurchCRM/CRM --json assets --jq ".assets[] | select(.name == \"$zip\") | .digest")
+          test -n "$digest"
+          echo "${digest#sha256:}  $zip" | sha256sum --check
+          node docker/prepare-release-context.js "$zip" build-context
+          mkdir -p build-context/apache
+          cp docker/apache/* build-context/apache/
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: build-context
+          file: docker/Dockerfile.churchcrm-${{ matrix.flavor }}-php8
+          target: prod
+          load: true
+          tags: churchcrm-check:${{ matrix.flavor }}
+          cache-from: type=gha,scope=release-${{ matrix.flavor }}
+          cache-to: type=gha,mode=max,scope=release-${{ matrix.flavor }}
+      - name: Test non-root startup and runtime dependencies
+        env:
+          FLAVOR: ${{ matrix.flavor }}
+        run: node tests/docker/test-production-image.js "churchcrm-check:$FLAVOR" "$FLAVOR"
+      - name: Test the production stack keeps setup closed across container replacement
+        if: matrix.flavor == 'apache'
+        run: node tests/docker/test-production-compose.js churchcrm-check:apache
+      - name: Build Render adapter from the latest release
+        if: matrix.flavor == 'apache'
+        run: docker build --build-arg BASE_IMAGE=churchcrm-check:apache -f docker/paas/render/Dockerfile -t churchcrm-check:render .
+      - name: Test Render root-owned disk and container replacement
+        if: matrix.flavor == 'apache'
+        run: node tests/docker/test-production-image.js churchcrm-check:render apache --root-bootstrap
+
+  upgrade:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            docker
+            tests/docker
+          filter: blob:none
+      - name: Pick the previous published image and the newest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tags=$(gh release list --repo ChurchCRM/CRM --exclude-drafts --exclude-pre-releases --limit 2 --json tagName --jq '.[].tagName')
+          echo "NEW_TAG=$(echo "$tags" | sed -n 1p)" >> "$GITHUB_ENV"
+          echo "OLD_TAG=$(echo "$tags" | sed -n 2p)" >> "$GITHUB_ENV"
+      - name: Build the newest release image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$NEW_TAG" --repo ChurchCRM/CRM --pattern "ChurchCRM-$NEW_TAG.zip"
+          node docker/prepare-release-context.js "ChurchCRM-$NEW_TAG.zip" build-context
+          mkdir -p build-context/apache
+          cp docker/apache/* build-context/apache/
+          docker build --target prod -f docker/Dockerfile.churchcrm-apache-php8 -t churchcrm-check:upgrade build-context
+      - name: Test the newest release serves the app across container replacement
+        run: node tests/docker/test-production-compose.js churchcrm-check:upgrade 18080 --serves-app
+      - name: Install, back up, replace and restore on the production stack
+        run: node tests/docker/test-lifecycle.js churchcrm-check:upgrade
+      - name: Upgrade a populated stack from the previous release image
+        run: |
+          docker pull "churchcrm/crm:$OLD_TAG-php8-apache"
+          node tests/docker/test-upgrade.js "churchcrm/crm:$OLD_TAG-php8-apache" churchcrm-check:upgrade

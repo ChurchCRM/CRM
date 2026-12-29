@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+#
+# ChurchCRM pre-push hook — runs `npm run lint` (Biome format and lint, tsc,
+# UI/icon/Cypress/SQL conventions, locale script tests) before any push.
+#
+# Enabled automatically by `npm install` (the `prepare` script in
+# package.json points core.hooksPath at this directory). To bypass for
+# emergency hot-fixes only, run with `git push --no-verify` — but you
+# MUST justify it in the PR description.
+
+set -e
+
+# Skip the hook in CI environments where lint already runs as a separate step
+if [ -n "$CI" ] || [ -n "$GITHUB_ACTIONS" ]; then
+    exit 0
+fi
+
+# Skip if there is no package.json (e.g. detached worktree)
+if [ ! -f package.json ]; then
+    exit 0
+fi
+
+# Fixture repositories used by lint must resolve their own Git paths.
+while IFS= read -r name; do
+    unset "$name"
+done < <(git rev-parse --local-env-vars)
+
+# A fork behind master makes this push carry master's workflow changes, and
+# GitHub refuses those from a token without the workflow scope.
+case "${2:-}" in
+    *[:/]ChurchCRM/CRM|*[:/]ChurchCRM/CRM.git|*[:/]ChurchCRM/CRM/) ;;
+    *)
+        while read -r _ local_sha _ _; do
+            case "$local_sha" in *[!0]*) ;; *) continue ;; esac
+            if git log --format= --name-only "$local_sha" --not --remotes="$1" -- .github/workflows 2>/dev/null | grep -q .; then
+                echo "→ pre-push: this push carries workflow changes that $1 does not have yet."
+                echo "  If GitHub refuses it for the workflow scope, sync your fork first: gh repo sync <you>/<fork>"
+                break
+            fi
+        done
+        ;;
+esac
+
+source "$(dirname "$0")/lint-runner.sh"
+if [ "${#LINT[@]}" -eq 0 ]; then
+    echo "→ pre-push: this host has no npm and no dev container mounts this checkout, so lint cannot run."
+    echo "  Enable it with: bash scripts/dev/setup-dev.sh --docker — or name lint as not run in the PR body."
+    exit 0
+fi
+
+echo "→ pre-push: running lint (npm run lint)…"
+
+if ! "${LINT[@]}"; then
+    echo ""
+    echo "✘ pre-push: lint failed."
+    echo "  Fix the errors above (or run \`npm run lint:fix\` for formatting) and try again."
+    echo "  To bypass in an emergency: git push --no-verify (justify in PR)."
+    exit 1
+fi
+
+echo "✓ pre-push: lint passed."
+exit 0
