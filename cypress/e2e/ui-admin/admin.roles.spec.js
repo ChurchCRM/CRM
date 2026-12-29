@@ -74,6 +74,33 @@ describe("Users & Roles dashboard and role editor", () => {
         });
     });
 
+    it("shows who last gave a role and when on the user's detail page", () => {
+        const page = `/admin/system/users/${NOPERM}`;
+        saveEditorRoles(NOPERM, ["office-staff"]);
+        cy.setupAdminSession({ forceLogin: true });
+        cy.visit(page);
+        cy.contains('[data-cy="user-roles"] li', "Office Staff")
+            .find('[data-cy="role-assignment"]')
+            .should("contain.text", "Assigned by");
+
+        saveEditorRoles(NOPERM, []);
+        cy.reload();
+        cy.get('[data-cy="user-roles"]').should("contain.text", "View only").find('[data-cy="role-assignment"]').should("not.exist");
+
+        cy.setupPersonaSession("core-administrator");
+        cy.visit(`${page}/edit`);
+        area("office-staff").click();
+        cy.get("#SaveButton").click();
+        cy.location("pathname").should("match", /\/admin\/system\/users$/);
+        cy.visit(page);
+        cy.contains('[data-cy="user-roles"] li', "Office Staff")
+            .find('[data-cy="role-assignment"]')
+            .invoke("text")
+            .should("match", /Assigned by Cory Coreadmin on \d{2}\/\d{2}\/\d{4} \d{1,2}:\d{2} [ap]m/);
+
+        saveEditorRoles(NOPERM, []);
+    });
+
     it("creates a role, gives it to a user, edits what it allows, and deletes it", () => {
         kioskDevices(403);
         cy.setupAdminSession({ forceLogin: true });

@@ -255,6 +255,7 @@ class CsvExportService
         $bSkipIncompleteAddr = isset($input['SkipIncompleteAddr']);
         $bSkipNoEnvelope = isset($input['SkipNoEnvelope']);
 
+        $customFieldService = new CustomFieldService();
         $personFields = [];
         $familyFields = [];
         if ($sFormat === 'default') {
@@ -263,6 +264,9 @@ class CsvExportService
         if ($sFormat === 'default' || $sFormat === 'rollup') {
             $familyFields = self::select('SELECT * FROM family_custom_master ORDER BY fam_custom_Order')->fetchAll(PDO::FETCH_ASSOC);
         }
+        // Headers and values are built from these lists, so a hidden field leaves both.
+        $personFields = array_filter($personFields, static fn (array $f): bool => $customFieldService->canView((int) $f['custom_FieldSec']));
+        $familyFields = array_filter($familyFields, static fn (array $f): bool => $customFieldService->canView((int) $f['fam_custom_FieldSec']));
 
         //Get membership classes
         $memberClass = [0];
@@ -275,8 +279,6 @@ class CsvExportService
             $familyRoles[$role->getOptionId()] = $role->getOptionName();
             $roleSequence[$role->getOptionSequence()] = $role->getOptionId();
         }
-
-        $customFieldService = new CustomFieldService();
 
         $sGroupBy = '';
         // Prepare the MySQL query

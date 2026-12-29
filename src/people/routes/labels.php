@@ -9,8 +9,10 @@
  * GET /people/labels/confirm     One label per family, for the data confirmation mailing.
  *
  * Open to every staff user, as the cart, People Reports and Letters and Labels that link here are.
+ * The CSV requires canExportPeopleLists().
  */
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\Cart;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Service\FamilyLabelService;
@@ -24,6 +26,7 @@ use ChurchCRM\Utils\PdfResponse;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Exception\HttpBadRequestException;
+use Slim\Exception\HttpForbiddenException;
 use Slim\Routing\RouteCollectorProxy;
 
 /**
@@ -103,6 +106,9 @@ $app->group('/labels', function (RouteCollectorProxy $group): void {
         $labels = MailingLabelService::labels($entries, $bulk, $toParents, $text('onlyfull') === '1');
 
         if (strtoupper($text('filetype')) === 'CSV') {
+            if (!AuthenticationManager::getCurrentUser()->canExportPeopleLists()) {
+                throw new HttpForbiddenException($request, gettext('Access Denied'));
+            }
             ['headers' => $headers, 'rows' => $rows] = MailingLabelService::csv($labels, $bulk);
             $exporter = new CsvExporter();
             $exporter->insertHeaders($headers);

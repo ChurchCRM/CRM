@@ -282,7 +282,7 @@ try {
     $_SESSION = [];
     UpgradeService::upgradeDatabaseVersion(true);
     Assert::notSame($previousAccess, $access($db), 'The restored data has its own roles');
-    (new UpgradeProgressRepository($db))->start($running, '/mysql/upgrade/7.10.0-owner.sql', date('Y-m-d H:i:s'));
+    (new UpgradeProgressRepository($db))->start($running, '/mysql/upgrade/7.10.0-builtin-roles.sql', date('Y-m-d H:i:s'));
     Assert::true($recover());
     Assert::same([], $setAsideNames($db));
     Assert::same($previousAccess, $access($db));

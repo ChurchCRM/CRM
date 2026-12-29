@@ -48,6 +48,21 @@ describe("Staff save family records within their permissions", () => {
     beforeEach(() => cy.setupPersonaSession("church-admin"));
     after(() => cy.cleanupFamilies(families));
 
+    it("keeps coordinates stored while the editor was open, and still lets staff change them", () => {
+        const stored = () => formValues(familyUrl(), "family").then((body) => [body.Latitude, body.Longitude].map(Number));
+
+        cy.then(() => formValues(familyUrl(), "family")).then((stale) => {
+            expect(stale.Latitude).to.eq("");
+            save(familyUrl(), { ...stale, Latitude: "40.5", Longitude: "-73.5", FamilySubmit: "" });
+            save(familyUrl(), { ...stale, HomePhone: "555-0100", FamilySubmit: "" });
+            stored().should("deep.equal", [40.5, -73.5]);
+        });
+        cy.then(() => formValues(familyUrl(), "family")).then((body) => {
+            save(familyUrl(), { ...body, Latitude: "41.25", FamilySubmit: "" });
+            stored().should("deep.equal", [41.25, -73.5]);
+        });
+    });
+
     for (const kind of ["person", "family"]) {
         it(`rejects a ${kind} save without a valid CSRF token`, () => {
             const url = kind === "person" ? personUrl : familyUrl;
