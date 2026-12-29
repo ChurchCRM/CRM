@@ -518,6 +518,7 @@ $prereqRow = static function ($prerequisite) use ($appPrereqs): void {
             <div class="row g-3">
                 <div class="col-12 col-md-6">
                     <p id="telemetry-default-description"><?= gettext('ChurchCRM sends the project one small report a day, plus a note when an install, an upgrade or an error happens. It is about the software, never your people, your giving or your church.') ?></p>
+                    <p class="text-secondary small mb-2"><?= gettext('When a page is not found, the report keeps only the page path: numbers appear as {id}, other names as {other}. The query string, the host and the referring page are never sent.') ?></p>
                     <label class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" role="switch" id="telemetry-page-usage"
                                <?= $telemetryLevel === TelemetryService::LEVEL_FULL ? 'checked' : '' ?>>
