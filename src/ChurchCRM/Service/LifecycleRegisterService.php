@@ -13,6 +13,7 @@ use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
+use Closure;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
@@ -87,15 +88,28 @@ class LifecycleRegisterService
         return $entries;
     }
 
-    public function findForPerson(Person $person, int $entryId): ?LifecycleRecord
+    /**
+     * Changes an entry while holding its row lock, so it cannot be moved off the person between the check and the write.
+     *
+     * @template T
+     *
+     * @param Closure(LifecycleRecord): T $change
+     *
+     * @return T|null null when the person is not the subject or partner of the entry
+     */
+    public function changeForPerson(Person $person, int $entryId, Closure $change): mixed
     {
-        $record = LifecycleRecordQuery::create()->findPk($entryId);
-        if ($record === null) {
-            return null;
-        }
-        $personId = (int) $person->getId();
+        $connection = Propel::getWriteConnection(LifecycleRecordTableMap::DATABASE_NAME);
 
-        return (int) $record->getPersonId() === $personId || (int) $record->getPartnerPersonId() === $personId ? $record : null;
+        return $connection->transaction(function () use ($connection, $person, $entryId, $change): mixed {
+            $record = LifecycleRecordQuery::create()->filterById($entryId)->lockForUpdate()->findOne($connection);
+            $personId = (int) $person->getId();
+            if ($record === null || ((int) $record->getPersonId() !== $personId && (int) $record->getPartnerPersonId() !== $personId)) {
+                return null;
+            }
+
+            return $change($record);
+        });
     }
 
     /**
@@ -342,10 +356,49 @@ class LifecycleRegisterService
         $connection = Propel::getWriteConnection(LifecycleRecordTableMap::DATABASE_NAME);
 
         return $connection->transaction(function () use ($connection, $record, $type, $subject): array {
-            $record->save($connection);
+            // A repeated create (double submit, or a retry after a lost response) must not enter the register twice.
+            if (!$record->isNew() || !$this->isRecorded($record, $connection)) {
+                $record->save($connection);
+            }
 
             return $this->afterSave($record, $type, $subject, $connection);
         });
+    }
+
+    /** Locks the subject first, so two identical creates cannot both find nothing. */
+    private function isRecorded(LifecycleRecord $record, ConnectionInterface $connection): bool
+    {
+        PersonQuery::create()->select(['Id'])->filterById($record->getPersonId())->lockForUpdate()->findOne($connection);
+
+        $sameDay = LifecycleRecordQuery::create()
+            ->filterByPersonId($record->getPersonId())
+            ->filterByTypeId($record->getTypeId())
+            ->filterByDate($record->getDate('Y-m-d'))
+            ->find($connection);
+        foreach ($sameDay as $existing) {
+            if (self::content($existing) === self::content($record)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** @return list<int|string|null> */
+    private static function content(LifecycleRecord $record): array
+    {
+        return [
+            $record->getPartnerPersonId(),
+            $record->getPartnerName(),
+            $record->getOfficiantPersonId(),
+            $record->getOfficiantName(),
+            $record->getWitnesses(),
+            $record->getPlace(),
+            $record->getVolume(),
+            $record->getPage(),
+            $record->getEntryNumber(),
+            $record->getRemarks(),
+        ];
     }
 
     /**

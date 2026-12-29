@@ -56,6 +56,18 @@ describe("API - church register entries on people", () => {
         register(spouseId).its("entries").should("have.length", 0);
     });
 
+    it("records a repeated create only once", () => {
+        const confirmation = { typeId: 2, date: "2019-05-05", place: "River chapel" };
+        const count = (entries) => entries.filter((e) => e.date === confirmation.date).length;
+        cy.makePrivateAdminAPICall("POST", `/api/person/${headId}/register`, confirmation, 201);
+        cy.makePrivateAdminAPICall("POST", `/api/person/${headId}/register`, confirmation, 201).then(({ body }) => {
+            expect(count(body.entries)).to.eq(1);
+        });
+        cy.makePrivateAdminAPICall("POST", `/api/person/${headId}/register`, { ...confirmation, place: "Main sanctuary" }, 201).then(({ body }) => {
+            expect(count(body.entries)).to.eq(2);
+        });
+    });
+
     it("refuses an entry with no type, a bad date or a marriage with no partner, and saves nothing", () => {
         const refused = (body, message) =>
             cy.makePrivateAdminAPICall("POST", `/api/person/${spouseId}/register`, body, 400).its("body.message").should("eq", message);

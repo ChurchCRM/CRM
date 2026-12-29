@@ -2,6 +2,7 @@
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\Exceptions\RegisterEntryRefusedException;
+use ChurchCRM\model\ChurchCRM\LifecycleRecord;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\Service\LifecycleRegisterService;
 use ChurchCRM\Slim\Middleware\Api\PersonMiddleware;
@@ -41,7 +42,7 @@ function registerPayload(LifecycleRegisterService $service, Person $person, arra
  *     path="/person/{personId}/register",
  *     operationId="addPersonRegisterEntry",
  *     summary="Record a church register entry on a person",
- *     description="A marriage entry needs a partner (partnerId or partnerName). Saving a marriage fills a blank family wedding date when both partners are in the same family; notices say what happened.",
+ *     description="A marriage entry needs a partner (partnerId or partnerName). Saving a marriage fills a blank family wedding date when both partners are in the same family; notices say what happened. Repeating an identical entry returns the existing one instead of adding a second.",
  *     tags={"People"},
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\Parameter(name="personId", in="path", required=true, @OA\Schema(type="integer", example=1)),
@@ -111,14 +112,17 @@ $app->group('/person/{personId:[0-9]+}/register', function (RouteCollectorProxy 
         /** @var Person $person */
         $person = $request->getAttribute('person');
         $service = new LifecycleRegisterService();
-        $record = $service->findForPerson($person, (int) $args['entryId']);
-        if ($record === null) {
-            return SlimUtils::renderErrorJSON($response, gettext('Register entry not found'), [], 404);
-        }
         try {
-            $notices = $service->update($record, (array) $request->getParsedBody(), (int) AuthenticationManager::getCurrentUser()->getId());
+            $notices = $service->changeForPerson(
+                $person,
+                (int) $args['entryId'],
+                fn (LifecycleRecord $record): array => $service->update($record, (array) $request->getParsedBody(), (int) AuthenticationManager::getCurrentUser()->getId())
+            );
         } catch (RegisterEntryRefusedException $e) {
             return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400);
+        }
+        if ($notices === null) {
+            return SlimUtils::renderErrorJSON($response, gettext('Register entry not found'), [], 404);
         }
 
         return SlimUtils::renderJSON($response, registerPayload($service, $person, $notices));
@@ -128,11 +132,14 @@ $app->group('/person/{personId:[0-9]+}/register', function (RouteCollectorProxy 
         /** @var Person $person */
         $person = $request->getAttribute('person');
         $service = new LifecycleRegisterService();
-        $record = $service->findForPerson($person, (int) $args['entryId']);
-        if ($record === null) {
+        $removed = $service->changeForPerson($person, (int) $args['entryId'], function (LifecycleRecord $record) use ($service): bool {
+            $service->remove($record);
+
+            return true;
+        });
+        if ($removed === null) {
             return SlimUtils::renderErrorJSON($response, gettext('Register entry not found'), [], 404);
         }
-        $service->remove($record);
 
         return SlimUtils::renderJSON($response, registerPayload($service, $person));
     })->add(EditRecordsRoleAuthMiddleware::class);
