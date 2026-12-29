@@ -87,6 +87,21 @@ class User extends BaseUser
         return $this->can('system.admin');
     }
 
+    public function canExportPeople(): bool
+    {
+        return $this->can('export.people');
+    }
+
+    public function canExportPeopleLists(): bool
+    {
+        return (new AuthorizationService())->canExportPeopleLists($this);
+    }
+
+    public function canReadCommunicationLog(): bool
+    {
+        return $this->can('communication.log.read');
+    }
+
     public function isAddRecordsEnabled(): bool
     {
         return $this->can('people.create');

@@ -25,6 +25,7 @@
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\TelemetryService;
+use ChurchCRM\Utils\MapTiles;
 use ChurchCRM\Utils\RequestUtils;
 
 $telemetryEnabled = TelemetryService::isEnabled();
@@ -41,7 +42,7 @@ $csp = [
         . ($telemetryEnabled ? ' ' . $posthogAssetsDomain : ''),
     "object-src 'none'",
     "style-src 'self' 'unsafe-inline' fonts.googleapis.com",
-    "img-src 'self' data: blob: https://secure.gravatar.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org",
+    "img-src 'self' data: blob: https://secure.gravatar.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org " . MapTiles::getOrigin(MapTiles::getUrl()),
     "media-src 'self'",
     "frame-src 'self'",
     // heic2any converts iPhone photos in a worker it starts from a blob: URL.

@@ -7,7 +7,7 @@ import { alertAction, confirmAction } from "./common/confirm-action";
 import { copyText } from "./common/copy-to-clipboard";
 import { applyFcLocale } from "./common/fc-locale";
 import { calendarPrintSettings, strictMonthOptions } from "./common/fc-strict-month";
-import { resolveFcTheme } from "./common/fc-theme";
+import { calendarView, resolveFcTheme } from "./common/fc-theme";
 import { escapeHtml } from "./utils/escape-html";
 
 // Source toggle handlers live outside initializeCalendar, so keep their print-state callbacks here.
@@ -630,10 +630,8 @@ function initializeCalendar() {
   const calendarSettings = window.CRM.calendarJSArgs;
   const userSettings = calendarSettings.userCalendarSettings || {};
   const isMobile = window.innerWidth < 768;
-  const systemDefaultView = isMobile ? calendarSettings.mobileDefaultView : calendarSettings.desktopDefaultView;
-  const initialView = userSettings.view || systemDefaultView;
-  const themeName = userSettings.theme || calendarSettings.theme;
-  const activeTheme = resolveFcTheme(themeName);
+  const initialView = userSettings.view || calendarView(calendarSettings);
+  const activeTheme = resolveFcTheme(calendarSettings.theme);
 
   // FullCalendar's "today" highlight is computed from `now`. Default `now` is
   // the actual current moment, but FC reads its date components in a way that
@@ -827,14 +825,6 @@ function GetCalendarURL(calendarType, calendarID) {
  */
 function GetCalendarSourceId(calendarType, calendarID) {
   return `${calendarType}-${calendarID}`;
-}
-
-function calendarFeedRange(response) {
-  if (!response?.url) return undefined;
-  const url = new URL(response.url, window.location.href);
-  const start = Date.parse(url.searchParams.get("start") || "");
-  const end = Date.parse(url.searchParams.get("end") || "");
-  return Number.isFinite(start) && Number.isFinite(end) ? { start, end } : undefined;
 }
 
 /**
@@ -1061,6 +1051,27 @@ function clearAllEventSources() {
   }
 }
 
+/** Fetch one calendar feed, telling print readiness how this particular request ended. */
+async function fetchCalendarFeed(sourceId, feedUrl, { start, end, startStr, endStr, timeZone }) {
+  const tracked = calendarPrintSourceState?.sourceFetchStarted(sourceId, {
+    start: start.getTime(),
+    end: end.getTime(),
+  });
+  try {
+    const params = new URLSearchParams({ start: startStr, end: endStr });
+    if (timeZone !== "local") params.set("timeZone", timeZone);
+    // Chrome queues identical URLs behind each other; a refetch must not wait for a hung request.
+    const response = await fetch(`${feedUrl}?${params}`, { cache: "no-store" });
+    if (!response.ok) throw new Error(`Calendar feed ${sourceId} failed with status ${response.status}`);
+    const events = await response.json();
+    tracked?.loaded();
+    return events;
+  } catch (error) {
+    tracked?.failed();
+    throw error;
+  }
+}
+
 /**
  * Add an event source with a deterministic ID (prevents duplicates).
  */
@@ -1068,12 +1079,10 @@ function addCalendarEventSource(calendarType, calendarID) {
   const sourceId = GetCalendarSourceId(calendarType, calendarID);
   const existing = window.CRM.fullcalendar.getEventSourceById(sourceId);
   if (!existing) {
+    const feedUrl = GetCalendarURL(calendarType, calendarID);
     window.CRM.fullcalendar.addEventSource({
       id: sourceId,
-      url: GetCalendarURL(calendarType, calendarID),
-      // A narrower success cannot clear a failure for the wider print range.
-      success: (_events, response) => calendarPrintSourceState?.sourceLoaded(sourceId, calendarFeedRange(response)),
-      failure: (error) => calendarPrintSourceState?.sourceFailed(sourceId, calendarFeedRange(error?.response)),
+      events: (range) => fetchCalendarFeed(sourceId, feedUrl, range),
     });
   }
 }

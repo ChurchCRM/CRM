@@ -191,7 +191,7 @@ $(document).ready(function() {
             ]
         };
         
-        $.extend(dataTableConfig, window.CRM.plugin.dataTable);
+        $.extend(dataTableConfig, window.CRM.plugin.peopleDataTable);
         oTable = $('#families').DataTable(dataTableConfig);
     }
     

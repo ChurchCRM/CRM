@@ -18,6 +18,7 @@ use Monolog\Level;
 use Monolog\LogRecord;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
+use Ramsey\Uuid\Uuid;
 
 require_once __DIR__ . '/../../Include/PostHogProject.php';
 
@@ -374,11 +375,17 @@ class TelemetryService
     /** The MySQL error number behind a failed connection, or 0 when none is given. */
     public static function databaseErrorCode(\Throwable $e): int
     {
-        if ($e instanceof \PDOException && isset($e->errorInfo[1])) {
-            return (int) $e->errorInfo[1];
-        }
+        // A failed host lookup raises a warning without a number beneath the exception that has one.
+        do {
+            if ($e instanceof \PDOException && isset($e->errorInfo[1])) {
+                return (int) $e->errorInfo[1];
+            }
+            if (preg_match('/\[(\d{3,4})\]/', $e->getMessage(), $matches) === 1) {
+                return (int) $matches[1];
+            }
+        } while ($e = $e->getPrevious());
 
-        return preg_match('/\[(\d{3,4})\]/', $e->getMessage(), $matches) === 1 ? (int) $matches[1] : 0;
+        return 0;
     }
 
     /** Maps a MySQL client or server error number to a fixed failure reason. */
@@ -774,7 +781,7 @@ class TelemetryService
             'message' => $message,
             'file' => $file,
             'line' => $error['line'],
-        ]), $installId);
+        ]), $installId, marker: $marker);
         if ($sent) {
             @file_put_contents($marker, '1');
         }
@@ -1305,7 +1312,7 @@ class TelemetryService
         }
 
         self::deferTelemetry(static function () use ($event, $properties, $distinctId, $isPageView, $marker): void {
-            $sent = self::sendNow($event, is_array($properties) ? $properties : $properties(), $distinctId, $isPageView);
+            $sent = self::sendNow($event, is_array($properties) ? $properties : $properties(), $distinctId, $isPageView, $marker);
             if ($sent && $marker !== null) {
                 @file_put_contents($marker, '1');
             }
@@ -1319,7 +1326,8 @@ class TelemetryService
         string $event,
         array $properties,
         ?string $distinctId = null,
-        bool $isPageView = false
+        bool $isPageView = false,
+        ?string $marker = null
     ): bool {
         if (in_array(self::installProfile(), ['test'], true)) {
             return true;
@@ -1336,6 +1344,9 @@ class TelemetryService
             'api_key'     => self::POSTHOG_KEY,
             'event'       => $event,
             'distinct_id' => $distinctId,
+            // PostHog keeps one event per uuid and day, so a repeat from a server that lost the marker, or from
+            // a second container of the same install, is not counted again.
+            'uuid'        => ($marker === null ? Uuid::uuid4() : Uuid::uuid5(Uuid::NAMESPACE_OID, basename($marker)))->toString(),
             // Every event names its release and profile, whatever its caller passed.
             'properties'  => $properties + [
                 '$geoip_disable' => true,
