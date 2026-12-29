@@ -56,6 +56,7 @@ RUN mv "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini" && \
     sed -i 's/^post_max_size.*$/post_max_size = 2G/g' $PHP_INI_DIR/php.ini && \
     sed -i 's/^memory_limit.*$/memory_limit = 256M/g' $PHP_INI_DIR/php.ini && \
     sed -i 's/^max_execution_time.*$/max_execution_time = 120/g' $PHP_INI_DIR/php.ini && \
+    sed -i 's/^session\.gc_maxlifetime[[:space:]]*=.*$/session.gc_maxlifetime = 604800/' "$PHP_INI_DIR/php.ini" && \
     sed -i 's/^expose_php.*$/expose_php = Off/g' $PHP_INI_DIR/php.ini
 
 # Caddy saves its running configuration and runtime data as this user.
