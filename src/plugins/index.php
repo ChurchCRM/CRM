@@ -22,7 +22,7 @@ use ChurchCRM\Slim\Middleware\AuthMiddleware;
 use ChurchCRM\Slim\Middleware\ChurchInfoRequiredMiddleware;
 use ChurchCRM\Slim\Middleware\CorsMiddleware;
 use ChurchCRM\Slim\Middleware\LoginAsPersonMiddleware;
-use ChurchCRM\Slim\Middleware\VersionMiddleware;
+use ChurchCRM\Slim\Middleware\SecurityHeadersMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\AdminRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\LoggerUtils;
@@ -109,9 +109,9 @@ $errorMiddleware->setDefaultErrorHandler(function (
 
 // CRITICAL: Middleware order matters in Slim 4 (LIFO - Last In, First Out)
 // Middleware are added in reverse execution order: added last runs first.
-// Execution order: CorsMiddleware → AuthMiddleware → LoginAsPerson → ChurchInfoRequiredMiddleware → VersionMiddleware
+// Execution order: CorsMiddleware â†’ AuthMiddleware â†’ LoginAsPerson â†’ ChurchInfoRequiredMiddleware â†’ SecurityHeadersMiddleware
 // Note: AdminRoleAuthMiddleware is applied to specific route groups above, not in this global stack.
-$app->add(VersionMiddleware::class);
+$app->add(SecurityHeadersMiddleware::class);
 $app->add(new ChurchInfoRequiredMiddleware());
 $app->add(new LoginAsPersonMiddleware());
 $app->add(AuthMiddleware::class);

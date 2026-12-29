@@ -15,7 +15,8 @@ Assert::same(DatabaseVersionService::MIN_MARIADB, $supported['mariadb']);
 Assert::false(DatabaseVersionService::check('5.7.44')['allowed']);
 Assert::false(DatabaseVersionService::check('5.7.44')['supported']);
 Assert::null(DatabaseVersionService::getSecurityRiskMessage('5.7.44'));
-Assert::contains('Your database (MySQL 5.7.44) is older than ChurchCRM can install or upgrade', DatabaseVersionService::getBlockMessage('5.7.44'));
+Assert::contains('Your database is older than ChurchCRM can install or upgrade', DatabaseVersionService::getBlockMessage('5.7.44'));
+Assert::notContains('5.7.44', DatabaseVersionService::getBlockMessage('5.7.44'));
 Assert::contains('MySQL 8.0', DatabaseVersionService::getBlockMessage('5.7.44'));
 Assert::contains('MariaDB 10.6', DatabaseVersionService::getBlockMessage('5.7.44'));
 Assert::contains('unchanged', DatabaseVersionService::getBlockMessage('5.7.44'));
@@ -23,12 +24,13 @@ Assert::contains('Ask your host for MySQL 8.4+ or MariaDB 10.11+, the recommende
 
 Assert::false(DatabaseVersionService::check('7.9.0')['allowed']);
 Assert::null(DatabaseVersionService::getSecurityRiskMessage('7.9.0'));
-Assert::contains('MySQL 7.9.0', DatabaseVersionService::getBlockMessage('7.9.0'));
+Assert::notContains('7.9.0', DatabaseVersionService::getBlockMessage('7.9.0'));
 
 Assert::false(DatabaseVersionService::check('10.5.29-MariaDB')['allowed']);
 Assert::false(DatabaseVersionService::check('10.5.29-MariaDB')['supported']);
 Assert::null(DatabaseVersionService::getSecurityRiskMessage('10.5.29-MariaDB'));
-Assert::contains('Your database (MariaDB 10.5.29) is older than ChurchCRM can install or upgrade', DatabaseVersionService::getBlockMessage('10.5.29-MariaDB'));
+Assert::contains('Your database is older than ChurchCRM can install or upgrade', DatabaseVersionService::getBlockMessage('10.5.29-MariaDB'));
+Assert::notContains('10.5.29', DatabaseVersionService::getBlockMessage('10.5.29-MariaDB'));
 Assert::false(DatabaseVersionService::check('10.5.99-MariaDB')['allowed']);
 
 // The required version itself is allowed, and still warns until the supported floor.

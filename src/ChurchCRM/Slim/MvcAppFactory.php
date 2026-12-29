@@ -8,7 +8,7 @@ use ChurchCRM\Slim\Middleware\AuthMiddleware;
 use ChurchCRM\Slim\Middleware\ChurchInfoRequiredMiddleware;
 use ChurchCRM\Slim\Middleware\CorsMiddleware;
 use ChurchCRM\Slim\Middleware\LoginAsPersonMiddleware;
-use ChurchCRM\Slim\Middleware\VersionMiddleware;
+use ChurchCRM\Slim\Middleware\SecurityHeadersMiddleware;
 use Slim\App;
 use Slim\Factory\AppFactory;
 
@@ -18,7 +18,7 @@ use Slim\Factory\AppFactory;
  * Centralises the boilerplate shared by every MVC entry-point: base path,
  * body parsing, routing, error handling, and the standard middleware stack.
  *
- * API-only entry-points (src/api/index.php) should NOT use this factory —
+ * API-only entry-points (src/api/index.php) should NOT use this factory â€”
  * they have a different error handler and middleware set.
  */
 class MvcAppFactory
@@ -61,7 +61,7 @@ class MvcAppFactory
         $app->addBodyParsingMiddleware();
         $app->addRoutingMiddleware();
 
-        // Error middleware — added AFTER routing so it wraps routing in LIFO order
+        // Error middleware â€” added AFTER routing so it wraps routing in LIFO order
         $errorMiddleware = $app->addErrorMiddleware($displayErrorDetails, true, true);
         if ($errorHandler !== null) {
             $errorMiddleware->setDefaultErrorHandler($errorHandler);
@@ -69,8 +69,8 @@ class MvcAppFactory
             SlimUtils::registerDefaultHtmlErrorHandler($errorMiddleware, $dashboardUrl, $dashboardText);
         }
 
-        // Standard middleware stack (LIFO — last added runs first)
-        // Execution order: VersionMiddleware → AuthMiddleware → LoginAsPerson → ChurchInfoRequiredMiddleware → [RoleAuth] → CorsMiddleware
+        // Standard middleware stack (LIFO â€” last added runs first)
+        // Execution order: SecurityHeadersMiddleware â†’ AuthMiddleware â†’ LoginAsPerson â†’ ChurchInfoRequiredMiddleware â†’ [RoleAuth] â†’ CorsMiddleware
         $app->add(new CorsMiddleware());
         if ($roleMiddleware !== null) {
             $app->add($roleMiddleware);
@@ -78,7 +78,7 @@ class MvcAppFactory
         $app->add(new ChurchInfoRequiredMiddleware());
         $app->add(new LoginAsPersonMiddleware());
         $app->add(AuthMiddleware::class);
-        $app->add(VersionMiddleware::class);
+        $app->add(SecurityHeadersMiddleware::class);
 
         return $app;
     }

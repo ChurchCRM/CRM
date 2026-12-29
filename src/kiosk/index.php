@@ -10,7 +10,7 @@ use ChurchCRM\model\ChurchCRM\KioskDeviceQuery;
 use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Slim\Middleware\AuthMiddleware;
 use ChurchCRM\Slim\Middleware\CorsMiddleware;
-use ChurchCRM\Slim\Middleware\VersionMiddleware;
+use ChurchCRM\Slim\Middleware\SecurityHeadersMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\RequestUtils;
@@ -132,7 +132,7 @@ $errorMiddleware->setDefaultErrorHandler(function (
 });
 
 $app->add(new CorsMiddleware());
-$app->add(VersionMiddleware::class);
+$app->add(SecurityHeadersMiddleware::class);
 
 // Initialize plugin system so Notification::send() can access Vonage SMS and OpenLP plugins
 PluginManager::init(SystemURLs::getDocumentRoot() . '/plugins');

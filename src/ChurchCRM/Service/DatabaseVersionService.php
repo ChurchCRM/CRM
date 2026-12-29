@@ -102,10 +102,9 @@ class DatabaseVersionService
             return null;
         }
 
+        // The detected engine and version stay out of the message: it is shown on pages and in prefilled issues.
         return sprintf(
-            gettext('Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.'),
-            $result['engine'],
-            $result['version'],
+            gettext('Your database is older than ChurchCRM can install or upgrade. Move it to MySQL %1$s or newer, or MariaDB %2$s or newer, first. ChurchCRM left the database unchanged.'),
             self::REQUIRED_MYSQL,
             self::REQUIRED_MARIADB
         ) . ' ' . sprintf(
