@@ -215,12 +215,16 @@ function initCard(card) {
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     const entryId = form.elements.entryId.value;
+    const opened = createToken;
     try {
       state =
         entryId === ""
           ? await request(basePath, "POST", { ...formBody(), createToken })
           : await request(`${basePath}/${entryId}`, "PUT", formBody());
-      window.bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+      // A slow save must not close a dialog opened since, and lose what was typed there.
+      if (opened === createToken) {
+        window.bootstrap.Modal.getOrCreateInstance(modalEl).hide();
+      }
       render();
       showNotices(state.notices);
       notifySuccess(i18next.t("Register entry saved"));
