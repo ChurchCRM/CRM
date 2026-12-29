@@ -9,11 +9,13 @@ use ChurchCRM\Authorization\BuiltinRoles;
 use ChurchCRM\Authorization\CustomRoles;
 use ChurchCRM\Authorization\Decision;
 use ChurchCRM\Authorization\DisabledRoles;
+use ChurchCRM\Authorization\PermissionRegistry;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Emails\users\RolesChangedEmail;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PersonSigninQuery;
 use ChurchCRM\model\ChurchCRM\RoleAudit;
+use ChurchCRM\model\ChurchCRM\RoleAuditQuery;
 use ChurchCRM\model\ChurchCRM\RoleQuery;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserConfigQuery;
@@ -83,6 +85,64 @@ final class UserRoleService
         }
 
         return $catalog;
+    }
+
+    /**
+     * @param list<string> $roleKeys
+     *
+     * @return array<string, array{actor: string, time: ?string}>
+     */
+    public function assignmentDetails(int $userId, array $roleKeys): array
+    {
+        if ($roleKeys === []) {
+            return [];
+        }
+
+        $pending = array_fill_keys($roleKeys, true);
+        $grants = [];
+        $actorIds = [];
+        $events = RoleAuditQuery::create()
+            ->filterBySubjectUserId($userId)
+            ->filterByAction(['role.assigned', 'role.revoked'])
+            ->orderById(Criteria::DESC)
+            ->find();
+        foreach ($events as $event) {
+            $detail = (string) $event->getDetail();
+            $decoded = json_decode($detail, true);
+            $key = $decoded['role'] ?? $detail;
+            if (!is_string($key) || !isset($pending[$key])) {
+                continue;
+            }
+
+            unset($pending[$key]);
+            if ($event->getAction() === 'role.assigned') {
+                $grants[$key] = $event;
+                if ($event->getActorUserId() !== null) {
+                    $actorIds[(int) $event->getActorUserId()] = true;
+                }
+            }
+            if ($pending === []) {
+                break;
+            }
+        }
+
+        $names = [];
+        if ($actorIds !== []) {
+            foreach (PersonQuery::create()->filterById(array_keys($actorIds))->find() as $person) {
+                $names[(int) $person->getId()] = $person->getFullName();
+            }
+        }
+
+        $format = SystemConfig::getValue('sDateTimeFormat');
+
+        return array_map(static function (RoleAudit $grant) use ($names, $format): array {
+            $id = $grant->getActorUserId();
+
+            return [
+                'actor' => $id === null ? gettext('Unknown') : ($names[(int) $id] ?? sprintf(gettext('User %d'), $id)),
+                'time' => $grant->getTime($format),
+            ];
+        }, $grants);
     }
 
     /**
@@ -213,8 +273,9 @@ final class UserRoleService
             $scopes[$grant['permission']][] = $grant['scope'];
         }
         $names = [];
-        foreach ($this->permissionLabels() as $permission => [, $label]) {
+        foreach (array_keys($this->permissionGroups()) as $permission) {
             if (isset($scopes[$permission])) {
+                $label = PermissionRegistry::get($permission)->description();
                 $names[] = in_array(BuiltinRoles::SCOPE_ALL, $scopes[$permission], true)
                     ? $label
                     : $label . ' (' . gettext('Only in the ministries they coordinate') . ')';
@@ -398,7 +459,7 @@ final class UserRoleService
         }
 
         $groups = [];
-        foreach ($this->permissionLabels() as $permission => [$group, $label]) {
+        foreach ($this->permissionGroups() as $permission => $group) {
             $decision = $decisions[$permission];
             $note = match (true) {
                 $decision->allowed => null,
@@ -409,7 +470,7 @@ final class UserRoleService
             if ($note === false) {
                 continue;
             }
-            $groups[$group][] = ['key' => $permission, 'label' => $label, 'allowed' => $decision->allowed, 'note' => $note];
+            $groups[$group][] = ['key' => $permission, 'label' => PermissionRegistry::get($permission)->description(), 'allowed' => $decision->allowed, 'note' => $note];
         }
 
         return array_map(
@@ -579,9 +640,8 @@ final class UserRoleService
             $chosen[] = $best;
         }
         $after = [...$roleKeys, ...$chosen];
-        $labels = $this->permissionLabels();
         $names = static fn (array $permissions): array => array_values(array_unique(array_map(
-            static fn (string $permission): string => $labels[$permission][1],
+            static fn (string $permission): string => PermissionRegistry::get($permission)->description(),
             $permissions,
         )));
 
@@ -826,11 +886,11 @@ final class UserRoleService
     }
 
     /**
-     * Group and plain label of each permission in the preview, in display order.
+     * Group of each permission in the preview, in display order.
      *
-     * @return array<string, array{string, string}>
+     * @return array<string, string>
      */
-    private function permissionLabels(): array
+    private function permissionGroups(): array
     {
         $people = gettext('People & Families');
         $groups = gettext('Groups');
@@ -841,40 +901,40 @@ final class UserRoleService
         $administration = gettext('Administration');
 
         return [
-            'directory.read' => [$people, gettext('View people and families')],
-            'people.create' => [$people, gettext('Add people')],
-            'families.create' => [$people, gettext('Add families')],
-            'cart.to-family' => [$people, gettext('Make a family from the cart')],
-            'people.update' => [$people, gettext('Edit people')],
-            'families.update' => [$people, gettext('Edit families')],
-            'people.properties.assign' => [$people, gettext('Assign properties to people')],
-            'whycame.update' => [$people, gettext('Record why people came')],
-            'people.verify' => [$people, gettext('Verify people and families')],
-            'people.delete' => [$people, gettext('Delete people')],
-            'families.delete' => [$people, gettext('Delete families')],
-            'notes.read' => [$people, gettext('Read notes')],
-            'notes.create' => [$people, gettext('Write notes')],
-            'notes.private.read' => [$people, gettext("Read other users' private notes")],
-            'export.people' => [$people, gettext('Export people to CSV')],
-            'groups.manage' => [$groups, gettext('Manage groups')],
-            'groups.properties.manage' => [$groups, gettext('Manage group properties')],
-            'groups.member-properties.update' => [$groups, gettext('Edit group member properties')],
-            'sundayschool.manage' => [$groups, gettext('Manage Sunday School')],
-            'finance.deposits.manage' => [$finance, gettext('Manage deposits and payments')],
-            'finance.pledges.manage' => [$finance, gettext('Manage pledges')],
-            'finance.reports.read' => [$finance, gettext('Read finance reports')],
-            'finance.settings.manage' => [$finance, gettext('Change finance settings')],
-            'fundraisers.manage' => [$finance, gettext('Manage Fundraisers')],
-            'events.read' => [$events, gettext('View events')],
-            'events.create' => [$events, gettext('Add and edit events')],
-            'calendars.manage' => [$events, gettext('Manage calendars')],
-            'email.mailto' => [$email, gettext('Email people and groups')],
-            'communication.log.read' => [$email, gettext("Read other users' email and text logs")],
-            'ministries.access' => [$volunteers, gettext('Open the Ministries area')],
-            'ministries.manage' => [$volunteers, gettext('Manage Ministries')],
-            'places.manage' => [gettext('Places'), gettext('Manage places')],
-            'system.admin' => [$administration, gettext('Administer users, settings, and the system')],
-            'roles.assign' => [$administration, gettext('Give roles to other users')],
+            'directory.read' => $people,
+            'people.create' => $people,
+            'families.create' => $people,
+            'cart.to-family' => $people,
+            'people.update' => $people,
+            'families.update' => $people,
+            'people.properties.assign' => $people,
+            'whycame.update' => $people,
+            'people.verify' => $people,
+            'people.delete' => $people,
+            'families.delete' => $people,
+            'notes.read' => $people,
+            'notes.create' => $people,
+            'notes.private.read' => $people,
+            'export.people' => $people,
+            'groups.manage' => $groups,
+            'groups.properties.manage' => $groups,
+            'groups.member-properties.update' => $groups,
+            'sundayschool.manage' => $groups,
+            'finance.deposits.manage' => $finance,
+            'finance.pledges.manage' => $finance,
+            'finance.reports.read' => $finance,
+            'finance.settings.manage' => $finance,
+            'fundraisers.manage' => $finance,
+            'events.read' => $events,
+            'events.create' => $events,
+            'calendars.manage' => $events,
+            'email.mailto' => $email,
+            'communication.log.read' => $email,
+            'ministries.access' => $volunteers,
+            'ministries.manage' => $volunteers,
+            'places.manage' => gettext('Places'),
+            'system.admin' => $administration,
+            'roles.assign' => $administration,
         ];
     }
 }

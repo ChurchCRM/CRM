@@ -10,6 +10,7 @@ use ChurchCRM\Authorization\DisabledRoles;
 use ChurchCRM\dto\ChurchMetaData;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Emails\users\OwnerChangedEmail;
+use ChurchCRM\Emails\users\OwnerSecurityEmail;
 use ChurchCRM\model\ChurchCRM\Map\UserConfigTableMap;
 use ChurchCRM\model\ChurchCRM\Map\UserTableMap;
 use ChurchCRM\model\ChurchCRM\RoleAudit;
@@ -69,6 +70,21 @@ final class OwnerService
         return gettext("Only the Owner can change the Owner's login.");
     }
 
+    public static function notifySecurityChange(User $user, string $message): void
+    {
+        try {
+            if (!$user->getIsOwner() || !SystemConfig::isEmailEnabled() || empty($user->getEmail())) {
+                return;
+            }
+
+            if (!(new OwnerSecurityEmail($user, $message))->send()) {
+                LoggerUtils::getAuthLogger()->warning('Owner security notification could not be sent', ['userId' => $user->getId()]);
+            }
+        } catch (Throwable $e) {
+            LoggerUtils::getAuthLogger()->warning('Owner security notification failed', ['userId' => $user->getId(), 'exception' => $e]);
+        }
+    }
+
     /**
      * Why the actor may not mark this person inactive or deceased. Either leaves the Owner's place open, so
      * it takes an administrator, who may then fill it.
@@ -112,14 +128,7 @@ final class OwnerService
             $previous = $this->current($con);
             // A bulk update: usr_IsOwner loads lazily, so a setter given false sees no change to save.
             UserQuery::create()->filterByIsOwner(true)->update(['IsOwner' => false], $con);
-            UserQuery::create()->filterByPersonId($target->getId())->update(['IsOwner' => true], $con);
-            (new RoleAudit())
-                ->setActorUserId($actor->getId())
-                ->setSubjectUserId($target->getId())
-                ->setAction('owner.changed')
-                ->setDetail(json_encode(['from' => $previous?->getId()], JSON_THROW_ON_ERROR))
-                ->setTime(new DateTimeImmutable())
-                ->save($con);
+            $this->mark($target, $actor, $previous, $con);
             if ((int) $previous?->getId() === (int) $actor->getId()) {
                 $this->stepDown($actor, (int) $administrator->getId(), $con);
             }
@@ -129,6 +138,59 @@ final class OwnerService
         $this->notify($actor, $owner, $previous);
 
         return $owner;
+    }
+
+    /**
+     * Makes a church's only login the Owner, on roles only, when it is an administrator. An installer that
+     * writes its own login may set only the old Admin switch, which roles only ignores.
+     * A failure is logged, not thrown: it must not stop a sign-in.
+     */
+    public function claimForOnlyLogin(User $user): void
+    {
+        try {
+            if (!AuthorizationService::hasRoleSchema() || !$this->isOnlyLoginWithoutOwner() || !$this->administersOrHadSwitch($user)) {
+                return;
+            }
+            $con = Propel::getWriteConnection(UserTableMap::DATABASE_NAME);
+            $claimed = $con->transaction(function () use ($con, $user): bool {
+                RoleQuery::create()->filterByKind('builtin')->filterByKey('administrator')->lockForUpdate()->findOne($con);
+                if (!$this->isOnlyLoginWithoutOwner($con)) {
+                    return false;
+                }
+                $this->mark($user, $user, null, $con);
+                SystemConfig::setValue('sAuthorizationMode', 'roles-only');
+
+                return true;
+            });
+            if ($claimed) {
+                $user->setIsOwner(true);
+            }
+        } catch (Throwable $e) {
+            LoggerUtils::getAppLogger()->error('The only login was not made the Owner; sign-in continues', ['userId' => $user->getId(), 'exception' => $e]);
+        }
+    }
+
+    private function administersOrHadSwitch(User $user): bool
+    {
+        return $user->isAdmin()
+            || in_array('legacy-administrator', (new AuthorizationService())->legacySwitchRoleKeys($user), true);
+    }
+
+    private function isOnlyLoginWithoutOwner(?ConnectionInterface $con = null): bool
+    {
+        return $this->current($con) === null && UserQuery::create()->count($con) === 1;
+    }
+
+    private function mark(User $owner, User $actor, ?User $previous, ConnectionInterface $con): void
+    {
+        UserQuery::create()->filterByPersonId($owner->getId())->update(['IsOwner' => true], $con);
+        (new RoleAudit())
+            ->setActorUserId($actor->getId())
+            ->setSubjectUserId($owner->getId())
+            ->setAction('owner.changed')
+            ->setDetail(json_encode(['from' => $previous?->getId()], JSON_THROW_ON_ERROR))
+            ->setTime(new DateTimeImmutable())
+            ->save($con);
     }
 
     /**

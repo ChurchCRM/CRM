@@ -27,12 +27,14 @@ class PasswordResetService
             $user->setFailedLogins(0);
             $user->save($connection);
             $connection->commit();
-            $user->createTimeLineNote('password-reset-self');
-
-            return true;
         } catch (\Throwable $error) {
             $connection->rollBack();
             throw $error;
         }
+
+        OwnerService::notifySecurityChange($user, gettext('Your ChurchCRM password has been changed') . '.');
+        $user->createTimeLineNote('password-reset-self');
+
+        return true;
     }
 }

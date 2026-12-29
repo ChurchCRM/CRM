@@ -181,12 +181,7 @@ $(document).ready(() => {
           : null;
     }
     const groupType = $("#import-group-type").val();
-    const resolutions = Object.fromEntries(
-      $("#roster-match-rows select")
-        .toArray()
-        .filter((select) => select.value)
-        .map((select) => [select.dataset.line, select.value]),
-    );
+    const resolutions = { ...rosterResolutions };
 
     const duplicateDecisions = Object.fromEntries(
       $("#duplicate-review-rows select")
@@ -218,10 +213,12 @@ $(document).ready(() => {
     });
   }
 
-  // Start Over or a new upload changes the token, so a preview sent before that never settles.
+  // Start Over, a new upload, or a newer preview supersedes any earlier in-flight preview response.
+  let latestPreviewRequestId = 0;
   function previewRequest(action, reviewUnmatched) {
     const token = $("#mapping-token").val();
-    const isCurrent = () => $("#mapping-token").val() === token;
+    const requestId = ++latestPreviewRequestId;
+    const isCurrent = () => requestId === latestPreviewRequestId && $("#mapping-token").val() === token;
     const preview = $.Deferred();
     importRequest(action, reviewUnmatched)
       .done((data) => isCurrent() && preview.resolve(data))
@@ -229,11 +226,22 @@ $(document).ready(() => {
     return preview.promise();
   }
 
+  let rosterResolutions = {};
+
+  function clearRosterPreviewRows() {
+    for (const select of $("#preview-roster-rows select")) {
+      select.tomselect?.destroy();
+    }
+    $("#preview-roster-rows").empty();
+  }
+
   function clearRosterMatches() {
     for (const select of $("#roster-match-rows select")) {
       select.tomselect?.destroy();
     }
     $("#roster-match-rows").empty();
+    clearRosterPreviewRows();
+    rosterResolutions = {};
   }
 
   function showRosterMatches(unmatched) {
@@ -249,6 +257,13 @@ $(document).ready(() => {
       $row.append($("<td>").append($select));
       $rows.append($row);
       initPersonSelect($select[0], { placeholder: i18next.t("Search by name"), plugins: ["clear_button"] });
+      $select.on("change", () => {
+        if ($select.val()) {
+          rosterResolutions[line] = $select.val();
+        } else {
+          delete rosterResolutions[line];
+        }
+      });
     }
     $("#mapping-card").addClass("d-none");
     $("#roster-match-card").removeClass("d-none");
@@ -432,6 +447,15 @@ $(document).ready(() => {
     $("#preview-unresolved-groups")
       .toggleClass("d-none", unresolved.length === 0)
       .text(i18next.t("Rows with unresolved groups: {{rows}}", { rows: unresolved.join(", ") }));
+    const unresolvedDetails = data.unresolvedDetails ?? [];
+    const $details = $("#preview-unresolved-group-details").empty();
+    for (const { line, group, message } of unresolvedDetails) {
+      const label = group
+        ? i18next.t("Row {{row}} ({{group}}): {{message}}", { row: line, group, message })
+        : i18next.t("Row {{row}}: {{message}}", { row: line, message });
+      $details.append($("<li>").addClass("text-break").text(label));
+    }
+    $details.toggleClass("d-none", unresolvedDetails.length === 0);
     if (isRoster) {
       const $rows = $("#preview-roster-groups").empty();
       for (const group of data.groups) {
@@ -442,6 +466,55 @@ $(document).ready(() => {
         }
         $rows.append($row);
       }
+      clearRosterPreviewRows();
+      const rowPreview = data.rowPreview ?? [];
+      const roleLabels = {
+        Student: () => i18next.t("Student"),
+        Teacher: () => i18next.t("Teacher"),
+        Member: () => i18next.t("Member"),
+      };
+      const statusLabels = {
+        add: () => i18next.t("Add"),
+        skip_existing: () => i18next.t("Already a member"),
+        blocked_teacher: () => i18next.t("Skipped (teacher managed in Ministries)"),
+      };
+      const $detailRows = $("#preview-roster-rows");
+      for (const { line, personId, personName, group, role, status } of rowPreview) {
+        const $row = $("<tr>");
+        $row.append($("<td>").text(line));
+        const $select = $('<select class="form-select form-select-sm">')
+          .attr("data-line", line)
+          .attr("aria-label", i18next.t("Change matched person for row {{row}}", { row: line }))
+          .append($("<option>").val(String(personId)).prop("selected", true).text(personName));
+        $row.append($("<td>").append($select));
+        $row.append($("<td>").addClass("text-break").text(group));
+        $row.append(
+          $("<td>")
+            .addClass("text-break")
+            .text(Object.hasOwn(roleLabels, role) ? roleLabels[role]() : role),
+        );
+        $row.append(
+          $("<td>")
+            .addClass("text-break")
+            .text(Object.hasOwn(statusLabels, status) ? statusLabels[status]() : status),
+        );
+        $detailRows.append($row);
+        initPersonSelect($select[0], { placeholder: i18next.t("Search by name") });
+        $select.on("change", () => {
+          const selected = $select.val();
+          if (!selected) return;
+          rosterResolutions[line] = selected;
+          $("#execute-group-import").prop("disabled", true);
+          previewRequest("preview", true)
+            .done((updated) => showGroupPreview(updated))
+            .fail((xhr) => {
+              $("#execute-group-import").prop("disabled", true);
+              showImportError(xhr);
+            });
+        });
+      }
+      $("#execute-group-import").prop("disabled", false);
+      $("#preview-roster-rows-section").toggleClass("d-none", rowPreview.length === 0);
       $("#preview-unmatched-people")
         .toggleClass("d-none", data.unmatched.length === 0)
         .text(
@@ -483,12 +556,15 @@ $(document).ready(() => {
       .always(() => $button.prop("disabled", false));
   });
   $(".edit-import-mapping").on("click", () => {
+    latestPreviewRequestId++;
     clearRosterMatches();
     $("#duplicate-review-rows").empty();
     $("#group-preview-card, #roster-match-card").addClass("d-none");
     $("#mapping-card").removeClass("d-none");
   });
   $("#edit-roster-matches").on("click", () => {
+    latestPreviewRequestId++;
+    clearRosterPreviewRows();
     $("#group-preview-card").addClass("d-none");
     $("#roster-match-card").removeClass("d-none");
   });

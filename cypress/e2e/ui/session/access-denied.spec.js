@@ -89,11 +89,24 @@ describe("Access Denied Page", () => {
             cy.contains("Add event permission").should("be.visible");
         });
 
-        it("Should display default description for unknown role", () => {
+        it("Shows the role-screen description for a registered permission key", () => {
+            cy.visit("/v2/access-denied?role=communication.log.read");
+            cy.get(".callout-warning").should("be.visible").and("contain.text", "Read other users' email and text logs");
+        });
+
+        it("Shows the permission description for the legacy Email name", () => {
+            cy.visit("/v2/access-denied?role=Email");
+            cy.get(".callout-warning").should("be.visible").and("contain.text", "Email people and groups");
+        });
+
+        it("Omits an unknown role from the page and issue report", () => {
             cy.visit("/v2/access-denied?role=UnknownRole");
             cy.contains("Permission Required").should("be.visible");
-            // Unknown roles should NOT display a callout (security: don't expose invalid role names)
             cy.get(".callout-warning").should("not.exist");
+            cy.get("body").should("not.contain.text", "UnknownRole");
+            cy.get("#errorReportBtn").click();
+            cy.get("#IssueReportModal").should("be.visible");
+            cy.get('input[name="pageName"]').invoke("val").should("match", /\/v2\/access-denied$/);
         });
     });
 

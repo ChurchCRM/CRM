@@ -166,6 +166,50 @@ describe("Giving statement preview counts inactive families", () => {
         cy.get("#modalStatements").should("not.be.empty");
         cy.get("#modalInactive").should("not.be.visible");
     });
+
+    it("makes donor and family scope explicit before preview and agrees across preview, PDF, and CSV", () => {
+        cy.visit(statementsPath);
+        cy.get("#DateStart").invoke("val", "2018-01-01");
+        cy.get("#DateEnd").invoke("val", "2018-12-31");
+
+        // Donor only -> individual donor scope
+        cy.get("#personId option").eq(1).invoke("val").then((donorId) => {
+            cy.get("#personId").select(donorId);
+            cy.get("#givingScopeNotice").should("contain", "All gifts credited to the selected donor");
+
+            // Donor + family -> explicit combined OR scope
+            cy.get("#family option").first().invoke("val").then((familyId) => {
+                cy.get("#family").then(($el) => {
+                    $el[0].tomselect.setValue([familyId]);
+                });
+                cy.get("#givingScopeNotice")
+                    .should("have.class", "alert-warning")
+                    .and("contain", "combined OR filter");
+
+                cy.intercept("POST", "**/giving-statements/preview").as("preview");
+                cy.get("#previewReport").click();
+                cy.wait("@preview").then(({ response }) => {
+                    const previewBody = response.body;
+                    expect(previewBody.gifts).to.be.greaterThan(0);
+                    const expectedCsvRows = previewBody.csvAllocations ?? previewBody.allocations;
+
+                    cy.get("#modalScope")
+                        .should("be.visible")
+                        .and("have.class", "alert-warning")
+                        .and("contain", "combined OR filter");
+
+                    const query = `DateStart=2018-01-01&DateEnd=2018-12-31&datetype=Payment&personId=${donorId}&family=${familyId}`;
+                    requestBinary(`${statementsPath}/download?output=pdf&${query}`).then(expectPdf);
+                    cy.request(`${statementsPath}/download?output=csv&${query}`).then((csvRes) => {
+                        expect(csvRes.status).to.eq(200);
+                        expect(csvRes.headers["content-type"]).to.include("text/csv");
+                        const dataRows = csvRes.body.trim().split("\n").slice(1).filter(Boolean);
+                        expect(dataRows.length).to.eq(expectedCsvRows);
+                    });
+                });
+            });
+        });
+    });
 });
 
 describe("Canadian statement review form", () => {

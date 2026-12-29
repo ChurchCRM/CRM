@@ -193,7 +193,7 @@ describe("Giving statements follow the statement period, not only the fiscal yea
             setConfig("iFYMonth", 7);
             setConfig("sGivingStatementPeriod", "calendar");
 
-            cy.signInAsMember(100);
+            cy.signInAsMember(99);
             cy.visit("/portal/giving");
             cy.get('#history-year option[value="2018"]').should("have.text", "2018");
             cy.get('#history-year option[value="2017"]').should("have.text", "2017");
@@ -236,7 +236,7 @@ describe("Giving statements follow the statement period, not only the fiscal yea
                 expect(text).to.include("July 01 2016 through June 30 2017");
             });
 
-            cy.signInAsMember(100);
+            cy.signInAsMember(99);
             cy.visit("/portal/giving");
             cy.get('#history-year option[value="2018"]').should("have.text", "2017/18");
             cy.get('#history-year option[value="2017"]').should("have.text", "2016/17");

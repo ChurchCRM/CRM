@@ -250,7 +250,7 @@ final class AuthorizationService
         ]));
     }
 
-    private static function hasRoleSchema(): bool
+    public static function hasRoleSchema(): bool
     {
         return self::$roleSchemaAvailable ??= version_compare(VersionUtils::getDBVersion(), '7.8.8', '>=');
     }

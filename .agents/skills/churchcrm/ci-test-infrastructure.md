@@ -37,6 +37,7 @@ CI databases are throwaway: they run without the features a test never uses and 
 - On `pull_request` events, `selectUiSpecs()` in `scripts/ci/quick-changes.js` narrows the Staff UI and Admin UI groups to the areas in `scripts/ci/ui-area-map.json`. Shared and unmapped paths run the whole UI suite. A new `cypress/e2e/ui*` folder goes in an area or `fullSuiteOnly`, or lint (`ui area map`) fails. A new `src/` folder is unmapped, so it runs everything until it gets an area.
 - When a pull request runs some UI areas, the API group runs only if a changed file matches `apiPaths` in the map, and the setup wizard only if one matches `setupPaths`; `test-summary` names the group it did not run. Its Staff UI and Admin UI groups get one shard per 20 minutes of selected spec time in `cypress/split-timings.json` (1 to 4 Staff, 1 to 2 Admin). A whole-UI-suite run starts every group at full width.
 - The quick and full tiers keep the whole UI suite.
+- A spec that calls a live external service goes in `cypress/e2e/full/` (full tier only). The seed leaves `sGeocoderProviders` blank, so no other spec geocodes.
 
 ## Concurrency budget
 

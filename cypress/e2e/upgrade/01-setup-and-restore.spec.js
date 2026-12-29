@@ -246,6 +246,17 @@ describe('Upgrade via Restore', () => {
                 cy.contains('h1', 'Installation in progress').should('be.visible');
                 cy.get('[role="alert"]').should('contain.text', 'This page will continue on its own.');
                 cy.get('meta[http-equiv="refresh"]').should('have.attr', 'content', '5');
+                cy.get('[role="alert"]').should('not.contain.text', 'Still waiting?');
+
+                // Move the start of the wait back instead of waiting a real minute.
+                cy.getCookie('churchcrm_install_wait').then((cookie) => {
+                    cy.setCookie(cookie.name, String(Number(cookie.value) - 61), { path: cookie.path });
+                });
+                cy.reload();
+                cy.get('[role="alert"]')
+                    .should('contain.text', 'Still waiting?')
+                    .and('contain.text', 'database permissions');
+                cy.get('meta[http-equiv="refresh"]').should('have.attr', 'content', '5');
                 cy.then(restoreVersion);
                 cy.get('input[name=User]', { timeout: 15000 }).should('be.visible');
             });

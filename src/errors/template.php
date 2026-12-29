@@ -361,7 +361,7 @@ function standaloneScrubForIssue($text)
  * Markdown body for a prefilled GitHub issue. Pages add their own sections
  * before the server information.
  */
-function buildGitHubIssueBody($title, $customSections = '')
+function buildGitHubIssueBody($title, $customSections = '', $includeServerInfo = true)
 {
     $body = "## $title\n\n";
 
@@ -369,9 +369,11 @@ function buildGitHubIssueBody($title, $customSections = '')
         $body .= $customSections . "\n\n";
     }
 
-    $body .= "### System Information\n\n";
-    foreach (getServerInfo() as $key => $value) {
-        $body .= "- **$key:** `" . str_replace('`', '\\`', (string) $value) . "`\n";
+    if ($includeServerInfo) {
+        $body .= "### System Information\n\n";
+        foreach (getServerInfo() as $key => $value) {
+            $body .= "- **$key:** `" . str_replace('`', '\\`', (string) $value) . "`\n";
+        }
     }
 
     return standaloneScrubForIssue($body);

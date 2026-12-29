@@ -1,12 +1,16 @@
 <?php
 
+use ChurchCRM\data\Countries;
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\Service\Geocoding\CensusGeocoder;
 use ChurchCRM\Service\Geocoding\GeocoderChain;
+use ChurchCRM\Service\Geocoding\PostcodesIoProvider;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Service\GradePromotionService;
 use ChurchCRM\Service\MemberSignInSettingsService;
+use ChurchCRM\Utils\AddressDefaults;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -64,7 +68,7 @@ $app->get('/people', function (Request $request, Response $response): Response {
         'iMapZoom'                             => gettext('Default Map View'),
         'sMapTileUrl'                          => gettext('Map Tile Server'),
         'bHideLatLon'                          => gettext('Hide Latitude/Longitude'),
-        'sGeocoderProviders'                   => gettext('Geocoding services'),
+        'sGeocoderProviders'                   => gettext('Geocoding service'),
         'bSuggestAddressCorrections'           => gettext('Suggest address corrections from geocoding'),
         'sDear'                                => gettext('Greeting'),
         'sConfirmSincerely'                    => gettext('Closing'),
@@ -105,11 +109,23 @@ $app->get('/people', function (Request $request, Response $response): Response {
                 $setting['type'] = 'textarea';
             }
             if ($setting['name'] === GeocoderChain::CONFIG_KEY) {
-                $setting['type'] = 'multiselect';
-                $setting['choices'] = array_map(
-                    static fn (string $name): array => ['value' => $name, 'label' => $name],
-                    GeocoderChain::availableProviderNames(),
-                );
+                $setting['type'] = 'ranking';
+                $setting['choices'] = [
+                    ['value' => '', 'label' => gettext('None (geocoding off)')],
+                    ['value' => 'Nominatim', 'label' => gettext('Nominatim (worldwide)')],
+                ];
+                // A country's own service is offered there, or elsewhere only while it is the saved choice.
+                $country = Countries::toISO(AddressDefaults::country());
+                $saved = trim(SystemConfig::getValue(GeocoderChain::CONFIG_KEY));
+                $national = [
+                    ['US', CensusGeocoder::NAME, gettext('US Census (United States), Nominatim as backup')],
+                    ['GB', PostcodesIoProvider::NAME, gettext('Postcodes.io (United Kingdom), Nominatim as backup')],
+                ];
+                foreach ($national as [$iso, $provider, $label]) {
+                    if (in_array($country, ['', $iso], true) || str_starts_with($saved, $provider)) {
+                        $setting['choices'][] = ['value' => $provider . ', Nominatim', 'label' => $label];
+                    }
+                }
             }
             if ($setting['name'] === 'sNewPersonNotificationRecipientIDs') {
                 $ids = array_filter(explode(',', SystemConfig::getValue($setting['name'])), is_numeric(...));

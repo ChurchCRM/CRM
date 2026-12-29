@@ -211,6 +211,8 @@ $memberBlock = static function (int|string $row, array $member, array $memberErr
                 </div>
             </div>
             <?php if (!SystemConfig::getBooleanValue('bHideLatLon')) { ?>
+                <input type="hidden" name="OriginalLatitude" value="<?= InputUtils::escapeAttribute($form['originalLatitude']) ?>">
+                <input type="hidden" name="OriginalLongitude" value="<?= InputUtils::escapeAttribute($form['originalLongitude']) ?>">
                 <div class="row">
                     <?php foreach ([['Latitude', gettext('Latitude'), $form['latitude']], ['Longitude', gettext('Longitude'), $form['longitude']]] as [$coordinateField, $coordinateLabel, $coordinate]) { ?>
                         <div class="mb-3 col-12 col-sm-6 col-md-3">
