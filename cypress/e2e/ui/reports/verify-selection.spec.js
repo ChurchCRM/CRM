@@ -37,11 +37,35 @@ describe("Verify family data group and cart selection (#14680)", () => {
       }).then((searchResp) => {
         expect(searchResp.status).to.eq(200);
         const matches = Array.isArray(searchResp.body) ? searchResp.body : [];
-        const person = matches.find(
-          (entry) => Number(entry.famId ?? entry.familyId ?? entry.FamId) === Number(selectedFamily.id)
-        ) || matches[0];
-        expect(person, "expected at least one person for selected family").to.exist;
-        selectedPersonId = person.id || person.Id;
+        const candidateIds = matches
+          .map((entry) => Number(entry.objid))
+          .filter((id) => Number.isInteger(id) && id > 0);
+        expect(candidateIds.length, "expected person search matches with objid").to.be.greaterThan(0);
+
+        const findMatchingPerson = (index) => {
+          if (index >= candidateIds.length) {
+            throw new Error(`No person found belonging to family ${selectedFamily.id}`);
+          }
+          const candidateId = candidateIds[index];
+          return cy
+            .request({
+              url: `/api/person/${candidateId}`,
+              headers: { Accept: "application/json" },
+            })
+            .then((personResp) => {
+              expect(personResp.status).to.eq(200);
+              const famId = Number(
+                personResp.body.FamId ?? personResp.body.famId ?? personResp.body.familyId
+              );
+              if (famId === Number(selectedFamily.id)) {
+                selectedPersonId = candidateId;
+                return;
+              }
+              return findMatchingPerson(index + 1);
+            });
+        };
+
+        return findMatchingPerson(0);
 
         // Create a deterministic test group
         cy.request({
