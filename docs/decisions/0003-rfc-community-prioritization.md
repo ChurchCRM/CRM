@@ -38,7 +38,7 @@ Title:  <The church outcome, plain words>
 Body:   Why: the problem, in two or three sentences
         What we are considering: the outcome, in a few bullets
         We would like to hear: two or three focused questions
-        Status: Proposed | Design approved, unscheduled | Seeking contributor | Planned | Shipped | Deferred
+        Status: Proposed | Design approved, unscheduled | Seeking contributor | Planned | Building | Shipped | Deferred
         Details: link to the canonical issue
         A reaction or comment helps us see demand. Maintainers decide the design and the schedule.
 ```
@@ -51,7 +51,7 @@ Body:   What it decides, in two sentences
         What feedback we want: the open questions
         Review it in: link to the PR (line-level feedback goes there)
         Church-facing context: link to the feature issue, if any
-        Status: Proposed | Accepted | Rejected
+        Status: Proposed | Accepted | Building | Shipped | Rejected
 ```
 
 Update the post's status when the PR or issue changes, and add the release link when it ships.
@@ -72,7 +72,12 @@ Update the post's status when the PR or issue changes, and add the release link 
 | Design accepted, unscheduled | No |
 | Seeking contributor | Not by default |
 | Planned (explicit scheduling decision, owned implementation issues) | Yes, on those issues only |
+| Building (implementation started, not yet released) | On implementation issues, once scheduled |
 | Shipped, deferred or declined | Resolve the issue |
+
+The state shows in three places: the RFC's `Status:` line, its Discussion post and its [#10550](https://github.com/ChurchCRM/CRM/issues/10550) entry. All three change when implementation starts and again at release. The PR that starts implementation updates the `Status:` line.
+
+An RFC is a record: it stays in `docs/decisions/` after it ships.
 
 An accepted design can stay unscheduled. The RFC holds the decision; the Discussion and the index link to it. Certify `good first issue` only under the [issue-readiness guide](../contributing/issue-readiness.md).
 
