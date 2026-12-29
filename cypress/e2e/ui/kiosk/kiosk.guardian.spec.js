@@ -37,15 +37,10 @@ describe("Kiosk guardian pickup flag (#8850)", () => {
         if (groupId) {
             cy.request({ method: "DELETE", url: `/api/groups/${groupId}`, failOnStatusCode: false });
         }
-        if (familyId) {
-            cy.request({ method: "DELETE", url: `/api/families/${familyId}`, failOnStatusCode: false });
-        }
-        if (otherFamilyId) {
-            cy.request({ method: "DELETE", url: `/api/families/${otherFamilyId}`, failOnStatusCode: false });
-        }
         api("GET", `/api/persons/search/${familyName}`, null, 200).then(({ body }) => {
             cy.cleanupImportedPeople(body.map(({ objid }) => objid));
         });
+        cy.cleanupFamilies([familyId, otherFamilyId]);
     });
 
     it("saves guardian flags from family and person editors and sorts guardians first in kiosk picker", () => {
