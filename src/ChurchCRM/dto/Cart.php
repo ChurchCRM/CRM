@@ -246,7 +246,7 @@ class Cart
                     // Skip missing or already-in-a-family persons (fixes B3)
                     continue;
                 }
-                $person->setFamId($familyId)->setFmrId((int) $roleId)->save($con);
+                $person->setFamId($familyId)->setFmrId((int) $roleId)->setIsGuardian(false)->save($con);
                 $assigned++;
             }
             if ($ownTransaction) {

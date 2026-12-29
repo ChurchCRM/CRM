@@ -157,7 +157,7 @@ function familyEditorBlankMember(int $roleId = 0): array
     return [
         'personId' => 0, 'firstName' => '', 'middleName' => '', 'lastName' => '', 'suffix' => '',
         'gender' => null, 'roleId' => $roleId, 'birthMonth' => 0, 'birthDay' => 0, 'birthYear' => null,
-        'classificationId' => 0, 'gradeId' => null, 'deceased' => false, 'isGuardian' => false,
+        'classificationId' => 0, 'gradeId' => null, 'deceased' => false, 'isGuardian' => false, 'isGuardianOriginal' => false,
     ];
 }
 
@@ -221,6 +221,9 @@ function familyEditor(Request $request, Response $response, array $args): Respon
                 'classificationId' => InputUtils::filterInt($body['Classification' . $row] ?? 0),
                 'gradeId' => GradeService::resolve($body['Grade' . $row] ?? null),
                 'isGuardian' => isset($body['IsGuardian' . $row]),
+                'isGuardianOriginal' => array_key_exists('IsGuardianOriginal' . $row, $body)
+                    ? ($body['IsGuardianOriginal' . $row] === '1')
+                    : null,
             ];
         }
 
@@ -320,6 +323,7 @@ function familyEditor(Request $request, Response $response, array $args): Respon
                     'gradeId' => GradeService::resolve($member->getGradeId()),
                     'deceased' => $member->isDeceased(),
                     'isGuardian' => (bool) $member->getIsGuardian(),
+                    'isGuardianOriginal' => (bool) $member->getIsGuardian(),
                 ];
             }
             $customValues = $customFieldService->getFamilyValues($familyId);

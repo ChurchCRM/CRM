@@ -157,6 +157,7 @@ $gender = (int) $form['gender'];
                 </div>
                 <div class="mb-3 col-12">
                     <div class="form-check">
+                        <input type="hidden" name="IsGuardianOriginal" value="<?= !empty($form['isGuardianOriginal']) ? '1' : '0' ?>">
                         <input type="checkbox" class="form-check-input" id="IsGuardian" name="IsGuardian" value="1"<?= !empty($form['isGuardian']) ? ' checked' : '' ?>>
                         <label class="form-check-label" for="IsGuardian"><?= gettext('Pre-approved guardian (highlighted at kiosk check-out)') ?></label>
                     </div>

@@ -112,6 +112,7 @@ $memberBlock = static function (int|string $row, array $member, array $memberErr
                 </div>
                 <div class="col-12 col-sm-6 col-xl-2 d-flex align-items-end">
                     <div class="form-check mb-1">
+                        <input type="hidden" name="IsGuardianOriginal<?= $row ?>" value="<?= !empty($member['isGuardianOriginal']) ? '1' : '0' ?>">
                         <input class="form-check-input" type="checkbox" name="IsGuardian<?= $row ?>" id="IsGuardian<?= $row ?>" value="1"<?= !empty($member['isGuardian']) ? ' checked' : '' ?>>
                         <label class="form-check-label small" for="IsGuardian<?= $row ?>"><?= gettext('Guardian') ?></label>
                     </div>

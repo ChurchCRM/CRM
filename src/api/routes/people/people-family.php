@@ -642,7 +642,7 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
                 } else {
                     // Unlink members from the family
                     foreach ($members as $member) {
-                        $member->setFamId(null);
+                        $member->setFamId(null)->setIsGuardian(false);
                         $member->save($con);
                     }
                 }

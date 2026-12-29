@@ -5,10 +5,12 @@ import { inOwnCookieJar } from "../../../support/cookie-jar";
 describe("Kiosk guardian pickup flag (#8850)", () => {
     const runId = Date.now();
     const familyName = `GuardianFam${runId}`;
+    const otherFamilyName = `GuardianOther${runId}`;
     const groupName = `GuardianClass${runId}`;
     const eventDate = new Date(Date.UTC(2091, 0, 1 + (Math.floor(runId / 1000) % 2500))).toISOString().slice(0, 10);
 
     let familyId = null;
+    let otherFamilyId = null;
     let averyId = null;
     let childId = null;
     let groupId = null;
@@ -37,6 +39,9 @@ describe("Kiosk guardian pickup flag (#8850)", () => {
         }
         if (familyId) {
             cy.request({ method: "DELETE", url: `/api/families/${familyId}`, failOnStatusCode: false });
+        }
+        if (otherFamilyId) {
+            cy.request({ method: "DELETE", url: `/api/families/${otherFamilyId}`, failOnStatusCode: false });
         }
         api("GET", `/api/persons/search/${familyName}`, null, 200).then(({ body }) => {
             cy.cleanupImportedPeople(body.map(({ objid }) => objid));
@@ -152,6 +157,42 @@ describe("Kiosk guardian pickup flag (#8850)", () => {
                     ["Zara", true],
                 ]);
             });
+        });
+
+        // General Groups API must not disclose the guardian flag.
+        cy.then(() => {
+            cy.setupAdminSession({ forceLogin: true });
+            api("POST", `/api/groups/${groupId}/addperson/${averyId}`, {});
+            api("GET", `/api/groups/${groupId}/members`).then(({ body }) => {
+                const averyRow = (body.Person2group2roleP2g2rs || body).find(
+                    (row) => Number(row.PersonId ?? row.Person?.Id) === averyId
+                );
+                expect(averyRow, "Avery in group roster").to.not.be.undefined;
+                expect(averyRow.Person).to.not.have.property("IsGuardian");
+            });
+        });
+
+        // Moving a flagged adult to another family clears guardian approval.
+        cy.then(() => {
+            cy.adminRequestLogin();
+            cy.visit("/people/family/new");
+            cy.get("#FamilyName").type(otherFamilyName);
+            cy.get('button[name="FamilySubmit"]').click();
+            cy.location("pathname").should("match", /\/people\/family\/\d+$/);
+            cy.location("pathname").then((pathname) => {
+                otherFamilyId = Number(pathname.split("/").pop());
+            });
+        });
+
+        cy.then(() => {
+            cy.adminRequestLogin();
+            cy.visit(`/people/person/${averyId}/edit`);
+            cy.get("#familyId").select(String(otherFamilyId));
+            cy.get('button[name="PersonSubmit"]').click();
+            cy.location("pathname").should("satisfy", (path) => path.endsWith(`/people/view/${averyId}`));
+
+            cy.visit(`/people/person/${averyId}/edit`);
+            cy.get("#IsGuardian").should("not.be.checked");
         });
     });
 });

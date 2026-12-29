@@ -634,6 +634,13 @@ class PersonService
             }
         }
 
+        $isGuardian = !empty($fields['isGuardian']);
+        $isGuardianOriginal = array_key_exists('isGuardianOriginal', $fields)
+            ? !empty($fields['isGuardianOriginal'])
+            : ($isNew ? false : (bool) $person->getIsGuardian());
+        $guardianChanged = $isGuardian !== $isGuardianOriginal;
+        $oldFamilyId = $isNew ? 0 : (int) $person->getFamId();
+
         $birthYear = (int) $fields['birthYear'];
         $person
             ->setTitle($fields['title'])
@@ -660,7 +667,6 @@ class PersonService
             ->setFmrId($familyRoleId)
             ->setClsId((int) $fields['classificationId'])
             ->setGradeId($fields['gradeId'])
-            ->setIsGuardian(!empty($fields['isGuardian']))
             ->setFlags($fields['hideAge'] ? 1 : 0)
             ->setFacebook($fields['facebook'])
             ->setTwitter($fields['twitter'])
@@ -684,7 +690,7 @@ class PersonService
         // The save and the sign-in changes it causes commit together, against the
         // address on record when the row is locked, not when the form was read.
         $emailPolicy = new SignInEmailPolicy();
-        $commitPerson = function () use ($person, $familyId, $isNew, $emailPolicy, $editor, $lockEnvelope, $envelopeToSave, $currentEnvelope, $createFamily, $fields): void {
+        $commitPerson = function () use ($person, $familyId, $isNew, $emailPolicy, $editor, $lockEnvelope, $envelopeToSave, $currentEnvelope, $createFamily, $fields, $isGuardian, $guardianChanged, $oldFamilyId): void {
             $connection = Propel::getWriteConnection(PersonTableMap::DATABASE_NAME);
             $envelopeOriginal = array_key_exists('envelopeOriginal', $fields) ? (int) $fields['envelopeOriginal'] : $currentEnvelope;
             $writesEnvelope = $editor->isFinanceEnabled() && ($isNew ? $envelopeToSave > 0 : $envelopeToSave !== $envelopeOriginal);
@@ -758,6 +764,24 @@ class PersonService
                 $oldEmail = $isNew
                     ? null
                     : (string) PersonQuery::create()->filterById($person->getId())->lockForUpdate()->select(['Email'])->findOne($connection);
+                if ($isNew) {
+                    $person->setIsGuardian($isGuardian);
+                } else {
+                    $lockedGuardianRow = PersonQuery::create()
+                        ->filterById($person->getId())
+                        ->lockForUpdate()
+                        ->select(['FamId', 'IsGuardian'])
+                        ->findOne($connection);
+                    $lockedFamilyId = (int) ($lockedGuardianRow['FamId'] ?? $oldFamilyId);
+                    $targetFamilyId = $familyId > 0 ? $familyId : 0;
+                    if ($lockedFamilyId !== $targetFamilyId) {
+                        $person->setIsGuardian(false);
+                    } elseif ($guardianChanged) {
+                        $person->setIsGuardian($isGuardian);
+                    } else {
+                        $person->setIsGuardian((bool) ($lockedGuardianRow['IsGuardian'] ?? false));
+                    }
+                }
                 $person->save($connection);
                 $person->reload(false, $connection);
                 $emailPolicy->recordChange($person, $oldEmail, EmailChangeChannel::STAFF, $editor);
