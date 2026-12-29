@@ -25,7 +25,7 @@ class RestoreJob extends JobBase
     public array $Messages = [];
     private bool $databaseReplaced = false;
 
-    private bool $waitsForUpgrade = false;
+    private ?LiveSchemaSetAside $upgradeHandoff = null;
 
     private function isIncomingFileFailed(): bool
     {
@@ -174,8 +174,8 @@ class RestoreJob extends JobBase
             $runningVersion = VersionUtils::getInstalledVersion();
             $restoredVersion = $setAside->confirmRestored($runningVersion);
             if (version_compare($restoredVersion, $runningVersion, '<')) {
-                $this->waitsForUpgrade = true;
                 $setAside->keepUntilUpgraded($restoredVersion, $this->sweepsPhotos());
+                $this->upgradeHandoff = $setAside;
             } else {
                 $setAside->discard();
             }
@@ -235,6 +235,7 @@ class RestoreJob extends JobBase
 
 
     // A symlinked file or folder (the persistent disk) keeps its link: the files behind it are replaced.
+    // While the previous database waits on the upgrade, its images are held for a put-back instead of deleted.
     private function replaceImages(string $restored, string $live): void
     {
         $this->removeImageFiles($live);
@@ -249,9 +250,15 @@ class RestoreJob extends JobBase
         foreach (new \FilesystemIterator($dir) as $entry) {
             $path = $entry->getPathname();
             if (is_dir($path)) {
-                $this->removeImageFiles($path);
-            } elseif (is_file($path) && ImageSupportUtils::isAllowedExtension($entry->getExtension()) && !unlink(realpath($path))) {
-                throw new Exception('Restore aborted: could not remove image ' . $entry->getFilename() . '. Check file permissions.');
+                if ($entry->getFilename() !== LiveSchemaSetAside::HELD_FOLDER) {
+                    $this->removeImageFiles($path);
+                }
+            } elseif (is_file($path) && ImageSupportUtils::isAllowedExtension($entry->getExtension())) {
+                if ($this->upgradeHandoff !== null) {
+                    $this->upgradeHandoff->holdImage($path);
+                } elseif (!unlink(realpath($path))) {
+                    throw new Exception('Restore aborted: could not remove image ' . $entry->getFilename() . '. Check file permissions.');
+                }
             }
         }
     }
@@ -264,7 +271,9 @@ class RestoreJob extends JobBase
         foreach (new \FilesystemIterator($source) as $entry) {
             $to = $target . '/' . $entry->getFilename();
             if ($entry->isDir()) {
-                $this->copyImages($entry->getPathname(), $to);
+                if ($entry->getFilename() !== LiveSchemaSetAside::HELD_FOLDER) {
+                    $this->copyImages($entry->getPathname(), $to);
+                }
             } elseif (!copy($entry->getPathname(), $to)) {
                 throw new Exception('Restore aborted: could not write image ' . $entry->getFilename() . '. Check file permissions.');
             }
@@ -491,7 +500,7 @@ class RestoreJob extends JobBase
                     $this->restoreFullBackup();
                     break;
             }
-            if ($this->sweepsPhotos() && !$this->waitsForUpgrade) {
+            if ($this->sweepsPhotos() && $this->upgradeHandoff === null) {
                 PhotoStorageService::removeUnreferencedGuidPhotos();
             }
             $this->postRestoreCleanup();

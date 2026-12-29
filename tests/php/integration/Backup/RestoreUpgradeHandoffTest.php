@@ -35,6 +35,8 @@ $root = sys_get_temp_dir() . '/crm-handoff-' . bin2hex(random_bytes(6));
 mkdir($root . '/mysql', 0700, true);
 mkdir($root . '/scripts');
 mkdir($root . '/Images/Person', 0700, true);
+mkdir($root . '/persistent/Family', 0700, true);
+symlink($root . '/persistent/Family', $root . '/Images/Family');
 mkdir($root . '/dumps');
 symlink(APP_ROOT . '/mysql/install', $root . '/mysql/install');
 symlink(APP_ROOT . '/locale', $root . '/locale');
@@ -61,6 +63,31 @@ $restore = static function (string $file): RestoreJob {
     (new ReflectionMethod(RestoreJob::class, 'restoreSQLBackup'))->invoke($job, $file);
 
     return $job;
+};
+$restoreArchive = static function (string $file): void {
+    VersionUtils::resetCache();
+    $job = (new ReflectionClass(RestoreJob::class))->newInstanceWithoutConstructor();
+    (new ReflectionProperty(RestoreJob::class, 'BackupType'))->setValue($job, (string) BackupType::FULL_BACKUP);
+    (fn () => $this->RestoreFile = new SplFileInfo($file))->call($job);
+    (new ReflectionMethod(RestoreJob::class, 'restoreFullBackup'))->invoke($job);
+};
+$images = static function () use ($root): array {
+    $found = [];
+    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator("$root/Images", FilesystemIterator::SKIP_DOTS | FilesystemIterator::FOLLOW_SYMLINKS));
+    foreach ($files as $entry) {
+        $found[substr($entry->getPathname(), strlen("$root/Images/"))] = file_get_contents($entry->getPathname());
+    }
+    ksort($found);
+
+    return $found;
+};
+$png = static function (int $red): string {
+    $image = imagecreatetruecolor(1, 1);
+    imagefill($image, 0, 0, imagecolorallocate($image, $red, 0, 0));
+    ob_start();
+    imagepng($image);
+
+    return (string) ob_get_clean();
 };
 $families = static fn ($db): array => $db->query('SELECT fam_Name FROM family_fam ORDER BY fam_ID')->fetchAll(PDO::FETCH_COLUMN);
 $setAsideNames = static fn ($db): array => array_values(array_filter(
@@ -163,6 +190,49 @@ try {
     Assert::true($recover());
     Assert::false(is_file($photo), 'The kept restore removes the photos its people do not use');
 
+    // A full archive from an older version holds the live images, logos and the linked photo folder's
+    // files included, until its upgrade is done: a failed upgrade puts them back with the previous data.
+    $startOver();
+    $kept = '3c2b1a90-1d4e-4f6a-8b7c-9d0e1f2a3b4c';
+    $added = '5e4d3c2b-1a09-4f8e-9d7c-6b5a4f3e2d1c';
+    $archiveOnly = '7a6b5c4d-3e2f-4a1b-8c9d-0e1f2a3b4c5d';
+    $db->exec("UPDATE family_fam SET fam_Guid = '$kept' WHERE fam_ID = 10");
+    $db->exec("INSERT INTO family_fam (fam_ID, fam_Name, fam_DateEntered, fam_Guid) VALUES (11, 'Added', NOW(), '$added')");
+    $admin->exec("UPDATE `$older`.family_fam SET fam_Guid = '$kept' WHERE fam_ID = 10");
+    $admin->exec("INSERT INTO `$older`.family_fam (fam_ID, fam_Name, fam_DateEntered, fam_Guid) VALUES (12, 'Archive only', NOW(), '$archiveOnly')");
+    BackupJob::dumpDatabase($dsn . ';dbname=' . $older, $user, $password, "$root/dumps/older-photos.sql");
+    $live = ["Family/$kept.png" => $png(10), "Family/$added.png" => $png(20), 'church-logo.png' => $png(30)];
+    $archived = ["Family/$kept.png" => $png(40), "Family/$archiveOnly.png" => $png(50), 'church-logo.png' => $png(60)];
+    foreach ($live as $name => $bytes) {
+        file_put_contents("$root/Images/$name", $bytes);
+    }
+    $archive = new PharData("$root/dumps/older-full.tar");
+    $archive->addFile("$root/dumps/older-photos.sql", 'ChurchCRM-Database.sql');
+    foreach ($archived as $name => $bytes) {
+        $archive->addFromString("Images/$name", $bytes);
+    }
+    $secondFails();
+    $restoreArchive("$root/dumps/older-full.tar");
+    Assert::same(['Restored', 'Archive only'], $families($db));
+    foreach ($archived as $name => $bytes) {
+        Assert::same($bytes, $images()[$name], "$name comes from the archive while the upgrade runs");
+    }
+    Assert::false(UpgradeService::upgradeDatabaseVersion(true));
+    Assert::exception(static fn () => UpgradeService::upgradeDatabaseVersion(true), SQLImportException::class);
+    Assert::true(LiveSchemaSetAside::putBackFailedUpgrade());
+    Assert::same(['Previous', 'Added'], $families($db));
+    Assert::same($live, $images(), 'The previous images are back, and the archive-only photo is gone');
+    Assert::true(is_link("$root/Images/Family"));
+
+    $secondSucceeds();
+    $restoreArchive("$root/dumps/older-full.tar");
+    Assert::false(UpgradeService::upgradeDatabaseVersion(true));
+    Assert::true(UpgradeService::upgradeDatabaseVersion(true));
+    Assert::true($recover());
+    Assert::same(['Restored', 'Archive only'], $families($db));
+    Assert::same($archived, $images(), 'The kept restore drops the held images');
+    Assert::true(is_link("$root/Images/Family"));
+
     // Real ChurchInfo and ChurchCRM backups still upgrade, one file per page load, and are kept at the end.
     SystemURLs::init('', [], APP_ROOT);
     VersionUtils::resetCache();
@@ -221,14 +291,9 @@ try {
     Propel::getServiceContainer()->closeConnections();
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");
     $admin->exec("DROP DATABASE IF EXISTS `$older`");
-    foreach (['mysql/install', 'locale', 'vendor'] as $link) {
-        unlink("$root/$link");
+    // Links are removed, never followed: three of them point into the app.
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST) as $entry) {
+        $entry->isLink() || $entry->isFile() ? unlink($entry->getPathname()) : rmdir($entry->getPathname());
     }
-    foreach (glob("$root/{scripts,dumps,mysql,Images/Person}/*", GLOB_BRACE) as $file) {
-        unlink($file);
-    }
-    array_map('unlink', array_filter([$root . '/composer.json'], 'is_file'));
-    foreach (['Images/Person', 'Images', 'scripts', 'dumps', 'mysql', ''] as $folder) {
-        rmdir("$root/$folder");
-    }
+    rmdir($root);
 }

@@ -42,6 +42,8 @@ final class LiveSchemaSetAside
     private const string READY = 'ready';
     private const string UPGRADING = 'upgrading';
     private const string SWEEP_PHOTOS = 'sweep_photos';
+    private const string HELD_IMAGE = 'held_image';
+    public const string HELD_FOLDER = '.crmrb_held';
     private const string COMMITTED = 'committed';
     private const string DEFAULTS = 'database';
     // A rollback reads a trigger's text in UTF-8 and sends it back in the character set it was created with.
@@ -244,6 +246,23 @@ final class LiveSchemaSetAside
     }
 
     /**
+     * Move a live image into a held folder beside it, so a put-back can return it. A symlinked
+     * file is held behind its link, on the disk it lives on.
+     */
+    public function holdImage(string $path): void
+    {
+        $original = realpath($path) ?: $path;
+        $folder = dirname($original) . '/' . self::HELD_FOLDER;
+        if (!is_dir($folder) && !mkdir($folder, 0755) && !is_dir($folder)) {
+            throw new \RuntimeException('Could not create the held image folder');
+        }
+        $this->connection->prepare('INSERT INTO ' . self::quote(self::STATE) . ' (`kind`, `tbl`, `name`, `definition`) VALUES (?, \'\', \'\', ?)')->execute([self::HELD_IMAGE, $original]);
+        if (!rename($original, $folder . '/' . basename($original))) {
+            throw new \RuntimeException('Could not hold image ' . basename($original));
+        }
+    }
+
+    /**
      * Keep the restored database: mark the record committed, then drop the recorded copies.
      */
     public function discard(): void
@@ -317,6 +336,7 @@ final class LiveSchemaSetAside
                 )));
             }
             $putDefaultsBack();
+            $this->putBackHeldImages(array_column(array_filter($rows, static fn (array $row): bool => $row['kind'] === self::HELD_IMAGE), 'definition'));
             $this->connection->exec('DROP TABLE ' . self::quote(self::STATE));
         } finally {
             $this->connection->exec('SET FOREIGN_KEY_CHECKS = 1');
@@ -405,11 +425,49 @@ final class LiveSchemaSetAside
             } finally {
                 $this->connection->exec('SET FOREIGN_KEY_CHECKS = 1');
             }
+            foreach (array_column($this->stateRows([self::HELD_IMAGE]), 'definition') as $original) {
+                $held = self::heldPath($original);
+                if (is_file($held) && !unlink($held)) {
+                    throw new \RuntimeException('Could not delete held image ' . basename($original));
+                }
+                @rmdir(dirname($held));
+            }
             $this->connection->exec('DROP TABLE ' . self::quote(self::STATE));
         } catch (\Throwable $e) {
             // The restore is kept; the next page load drops what is left.
             LoggerUtils::getAppLogger()->warning('Could not drop the set-aside schema yet', ['exception' => $e]);
         }
+    }
+
+    private static function heldPath(string $original): string
+    {
+        return dirname($original) . '/' . self::HELD_FOLDER . '/' . basename($original);
+    }
+
+    /**
+     * Return held images over the restored ones, then remove the restored photos the previous data does not use.
+     *
+     * @param string[] $originals
+     */
+    private function putBackHeldImages(array $originals): void
+    {
+        if ($originals === []) {
+            return;
+        }
+        foreach ($originals as $original) {
+            $held = self::heldPath($original);
+            if (!is_file($held)) {
+                continue;
+            }
+            if (is_file($original) && !unlink($original)) {
+                throw new \RuntimeException('Could not remove restored image ' . basename($original));
+            }
+            if (!rename($held, $original)) {
+                throw new \RuntimeException('Could not put back image ' . basename($original));
+            }
+            @rmdir(dirname($held));
+        }
+        PhotoStorageService::removeUnreferencedGuidPhotos();
     }
 
     /**
