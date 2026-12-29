@@ -93,10 +93,9 @@ try {
 
     $batches = new ImportBatchService();
     $users = new UserService();
-    $perms = array_fill_keys(['addRecords', 'editRecords', 'deleteRecords', 'manageGroups', 'finance', 'manageFundraisers', 'manageMinistries', 'manageMyMinistries', 'notes', 'admin', 'addEvent'], 0);
     $review = static fn (int $batchId): array => $on($first, static fn (): array => $batches->verification($batchId));
     $remove = static fn (ConnectionInterface $connection, int $batchId, string $confirmation) => $on($connection, static fn () => $batches->remove($batchId, $confirmation));
-    $createUser = static fn (ConnectionInterface $connection, int $personId, string $userName) => $on($connection, static fn () => $users->createUser($personId, $perms, $userName, false));
+    $createUser = static fn (ConnectionInterface $connection, int $personId, string $userName) => $on($connection, static fn () => $users->createUser($personId, $userName, false));
     $count = static fn (string $sql): int => (int) $db->query("SELECT COUNT(*) FROM $sql")->fetchColumn();
     $logins = static fn (array $review): array => array_column($review['attached']['logins'], 'userName');
 
