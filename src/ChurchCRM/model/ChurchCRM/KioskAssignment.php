@@ -108,7 +108,7 @@ class KioskAssignment extends BaseKioskAssignment
                     ->select(['PersonId'])
                     ->find()
                     ->toArray();
-                $groupMemberIds = array_merge($groupMemberIds, array_map('intval', $memberIds));
+                $groupMemberIds = array_merge($groupMemberIds, array_map(intval(...), $memberIds));
             }
             $groupMemberIds = array_unique($groupMemberIds);
         }
@@ -121,7 +121,7 @@ class KioskAssignment extends BaseKioskAssignment
             ->filterByCheckinDate(null, Criteria::NOT_EQUAL)
             ->joinWithPerson();
 
-        if (!empty($groupMemberIds)) {
+        if ($groupMemberIds !== []) {
             $query->filterByPersonId($groupMemberIds, Criteria::NOT_IN);
         }
 

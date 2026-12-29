@@ -254,6 +254,8 @@ interface CRMGroupsNamespace {
  */
 interface CRMPluginDefaults {
   dataTable?: Record<string, unknown>;
+  /** The same defaults for tables that list people: no export buttons unless the login may export people lists. */
+  peopleDataTable?: Record<string, unknown>;
   [key: string]: unknown;
 }
 

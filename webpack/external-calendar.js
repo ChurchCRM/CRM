@@ -2,12 +2,10 @@
 // temporal-polyfill must come first: it sets globalThis.Temporal, which FC reads at module load.
 import "temporal-polyfill/global";
 import { Calendar } from "fullcalendar/all";
-import formaTheme from "fullcalendar/themes/forma";
 import "fullcalendar/skeleton.css";
-import "fullcalendar/themes/forma/theme.css";
-import "fullcalendar/themes/forma/palettes/blue.css";
 import { applyFcLocale } from "./common/fc-locale";
 import { calendarPrintSettings, strictMonthOptions } from "./common/fc-strict-month";
+import { calendarView, readOnlyToolbar, resolveFcTheme } from "./common/fc-theme";
 
 document.addEventListener("DOMContentLoaded", () => {
   // Server-side data is passed via window.CRM.externalCalendarArgs set by calendar.php.
@@ -20,14 +18,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const printSettings = calendarPrintSettings(grid, args);
     window.CRM.fullcalendar = new Calendar(grid, {
       ...printSettings.callbacks,
-      plugins: [formaTheme],
+      plugins: [resolveFcTheme(args.theme)],
       ...strictMonthOptions(args.strictMonth),
-      headerToolbar: {
-        start: "prev,next today",
-        center: "title",
-        end: "dayGridMonth,timeGridWeek,timeGridDay,listMonth",
-      },
-      height: 600,
+      initialView: calendarView(args),
+      ...readOnlyToolbar(),
+      height: "auto",
       selectable: false,
       editable: false,
       selectMirror: true,

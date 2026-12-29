@@ -76,9 +76,9 @@ class EventService
     /**
      * Fallback start time when neither the caller nor the event type supplies one.
      */
-    private const DEFAULT_START_TIME = '09:00:00';
+    private const string DEFAULT_START_TIME = '09:00:00';
 
-    private RecurrenceDateGenerator $recurrenceDateGenerator;
+    private readonly RecurrenceDateGenerator $recurrenceDateGenerator;
 
     public function __construct(?RecurrenceDateGenerator $recurrenceDateGenerator = null)
     {
@@ -130,7 +130,7 @@ class EventService
      * editable after creation. See the class docblock for the title / time /
      * recurrence / idempotency / cap rules, which are identical for every caller.
      *
-     * @param array $data Same shape as createRepeatEvents()
+     * @param array<string, mixed> $data Same shape as createRepeatEvents()
      *
      * @return array{events: array<int, array{id: int, title: string, date: string}>, skipped: int}
      *
@@ -151,7 +151,7 @@ class EventService
             $rangeEnd = new \DateTime($data['rangeEnd'] ?? '');
             $rangeEnd->setTime(23, 59, 59);
         } catch (\Throwable $e) {
-            throw new \InvalidArgumentException(gettext('Invalid date format for rangeStart or rangeEnd'));
+            throw new \InvalidArgumentException(gettext('Invalid date format for rangeStart or rangeEnd'), previous: $e);
         }
 
         if ($rangeStart > $rangeEnd) {
@@ -359,6 +359,7 @@ class EventService
      * Checked place, room and link from request input. Keys the input leaves out stay out.
      * A place must be active unless the event already uses it.
      *
+     * @param array<string, mixed> $input
      * @return array{LocationId?: ?int, Room?: ?string, URL?: ?string}
      *
      * @throws InvalidArgumentException
@@ -495,7 +496,7 @@ class EventService
      */
     public function deleteImpact(array $ids): array
     {
-        $ids = array_values(array_unique(array_filter(array_map('intval', $ids), static fn (int $id): bool => $id > 0)));
+        $ids = array_values(array_unique(array_filter(array_map(intval(...), $ids), static fn (int $id): bool => $id > 0)));
         $events = [];
         $attendanceTotal = 0;
         $refusedCount = 0;
@@ -531,7 +532,7 @@ class EventService
      */
     public function deleteEvents(array $ids, string $actorName): int
     {
-        $ids = array_values(array_unique(array_filter(array_map('intval', $ids), static fn (int $id): bool => $id > 0)));
+        $ids = array_values(array_unique(array_filter(array_map(intval(...), $ids), static fn (int $id): bool => $id > 0)));
         sort($ids);
         if ($ids === []) {
             return 0;
@@ -617,6 +618,7 @@ class EventService
      * comes from the event type, the event type must be complete — silently
      * defaulting a mis-configured type to "Sundays" would create the wrong events.
      *
+     * @param array<string, mixed> $data
      * @return array{0: string, 1: string|null, 2: int|null, 3: string|null, 4: int|null} recurType, dow, dom, doy, wom
      *
      * @throws \InvalidArgumentException when the event type's recurrence is incomplete
@@ -741,6 +743,8 @@ class EventService
 
     /**
      * Caller start time, else the event type's default, else 09:00.
+     *
+     * @param array<string, mixed> $data
      */
     private function resolveStartTime(array $data, EventType $type): string
     {
@@ -765,6 +769,7 @@ class EventService
     /**
      * Caller end time, else one hour after the start time.
      *
+     * @param array<string, mixed> $data
      * @return array{0: string, 1: bool} the HH:MM:SS end time, and whether it
      *                                   falls on the day after the occurrence date
      */

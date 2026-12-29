@@ -93,7 +93,8 @@ function hasUnavailableSelection(form: HTMLFormElement, options: Record<string, 
 
 function apply(form: HTMLFormElement, options: Record<string, Value>): void {
   for (const control of controls(form)) {
-    const value = options[fieldName(control)] ?? (control.dataset.presetField ? "" : undefined);
+    const fallback = control.dataset.presetDefault ?? (control.dataset.presetField ? "" : undefined);
+    const value = options[fieldName(control)] ?? fallback;
     if (value === undefined) {
       continue;
     }

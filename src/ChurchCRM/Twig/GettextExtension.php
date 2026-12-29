@@ -13,6 +13,9 @@ use Twig\TwigFunction;
  */
 class GettextExtension extends AbstractExtension
 {
+    /**
+     * @return TwigFunction[]
+     */
     public function getFunctions(): array
     {
         return [

@@ -20,7 +20,7 @@ class MICRUtils
         $firstChar = mb_substr($micr, 0, 1);
         if ($firstChar === 'o') {
             return $this->CHECKNO_FIRST;
-        } elseif ($firstChar == 't') {
+        } elseif ($firstChar === 't') {
             $firstSmallO = strpos($micr, 'o');
             $secondSmallO = strrpos($micr, 'o');
             if ($firstSmallO === false) {
@@ -89,15 +89,15 @@ class MICRUtils
     {
         $formatID = $this->identifyFormat($micr);
 
-        if ($formatID == $this->CHECKNO_FIRST) {
+        if ($formatID === $this->CHECKNO_FIRST) {
             $firstSmallT = strpos($micr, 't');
 
             return mb_substr($micr, $firstSmallT, strlen($micr) - $firstSmallT);
-        } elseif ($formatID == $this->ROUTE_FIRST1) {
+        } elseif ($formatID === $this->ROUTE_FIRST1) {
             $firstSmallO = strpos($micr, 'o');
 
             return mb_substr($micr, 0, $firstSmallO);
-        } elseif ($formatID == $this->ROUTE_FIRST2) {
+        } elseif ($formatID === $this->ROUTE_FIRST2) {
             // t000000000t0000o0000000000000o ROUTE_FIRST2
             // check number is in the middle, strip it out for family matching
             $routeNo = mb_substr($micr, 0, 10);
@@ -113,16 +113,16 @@ class MICRUtils
     public function findCheckNo(string $micr): string
     {
         $formatID = $this->identifyFormat($micr);
-        if ($formatID == $this->CHECKNO_FIRST) {
+        if ($formatID === $this->CHECKNO_FIRST) {
             $micrWithoutFirstO = mb_substr($micr, 1, strlen($micr) - 1);
             $secondSmallO = strpos($micrWithoutFirstO, 'o');
 
             return mb_substr($micrWithoutFirstO, 0, $secondSmallO);
-        } elseif ($formatID == $this->ROUTE_FIRST1) {
+        } elseif ($formatID === $this->ROUTE_FIRST1) {
             $firstSmallO = strpos($micr, 'o');
 
             return mb_substr($micr, $firstSmallO + 1, strlen($micr) - $firstSmallO - 1);
-        } elseif ($formatID == $this->ROUTE_FIRST2) {
+        } elseif ($formatID === $this->ROUTE_FIRST2) {
             $secondSmallt = strrpos($micr, 't');
             $firstSmallO = strpos($micr, 'o');
 

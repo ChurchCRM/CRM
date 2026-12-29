@@ -1,4 +1,4 @@
-const allow = ["church-admin", "staff-all-but-admin", "office-staff"];
+const allow = ["church-admin", "core-administrator", "staff-all-but-admin", "office-staff"];
 const deny = ["finance-only", "finance-no-fundraisers", "groups-only", "notes-only-staff", "zero-permission-staff"];
 
 const row = (id, url) => ({
@@ -20,9 +20,9 @@ export const PEOPLE_GATES = [
 // Per-route record gates. A refused call stops in the middleware, so every refusal is safe to
 // send to a seeded record. A route that mutates is denyOnly: the runner sends it to the refused
 // personas and leaves the allowed ones to the functional specs.
-const editAllow = ["church-admin", "staff-all-but-admin", "office-staff"];
+const editAllow = ["church-admin", "core-administrator", "staff-all-but-admin", "office-staff"];
 const editDeny = ["finance-no-fundraisers", "groups-only", "zero-permission-staff"];
-const deleteAllow = ["church-admin", "staff-all-but-admin", "finance-no-fundraisers"];
+const deleteAllow = ["church-admin", "core-administrator", "staff-all-but-admin", "finance-no-fundraisers"];
 const deleteDeny = ["office-staff", "zero-permission-staff"];
 
 const recordRow = (id, method, url, gate, body = {}) => ({
@@ -67,7 +67,7 @@ export const STATUS_MISMATCH_GATES = [
 ];
 
 // Adding a family is its own gate: Add Records, not Edit Records.
-const addAllow = ["church-admin", "staff-all-but-admin", "office-staff"];
+const addAllow = ["church-admin", "core-administrator", "staff-all-but-admin", "office-staff"];
 const addDeny = ["finance-only", "finance-no-fundraisers", "groups-only", "notes-only-staff", "zero-permission-staff"];
 
 export const FAMILY_CREATE_GATES = [
@@ -125,7 +125,7 @@ export const RECORD_GATES = [
     recordRow("families-verify-email-preview-api", "GET", "/api/families/verify-email-preview", "edit", null),
 ];
 
-const emailAllow = ["church-admin", "staff-all-but-admin", "office-staff"];
+const emailAllow = ["church-admin", "core-administrator", "staff-all-but-admin", "office-staff"];
 const emailDeny = ["finance-no-fundraisers", "groups-only", "zero-permission-staff"];
 
 const emailRow = (id, probe) => ({

@@ -40,17 +40,17 @@ class Photo
     // Heals that copy a file are capped per request, so the first render of a big list after
     // an upgrade cannot run past max_execution_time; the rest keep serving from their legacy
     // names and heal on a later request.
-    private const MAX_HEALS_PER_REQUEST = 50;
+    private const int MAX_HEALS_PER_REQUEST = 50;
 
     private static int $healsThisRequest = 0;
 
     /** @var array<string, array<int, string>> legacy {id}.Ext files with a non-lowercase extension, per photo type */
     private static array $mixedCaseLegacy = [];
 
-    private const GUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i';
+    private const string GUID_PATTERN = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iD';
 
-    private string $photoType;
-    private int $id;
+    private readonly string $photoType;
+    private readonly int $id;
     private ?string $guid;
     private ?string $photoURI = null;
     private ?string $photoContentType = null;
@@ -137,7 +137,7 @@ class Photo
                 'Family' => Family::storeGuidIfMissing($this->id),
                 default => null,
             };
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             return null;
         }
 
@@ -159,7 +159,7 @@ class Photo
                 'Family' => FamilyQuery::create()->filterById($id)->select('Guid')->findOne(),
                 default => null,
             };
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             // A schema from before the GUID columns (mid-upgrade) still finds legacy-named photos.
             return null;
         }
@@ -558,7 +558,7 @@ class Photo
         foreach (@scandir($dir) ?: [] as $entry) {
             $file = $dir . '/' . $entry;
             if (in_array(pathinfo($entry, PATHINFO_FILENAME), $stems, true)
-                && ImageSupportUtils::isAllowedExtension((string) pathinfo($entry, PATHINFO_EXTENSION))
+                && ImageSupportUtils::isAllowedExtension(pathinfo($entry, PATHINFO_EXTENSION))
                 && is_file($file)) {
                 $files[] = $file;
             }
@@ -579,7 +579,7 @@ class Photo
             $extension = pathinfo($this->photoURI, PATHINFO_EXTENSION);
             try {
                 $targetPath = $target->getStoragePath($extension);
-            } catch (\RuntimeException $e) {
+            } catch (\RuntimeException) {
                 return false;
             }
             if (!rename($this->photoURI, $targetPath)) {
@@ -604,7 +604,7 @@ class Photo
         $target = new self($this->photoType, $id);
         try {
             $dest = $target->getStoragePath(pathinfo($this->photoURI, PATHINFO_EXTENSION));
-        } catch (\RuntimeException $e) {
+        } catch (\RuntimeException) {
             return false;
         }
         $backups = [];

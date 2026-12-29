@@ -38,6 +38,7 @@ $app->group('/groups/{groupId:[0-9]+}/formprops', function (RouteCollectorProxy 
  *     @OA\Response(response=403, description="ManageGroup role required"),
  *     @OA\Response(response=404, description="Group not found")
  * )
+ * @param array<string, mixed> $args
  */
 function reorderGroupFormProp(Request $request, Response $response, array $args): Response
 {
@@ -77,8 +78,7 @@ function reorderGroupFormProp(Request $request, Response $response, array $args)
         throw new HttpBadRequestException($request, gettext('Cannot move property in that direction'));
     }
 
-    // groupprop_master has no primary key, so a loaded row cannot save() itself.
-    // A criteria update still addresses the row by grp_ID and prop_ID.
+    // A criteria update addresses the rows by grp_ID and prop_ID.
     // Use a temporary value (-1) to avoid collisions during the swap.
     GroupPropMasterQuery::create()->filterByGrpId($iGroupID)->filterByPropId($swapPropID)->update(['PropId' => -1]);
     GroupPropMasterQuery::create()->filterByGrpId($iGroupID)->filterByPropId($iPropID)->update(['PropId' => $swapPropID]);
@@ -107,6 +107,7 @@ function reorderGroupFormProp(Request $request, Response $response, array $args)
  *     @OA\Response(response=403, description="ManageGroup role required"),
  *     @OA\Response(response=404, description="Group not found")
  * )
+ * @param array<string, mixed> $args
  */
 function deleteGroupFormProp(Request $request, Response $response, array $args): Response
 {

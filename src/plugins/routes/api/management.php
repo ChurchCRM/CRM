@@ -273,7 +273,7 @@ $group->post('/plugins/{pluginId}/settings', function (Request $request, Respons
             }
         }
 
-        if (!empty($failed)) {
+        if ($failed !== []) {
             return SlimUtils::renderJSON($response, [
                 'success' => false,
                 'message' => gettext('Some settings could not be saved'),
@@ -395,7 +395,7 @@ $group->post('/plugins/{pluginId}/reset', function (Request $request, Response $
             }
         }
 
-        if (!empty($failed)) {
+        if ($failed !== []) {
             return SlimUtils::renderJSON($response, [
                 'success' => false,
                 'message' => gettext('Some settings could not be reset'),

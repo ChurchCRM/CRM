@@ -1,6 +1,5 @@
 <?php
 
-use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\Utils\InputUtils;
 
 /**
@@ -13,7 +12,7 @@ use ChurchCRM\Utils\InputUtils;
  * 'activity' (everything except notes, no Notes chip).
  */
 
-$timelineScope = $timelineScope ?? 'all';
+$timelineScope ??= 'all';
 if ($timelineScope !== 'all') {
     $timeline = array_values(array_filter(
         $timeline,
@@ -104,14 +103,8 @@ if (empty($timeline)) { ?>
                                 </div>
                             <?php endif; ?>
                         <?php } else {
-                            // Treat an empty deleteLink/editLink as "no action" — note-type
-                            // items always set these keys, so a redacted private-note
-                            // placeholder (no delete for non-admins) carries deleteLink="".
-                            $hasActions = AuthenticationManager::getCurrentUser()->isNotesEnabled()
-                                && (!empty($item["editLink"]) || !empty($item["deleteLink"]));
-                            $noteId = !empty($item["deleteLink"])
-                                ? str_replace('api-delete-note-', '', $item['deleteLink'])
-                                : null;
+                            $hasActions = !empty($item["editLink"]) || !empty($item["deleteLink"]);
+                            $noteId = $item['noteId'] ?? '';
                         ?>
                             <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
                                 <span class="fw-semibold">
@@ -129,7 +122,7 @@ if (empty($timeline)) { ?>
                                 </div>
                             </div>
                             <?php if (!empty($item['text'])) { ?>
-                                <div class="note-preview text-secondary fs-4" data-note-id="<?= htmlspecialchars((string)$noteId) ?>"><?= $item['text'] ?></div>
+                                <div class="note-preview text-secondary fs-4" data-note-id="<?= htmlspecialchars((string) $noteId) ?>"><?= $item['text'] ?></div>
                             <?php } ?>
                             <?php if ($hasActions || !empty($item['text'])) { ?>
                                 <div class="d-flex align-items-center justify-content-between mt-2">
@@ -138,11 +131,11 @@ if (empty($timeline)) { ?>
                                     </button>
                                     <div class="ms-auto d-flex gap-1">
                                         <?php if ($hasActions) { ?>
-                                            <?php if (!empty($item["editLink"]) && $noteId !== null) { ?>
+                                            <?php if (!empty($item["editLink"])) { ?>
                                                 <button type="button" class="btn btn-sm btn-ghost-secondary py-0 px-2" data-open-note-id="<?= (int) $noteId ?>"><i class="fa-solid fa-pen fa-sm me-1"></i><?= gettext('Edit') ?></button>
                                             <?php } ?>
-                                            <?php if ($noteId !== null) { ?>
-                                                <button type="button" class="btn btn-sm btn-ghost-danger py-0 px-2" data-bs-toggle="modal" data-bs-target="#deleteNoteModal" data-note-id="<?= htmlspecialchars($noteId) ?>">
+                                            <?php if (!empty($item["deleteLink"])) { ?>
+                                                <button type="button" class="btn btn-sm btn-ghost-danger py-0 px-2" data-bs-toggle="modal" data-bs-target="#deleteNoteModal" data-note-id="<?= (int) $noteId ?>">
                                                     <i class="fa-solid fa-trash fa-sm me-1"></i><?= gettext('Delete') ?>
                                                 </button>
                                             <?php } ?>

@@ -2,7 +2,7 @@
 $(() => {
   window.CRM?.onLocalesReady?.(() => {
     $("#familyMismatches, #personMismatches").each((_, table) => {
-      $(table).DataTable({ autoWidth: false, ...window.CRM?.plugin?.dataTable });
+      $(table).DataTable({ autoWidth: false, ...window.CRM?.plugin?.peopleDataTable });
     });
   });
 });

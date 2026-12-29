@@ -96,8 +96,8 @@ $app->get('/', function (Request $request, Response $response): Response {
     // Pass the filtered ID list so the service skips unrelated rows on large installs.
     $service     = new FundRaiserService();
     $allIds      = array_merge(
-        array_map(fn($fr) => (int) $fr->getId(), $activeFundraisers),
-        array_map(fn($fr) => (int) $fr->getId(), $archivedFundraisers)
+        array_map(fn($fr): int => (int) $fr->getId(), $activeFundraisers),
+        array_map(fn($fr): int => (int) $fr->getId(), $archivedFundraisers)
     );
     $summaries   = $service->getListSummaries($allIds);
     $widgetStats = $service->getWidgetStats();
@@ -158,7 +158,7 @@ $app->get('/view/{fundraiserId:[0-9]+}', function (Request $request, Response $r
         }
     }
     $personMap = [];
-    if (!empty($personIds)) {
+    if ($personIds !== []) {
         foreach (PersonQuery::create()->findPks(array_unique($personIds)) as $person) {
             $personMap[$person->getId()] = $person;
         }
@@ -256,7 +256,7 @@ $app->get('/editor[/{fundraiserId}]', function (Request $request, Response $resp
                 $personIds[] = (int) $item->getBuyerId();
             }
         }
-        if (!empty($personIds)) {
+        if ($personIds !== []) {
             $persons = PersonQuery::create()->findPks(array_unique($personIds));
             foreach ($persons as $person) {
                 $personMap[$person->getId()] = $person;
@@ -315,7 +315,7 @@ $app->post('/editor[/{fundraiserId}]', function (Request $request, Response $res
     $sFieldError = '';
     $fundraiser  = null;
 
-    if (strlen($dDate) > 0) {
+    if ($dDate !== '') {
         [$iYear, $iMonth, $iDay] = sscanf($dDate, '%04d-%02d-%02d');
         if (!checkdate((int) $iMonth, (int) $iDay, (int) $iYear)) {
             $sDateError = gettext('Not a valid date');
@@ -372,7 +372,7 @@ $app->post('/editor[/{fundraiserId}]', function (Request $request, Response $res
                     $personIds[] = (int) $item->getBuyerId();
                 }
             }
-            if (!empty($personIds)) {
+            if ($personIds !== []) {
                 $persons = PersonQuery::create()->findPks(array_unique($personIds));
                 foreach ($persons as $person) {
                     $personMap[$person->getId()] = $person;

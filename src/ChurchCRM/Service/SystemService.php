@@ -42,18 +42,17 @@ class SystemService
     {
         try {
             return Propel::getServiceContainer()->getConnection()->getAttribute(PDO::ATTR_SERVER_VERSION);
-        } catch (\Exception $exc) {
+        } catch (\Exception) {
             return 'Could not obtain DB Server Version';
         }
     }
 
     public static function getPrerequisiteStatus(): string
     {
-        if (AppIntegrityService::arePrerequisitesMet()) {
+        $unmet = AppIntegrityService::getUnmetPrerequisites(includeSoft: true);
+        if ($unmet === []) {
             return 'All Prerequisites met';
         }
-
-        $unmet = AppIntegrityService::getUnmetPrerequisites();
 
         $unmetNames = array_map(fn (Prerequisite $o): string => $o->getName(), $unmet);
 
@@ -86,7 +85,7 @@ class SystemService
      * the same order it sorts chronologically, which is what lets the rate-limit
      * claim below be a single conditional UPDATE.
      */
-    private const TIMER_JOBS_TIMESTAMP_FORMAT = 'Y-m-d H:i:s';
+    private const string TIMER_JOBS_TIMESTAMP_FORMAT = 'Y-m-d H:i:s';
 
     /**
      * Run the scheduled ("timer") jobs.

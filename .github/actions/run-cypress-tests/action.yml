@@ -95,6 +95,17 @@ runs:
         CYPRESS_ENV_ARG: ${{ inputs.cypress-env }}
         EXTRA_ENV: ${{ inputs.extra-env }}
 
+    - name: Print failing Cypress tests
+      if: failure() && steps.cypress.outcome == 'failure'
+      shell: bash
+      env:
+        REPORT_PATH: cypress/reports/junit-php${{ inputs.php-version }}-${{ inputs.deployment }}-${{ inputs.test-name }}-*.xml
+      run: |
+        token=$(openssl rand -hex 16)
+        echo "::stop-commands::$token"
+        trap 'echo "::$token::"' EXIT
+        node scripts/ci/test-run-summary.js junit-log "$REPORT_PATH"
+
     - name: Collect Docker logs on failure
       if: failure() && inputs.docker-compose-profile != ''
       shell: bash
@@ -103,7 +114,7 @@ runs:
         COMPOSE_PROFILE: ${{ inputs.docker-compose-profile }}
         LOG_NAME: docker-compose-php${{ inputs.php-version }}-${{ inputs.deployment }}-${{ inputs.test-name }}.log
       run: |
-        mkdir -p cypress/logs/docker cypress/logs/php
+        mkdir -p cypress/logs/docker
         compose_files=""
         for file in $(echo "$COMPOSE_FILES" | tr ',' '\n'); do
           compose_files="$compose_files -f $file"
@@ -111,7 +122,6 @@ runs:
         log="cypress/logs/docker/$LOG_NAME"
         docker compose $compose_files --profile "$COMPOSE_PROFILE" logs > "$log" 2>&1 || true
         docker compose $compose_files --profile "$COMPOSE_PROFILE" ps -a >> "$log" 2>&1 || true
-        [ -d src/logs ] && cp -r src/logs cypress/logs/php/ || true
 
     - name: Upload debug artifacts
       if: failure()
@@ -122,6 +132,7 @@ runs:
           cypress/logs
           cypress/screenshots
           cypress/videos
+          src/logs
         retention-days: 1
         if-no-files-found: ignore
 

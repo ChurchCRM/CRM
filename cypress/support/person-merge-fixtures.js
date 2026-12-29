@@ -55,6 +55,17 @@ export const readMergeReferences = (personId) =>
         paddles: Number(rows[0].paddles),
     }));
 
+// The dates API does not expose creator and editor IDs.
+export const setImportantDateActors = (personDateId, familyDateId, actorId) =>
+    query("UPDATE person_important_date_pid SET pid_EnteredBy = ?, pid_EditedBy = ? WHERE pid_ID = ?", [actorId, actorId, personDateId])
+        .then(() => query("UPDATE family_important_date_fid SET fid_EnteredBy = ?, fid_EditedBy = ? WHERE fid_ID = ?", [actorId, actorId, familyDateId]));
+
+export const readImportantDateActors = (personDateId, familyDateId) =>
+    query(
+        "SELECT pid_EnteredBy AS creator, pid_EditedBy AS editor FROM person_important_date_pid WHERE pid_ID = ? UNION ALL SELECT fid_EnteredBy, fid_EditedBy FROM family_important_date_fid WHERE fid_ID = ?",
+        [personDateId, familyDateId],
+    ).then((rows) => rows.map(({ creator, editor }) => [Number(creator), Number(editor)]));
+
 export const cleanupMergeFixture = (personIds) => {
     const ids = personIds.map(Number).filter(Number.isFinite);
     const marks = ids.map(() => "?").join(",") || "NULL";
