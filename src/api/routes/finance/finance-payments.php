@@ -241,7 +241,8 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
      *             @OA\Property(property="type", type="string", enum={"family","person"}),
      *             @OA\Property(property="familyId", type="integer", nullable=true),
      *             @OA\Property(property="personId", type="integer", nullable=true),
-     *             @OA\Property(property="text", type="string")
+     *             @OA\Property(property="text", type="string"),
+     *             @OA\Property(property="envelopeMatch", type="boolean", description="Exact positive envelope-number match")
      *         )))
      *     )
      * )

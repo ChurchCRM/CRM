@@ -223,6 +223,109 @@ describe("Payment editor Ctrl+Enter shortcut (#8942)", { defaultCommandTimeout: 
             cy.get("#fundTotal").should("have.text", "0.00");
         });
 
+        it("retains positive allocations when another fund has zero amount", () => {
+            fillCashPayment("50");
+            cy.get("#addFundRow").click();
+            cy.get(".fund-select").eq(1).select(2);
+            cy.get(".fund-amount").eq(1).clear().type("0");
+            cy.get("#keepAmountAndFund").check();
+            cy.get("#saveAndAddBtn").click();
+
+            cy.wait("@submitPayment").its("response.statusCode").should("eq", 200);
+            cy.get("#saveAndAddBtn").should("not.be.disabled");
+            cy.get("#keepAmountAndFund").should("be.checked");
+            cy.get(".fund-row").should("have.length", 1);
+            cy.get(".fund-amount").first().should("have.value", "50");
+        });
+
+        let otherDepositId;
+
+        afterEach(() => {
+            if (otherDepositId) {
+                cy.request({
+                    method: "DELETE",
+                    url: "/api/deposits/" + otherDepositId,
+                    failOnStatusCode: false,
+                }).its("status").should("be.oneOf", [200, 404]);
+                otherDepositId = undefined;
+            }
+        });
+
+        it("clears inherited allocations when the deposit changes", () => {
+            cy.request("POST", "/api/deposits", {
+                depositType: "Bank",
+                depositComment: "Allocation isolation regression",
+            }).then(({ body }) => {
+                otherDepositId = body.Id;
+                expect(otherDepositId).to.be.ok;
+            });
+
+            fillCashPayment("50");
+            cy.get("#keepAmountAndFund").check();
+            cy.get("#saveAndAddBtn").click();
+
+            cy.wait("@submitPayment").its("response.statusCode").should("eq", 200);
+            cy.get("#saveAndAddBtn").should("not.be.disabled");
+            cy.get("#keepAmountAndFund").should("be.checked");
+
+            cy.then(() => {
+                cy.get("#DepositID").select(String(otherDepositId));
+            });
+
+            cy.get("#keepAmountAndFund").should("not.be.checked");
+            cy.get(".fund-row").should("have.length", 1);
+            cy.get(".fund-select").first().should("have.value", "");
+            cy.get(".fund-amount").first().should("have.value", "");
+        });
+
+        it("does not reuse a continuation after reloading the form", () => {
+            fillCashPayment("50");
+            cy.get("#keepAmountAndFund").check();
+            cy.get("#saveAndAddBtn").click();
+
+            cy.wait("@submitPayment").its("response.statusCode").should("eq", 200);
+            cy.get("#saveAndAddBtn").should("not.be.disabled");
+            cy.get("#keepAmountAndFund").should("be.checked");
+            cy.get(".fund-amount").first().should("have.value", "50");
+
+            cy.reload();
+
+            cy.get("#keepAmountAndFund").should("not.be.checked");
+            cy.get(".fund-amount").first().should("have.value", "");
+        });
+
+        it("rejects a continuation belonging to an earlier login session", () => {
+            let oldScope;
+
+            cy.get("@depositId").then((depositId) => {
+                cy.get(".fund-select").first().select(1).invoke("val").then((fundId) => {
+                    cy.window().then((win) => {
+                        oldScope = win.CRM.pledgeEditor.paymentDefaultsScope;
+                        expect(oldScope).to.be.a("string").and.not.be.empty;
+
+                        win.sessionStorage.setItem(
+                            "churchcrm_deposit_payment_defaults_" + depositId,
+                            JSON.stringify({
+                                scope: oldScope,
+                                continuation: "previous-login",
+                                method: "CASH",
+                                fundSplit: [{ FundID: fundId, Amount: 50 }],
+                            }),
+                        );
+                    });
+                });
+
+                cy.adminRequestLogin();
+                cy.visit("/finance/payment/new?depositId=" + depositId + "&paymentContinuation=previous-login");
+            });
+
+            cy.window().should((win) => {
+                expect(win.CRM.pledgeEditor.paymentDefaultsScope).not.to.eq(oldScope);
+            });
+            cy.get("#keepAmountAndFund").should("not.be.checked");
+            cy.get(".fund-amount").first().should("have.value", "");
+        });
+
         it("does not restore allocations from a different deposit", () => {
             cy.get("@depositId").then((depositId) => {
                 cy.visit(`/finance/payment/new?depositId=${depositId}`, {
@@ -334,6 +437,136 @@ describe("Payment editor Ctrl+Enter shortcut (#8942)", { defaultCommandTimeout: 
             cy.wait("@ambiguousSearch");
             cy.get(".ts-dropdown .option").should("have.length", 2);
             cy.get("#FamilyID").should("have.value", "0");
+        });
+
+        function envelopeGiver(id, text, envelopeMatch = true) {
+            return {
+                type: "family",
+                familyId: id,
+                personId: null,
+                text,
+                envelopeMatch,
+            };
+        }
+
+        it("respects an explicitly highlighted keyboard selection", () => {
+            cy.intercept("GET", "**/givers/search/" + envelope, {
+                body: {
+                    givers: [
+                        envelopeGiver(5, "Exact Family"),
+                        envelopeGiver(6, "Other Family", false),
+                    ],
+                },
+            }).as("keyboardSearch");
+
+            cy.visit("/finance/payment/new");
+            cy.get("#FamilyName-ts-control").type(String(envelope), { delay: 0 });
+            cy.wait("@keyboardSearch");
+
+            cy.get(".ts-dropdown .option.active")
+                .should("have.attr", "data-value", "family:5");
+
+            cy.get("#FamilyName-ts-control").type("{downarrow}");
+
+            cy.get(".ts-dropdown .option.active")
+                .should("have.attr", "data-value", "family:6");
+
+            cy.get("#FamilyName-ts-control").type("{enter}");
+            cy.get("#FamilyID").should("have.value", "6");
+        });
+
+        it("retains exact-match behavior when returning to an earlier query", () => {
+            cy.intercept("GET", "**/givers/search/" + envelope, {
+                body: { givers: [envelopeGiver(familyId, "Exact Family")] },
+            }).as("repeatedSearch");
+
+            cy.intercept("GET", "**/givers/search/" + envelope + "1", {
+                body: { givers: [] },
+            }).as("longerSearch");
+
+            cy.visit("/finance/payment/new");
+            cy.get("#FamilyName-ts-control").type(String(envelope), { delay: 0 });
+            cy.wait("@repeatedSearch");
+            cy.get(".ts-dropdown .option").should("contain.text", "Exact Family");
+
+            cy.get("#FamilyName-ts-control").type("1");
+            cy.wait("@longerSearch");
+
+            cy.get("#FamilyName-ts-control").type("{backspace}");
+            cy.wait("@repeatedSearch");
+            cy.get(".ts-dropdown .option").should("contain.text", "Exact Family");
+
+            cy.get("#FamilyName-ts-control").type("{enter}");
+            cy.get("#FamilyID").should("have.value", String(familyId));
+        });
+
+        it("accepts the current result while an older request is outstanding", () => {
+            let releaseOldRequest;
+            let oldStarted = false;
+            const oldRequest = new Promise((resolve) => {
+                releaseOldRequest = resolve;
+            });
+
+            cy.intercept("GET", "**/givers/search/" + envelope, (req) => {
+                oldStarted = true;
+                return oldRequest.then(() => req.reply({
+                    body: { givers: [envelopeGiver(5, "Old Family")] },
+                }));
+            }).as("oldSearch");
+
+            cy.intercept("GET", "**/givers/search/" + envelope + "1", {
+                body: { givers: [envelopeGiver(6, "Current Family")] },
+            }).as("currentSearch");
+
+            cy.visit("/finance/payment/new");
+            cy.get("#FamilyName-ts-control").type(String(envelope), { delay: 0 });
+            cy.wrap(null).should(() => expect(oldStarted).to.eq(true));
+
+            cy.get("#FamilyName-ts-control").type("1");
+            cy.wait("@currentSearch");
+            cy.get(".ts-dropdown .option").should("contain.text", "Current Family");
+
+            cy.get("#FamilyName-ts-control").type("{enter}");
+            cy.get("#FamilyID").should("have.value", "6");
+
+            cy.then(() => releaseOldRequest());
+            cy.wait("@oldSearch");
+            cy.get("#FamilyID").should("have.value", "6");
+        });
+
+        it("requires confirmation of an automatically selected giver before saving", () => {
+            cy.intercept("GET", "**/givers/search/" + envelope, {
+                body: { givers: [envelopeGiver(familyId, "Scanned Family")] },
+            }).as("confirmationSearch");
+
+            cy.get("@depositId").then((depositId) => {
+                cy.visit("/finance/payment/new?depositId=" + depositId);
+            });
+
+            cy.get("#FamilyName-ts-control").type(String(envelope) + "{enter}", { delay: 0 });
+            cy.wait("@confirmationSearch");
+            cy.get("#FamilyID").should("have.value", String(familyId));
+
+            cy.get("#Method").select("CASH");
+            cy.get(".fund-select").first().select(1);
+            cy.get(".fund-amount").first().type("50");
+
+            cy.get("#savePledgeBtn").click();
+            cy.get(".bootbox-confirm").should("contain.text", "Scanned Family");
+            cy.get("@submitPayment.all").should("have.length", 0);
+
+            cy.get(".bootbox-confirm .bootbox-cancel").click();
+            cy.get(".bootbox-confirm").should("not.exist");
+            cy.get("#savePledgeBtn").should("not.be.disabled");
+            cy.get("@submitPayment.all").should("have.length", 0);
+
+            cy.get("#savePledgeBtn").click();
+            cy.get(".bootbox-confirm .bootbox-accept").click();
+
+            cy.wait("@submitPayment").then(({ request, response }) => {
+                expect(request.body.FamilyID).to.eq(familyId);
+                expect(response.statusCode).to.eq(200);
+            });
         });
 
         it("selects the family when an envelope barcode is followed immediately by Enter", () => {

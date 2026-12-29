@@ -9,6 +9,7 @@ window.CRM.onLocalesReady(() => {
   const LINK_BACK_RAW = window.CRM.pledgeEditor.linkBack;
   const LINK_BACK_TARGET = window.CRM.pledgeEditor.linkBackTarget;
   const REQUIRE_CHECK_NO = window.CRM.pledgeEditor.requireCheckNumber;
+  const PAYMENT_DEFAULTS_SCOPE = window.CRM.pledgeEditor.paymentDefaultsScope;
 
   function getDepositPaymentDefaults(depositId) {
     if (!depositId) return null;
@@ -23,12 +24,24 @@ window.CRM.onLocalesReady(() => {
 
   function setDepositPaymentDefaults(depositId, date, method, fundSplit = []) {
     try {
-      window.sessionStorage.setItem(
-        "churchcrm_deposit_payment_defaults_" + depositId,
-        JSON.stringify({ date, method, fundSplit }),
-      );
+      const defaults = { date, method };
+      let continuation = null;
+
+      if (PAYMENT_DEFAULTS_SCOPE && fundSplit.length > 0) {
+        continuation = Array.from(window.crypto.getRandomValues(new Uint8Array(16)), (byte) =>
+          byte.toString(16).padStart(2, "0"),
+        ).join("");
+
+        defaults.fundSplit = fundSplit;
+        defaults.scope = PAYMENT_DEFAULTS_SCOPE;
+        defaults.continuation = continuation;
+      }
+
+      window.sessionStorage.setItem("churchcrm_deposit_payment_defaults_" + depositId, JSON.stringify(defaults));
+
+      return continuation;
     } catch {
-      // Storage may be unavailable even after the payment has been saved.
+      return null;
     }
   }
 
@@ -48,81 +61,176 @@ window.CRM.onLocalesReady(() => {
 
   const familyNameEl = document.getElementById("FamilyName");
   const giverLocked = familyNameEl?.disabled === true;
-  let latestQuery = "";
+  let searchRequest = 0;
   let pendingEnvelope = null;
   let completedQuery = null;
   let envelopeMatches = [];
+  let explicitSelection = false;
+  let automaticGiver = null;
 
   function selectEnvelopeMatch(select) {
     if (envelopeMatches.length !== 1) return;
+
     const giver = envelopeMatches[0];
-    const id = giver.type === "family" ? `family:${giver.familyId}` : `person:${giver.personId}`;
+    const id = giver.type === "family" ? "family:" + giver.familyId : "person:" + giver.personId;
+
     select.setValue(id);
+    if (select.getValue() === id) {
+      automaticGiver = { id, text: giver.text };
+    }
     select.close();
   }
+
+  function discardSearch(select, callback) {
+    const activeValue = explicitSelection ? select.activeOption?.dataset.value : null;
+
+    callback();
+
+    if (activeValue) {
+      const option = select.getOption(activeValue);
+      if (select.canSelect(option)) {
+        select.setActiveOption(option);
+      }
+    }
+  }
+
   if (familyNameEl && !familyNameEl.tomselect) {
-    if (familyNameEl.value.startsWith("person:")) setGiver(familyNameEl.value);
+    if (familyNameEl.value.startsWith("person:")) {
+      setGiver(familyNameEl.value);
+    }
 
     new TomSelect(familyNameEl, {
       valueField: "id",
       labelField: "text",
       searchField: [],
+      loadThrottle: 0,
       optgroupField: "type",
       optgroups: [
         { value: "family", label: i18next.t("Families") },
         { value: "person", label: i18next.t("People") },
       ],
-      load: function (query, callback) {
-        this.clearOptions();
-        latestQuery = query;
-        if (query.length < 2 && !/^\d+$/.test(query)) return callback();
-        fetch(`${ROOT}/api/payments/givers/search/${encodeURIComponent(query)}`)
-          .then((res) => res.json())
-          .then((data) => {
-            if (query !== latestQuery) return callback();
-            const givers = data.givers || [];
-            const options = givers.map((giver) => ({
-              id: giver.type === "family" ? `family:${giver.familyId}` : `person:${giver.personId}`,
-              type: giver.type,
-              text: giver.text,
-            }));
-            completedQuery = query;
-            envelopeMatches = givers.filter((giver) => giver.envelopeMatch === true);
-            callback(options);
 
-            if (pendingEnvelope === query && this.control_input.value === query) {
-              pendingEnvelope = null;
-              selectEnvelopeMatch(this);
-            }
-          })
-          .catch(() => {
-            callback();
-          });
+      load: async function (query, callback) {
+        const request = ++searchRequest;
+
+        if (query.length < 2 && !/^\d+$/.test(query)) {
+          callback();
+          return;
+        }
+
+        let data;
+
+        try {
+          const res = await fetch(buildAPIUrl("payments/givers/search/" + encodeURIComponent(query)));
+
+          if (!res.ok) throw new Error("Giver search failed");
+
+          data = await res.json();
+        } catch {
+          if (request === searchRequest) {
+            pendingEnvelope = null;
+          }
+
+          discardSearch(this, callback);
+          return;
+        }
+
+        if (request !== searchRequest || this.control_input.value.trim() !== query) {
+          discardSearch(this, callback);
+          return;
+        }
+
+        const givers = data.givers || [];
+
+        const options = givers.map((giver) => ({
+          id: giver.type === "family" ? "family:" + giver.familyId : "person:" + giver.personId,
+          type: giver.type,
+          text: giver.text,
+        }));
+
+        completedQuery = query;
+        envelopeMatches = givers.filter((giver) => giver.envelopeMatch === true);
+
+        callback(options);
+
+        if (
+          pendingEnvelope === query &&
+          this.control_input.value.trim() === query &&
+          !explicitSelection &&
+          this.isFocused
+        ) {
+          pendingEnvelope = null;
+          selectEnvelopeMatch(this);
+        }
       },
-      onChange: setGiver,
+
+      onChange: (value) => {
+        pendingEnvelope = null;
+        explicitSelection = false;
+        automaticGiver = null;
+        setGiver(value);
+      },
     });
+
     const giverSelect = familyNameEl.tomselect;
 
-    giverSelect.control_input.addEventListener("input", () => {
-      pendingEnvelope = null;
-    });
+    giverSelect.control_input.addEventListener(
+      "input",
+      () => {
+        searchRequest++;
+        pendingEnvelope = null;
+        completedQuery = null;
+        envelopeMatches = [];
+        explicitSelection = false;
+
+        giverSelect.clearOptions();
+        giverSelect.clearActiveOption();
+        giverSelect.refreshOptions(false);
+      },
+      true,
+    );
 
     giverSelect.control_input.addEventListener("blur", () => {
       pendingEnvelope = null;
+      explicitSelection = false;
     });
 
     giverSelect.control_input.addEventListener(
       "keydown",
       (event) => {
-        const query = giverSelect.control_input.value;
-        if (event.key !== "Enter" || event.ctrlKey || event.metaKey || !/^\d+$/.test(query)) return;
+        const query = giverSelect.control_input.value.trim();
 
-        if (Number(query) <= 0) return;
+        if (event.key === "Escape") {
+          pendingEnvelope = null;
+          explicitSelection = false;
+          return;
+        }
+
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          pendingEnvelope = null;
+
+          if (completedQuery === query && giverSelect.canSelect(giverSelect.activeOption)) {
+            explicitSelection = true;
+          }
+
+          return;
+        }
+
+        if (event.key !== "Enter" || event.ctrlKey || event.metaKey || !/^\d+$/.test(query) || Number(query) <= 0) {
+          return;
+        }
+
+        if (explicitSelection && completedQuery === query && giverSelect.canSelect(giverSelect.activeOption)) {
+          pendingEnvelope = null;
+          return;
+        }
 
         event.preventDefault();
         event.stopImmediatePropagation();
 
-        if (completedQuery === query && latestQuery === query && giverSelect.loading === 0) {
+        if (explicitSelection) return;
+
+        if (completedQuery === query) {
           pendingEnvelope = null;
           selectEnvelopeMatch(giverSelect);
         } else {
@@ -200,6 +308,22 @@ window.CRM.onLocalesReady(() => {
   });
 
   const keepAmountAndFundEl = document.getElementById("keepAmountAndFund");
+  const depositEl = document.getElementById("DepositID");
+  let inheritedDepositId = null;
+
+  function discardInheritedAllocations() {
+    if (inheritedDepositId === null || depositEl?.value === inheritedDepositId) return;
+
+    const template = document.getElementById("fundRowTemplate");
+
+    document.getElementById("fundRows").replaceChildren(template.content.cloneNode(true));
+
+    keepAmountAndFundEl.checked = false;
+    inheritedDepositId = null;
+    recalcTotal();
+  }
+
+  depositEl?.addEventListener("change", discardInheritedAllocations);
 
   function restoreFundAllocations(fundSplit) {
     if (!Array.isArray(fundSplit) || fundSplit.length === 0) return false;
@@ -336,10 +460,22 @@ window.CRM.onLocalesReady(() => {
     const initialDepositId = document.getElementById("DepositID")?.value;
     const savedDefaults = getDepositPaymentDefaults(initialDepositId);
 
-    if (keepAmountAndFundEl && savedDefaults?.fundSplit?.length) {
-      keepAmountAndFundEl.checked = restoreFundAllocations(savedDefaults.fundSplit);
+    const continuation = new URLSearchParams(window.location.search).get("paymentContinuation");
 
-      // Consume the allocation defaults for this continuation only.
+    if (keepAmountAndFundEl && savedDefaults?.fundSplit?.length) {
+      if (
+        PAYMENT_DEFAULTS_SCOPE &&
+        savedDefaults.scope === PAYMENT_DEFAULTS_SCOPE &&
+        continuation &&
+        savedDefaults.continuation === continuation
+      ) {
+        keepAmountAndFundEl.checked = restoreFundAllocations(savedDefaults.fundSplit);
+
+        if (keepAmountAndFundEl.checked) {
+          inheritedDepositId = initialDepositId;
+        }
+      }
+
       setDepositPaymentDefaults(initialDepositId, savedDefaults.date, savedDefaults.method);
     }
 
@@ -364,6 +500,7 @@ window.CRM.onLocalesReady(() => {
 
   // ---- Collect form data for API submission ----
   function collectPayload() {
+    discardInheritedAllocations();
     const date = document.getElementById("Date").value;
     const fyid = parseInt(fyEl ? fyEl.value : "0", 10);
     const methodEl2 = document.getElementById("Method");
@@ -499,7 +636,32 @@ window.CRM.onLocalesReady(() => {
         return;
       }
 
+      const selectedGiverId = payload.PersonID ? "person:" + payload.PersonID : "family:" + payload.FamilyID;
+
+      if (automaticGiver?.id === selectedGiverId) {
+        const confirmed = await new Promise((resolve) => {
+          confirmAction(
+            i18next.t("Confirm giver"),
+            window.CRM.escapeHtml(
+              i18next.t("Confirm the giver for this gift: {{giver}}", {
+                giver: automaticGiver.text,
+                interpolation: { escapeValue: false },
+              }),
+            ),
+            () => resolve(true),
+            { tone: "primary", onCancel: () => resolve(false) },
+          );
+        });
+
+        if (!confirmed) {
+          setSaving(false);
+          return;
+        }
+      }
+
       const isEditMode = !!GROUP_KEY;
+      const keepFundSplit = redirectAfter === "new" && keepAmountAndFundEl?.checked;
+      let paymentContinuation = null;
       const url = isEditMode ? ROOT + "/api/payments/" + encodeURIComponent(GROUP_KEY) : ROOT + "/api/payments/pledges";
       const res = await fetch(url, {
         method: isEditMode ? "PUT" : "POST",
@@ -516,12 +678,13 @@ window.CRM.onLocalesReady(() => {
       }
 
       if (!isEditMode && PLEDGE_TYPE === "Payment" && payload.DepositID) {
-        const fundSplit =
-          redirectAfter === "new" && keepAmountAndFundEl?.checked
-            ? JSON.parse(payload.FundSplit).map(({ FundID, Amount }) => ({ FundID, Amount }))
-            : [];
+        const fundSplit = keepFundSplit
+          ? JSON.parse(payload.FundSplit)
+              .filter(({ Amount }) => Number.isFinite(Amount) && Amount > 0)
+              .map(({ FundID, Amount }) => ({ FundID, Amount }))
+          : [];
 
-        setDepositPaymentDefaults(payload.DepositID, payload.Date, payload.iMethod, fundSplit);
+        paymentContinuation = setDepositPaymentDefaults(payload.DepositID, payload.Date, payload.iMethod, fundSplit);
       }
 
       window.CRM.notify(window.CRM.escapeHtml(i18next.t("Saved successfully")), { type: "success", delay: 4000 });
@@ -532,6 +695,7 @@ window.CRM.onLocalesReady(() => {
           if (PLEDGE_TYPE === "Pledge") params.set("type", "Pledge");
           const currentDepId = payload.DepositID;
           if (currentDepId) params.set("depositId", String(currentDepId));
+          if (paymentContinuation) params.set("paymentContinuation", paymentContinuation);
           if (LINK_BACK_RAW) params.set("linkBack", LINK_BACK_RAW);
           const query = params.toString();
           window.location.href = `${ROOT}/finance/${URL_SECTION}/new${query ? `?${query}` : ""}`;
