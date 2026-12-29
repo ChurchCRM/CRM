@@ -722,8 +722,8 @@ describe("Admin - Church Information Page", () => {
                 cy.get("#iChurchLatitude").clear();
                 cy.get("#iChurchLongitude").clear();
 
-                // Bypass HTML5 client validation so the server 422 re-render path is exercised.
-                cy.get("#church-info-form").invoke("attr", "novalidate", "novalidate").submit();
+                // Native submit() skips the client validation, so the server 422 re-render path is exercised.
+                cy.get("#church-info-form").then(($form) => $form[0].submit());
                 cy.wait("@submitChurchInfo").its("response.statusCode").should("eq", 422);
 
                 cy.get("#iChurchLatitude").should("have.value", "");
