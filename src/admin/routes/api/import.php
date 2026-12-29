@@ -37,6 +37,7 @@ use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Volunteer\VolunteerException;
 use ChurchCRM\Utils\LoggerUtils;
+use ChurchCRM\Utils\SurnameUtils;
 use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use League\Csv\Reader;
 use Propel\Runtime\ActiveQuery\Criteria;
@@ -1696,7 +1697,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                         $family = $familyCache[$familyKey];
                     } else {
                         $family = new Family();
-                        $family->setName($data['LastName'] ?? gettext('Unknown'));
+                        $family->setName(SurnameUtils::familyName((string) ($data['LastName'] ?? '')) ?: gettext('Unknown'));
                         if (!empty($data['Address1'])) $family->setAddress1($data['Address1']);
                         if (!empty($data['Address2'])) $family->setAddress2($data['Address2']);
                         if (!empty($data['City']))     $family->setCity($data['City']);
