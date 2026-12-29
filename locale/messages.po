@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-28 20:48+0000\n"
+"POT-Creation-Date: 2026-12-29 18:39+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2163,6 +2163,9 @@ msgstr ""
 msgid "Already Checked In"
 msgstr ""
 
+msgid "Already a member"
+msgstr ""
+
 msgid "Already assigned to a family or another person, so it was not imported"
 msgstr ""
 
@@ -2597,6 +2600,24 @@ msgstr ""
 msgid "Ask someone to cover for you"
 msgstr ""
 
+msgid "Ask someone with Add Event permission to open these records."
+msgstr ""
+
+msgid "Ask someone with Finance permission to open these records."
+msgstr ""
+
+msgid "Ask someone with Manage Groups permission to open these records."
+msgstr ""
+
+msgid "Ask someone with access to Events to open these records."
+msgstr ""
+
+msgid "Ask someone with access to Fundraisers to open these records."
+msgstr ""
+
+msgid "Ask someone with access to these ministries to open these records."
+msgstr ""
+
 msgid "Ask them"
 msgstr ""
 
@@ -2678,6 +2699,14 @@ msgstr ""
 msgid "Assigned Kiosk"
 msgstr ""
 
+#, php-format
+msgid "Assigned by %1$s on %2$s"
+msgstr ""
+
+#, php-format
+msgid "Assigned by %s"
+msgstr ""
+
 msgid "Assigned event not found"
 msgstr ""
 
@@ -2688,6 +2717,9 @@ msgid "Assignment"
 msgstr ""
 
 msgid "Assignment canceled"
+msgstr ""
+
+msgid "Assignment details unavailable"
 msgstr ""
 
 msgid "Assignment not found"
@@ -3130,6 +3162,9 @@ msgid "Baseline"
 msgstr ""
 
 msgid "Batch Winner Entry"
+msgstr ""
+
+msgid "Before You Can Remove This Batch"
 msgstr ""
 
 msgid "Before You Start"
@@ -3830,6 +3865,9 @@ msgid "Change family details"
 msgstr ""
 
 msgid "Change finance settings"
+msgstr ""
+
+msgid "Change matched person for row {{row}}"
 msgstr ""
 
 msgid "Change required"
@@ -5236,7 +5274,7 @@ msgstr ""
 msgid "Contributing"
 msgstr ""
 
-msgid "Contribution statements are issued to the adults of a household. Please contact the church office if you need one."
+msgid "Contribution statements are issued to the head of household. Please contact the church office if you need one."
 msgstr ""
 
 msgid "Contributor"
@@ -9664,10 +9702,7 @@ msgstr ""
 msgid "Geocoding request failed. Please try again."
 msgstr ""
 
-msgid "Geocoding services"
-msgstr ""
-
-msgid "Geocoding services to try, in the order you pick them. Nominatim (OpenStreetMap) works worldwide; US Census (US Census Bureau) covers United States addresses only. Pick US Census as well to use it. If none is picked, Nominatim is used. Street addresses are sent to these services."
+msgid "Geocoding service"
 msgstr ""
 
 msgid "Geocoding successful"
@@ -10169,6 +10204,15 @@ msgid "Group membership lists and Sunday School class reports"
 msgstr ""
 
 msgid "Group memberships already in ChurchCRM"
+msgstr ""
+
+msgid "Group name has unreadable characters. Save the CSV as UTF-8 and upload again."
+msgstr ""
+
+msgid "Group name is blank. Enter a group name in the CSV and upload again."
+msgstr ""
+
+msgid "Group name is longer than 50 characters. Shorten it in the CSV and upload again."
 msgstr ""
 
 msgid "Group not found"
@@ -10833,6 +10877,9 @@ msgid "Import a Receipt"
 msgstr ""
 
 msgid "Import batch removed."
+msgstr ""
+
+msgid "Import batches to remove first"
 msgstr ""
 
 msgid "Import data from external sources"
@@ -13289,6 +13336,9 @@ msgstr ""
 msgid "More from your church."
 msgstr ""
 
+msgid "More than one existing group uses this name. Rename the duplicate group in ChurchCRM or fix the CSV and upload again."
+msgstr ""
+
 #. Context: countries
 msgid "Morocco (‫المغرب‬‎)"
 msgstr ""
@@ -13315,6 +13365,9 @@ msgid "Move gifts"
 msgstr ""
 
 msgid "Move people to roles"
+msgstr ""
+
+msgid "Move the payments out of these deposits before removing the batch."
 msgstr ""
 
 msgid "Move them to {{className}}"
@@ -14426,6 +14479,12 @@ msgstr ""
 msgid "Nobody would be left to manage ChurchCRM. Choose an Owner first."
 msgstr ""
 
+msgid "Nominatim (worldwide)"
+msgstr ""
+
+msgid "Nominatim works worldwide. US Census (United States) and Postcodes.io (United Kingdom) cover one country each, so Nominatim backs them up. Choose None to turn geocoding off. Street addresses are sent to these services."
+msgstr ""
+
 #. Context: list_lst
 msgid "Non Relative"
 msgstr ""
@@ -14448,6 +14507,9 @@ msgid "Non-deductible amount can't exceed fund amount"
 msgstr ""
 
 msgid "None"
+msgstr ""
+
+msgid "None (geocoding off)"
 msgstr ""
 
 msgid "None (one-time event)"
@@ -14946,6 +15008,9 @@ msgstr ""
 
 #, php-format
 msgid "On statements, to confirm: %d"
+msgstr ""
+
+msgid "On the Docker install, put each theme folder in /var/lib/churchcrm/themes/ (the churchcrm-data volume) and restart the web service, so backups and container replacement keep it."
 msgstr ""
 
 msgid "On the People screen, open Reports and choose Group Reports. Save the member list for each group you plan to import."
@@ -16429,6 +16494,9 @@ msgstr ""
 msgid "Please try requesting a new password reset link or contact support if you continue to experience issues."
 msgstr ""
 
+msgid "Please upgrade ChurchCRM to match your database version to continue."
+msgstr ""
+
 msgid "Please upgrade ChurchCRM to version"
 msgstr ""
 
@@ -16684,6 +16752,9 @@ msgid "Possible duplicates you matched to an existing person"
 msgstr ""
 
 msgid "Postal Code"
+msgstr ""
+
+msgid "Postcodes.io (United Kingdom), Nominatim as backup"
 msgstr ""
 
 msgid "Pre-flight"
@@ -18100,6 +18171,9 @@ msgstr ""
 msgid "Review date"
 msgstr ""
 
+msgid "Review each matched person, group, and role. Change a person to override an automatic match before importing."
+msgstr ""
+
 msgid "Review new families and individuals who signed up on your public registration form"
 msgstr ""
 
@@ -18208,12 +18282,21 @@ msgstr ""
 msgid "Rose"
 msgstr ""
 
+msgid "Roster Rows"
+msgstr ""
+
 #, php-format
 msgid "Row %d, column \"%s\" (External Family ID): %d characters, the limit is %d."
 msgstr ""
 
 #, php-format
 msgid "Row %d, column \"%s\" (External Person ID): %d characters, the limit is %d."
+msgstr ""
+
+msgid "Row {{row}} ({{group}}): {{message}}"
+msgstr ""
+
+msgid "Row {{row}}: {{message}}"
 msgstr ""
 
 msgid "Rows Not Imported"
@@ -18655,6 +18738,18 @@ msgid "Scheduling horizon (weeks)"
 msgstr ""
 
 msgid "Scope grant not found"
+msgstr ""
+
+msgid "Scope: All gifts credited to the selected donor across all families (individual donor statement)."
+msgstr ""
+
+msgid "Scope: All matching families and donors."
+msgstr ""
+
+msgid "Scope: Matching gifts in the selected families (household statements)."
+msgstr ""
+
+msgid "Scope: Selected donor's credited gifts plus all matching gifts in the selected families (combined OR filter)."
 msgstr ""
 
 msgid "Scotland"
@@ -19849,6 +19944,9 @@ msgstr ""
 msgid "Skipped"
 msgstr ""
 
+msgid "Skipped (teacher managed in Ministries)"
+msgstr ""
+
 msgid "Skipped Records"
 msgstr ""
 
@@ -20259,6 +20357,9 @@ msgid "Still missing for the statement letterhead: %s."
 msgstr ""
 
 msgid "Still queued, to be sent automatically: {{total}}"
+msgstr ""
+
+msgid "Still waiting? Ask your host to check the ChurchCRM log and the database permissions."
 msgstr ""
 
 msgid "Stop"
@@ -21756,6 +21857,9 @@ msgstr ""
 msgid "The record could not be found."
 msgstr ""
 
+msgid "The record details could not be loaded."
+msgstr ""
+
 msgid "The record this row was reviewed against is no longer in ChurchCRM. Choose whether to include it."
 msgstr ""
 
@@ -22158,6 +22262,9 @@ msgstr ""
 msgid "These are the volunteer teams you look after. Open one to set up its positions, say who can serve where, and fill the weeks ahead."
 msgstr ""
 
+msgid "These emails are waiting to be sent or are being sent. Remove the batch after they have gone out. Emails that were already sent do not block removal."
+msgstr ""
+
 msgid "These envelope numbers are not saved until you select Update Envelopes."
 msgstr ""
 
@@ -22249,6 +22356,9 @@ msgid "These records cannot be read:"
 msgstr ""
 
 msgid "These records match an existing or earlier record by type, family, date, amount, and fund, or repeat a check number the family already used."
+msgstr ""
+
+msgid "These records still use data from this import. Open each one to remove or reassign it."
 msgstr ""
 
 msgid "These scheduled positions still need someone."
@@ -23548,6 +23658,9 @@ msgid "URL must use HTTPS."
 msgstr ""
 
 msgid "URL to your OpenLP server (e.g., http://192.168.1.100:4316)"
+msgstr ""
+
+msgid "US Census (United States), Nominatim as backup"
 msgstr ""
 
 #. Context: countries
@@ -25889,6 +26002,9 @@ msgstr ""
 msgid "deposit(s) with no payments"
 msgstr ""
 
+msgid "deposits that hold payments from this import"
+msgstr ""
+
 msgid "downloadUrl, sha256, and pluginId are all required for unverified installs."
 msgstr ""
 
@@ -25992,6 +26108,9 @@ msgid "from this group?"
 msgstr ""
 
 msgid "full group view"
+msgstr ""
+
+msgid "fundraisers that use these funds"
 msgstr ""
 
 #, php-format
