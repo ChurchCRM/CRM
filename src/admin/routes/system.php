@@ -205,6 +205,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             'inactiveClasses' => $inactiveClasses,
             'directoryClasses' => $directoryClasses,
             'gradePresets' => $mode === 'grades' ? array_map(static fn (array $preset): string => $preset['name'], GradePresets::all()) : [],
+            'roleGroups' => $mode === 'grproles' ? GroupQuery::create()->orderByName()->find() : [],
             'currentGradePreset' => $mode === 'grades' ? GradeService::currentPresetKey() : '',
         ];
 

@@ -61,7 +61,7 @@ $app->group('/api/options', function (RouteCollectorProxy $group) use ($requireO
     });
 
     // Add a new option to a list
-    $group->post('/{listId:[0-9]+}', function (Request $request, Response $response, array $args): Response {
+    $group->post('/{listId:[0-9]+}', function (Request $request, Response $response, array $args) use ($requireOptionListWrite): Response {
         $listId = (int) $args['listId'];
         $requireOptionListWrite($request, $listId);
         $input = (array) $request->getParsedBody();
@@ -107,7 +107,7 @@ $app->group('/api/options', function (RouteCollectorProxy $group) use ($requireO
     })->add(new InputSanitizationMiddleware(['name' => 'text']));
 
     // Update option name
-    $group->patch('/{listId:[0-9]+}/{optionId:[0-9]+}', function (Request $request, Response $response, array $args): Response {
+    $group->patch('/{listId:[0-9]+}/{optionId:[0-9]+}', function (Request $request, Response $response, array $args) use ($requireOptionListWrite, $teacherRoleConflict): Response {
         $listId = (int) $args['listId'];
         $optionId = (int) $args['optionId'];
         $requireOptionListWrite($request, $listId);
@@ -152,7 +152,7 @@ $app->group('/api/options', function (RouteCollectorProxy $group) use ($requireO
     })->add(new InputSanitizationMiddleware(['name' => 'text']));
 
     // Delete an option
-    $group->delete('/{listId:[0-9]+}/{optionId:[0-9]+}', function (Request $request, Response $response, array $args): Response {
+    $group->delete('/{listId:[0-9]+}/{optionId:[0-9]+}', function (Request $request, Response $response, array $args) use ($requireOptionListWrite, $teacherRoleConflict): Response {
         $listId = (int) $args['listId'];
         $optionId = (int) $args['optionId'];
         $requireOptionListWrite($request, $listId);
@@ -177,6 +177,23 @@ $app->group('/api/options', function (RouteCollectorProxy $group) use ($requireO
 
         $roleGroup = GroupQuery::create()->findOneByRoleListId($listId);
         if ($roleGroup !== null) {
+            // Deleting a role moves its members to the role that is the default afterwards. On a linked
+            // Sunday School class that must not move anyone into the managed Teacher role (D23).
+            $remainingRoles = ListOptionQuery::create()
+                ->filterById($listId)
+                ->filterByOptionId($optionId, \Propel\Runtime\ActiveQuery\Criteria::NOT_EQUAL)
+                ->orderByOptionSequence()
+                ->find();
+            if ($remainingRoles->count() > 0) {
+                $replacementRole = (int) $roleGroup->getDefaultRole() === $optionId
+                    ? (int) $remainingRoles->getFirst()->getOptionId()
+                    : (int) $roleGroup->getDefaultRole();
+                $conflict = VolunteerClassLinkService::findTeacherWriteConflict((int) $roleGroup->getId(), $optionId, $replacementRole);
+                if ($conflict !== null) {
+                    return SlimUtils::renderErrorJSON($response, $conflict->getMessage(), $conflict->getExtra(), 409);
+                }
+            }
+
             try {
                 (new GroupService())->deleteGroupRoleFromEditor((int) $roleGroup->getId(), $optionId);
             } catch (\InvalidArgumentException $e) {
@@ -238,7 +255,7 @@ $app->group('/api/options', function (RouteCollectorProxy $group) use ($requireO
     });
 
     // Move option up/down
-    $group->post('/{listId:[0-9]+}/{optionId:[0-9]+}/reorder', function (Request $request, Response $response, array $args): Response {
+    $group->post('/{listId:[0-9]+}/{optionId:[0-9]+}/reorder', function (Request $request, Response $response, array $args) use ($requireOptionListWrite): Response {
         $listId = (int) $args['listId'];
         $optionId = (int) $args['optionId'];
         $input = (array) $request->getParsedBody();
@@ -279,7 +296,7 @@ $app->group('/api/options', function (RouteCollectorProxy $group) use ($requireO
     });
 
     // Set default role (grproles mode only)
-    $group->post('/{listId:[0-9]+}/{optionId:[0-9]+}/default', function (Request $request, Response $response, array $args): Response {
+    $group->post('/{listId:[0-9]+}/{optionId:[0-9]+}/default', function (Request $request, Response $response, array $args) use ($requireOptionListWrite): Response {
         $listId = (int) $args['listId'];
         $optionId = (int) $args['optionId'];
 
