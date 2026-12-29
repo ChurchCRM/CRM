@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 const { execFileSync, spawn, spawnSync } = require('node:child_process');
+const { randomUUID } = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -11,7 +12,8 @@ const databaseNames = ['crm_upgrade_run1', 'crm_upgrade_run2', 'crm_upgrade_run3
 const ROOT_PASSWORD = 'changeme';
 const config = path.join(root, 'src', 'Include', 'Config.php');
 let started = false;
-let configIsOurs = false;
+const configToken = randomUUID();
+let cancelled = false;
 let current = null;
 
 function imageFromArgv(argv) {
@@ -44,7 +46,12 @@ function run(command, args, options = {}) {
     return result.stdout?.toString().trim() || '';
 }
 
+function stopIfCancelled() {
+    if (cancelled) throw new Error('interrupted');
+}
+
 function benchmark(database, extraEnv = {}) {
+    stopIfCancelled();
     const child = spawn('php', [path.join(__dirname, 'benchmark-large-upgrade.php')], {
         stdio: 'inherit',
         cwd: root,
@@ -56,6 +63,7 @@ function benchmark(database, extraEnv = {}) {
             UPGRADE_BENCHMARK_USER: 'churchcrm',
             UPGRADE_BENCHMARK_PASSWORD: 'changeme',
             UPGRADE_BENCHMARK_DATABASE: database,
+            UPGRADE_BENCHMARK_CONFIG_TOKEN: configToken,
             ...extraEnv,
         },
     });
@@ -73,6 +81,7 @@ function benchmark(database, extraEnv = {}) {
 // The PHP shutdown handler does not run when PHP is killed, so the runner removes the config it made.
 for (const signal of ['SIGINT', 'SIGTERM']) {
     process.on(signal, () => {
+        cancelled = true;
         process.exitCode = 130;
         current?.kill('SIGTERM');
     });
@@ -85,7 +94,6 @@ async function main() {
     if (fs.existsSync(config)) {
         throw new Error('Remove src/Include/Config.php before benchmarking; the harness creates and removes its own.');
     }
-    configIsOurs = true;
     const image = imageFromArgv(process.argv.slice(2));
     const engine = engineOf(image);
 
@@ -99,6 +107,7 @@ async function main() {
 
     let ready = false;
     for (let attempt = 0; attempt < 120; attempt++) {
+        stopIfCancelled();
         const ping = spawnSync('docker', ['exec', container, engine.client, '--user=root', `--password=${ROOT_PASSWORD}`, '--protocol=TCP', '-e', 'SELECT 1'], { stdio: 'ignore' });
         if (ping.status === 0) {
             ready = true;
@@ -138,7 +147,7 @@ main()
         if (started) {
             spawnSync('docker', ['rm', '--force', '--volumes', container], { stdio: 'ignore' });
         }
-        if (configIsOurs) {
-            fs.rmSync(config, { force: true });
+        if (fs.existsSync(config) && fs.readFileSync(config, 'utf8').includes(configToken)) {
+            fs.rmSync(config);
         }
     });

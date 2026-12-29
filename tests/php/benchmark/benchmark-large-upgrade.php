@@ -35,7 +35,9 @@ if (!$resume) {
 }
 
 $config = $root . '/src/Include/Config.php';
-if (file_exists($config)) {
+$configToken = getenv('UPGRADE_BENCHMARK_CONFIG_TOKEN') ?: bin2hex(random_bytes(16));
+$configHandle = @fopen($config, 'x');
+if ($configHandle === false) {
     throw new RuntimeException('Remove src/Include/Config.php before benchmarking; the harness will create and remove its temporary config.');
 }
 $dockerConfig = file_get_contents($root . '/docker/Config.php');
@@ -45,9 +47,13 @@ $dockerConfig = str_replace("$" . "sUSER = 'churchcrm';", "$" . "sUSER = '$user'
 $dockerConfig = str_replace("$" . "sPASSWORD = 'changeme';", "$" . "sPASSWORD = '$password';", $dockerConfig);
 $databaseName = (string) $db->query('SELECT DATABASE()')->fetchColumn();
 $dockerConfig = str_replace("$" . "sDATABASE = 'churchcrm';", "$" . "sDATABASE = '$databaseName';", $dockerConfig);
-file_put_contents($config, $dockerConfig, LOCK_EX);
-register_shutdown_function(static function () use ($config): void {
-    @unlink($config);
+$dockerConfig = preg_replace('/^<\?php/', "<?php\n// upgrade benchmark config $configToken", $dockerConfig, 1);
+fwrite($configHandle, $dockerConfig);
+fclose($configHandle);
+register_shutdown_function(static function () use ($config, $configToken): void {
+    if (str_contains((string) @file_get_contents($config), $configToken)) {
+        @unlink($config);
+    }
 });
 
 if (!$resume) {
