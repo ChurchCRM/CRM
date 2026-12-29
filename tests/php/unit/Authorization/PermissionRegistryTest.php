@@ -69,6 +69,9 @@ foreach ($catalog as [$key, $module, $sensitivity]) {
 }
 
 Assert::same($keys, PermissionRegistry::keys());
+foreach (PermissionRegistry::all() as $key => $definition) {
+    Assert::notSame('', trim($definition->description()), $key);
+}
 Assert::null(PermissionRegistry::get('not.a.permission'));
 Assert::null(PermissionRegistry::get('People.Create'));
 

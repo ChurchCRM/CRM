@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-import { createPersonInEditor } from "../../../support/person-editor";
+import { createPersonInEditor } from "../../support/person-editor";
 
 describe("Password change lockout", () => {
     const PASSWORD = "Harbor!Lantern-12766";

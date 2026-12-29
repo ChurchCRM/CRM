@@ -464,6 +464,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             'socialNetworks'     => ChurchMetaData::getChurchSocialNetworkFields(),
             'sGlobalMessage'     => $sGlobalMessage,
             'sGlobalMessageClass' => $sGlobalMessageClass,
+            'isFirstSetup'       => InstallSetupService::needsChurchSetup(),
         ];
 
         return $renderer->render($response, 'church-info.php', $pageArgs);
@@ -568,6 +569,10 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             // than wiping their entry and showing the previously-saved value).
             $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
+            $savedLat = (float) SystemConfig::getValue('iChurchLatitude');
+            $savedLng = (float) SystemConfig::getValue('iChurchLongitude');
+            $hasSavedCoords = $savedLat !== 0.0 || $savedLng !== 0.0;
+
             $churchInfo = [
                 'sChurchName'      => $churchName,
                 'sChurchAddress'   => $churchAddress,
@@ -577,8 +582,8 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
                 'sChurchCountry'   => $churchCountry,
                 'sChurchPhone'     => $churchPhone,
                 'sChurchEmail'     => $churchEmail,
-                'iChurchLatitude'  => $rawLatInput !== '' ? $rawLatInput : (string) (float) SystemConfig::getValue('iChurchLatitude'),
-                'iChurchLongitude' => $rawLngInput !== '' ? $rawLngInput : (string) (float) SystemConfig::getValue('iChurchLongitude'),
+                'iChurchLatitude'  => $rawLatInput !== '' ? $rawLatInput : ($hasSavedCoords ? (string) $savedLat : ''),
+                'iChurchLongitude' => $rawLngInput !== '' ? $rawLngInput : ($hasSavedCoords ? (string) $savedLng : ''),
                 'sChurchWebSite'   => $body['sChurchWebSite'] ?? '',
                 'sChurchTaxId'     => $body['sChurchTaxId'] ?? '',
             ];
@@ -597,6 +602,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
                 'sGlobalMessage'     => $validationError,
                 'sGlobalMessageClass' => 'danger',
                 'validationError'    => $validationError,
+                'isFirstSetup'       => $firstSave,
             ];
 
             return $renderer->render($response->withStatus(422), 'church-info.php', $pageArgs);
@@ -794,6 +800,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             'timezones'         => timezone_identifiers_list(),
             'sGlobalMessage'     => $sGlobalMessage,
             'sGlobalMessageClass' => $sGlobalMessageClass,
+            'isFirstSetup'       => InstallSetupService::needsChurchSetup(),
         ];
 
         return $renderer->render($response, 'localization.php', $pageArgs);

@@ -219,7 +219,9 @@ class GeoUtils
         $lon2 = deg2rad($lon2);
 
         // determine angle between between points in radians
-        $radians = acos(sin($lat1) * sin($lat2) + cos($lat1) * cos($lat2) * cos($lon1 - $lon2));
+        $cosine = sin($lat1) * sin($lat2) + cos($lat1) * cos($lat2) * cos($lon1 - $lon2);
+        // Floating-point rounding can place the cosine outside the valid range of acos().
+        $radians = acos(max(-1.0, min(1.0, $cosine)));
 
         // mean radius of Earth in kilometers
         $radius = 6371.0;

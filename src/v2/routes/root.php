@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Authorization\PermissionRegistry;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\UpgradeAPIService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
@@ -18,35 +19,40 @@ function viewAccessDenied(Request $request, Response $response, array $args): Re
 {
     $renderer = new PhpRenderer('templates/common/');
 
-    // Allowed role codes that can be displayed on the access-denied page
-    $allowedRoles = [
-        'Admin',
-        'export.people',
-        'communication.log.read',
-        'Finance',
-        'ManageGroups',
-        'EditRecords',
-        'DeleteRecords',
-        'AddRecords',
-        'Notes',
-        'AddEvent',
-        'Authentication',
-        // Volunteer Management v2 (#9704). The role middlewares that emit these
-        // arrive with #9706; listing them now keeps the access-denied page from
-        // silently blanking the role name when they do.
-        'ManageMinistries',
-        'VolunteerCoordinator',
-    ];
+    $role = $request->getQueryParams()['role'] ?? '';
+    $role = is_string($role) ? $role : '';
+    $permissionDescription = PermissionRegistry::get($role)?->description() ?? match ($role) {
+        'Admin' => gettext('Administrator privileges'),
+        'Finance' => gettext('Finance access'),
+        'ManageGroups' => gettext('Group management access'),
+        'EditRecords' => gettext('Edit records permission'),
+        'DeleteRecords' => gettext('Delete records permission'),
+        'AddRecords' => gettext('Add records permission'),
+        'Notes' => gettext('Notes access'),
+        'AddEvent' => gettext('Add event permission'),
+        'Authentication' => gettext('User authentication'),
+        'ManageMinistries' => gettext('Ministry management access'),
+        'VolunteerCoordinator' => gettext('Manage My Ministries access, with a ministry or team to manage'),
+        'Email' => PermissionRegistry::get('email.mailto')->description(),
+        'Manage places' => PermissionRegistry::get('places.manage')->description(),
+        'ManageFundraisers' => PermissionRegistry::get('fundraisers.manage')->description(),
+        'ViewEvents' => PermissionRegistry::get('events.read')->description(),
+        'Staff' => gettext('User must be a staff user'),
+        'PersonView' => gettext('View Person'),
+        default => null,
+    };
 
-    $queryParams = $request->getQueryParams();
-    $missingRole = in_array($queryParams['role'] ?? '', $allowedRoles, true)
-        ? $queryParams['role']
-        : '';
+    $rootPath = SystemURLs::getRootPath();
+    $issueReportPath = $rootPath . '/v2/access-denied';
+    if ($permissionDescription !== null) {
+        $issueReportPath .= '?role=' . rawurlencode($role);
+    }
 
     $pageArgs = [
-        'sRootPath'   => SystemURLs::getRootPath(),
-        'sPageTitle'  => gettext('Access Denied'),
-        'missingRole' => $missingRole,
+        'sRootPath' => $rootPath,
+        'sPageTitle' => gettext('Access Denied'),
+        'permissionDescription' => $permissionDescription,
+        'issueReportPath' => $issueReportPath,
     ];
 
     return $renderer->render($response, 'access-denied.php', $pageArgs);

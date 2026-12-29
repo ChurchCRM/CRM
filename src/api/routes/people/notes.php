@@ -6,6 +6,7 @@ use ChurchCRM\model\ChurchCRM\Note;
 use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\Service\NoteService;
 use ChurchCRM\Slim\Middleware\Api\FamilyMiddleware;
 use ChurchCRM\Slim\Middleware\Api\NoteMiddleware;
 use ChurchCRM\Slim\Middleware\Api\PersonMiddleware;
@@ -82,6 +83,7 @@ $app->group('/person/{personId:[0-9]+}', function (RouteCollectorProxy $group): 
         $result = [];
         foreach ($notes as $note) {
             if ($note->isVisibleTo($currentUser)) {
+                NoteService::recordRead($note, $currentUser);
                 $result[] = noteToArray($note);
             }
         }
@@ -194,6 +196,7 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
         $result = [];
         foreach ($notes as $note) {
             if ($note->isVisibleTo($currentUser)) {
+                NoteService::recordRead($note, $currentUser);
                 $result[] = noteToArray($note);
             }
         }
@@ -280,6 +283,7 @@ $app->group('/note/{noteId:[0-9]+}', function (RouteCollectorProxy $group): void
     $group->get('', function (Request $request, Response $response, array $args): Response {
         /** @var Note $note */
         $note = $request->getAttribute('note');
+        NoteService::recordRead($note, AuthenticationManager::getCurrentUser());
 
         return SlimUtils::renderJSON($response, ['note' => noteToArray($note)]);
     });

@@ -159,6 +159,28 @@ class GivingStatementService
     }
 
     /**
+     * Human-readable summary of how the donor and family filters combine for preview and downloads.
+     *
+     * @param array<string, mixed> $criteria
+     */
+    public static function scopeDescription(array $criteria): string
+    {
+        $hasDonor = (int) ($criteria['personId'] ?? 0) > 0;
+        $hasFamilies = ($criteria['familyIds'] ?? []) !== [];
+        if ($hasDonor && $hasFamilies) {
+            return gettext("Scope: Selected donor's credited gifts plus all matching gifts in the selected families (combined OR filter).");
+        }
+        if ($hasDonor) {
+            return gettext('Scope: All gifts credited to the selected donor across all families (individual donor statement).');
+        }
+        if ($hasFamilies) {
+            return gettext('Scope: Matching gifts in the selected families (household statements).');
+        }
+
+        return gettext('Scope: All matching families and donors.');
+    }
+
+    /**
      * Who gets a statement (sGivingStatementMode): each household with all its gifts, each person
      * with their own, or both (a member who is not a head of household gets their own gifts).
      */
