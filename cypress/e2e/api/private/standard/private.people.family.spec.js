@@ -298,13 +298,21 @@ describe("GET /api/family/{id}/geolocation", () => {
     const registered = [];
     after(() => cy.cleanupFamilies(registered));
 
-    it("Returns the straight-line distance for a family with coordinates", () => {
-        cy.makePrivateAdminAPICall("GET", "/api/family/1/geolocation", null, 200).then(({ body }) => {
+    it("Returns the straight-line distance to a read-only caller", () => {
+        cy.makePrivateNoPermAPICall("GET", "/api/family/1/geolocation", null, 200).then(({ body }) => {
             expect(body.Latitude).to.not.eq(0);
             expect(body.Longitude).to.not.eq(0);
             expect(Number(body.distance)).to.be.greaterThan(0);
             expect(body.duration).to.be.null;
         });
+    });
+
+    it("Requires authentication to read family coordinates", () => {
+        cy.request({
+            url: "/api/family/1/geolocation",
+            headers: { Accept: "application/json" },
+            failOnStatusCode: false,
+        }).its("status").should("eq", 401);
     });
 
     it("Returns a null distance for a family without an address", () => {

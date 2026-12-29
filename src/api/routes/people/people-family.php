@@ -334,20 +334,35 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
      *     tags={"Families"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Parameter(name="familyId", in="path", required=true, @OA\Schema(type="integer")),
-     *     @OA\Response(response=200, description="Latitude, longitude, distance and duration")
+     *     @OA\Response(response=200, description="Latitude, longitude, distance and duration"),
+     *     @OA\Response(response=403, description="Access denied")
      * )
      */
     $group->get('/geolocation', function (Request $request, Response $response, array $args): Response {
         /** @var Family $family */
         $family = $request->getAttribute('family');
 
-        $family->updateLanLng();
+        if (!AuthenticationManager::getCurrentUser()->canReadFamily((int) $family->getId())) {
+            return SlimUtils::renderErrorJSON($response, gettext('Access Denied'), [], 403);
+        }
 
         $lat = (float) $family->getLatitude();
         $lng = (float) $family->getLongitude();
-        $churchLat = ChurchMetaData::getChurchLatitude();
-        $churchLng = ChurchMetaData::getChurchLongitude();
-        $known = $family->hasLatitudeAndLongitude() && ($churchLat || $churchLng);
+        $familyAddress = $family->getAddress();
+        if (!$family->hasLatitudeAndLongitude() && $familyAddress !== '') {
+            $coordinates = GeoUtils::getLatLong($familyAddress, null, null, null, $family->getCountry());
+            $lat = $coordinates['Latitude'];
+            $lng = $coordinates['Longitude'];
+        }
+
+        $churchLat = (float) SystemConfig::getValue('iChurchLatitude');
+        $churchLng = (float) SystemConfig::getValue('iChurchLongitude');
+        if ($lat && $lng && !ChurchMetaData::hasChurchLocation()) {
+            $coordinates = GeoUtils::getLatLong(ChurchMetaData::getChurchFullAddress(), null, null, null, ChurchMetaData::getChurchCountry());
+            $churchLat = $coordinates['Latitude'];
+            $churchLng = $coordinates['Longitude'];
+        }
+        $known = $lat && $lng && ($churchLat || $churchLng);
 
         return SlimUtils::renderJSON($response, [
             'Latitude' => $lat,
