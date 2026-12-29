@@ -3,6 +3,7 @@
 namespace ChurchCRM\Backup;
 
 use ChurchCRM\Service\PhotoStorageService;
+use ChurchCRM\Utils\ImageSupportUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\SchemaRebuildLock;
 use ChurchCRM\Utils\SystemIdentity;
@@ -43,6 +44,8 @@ final class LiveSchemaSetAside
     private const string UPGRADING = 'upgrading';
     private const string SWEEP_PHOTOS = 'sweep_photos';
     private const string HELD_IMAGE = 'held_image';
+    private const string REPLACED_IMAGES = 'images';
+    private const string PUTTING_BACK = 'putting_back';
     public const string HELD_FOLDER = '.crmrb_held';
     private const string COMMITTED = 'committed';
     private const string DEFAULTS = 'database';
@@ -246,6 +249,14 @@ final class LiveSchemaSetAside
     }
 
     /**
+     * The archive's images replace the live ones under $root: a put-back removes them before it returns the held images.
+     */
+    public function replacingImages(string $root): void
+    {
+        $this->connection->prepare('INSERT INTO ' . self::quote(self::STATE) . ' (`kind`, `tbl`, `name`, `definition`) VALUES (?, \'\', \'\', ?)')->execute([self::REPLACED_IMAGES, $root]);
+    }
+
+    /**
      * Move a live image into a held folder beside it, so a put-back can return it. A symlinked
      * file is held behind its link, on the disk it lives on.
      */
@@ -304,6 +315,10 @@ final class LiveSchemaSetAside
 
             return;
         }
+        // From here the previous database comes back: a page load that finds this mark finishes the put-back.
+        if (!in_array(self::PUTTING_BACK, array_column($rows, 'kind'), true)) {
+            $this->mark(self::PUTTING_BACK);
+        }
         $objects = array_values(array_filter($rows, static fn (array $row): bool => in_array($row['kind'], ['table', 'view'], true)));
         $putDefaultsBack = function () use ($rows): void {
             foreach ($rows as $row) {
@@ -336,7 +351,7 @@ final class LiveSchemaSetAside
                 )));
             }
             $putDefaultsBack();
-            $this->putBackHeldImages(array_column(array_filter($rows, static fn (array $row): bool => $row['kind'] === self::HELD_IMAGE), 'definition'));
+            $this->putBackImages($rows);
             $this->connection->exec('DROP TABLE ' . self::quote(self::STATE));
         } finally {
             $this->connection->exec('SET FOREIGN_KEY_CHECKS = 1');
@@ -351,6 +366,12 @@ final class LiveSchemaSetAside
         }
         if ($this->stateRows([self::COMMITTED]) !== []) {
             $this->dropCommitted();
+
+            return;
+        }
+        if ($this->stateRows([self::PUTTING_BACK]) !== []) {
+            LoggerUtils::getAppLogger()->warning('Found a put-back that stopped part way; finishing it');
+            $this->putBack();
 
             return;
         }
@@ -445,29 +466,56 @@ final class LiveSchemaSetAside
     }
 
     /**
-     * Return held images over the restored ones, then remove the restored photos the previous data does not use.
-     *
-     * @param string[] $originals
+     * Remove the images the archive brought, then return the held ones to their places.
+     * Safe to run again: an image already returned has no held copy left.
      */
-    private function putBackHeldImages(array $originals): void
+    private function putBackImages(array $rows): void
     {
-        if ($originals === []) {
-            return;
+        $originals = array_column(array_filter($rows, static fn (array $row): bool => $row['kind'] === self::HELD_IMAGE), 'definition');
+        foreach ($rows as $row) {
+            if ($row['kind'] === self::REPLACED_IMAGES) {
+                $this->removeArchiveImages($row['definition'], $originals);
+            }
         }
         foreach ($originals as $original) {
             $held = self::heldPath($original);
             if (!is_file($held)) {
                 continue;
             }
-            if (is_file($original) && !unlink($original)) {
-                throw new \RuntimeException('Could not remove restored image ' . basename($original));
-            }
-            if (!rename($held, $original)) {
+            if (!@rename($held, $original)) {
                 throw new \RuntimeException('Could not put back image ' . basename($original));
             }
             @rmdir(dirname($held));
         }
-        PhotoStorageService::removeUnreferencedGuidPhotos();
+    }
+
+    /**
+     * @param string[] $originals
+     */
+    private function removeArchiveImages(string $dir, array $originals): void
+    {
+        if (!is_dir($dir)) {
+            return;
+        }
+        foreach (new \FilesystemIterator($dir) as $entry) {
+            $path = $entry->getPathname();
+            if (is_dir($path)) {
+                if ($entry->getFilename() !== self::HELD_FOLDER) {
+                    $this->removeArchiveImages($path, $originals);
+                }
+                continue;
+            }
+            if (!is_file($path) || !ImageSupportUtils::isAllowedExtension($entry->getExtension())) {
+                continue;
+            }
+            $file = realpath($path) ?: $path;
+            if (in_array($file, $originals, true) && !is_file(self::heldPath($file))) {
+                continue;
+            }
+            if (!@unlink($file)) {
+                throw new \RuntimeException('Could not remove restored image ' . basename($file));
+            }
+        }
     }
 
     /**

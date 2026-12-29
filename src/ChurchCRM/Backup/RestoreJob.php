@@ -27,6 +27,8 @@ class RestoreJob extends JobBase
 
     private ?LiveSchemaSetAside $upgradeHandoff = null;
 
+    private string $upgradeFrom = '';
+
     private function isIncomingFileFailed(): bool
     {
         // Not actually sure what this is supposed to do, but it was working before??
@@ -174,8 +176,8 @@ class RestoreJob extends JobBase
             $runningVersion = VersionUtils::getInstalledVersion();
             $restoredVersion = $setAside->confirmRestored($runningVersion);
             if (version_compare($restoredVersion, $runningVersion, '<')) {
-                $setAside->keepUntilUpgraded($restoredVersion, $this->sweepsPhotos());
                 $this->upgradeHandoff = $setAside;
+                $this->upgradeFrom = $restoredVersion;
             } else {
                 $setAside->discard();
             }
@@ -214,13 +216,17 @@ class RestoreJob extends JobBase
             if (file_exists($sqlFile)) {
                 $this->restoreSQLBackup($sqlFile);
 
-                // Security: Validate extracted images before copying to live webroot
-                $imagesDir = $extractDir . '/Images';
-                if (is_dir($imagesDir)) {
-                    $this->validateExtractedImages($imagesDir);
-                }
+                try {
+                    // Security: Validate extracted images before copying to live webroot
+                    $imagesDir = $extractDir . '/Images';
+                    if (is_dir($imagesDir)) {
+                        $this->validateExtractedImages($imagesDir);
+                    }
 
-                $this->replaceImages($imagesDir, SystemURLs::getImagesRoot());
+                    $this->replaceImages($imagesDir, SystemURLs::getImagesRoot());
+                } catch (\Throwable $imageError) {
+                    $this->putBackBeforeUpgrade($imageError);
+                }
                 LoggerUtils::getAppLogger()->debug('Finished restoring images');
             } else {
                 throw new Exception(gettext('Backup archive does not contain a database') . ': ' . $this->RestoreFile);
@@ -238,6 +244,7 @@ class RestoreJob extends JobBase
     // While the previous database waits on the upgrade, its images are held for a put-back instead of deleted.
     private function replaceImages(string $restored, string $live): void
     {
+        $this->upgradeHandoff?->replacingImages($live);
         $this->removeImageFiles($live);
         if (is_dir($restored)) {
             $this->copyImages($restored, $live);
@@ -471,6 +478,33 @@ class RestoreJob extends JobBase
         return gettext('Restore failed and the database may be in an incomplete state. Check the application log for details, then restore a known-good backup before using the system.');
     }
 
+    /**
+     * The restored database and its images are in place: from here a page load upgrades them
+     * instead of putting the previous data back.
+     */
+    private function handOffToUpgrade(): void
+    {
+        $this->upgradeHandoff?->keepUntilUpgraded($this->upgradeFrom, $this->sweepsPhotos());
+    }
+
+    private function putBackBeforeUpgrade(\Throwable $error): never
+    {
+        if ($this->upgradeHandoff === null) {
+            throw $error;
+        }
+        try {
+            $this->upgradeHandoff->putBack();
+        } catch (\Throwable $putBackError) {
+            LoggerUtils::getAppLogger()->error('Could not put the previous database back', ['error' => $putBackError]);
+
+            throw new RestorePutBackException('Restoring the images failed and the previous database was not put back', 0, $error);
+        }
+        $this->upgradeHandoff = null;
+        $this->databaseReplaced = false;
+
+        throw new RestoreRolledBackException('Restoring the images failed; the previous database was put back', 0, $error);
+    }
+
     private function sweepsPhotos(): bool
     {
         return in_array((int) $this->BackupType, [BackupType::SQL, BackupType::GZSQL], true);
@@ -500,6 +534,7 @@ class RestoreJob extends JobBase
                     $this->restoreFullBackup();
                     break;
             }
+            $this->handOffToUpgrade();
             if ($this->sweepsPhotos() && $this->upgradeHandoff === null) {
                 PhotoStorageService::removeUnreferencedGuidPhotos();
             }

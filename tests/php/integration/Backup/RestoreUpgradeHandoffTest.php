@@ -6,6 +6,7 @@ use ChurchCRM\Backup\BackupJob;
 use ChurchCRM\Backup\BackupType;
 use ChurchCRM\Backup\LiveSchemaSetAside;
 use ChurchCRM\Backup\RestoreJob;
+use ChurchCRM\Backup\RestoreRolledBackException;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\UpgradeProgressRepository;
@@ -61,15 +62,19 @@ $restore = static function (string $file): RestoreJob {
     $job = (new ReflectionClass(RestoreJob::class))->newInstanceWithoutConstructor();
     (new ReflectionProperty(RestoreJob::class, 'BackupType'))->setValue($job, (string) BackupType::SQL);
     (new ReflectionMethod(RestoreJob::class, 'restoreSQLBackup'))->invoke($job, $file);
+    (new ReflectionMethod(RestoreJob::class, 'handOffToUpgrade'))->invoke($job);
 
     return $job;
 };
-$restoreArchive = static function (string $file): void {
+$restoreArchive = static function (string $file, bool $handOff = true): void {
     VersionUtils::resetCache();
     $job = (new ReflectionClass(RestoreJob::class))->newInstanceWithoutConstructor();
     (new ReflectionProperty(RestoreJob::class, 'BackupType'))->setValue($job, (string) BackupType::FULL_BACKUP);
     (fn () => $this->RestoreFile = new SplFileInfo($file))->call($job);
     (new ReflectionMethod(RestoreJob::class, 'restoreFullBackup'))->invoke($job);
+    if ($handOff) {
+        (new ReflectionMethod(RestoreJob::class, 'handOffToUpgrade'))->invoke($job);
+    }
 };
 $images = static function () use ($root): array {
     $found = [];
@@ -202,7 +207,7 @@ try {
     $admin->exec("INSERT INTO `$older`.family_fam (fam_ID, fam_Name, fam_DateEntered, fam_Guid) VALUES (12, 'Archive only', NOW(), '$archiveOnly')");
     BackupJob::dumpDatabase($dsn . ';dbname=' . $older, $user, $password, "$root/dumps/older-photos.sql");
     $live = ["Family/$kept.png" => $png(10), "Family/$added.png" => $png(20), 'church-logo.png' => $png(30)];
-    $archived = ["Family/$kept.png" => $png(40), "Family/$archiveOnly.png" => $png(50), 'church-logo.png' => $png(60)];
+    $archived = ["Family/$kept.png" => $png(40), "Family/$archiveOnly.png" => $png(50), 'Person/42.png' => $png(70), 'church-logo.png' => $png(60)];
     foreach ($live as $name => $bytes) {
         file_put_contents("$root/Images/$name", $bytes);
     }
@@ -221,8 +226,46 @@ try {
     Assert::exception(static fn () => UpgradeService::upgradeDatabaseVersion(true), SQLImportException::class);
     Assert::true(LiveSchemaSetAside::putBackFailedUpgrade());
     Assert::same(['Previous', 'Added'], $families($db));
-    Assert::same($live, $images(), 'The previous images are back, and the archive-only photo is gone');
+    Assert::same($live, $images(), 'The previous images are back, and the archive-only photos are gone');
     Assert::true(is_link("$root/Images/Family"));
+
+    // A put-back that stops after the tables are back finishes on the next page load and keeps the held images.
+    $restoreArchive("$root/dumps/older-full.tar");
+    Assert::false(UpgradeService::upgradeDatabaseVersion(true));
+    Assert::exception(static fn () => UpgradeService::upgradeDatabaseVersion(true), SQLImportException::class);
+    chmod("$root/Images/Person", 0555);
+    try {
+        Assert::exception(static fn () => LiveSchemaSetAside::putBackFailedUpgrade(), RuntimeException::class);
+    } finally {
+        chmod("$root/Images/Person", 0755);
+    }
+    Assert::same(['Previous', 'Added'], $families($db));
+    Assert::true($recover());
+    Assert::same($live, $images(), 'The resumed put-back returns the held images');
+    Assert::same([], $setAsideNames($db));
+
+    // An archive whose images cannot be copied puts the previous data back at once.
+    mkdir("$root/Images/Family/blocked.png");
+    $blocked = new PharData("$root/dumps/older-blocked.tar");
+    $blocked->addFile("$root/dumps/older-photos.sql", 'ChurchCRM-Database.sql');
+    $blocked->addFromString('Images/Family/blocked.png', $png(80));
+    set_error_handler(static fn (): bool => true, E_WARNING);
+    try {
+        Assert::exception(static fn () => $restoreArchive("$root/dumps/older-blocked.tar"), RestoreRolledBackException::class);
+    } finally {
+        restore_error_handler();
+        rmdir("$root/Images/Family/blocked.png");
+    }
+    Assert::same(['Previous', 'Added'], $families($db));
+    Assert::same($live, $images());
+    Assert::same([], $setAsideNames($db));
+
+    // A restore that ends before its images are in place leaves no upgrade waiting: the next page load puts everything back.
+    $restoreArchive("$root/dumps/older-full.tar", false);
+    Assert::true($recover());
+    Assert::same(['Previous', 'Added'], $families($db));
+    Assert::same($live, $images());
+    Assert::same([], $setAsideNames($db));
 
     $secondSucceeds();
     $restoreArchive("$root/dumps/older-full.tar");
