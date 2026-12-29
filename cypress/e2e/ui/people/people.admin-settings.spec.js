@@ -15,6 +15,7 @@ describe("People Settings hub", () => {
     const reportKeys = ["sDear", "sConfirmSincerely", "sConfirmSigner", "sConfirm1", "sConfirm2", "sConfirm3", "sConfirm4", "sConfirm5", "sConfirm6", "sDirectoryDisclaimer1", "sDirectoryDisclaimer2"];
     const reportOriginals = {};
     let savedProviders;
+    let savedDefaultCountry;
     let savedFriendDate;
     let savedDefaultCity;
 
@@ -29,6 +30,9 @@ describe("People Settings hub", () => {
         cy.getSystemConfig("sGeocoderProviders").then((value) => {
             savedProviders = value;
         });
+        cy.getSystemConfig("sDefaultCountry").then((value) => {
+            savedDefaultCountry = value;
+        });
     });
 
     after(() => {
@@ -36,6 +40,7 @@ describe("People Settings hub", () => {
         cy.restoreSystemConfig("bHideFriendDate", savedFriendDate);
         cy.restoreSystemConfig("sDefaultCity", savedDefaultCity);
         cy.restoreSystemConfig("sGeocoderProviders", savedProviders);
+        cy.restoreSystemConfig("sDefaultCountry", savedDefaultCountry);
     });
 
     describe("as admin", () => {
@@ -154,11 +159,22 @@ describe("People Settings hub", () => {
         });
 
         it("offers Postcodes.io to a United Kingdom church", () => {
-            cy.setSystemConfig("sGeocoderProviders", "Postcodes.io, Nominatim");
-            cy.visit("/admin/people");
-            cy.get("#peopleMap .settings-panel-fields", { timeout: 10000 }).should("not.be.disabled");
+            cy.getSystemConfig("sDefaultCountry").then((country) => {
+                cy.setSystemConfig("sDefaultCountry", "GB");
+                cy.setSystemConfig("sGeocoderProviders", "Nominatim");
+                cy.intercept("POST", "**/admin/api/system/config/sGeocoderProviders").as("saveProviders");
+                cy.visit("/admin/people");
+                cy.get("#peopleMap .settings-panel-fields", { timeout: 10000 }).should("not.be.disabled");
 
-            cy.get("#peopleMap select[name='sGeocoderProviders']").should("have.value", "Postcodes.io, Nominatim");
+                cy.get("#peopleMap select[name='sGeocoderProviders']").should("have.value", "Nominatim");
+                cy.get("#peopleMap select[name='sGeocoderProviders']").select("Postcodes.io, Nominatim");
+                cy.wait("@saveProviders").its("response.statusCode").should("eq", 200);
+
+                cy.reload();
+                cy.get("#peopleMap .settings-panel-fields", { timeout: 10000 }).should("not.be.disabled");
+                cy.get("#peopleMap select[name='sGeocoderProviders']").should("have.value", "Postcodes.io, Nominatim");
+                cy.restoreSystemConfig("sDefaultCountry", country);
+            });
         });
 
         it("shows a saved ranking that matches no choice, and lets None turn geocoding off", () => {
