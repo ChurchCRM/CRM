@@ -359,6 +359,12 @@ class TelemetryService
         }
     }
 
+    /** Most page_not_found events one install sends in a UTC day. */
+    private const int NOT_FOUND_DAILY_CAP = 50;
+
+    /** Segments of a missing page's path that are kept; deeper ones are dropped. */
+    private const int NOT_FOUND_MAX_SEGMENTS = 6;
+
     /** Fixed codes only: a free-text reason could carry details of a church's installation. */
     private const array INSTALL_FAILURE_REASONS = [
         'schema_import_failed',
@@ -416,6 +422,74 @@ class TelemetryService
             // The wizard may know the server version of a connection that is gone by now.
             self::databaseProperties((string) $serverVersion),
         ));
+    }
+
+    /**
+     * A request for a page that does not exist, signed in or out. Sent once per cleaned path, church-side referrer
+     * flag and UTC day, and at most NOT_FOUND_DAILY_CAP times per install and day, so a bot scan cannot flood events.
+     * The referrer itself is never sent: only whether it names this install's host.
+     */
+    public static function captureNotFound(string $rawPath, string $referer = ''): void
+    {
+        try {
+            if (!self::isEnabled()) {
+                return;
+            }
+            $installId = self::installId();
+            if ($installId === null) {
+                return;
+            }
+            $path = self::cleanNotFoundPath($rawPath);
+            $refererHost = strtolower((string) parse_url($referer, PHP_URL_HOST));
+            $serverHost = strtolower(explode(':', (string) ($_SERVER['HTTP_HOST'] ?? ''), 2)[0]);
+            $fromSameInstall = $refererHost !== '' && $refererHost === $serverHost;
+
+            $marker = self::claimToday($installId, 'page_not_found|' . $path . '|' . ($fromSameInstall ? 'same' : 'other'));
+            if ($marker === null) {
+                return;
+            }
+            // Each daily slot is claimed once; the slots are the install's budget for the day.
+            $withinBudget = false;
+            for ($slot = 0; $slot < self::NOT_FOUND_DAILY_CAP; $slot++) {
+                $slotMarker = self::claimToday($installId, 'page_not_found|budget|' . $slot);
+                if ($slotMarker !== null) {
+                    @file_put_contents($slotMarker, '1');
+                    $withinBudget = true;
+                    break;
+                }
+            }
+            if (!$withinBudget) {
+                return;
+            }
+
+            self::capture('page_not_found', static fn (): array => array_merge(self::baseProperties(), [
+                'path' => $path,
+                'from_same_install' => $fromSameInstall,
+            ]), $installId, marker: $marker);
+        } catch (\Throwable $e) {
+            error_log('TelemetryService::captureNotFound failed: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * A request path made safe to send: no scheme, host, query string or fragment; a number becomes {id}; any
+     * segment that is not a plain lowercase page name becomes {other}. At most six segments are kept.
+     */
+    public static function cleanNotFoundPath(string $rawPath): string
+    {
+        $path = (string) preg_replace('#^[a-z][a-z0-9+.-]*://[^/]*#i', '', $rawPath);
+        $path = explode('?', explode('#', $path, 2)[0], 2)[0];
+        $segments = array_values(array_filter(explode('/', $path), static fn (string $s): bool => $s !== ''));
+        $clean = [];
+        foreach (array_slice($segments, 0, self::NOT_FOUND_MAX_SEGMENTS) as $segment) {
+            $clean[] = match (true) {
+                ctype_digit($segment) => '{id}',
+                preg_match('/^[a-z0-9_-]{1,40}(\.php)?$/', $segment) === 1 => $segment,
+                default => '{other}',
+            };
+        }
+
+        return '/' . implode('/', $clean);
     }
 
     /** Report a completed setup that proceeded past failed system checks, by their fixed English names. */
