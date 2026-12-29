@@ -28,7 +28,6 @@ use ChurchCRM\Service\UserPermissionsService;
 use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Service\UserRoleService;
 use ChurchCRM\Service\UserService;
-use ChurchCRM\Service\Geocoding\GeocoderChain;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\InputSanitizationMiddleware;
 use ChurchCRM\Slim\SlimUtils;
@@ -608,11 +607,6 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         $state   = $churchState;
         $zip     = $churchZip;
         $country = $churchCountry;
-
-        // A new United States church starts on US Census; set before the church's own address is looked up.
-        if ($firstSave && Countries::toISO($country) === 'US' && SystemConfig::getValue(GeocoderChain::CONFIG_KEY) === 'Nominatim') {
-            SystemConfig::setValue(GeocoderChain::CONFIG_KEY, 'US Census, Nominatim');
-        }
 
         // Coordinate resolution — manual entry always wins over auto-detection.
         // 1. If admin entered both lat AND lng manually → use those, skip Nominatim

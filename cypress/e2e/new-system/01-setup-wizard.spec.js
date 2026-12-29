@@ -879,7 +879,7 @@ describe('01 - Setup Wizard', () => {
             cy.get('#firstWalk').should('not.exist');
 
             cy.visit('/admin/people');
-            cy.get("#peopleMap select[name='sGeocoderProviders']").should('have.value', 'US Census, Nominatim');
+            cy.get("#peopleMap select[name='sGeocoderProviders']").should('have.value', 'Nominatim');
         });
     });
 

@@ -15,6 +15,7 @@ use ChurchCRM\model\ChurchCRM\Map\ConfigTableMap;
 use ChurchCRM\model\ChurchCRM\PersonCustom;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\User;
+use ChurchCRM\Service\Geocoding\GeocoderChain;
 use ChurchCRM\Utils\AfterResponse;
 use ChurchCRM\Utils\GeoUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -159,6 +160,10 @@ class FamilyService
         if (empty($street)) {
             $this->logger->debug('geocodeWithReason: skipping empty address for family ' . $family->getId());
             return ['success' => true, 'reason' => null];
+        }
+
+        if (trim(SystemConfig::getValue(GeocoderChain::CONFIG_KEY)) === '') {
+            return ['success' => false, 'reason' => 'unavailable'];
         }
 
         // Incomplete address: street present but no city, state, or ZIP at all.

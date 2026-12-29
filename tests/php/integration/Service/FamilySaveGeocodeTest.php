@@ -31,6 +31,7 @@ require ROOT . '/vendor/autoload.php';
 
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Service\FamilyService;
 use ChurchCRM\Service\Geocoding\GeocodeOutcome;
@@ -75,6 +76,16 @@ require ROOT . '/ChurchCRM/Config/PropelDatabaseMap.php';
 SystemURLs::init('', ['http://localhost/'], ROOT);
 SystemConfig::init();
 (new ReflectionProperty(GeocoderChain::class, 'resolved'))->setValue(null, ['Nominatim' => [new HeldProvider()]]);
+
+if ($_SERVER['REQUEST_URI'] === '/disabled') {
+    SystemConfig::setValue(GeocoderChain::CONFIG_KEY, '');
+    $family = (new Family())->setName('Manual pin')->setAddress1('Main Street')->setLatitude(1.5)->setLongitude(2.5);
+    $family->save();
+    $success = (new FamilyService())->autoGeocodeFamily($family);
+    $family->reload();
+    echo json_encode([$success, (float) $family->getLatitude(), (float) $family->getLongitude()]);
+    return;
+}
 
 $fields = array_fill_keys(['address2', 'secondAddress1', 'secondAddress2', 'secondCity', 'secondState', 'secondZip', 'secondCountry', 'homePhone', 'externalId'], '')
     + ['name' => 'Held', 'address1' => '350 5th Avenue', 'city' => 'New York', 'state' => 'NY', 'zip' => '10118', 'country' => 'US',
@@ -135,6 +146,9 @@ try {
     Assert::same([40.7484, -73.9857], $save(null), 'The deferred lookup fills in the coordinates');
     Assert::same([null, null], $save("fam_Address1 = '1 Other Street'"), 'An answer for the old address is dropped');
     Assert::same([1.5, 2.5], $save('fam_Latitude = 1.5, fam_Longitude = 2.5'), 'Coordinates entered meanwhile are kept');
+    $disabled = curl_init('http://127.0.0.1:' . $portNumber . '/disabled');
+    curl_setopt_array($disabled, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 10, CURLOPT_PROXY => '']);
+    Assert::same([false, 1.5, 2.5], json_decode((string) curl_exec($disabled), true, flags: JSON_THROW_ON_ERROR), 'Geocoding off preserves a manual pin even with an incomplete address');
 } catch (Throwable $e) {
     fwrite(STDERR, (string) @file_get_contents($temp . '/server.log'));
     throw $e;
