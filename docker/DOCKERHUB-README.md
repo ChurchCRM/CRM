@@ -24,7 +24,7 @@ The supported way to run it is the compose stack in the CRM repo:
 
 That stack runs MariaDB 11.4.5 in its own container (reachable only on the compose network, never from the host) and ChurchCRM on Apache, which listens on port **8080** inside the image — not 80.
 
-To upgrade, back up with `backup.sh`, change `CHURCHCRM_VERSION`, then `docker compose up -d`. To roll back, restore the backup with `restore.sh`, set the previous version and start again.
+To upgrade, back up with `backup.sh`, change `CHURCHCRM_VERSION`, then `docker compose up -d`. To roll back, set the previous version, restore the backup with `restore.sh`, then `docker compose up -d`.
 
 Full instructions, backup and upgrade procedure: https://docs.churchcrm.io/installation/docker
 
