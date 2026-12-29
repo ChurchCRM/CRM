@@ -29,7 +29,9 @@ if (!empty($blockedMessage)) {
         . InputUtils::escapeHTML($blockedMessage) . '</div>';
     $variant = 'danger';
     $icon = '🛑';
-    $issueSections = "### Database below the minimum\n\nChurchCRM stopped before changing the database.\n\n" . $blockedMessage;
+    $issueSections = $showVersions
+        ? "### Database below the minimum\n\nChurchCRM stopped before changing the database.\n\n" . $blockedMessage
+        : "### Database below the minimum\n\nChurchCRM stopped before changing the database.";
 } elseif (!empty($errorMessage)) {
     $title = gettext('Database Upgrade Failed');
     $lead = gettext('An automatic database upgrade was attempted but failed. Please review the error below and contact your system administrator.');

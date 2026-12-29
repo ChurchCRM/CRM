@@ -22,7 +22,8 @@ describe('Upgrade on a configured database below the minimum', () => {
         cy.contains('a', 'Report Issue')
             .should('have.attr', 'href')
             .and('not.include', 'ChurchCRM%20Version')
-            .and('not.include', 'PHP%20Version');
+            .and('not.include', 'PHP%20Version')
+            .and('not.include', encodeURIComponent(detectedVersion));
 
         cy.dbQuery('SELECT ver_version FROM version_ver').then(({ error, rows }) => {
             expect(error).to.be.null;
