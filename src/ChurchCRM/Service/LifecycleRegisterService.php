@@ -113,6 +113,8 @@ class LifecycleRegisterService
     }
 
     /**
+     * `createToken` identifies one create attempt: sending it again adds nothing.
+     *
      * @param array<string, mixed> $input
      *
      * @return list<array{type: string, message: string}> what the save changed or left alone beyond the entry
@@ -123,6 +125,11 @@ class LifecycleRegisterService
         $record->setPersonId((int) $person->getId());
         $record->setDateEntered(DateTimeUtils::getNowDateTime());
         $record->setEnteredBy($actorId);
+        $token = InputUtils::sanitizeText(is_string($input['createToken'] ?? null) ? $input['createToken'] : '');
+        if (mb_strlen($token) > 36) {
+            throw new RegisterEntryRefusedException(gettext('Invalid request'));
+        }
+        $record->setCreateToken($token === '' ? null : $token);
         $type = $this->apply($record, $person, $input);
 
         return $this->save($record, $type, $person);
@@ -299,7 +306,7 @@ class LifecycleRegisterService
         }
 
         $officiant = $this->linkedPerson($input['officiantId'] ?? null);
-        $officiantName = $officiant?->getFullName() ?? $text['officiantName'];
+        $officiantName = $officiant === null ? $text['officiantName'] : self::nameSnapshot('officiantName', $officiant);
 
         $partner = null;
         $partnerName = null;
@@ -308,15 +315,11 @@ class LifecycleRegisterService
             if ($partner !== null && $subject !== null && (int) $partner->getId() === (int) $subject->getId()) {
                 throw new RegisterEntryRefusedException(gettext('A marriage partner must be another person.'));
             }
-            $partnerName = $partner?->getFullName() ?? $text['partnerName'];
+            $partnerName = $partner === null ? $text['partnerName'] : self::nameSnapshot('partnerName', $partner);
             if ($partnerName === null) {
                 throw new RegisterEntryRefusedException(gettext('Choose or name the marriage partner.'));
             }
         }
-
-        // A linked person's full name can be longer than the column that stores it.
-        $this->assertFits('officiantName', (string) $officiantName);
-        $this->assertFits('partnerName', (string) $partnerName);
 
         $record->setTypeId((int) $type->getId());
         $record->setDate($date);
@@ -340,6 +343,12 @@ class LifecycleRegisterService
         if (mb_strlen($value) > $limit) {
             throw new RegisterEntryRefusedException(sprintf(gettext('%1$s is longer than %2$d characters.'), $this->fieldLabel($field), $limit));
         }
+    }
+
+    /** A linked person's full name can be longer than the column that keeps it. */
+    private static function nameSnapshot(string $field, Person $person): string
+    {
+        return mb_substr($person->getFullName(), 0, self::TEXT_LIMITS[$field]);
     }
 
     private function linkedPerson(mixed $id): ?Person
@@ -366,50 +375,27 @@ class LifecycleRegisterService
         $connection = Propel::getWriteConnection(LifecycleRecordTableMap::DATABASE_NAME);
 
         return $connection->transaction(function () use ($connection, $record, $type, $subject): array {
-            // A repeated create (double submit, or a retry after a lost response) must not enter the register twice.
-            if (!$record->isNew() || !$this->isRecorded($record, $connection)) {
-                $record->save($connection);
+            if ($record->isNew() && $this->isRecorded($record, $connection)) {
+                return [[
+                    'type' => 'info',
+                    'message' => gettext('This entry was already saved. Check it, and edit it if something is wrong.'),
+                ]];
             }
+            $record->save($connection);
 
             return $this->afterSave($record, $type, $subject, $connection);
         });
     }
 
-    /** Locks the subject first, so two identical creates cannot both find nothing. */
+    /** Locks the subject first, so two sends of one create cannot both find nothing. */
     private function isRecorded(LifecycleRecord $record, ConnectionInterface $connection): bool
     {
+        if ($record->getCreateToken() === null) {
+            return false;
+        }
         PersonQuery::create()->select(['Id'])->filterById($record->getPersonId())->lockForUpdate()->findOne($connection);
 
-        $sameDay = LifecycleRecordQuery::create()
-            ->filterByPersonId($record->getPersonId())
-            ->filterByTypeId($record->getTypeId())
-            ->filterByDate($record->getDate('Y-m-d'))
-            ->find($connection);
-        foreach ($sameDay as $existing) {
-            if (self::content($existing) === self::content($record)) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /** @return list<int|string|null> */
-    private static function content(LifecycleRecord $record): array
-    {
-        return [
-            $record->getPartnerPersonId(),
-            // A linked name follows the person, so only a typed name tells entries apart.
-            $record->getPartnerPersonId() === null ? $record->getPartnerName() : null,
-            $record->getOfficiantPersonId(),
-            $record->getOfficiantPersonId() === null ? $record->getOfficiantName() : null,
-            $record->getWitnesses(),
-            $record->getPlace(),
-            $record->getVolume(),
-            $record->getPage(),
-            $record->getEntryNumber(),
-            $record->getRemarks(),
-        ];
+        return LifecycleRecordQuery::create()->filterByCreateToken($record->getCreateToken())->count($connection) > 0;
     }
 
     /**

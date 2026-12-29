@@ -35,6 +35,7 @@ function initCard(card) {
   const partnerRow = document.getElementById("register-entry-partner-row");
   let state = { entries: [], types: [] };
   let editing = null;
+  let createToken = "";
 
   async function request(path, method = "GET", body = undefined) {
     const headers = { "Content-Type": "application/json" };
@@ -146,6 +147,10 @@ function initCard(card) {
 
   function openForm(entry = null) {
     editing = entry;
+    // One per opened dialog, so a resend is recognised. randomUUID() needs HTTPS; this does not.
+    createToken = Array.from(window.crypto.getRandomValues(new Uint8Array(16)), (b) =>
+      b.toString(16).padStart(2, "0"),
+    ).join("");
     form.reset();
     form.elements.entryId.value = entry ? entry.id : "";
     const options = state.types.map((t) => `<option value="${t.id}">${esc(t.name)}</option>`);
@@ -213,7 +218,7 @@ function initCard(card) {
     try {
       state =
         entryId === ""
-          ? await request(basePath, "POST", formBody())
+          ? await request(basePath, "POST", { ...formBody(), createToken })
           : await request(`${basePath}/${entryId}`, "PUT", formBody());
       window.bootstrap.Modal.getOrCreateInstance(modalEl).hide();
       render();

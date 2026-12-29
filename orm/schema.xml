@@ -2619,6 +2619,7 @@
         <column name="lcr_EnteredBy" phpName="EnteredBy" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
         <column name="lcr_DateLastEdited" phpName="DateLastEdited" type="TIMESTAMP"/>
         <column name="lcr_EditedBy" phpName="EditedBy" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="lcr_CreateToken" phpName="CreateToken" type="VARCHAR" size="36" description="Identifies the create request, so a resend adds nothing"/>
         <foreign-key foreignTable="lifecycle_type_lct" name="LifecycleRecordType" phpName="Type"
                      refPhpName="LifecycleRecord" onDelete="restrict">
             <reference local="lcr_lct_ID" foreign="lct_ID"/>
@@ -2635,6 +2636,9 @@
                      refPhpName="LifecycleRecordAsOfficiant" onDelete="setnull">
             <reference local="lcr_officiant_per_ID" foreign="per_ID"/>
         </foreign-key>
+        <unique name="lcr_create_token_uidx">
+            <unique-column name="lcr_CreateToken"/>
+        </unique>
         <index name="lcr_person_idx">
             <index-column name="lcr_per_ID"/>
         </index>

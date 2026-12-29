@@ -56,19 +56,24 @@ describe("API - church register entries on people", () => {
         register(spouseId).its("entries").should("have.length", 0);
     });
 
-    it("records a repeated create only once", () => {
-        const confirmation = { typeId: 2, date: "2019-05-05", place: "River chapel" };
-        const count = (entries) => entries.filter((e) => e.date === confirmation.date).length;
-        cy.makePrivateAdminAPICall("POST", `/api/person/${headId}/register`, confirmation, 201);
+    it("adds nothing when a create is resent, even after the entry was corrected", () => {
+        const confirmation = { typeId: 2, date: "2019-05-05", place: "River chapel", createToken: `${lastName}-a` };
+        const onDay = (entries) => entries.filter((e) => e.date === confirmation.date);
         cy.makePrivateAdminAPICall("POST", `/api/person/${headId}/register`, confirmation, 201).then(({ body }) => {
-            expect(count(body.entries)).to.eq(1);
+            const entry = onDay(body.entries)[0];
+            cy.makePrivateAdminAPICall("PUT", `/api/person/${headId}/register/${entry.id}`, { ...confirmation, place: "Main sanctuary" }, 200);
         });
-        cy.makePrivateAdminAPICall("POST", `/api/person/${headId}/register`, { ...confirmation, place: "Main sanctuary" }, 201).then(({ body }) => {
-            expect(count(body.entries)).to.eq(2);
+        cy.makePrivateAdminAPICall("POST", `/api/person/${headId}/register`, confirmation, 201).then(({ body }) => {
+            expect(onDay(body.entries)).to.have.length(1);
+            expect(onDay(body.entries)[0].place).to.eq("Main sanctuary");
+            expect(body.notices[0].message).to.contain("already saved");
+        });
+        cy.makePrivateAdminAPICall("POST", `/api/person/${headId}/register`, { ...confirmation, place: "Main sanctuary", createToken: `${lastName}-b` }, 201).then(({ body }) => {
+            expect(onDay(body.entries)).to.have.length(2);
         });
     });
 
-    it("refuses a linked partner or officiant whose full name does not fit the register", () => {
+    it("keeps a shortened name for a linked person whose full name does not fit, and refuses a typed one", () => {
         const longLast = lastName.padEnd(50, "x");
         cy.getSystemConfig("iPersonNameStyle").then((style) => {
             cy.setSystemConfig("iPersonNameStyle", "4");
@@ -79,10 +84,16 @@ describe("API - church register entries on people", () => {
                 const longFamilyId = body.family.id;
                 cy.makePrivateAdminAPICall("GET", `/api/persons/search/${longLast}`, null, 200).then(({ body: found }) => {
                     const longId = Number(found.find((p) => p.text.startsWith("FFF")).objid);
-                    const refused = (entry, message) =>
-                        cy.makePrivateAdminAPICall("POST", `/api/person/${headId}/register`, entry, 400).its("body.message").should("eq", message);
-                    refused({ typeId: BAPTISM, date: "2018-01-01", officiantId: longId }, "Officiant is longer than 150 characters.");
-                    refused({ typeId: MARRIAGE, date: "2018-01-01", partnerId: longId }, "Partner is longer than 150 characters.");
+                    cy.makePrivateAdminAPICall("POST", `/api/person/${headId}/register`, { typeId: MARRIAGE, date: "1998-01-01", partnerId: longId, officiantId: longId }, 201).then(({ body: saved }) => {
+                        const entry = saved.entries.find((e) => e.date === "1998-01-01");
+                        expect(entry).to.include({ partnerId: longId, officiantId: longId });
+                        expect(entry.partnerName).to.have.length(150);
+                        expect(entry.officiantName).to.have.length(150);
+                        // The long-named family can only be removed once no entry links to it.
+                        cy.makePrivateAdminAPICall("DELETE", `/api/person/${headId}/register/${entry.id}`, null, 200);
+                    });
+                    cy.makePrivateAdminAPICall("POST", `/api/person/${headId}/register`, { typeId: BAPTISM, date: "1998-01-01", officiantName: "x".repeat(151) }, 400)
+                        .its("body.message").should("eq", "Officiant is longer than 150 characters.");
                 });
                 cy.then(() => cy.cleanupFamilies([longFamilyId]));
             });
@@ -148,19 +159,6 @@ describe("API - church register entries on people", () => {
             cy.makePrivateAdminAPICall("DELETE", `/api/person/${spouseId}/register/${marriage.id}`, null, 200).its("body.entries").should("have.length", entries.length - 1);
         });
         family().its("Weddingdate").should("match", /^2019-06-15/);
-    });
-
-    it("records a repeated create only once after the linked person's name changes", () => {
-        const marriage = { typeId: MARRIAGE, date: "1999-03-03", partnerId: 1, officiantId: 1 };
-        cy.getSystemConfig("iPersonNameStyle").then((style) => {
-            cy.setSystemConfig("iPersonNameStyle", "4");
-            cy.makePrivateAdminAPICall("POST", `/api/person/${headId}/register`, marriage, 201);
-            cy.setSystemConfig("iPersonNameStyle", "2");
-            cy.makePrivateAdminAPICall("POST", `/api/person/${headId}/register`, marriage, 201).then(({ body }) => {
-                expect(body.entries.filter((e) => e.date === marriage.date)).to.have.length(1);
-            });
-            cy.restoreSystemConfig("iPersonNameStyle", style);
-        });
     });
 
     it("lets staff without Edit Records read the register but not change it", () => {
