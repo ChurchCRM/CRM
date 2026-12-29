@@ -23,6 +23,7 @@ use ChurchCRM\Portal\Auth\EmailChangeChannel;
 use ChurchCRM\Portal\Auth\SignInEmailPolicy;
 use ChurchCRM\Utils\EmailAddress;
 use ChurchCRM\Utils\LoggerUtils;
+use ChurchCRM\Utils\SurnameUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
 
@@ -721,7 +722,7 @@ class PersonService
                     $family = (new Family())
                         ->setDirectoryHideAddress($hidden['address'])
                         ->setDirectoryHideHomePhone($hidden['homePhone'])
-                        ->setName($fields['lastName'])
+                        ->setName(SurnameUtils::familyName((string) $fields['lastName']))
                         ->setAddress1($fields['address1'])
                         ->setAddress2($fields['address2'])
                         ->setCity($fields['city'])
