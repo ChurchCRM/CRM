@@ -7,6 +7,8 @@ with the published release images. Copy it somewhere of your own, copy
 The full guide (setup wizard, backup and restore, upgrades) is the
 [installation guide](https://docs.churchcrm.io/installation/docker). Details are
 in [Official Release Images](#official-release-images) below.
+See [PHP session storage](../README.md#php-session-storage) when configuring a
+custom ChurchCRM session timeout.
 
 Everything else in this directory is for contributors: development, test and CI
 stacks.
