@@ -37,6 +37,32 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/admin-grade-names.min.js') ?>" nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
 <?php endif; ?>
 
+<?php if ($mode === 'grproles'): ?>
+<!-- Group picker: a login with only groups.roles.manage cannot reach the /groups pages (#13818). -->
+<div class="card mb-4" id="groupRolesPickerCard">
+    <div class="card-body">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-6">
+                <label for="groupRolesGroup" class="form-label"><?= gettext('Group') ?></label>
+                <select id="groupRolesGroup" class="form-select">
+                    <?php foreach ($roleGroups as $roleGroup): ?>
+                    <option value="<?= (int) $roleGroup->getRoleListId() ?>"<?= (int) $roleGroup->getRoleListId() === (int) $listId ? ' selected' : '' ?>><?= InputUtils::escapeHTML($roleGroup->getName()) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+<script nonce="<?= SystemURLs::getCSPNonce() ?>">
+(function() {
+    const rootPath = <?= InputUtils::jsonEncodeForScript(SystemURLs::getRootPath()) ?>;
+    document.getElementById('groupRolesGroup').addEventListener('change', function() {
+        window.location.href = rootPath + '/admin/system/options?mode=grproles&ListID=' + encodeURIComponent(this.value);
+    });
+})();
+</script>
+<?php endif; ?>
+
 <!-- Add New Option -->
 <div class="card mb-4">
     <div class="card-status-top bg-success"></div>

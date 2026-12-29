@@ -218,6 +218,11 @@ try {
         Assert::contains('export.people', $keys([$role]), $role);
     }
     Assert::contains('notes.private.read', $keys(['legacy-administrator']));
+    // #13818: the Group Member Roles Editor is its own access area, given to the office, the pastor and administrators.
+    foreach (['office-staff', 'pastor', 'administrator', 'legacy-administrator', 'groups.roles'] as $role) {
+        Assert::contains('groups.roles.manage', $keys([$role]), $role);
+    }
+    Assert::false(in_array('groups.roles.manage', $keys(['groups.manage']), true), 'Groups: Manage keeps exactly what it had');
     Assert::false(in_array('notes.private.read', $keys(['notes']), true));
 
     // A role the church defines: what it grants follows its areas, whatever the editor holds.
