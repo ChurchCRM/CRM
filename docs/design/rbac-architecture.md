@@ -236,7 +236,7 @@ New code calls a `User` predicate or `can()`. It never reads a `usr_*` permissio
 | `role_rol` | `rol_ID`, `rol_Key` (unique), `rol_Name`, `rol_Kind` (`builtin`, `custom`), `rol_Version`, `rol_CopiedFrom`, `rol_Disabled` | Built-in rows seeded idempotently by key |
 | `role_grant_rgr` | `rgr_ID`, `rgr_rol_ID` FK, `rgr_Permission`, `rgr_Scope` | Unique (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) |
 | `user_role_uro` | `uro_usr_ID` FK, `uro_rol_ID` FK, `uro_AssignedBy_usr_ID`, `uro_ApprovedBy_usr_ID`, `uro_AssignedAt` | `uro_ApprovedBy_usr_ID` is unused (A11). Primary key (`uro_usr_ID`, `uro_rol_ID`); cascades on user delete |
-| `role_audit_rau` | `rau_ID`, `rau_Actor_usr_ID`, `rau_Subject_usr_ID`, `rau_Action`, `rau_Detail` JSON, `rau_Time` | `role.assigned`, `role.revoked`, `legacy.revoked`, `role.created`, `role.updated`, `role.deleted`, `role.disabled`, `role.enabled`, `owner.changed`. A reader treats a `rau_Detail` that is not JSON as the plain value it holds |
+| `role_audit_rau` | `rau_ID`, `rau_Actor_usr_ID`, `rau_Subject_usr_ID`, `rau_Action`, `rau_Detail` JSON, `rau_Time` | `role.assigned`, `role.revoked`, `legacy.revoked`, `role.created`, `role.updated`, `role.deleted`, `role.disabled`, `role.enabled`, `owner.changed`, `notes.private.read`. An Owner read of another author's private note has `{"noteId": …}` as its detail. A reader treats a `rau_Detail` that is not JSON as the plain value it holds |
 | `user_usr.usr_IsOwner` | boolean, at most one true | Enforced in `OwnerService` and by the setup wizard |
 
 All access goes through Propel models and the service; no page writes these tables directly (same rule and lint pattern as custom fields).
@@ -305,7 +305,7 @@ The server enforces every rule below; the pages explain it.
 |---|---|---|
 | Release notes, upgrade guide, user manual | [#11725](https://github.com/ChurchCRM/CRM/issues/11725) | With the release |
 | Show who gave each role and when, read from `role_audit_rau` | [#11720](https://github.com/ChurchCRM/CRM/issues/11720) | Follow-up |
-| Record the Owner's reads of private notes; email the Owner when their password or 2FA changes | [#11722](https://github.com/ChurchCRM/CRM/issues/11722) | Follow-up |
+| Email the Owner when their password or 2FA changes | [#11722](https://github.com/ChurchCRM/CRM/issues/11722) | Follow-up |
 | Sunday School Teacher: manage Sunday School groups only | [#14410](https://github.com/ChurchCRM/CRM/issues/14410) | Follow-up |
 | Finance custom fields when Finance is off | [#12225](https://github.com/ChurchCRM/CRM/issues/12225) | Needs a decision |
 | Settings access per area (People, Groups, Ministries), as Finance has | not filed | Needs a decision: custom field security and member sign-in settings sit among them |
