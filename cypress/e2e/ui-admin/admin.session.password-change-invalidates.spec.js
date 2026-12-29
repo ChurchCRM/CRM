@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-import { totp } from "../../../support/totp";
+import { totp } from "../../support/totp";
 
 /**
  * This spec runs against a throwaway user it creates and deletes, never a

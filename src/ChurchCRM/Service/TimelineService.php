@@ -206,6 +206,8 @@ class TimelineService
             return null;
         }
 
+        NoteService::recordRead($dbNote, $this->currentUser);
+
         $byline = gettext('by') . ' ' . $this->resolveName($dbNote->getEnteredBy());
         if ($dbNote->getDisplayEditedBy() !== $dbNote->getEnteredBy()) {
             $byline .= ' (' . gettext('Last edited') . ': ' . $this->resolveName($dbNote->getDisplayEditedBy()) . ')';

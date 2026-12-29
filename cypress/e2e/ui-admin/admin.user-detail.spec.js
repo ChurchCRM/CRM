@@ -13,6 +13,8 @@ describe('Administrator diagnoses and manages another login', () => {
 
     it('shows the selected user status, effective access, and permitted actions together', () => {
         cy.setupAdminSession();
+        // Earlier specs in the admin shard (e.g., 2FA enforcement) can leave a failed login on user 3.
+        cy.makePrivateAdminAPICall('POST', '/admin/api/user/3/login/reset', null, 200);
         cy.visit('/admin/system/users/3');
         cy.get('[data-cy="user-username"]').should('have.text', 'tony.wade@example.com');
         cy.get('[data-cy="user-identity"] a[href$="/people/view/3"]').should('contain', 'Tony');

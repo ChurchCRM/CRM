@@ -4584,6 +4584,9 @@ msgstr ""
 msgid "ChurchCRM Error"
 msgstr ""
 
+msgid "ChurchCRM Owner Account Security Alert"
+msgstr ""
+
 msgid "ChurchCRM System Check"
 msgstr ""
 
@@ -10702,6 +10705,9 @@ msgid "If you can no longer make it, please decline on your volunteer schedule a
 msgstr ""
 
 msgid "If you can read this message in your inbox, your SMTP configuration is working correctly."
+msgstr ""
+
+msgid "If you did not make this change, contact your ChurchCRM support team immediately."
 msgstr ""
 
 msgid "If you didn't add it, remove it on the Sign-in and devices page and contact the church office."
@@ -23456,6 +23462,15 @@ msgid "Two-factor authentication is required. You have %d day to enroll."
 msgid_plural "Two-factor authentication is required. You have %d days to enroll."
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "Two-factor authentication was reset for your ChurchCRM account."
+msgstr ""
+
+msgid "Two-factor authentication was turned off for your ChurchCRM account."
+msgstr ""
+
+msgid "Two-factor authentication was turned on for your ChurchCRM account."
+msgstr ""
 
 msgid "Type"
 msgstr ""

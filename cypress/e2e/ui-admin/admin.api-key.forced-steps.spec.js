@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-import { createPersonInEditor } from "../../../support/person-editor";
+import { createPersonInEditor } from "../../support/person-editor";
 
 /**
  * An API key and the public login apply the same forced steps as a session
