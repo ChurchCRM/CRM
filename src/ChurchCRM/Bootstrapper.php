@@ -843,9 +843,9 @@ class Bootstrapper
             'path'     => $cookiePath,
         ]);
 
-        // iSessionTimeout is enforced by the app but SystemConfig is not loaded yet; PHP's 1440s default
-        // would delete idle sessions first (#8959).
-        ini_set('session.gc_maxlifetime', (string) (7 * 24 * 3600));
+        // Keep the seven-day minimum before SystemConfig loads and honor longer PHP settings.
+        $configuredLifetime = ini_parse_quantity((string) ini_get('session.gc_maxlifetime'));
+        ini_set('session.gc_maxlifetime', (string) max(604800, $configuredLifetime));
 
         // Initialize the session
         $sessionName = self::SESSION_PREFIX . hash("md5", SystemURLs::getDocumentRoot());
