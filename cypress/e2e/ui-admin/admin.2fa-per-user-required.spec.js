@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-import { absoluteUrl, basePath } from "../../../support/urls";
+import { absoluteUrl, basePath } from "../../support/urls";
 
 /**
  * Per-user "Require 2FA" (#9690): with bRequire2FA off, an administrator can
