@@ -173,6 +173,11 @@ describe("Import a season of group rosters", () => {
         cy.wait("@splitPreview").its("response.statusCode").should("eq", 200);
         cy.get("#roster-match-card").should("not.be.visible");
         cy.get("#group-preview-card").should("be.visible");
+        cy.get("#preview-roster-rows-section").should("be.visible");
+        cy.get("#preview-roster-rows tr").should("have.length", 1).first()
+            .should("contain.text", `Jordan ${suffix}`)
+            .and("contain.text", splitGroup)
+            .and("contain.text", "Add");
         cy.get("#execute-group-import").click();
         cy.wait("@splitExecute").its("response.statusCode").should("eq", 200);
         cy.get("#summary-memberships-added").should("have.text", "1");
