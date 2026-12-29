@@ -953,6 +953,10 @@ function adminViewUserAccount(Request $request, Response $response, array $args)
         }
     }
 
+    $authorization = new AuthorizationService();
+    $roleService = new UserRoleService();
+    $roles = $user->getIsOwner() ? [] : array_intersect_key($roleService->catalog(), array_flip($authorization->assignedRoleKeys($user)));
+
     return (new PhpRenderer(__DIR__ . '/../views/'))->render($response, 'user-view.php', [
         'sRootPath' => SystemURLs::getRootPath(),
         'sPageTitle' => gettext('User Details'),
@@ -963,11 +967,9 @@ function adminViewUserAccount(Request $request, Response $response, array $args)
         'canEdit' => OwnerService::protectedReason($user, AuthenticationManager::getCurrentUser()) === null,
         'canDelete' => $canAdminister && (new UserService())->getUserDeletionBlockedReason($user, AuthenticationManager::getCurrentUser()) === null,
         'canResetPassword' => $canAdminister && SystemConfig::isEmailEnabled() && !empty($user->getEmail()),
-        'roleNames' => $user->getIsOwner() ? [] : array_values(array_map(
-            static fn (array $role): string => $role['disabled'] ? sprintf(gettext('%s (disabled)'), $role['name']) : $role['name'],
-            array_intersect_key((new UserRoleService())->catalog(), array_flip((new AuthorizationService())->assignedRoleKeys($user))),
-        ))
-            + ((new AuthorizationService())->reliesOnLegacyPermissions($user) ? [PHP_INT_MAX => gettext('Legacy permissions')] : []),
+        'roles' => $roles,
+        'roleAssignments' => $roleService->assignmentDetails($personId, array_keys($roles)),
+        'reliesOnLegacyPermissions' => $authorization->reliesOnLegacyPermissions($user),
         'permissionGroups' => (new UserPermissionsService())->getEffectivePermissions($user),
         'loginAsPersonHistory' => (new LoginAsPersonHistoryService())->cardForUser($personId),
         'aBreadcrumbs' => PageHeader::breadcrumbs([
