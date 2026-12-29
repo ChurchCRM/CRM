@@ -148,6 +148,7 @@ describe("Import a season of group rosters", () => {
         cy.intercept("POST", "**/admin/api/import/roster/upload").as("splitUpload");
         cy.intercept("POST", "**/admin/api/import/roster/preview").as("splitPreview");
         cy.intercept("POST", "**/admin/api/import/roster/execute").as("splitExecute");
+        cy.intercept("GET", "**/api/persons/search/**").as("splitPersonSearch");
 
         cy.visit("/admin/import/rosters");
         cy.get('a[href$="/admin/demo/import-pack/group-roster.csv"]').should("be.visible");
@@ -178,6 +179,15 @@ describe("Import a season of group rosters", () => {
             .should("contain.text", `Jordan ${suffix}`)
             .and("contain.text", splitGroup)
             .and("contain.text", "Add");
+        // Override automatic match (Jordan -> Casey) directly in the preview before importing (#13407).
+        cy.get("#preview-roster-rows select[data-line='2']").then(($select) => {
+            $select[0].tomselect.focus();
+            $select[0].tomselect.setTextboxValue(`Casey ${suffix}`);
+        });
+        cy.wait("@splitPersonSearch");
+        cy.get("#preview-roster-rows-section .ts-dropdown .option").contains(`Casey ${suffix}`).click();
+        cy.wait("@splitPreview").its("response.statusCode").should("eq", 200);
+        cy.get("#preview-roster-rows tr").first().should("contain.text", `Casey ${suffix}`);
         cy.get("#execute-group-import").click();
         cy.wait("@splitExecute").its("response.statusCode").should("eq", 200);
         cy.get("#summary-memberships-added").should("have.text", "1");
@@ -186,7 +196,7 @@ describe("Import a season of group rosters", () => {
             const created = body.find(({ Name }) => Name === splitGroup);
             expect(created, "split-name group created").to.exist;
             cy.makePrivateAdminAPICall("GET", `/api/groups/${created.Id}/members`, null, 200).then(({ body: membersBody }) => {
-                expect(membersBody.Person2group2roleP2g2rs.map(({ Person }) => Person.FirstName)).to.deep.eq(["Jordan"]);
+                expect(membersBody.Person2group2roleP2g2rs.map(({ Person }) => Person.FirstName)).to.deep.eq(["Casey"]);
                 cy.makePrivateAdminAPICall("DELETE", `/api/groups/${created.Id}`, null, 200);
             });
         });

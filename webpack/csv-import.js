@@ -181,12 +181,7 @@ $(document).ready(() => {
           : null;
     }
     const groupType = $("#import-group-type").val();
-    const resolutions = Object.fromEntries(
-      $("#roster-match-rows select, #preview-roster-rows select[data-line]")
-        .toArray()
-        .filter((select) => select.value)
-        .map((select) => [select.dataset.line, select.value]),
-    );
+    const resolutions = { ...rosterResolutions };
 
     const duplicateDecisions = Object.fromEntries(
       $("#duplicate-review-rows select")
@@ -231,6 +226,8 @@ $(document).ready(() => {
     return preview.promise();
   }
 
+  let rosterResolutions = {};
+
   function clearRosterPreviewRows() {
     for (const select of $("#preview-roster-rows select")) {
       select.tomselect?.destroy();
@@ -244,6 +241,7 @@ $(document).ready(() => {
     }
     $("#roster-match-rows").empty();
     clearRosterPreviewRows();
+    rosterResolutions = {};
   }
 
   function showRosterMatches(unmatched) {
@@ -259,6 +257,13 @@ $(document).ready(() => {
       $row.append($("<td>").append($select));
       $rows.append($row);
       initPersonSelect($select[0], { placeholder: i18next.t("Search by name"), plugins: ["clear_button"] });
+      $select.on("change", () => {
+        if ($select.val()) {
+          rosterResolutions[line] = $select.val();
+        } else {
+          delete rosterResolutions[line];
+        }
+      });
     }
     $("#mapping-card").addClass("d-none");
     $("#roster-match-card").removeClass("d-none");
@@ -486,22 +491,29 @@ $(document).ready(() => {
         $row.append(
           $("<td>")
             .addClass("text-break")
-            .text(roleLabels[role]?.() ?? role),
+            .text(Object.hasOwn(roleLabels, role) ? roleLabels[role]() : role),
         );
         $row.append(
           $("<td>")
             .addClass("text-break")
-            .text(statusLabels[status]?.() ?? status),
+            .text(Object.hasOwn(statusLabels, status) ? statusLabels[status]() : status),
         );
         $detailRows.append($row);
         initPersonSelect($select[0], { placeholder: i18next.t("Search by name") });
         $select.on("change", () => {
-          if (!$select.val()) return;
+          const selected = $select.val();
+          if (!selected) return;
+          rosterResolutions[line] = selected;
+          $("#execute-group-import").prop("disabled", true);
           previewRequest("preview", true)
             .done((updated) => showGroupPreview(updated))
-            .fail(showImportError);
+            .fail((xhr) => {
+              $("#execute-group-import").prop("disabled", true);
+              showImportError(xhr);
+            });
         });
       }
+      $("#execute-group-import").prop("disabled", false);
       $("#preview-roster-rows-section").toggleClass("d-none", rowPreview.length === 0);
       $("#preview-unmatched-people")
         .toggleClass("d-none", data.unmatched.length === 0)
