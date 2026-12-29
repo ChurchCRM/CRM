@@ -3,7 +3,7 @@
 import { addZipSuggestion, createFamilyWithWrongZip } from "../../../../support/address-suggestion-fixtures";
 
 describe("API Private Address Suggestions (#10273)", () => {
-    const SETTINGS = ["bSuggestAddressCorrections", "sGeocoderProviders"];
+    const SETTINGS = ["bSuggestAddressCorrections"];
     const original = {};
     const familyIds = [];
 
@@ -69,23 +69,6 @@ describe("API Private Address Suggestions (#10273)", () => {
                 familyZip(familyId).should("eq", "10001");
                 suggestionsFor(familyId).should("have.length", 0);
             });
-        });
-    });
-
-    it("suggests the ZIP the US Census Bureau matched when a family is geocoded", () => {
-        cy.setSystemConfig("bSuggestAddressCorrections", "1");
-        cy.setSystemConfig("sGeocoderProviders", "US Census");
-        newFamily().then((familyId) => {
-            cy.makePrivateAdminAPICall("POST", `/api/family/${familyId}/geocode`, null, [200, 400], 40000).then(
-                ({ status }) => {
-                    // 400 is the live service not answering; nothing to compare then.
-                    suggestionsFor(familyId).then((found) => {
-                        expect(found.map((s) => s.changes.map((c) => [c.field, c.to]))).to.deep.equal(
-                            status === 200 ? [[["zip", "10118"]]] : [],
-                        );
-                    });
-                },
-            );
         });
     });
 });

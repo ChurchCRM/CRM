@@ -47,3 +47,14 @@ test('every dev and test compose webserver disables production telemetry', () =>
         }
     }
 });
+
+test('every script that starts a production image disables production telemetry', () => {
+    const folder = path.join(__dirname, '../docker');
+    const scripts = { 'test-production-compose.js': 2, 'test-lifecycle.js': 1, 'test-upgrade.js': 1, 'test-production-image.js': 1 };
+    const starters = fs.readdirSync(folder).filter((file) => /'run', '-d'|compose\('up'/.test(fs.readFileSync(path.join(folder, file), 'utf8')));
+    assert.deepEqual(starters.sort(), Object.keys(scripts).sort());
+    for (const [file, count] of Object.entries(scripts)) {
+        const text = fs.readFileSync(path.join(folder, file), 'utf8');
+        assert.equal(text.split(flag).length - 1, count, `${file} must set ${flag} on every ChurchCRM container it starts`);
+    }
+});

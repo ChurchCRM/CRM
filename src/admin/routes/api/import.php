@@ -325,7 +325,7 @@ function csvColumnHeaderFor(array $field): string
  */
 function writeCustomFields(ConnectionInterface $con, string $table, string $pkColumn, int $recordId, array $values, array $typeMap): void
 {
-    if (empty($values)) {
+    if ($values === []) {
         return;
     }
     $safeColumns = [];
@@ -337,7 +337,7 @@ function writeCustomFields(ConnectionInterface $con, string $table, string $pkCo
         $safeColumns[] = $col;
         $params[]      = formatCustomFieldValue($typeMap[$col], (string) $raw);
     }
-    if (empty($safeColumns)) {
+    if ($safeColumns === []) {
         return;
     }
     $columnList   = '`' . $pkColumn . '`, ' . implode(', ', array_map(fn ($c): string => '`' . $c . '`', $safeColumns));
@@ -741,6 +741,23 @@ function csvDuplicateDecisions(array $duplicates, mixed $decisions): array
         $matches[$line] = $choice;
     }
     return $matches;
+}
+
+function csvRepeatedNameDecisions(array $repeatedNames, mixed $decisions): array
+{
+    if (!is_array($decisions)) {
+        throw new DomainException(gettext('Invalid import request'));
+    }
+    $resolved = [];
+    foreach ($repeatedNames as $entry) {
+        $line = $entry['line'];
+        $choice = $decisions[$line] ?? 'separate';
+        if ($choice !== 'separate' && $choice !== 'same') {
+            throw new DomainException(gettext('Invalid import request'));
+        }
+        $resolved[$line] = $choice === 'same' ? -$entry['firstLine'] : null;
+    }
+    return $resolved;
 }
 
 /**
@@ -1251,7 +1268,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             $plan = $withGroups ? (new PeopleGroupImportService($con, new GroupImportService($con, $type)))
                 ->plan($csv, $mapping, $contactReview) : [];
             $_SESSION['csv_group_previews'][$token] = csvGroupPreviewKey($mapping, $type, [$plan, $duplicates]);
-            $preview = array_intersect_key($plan, array_flip(['newGroups', 'unresolved', 'reusedPeople', 'ambiguousPeople', 'newNamesakes', 'blockedTeachers', 'unknownRoles']));
+            $preview = array_intersect_key($plan, array_flip(['newGroups', 'unresolved', 'reusedPeople', 'ambiguousPeople', 'newNamesakes', 'repeatedNames', 'blockedTeachers', 'unknownRoles']));
             if ($duplicates !== []) {
                 $preview['duplicates'] = array_values($duplicates);
             }
@@ -1389,7 +1406,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         $token = $body['token'] ?? '';
         $mapping = (array) ($body['mapping'] ?? []);
 
-        if (!is_string($token) || !preg_match('/\A[a-f0-9]{32}\z/', $token) || empty($mapping) ||
+        if (!is_string($token) || !preg_match('/\A[a-f0-9]{32}\z/', $token) || $mapping === [] ||
             array_filter($mapping, static fn ($field): bool => !is_string($field))) {
             return SlimUtils::renderErrorJSON($response, gettext('Invalid import request'), [], 400, null, $request);
         }
@@ -1536,6 +1553,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     : gettext('Review the group import preview before importing.'));
             }
             $decisions = csvDuplicateDecisions($duplicates, $body['duplicateDecisions'] ?? []);
+            $repeatedDecisions = csvRepeatedNameDecisions($plan['repeatedNames'] ?? [], $body['repeatedNameDecisions'] ?? []);
 
             $peopleBySourceFamily = [];
             foreach ($duplicates as $line => $duplicate) {
@@ -1610,6 +1628,8 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                         // The record already holding the ID keeps its unique import identity.
                         $externalId = '';
                     }
+                } elseif (array_key_exists($line, $repeatedDecisions)) {
+                    $personId = $repeatedDecisions[$line];
                 }
                 if ($personId === 0) {
                     $skips['ambiguousPerson']++;

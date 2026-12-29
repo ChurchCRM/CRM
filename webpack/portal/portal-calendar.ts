@@ -12,20 +12,15 @@
  *   3. a click opens the detail panel below the grid rather than a dialog, so
  *      a phone simply scrolls to it.
  *
- * Mobile first: below the tablet breakpoint the list view is what opens, since
- * a month grid on a 375px screen is unreadable.
- *
  * temporal-polyfill must be imported first: it sets globalThis.Temporal, which
  * FullCalendar reads at module load.
  */
 import "temporal-polyfill/global";
 import { Calendar } from "fullcalendar/all";
-import formaTheme from "fullcalendar/themes/forma";
 import "fullcalendar/skeleton.css";
-import "fullcalendar/themes/forma/theme.css";
-import "fullcalendar/themes/forma/palettes/blue.css";
 import { applyFcLocale } from "../common/fc-locale";
 import { calendarPrintSettings, strictMonthOptions } from "../common/fc-strict-month";
+import { type CalendarViews, calendarView, readOnlyToolbar, resolveFcTheme } from "../common/fc-theme";
 import { initCalendarSubscription } from "./portal-calendar-subscribe";
 import { reloadWhenSignedOut } from "./portal-session";
 
@@ -53,9 +48,10 @@ interface FcEventClickArg {
 }
 
 /** What `src/portal/routes/calendar.php` puts on the page. */
-interface PortalCalendarConfig {
+interface PortalCalendarConfig extends CalendarViews {
   eventsUrl: string;
   timeZone: string;
+  theme?: string;
   maxWindowDays: number;
   strictMonth: boolean;
   strictPrint: boolean;
@@ -152,9 +148,6 @@ function initLegendToggles(onChange: (hidden: Set<string>) => void): Set<string>
 
   return hidden;
 }
-
-/** Below this width the list view is the one that opens (responsive-design-guidelines.md). */
-const TABLET_BREAKPOINT = 768;
 
 /**
  * Translate through the page's global i18next — the one the layout loads and
@@ -275,26 +268,21 @@ function initCalendar(): void {
   // The placeholder paragraph has done its job once FullCalendar takes over.
   grid.textContent = "";
 
-  const isNarrow = window.matchMedia(`(max-width: ${TABLET_BREAKPOINT - 1}px)`).matches;
-
   let hidden = new Set<string>();
 
   const printSettings = calendarPrintSettings(grid, settings);
   const calendar = new Calendar(grid, {
     ...printSettings.callbacks,
-    plugins: [formaTheme],
+    plugins: [resolveFcTheme(settings.theme)],
     ...strictMonthOptions(settings.strictMonth),
-    initialView: isNarrow ? "listMonth" : "dayGridMonth",
-    headerToolbar: {
-      start: "prev,next today",
-      center: "title",
-      end: "dayGridMonth,timeGridWeek,listMonth",
-    },
+    initialView: calendarView(settings),
+    ...readOnlyToolbar(),
     // FullCalendar 7 hashes its own class names, so its toolbar buttons cannot be
     // reached from a stylesheet without this. The portal needs to: FullCalendar's
     // buttons are 34px tall and the responsive guidelines ask for 44px on a page a
     // member scrolls with a thumb (#9869). Same hook the admin calendar uses.
     headerToolbarClass: "portal-fc-toolbar",
+    footerToolbarClass: "portal-fc-toolbar",
     // The toolbar's button labels come from FullCalendar's own locale file,
     // which applyFcLocale() loads for the church's language.
     height: "auto",

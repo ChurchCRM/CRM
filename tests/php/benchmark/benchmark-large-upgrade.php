@@ -2,8 +2,11 @@
 
 declare(strict_types=1);
 
-use Propel\Runtime\Propel;
+use ChurchCRM\Bootstrapper;
+use ChurchCRM\Service\LegacyZeroDateRepair;
 use ChurchCRM\Service\UpgradeService;
+use Propel\Runtime\Connection\ConnectionManagerSingle;
+use Propel\Runtime\Propel;
 use ChurchCRM\Utils\SQLUtils;
 use ChurchCRM\Utils\VersionUtils;
 
@@ -24,6 +27,7 @@ if (!$resume && $db->query('SHOW TABLES')->fetch(PDO::FETCH_NUM) !== false) {
 }
 
 require $root . '/src/vendor/autoload.php';
+require __DIR__ . '/TimedUpgradeConnection.php';
 $host = getenv('UPGRADE_BENCHMARK_HOST') ?: '127.0.0.1';
 $port = (int) (getenv('UPGRADE_BENCHMARK_PORT') ?: '3306');
 if (!$resume) {
@@ -31,7 +35,9 @@ if (!$resume) {
 }
 
 $config = $root . '/src/Include/Config.php';
-if (file_exists($config)) {
+$configToken = getenv('UPGRADE_BENCHMARK_CONFIG_TOKEN') ?: bin2hex(random_bytes(16));
+$configHandle = @fopen($config, 'x');
+if ($configHandle === false) {
     throw new RuntimeException('Remove src/Include/Config.php before benchmarking; the harness will create and remove its temporary config.');
 }
 $dockerConfig = file_get_contents($root . '/docker/Config.php');
@@ -41,9 +47,13 @@ $dockerConfig = str_replace("$" . "sUSER = 'churchcrm';", "$" . "sUSER = '$user'
 $dockerConfig = str_replace("$" . "sPASSWORD = 'changeme';", "$" . "sPASSWORD = '$password';", $dockerConfig);
 $databaseName = (string) $db->query('SELECT DATABASE()')->fetchColumn();
 $dockerConfig = str_replace("$" . "sDATABASE = 'churchcrm';", "$" . "sDATABASE = '$databaseName';", $dockerConfig);
-file_put_contents($config, $dockerConfig, LOCK_EX);
-register_shutdown_function(static function () use ($config): void {
-    @unlink($config);
+$dockerConfig = preg_replace('/^<\?php/', "<?php\n// upgrade benchmark config $configToken", $dockerConfig, 1);
+fwrite($configHandle, $dockerConfig);
+fclose($configHandle);
+register_shutdown_function(static function () use ($config, $configToken): void {
+    if (str_contains((string) @file_get_contents($config), $configToken)) {
+        @unlink($config);
+    }
 });
 
 if (!$resume) {
@@ -58,8 +68,13 @@ if (!$resume) {
 $db->prepare('UPDATE version_ver SET ver_version = ? WHERE ver_ID = (SELECT max_id FROM (SELECT MAX(ver_ID) AS max_id FROM version_ver) AS latest)')->execute([json_decode(file_get_contents($root . '/package.json'), true, 512, JSON_THROW_ON_ERROR)['version']]);
 
 require $config;
+$manager = new ConnectionManagerSingle('default');
+$manager->setConfiguration(['classname' => '\\' . TimedUpgradeConnection::class] + (new ReflectionMethod(Bootstrapper::class, 'buildConnectionManagerConfig'))->invoke(null));
+Propel::getServiceContainer()->closeConnections();
+Propel::getServiceContainer()->setConnectionManager($manager);
 $connection = Propel::getConnection();
 printf("DATABASE\t%s\n", $connection->query('SELECT DATABASE()')->fetchColumn());
+printf("SERVER\t%s\n", $connection->query('SELECT VERSION()')->fetchColumn());
 $connection->prepare('UPDATE version_ver SET ver_version = ? WHERE ver_ID = (SELECT max_id FROM (SELECT MAX(ver_ID) AS max_id FROM version_ver) AS latest)')->execute([$startVersion]);
 
 $journal = "CREATE TABLE IF NOT EXISTS database_upgrade_progress (
@@ -70,6 +85,16 @@ $journal = "CREATE TABLE IF NOT EXISTS database_upgrade_progress (
     PRIMARY KEY (target_version, script_path)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci";
 $connection->exec($journal);
+
+// UpgradeService repairs zero dates before the first upgrade file, as here.
+$started = hrtime(true);
+$connection->timeScript('LegacyZeroDateRepair');
+try {
+    LegacyZeroDateRepair::run($connection);
+} finally {
+    $connection->timeScript(null);
+}
+printf("FILE\tLegacyZeroDateRepair\t%.6f\n", (hrtime(true) - $started) / 1e9);
 
 $registry = json_decode(file_get_contents($root . '/src/mysql/upgrade.json'), true, 512, JSON_THROW_ON_ERROR);
 $currentVersion = $startVersion;
@@ -98,7 +123,12 @@ foreach ($registry as $block) {
                 printf("STATEMENT\t%s\t%d\t%.6f\t%s\n", $scriptPath, $index + 1, (hrtime(true) - $statementStarted) / 1e9, summarize($statement));
             }
         } elseif (strtolower(pathinfo($path, PATHINFO_EXTENSION)) === 'php') {
-            require $path;
+            $connection->timeScript($scriptPath);
+            try {
+                require $path;
+            } finally {
+                $connection->timeScript(null);
+            }
         } else {
             throw new RuntimeException("Unsupported upgrade file: $scriptPath");
         }

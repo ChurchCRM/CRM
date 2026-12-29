@@ -166,7 +166,7 @@ class PersonService
 
         // Step 3: Batch-load all needed Group rows (single query — avoids N+1 on getGroup() calls).
         $groupMap = [];
-        if (!empty($allGroupIds)) {
+        if ($allGroupIds !== []) {
             $groups = GroupQuery::create()->findPks(array_keys($allGroupIds));
             foreach ($groups as $g) {
                 $groupMap[$g->getId()] = $g;
@@ -189,7 +189,7 @@ class PersonService
 
         // Batch-load all ListOption rows needed for role names: [listId][optionId] => optionName
         $roleNameMap = [];
-        if (!empty($roleLookupsNeeded)) {
+        if ($roleLookupsNeeded !== []) {
             foreach ($roleLookupsNeeded as $listId => $optionIds) {
                 $optionIdArray = array_keys($optionIds);
                 $roles = ListOptionQuery::create()
@@ -252,7 +252,7 @@ class PersonService
             return [];
         }
         $query = RecordPropertyQuery::create()->filterByPropertyId($propId);
-        if (!empty($personIds)) {
+        if ($personIds !== []) {
             $query->filterByRecordId($personIds);
         }
         $set = [];
@@ -425,7 +425,7 @@ class PersonService
         if ($hasClassification) {
             // Get family IDs that have persons with this classification
             $familyIds = PersonQuery::create()
-                ->filterByClsId((int) $classification)
+                ->filterByClsId($classification)
                 ->filterByFamId(null, Criteria::ISNOTNULL)
                 ->select(['FamId'])
                 ->distinct()

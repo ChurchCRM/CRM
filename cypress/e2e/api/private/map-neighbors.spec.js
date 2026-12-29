@@ -43,6 +43,35 @@ describe('API — Map Neighbors', () => {
     });
   });
 
+  it('returns finite distances for matching and different family coordinates', () => {
+    cy.makePrivateAdminAPICall(
+      'GET',
+      '/api/map/neighbors/3?maxNeighbors=100&maxDistance=2000',
+      null,
+      200
+    ).then(({ body }) => {
+      const matching = body.neighbors.filter(
+        (item) =>
+          item.latitude === body.origin.latitude &&
+          item.longitude === body.origin.longitude
+      );
+
+      expect(matching).to.have.length.of.at.least(1);
+
+      matching.forEach((item) => {
+        expect(item.distance).to.equal(0);
+        expect(item.distanceText).to.equal('0.00');
+      });
+
+      body.neighbors.forEach((item) => {
+        expect(Number.isFinite(item.distance)).to.be.true;
+        expect(Number.isFinite(Number(item.distanceText))).to.be.true;
+      });
+
+      expect(body.neighbors.some((item) => item.distance > 0)).to.be.true;
+    });
+  });
+
   it('filters listed people by classificationIds and drops families with no matches', () => {
     const familyId = 1;
     cy.makePrivateAdminAPICall(

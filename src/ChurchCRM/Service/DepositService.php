@@ -225,7 +225,6 @@ class DepositService {
             ->filterByDepId($depositId)
             ->filterByPledgeOrPayment($type)
             ->groupByGroupKey()
-            ->addSelfSelectColumns()   // pin Pledge columns first so leftJoinWithFamily() offsets are correct
             ->addAsColumn('sumAmount', 'SUM(' . PledgeTableMap::COL_PLG_AMOUNT . ')')
             ->addAsColumn('FundName', 'GROUP_CONCAT(' . DonationFundTableMap::COL_FUN_NAME . " SEPARATOR ', ')")
             ->joinDonationFund()
@@ -331,7 +330,7 @@ class DepositService {
         // Bulk-load teller names to avoid N+1 queries
         $tellerMap = [];
         $uniqueTellerIds = array_unique(array_filter($tellerIds));
-        if (!empty($uniqueTellerIds)) {
+        if ($uniqueTellerIds !== []) {
             $persons = PersonQuery::create()->filterById($uniqueTellerIds)->find();
             foreach ($persons as $person) {
                 $tellerMap[(int) $person->getId()] = trim($person->getFirstName() . ' ' . $person->getLastName());
@@ -380,7 +379,7 @@ class DepositService {
             fn(int $id): bool => $id > 0
         ));
 
-        if (empty($safeIds)) {
+        if ($safeIds === []) {
             return [];
         }
 

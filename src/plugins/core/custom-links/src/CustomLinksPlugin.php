@@ -62,7 +62,7 @@ class CustomLinksPlugin extends AbstractPlugin
         
         // Only show menu if there are links configured OR user is admin (so they can manage)
         $isAdmin = AuthenticationManager::getCurrentUser()->isAdmin();
-        if (empty($links) && !$isAdmin) {
+        if ($links === [] && !$isAdmin) {
             return $menus;
         }
 

@@ -209,9 +209,10 @@ describe("Member records and follows a pledge in the Member Portal", () => {
         cy.makePrivateAdminAPICall("PUT", `/finance/api/funds/${fundA.id}`, { name: fundA.name, active: true }, 200);
     });
 
+    // A head of household keeps the household statement with Giving off (#13453); a spouse needs the grant.
     it("shows no pledges while Giving is off, and keeps the statement", () => {
         cy.makePrivateAdminAPICall("POST", "/admin/api/system/config/bPortalShowGiving", { value: "0" }, 200);
-        loginAs(100);
+        loginAs(901);
         cy.visit("/portal/giving");
         cy.get("#portal-pledge-add").should("not.exist");
         cy.get(".portal-tabs").should("not.exist");

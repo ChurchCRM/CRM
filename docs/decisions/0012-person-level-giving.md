@@ -3,7 +3,7 @@
 > **BLUF**
 > Until 7.9.0, giving in ChurchCRM was recorded against a **family** only. Gifts and pledges can now be credited to a specific person in the family, with per-person statements and a Giving by Person report, so duplicate families are no longer needed for separate records within a household. What remains undecided is the general donor model beyond that: a person can still only be a donor through a family record — including the artificial one-person family — and envelopes, pledges, statements and giving history still largely inherit that family grain. Churches keep asking for the alternative: two giving units in one household, an adult child giving independently from home, a single member whose giving should be *theirs*. The asks are old and recurring (#4133 "Assign donations per individual", #2972 "Donations by Individual"), and the family requirement leaks into unrelated flows (anonymous deposit payments forced to pick a family, #9615). This RFC proposes deciding the donor model for ChurchCRM giving. It is a **full finance impact** decision — deposits, pledges, envelopes, statements, reports, dashboards and portal giving all consume the donor grain — so it is decided here, once, rather than patched flow by flow.
 
-**Status:** Partially implemented — core per-person crediting shipped in 7.9.0 under RFC 0004 (epic #12367); wider donor-model decision still open; no release commitment
+**Status:** Shipped in part: per-person crediting is in 7.9.0 under RFC 0004 (epic #12367). The wider donor-model decision is open; no release commitment.
 **Audience:** Workflow feature — community feedback via its Feature Proposal discussion.
 **Community feedback:** [Discussion #11654](https://github.com/ChurchCRM/CRM/discussions/11654)
 **Date:** 2026-11-05

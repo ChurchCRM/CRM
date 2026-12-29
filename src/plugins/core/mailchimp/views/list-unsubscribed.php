@@ -105,7 +105,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 emptyTable: i18next.t("All CRM members with email are subscribed to this list!")
             }
         };
-        $.extend(dataTableConfig, window.CRM.plugin.dataTable);
+        $.extend(dataTableConfig, window.CRM.plugin.peopleDataTable);
         $("#unsubscribedTable").DataTable(dataTableConfig);
     }
 

@@ -3,7 +3,7 @@
 > **BLUF**
 > A church keeps each building or address once: a name, an address, and contact details. The list is shared. A person manages it only with the Manage places permission, which is not the same as adding an event. Events are the first feature that will pick from it, and that work is [RFC 0007](0007-event-locations.md). This RFC does not add an event picker, a room, or a calendar. The place list, its API, and its admin pages can ship on their own.
 
-**Status:** Accepted (Nov 28, 2026) — scheduled for 7.9.0; the two implementation issues are filed from §5
+**Status:** Shipped in 7.9.0. Accepted Nov 28, 2026.
 **Audience:** Technical — maintainer only; no community discussion.
 **Date:** 2026-10-23
 **Owner:** George Dawoud

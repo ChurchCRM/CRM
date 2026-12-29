@@ -2,6 +2,8 @@ import { createPersonInEditor } from "../../../../support/person-editor";
 
 describe("Admin API group membership imports", () => {
     const surname = `ImportPlan${Date.now()}`;
+    const repeatSurname = `RepeatPlan${Date.now()}`;
+    const sameSurname = `SamePerson${Date.now()}`;
     const study = `${surname} Study`;
     const kitchen = `${surname} Kitchen`;
     const sunday = `${surname} Class`;
@@ -71,6 +73,12 @@ describe("Admin API group membership imports", () => {
             });
         });
         cy.makePrivateAdminAPICall("GET", `/api/persons/search/${surname}`, null, 200).then(({ body }) => {
+            cy.cleanupImportedPeople(body.map(({ objid }) => objid));
+        });
+        cy.makePrivateAdminAPICall("GET", `/api/persons/search/${repeatSurname}`, null, 200).then(({ body }) => {
+            cy.cleanupImportedPeople(body.map(({ objid }) => objid));
+        });
+        cy.makePrivateAdminAPICall("GET", `/api/persons/search/${sameSurname}`, null, 200).then(({ body }) => {
             cy.cleanupImportedPeople(body.map(({ objid }) => objid));
         });
     });
@@ -171,6 +179,7 @@ describe("Admin API group membership imports", () => {
                     ambiguousPeople: [{
                         line: 4, name: `Jordan ${surname}`, repeatedName: true, existingName: false, sharedExternalId: false, inChurchCRM: false,
                     }],
+                    repeatedNames: [],
                     newNamesakes: [],
                     blockedTeachers: [],
                     unknownRoles: [],
@@ -197,7 +206,7 @@ describe("Admin API group membership imports", () => {
             upload("csv", csrf, `FirstName,LastName,Group,\nRobin,${surname},${kitchen},${taylorId}`).then((token) => {
                 const request = { token, mapping: peopleMapping, groupType: 3 };
                 post("csv/preview-groups", csrf, request).should("deep.eq", {
-                    newGroups: [kitchen], unresolved: [], reusedPeople: [], ambiguousPeople: [], newNamesakes: [], blockedTeachers: [], unknownRoles: [],
+                    newGroups: [kitchen], unresolved: [], reusedPeople: [], ambiguousPeople: [], repeatedNames: [], newNamesakes: [], blockedTeachers: [], unknownRoles: [],
                 });
                 post("csv/execute", csrf, request).should("deep.include", { imported: 1, membershipsAdded: 1 });
             });
@@ -205,19 +214,71 @@ describe("Admin API group membership imports", () => {
             const rosterCsv = `Group,Person,\n${sunday},${taylorId},Teacher\n${sunday},No matching person,Teacher`;
             upload("roster", csrf, rosterCsv).then((token) => {
                 const request = { token, mapping: { Group: "Group", Person: "Person" }, groupType: 4 };
-                post("roster/preview", csrf, request).should("deep.eq", {
-                    groups: [{ name: sunday, id: null, membershipsAdded: 1, membershipsSkipped: 0 }],
-                    newGroups: [sunday],
-                    unresolved: [],
-                    unmatched: [{ line: 3, person: "No matching person", group: sunday }],
-                    blockedTeachers: [],
-                    unknownRoles: [],
+                post("roster/preview", csrf, request).then((body) => {
+                    expect(body).to.deep.include({
+                        groups: [{ name: sunday, id: null, membershipsAdded: 1, membershipsSkipped: 0 }],
+                        newGroups: [sunday],
+                        unresolved: [],
+                        unresolvedDetails: [],
+                        unmatched: [{ line: 3, person: "No matching person", group: sunday }],
+                        blockedTeachers: [],
+                        unknownRoles: [],
+                    });
+                    expect(body.rowPreview).to.have.length(1);
+                    expect(body.rowPreview[0]).to.deep.include({
+                        line: 2,
+                        personName: `TaylorUpdated ${surname}`,
+                        group: sunday,
+                        status: "add",
+                    });
+                    expect(body.rowPreview[0].role).to.be.a("string").and.not.be.empty;
                 });
                 post("roster/execute", csrf, request, 400).its("success").should("eq", false);
                 post("roster/preview", csrf, { ...request, reviewUnmatched: true }).its("newGroups").should("deep.eq", [sunday]);
                 post("roster/execute", csrf, request).should("deep.include", {
                     groupsCreated: 1, membershipsAdded: 1, membershipsSkipped: 0, unresolvedGroupRows: 0,
                     unmatchedPeopleRows: [3], blockedTeachers: [],
+                });
+            });
+
+            // Unresolved group rows report distinct problem reasons and fixes (#13407).
+            const badRosterCsv = [
+                "Group,Person",
+                `,${taylorId}`,
+                `${"x".repeat(51)},${taylorId}`,
+            ].join("\n");
+            upload("roster", csrf, badRosterCsv).then((token) => {
+                const request = { token, mapping: { Group: "Group", Person: "Person" }, groupType: 3 };
+                post("roster/preview", csrf, request).then((body) => {
+                    expect(body.unresolved).to.deep.eq([2, 3]);
+                    expect(body.unresolvedDetails.map(({ line, reason }) => [line, reason])).to.deep.eq([
+                        [2, "blank"],
+                        [3, "too_long"],
+                    ]);
+                    expect(body.unresolvedDetails[0].message).to.include("blank");
+                    expect(body.unresolvedDetails[1].message).to.include("50 characters");
+                });
+            });
+
+            // Coordinator can override an automatic match via resolutions (#13407).
+            cy.request(`/api/persons/search/${surname}`).its("body").then((people) => {
+                const casey = people.find(({ text }) => text.includes("Casey"));
+                const caseyId = Number(casey.objid);
+                const overrideCsv = `Group,Person\n${kitchen},${taylorId}`;
+                upload("roster", csrf, overrideCsv).then((token) => {
+                    const request = {
+                        token,
+                        mapping: { Group: "Group", Person: "Person" },
+                        groupType: 3,
+                        resolutions: { 2: String(caseyId) },
+                    };
+                    post("roster/preview", csrf, request).its("rowPreview.0").should("deep.include", {
+                        line: 2,
+                        personId: caseyId,
+                        personName: `Casey ${surname}`,
+                        group: kitchen,
+                        status: "add",
+                    });
                 });
             });
 
@@ -291,12 +352,12 @@ describe("Admin API group membership imports", () => {
         });
     });
 
-    it("skips both same-name group rows without IDs and imports a blank Group row as a new person", () => {
+    it("treats repeated same-name group rows without IDs as separate people by default, supports same-person choice, and skips existing names", () => {
         cy.freshAdminApiLogin();
         cy.sessionCsrfToken().then((csrf) => {
             const mapping = { FirstName: "FirstName", LastName: "LastName", Group: "Group" };
             const header = "FirstName,LastName,Group";
-            upload("csv", csrf, `${header}\nAna,${surname},`).then((token) => {
+            upload("csv", csrf, `${header}\nAna,${repeatSurname},`).then((token) => {
                 const request = { token, mapping };
                 post("csv/preview-groups", csrf, request).its("reusedPeople").should("deep.eq", []);
                 post("csv/execute", csrf, request).its("imported").should("eq", 1);
@@ -304,45 +365,59 @@ describe("Admin API group membership imports", () => {
 
             const csv = [
                 header,
-                `John,${surname},${refusedGroup}`,
-                `JOHN,${surname},${secondRefusedGroup}`,
-                `Ana,${surname},`,
-                `Ana,${surname},${refusedGroup}`,
+                `John,${repeatSurname},${refusedGroup}`,
+                `JOHN,${repeatSurname},${secondRefusedGroup}`,
+                `Ana,${repeatSurname},`,
+                `Ana,${repeatSurname},${refusedGroup}`,
             ].join("\n");
             upload("csv", csrf, csv).then((token) => {
-                const request = { token, mapping };
+                const request = { token, mapping, groupType: 3 };
                 post("csv/preview-groups", csrf, request).should("deep.eq", {
-                    newGroups: [],
-                    unresolved: [2, 3, 5],
+                    newGroups: [refusedGroup, secondRefusedGroup],
+                    unresolved: [5],
                     blockedTeachers: [],
                     unknownRoles: [],
                     reusedPeople: [],
+                    repeatedNames: [
+                        { line: 3, name: `JOHN ${repeatSurname}`, firstLine: 2 },
+                    ],
                     ambiguousPeople: [
                         {
-                            line: 2, name: `John ${surname}`,
-                            repeatedName: true, existingName: false, sharedExternalId: false, inChurchCRM: false,
-                        },
-                        {
-                            line: 3, name: `JOHN ${surname}`,
-                            repeatedName: true, existingName: false, sharedExternalId: false, inChurchCRM: false,
-                        },
-                        {
                             // Ana is repeated in the file and already saved: both conditions apply.
-                            line: 5, name: `Ana ${surname}`,
+                            line: 5, name: `Ana ${repeatSurname}`,
                             repeatedName: true, existingName: true, sharedExternalId: false, inChurchCRM: true,
                         },
                     ],
-                    newNamesakes: [{ line: 4, name: `Ana ${surname}` }],
+                    newNamesakes: [{ line: 4, name: `Ana ${repeatSurname}` }],
                 });
                 post("csv/execute", csrf, request).should("deep.include", {
-                    imported: 1, skipped: 3, groupsCreated: 0, membershipsAdded: 0, unresolvedGroupRows: 3,
+                    imported: 3, skipped: 1, groupsCreated: 2, membershipsAdded: 2, unresolvedGroupRows: 1,
                 });
-                cy.request(`/api/persons/search/${surname}`).its("body").should((people) => {
+                cy.request(`/api/persons/search/${repeatSurname}`).its("body").should((people) => {
                     expect(people.filter(({ text }) => text.includes("Ana"))).to.have.length(2);
-                    expect(people.some(({ text }) => /john/i.test(text))).to.eq(false);
+                    expect(people.filter(({ text }) => /john/i.test(text))).to.have.length(2);
                 });
                 cy.request("/api/groups/").its("body").should((groups) => {
-                    expect(groups.some(({ Name }) => [refusedGroup, secondRefusedGroup].includes(Name))).to.eq(false);
+                    expect(groups.some(({ Name }) => Name === refusedGroup)).to.eq(true);
+                    expect(groups.some(({ Name }) => Name === secondRefusedGroup)).to.eq(true);
+                });
+            });
+
+            // Flipping the repeated name to "same" creates one person and adds them to both groups.
+            const sameCsv = [
+                header,
+                `Jordan,${sameSurname},${study}`,
+                `JORDAN,${sameSurname},${kitchen}`,
+            ].join("\n");
+            upload("csv", csrf, sameCsv).then((token) => {
+                const request = { token, mapping };
+                post("csv/preview-groups", csrf, request)
+                    .its("repeatedNames").should("deep.eq", [{ line: 3, name: `JORDAN ${sameSurname}`, firstLine: 2 }]);
+                post("csv/execute", csrf, { ...request, repeatedNameDecisions: { 3: "same" } }).should("deep.include", {
+                    imported: 1, skipped: 1, groupsCreated: 0, membershipsAdded: 2, unresolvedGroupRows: 0,
+                });
+                cy.request(`/api/persons/search/${sameSurname}`).its("body").should((people) => {
+                    expect(people.filter(({ text }) => /jordan/i.test(text))).to.have.length(1);
                 });
             });
 
@@ -350,12 +425,12 @@ describe("Admin API group membership imports", () => {
             upload("csv", csrf, csv).then((token) => {
                 const request = { token, mapping };
                 post("csv/preview-groups", csrf, request)
-                    .its("newNamesakes").should("deep.eq", [{ line: 4, name: `Ana ${surname}` }]);
+                    .its("newNamesakes").should("deep.eq", [{ line: 4, name: `Ana ${repeatSurname}` }]);
                 post("csv/execute", csrf, request).its("imported").should("eq", 1);
             });
-            upload("csv", csrf, `${header}\nana,${surname},`).then((token) => {
+            upload("csv", csrf, `${header}\nana,${repeatSurname},`).then((token) => {
                 post("csv/preview-groups", csrf, { token, mapping })
-                    .its("newNamesakes").should("deep.eq", [{ line: 2, name: `ana ${surname}` }]);
+                    .its("newNamesakes").should("deep.eq", [{ line: 2, name: `ana ${repeatSurname}` }]);
             });
         });
     });

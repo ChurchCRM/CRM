@@ -56,6 +56,17 @@ if (joined === 'compose ps --all --quiet web') {
     process.stdout.write((env.FAKE_DB_PRESENT ?? '1') + '\\n');
 } else if (joined.includes('config_cfg') && !joined.includes('_restore_check') && env.FAKE_SETTING_FAIL === '1') {
     process.exit(1);
+} else if (joined.includes('sMemberPortalTheme')) {
+    process.stdout.write((env.FAKE_THEME || '') + '\\n');
+} else if (/ test web -d /.test(joined)) {
+    process.exit(env.FAKE_THEME_PRESENT === '0' ? 1 : 0);
+} else if (args[0] === 'cp') {
+    if (env.FAKE_CP_ERROR) {
+        process.stderr.write(env.FAKE_CP_ERROR + '\\n');
+        process.exit(1);
+    }
+    // docker cp streams an uncompressed tar, which GNU tar needs on stdin.
+    process.stdout.write(require('node:zlib').gunzipSync(fs.readFileSync(env.FAKE_THEMES_TAR)));
 } else if (joined.includes('sCanadianReceiptArchivePath') || joined.includes('sTaxSignatureStoragePath')) {
     if (!joined.includes('_restore_check') && env.FAKE_LIVE_SCHEMA === '0') process.exit(1);
     const receipt = joined.includes('sCanadianReceiptArchivePath');
@@ -91,6 +102,8 @@ if (joined === 'compose ps --all --quiet web') {
     process.stdout.write(env.FAKE_SCHEMA + '\\n');
 } else if (joined.includes(' mariadb ') && !joined.includes(' -e ') && env.FAKE_IMPORT_FAIL === '1') {
     if (env.FAKE_IMPORT_ERROR) process.stderr.write(env.FAKE_IMPORT_ERROR + '\\n');
+    process.exit(1);
+} else if (joined.includes('xzf') && env.FAKE_REPLACE_FAIL === '1') {
     process.exit(1);
 } else if (joined.includes('mountinfo')) {
     process.exit(env.FAKE_MOUNTED === '1' ? 0 : 1);
@@ -130,6 +143,13 @@ function tarball(directory, name, files) {
     return target;
 }
 
+// The scripts and the fake docker see only the variables they need, so an
+// editor, npm, git hook, or Node test-runner environment cannot change a run.
+function inheritedEnv() {
+    const keep = ['HOME', 'LANG', 'LC_ALL', 'TMPDIR', 'TZ'];
+    return Object.fromEntries(keep.filter((name) => name in process.env).map((name) => [name, process.env[name]]));
+}
+
 function fixture(t, env = {}) {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'churchcrm-restore-'));
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));
@@ -147,12 +167,13 @@ function fixture(t, env = {}) {
     fs.writeFileSync(path.join(bin, 'docker'), fakeDocker, { mode: 0o755 });
     const log = path.join(root, 'docker.log');
     const live = tarball(root, 'live.tar.gz', { 'photo.jpg': 'live photo' });
+    const shippedThemes = tarball(root, 'themes-in-web.tar.gz', { 'default/theme.json': '{}' });
     const run = (script, ...args) => {
         const result = spawnSync('sh', [script, ...args], {
             cwd: stack,
             encoding: 'utf8',
             env: {
-                ...process.env,
+                ...inheritedEnv(),
                 PATH: `${bin}:${process.env.PATH}`,
                 FAKE_LOG: log,
                 FAKE_RUNNING: 'db\nweb\n',
@@ -160,6 +181,7 @@ function fixture(t, env = {}) {
                 FAKE_IMAGE: '7.9.0',
                 FAKE_MOUNTED: '1',
                 FAKE_TARBALL: live,
+                FAKE_THEMES_TAR: shippedThemes,
                 ...env,
             },
         });
@@ -187,7 +209,18 @@ function fixture(t, env = {}) {
         }
         return folder;
     };
-    return { stack, run, backup };
+    const themesInWeb = (entries) => {
+        const source = fs.mkdtempSync(path.join(root, 'themes-'));
+        fs.mkdirSync(path.join(source, 'default'));
+        for (const [theme, kind] of Object.entries(entries)) {
+            if (kind === 'link') fs.symlinkSync('/var/lib/churchcrm/themes/' + theme, path.join(source, theme));
+            else fs.mkdirSync(path.join(source, theme));
+        }
+        const target = path.join(root, 'themes-in-web-custom.tar.gz');
+        assert.equal(spawnSync('tar', ['-czf', target, '-C', source, '.']).status, 0);
+        return target;
+    };
+    return { stack, run, backup, themesInWeb };
 }
 
 function writeSums(folder) {
@@ -845,4 +878,71 @@ test('backup stops the scheduler for the copy and starts it again', { skip }, (t
     const dump = index(result.calls, /mariadb-dump/);
     assert.ok(index(result.calls, /^compose stop scheduler$/) < dump);
     assert.ok(index(result.calls, /^compose start scheduler$/) > dump);
+});
+
+test('backup refuses a custom theme installed as a directory in the web container', { skip }, (t) => {
+    const probe = fixture(t);
+    const { stack, run } = fixture(t, { FAKE_THEMES_TAR: probe.themesInWeb({ church: 'dir' }) });
+    const result = run('backup.sh', 'out');
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Custom theme folders in Include\/themes are not on the churchcrm-data volume.*church/);
+    assert.match(result.stderr, /\/var\/lib\/churchcrm\/themes\/<name>/);
+    assert.equal(fs.existsSync(path.join(stack, 'out', 'SHA256SUMS')), false);
+    assert.ok(fs.existsSync(path.join(stack, 'out', 'BACKUP-INCOMPLETE')));
+});
+
+test('restore saves the live data when the older web image has no themes directory', { skip }, (t) => {
+    const { run, backup } = fixture(t, {
+        FAKE_SCHEMA: '7.7.1',
+        FAKE_IMAGE: '7.7.1',
+        FAKE_CP_ERROR: 'Error response from daemon: Could not find the file /var/www/html/Include/themes/. in container web-container',
+    });
+    const result = run('restore.sh', backup());
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /Restored/);
+});
+
+test('backup stays incomplete when Docker cannot inspect the themes directory', { skip }, (t) => {
+    const { stack, run } = fixture(t, { FAKE_CP_ERROR: 'Error response from daemon: No such container: web-container' });
+    const result = run('backup.sh', 'out');
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /themes folder in the web container could not be read/);
+    assert.ok(fs.existsSync(path.join(stack, 'out', 'BACKUP-INCOMPLETE')));
+});
+
+test('backup accepts a custom theme linked from the data volume', { skip }, (t) => {
+    const probe = fixture(t);
+    const { run } = fixture(t, { FAKE_THEMES_TAR: probe.themesInWeb({ church: 'link' }), FAKE_THEME: 'church' });
+    const result = run('backup.sh', 'out');
+    assert.equal(result.status, 0, result.stderr);
+});
+
+test('backup refuses a configured theme that is not on the data volume', { skip }, (t) => {
+    const { run } = fixture(t, { FAKE_THEME: 'church', FAKE_THEME_PRESENT: '0' });
+    const result = run('backup.sh', 'out');
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /Member Portal theme church is not in \/var\/lib\/churchcrm\/themes/);
+});
+
+test('the safety copy goes back after a restore stops before its theme is installed', { skip }, (t) => {
+    const env = {};
+    const { stack, run, backup } = fixture(t, env);
+    const unfinished = path.join(stack, '.restore.unfinished');
+    env.FAKE_REPLACE_FAIL = '1';
+    const stopped = run('restore.sh', backup());
+    assert.notEqual(stopped.status, 0);
+    const safety = stopped.stderr.match(/\.\/restore\.sh (\S+) puts it back/)[1];
+    assert.equal(fs.readFileSync(unfinished, 'utf8').trim(), safety);
+
+    Object.assign(env, { FAKE_REPLACE_FAIL: '0', FAKE_THEME: 'church', FAKE_THEME_PRESENT: '0' });
+    assert.notEqual(run('backup.sh', 'out').status, 0, 'an ordinary backup still refuses the missing theme');
+    const recovered = run('restore.sh', safety);
+    assert.equal(recovered.status, 0, recovered.stderr);
+    assert.notEqual(index(recovered.calls, /mariadb-dump/), -1, 'the half-restored data is saved first');
+    assert.equal(fs.existsSync(unfinished), false);
+
+    const ordinary = run('restore.sh', safety);
+    assert.notEqual(ordinary.status, 0);
+    assert.match(ordinary.stderr, /Member Portal theme church is not in/);
+    assert.match(ordinary.stderr, /Nothing was changed/);
 });

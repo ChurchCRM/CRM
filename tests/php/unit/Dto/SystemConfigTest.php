@@ -56,6 +56,19 @@ Assert::true($pruned['retired']->deleted, 'database current: a retired key\'s ro
 Assert::true(!$pruned['declared']->deleted, 'database current: a declared key\'s row stays');
 Assert::true(!$pruned['plugin']->deleted, 'database current: a plugin row stays');
 
+$months = ['0', '1', '3', '6', '12', '24', '36'];
+foreach (SystemConfig::getSettingsConfig(SystemConfig::CALENDAR_FEED_SETTINGS) as $setting) {
+    $expected = $setting['name'] === 'iCalendarFeedMaxEvents' ? ['0', '100', '250', '500', '1000', '2500', '5000', '10000'] : $months;
+    Assert::same('choice', $setting['type']);
+    Assert::same($expected, array_column($setting['choices'], 'value'));
+    Assert::same('Unlimited', $setting['choices'][0]['label']);
+    Assert::contains(SystemConfig::getValue($setting['name']), $expected);
+}
+
+SystemConfig::init([new StoredConfigRow('iCalendarFeedMonthsBack', '17')]);
+Assert::same([...$months, '17'], array_column(SystemConfig::getChoices('iCalendarFeedMonthsBack'), 'value'));
+Assert::same($months, array_column(SystemConfig::getChoices('iCalendarFeedMonthsAhead'), 'value'));
+
 SystemConfig::init();
 Assert::same('', SystemConfig::getValue('sTelemetryLevel'));
 SystemConfig::init([new StoredConfigRow('sChurchName', 'Existing church')], false);

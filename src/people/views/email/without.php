@@ -35,7 +35,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
 <script nonce="<?= SystemURLs::getCSPNonce() ?>">
     function initializeEmailWithout() {
-        var table = $("#noEmails").DataTable($.extend({}, window.CRM.plugin.dataTable, {
+        var table = $("#noEmails").DataTable($.extend({}, window.CRM.plugin.peopleDataTable, {
             ajax: {
                 url: window.CRM.root + "/api/persons/email/without",
                 dataSrc: function (json) {

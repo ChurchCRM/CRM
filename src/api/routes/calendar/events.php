@@ -270,7 +270,7 @@ function getEvent(Request $request, Response $response, $args): Response
     // Fall back to the type's defined count categories when the event has
     // none saved yet, so the editor can show empty inputs for each
     // category rather than an empty section.
-    if (empty($counts) && $Event->getType()) {
+    if ($counts === [] && $Event->getType()) {
         foreach (\ChurchCRM\model\ChurchCRM\EventCountNameQuery::create()
             ->filterByTypeId((int) $Event->getType())
             ->orderById()
@@ -1744,7 +1744,7 @@ function checkinAll(Request $request, Response $response, array $args): Response
 
     $checkedInCount = 0;
     // Filter out deceased persons in one batch query — they cannot be checked in
-    if (!empty($uniquePersonIds)) {
+    if ($uniquePersonIds !== []) {
         $livingIds = PersonQuery::create()
             ->filterById(array_keys($uniquePersonIds), Criteria::IN)
             ->filterByLiving()
@@ -1839,7 +1839,7 @@ function checkinPeople(Request $request, Response $response, array $args): Respo
     $input = $request->getParsedBody();
     $personIds = $input['personIds'] ?? [];
 
-    if (!is_array($personIds) || empty($personIds)) {
+    if (!is_array($personIds) || $personIds === []) {
         return SlimUtils::renderErrorJSON($response, gettext('personIds must be a non-empty array'), [], 400);
     }
 
@@ -2071,7 +2071,7 @@ function closeStuckEvents(Request $request, Response $response, array $args): Re
 {
     $input = $request->getParsedBody();
     $eventIds = $input['eventIds'] ?? [];
-    if (!is_array($eventIds) || empty($eventIds)) {
+    if (!is_array($eventIds) || $eventIds === []) {
         return SlimUtils::renderErrorJSON($response, gettext('eventIds must be a non-empty array'), [], 400);
     }
     $checkoutPeople = !isset($input['checkoutPeople']) || $input['checkoutPeople'];

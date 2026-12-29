@@ -34,7 +34,7 @@ describe("API Private Geocoder — rate limit (#12768)", () => {
     });
 
     it("still looks up an address for a user with EditRecords", () => {
-        // A live call: "unavailable" is the right answer when the services time out.
+        // "unavailable" while the seed keeps geocoding off; "found" on a stack with a service picked.
         cy.makePrivateAdminAPICall("POST", URL, { address: "350 5th Avenue, New York, NY 10118" }, 200, 40000).then((resp) => {
             expect(resp.body.Status).to.be.oneOf(["found", "unavailable"]);
             expect(resp.body.Latitude).to.be.a("number");
