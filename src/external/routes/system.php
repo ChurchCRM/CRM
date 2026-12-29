@@ -30,13 +30,16 @@ $app->get('/limited-access', function (Request $request, Response $response): Re
         if (session_status() !== PHP_SESSION_ACTIVE) {
             @session_start();
         }
+        $blockedMessage = $_SESSION['dbUpgradeBlocked'] ?? null;
+        if (!empty($_SESSION['dbUpgradeError'])) {
+            $errorMessage = $_SESSION['dbUpgradeError'];
+        }
         $showVersions = false;
         try {
-            $showVersions = AuthenticationManager::isUserAuthenticated();
+            $showVersions = AuthenticationManager::validateUserSessionIsActive(false);
         } catch (\Throwable) {
             $showVersions = false;
         }
-        $blockedMessage = $_SESSION['dbUpgradeBlocked'] ?? null;
         if (is_string($blockedMessage) && $blockedMessage !== '') {
             try {
                 $dbVersion = VersionUtils::getDBVersion();
