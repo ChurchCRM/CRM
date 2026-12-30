@@ -90,11 +90,7 @@ class ExternalBackupPlugin extends AbstractPlugin
         }
 
         // Validate endpoint is a proper URL
-        if (!$this->isValidEndpointUrl($endpoint)) {
-            return false;
-        }
-
-        return true;
+        return $this->isValidEndpointUrl($endpoint);
     }
 
     /**
@@ -109,11 +105,7 @@ class ExternalBackupPlugin extends AbstractPlugin
 
         // Must use https (or http for local dev)
         $scheme = parse_url($endpoint, PHP_URL_SCHEME);
-        if (!in_array($scheme, ['https', 'http'], true)) {
-            return false;
-        }
-
-        return true;
+        return in_array($scheme, ['https', 'http'], true);
     }
 
     /**

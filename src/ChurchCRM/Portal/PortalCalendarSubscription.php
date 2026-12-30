@@ -302,7 +302,7 @@ class PortalCalendarSubscription
     {
         $authority = $uri->getHost();
         $port = $uri->getPort();
-        if ($port !== null && $port !== 80 && $port !== 443) {
+        if (!in_array($port, [null, 80, 443], true)) {
             $authority .= ':' . $port;
         }
 

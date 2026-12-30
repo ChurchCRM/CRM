@@ -4,12 +4,6 @@ namespace ChurchCRM\model\ChurchCRM;
 
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Base\Event as BaseEvent;
-use ChurchCRM\model\ChurchCRM\CalendarEventQuery;
-use ChurchCRM\model\ChurchCRM\EventAttendQuery;
-use ChurchCRM\model\ChurchCRM\EventAudienceQuery;
-use ChurchCRM\model\ChurchCRM\EventCountsQuery;
-use ChurchCRM\model\ChurchCRM\EventQuery;
-use ChurchCRM\model\ChurchCRM\KioskAssignmentQuery;
 use ChurchCRM\model\ChurchCRM\Map\EventTableMap;
 use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;

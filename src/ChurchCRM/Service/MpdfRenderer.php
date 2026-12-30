@@ -6,7 +6,6 @@ use ChurchCRM\Bootstrapper;
 use ChurchCRM\dto\LocaleInfo;
 use ChurchCRM\dto\ChurchMetaData;
 use ChurchCRM\dto\SystemURLs;
-use ChurchCRM\Service\ChurchLogoService;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Twig\GettextExtension;

@@ -445,7 +445,7 @@ class VolunteerScheduleService
         $source = $this->describeEventSource($schedule);
         throw new \RuntimeException(match ($mode) {
             VolunteerSchedule::LINK_MODE_CLASS => sprintf(
-                gettext('%s has no upcoming meetings on the calendar. A schedule follows events that already exist: add the class\'s meetings first, with New recurring event on the ministry\'s Calendar tab.'),
+                gettext("%s has no upcoming meetings on the calendar. A schedule follows events that already exist: add the class's meetings first, with New recurring event on the ministry's Calendar tab."),
                 (string) $source['groupName']
             ),
             VolunteerSchedule::LINK_MODE_MINISTRY => sprintf(
@@ -515,7 +515,7 @@ class VolunteerScheduleService
 
         if (!array_key_exists('linkMode', $fields)) {
             if ($current === null) {
-                throw new \RuntimeException(gettext('Choose where the schedule\'s dates come from'));
+                throw new \RuntimeException(gettext("Choose where the schedule's dates come from"));
             }
 
             return $current;
@@ -1565,7 +1565,7 @@ class VolunteerScheduleService
                 throw VolunteerException::invalid(gettext('A staffing need lists its default volunteers in "defaults": [{personId, accepted}]'));
             }
             if ($occurrence !== null && !empty($row['defaults'])) {
-                throw VolunteerException::invalid(gettext('A default volunteer belongs to the schedule\'s staffing needs, not to one occurrence'));
+                throw VolunteerException::invalid(gettext("A default volunteer belongs to the schedule's staffing needs, not to one occurrence"));
             }
 
             $defaults = null;
@@ -1644,7 +1644,7 @@ class VolunteerScheduleService
             $seen[$positionId] = true;
             $requirement = $this->templateRequirement($schedule, $positionId);
             if ($requirement === null) {
-                throw VolunteerException::invalid(gettext('A default volunteer can only be chosen for a position this schedule\'s staffing needs ask for'));
+                throw VolunteerException::invalid(gettext("A default volunteer can only be chosen for a position this schedule's staffing needs ask for"));
             }
             if (!array_key_exists('defaults', $entry)) {
                 continue;
