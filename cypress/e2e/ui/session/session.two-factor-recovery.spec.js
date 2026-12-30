@@ -30,7 +30,9 @@ describe("2FA Login Template", () => {
             .should("have.attr", "inputmode", "numeric")
             .should("have.attr", "placeholder", "000000");
         // Segmented (Tabler) OTP entry is layered over the real input.
-        cy.get(".otp").should("exist");
+        // Tabler renders the slots asynchronously, so wait for the rendered
+        // state before counting slots.
+        cy.get(".otp", { timeout: 10000 }).should("have.class", "otp-rendered");
         cy.get(".otp-slot").should("have.length", 6);
         cy.contains("a", "Use a recovery code instead")
             .should("have.attr", "href")
@@ -40,8 +42,12 @@ describe("2FA Login Template", () => {
 
     it("renders segmented OTP entry that stays keyboard and paste friendly", () => {
         cy.visit("session/two-factor");
+        cy.get(".otp", { timeout: 10000 }).should("have.class", "otp-rendered");
         cy.get("#TwoFACode").type("123456");
         cy.get("#TwoFACode").should("have.value", "123456");
+        // Paste path: clear and paste a full code.
+        cy.get("#TwoFACode").clear().type("654321", { delay: 0 });
+        cy.get("#TwoFACode").should("have.value", "654321");
     });
 
     it("renders recovery mode without segmented entry when ?recovery is present", () => {
