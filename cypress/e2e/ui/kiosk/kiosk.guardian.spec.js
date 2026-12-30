@@ -189,7 +189,8 @@ describe("Kiosk guardian pickup flag (#8850)", () => {
         cy.then(() => {
             cy.adminRequestLogin();
             cy.visit(`/people/person/${averyId}/edit`);
-            cy.get("#familyId").select(String(otherFamilyId));
+            cy.get("#familyId").next(".ts-wrapper").find(".ts-control").click();
+            cy.get("body > .ts-dropdown:visible .option").contains(otherFamilyName).click();
             cy.get('button[name="PersonSubmit"]').click();
             cy.location("pathname").should("satisfy", (path) => path.endsWith(`/people/view/${averyId}`));
 
