@@ -388,7 +388,7 @@ final class PledgeWriter
                 ->select(['Name'])
                 ->find($con)
                 ->getData();
-            PledgeQuery::create()->filterByGroupKey($groupKey)->update(['Problem' => false], $con);
+            PledgeQuery::create()->filterByGroupKey($groupKey)->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT)->update(['Problem' => false], $con);
             $this->audit->record(
                 'payment.problem-clear',
                 FinanceAuditService::ENTITY_PLEDGE_GROUP,
