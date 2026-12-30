@@ -1,6 +1,8 @@
 <?php
 
 use ChurchCRM\dto\Cart;
+use ChurchCRM\Service\PropertyService;
+use ChurchCRM\Slim\Middleware\Request\Auth\EditRecordsRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\EmailRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -302,4 +304,149 @@ $app->group('/cart', function (RouteCollectorProxy $group): void {
             return SlimUtils::renderErrorJSON($response, gettext('Invalid request data'), [], 400, $e, $request);
         }
     });
+
+    // Edit Records once for both property actions. The same permission assigns a property to one person.
+    $group->group('', function (RouteCollectorProxy $properties): void {
+        /**
+         * @OA\Post(
+         *     path="/cart/assign-property",
+         *     summary="Assign a person property to every person in the session cart (EditRecords role required)",
+         *     description="People who already have the property are skipped, and an existing value is left unchanged. A prompted property asks for one value and stores it for everyone newly assigned. Family and group properties are refused.",
+         *     tags={"Cart"},
+         *     security={{"ApiKeyAuth":{}}},
+         *     @OA\RequestBody(required=true,
+         *         @OA\JsonContent(
+         *             required={"propertyId"},
+         *             @OA\Property(property="propertyId", type="integer"),
+         *             @OA\Property(property="value", type="string", description="Stored only when the property has a prompt. Empty stores N/A.")
+         *         )
+         *     ),
+         *     @OA\Response(response=200, description="Assignment finished",
+         *         @OA\JsonContent(
+         *             @OA\Property(property="status", type="string", example="success"),
+         *             @OA\Property(property="assigned", type="integer"),
+         *             @OA\Property(property="alreadyHad", type="integer"),
+         *             @OA\Property(property="message", type="string")
+         *         )
+         *     ),
+         *     @OA\Response(response=400, description="Empty cart, invalid propertyId, or a property that is not a person property"),
+         *     @OA\Response(response=401, description="Unauthorized"),
+         *     @OA\Response(response=403, description="EditRecords role required")
+         * )
+         */
+        $properties->post('/assign-property', function (Request $request, Response $response): Response {
+            $parsed = cartPersonPropertyBody($request, true);
+            if ($parsed === null) {
+                $e = new \InvalidArgumentException('Invalid propertyId');
+
+                return SlimUtils::renderErrorJSON($response, gettext('Invalid request data'), [], 400, $e, $request);
+            }
+            [$propertyId, $value] = $parsed;
+
+            $personIds = Cart::getPersonIds();
+            if ($personIds === []) {
+                $e = new \InvalidArgumentException('Empty cart');
+
+                return SlimUtils::renderErrorJSON($response, gettext('Your cart is empty'), [], 400, $e, $request);
+            }
+
+            try {
+                $counts = PropertyService::assignToPeople($propertyId, $personIds, $value);
+
+                return SlimUtils::renderJSON($response, [
+                    'status' => 'success',
+                    'assigned' => $counts['assigned'],
+                    'alreadyHad' => $counts['alreadyHad'],
+                    'message' => sprintf(
+                        gettext('People updated: %1$d. Already had it: %2$d'),
+                        $counts['assigned'],
+                        $counts['alreadyHad']
+                    ),
+                ]);
+            } catch (\InvalidArgumentException $e) {
+                return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400, $e, $request);
+            } catch (\Throwable $e) {
+                return SlimUtils::renderErrorJSON($response, gettext('The property could not be assigned.'), [], 500, $e, $request);
+            }
+        });
+
+        /**
+         * @OA\Post(
+         *     path="/cart/remove-property",
+         *     summary="Remove a person property from every person in the session cart (EditRecords role required)",
+         *     tags={"Cart"},
+         *     security={{"ApiKeyAuth":{}}},
+         *     @OA\RequestBody(required=true,
+         *         @OA\JsonContent(
+         *             required={"propertyId"},
+         *             @OA\Property(property="propertyId", type="integer")
+         *         )
+         *     ),
+         *     @OA\Response(response=200, description="Removal finished",
+         *         @OA\JsonContent(
+         *             @OA\Property(property="status", type="string", example="success"),
+         *             @OA\Property(property="removed", type="integer"),
+         *             @OA\Property(property="didNotHave", type="integer"),
+         *             @OA\Property(property="message", type="string")
+         *         )
+         *     ),
+         *     @OA\Response(response=400, description="Empty cart, invalid propertyId, or a property that is not a person property"),
+         *     @OA\Response(response=401, description="Unauthorized"),
+         *     @OA\Response(response=403, description="EditRecords role required")
+         * )
+         */
+        $properties->post('/remove-property', function (Request $request, Response $response): Response {
+            $parsed = cartPersonPropertyBody($request, false);
+            if ($parsed === null) {
+                $e = new \InvalidArgumentException('Invalid propertyId');
+
+                return SlimUtils::renderErrorJSON($response, gettext('Invalid request data'), [], 400, $e, $request);
+            }
+            [$propertyId] = $parsed;
+
+            $personIds = Cart::getPersonIds();
+            if ($personIds === []) {
+                $e = new \InvalidArgumentException('Empty cart');
+
+                return SlimUtils::renderErrorJSON($response, gettext('Your cart is empty'), [], 400, $e, $request);
+            }
+
+            try {
+                $counts = PropertyService::removeFromPeople($propertyId, $personIds);
+
+                return SlimUtils::renderJSON($response, [
+                    'status' => 'success',
+                    'removed' => $counts['removed'],
+                    'didNotHave' => $counts['didNotHave'],
+                    'message' => sprintf(
+                        gettext('People updated: %1$d. Did not have it: %2$d'),
+                        $counts['removed'],
+                        $counts['didNotHave']
+                    ),
+                ]);
+            } catch (\InvalidArgumentException $e) {
+                return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400, $e, $request);
+            } catch (\Throwable $e) {
+                return SlimUtils::renderErrorJSON($response, gettext('The property could not be unassigned.'), [], 500, $e, $request);
+            }
+        });
+    })->add(EditRecordsRoleAuthMiddleware::class);
 });
+
+/**
+ * @return array{0: int, 1: string}|null null when propertyId is missing or not a positive number
+ */
+function cartPersonPropertyBody(Request $request, bool $withValue): ?array
+{
+    $payload = $request->getParsedBody();
+    if (!is_array($payload) || !isset($payload['propertyId']) || !is_numeric($payload['propertyId']) || (int) $payload['propertyId'] <= 0) {
+        return null;
+    }
+
+    $value = '';
+    if ($withValue && isset($payload['value']) && is_scalar($payload['value'])) {
+        $value = (string) $payload['value'];
+    }
+
+    return [(int) $payload['propertyId'], $value];
+}

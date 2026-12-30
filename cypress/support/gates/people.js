@@ -115,6 +115,7 @@ export const RECORD_GATES = [
     recordRow("person-role-api", "POST", "/api/person/2/role/1", "edit"),
     recordRow("person-approve-review-api", "POST", "/api/person/2/approve-review", "edit"),
     recordRow("person-add-to-cart-api", "POST", "/api/person/2/addToCart", "edit"),
+    recordRow("cart-assign-property-api", "POST", "/api/cart/assign-property", "edit"),
     recordRow("person-photo-delete-api", "DELETE", "/api/person/2/photo", "delete"),
     recordRow("person-delete-api", "DELETE", "/api/person/2", "delete"),
     recordRow("person-important-date-add-api", "POST", "/api/person/2/important-dates", "edit"),

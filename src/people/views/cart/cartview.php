@@ -22,6 +22,10 @@ $ListTitleText = gettext('Your cart contains') . ' ' . count($cartPeople) . ' ' 
       <?php }
       if (AuthenticationManager::getCurrentUser()->isAddRecordsEnabled()) { ?>
         <a href="<?= SystemURLs::getRootPath() ?>/people/cart/to-family" class="btn btn-outline-success" title="<?= gettext('Add cart items to a family') ?>"><i class="fa-solid fa-people-roof me-2"></i><?= gettext('To Family') ?></a>
+      <?php }
+      if (AuthenticationManager::getCurrentUser()->isEditRecordsEnabled()) { ?>
+        <button type="button" id="cart-assign-property" class="btn btn-outline-primary js-cart-assign-property" title="<?= InputUtils::escapeAttribute(gettext('Assign a person property to everyone in the cart')) ?>"><i class="fa-solid fa-tag me-2" aria-hidden="true"></i><?= gettext('Assign Property') ?></button>
+        <button type="button" id="cart-remove-property" class="btn btn-outline-danger js-cart-remove-property" title="<?= InputUtils::escapeAttribute(gettext('Remove a person property from everyone in the cart')) ?>"><i class="fa-solid fa-xmark me-2" aria-hidden="true"></i><?= gettext('Remove Property') ?></button>
       <?php } ?>
       <a href="<?= SystemURLs::getRootPath() ?>/event/cart-to-event" class="btn btn-outline-info" title="<?= gettext('Check in to an event') ?>"><i class="fa-solid fa-ticket me-2"></i><?= gettext('Check In') ?></a>
       <a href="<?= SystemURLs::getRootPath() ?>/people/map?groupId=0" class="btn btn-outline-info" title="<?= gettext('Map cart items') ?>"><i class="fa-solid fa-map-marker me-2"></i><?= gettext('Map') ?></a>

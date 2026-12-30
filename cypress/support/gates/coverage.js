@@ -65,7 +65,7 @@ export const COVERAGE = {
     "src/api/routes/geocoder.php": { rows: ["geocoder-address-api"] },
     "src/api/routes/map.php": { spec: "cypress/e2e/api/private/standard/private.map.geocode-all.spec.js" },
     "src/api/routes/system/report-presets.php": { spec: "cypress/e2e/ui/reports/report-presets.spec.js" },
-    "src/api/routes/cart.php": { rows: ["cart-emails-api"] },
+    "src/api/routes/cart.php": { rows: ["cart-emails-api", "cart-assign-property-api"] },
     "src/api/routes/email.php": { rows: ["email-send-api", "email-preview-api", "email-batch-api", "email-batch-send-api"] },
     "src/people/routes/family.php": { rows: ["family-wizard-page"] },
     "src/people/routes/person.php": { rows: ["person-wizard-page"] },

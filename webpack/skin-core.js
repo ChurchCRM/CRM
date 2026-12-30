@@ -29,6 +29,7 @@ import "../src/skin/js/notifier.js";
 
 // Import cart management module
 import "../src/skin/js/cart.js";
+import "./cart-properties";
 
 // Load the header badges and cart, and trigger the timer-jobs fallback
 import "./common/header-badges";
