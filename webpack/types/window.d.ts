@@ -442,6 +442,7 @@ interface BootboxStatic {
     show?: boolean;
     buttons?: Record<string, { label?: string; className?: string; callback?: () => unknown }>;
     onEscape?: () => void;
+    onShown?: (event: { target: EventTarget | null }) => void;
   }): void;
 }
 

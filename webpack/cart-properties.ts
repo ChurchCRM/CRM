@@ -153,11 +153,26 @@ const showDialog = (mode: CartPropertyMode, properties: PersonPropertyOption[]):
     }
   };
 
+  // Bootstrap ignores hide() while the modal is still fading in, so a confirm
+  // in that window would leave the dialog open. Close once it has finished opening.
+  let shown = false;
+  let closeWhenShown = false;
+  const hideIfRequested = (modal: Element | null): void => {
+    if (!closeWhenShown || modal === null) {
+      return;
+    }
+    window.bootstrap.Modal.getOrCreateInstance(modal).hide();
+  };
+
   window.bootbox?.dialog({
     title: mode === "assign" ? i18next.t("Assign Property") : i18next.t("Remove Property"),
     message: dialogMessage(mode, properties),
     show: true,
     onEscape: release,
+    onShown: (event) => {
+      shown = true;
+      hideIfRequested(event.target instanceof Element ? event.target : null);
+    },
     buttons: {
       cancel: {
         label: i18next.t("Cancel"),
@@ -182,6 +197,11 @@ const showDialog = (mode: CartPropertyMode, properties: PersonPropertyOption[]):
             submitting = false;
             dialogOpen = false;
           });
+          if (shown) {
+            return;
+          }
+          closeWhenShown = true;
+          return false;
         },
       },
     },

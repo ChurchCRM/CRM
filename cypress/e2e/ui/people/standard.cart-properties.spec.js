@@ -24,6 +24,9 @@ describe("Cart person properties", () => {
             cy.get("#cart-property-value").clear().type(value);
         }
         cy.get(".bootbox .bootbox-accept").click();
+        // The dialog must close before the next cart button is clicked. A confirm
+        // during the fade-in used to leave it open and cover that button.
+        cy.get(".bootbox").should("not.exist");
     };
 
     before(() => {
@@ -105,12 +108,14 @@ describe("Cart person properties", () => {
         cy.get(".bootbox #cart-property-select").should("be.visible").select("Do Not Email");
         cy.contains(".bootbox", "This removes the property from everyone in the cart.").should("be.visible");
         cy.get(".bootbox .bootbox-accept").click();
+        cy.get(".bootbox").should("not.exist");
         cy.wait("@removeProperty").its("response.body").should("include", { removed: 2, didNotHave: 0 });
         cy.contains("#crm-toasts .toast", "People updated: 2. Did not have it: 0").should("be.visible");
 
         cy.get("#cart-remove-property").click();
         cy.get(".bootbox #cart-property-select").should("be.visible").select("Disabled");
         cy.get(".bootbox .bootbox-accept").click();
+        cy.get(".bootbox").should("not.exist");
         cy.wait("@removeProperty").its("response.body").should("include", { removed: 2, didNotHave: 0 });
 
         created.forEach((personId) => {
