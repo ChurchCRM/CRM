@@ -56,6 +56,8 @@ $catalog = [
     ['communication.log.read', null, 'sensitive'],
     ['notes.private.read', null, 'sensitive'],
     ['groups.roles.manage', null, 'ordinary'],
+    ['people.register.update', null, 'ordinary'],
+    ['people.register.read', null, 'sensitive'],
 ];
 
 $keys = [];
@@ -79,7 +81,7 @@ Assert::null(PermissionRegistry::get('People.Create'));
 // V1 predicate => the built-in role and the registry keys that stand in for it.
 $v1 = [
     'isAddRecordsEnabled' => ['people.add', ['people.create', 'families.create', 'cart.to-family']],
-    'isEditRecordsEnabled' => ['people.edit', ['people.update', 'families.update', 'people.properties.assign', 'whycame.update', 'people.verify', 'groups.member-properties.update']],
+    'isEditRecordsEnabled' => ['people.edit', ['people.update', 'families.update', 'people.properties.assign', 'whycame.update', 'people.verify', 'groups.member-properties.update', 'people.register.update', 'people.register.read']],
     'isDeleteRecordsEnabled' => ['people.delete', ['people.delete', 'families.delete']],
     'isManageGroupsEnabled' => ['groups.manage', ['groups.manage', 'groups.properties.manage', 'sundayschool.manage']],
     'isFinanceEnabled' => ['finance', ['finance.deposits.manage', 'finance.pledges.manage', 'finance.reports.read']],
@@ -137,6 +139,11 @@ Assert::same(['notes.read'], $held('notes.view'));
 Assert::same([], array_diff($held('office-staff'), $held('pastor')), 'in a small church the pastor also runs the office');
 Assert::same(['notes.read', 'notes.create'], array_values(array_diff($held('pastor'), $held('office-staff'))));
 Assert::same(['places.manage'], array_column(BuiltinRoles::grants(BuiltinRoles::PLACES_MANAGER), 'permission'));
+foreach (array_keys(BuiltinRoles::all()) as $role) {
+    $editsPeople = in_array('people.update', $held($role), true);
+    Assert::same($editsPeople, in_array('people.register.update', $held($role), true), $role . ' records register entries exactly when it edits people');
+    Assert::same($editsPeople, in_array('people.register.read', $held($role), true), $role . ' opens the register exactly when it edits people');
+}
 
 $scope = new PortalScope(Scope::TEAM, 8);
 Assert::same(Scope::TEAM, $scope->type);
