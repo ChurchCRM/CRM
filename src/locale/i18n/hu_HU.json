@@ -8734,5 +8734,39 @@
   "Two-factor authentication was turned on for your ChurchCRM account.": "A ChurchCRM-fiókjához tartozó kétlépcsős azonosítást bekapcsolták.",
   "US Census (United States), Nominatim as backup": "US Census (United States), tartalékként a Nominatim",
   "deposits that hold payments from this import": "letétek, amelyek az ebből az importból származó fizetéseket tartalmazzák",
-  "fundraisers that use these funds": "adománygyűjtések, amelyek ezeket az alapokat használják"
+  "fundraisers that use these funds": "adománygyűjtések, amelyek ezeket az alapokat használják",
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": {
+    "one": "%1$d névtelen hitelkártyás vagy banki átutalásos fizetés (%2$s) egy még le nem zárt befizetésben van. Szerepel a CSV-ben, de egyetlen kimutatáson sem: ellenőrizze, hogy megérkezett, majd zárja le a befizetést.",
+    "other": "%1$d névtelen hitelkártyás vagy banki átutalásos fizetés (%2$s) még le nem zárt befizetésekben van. Szerepelnek a CSV-ben, de egyetlen kimutatáson sem: ellenőrizze, hogy megérkeztek, majd zárja le a befizetéseket."
+  },
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": {
+    "one": "%1$d névtelen importált fizetés (%2$s) nincs egyetlen befizetésben sem, ahogy az importált fizetések soha nincsenek. Szerepel a CSV-ben, de egyetlen kimutatáson sem.",
+    "other": "%1$d névtelen importált fizetés (%2$s) nincsenek egyetlen befizetésben sem, ahogy az importált fizetések soha nincsenek. Szerepelnek a CSV-ben, de egyetlen kimutatáson sem."
+  },
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": {
+    "one": "%1$d névtelen fizetés (%2$s) nincs egyetlen befizetésben sem. Szerepel a CSV-ben, de egyetlen kimutatáson sem: ellenőrizze, vagy tegye egy befizetésbe.",
+    "other": "%1$d névtelen fizetés (%2$s) nincsenek egyetlen befizetésben sem. Szerepelnek a CSV-ben, de egyetlen kimutatáson sem: ellenőrizze őket, vagy tegye őket befizetésekbe."
+  },
+  "Anonymous, in the CSV, to confirm: %d": "Névtelen, a CSV-ben, ellenőrizendő: %d",
+  "Edit the member roles of groups": "Csoportok tagszerepeinek szerkesztése",
+  "Edits the member roles of every group in the Group Member Roles Editor.": "Minden csoport tagszerepeit szerkeszti a Csoporttag szerepkör szerkesztőben.",
+  "Group Member Roles": "Csoporttag szerepkörök",
+  "Groups: Member Roles": "Csoportok: Tagszerepek",
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": "Ha a .env fájlja beállítja a CHURCHCRM_VERSION értékét, módosítsa az új kiadásra.",
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": "Friss telepítés esetén ez az importálás lehetővé teszi, hogy bárki, aki meg tudja nyitni ezt az oldalt, két demó tagként jelentkezzen be a Member Portal felületére. A Start Fresh eltávolítja mindkét bejelentkezést és a minta adatokat is.",
+  "Restore Undone": "Visszaállítás visszavonva",
+  "Sign in as %s": "Bejelentkezés %s néven",
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": "A biztonsági mentés betöltődött, de a ChurchCRM %s verzióra való frissítése sikertelen volt.",
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": "A biztonsági mentés betöltődött, de a ChurchCRM ezen verziójára való frissítése sikertelen volt.",
+  "This site has sample data. Explore the Member Portal as one of these demo members.": "Ezen az oldalon minta adatok találhatók. Fedezze fel a Member Portal felületét ezen demó tagok egyikeként.",
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": "A minta adatok megtartásához és az összes tagi bejelentkezés kikapcsolásához lépjen az Adminisztrátor → Member Portal → Bejelentkezés menübe, és kapcsolja ki „A tagok e-maillel jelentkezhessenek be” beállítást. Ezt a valódi rekordok hozzáadása előtt tegye meg.",
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": "Ha látni szeretné, mit látnak a tagok, nyissa meg a Member Portal felületét, és jelentkezzen be demó tagként. Ezzel kijelentkezik ebből a fiókból.",
+  "A new household with several members is quicker with Add New Family.": "Egy több tagból álló új háztartás gyorsabban létrehozható az „Új család hozzáadása” funkcióval.",
+  "Add one person step by step": "Egy személy hozzáadása lépésről lépésre",
+  "Add this person to an existing family, or skip this step.": "Adja hozzá ezt a személyt egy meglévő családhoz, vagy hagyja ki ezt a lépést.",
+  "Add this person to groups now, or skip this step.": "Adja hozzá ezt a személyt most csoportokhoz, vagy hagyja ki ezt a lépést.",
+  "After the person is created you land on their page, where you can add a photo, an address, notes and properties.": "A személy létrehozása után a saját oldalára kerül, ahol fényképet, címet, jegyzeteket és tulajdont adhat hozzá.",
+  "Create Person": "Személy létrehozása",
+  "Leave blank to use the family name.": "Hagyja üresen a családi név használatához.",
+  "The person could not be created.": "A személyt nem sikerült létrehozni."
 }

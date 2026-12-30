@@ -8674,5 +8674,36 @@
   "Two-factor authentication was turned on for your ChurchCRM account.": "Xác thực hai yếu tố đã được bật cho tài khoản ChurchCRM của bạn.",
   "US Census (United States), Nominatim as backup": "US Census (United States), Nominatim làm dự phòng",
   "deposits that hold payments from this import": "các khoản tiền gửi chứa thanh toán từ lần nhập này",
-  "fundraisers that use these funds": "các đợt gây quỹ sử dụng các quỹ này"
+  "fundraisers that use these funds": "các đợt gây quỹ sử dụng các quỹ này",
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": {
+    "other": "%1$d khoản thanh toán ẩn danh bằng thẻ tín dụng hoặc hối phiếu ngân hàng (%2$s) nằm trong một khoản tiền dâng chưa đóng. Chúng có trong CSV và không có trên bản kê nào: hãy xác nhận chúng đã được thanh toán, rồi đóng các khoản tiền dâng."
+  },
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": {
+    "other": "%1$d khoản thanh toán đã nhập ẩn danh (%2$s) không nằm trong khoản tiền dâng nào, vì các khoản thanh toán đã nhập không bao giờ nằm trong đó. Chúng có trong CSV và không có trên bản kê nào."
+  },
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": {
+    "other": "%1$d khoản thanh toán ẩn danh (%2$s) không nằm trong khoản tiền dâng nào. Chúng có trong CSV và không có trên bản kê nào: hãy xác nhận chúng, hoặc đưa chúng vào một khoản tiền dâng."
+  },
+  "Anonymous, in the CSV, to confirm: %d": "Vô danh, trong CSV, cần xác nhận: %d",
+  "Edit the member roles of groups": "Chỉnh sửa vai trò thành viên của các nhóm",
+  "Edits the member roles of every group in the Group Member Roles Editor.": "Chỉnh sửa vai trò thành viên của mọi nhóm trong Trình chỉnh sửa Vai trò Thành viên Nhóm.",
+  "Group Member Roles": "Vai trò Thành viên Nhóm",
+  "Groups: Member Roles": "Nhóm: Vai trò Thành viên",
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": "Nếu tệp .env của bạn đặt CHURCHCRM_VERSION, hãy đổi nó sang bản phát hành mới.",
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": "Trên một bản cài đặt mới, việc nhập này cho phép bất kỳ ai mở được trang này đăng nhập vào Member Portal với tư cách hai thành viên demo. Start Fresh sẽ xóa cả hai lần đăng nhập và dữ liệu mẫu.",
+  "Restore Undone": "Đã hoàn tác Khôi phục",
+  "Sign in as %s": "Đăng nhập với tư cách %s",
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": "Bản sao lưu đã được tải, nhưng việc nâng cấp nó lên ChurchCRM %s đã thất bại.",
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": "Bản sao lưu đã được tải, nhưng việc nâng cấp nó lên phiên bản ChurchCRM này đã thất bại.",
+  "This site has sample data. Explore the Member Portal as one of these demo members.": "Trang này có dữ liệu mẫu. Hãy khám phá Member Portal với tư cách một trong các thành viên demo này.",
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": "Để giữ dữ liệu mẫu và tắt mọi lần đăng nhập của thành viên, hãy vào Quản trị → Member Portal → Đăng nhập và tắt Cho hội viên đăng nhập bằng email. Hãy làm việc này trước khi thêm các bản ghi thật.",
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": "Để xem những gì thành viên thấy, hãy mở Member Portal và đăng nhập với tư cách thành viên demo. Việc đó sẽ đăng xuất bạn khỏi tài khoản này.",
+  "A new household with several members is quicker with Add New Family.": "Tạo hộ gia đình mới có nhiều thành viên bằng Thêm gia đình mới sẽ nhanh hơn.",
+  "Add one person step by step": "Thêm một thành viên từng bước",
+  "Add this person to an existing family, or skip this step.": "Thêm thành viên này vào một gia đình hiện có, hoặc bỏ qua bước này.",
+  "Add this person to groups now, or skip this step.": "Thêm thành viên này vào các nhóm ngay bây giờ, hoặc bỏ qua bước này.",
+  "After the person is created you land on their page, where you can add a photo, an address, notes and properties.": "Sau khi thành viên được tạo, bạn sẽ đến trang của họ, nơi bạn có thể thêm ảnh, địa chỉ, ghi chú và thuộc tính.",
+  "Create Person": "Tạo thành viên",
+  "Leave blank to use the family name.": "Để trống để sử dụng họ của gia đình.",
+  "The person could not be created.": "Không thể tạo thành viên."
 }

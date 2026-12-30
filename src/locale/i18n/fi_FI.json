@@ -8734,5 +8734,39 @@
   "Two-factor authentication was turned on for your ChurchCRM account.": "Kaksivaiheinen todentaminen otettiin käyttöön ChurchCRM-tilillesi.",
   "US Census (United States), Nominatim as backup": "US Census (United States), Nominatim varalla",
   "deposits that hold payments from this import": "talletukset, joissa on tämän tuonnin maksuja",
-  "fundraisers that use these funds": "varainkeruut, jotka käyttävät näitä varoja"
+  "fundraisers that use these funds": "varainkeruut, jotka käyttävät näitä varoja",
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": {
+    "one": "%1$d anonyymi luottokortti- tai pankkisiirtomaksu (%2$s) on talletuksessa, jota ei ole vielä suljettu. Se on CSV-tiedostossa eikä millään otteella: vahvista, että se on mennyt läpi, ja sulje sitten talletus.",
+    "other": "%1$d anonyymiä luottokortti- tai pankkisiirtomaksua (%2$s) on talletuksissa, joita ei ole vielä suljettu. Ne ovat CSV-tiedostossa eivätkä millään otteella: vahvista, että ne ovat menneet läpi, ja sulje sitten talletukset."
+  },
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": {
+    "one": "%1$d anonyymi tuotu maksu (%2$s) ei ole missään talletuksessa, kuten tuodut maksut eivät koskaan ole. Se on CSV-tiedostossa eikä millään otteella.",
+    "other": "%1$d anonyymiä tuotua maksua (%2$s) ei ole missään talletuksessa, kuten tuodut maksut eivät koskaan ole. Ne ovat CSV-tiedostossa eivätkä millään otteella."
+  },
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": {
+    "one": "%1$d anonyymi maksu (%2$s) ei ole missään talletuksessa. Se on CSV-tiedostossa eikä millään otteella: vahvista se tai lisää se talletukseen.",
+    "other": "%1$d anonyymiä maksua (%2$s) ei ole missään talletuksessa. Ne ovat CSV-tiedostossa eivätkä millään otteella: vahvista ne tai lisää ne talletukseen."
+  },
+  "Anonymous, in the CSV, to confirm: %d": "Anonyymit, CSV-tiedostossa, vahvistettavat: %d",
+  "Edit the member roles of groups": "Muokkaa ryhmien jäsenrooleja",
+  "Edits the member roles of every group in the Group Member Roles Editor.": "Muokkaa jokaisen ryhmän jäsenrooleja ryhmän jäsenen roolien muokkaimessa.",
+  "Group Member Roles": "Ryhmän jäsenen roolit",
+  "Groups: Member Roles": "Ryhmät: Jäsenroolit",
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": "Jos .env-tiedostosi asettaa CHURCHCRM_VERSION-arvon, vaihda se uuteen julkaisuun.",
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": "Uudessa asennuksessa tämä tuonti antaa kenen tahansa, joka voi avata tämän sivuston, kirjautua Member Portal -portaaliin kahtena demojäsenenä. Start Fresh poistaa molemmat kirjautumiset ja esimerkkidatan.",
+  "Restore Undone": "Palautus kumottu",
+  "Sign in as %s": "Kirjaudu sisään käyttäjänä %s",
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": "Varmuuskopio latautui, mutta sen päivittäminen versioon ChurchCRM %s epäonnistui.",
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": "Varmuuskopio latautui, mutta sen päivittäminen tähän ChurchCRM-versioon epäonnistui.",
+  "This site has sample data. Explore the Member Portal as one of these demo members.": "Tällä sivustolla on esimerkkidataa. Tutustu Member Portal -portaaliin yhtenä näistä demojäsenistä.",
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": "Jos haluat säilyttää esimerkkidatan ja poistaa kaikki jäsenten kirjautumiset käytöstä, siirry kohtaan Admin → Member Portal → Sign-in ja poista käytöstä Anna jäsenten kirjautua sähköpostillaan. Tee tämä ennen oikeiden tietueiden lisäämistä.",
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": "Jos haluat nähdä, mitä jäsenet näkevät, avaa Member Portal ja kirjaudu sisään demojäsenenä. Se kirjaa sinut ulos tältä tililtä.",
+  "A new household with several members is quicker with Add New Family.": "Uusi kotitalous, jossa on useita jäseniä, on nopeampi luoda valinnalla Lisää uusi perhe.",
+  "Add one person step by step": "Lisää yksi henkilö vaihe vaiheelta",
+  "Add this person to an existing family, or skip this step.": "Lisää tämä henkilö olemassa olevaan perheeseen tai ohita tämä vaihe.",
+  "Add this person to groups now, or skip this step.": "Lisää tämä henkilö ryhmiin nyt tai ohita tämä vaihe.",
+  "After the person is created you land on their page, where you can add a photo, an address, notes and properties.": "Kun henkilö on luotu, päädyt hänen sivulleen, jossa voit lisätä valokuvan, osoitteen, muistiinpanoja ja ominaisuuksia.",
+  "Create Person": "Luo henkilö",
+  "Leave blank to use the family name.": "Jätä tyhjäksi käyttääksesi perheen nimeä.",
+  "The person could not be created.": "Henkilöä ei voitu luoda."
 }
