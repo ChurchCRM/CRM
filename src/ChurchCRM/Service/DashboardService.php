@@ -52,9 +52,30 @@ class DashboardService
         ];
     }
 
+    /**
+     * Bucket a person into one of the five dashboard demographic categories
+     * (unassigned, men, women, boys, girls) using the sDirRoleChild rule.
+     *
+     * @param list<int> $childRoleIds
+     */
+    public static function demographicBucket(int $gender, int $familyRoleId, array $childRoleIds): string
+    {
+        if ($gender !== GENDER_STATS_UNASSIGNED && in_array($familyRoleId, $childRoleIds, true)) {
+            $gender += 2;
+        }
+
+        return match ($gender) {
+            GENDER_STATS_MAN => 'men',
+            GENDER_STATS_WOMAN => 'women',
+            GENDER_STATS_BOY => 'boys',
+            GENDER_STATS_GIRL => 'girls',
+            default => 'unassigned',
+        };
+    }
+
     public function getDashboardStats(): array
     {
-        $aDirRoleChild = explode(',', SystemConfig::getValue('sDirRoleChild'));
+        $childRoleIds = array_map(intval(...), array_filter(explode(',', SystemConfig::getValue('sDirRoleChild')), static fn (string $v): bool => trim($v) !== ''));
 
         $personCount = 0;
         $ageStats = [];
@@ -96,10 +117,13 @@ class DashboardService
                 $simpleGenderStats['Unassigned']++;
             }
 
-            $gender = $person->getGender();
-            if ($gender !== GENDER_STATS_UNASSIGNED && in_array($person->getFmrId(), $aDirRoleChild)) {
-                $gender = $gender + 2;
-            }
+            $gender = match (self::demographicBucket((int) $person->getGender(), (int) $person->getFmrId(), $childRoleIds)) {
+                'men' => GENDER_STATS_MAN,
+                'women' => GENDER_STATS_WOMAN,
+                'boys' => GENDER_STATS_BOY,
+                'girls' => GENDER_STATS_GIRL,
+                default => GENDER_STATS_UNASSIGNED,
+            };
             $genderStats[$gender]++;
 
             $numericAge = (int) $person->getNumericAge();
