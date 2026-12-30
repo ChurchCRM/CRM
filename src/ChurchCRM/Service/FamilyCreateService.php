@@ -120,7 +120,7 @@ final class FamilyCreateService
         foreach ($rawMembers as $index => $rawMember) {
             $member = $personCreate->normalizePerson(is_array($rawMember) ? $rawMember : [], 'members.' . $index . '.', $family['name'], $user, $this->errors);
             if ($member !== null) {
-                $members[] = $member;
+                $members[$index] = $member;
             }
         }
         if ($members === []) {
