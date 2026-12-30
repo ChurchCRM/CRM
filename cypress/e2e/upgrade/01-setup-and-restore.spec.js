@@ -502,6 +502,14 @@ describe('Upgrade via Restore', () => {
             cy.expectStaffSignedIn({ timeout: 30000 });
         });
 
+        it('should report the installed version to a signed-in admin', () => {
+            // The admin debug page prints the installed version; signed-out visitors never see it.
+            cy.request({ url: '/admin/system/debug' }).then((response) => {
+                expect(response.status).to.equal(200);
+                expect(response.body).to.match(/<td>\d+\.\d+\.\d+/);
+            });
+        });
+
         it('should serve the API after upgrade', () => {
             // A 200 JSON response from the API confirms the app is upgraded and serving.
             cy.request({

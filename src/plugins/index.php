@@ -109,7 +109,7 @@ $errorMiddleware->setDefaultErrorHandler(function (
 
 // CRITICAL: Middleware order matters in Slim 4 (LIFO - Last In, First Out)
 // Middleware are added in reverse execution order: added last runs first.
-// Execution order: CorsMiddleware â†’ AuthMiddleware â†’ LoginAsPerson â†’ ChurchInfoRequiredMiddleware â†’ SecurityHeadersMiddleware
+// Execution order: CorsMiddleware → AuthMiddleware → LoginAsPerson → ChurchInfoRequiredMiddleware → SecurityHeadersMiddleware
 // Note: AdminRoleAuthMiddleware is applied to specific route groups above, not in this global stack.
 $app->add(SecurityHeadersMiddleware::class);
 $app->add(new ChurchInfoRequiredMiddleware());

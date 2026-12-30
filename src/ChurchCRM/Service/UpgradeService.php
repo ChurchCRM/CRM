@@ -88,13 +88,13 @@ class UpgradeService
         // Before the progress table, the zero-date repair, and every upgrade script.
         $blockMessage = DatabaseVersionService::getBlockMessage();
         if ($blockMessage !== null) {
-            $logger->warning('Upgrade blocked: the database version is below the minimum', ['reason' => $blockMessage]);
+            $logger->warning('Upgrade blocked: the database version is below the minimum', ['reason' => DatabaseVersionService::getBlockMessage(null, true)]);
             throw new DatabaseBelowMinimumException($blockMessage);
         }
 
         $databaseNotice = DatabaseVersionService::getSecurityRiskMessage();
         if ($databaseNotice !== null) {
-            $logger->warning('Upgrading a database without vendor security fixes', ['notice' => $databaseNotice]);
+            $logger->warning('Upgrading a database without vendor security fixes', ['notice' => DatabaseVersionService::getSecurityRiskMessage(null, true)]);
         }
 
         // An older release manager may still be loaded during deployment. Its
