@@ -117,6 +117,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 </div>
             </div>
         </div>
+        <div class="px-3 py-2 border-bottom bg-body-tertiary d-flex flex-wrap align-items-center gap-2 small" id="rosterDemographics" aria-live="polite"></div>
         <div class="card-body p-0">
             <div id="rosterLoading" class="text-center py-4">
                 <div class="spinner-border text-primary" role="status"></div>
