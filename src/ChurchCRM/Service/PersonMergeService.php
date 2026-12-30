@@ -1049,7 +1049,7 @@ final class PersonMergeService
             $lines[] = sprintf('%s: %d', $move['label'], $move['count']);
         }
         if ($loginRemoved && $duplicateUserName !== null) {
-            $lines[] = sprintf(gettext('The duplicate\'s login %s was removed.'), $duplicateUserName);
+            $lines[] = sprintf(gettext("The duplicate's login %s was removed."), $duplicateUserName);
         }
 
         $note = new Note();

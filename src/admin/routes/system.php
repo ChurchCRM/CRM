@@ -270,7 +270,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         if (is_dir($logsDir)) {
             $files = scandir($logsDir, SCANDIR_SORT_DESCENDING);
             foreach ($files as $file) {
-                if ($file !== '.' && $file !== '..' && $file !== '.htaccess' && pathinfo($file, PATHINFO_EXTENSION) === 'log') {
+                if (!in_array($file, ['.', '..', '.htaccess'], true) && pathinfo($file, PATHINFO_EXTENSION) === 'log') {
                     $logFiles[] = [
                         'name' => $file,
                         'path' => $logsDir . '/' . $file,

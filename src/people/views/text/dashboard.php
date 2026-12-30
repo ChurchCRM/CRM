@@ -34,7 +34,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <i class="fa-solid fa-triangle-exclamation me-2 fs-3"></i>
                 <div>
                     <h4 class="alert-title mb-0"><?= gettext('Vonage SMS Not Configured') ?></h4>
-                    <div class="text-secondary"><?= gettext('Without Vonage, text actions will open your device\'s native SMS app or copy phone numbers to clipboard.') ?></div>
+                    <div class="text-secondary"><?= gettext("Without Vonage, text actions will open your device's native SMS app or copy phone numbers to clipboard.") ?></div>
                 </div>
                 <?php if (AuthenticationManager::getCurrentUser()->isAdmin()): ?>
                 <a href="<?= SystemURLs::getRootPath() ?>/plugins/management#plugin-vonage" class="btn btn-outline-warning ms-auto">

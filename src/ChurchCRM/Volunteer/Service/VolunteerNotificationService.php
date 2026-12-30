@@ -1204,7 +1204,7 @@ class VolunteerNotificationService
             return $this->recordSkipped($row, 'no message could be built for this row');
         }
 
-        $this->applyReplyTo($email, $row, $context);
+        $this->applyReplyTo($email, $row);
 
         if ($email->send()) {
             return $this->recordSent($row);
@@ -1292,7 +1292,7 @@ class VolunteerNotificationService
      * an address PHPMailer rejects all mean "send it without the header" (Appendix C),
      * which degrades to exactly the behaviour every other ChurchCRM email has today.
      */
-    private function applyReplyTo(BaseEmail $email, VolunteerNotification $row, VolunteerEmailContext $context): void
+    private function applyReplyTo(BaseEmail $email, VolunteerNotification $row): void
     {
         try {
             $personId = match ($row->getType()) {

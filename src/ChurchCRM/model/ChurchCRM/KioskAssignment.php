@@ -23,19 +23,6 @@ class KioskAssignment extends BaseKioskAssignment
         return parent::setEventId((int) $v === 0 ? null : $v);
     }
 
-    private function getActiveEvent(): ?Event
-    {
-        if ($this->getAssignmentType() == KioskAssignmentTypes::EVENTATTENDANCEKIOSK) {
-            return EventQuery::create()
-            ->filterByStart('now', Criteria::LESS_EQUAL)
-            ->filterByEnd('now', Criteria::GREATER_EQUAL)
-            ->filterById($this->getEventId())
-            ->findOne();
-        } else {
-            throw new \Exception('This kiosk does not support group attendance');
-        }
-    }
-
     public function getActiveGroupMembers()
     {
         if ($this->getAssignmentType() == KioskAssignmentTypes::EVENTATTENDANCEKIOSK) {

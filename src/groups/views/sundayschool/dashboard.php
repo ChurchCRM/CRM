@@ -143,7 +143,7 @@ include SystemURLs::getDocumentRoot() . '/Include/partials/dashboard-switch.php'
                         <i class="fa-solid fa-users me-1 text-blue"></i><?= gettext('1. Sunday School Class') ?>
                     </div>
                     <div class="small text-body-secondary">
-                        <?= gettext("A class is a Group with type \"Sunday School\". It holds the students and teachers (members with roles).") ?>
+                        <?= gettext('A class is a Group with type "Sunday School". It holds the students and teachers (members with roles).') ?>
                     </div>
                 </div>
                 <div class="col-md-3">
@@ -159,7 +159,7 @@ include SystemURLs::getDocumentRoot() . '/Include/partials/dashboard-switch.php'
                         <i class="fa-solid fa-calendar me-1 text-green"></i><?= gettext('3. Event') ?>
                     </div>
                     <div class="small text-body-secondary">
-                        <?= gettext("A specific occurrence (e.g. \"Preschool — Apr 12\"). Inherits defaults from the type and is linked to the class group via the audience. This is what volunteers take attendance against.") ?>
+                        <?= gettext('A specific occurrence (e.g. "Preschool — Apr 12"). Inherits defaults from the type and is linked to the class group via the audience. This is what volunteers take attendance against.') ?>
                     </div>
                 </div>
                 <div class="col-md-3">
@@ -167,7 +167,7 @@ include SystemURLs::getDocumentRoot() . '/Include/partials/dashboard-switch.php'
                         <i class="fa-solid fa-tablet me-1 text-purple"></i><?= gettext('4. Kiosk') ?>
                     </div>
                     <div class="small text-body-secondary">
-                        <?= gettext('A tablet assigned to one event. The kiosk pulls the event\'s linked group roster and shows tap-to-check-in. Without a linked group the kiosk has no roster to display.') ?>
+                        <?= gettext("A tablet assigned to one event. The kiosk pulls the event's linked group roster and shows tap-to-check-in. Without a linked group the kiosk has no roster to display.") ?>
                     </div>
                 </div>
             </div>
