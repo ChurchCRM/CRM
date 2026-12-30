@@ -436,3 +436,113 @@ describe("Treasurer downloads the CSV when every donor gift is flagged", () => {
         });
     });
 });
+
+describe("Treasurer confirms anonymous payments before the year closes", () => {
+    const year = 2006;
+    const run = `${Date.now()}`.slice(-6);
+    const familyName = `AnonConfirmSpec${run}`;
+    const keys = {};
+    const depositIds = {};
+    let familyId;
+
+    const addPayment = (name, fields) =>
+        cy
+            .makePrivateAdminAPICall("POST", "/api/payments/pledges", {
+                type: "Payment", iMethod: "CASH", FamilyID: null,
+                FundSplit: JSON.stringify([{ FundID: "1", Amount: fields.amount, NonDeductible: 0, Comment: "" }]),
+                ...fields,
+            }, 200)
+            .then(({ body }) => {
+                keys[name] = body.groupKey;
+            });
+
+    before(() => {
+        cy.makePrivateAdminAPICall("POST", "/api/families", {
+            family: { name: familyName, address1: "16 Sample Lane", city: "Sample City", state: "MI", zip: "48000", country: "US" },
+            members: [{ firstName: "Anon", lastName: familyName, roleId: 1, gender: 2, email: `anon.${run}@example.com` }],
+        }, 201).then(({ body }) => {
+            familyId = body.family.id;
+        });
+        cy.makePrivateAdminAPICall("POST", "/api/deposits", { depositType: "CreditCard", depositComment: `${familyName} card`, depositDate: `${year}-05-01` }, 200).then(({ body }) => {
+            depositIds.card = body.Id;
+        });
+        cy.then(() => {
+            addPayment("family", { Date: `${year}-03-01`, amount: 30, FamilyID: String(familyId) });
+            addPayment("anonymousCash", { Date: `${year}-04-01`, amount: 12 });
+            addPayment("anonymousCard", { Date: `${year}-05-01`, amount: 18, iMethod: "CREDITCARD", DepositID: depositIds.card });
+        });
+    });
+    beforeEach(() => cy.setupAdminSession());
+    after(() => {
+        cy.then(() => Object.values(keys).forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404])));
+        cy.then(() => Object.values(depositIds).forEach((id) => cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${id}`, null, [200, 404])));
+        cy.then(() => familyId && cy.cleanupFamilies([familyId]));
+    });
+
+    it("lists anonymous payments on no deposit or in an open deposit under Anonymous", () => {
+        cy.visit(`/finance/reports/year-end?year=${year}`);
+        cy.get("#yearConfirm").should("contain", "On statements, to confirm: 1").and("contain", "Anonymous, in the CSV, to confirm: 2");
+        cy.get("#yearConfirmToggle").click();
+        cy.get('#yearConfirmDetails [data-confirm="noDeposit"]').within(() => {
+            cy.get("[data-confirm-text]").should("contain", "1 payment").and("contain", "1 anonymous payment").and("contain", "12.00").and("contain", "in the CSV and on no statement");
+            cy.get("[data-confirm-statement]").should("have.length", 2).and("contain", familyName).and("contain", "Anonymous");
+            cy.contains("[data-confirm-statement]", "Anonymous").should("not.have.descendants", "a").siblings("[data-confirm-statement-total]").should("contain", "12.00");
+        });
+        cy.get('#yearConfirmDetails [data-confirm="openDeposit"]').within(() => {
+            cy.get("[data-confirm-text]").should("contain", "1 anonymous credit card or bank draft payment").and("contain", "18.00").and("not.contain", "on the statements");
+            cy.get("[data-confirm-statement]").should("have.text", "Anonymous");
+            cy.get("[data-confirm-payment]").should("contain", "Credit Card").and("contain", "18.00");
+        });
+        cy.get("#yearConfirmDetails [data-confirm-payment]").should("have.length", 3);
+    });
+
+    it("lists the same anonymous payments in the preview popup", () => {
+        cy.visit(statements);
+        cy.get("#DateStart").invoke("val", `${year}-01-01`);
+        cy.get("#DateEnd").invoke("val", `${year}-12-31`);
+        cy.get("#datetypePayment").check();
+        cy.get("#previewReport").click();
+        cy.get("#givingPreviewModal").should("be.visible");
+        cy.get("#modalAnonymous").should("contain", "30.00");
+        cy.get('#modalConfirm [data-confirm="noDeposit"] [data-confirm-text]').should("contain", "1 anonymous payment").and("contain", "12.00");
+        cy.get('#modalConfirm [data-confirm="openDeposit"]').within(() => {
+            cy.contains("button", "Review").click();
+            cy.contains("[data-confirm-statement]", "Anonymous").siblings("[data-confirm-statement-total]").should("contain", "18.00");
+        });
+    });
+});
+
+describe("Treasurer sees a year whose only gift is anonymous and on no deposit", () => {
+    const year = 2001;
+    let key;
+
+    before(() => {
+        cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", {
+            type: "Payment", iMethod: "CASH", FamilyID: null, Date: `${year}-08-01`,
+            FundSplit: JSON.stringify([{ FundID: "1", Amount: 14, NonDeductible: 0, Comment: "" }]),
+        }, 200).then(({ body }) => {
+            key = body.groupKey;
+        });
+    });
+    beforeEach(() => cy.setupAdminSession());
+    after(() => {
+        cy.then(() => key && cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404]));
+    });
+
+    it("warns in Year-End Giving, keeps the gift in the CSV and makes no donor statement", () => {
+        cy.visit(`/finance/reports/year-end?year=${year}`);
+        cy.get("#yearConfirm").should("contain", "Anonymous, in the CSV, to confirm: 1").and("not.contain", "On statements").find(".avatar").should("have.class", "bg-warning");
+        cy.get("#yearConfirmToggle").click();
+        cy.get('#yearConfirmDetails [data-confirm="noDeposit"]').within(() => {
+            cy.get("[data-confirm-statement]").should("have.text", "Anonymous");
+            cy.get("[data-confirm-payment]").should("have.length", 1).and("contain", "14.00");
+        });
+
+        cy.visit(`${statements}?preview=1&year=${year}`);
+        cy.get("#previewStatements").should("have.text", "0");
+        cy.get("#previewAnonymous").should("contain", "14.00");
+        cy.request(`${statements}/download?output=csv&year=${year}`).then(({ body }) => {
+            expect(String(body)).to.include("14.00");
+        });
+    });
+});

@@ -102,6 +102,11 @@ class User extends BaseUser
         return $this->can('communication.log.read');
     }
 
+    public function canManageGroupRoles(): bool
+    {
+        return $this->can('groups.roles.manage');
+    }
+
     public function isAddRecordsEnabled(): bool
     {
         return $this->can('people.create');

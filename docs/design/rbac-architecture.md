@@ -138,7 +138,7 @@ Deleting people and families belongs to Church Administrator alone. Other people
 
 ### 4.2 Access areas
 
-What a custom role is built from. All but **People: Export**, **Email: Log**, **Finance: Settings**, **Notes: Read** and **Manage places** also stand in for a V1 switch.
+What a custom role is built from. All but **People: Export**, **Email: Log**, **Finance: Settings**, **Notes: Read**, **Manage places** and **Groups: Member Roles** also stand in for a V1 switch.
 
 | Area | Grants (scope `all` unless stated) |
 |---|---|
@@ -149,6 +149,7 @@ What a custom role is built from. All but **People: Export**, **Email: Log**, **
 | Notes: Read | `notes.read` |
 | Notes: Read and Write | `notes.read`, `notes.create` |
 | Groups: Manage | `groups.manage`, `groups.properties.manage`, `sundayschool.manage` |
+| Groups: Member Roles | `groups.roles.manage` |
 | Finance | `finance.deposits.manage`, `finance.pledges.manage`, `finance.reports.read` |
 | Finance: Settings | Finance, plus `finance.settings.manage` |
 | Fundraisers: Manage | `fundraisers.manage` |
@@ -187,8 +188,9 @@ A private note someone may not read is "not found", never "not allowed". An admi
 | CSV and Print on people lists, People Report CSV, label CSV | `export.people`, or a login not yet moved to roles (A2). Group, class and check-in rosters follow the permission of their page |
 | Other users' email log | `communication.log.read`. The mail server's error text and deleting the queue need `system.admin` |
 | Other users' private notes | `notes.private.read` |
+| Group Member Roles Editor (`/admin/system/options?mode=grproles`) and the writes to a group's role list | `groups.roles.manage`. Every other option list stays with `system.admin` |
 
-`AdminAppRoleAuthMiddleware` closes `/admin` to everyone but administrators. It opens the finance paths and setting names it lists to `finance.settings.manage`, and the export paths to `export.people`. A new admin page is administrators-only until it is added there. `FinanceAppRoleAuthMiddleware` closes `/finance` to everyone without `finance.deposits.manage`, except the statement settings page and its API, which open to `finance.settings.manage`. Folders on the server (signature storage, receipt archive) stay with administrators.
+`AdminAppRoleAuthMiddleware` closes `/admin` to everyone but administrators. It opens the finance paths and setting names it lists to `finance.settings.manage`, the export paths to `export.people`, and `/admin/system/options` to `groups.roles.manage`. A new admin page is administrators-only until it is added there. `FinanceAppRoleAuthMiddleware` closes `/finance` to everyone without `finance.deposits.manage`, except the statement settings page and its API, which open to `finance.settings.manage`. Folders on the server (signature storage, receipt archive) stay with administrators.
 
 ## 5. Authorization service and the cutover seam
 
@@ -303,9 +305,6 @@ The server enforces every rule below; the pages explain it.
 
 | Item | Issue | When |
 |---|---|---|
-| Release notes, upgrade guide, user manual | [#11725](https://github.com/ChurchCRM/CRM/issues/11725) | With the release |
-| Show who gave each role and when, read from `role_audit_rau` | [#11720](https://github.com/ChurchCRM/CRM/issues/11720) | Follow-up |
-| Email the Owner when their password or 2FA changes | [#11722](https://github.com/ChurchCRM/CRM/issues/11722) | Follow-up |
 | Sunday School Teacher: manage Sunday School groups only | [#14410](https://github.com/ChurchCRM/CRM/issues/14410) | Follow-up |
 | Finance custom fields when Finance is off | [#12225](https://github.com/ChurchCRM/CRM/issues/12225) | Needs a decision |
 | Settings access per area (People, Groups, Ministries), as Finance has | not filed | Needs a decision: custom field security and member sign-in settings sit among them |

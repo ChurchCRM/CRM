@@ -24,9 +24,11 @@ $isAdmin = AuthenticationManager::getCurrentUser()->isAdmin();
 
 $confirmCounts = array_map(static fn (array $list): int => $list['count'], $overview['toConfirm']);
 $toReview = $confirmCounts[GivingStatementService::CONFIRM_OPEN_DEPOSIT] + $confirmCounts[GivingStatementService::CONFIRM_NO_DEPOSIT];
+$anonymousToReview = $overview['toConfirm'][GivingStatementService::CONFIRM_OPEN_DEPOSIT]['anonymous'] + $overview['toConfirm'][GivingStatementService::CONFIRM_NO_DEPOSIT]['anonymous'];
 $confirmTexts = array_filter([
     $confirmCounts[GivingStatementService::CONFIRM_PROBLEM] > 0 ? sprintf(gettext('Left off statements as a problem: %d'), $confirmCounts[GivingStatementService::CONFIRM_PROBLEM]) : '',
-    $toReview > 0 ? sprintf(gettext('On statements, to confirm: %d'), $toReview) : '',
+    $toReview > $anonymousToReview ? sprintf(gettext('On statements, to confirm: %d'), $toReview - $anonymousToReview) : '',
+    $anonymousToReview > 0 ? sprintf(gettext('Anonymous, in the CSV, to confirm: %d'), $anonymousToReview) : '',
     $confirmCounts[GivingStatementService::CONFIRM_IMPORTED] > 0 ? sprintf(gettext('Imported, on no deposit: %d'), $confirmCounts[GivingStatementService::CONFIRM_IMPORTED]) : '',
 ]);
 

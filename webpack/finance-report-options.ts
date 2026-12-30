@@ -19,6 +19,7 @@ interface ConfirmPayment {
 interface ConfirmList {
   count: number;
   allocations: number;
+  anonymous: number;
   total: string;
   text: string;
   statements: { name: string; url: string; total: string; payments: ConfirmPayment[] }[];
