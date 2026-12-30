@@ -1066,7 +1066,13 @@ class VolunteerScheduleService
                 ]);
             }
 
-            (new VolunteerAssignmentService())->reaskForChangedOccurrence($occurrence);
+            // I6: once the shift has ended, the only legal write is completion.
+            // Re-asking would clear a recorded yes and queue a message the drain
+            // then skips, so the volunteer can never answer.
+            $end = $this->resolveOccurrenceWindow($occurrence)['end'];
+            if ($end === null || $end >= DateTimeUtils::getToday()) {
+                (new VolunteerAssignmentService())->reaskForChangedOccurrence($occurrence);
+            }
         }
 
         return $moved;
