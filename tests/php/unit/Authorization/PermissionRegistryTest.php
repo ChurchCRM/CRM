@@ -51,6 +51,7 @@ $catalog = [
     ['places.manage', null, 'ordinary'],
     ['email.mailto', null, 'ordinary'],
     ['system.admin', null, 'ordinary'],
+    ['system.backup', null, 'sensitive'],
     ['roles.assign', null, 'ordinary'],
     ['export.people', null, 'sensitive'],
     ['communication.log.read', null, 'sensitive'],
@@ -65,7 +66,7 @@ foreach ($catalog as [$key, $module, $sensitivity]) {
     Assert::same($key, $definition->key, $key);
     Assert::same($module, $definition->module, $key);
     Assert::same($sensitivity, $definition->sensitivity, $key);
-    Assert::same('7.9.0', $definition->since, $key);
+    Assert::same($key === 'system.backup' ? '7.10.0' : '7.9.0', $definition->since, $key);
     $keys[] = $key;
 }
 
@@ -119,7 +120,7 @@ Assert::same(PermissionRegistry::keys(), array_column(BuiltinRoles::grants('lega
 
 $held = static fn (string $role): array => array_column(BuiltinRoles::grants($role), 'permission');
 foreach (['office-staff', 'pastor'] as $job) {
-    foreach (['system.admin', 'roles.assign', 'notes.private.read', 'finance.deposits.manage', 'people.delete'] as $permission) {
+    foreach (['system.admin', 'system.backup', 'roles.assign', 'notes.private.read', 'finance.deposits.manage', 'people.delete'] as $permission) {
         Assert::notContains($permission, $held($job), $job);
     }
 }

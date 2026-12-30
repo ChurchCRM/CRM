@@ -1,3 +1,5 @@
+import { giveAdminWithoutBackup, removeAdminWithoutBackup } from '../../support/backup-permission-fixtures';
+
 describe('Admin Backup Database', () => {
     beforeEach(() => {
         cy.setupAdminSession();
@@ -33,5 +35,44 @@ describe('Admin Backup Database', () => {
             cy.get('#downloadbutton').should('be.visible');
             cy.get('#uploadLimitWarning').should(exceeds ? 'be.visible' : 'not.be.visible');
         });
+    });
+});
+
+describe('Backup and restore need their own permission', () => {
+    const STAFF = 'zero-permission-staff';
+    const STAFF_ID = 901;
+    const refused = (options) =>
+        cy.request({ followRedirect: false, failOnStatusCode: false, ...options }).then(({ status, headers }) => {
+            if (status === 302) {
+                expect(headers.location).to.contain('/v2/access-denied');
+            } else {
+                expect(status).to.eq(403);
+            }
+        });
+
+    before(() => giveAdminWithoutBackup(STAFF_ID));
+    after(removeAdminWithoutBackup);
+
+    it('refuses the backup and restore pages and API to an administrator without it', () => {
+        cy.setupPersonaSession(STAFF);
+        refused({ url: '/admin/system/backup' });
+        refused({ url: '/admin/system/restore' });
+        refused({ url: '/admin/system/restore?context=churchinfo' });
+        for (const path of ['backup', 'backupRemote', 'restore', 'restore/churchinfo', 'download/ChurchCRM.sql.gz']) {
+            refused({ method: 'POST', url: `/admin/api/database/${path}` });
+        }
+    });
+
+    it('shows that administrator no backup or restore links', () => {
+        cy.setupPersonaSession(STAFF);
+        cy.visit('/admin/');
+        cy.contains('System Logs').should('be.visible');
+        cy.get('a[href$="/admin/system/backup"], a[href*="/admin/system/restore"]').should('not.exist');
+        cy.visit('/admin/import');
+        cy.get('#importBackup').should('not.exist');
+        cy.visit('/admin/export');
+        cy.get('a[href$="/admin/system/backup"]').should('not.exist');
+        cy.visit('/admin/setup');
+        cy.get('#stepBackup').should('not.exist');
     });
 });

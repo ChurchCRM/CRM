@@ -87,6 +87,7 @@ final class PermissionRegistry
             self::ordinary('places.manage', static fn (): string => gettext('Manage places')),
             self::ordinary('email.mailto', static fn (): string => gettext('Email people and groups')),
             self::ordinary('system.admin', static fn (): string => gettext('Administer users, settings, and the system')),
+            self::sensitive('system.backup', static fn (): string => gettext('Back up and restore the database'), since: '7.10.0'),
             self::ordinary('roles.assign', static fn (): string => gettext('Give roles to other users')),
             self::sensitive('export.people', static fn (): string => gettext('Export people to CSV')),
             self::sensitive('communication.log.read', static fn (): string => gettext("Read other users' email and text logs")),
@@ -100,8 +101,8 @@ final class PermissionRegistry
         return new PermissionDefinition($key, $describe, $module, PermissionDefinition::ORDINARY, self::SINCE);
     }
 
-    private static function sensitive(string $key, Closure $describe, ?string $module = null): PermissionDefinition
+    private static function sensitive(string $key, Closure $describe, ?string $module = null, string $since = self::SINCE): PermissionDefinition
     {
-        return new PermissionDefinition($key, $describe, $module, PermissionDefinition::SENSITIVE, self::SINCE);
+        return new PermissionDefinition($key, $describe, $module, PermissionDefinition::SENSITIVE, $since);
     }
 }

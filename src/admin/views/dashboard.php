@@ -226,8 +226,10 @@ $summaries = [
 // [label, path, icon, description]
 $taskGroups = [
     gettext('Database') => [
-        [gettext('Back Up Database'), '/admin/system/backup', 'fa-download', ''],
-        [gettext('Restore Database'), '/admin/system/restore', 'fa-upload text-warning', gettext('Restore from a backup file. Erases existing data.')],
+        ...(AuthenticationManager::getCurrentUser()->isBackupRestoreEnabled() ? [
+            [gettext('Back Up Database'), '/admin/system/backup', 'fa-download', ''],
+            [gettext('Restore Database'), '/admin/system/restore', 'fa-upload text-warning', gettext('Restore from a backup file. Erases existing data.')],
+        ] : []),
         [gettext('Reset Database'), '/admin/system/reset', 'fa-triangle-exclamation text-danger', gettext('Clear all data and start fresh. Cannot be undone.')],
     ],
     gettext('Troubleshooting') => [

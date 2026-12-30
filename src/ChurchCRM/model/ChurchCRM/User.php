@@ -87,6 +87,11 @@ class User extends BaseUser
         return $this->can('system.admin');
     }
 
+    public function isBackupRestoreEnabled(): bool
+    {
+        return $this->can('system.backup');
+    }
+
     public function canExportPeople(): bool
     {
         return $this->can('export.people');
