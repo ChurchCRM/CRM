@@ -32,7 +32,7 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
     /**
      * @OA\Get(
      *     path="/api/database/people/export/chmeetings",
-     *     summary="Export all people as a ChMeetings-compatible CSV file (Admin role required)",
+     *     summary="Export all people as a ChMeetings-compatible CSV file (export.people required)",
      *     tags={"Admin"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Response(response=200, description="CSV file download with person data in ChMeetings format")

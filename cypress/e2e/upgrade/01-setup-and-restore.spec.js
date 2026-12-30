@@ -246,6 +246,17 @@ describe('Upgrade via Restore', () => {
                 cy.contains('h1', 'Installation in progress').should('be.visible');
                 cy.get('[role="alert"]').should('contain.text', 'This page will continue on its own.');
                 cy.get('meta[http-equiv="refresh"]').should('have.attr', 'content', '5');
+                cy.get('[role="alert"]').should('not.contain.text', 'Still waiting?');
+
+                // Move the start of the wait back instead of waiting a real minute.
+                cy.getCookie('churchcrm_install_wait').then((cookie) => {
+                    cy.setCookie(cookie.name, String(Number(cookie.value) - 61), { path: cookie.path });
+                });
+                cy.reload();
+                cy.get('[role="alert"]')
+                    .should('contain.text', 'Still waiting?')
+                    .and('contain.text', 'database permissions');
+                cy.get('meta[http-equiv="refresh"]').should('have.attr', 'content', '5');
                 cy.then(restoreVersion);
                 cy.get('input[name=User]', { timeout: 15000 }).should('be.visible');
             });
@@ -511,6 +522,19 @@ describe('Upgrade via Restore', () => {
         it('should access the admin dashboard', () => {
             cy.visit('/admin/');
             cy.contains('Admin Dashboard', { timeout: 15000 }).should('be.visible');
+        });
+
+        // churchinfo-1.3.1.sql has one login. churchcrm-2.10.4.sql has four, and the upgrade turns the
+        // three self-service ones into members, so both end with the administrator alone.
+        it('makes the only login the Owner and moves the church to roles only', function () {
+            if (snapshotVersion && snapshotVersion !== '2.10.4') {
+                this.skip();
+            }
+            cy.request('/admin/api/system/config/sAuthorizationMode').its('body.value').should('eq', 'roles-only');
+            cy.visit('/admin/system/access');
+            cy.get('[data-cy="legacy-card"]').should('contain', 'Only roles grant access.');
+            cy.get('[data-cy="move-to-roles"]').should('not.exist');
+            cy.get('[data-cy="owner-card"]').should('contain', 'Change the Owner');
         });
 
         it('should have a working people API', () => {

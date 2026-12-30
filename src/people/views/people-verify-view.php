@@ -428,7 +428,7 @@ if ($emailErrorReason !== '') {
             ],
             order: [[2, "desc"]]
         };
-        $.extend(dataTableConfig, window.CRM.plugin.dataTable);
+        $.extend(dataTableConfig, window.CRM.plugin.peopleDataTable);
         $("#families-complete").DataTable(dataTableConfig);
     }
 

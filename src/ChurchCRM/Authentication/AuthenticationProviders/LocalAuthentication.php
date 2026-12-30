@@ -18,6 +18,7 @@ use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\model\ChurchCRM\UserSetting;
 use ChurchCRM\Service\FinanceSessionService;
 use ChurchCRM\Service\LocaleService;
+use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Service\UserService;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\LoggerUtils;
@@ -142,6 +143,7 @@ class LocalAuthentication implements IAuthenticationProvider
         }
 
         $this->authenticated = true;
+        (new OwnerService())->claimForOnlyLogin($this->currentUser);
 
         // Set the LastLogin and Increment the LoginCount
         $date = new \DateTimeImmutable('now', DateTimeUtils::getConfiguredTimezone());

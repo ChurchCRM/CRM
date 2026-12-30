@@ -468,6 +468,12 @@ final class PersonMergeService
         if ($ownerReason !== null) {
             $blockers[] = $ownerReason;
         }
+        // Authorship moves with the merge, so the kept login would read private notes the duplicate wrote.
+        if ($winnerUser !== null && !$actor?->canReadPrivateNotes()
+            && NoteQuery::create()->filterByEnteredBy((int) $duplicate->getId())->filterByPrivate(0, Criteria::NOT_EQUAL)->exists($con)
+        ) {
+            $blockers[] = gettext("The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.");
+        }
         if ($winnerUser !== null && $duplicateUser !== null) {
             if ($duplicateUser->getIsOwner() && !$winnerUser->getIsOwner()) {
                 $blockers[] = gettext("The duplicate's login is the owner of this install, and the kept record's login is not. Keep the owner's record instead.");

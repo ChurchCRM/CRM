@@ -151,7 +151,6 @@ class PledgeQuery extends BasePledgeQuery
         string $sort = 'deposit'
     ): self {
         $this->filterByPledgeOrPayment('Payment');
-        $this->addSelfSelectColumns(); // pin Pledge columns first before any leftJoinWithXxx()
 
         $this->filterByDateRange($dateStart, $dateEnd, $datetype === 'Deposit');
 

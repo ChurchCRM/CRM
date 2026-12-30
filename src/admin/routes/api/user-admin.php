@@ -68,6 +68,7 @@ $app->group('/api/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): 
         $user = $request->getAttribute('user');
         $password = $user->resetPasswordToRandom();
         $user->save();
+        OwnerService::notifySecurityChange($user, gettext('Your ChurchCRM password has been changed') . '.');
         $user->createTimeLineNote('password-reset');
         $email = new ResetPasswordEmail($user, $password);
         if (!$email->send()) {
@@ -103,7 +104,11 @@ $app->group('/api/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): 
             return SlimUtils::renderErrorJSON($response, $ownerReason, [], 403);
         }
         $user = $request->getAttribute('user');
+        $wasEnabled = $user->is2FactorAuthEnabled();
         $user->disableTwoFactorAuthentication();
+        if ($wasEnabled) {
+            OwnerService::notifySecurityChange($user, gettext('Two-factor authentication was turned off for your ChurchCRM account.'));
+        }
         $user->createTimeLineNote('2fa-disabled');
 
         return SlimUtils::renderSuccessJSON($response);

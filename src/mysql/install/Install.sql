@@ -377,6 +377,8 @@ CREATE TABLE `groupprop_master` (
   `type_ID` smallint(5) unsigned NOT NULL default '0',
   `prop_Special` mediumint(9) unsigned default NULL,
   `prop_PersonDisplay` enum('false','true') NOT NULL default 'false',
+  `prop_pk` int unsigned NOT NULL AUTO_INCREMENT,
+  PRIMARY KEY (`prop_pk`),
   KEY `groupprop_master_grp_idx` (`grp_ID`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci COMMENT='Group-specific properties order, name, description, type';
 
@@ -1973,6 +1975,8 @@ INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`
 INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'people.verify', 'all' FROM `role_rol` WHERE `rol_Key` = 'office-staff' AND `rol_Kind` = 'builtin';
 INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'groups.member-properties.update', 'all' FROM `role_rol` WHERE `rol_Key` = 'office-staff' AND `rol_Kind` = 'builtin';
 INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'email.mailto', 'all' FROM `role_rol` WHERE `rol_Key` = 'office-staff' AND `rol_Kind` = 'builtin';
+INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'export.people', 'all' FROM `role_rol` WHERE `rol_Key` = 'office-staff' AND `rol_Kind` = 'builtin';
+INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'groups.roles.manage', 'all' FROM `role_rol` WHERE `rol_Key` = 'office-staff' AND `rol_Kind` = 'builtin';
 INSERT IGNORE INTO `role_rol` (`rol_Key`, `rol_Name`, `rol_Kind`) VALUES ('pastor', 'Pastor', 'builtin');
 INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'groups.manage', 'all' FROM `role_rol` WHERE `rol_Key` = 'pastor' AND `rol_Kind` = 'builtin';
 INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'groups.properties.manage', 'all' FROM `role_rol` WHERE `rol_Key` = 'pastor' AND `rol_Kind` = 'builtin';
@@ -1992,6 +1996,8 @@ INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`
 INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'notes.read', 'all' FROM `role_rol` WHERE `rol_Key` = 'pastor' AND `rol_Kind` = 'builtin';
 INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'notes.create', 'all' FROM `role_rol` WHERE `rol_Key` = 'pastor' AND `rol_Kind` = 'builtin';
 INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'email.mailto', 'all' FROM `role_rol` WHERE `rol_Key` = 'pastor' AND `rol_Kind` = 'builtin';
+INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'export.people', 'all' FROM `role_rol` WHERE `rol_Key` = 'pastor' AND `rol_Kind` = 'builtin';
+INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'groups.roles.manage', 'all' FROM `role_rol` WHERE `rol_Key` = 'pastor' AND `rol_Kind` = 'builtin';
 INSERT IGNORE INTO `role_rol` (`rol_Key`, `rol_Name`, `rol_Kind`) VALUES ('finance-manager', 'Finance Manager', 'builtin');
 INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'finance.deposits.manage', 'all' FROM `role_rol` WHERE `rol_Key` = 'finance-manager' AND `rol_Kind` = 'builtin';
 INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'finance.pledges.manage', 'all' FROM `role_rol` WHERE `rol_Key` = 'finance-manager' AND `rol_Kind` = 'builtin';
@@ -2014,6 +2020,12 @@ INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`
 INSERT IGNORE INTO `role_rol` (`rol_Key`, `rol_Name`, `rol_Kind`) VALUES ('people.delete', 'People: Delete', 'builtin');
 INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'people.delete', 'all' FROM `role_rol` WHERE `rol_Key` = 'people.delete' AND `rol_Kind` = 'builtin';
 INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'families.delete', 'all' FROM `role_rol` WHERE `rol_Key` = 'people.delete' AND `rol_Kind` = 'builtin';
+INSERT IGNORE INTO `role_rol` (`rol_Key`, `rol_Name`, `rol_Kind`) VALUES ('people.export', 'People: Export', 'builtin');
+INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'export.people', 'all' FROM `role_rol` WHERE `rol_Key` = 'people.export' AND `rol_Kind` = 'builtin';
+INSERT IGNORE INTO `role_rol` (`rol_Key`, `rol_Name`, `rol_Kind`) VALUES ('email.log', 'Email: Log', 'builtin');
+INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'communication.log.read', 'all' FROM `role_rol` WHERE `rol_Key` = 'email.log' AND `rol_Kind` = 'builtin';
+INSERT IGNORE INTO `role_rol` (`rol_Key`, `rol_Name`, `rol_Kind`) VALUES ('groups.roles', 'Groups: Member Roles', 'builtin');
+INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'groups.roles.manage', 'all' FROM `role_rol` WHERE `rol_Key` = 'groups.roles' AND `rol_Kind` = 'builtin';
 INSERT IGNORE INTO `role_rol` (`rol_Key`, `rol_Name`, `rol_Kind`) VALUES ('groups.manage', 'Groups: Manage', 'builtin');
 INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'groups.manage', 'all' FROM `role_rol` WHERE `rol_Key` = 'groups.manage' AND `rol_Kind` = 'builtin';
 INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'groups.properties.manage', 'all' FROM `role_rol` WHERE `rol_Key` = 'groups.manage' AND `rol_Kind` = 'builtin';
@@ -2073,6 +2085,7 @@ INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`
 INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'email.mailto', 'all' FROM `role_rol` WHERE `rol_Key` = 'administrator' AND `rol_Kind` = 'builtin';
 INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'export.people', 'all' FROM `role_rol` WHERE `rol_Key` = 'administrator' AND `rol_Kind` = 'builtin';
 INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'communication.log.read', 'all' FROM `role_rol` WHERE `rol_Key` = 'administrator' AND `rol_Kind` = 'builtin';
+INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'groups.roles.manage', 'all' FROM `role_rol` WHERE `rol_Key` = 'administrator' AND `rol_Kind` = 'builtin';
 INSERT IGNORE INTO `role_rol` (`rol_Key`, `rol_Name`, `rol_Kind`) VALUES ('legacy-administrator', 'Legacy Administrator', 'builtin');
 INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'directory.read', 'all' FROM `role_rol` WHERE `rol_Key` = 'legacy-administrator' AND `rol_Kind` = 'builtin';
 INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'people.create', 'all' FROM `role_rol` WHERE `rol_Key` = 'legacy-administrator' AND `rol_Kind` = 'builtin';
@@ -2107,6 +2120,7 @@ INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`
 INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'roles.assign', 'all' FROM `role_rol` WHERE `rol_Key` = 'legacy-administrator' AND `rol_Kind` = 'builtin';
 INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'export.people', 'all' FROM `role_rol` WHERE `rol_Key` = 'legacy-administrator' AND `rol_Kind` = 'builtin';
 INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'communication.log.read', 'all' FROM `role_rol` WHERE `rol_Key` = 'legacy-administrator' AND `rol_Kind` = 'builtin';
+INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'groups.roles.manage', 'all' FROM `role_rol` WHERE `rol_Key` = 'legacy-administrator' AND `rol_Kind` = 'builtin';
 INSERT IGNORE INTO `role_grant_rgr` (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) SELECT `rol_ID`, 'notes.private.read', 'all' FROM `role_rol` WHERE `rol_Key` = 'legacy-administrator' AND `rol_Kind` = 'builtin';
 
 CREATE TABLE `finance_audit_faud` (

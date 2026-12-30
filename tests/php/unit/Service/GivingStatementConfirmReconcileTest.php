@@ -112,11 +112,21 @@ Assert::same(['Jones' => $money('30.00'), 'Smith' => $money('425.00')], array_co
 Assert::same($money('175.00'), array_column($summary['recipients'], 'total', 'name')['Smith']); // $425.00 - $250.00 flagged
 Assert::same($money('495.00'), $ledger['csvTotal']); // $200.00 CSV + $295.00 flagged
 
-// The card gift stays on Smith's statement, so it is listed to confirm. A payment on no statement
-// (the anonymous cash gift, a gift the minimum drops) is listed only when it is flagged.
+// The card gift stays on Smith's statement, so it is listed to confirm. The anonymous cash gift on no
+// deposit is in the CSV, so it is listed under "Anonymous" with a sentence of its own.
 Assert::same($money('75.00'), $lists[GivingStatementService::CONFIRM_OPEN_DEPOSIT]['total']);
 Assert::same(['Smith'], array_column($lists[GivingStatementService::CONFIRM_OPEN_DEPOSIT]['statements'], 'name'));
-Assert::same(0, $lists[GivingStatementService::CONFIRM_NO_DEPOSIT]['count']);
+$noDeposit = $lists[GivingStatementService::CONFIRM_NO_DEPOSIT];
+Assert::same(1, $noDeposit['count']);
+Assert::same(1, $noDeposit['anonymous']);
+Assert::same($money('25.00'), $noDeposit['total']);
+Assert::same(['Anonymous'], array_column($noDeposit['statements'], 'name'));
+Assert::same('1 anonymous payment (' . $money('25.00') . ') is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.', $noDeposit['text']);
+Assert::same(0, $lists[GivingStatementService::CONFIRM_OPEN_DEPOSIT]['anonymous']);
+
+// A payment the run leaves off for another reason (the minimum) is on no list.
+$dropped = $payment(11, 'chk-6', '5.00', $jones, ['deposit' => null]);
+Assert::same(0, GivingStatementService::confirmLists([$dropped], [], [], [])[GivingStatementService::CONFIRM_NO_DEPOSIT]['count']);
 
 // A Deposit Date run reaches a payment only through its deposit's date. Its problem list also names
 // the period's flagged payments on no deposit or on a deposit dated outside the period, each once,

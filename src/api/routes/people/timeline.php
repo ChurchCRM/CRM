@@ -46,7 +46,7 @@ $app->group('/timeline', function (RouteCollectorProxy $group): void {
 
         $service = new TimelineService();
         return SlimUtils::renderJSON($response, ['timeline' => $service->getForPerson($personId)]);
-    });
+    })->add(\ChurchCRM\Slim\Middleware\ReadOnlySessionMiddleware::class);
 
     /**
      * @OA\Get(
@@ -77,5 +77,5 @@ $app->group('/timeline', function (RouteCollectorProxy $group): void {
 
         $service = new TimelineService();
         return SlimUtils::renderJSON($response, ['timeline' => $service->getForFamily($familyId)]);
-    });
+    })->add(\ChurchCRM\Slim\Middleware\ReadOnlySessionMiddleware::class);
 });

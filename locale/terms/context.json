@@ -1,14 +1,54 @@
 {
-  "How far ahead to include upcoming events. Unlimited removes the end date. Applies only when the public feed request omits start, end and max.": [
-    "src/ChurchCRM/dto/SystemConfig.php:318"
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:762"
   ],
-  "How far back to include past events. Unlimited removes the start date. Applies only when the public feed request omits start, end and max.": [
-    "src/ChurchCRM/dto/SystemConfig.php:317"
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:772"
   ],
-  "Maximum events to return. Unlimited removes the event cap. Applies only when the public feed request omits start, end and max.": [
-    "src/ChurchCRM/dto/SystemConfig.php:319"
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:767"
   ],
-  "Unlimited": [
-    "src/ChurchCRM/dto/SystemConfig.php:143"
+  "Anonymous, in the CSV, to confirm: %d": [
+    "src/finance/views/reports/year-end.php:31"
+  ],
+  "Edit the member roles of groups": [
+    "src/ChurchCRM/Authorization/PermissionRegistry.php:94"
+  ],
+  "Edits the member roles of every group in the Group Member Roles Editor.": [
+    "src/ChurchCRM/Service/UserRoleService.php:348"
+  ],
+  "Group Member Roles": [
+    "src/ChurchCRM/Config/Menu/Menu.php:154"
+  ],
+  "Groups: Member Roles": [
+    "src/ChurchCRM/Service/UserRoleService.php:348"
+  ],
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": [
+    "src/admin/views/upgrade.php:21"
+  ],
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": [
+    "webpack/demo-import.js:36"
+  ],
+  "Restore Undone": [
+    "src/external/routes/system.php:74",
+    "src/external/templates/system-db-update.php:37"
+  ],
+  "Sign in as %s": [
+    "src/Include/themes/default/templates/login/request.html.twig:74"
+  ],
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": [
+    "src/external/templates/system-db-update.php:39"
+  ],
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": [
+    "src/external/templates/system-db-update.php:40"
+  ],
+  "This site has sample data. Explore the Member Portal as one of these demo members.": [
+    "src/Include/themes/default/templates/login/request.html.twig:71"
+  ],
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": [
+    "webpack/demo-import.js:37"
+  ],
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": [
+    "src/admin/views/setup.php:84"
   ]
 }

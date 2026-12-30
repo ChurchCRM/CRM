@@ -1,5 +1,5 @@
 $(document).ready(() => {
-  $("#user-listing-table").DataTable(window.CRM.plugin.dataTable);
+  $("#user-listing-table").DataTable(window.CRM.plugin.peopleDataTable);
 
   $(".setting-tip").click(function () {
     window.CRM.alertAction("", $(this).data("tip"), { backdrop: true, className: "setting-tip-box" });

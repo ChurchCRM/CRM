@@ -175,6 +175,9 @@ class BackupJob extends JobBase
             RecursiveIteratorIterator::SELF_FIRST
         );
         foreach ($imageFiles as $imageFile) {
+            if (str_contains($imageFile->getPathname(), '/' . LiveSchemaSetAside::HELD_FOLDER)) {
+                continue;
+            }
             $localName = substr(str_replace(SystemURLs::getDocumentRoot(), '', $imageFile->getPathname()), 1);
             if ($imageFile->isDir()) {
                 $phar->addEmptyDir($localName);

@@ -4,6 +4,7 @@
 > A church connects several named accounts with newsletter services (for example, three Mailchimp accounts and two Constant Contact accounts). It defines any number of **Newsletters**, each tied to one account and audience. Every newsletter has a ChurchCRM group, "(name) Subscribers", whose roles show who is subscribed, waiting to confirm or unsubscribed. Staff change subscriptions in ChurchCRM, and members change their own in the Member Portal. Changes made in the provider come back by **Sync**. Mailchimp becomes the first provider plugin behind a core newsletter contract, and Constant Contact is the second. This builds on the 7.8.3 member sign-in work (email belongs to people, portal permissions) and on RFC 0005's provider registry shape. A maintainer accepted the direction with changes on 2026-10-29: webhooks and credential encryption are set aside for their own RFCs (§9). No release is committed.
 
 **Status:** Accepted with changes (maintainer decision on #10885, 2026-10-29); no release commitment  
+**Discussion:** [#11652](https://github.com/ChurchCRM/CRM/discussions/11652)  
 **Audience:** Workflow feature — community feedback via its Feature Proposal discussion.
 **Date:** 2026-10-24  
 **Owner:** @cwhorton  

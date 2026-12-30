@@ -23,6 +23,8 @@ Errors are sent the moment they happen, so a bad release shows up within minutes
 
 It works like this. The first request of the day creates an empty file in the server's temp folder, or in `Include/cache/telemetry` when that folder cannot be used, and later requests see it and send nothing. A failed send is tried again after an hour. When no file can be created nothing is sent, because it would repeat on every request. The files are thrown away after two days, and losing one costs at most a duplicate.
 
+Duplicates merge in PostHog. The event's `uuid` is made from the same install, release, UTC day and key as the file, and PostHog keeps one event per `uuid`, usually within minutes. This covers a church whose web and scheduler containers each have their own temp folder, and a server that clears it between runs. The standalone error pages do not set a `uuid`.
+
 ## Settings
 
 Telemetry keeps no history of its own. It has two settings:

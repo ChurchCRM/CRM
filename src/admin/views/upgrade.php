@@ -18,6 +18,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             </p>
             <ol class="text-start text-secondary">
                 <li><?= gettext('Back up your database and uploaded files.') ?></li>
+                <li><?= gettext('If your .env file sets CHURCHCRM_VERSION, change it to the new release.') ?></li>
                 <li><?= gettext('Run "docker compose pull" to get the latest image.') ?></li>
                 <li><?= gettext('Run "docker compose up -d" to replace the container.') ?></li>
             </ol>
@@ -195,6 +196,7 @@ $orphanedCount = count($integrityCheckData['orphanedFiles'] ?? []);
                                     <i class="fa fa-triangle-exclamation me-1"></i>
                                     <strong><?= InputUtils::escapeHTML($check->getName()) ?></strong>
                                     — <?= InputUtils::escapeHTML($check->getWarningMessage() ?? $check->getStatusText()) ?>
+                                    <a href="<?= InputUtils::escapeAttribute($check->getWikiLink()) ?>" class="alert-link" target="_blank" rel="noopener noreferrer"><?= gettext('Learn more') ?></a>
                                 </div>
                             <?php endforeach; ?>
 

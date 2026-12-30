@@ -7,6 +7,7 @@ use ChurchCRM\model\ChurchCRM\Config;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\Utils\InputUtils;
+use ChurchCRM\Utils\MapTiles;
 use Exception;
 use Monolog\Level;
 
@@ -188,7 +189,8 @@ class   SystemConfig
             'bHideWeddingDate'                     => new ConfigItem('bHideWeddingDate', 'boolean', '0', gettext('Hide the Wedding Date field in the Family Editor.')),
             'bHideLatLon'                          => new ConfigItem('bHideLatLon', 'boolean', '0', gettext('When enabled, hides the latitude/longitude fields in the Family Editor. Geocoding still runs in the background.')),
             'bSuggestAddressCorrections'           => new ConfigItem('bSuggestAddressCorrections', 'boolean', '1', gettext('When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.')),
-            'sGeocoderProviders'                   => new ConfigItem('sGeocoderProviders', 'text', 'Nominatim', gettext('Geocoding services to try, in the order you pick them. Nominatim (OpenStreetMap) works worldwide; US Census (US Census Bureau) covers United States addresses only. Pick US Census as well to use it. If none is picked, Nominatim is used.')),
+            'sGeocoderProviders'                   => new ConfigItem('sGeocoderProviders', 'choice', 'Nominatim', gettext('Nominatim works worldwide. US Census (United States) and Postcodes.io (United Kingdom) cover one country each, so Nominatim backs them up. Choose None to turn geocoding off. Street addresses are sent to these services.')),
+            'sMapTileUrl'                          => new ConfigItem('sMapTileUrl', 'text', MapTiles::DEFAULT_URL, gettext('Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.')),
             'bUseDonationEnvelopes'                => new ConfigItem('bUseDonationEnvelopes', 'boolean', '0', gettext('Enable the use of numbered donation envelopes for tracking contributions')),
             'bPersonEnvelopeNumbers'               => new ConfigItem('bPersonEnvelopeNumbers', 'boolean', '0', gettext('Give each person their own donation envelope number, separate from the family envelope. A person\'s number cannot match another person\'s, or a family\'s.')),
             'bUseScannedChecks'                    => new ConfigItem('bUseScannedChecks', 'boolean', '0', gettext('Allow scanned check images to be attached to deposit records')),

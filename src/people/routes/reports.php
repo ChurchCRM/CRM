@@ -23,12 +23,12 @@ use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Exception\HttpNotFoundException;
+use Slim\Exception\HttpForbiddenException;
 use Slim\Routing\RouteCollectorProxy;
 use Slim\Views\PhpRenderer;
 
 // Reports -> People Reports: the people queries of the frozen Query View
-// (issue #9995) rebuilt as an MVC page on Propel. Open to every staff user, who can
-// already read and export the person list (#9003).
+// (issue #9995) rebuilt as an MVC page on Propel. Staff can read reports. CSV downloads require canExportPeopleLists().
 $app->group('/reports', function (RouteCollectorProxy $group): void {
     $group->get('', 'getPeopleReportsIndex');
     $group->get('/', 'getPeopleReportsIndex');
@@ -189,6 +189,7 @@ function getPeopleDirectory(Request $request, Response $response): Response
         'bDirPersonalEmail' => 'personalEmail',
         'bDirPersonalWorkEmail' => 'personalWorkEmail',
         'bDirPhoto' => 'photo',
+        'bDirClassification' => 'classification',
     ];
 
     return (new PhpRenderer(__DIR__ . '/../views/'))->render($response, 'reports/directory.php', [
@@ -264,6 +265,7 @@ function postPeopleDirectory(Request $request, Response $response): Response
         'personalEmail' => $flag('bDirPersonalEmail'),
         'personalWorkEmail' => $flag('bDirPersonalWorkEmail'),
         'photo' => $flag('bDirPhoto'),
+        'classification' => $flag('bDirClassification'),
     ];
     $customFieldOrders = [];
     foreach (array_keys($post) as $name) {
@@ -378,6 +380,10 @@ function getPeopleReport(Request $request, Response $response, array $args): Res
 function getPeopleReportCsv(Request $request, Response $response, array $args): Response
 {
     ['service' => $service, 'slug' => $slug, 'report' => $report, 'values' => $values, 'missing' => $missing] = resolvePeopleReport($request, $args);
+
+    if (!AuthenticationManager::getCurrentUser()->canExportPeopleLists()) {
+        throw new HttpForbiddenException($request, gettext('Access Denied'));
+    }
 
     $rows = $missing === [] ? $service->run($slug, $values) : [];
 

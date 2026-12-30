@@ -26,6 +26,20 @@ ChurchCRM is free, open-source church management software. Churches self-host it
 
 Churches use ChurchCRM for the whole flow of church life: **People & families → Groups → Events & attendance → Giving & financial tracking → Volunteers → Reports**. It is translated into many languages by AI, and volunteers correct the translation where it is wrong; see the [translation status](locale/locale-audit.md).
 
+### PHP session storage
+
+Set `session.gc_maxlifetime` in your web server's PHP configuration to at least
+the ChurchCRM **Session Timeout (seconds)** setting (`iSessionTimeout`, default
+`3600`). PHP can delete idle session files after its configured lifetime, while
+ChurchCRM uses its own timeout to sign users out.
+
+ChurchCRM's Docker images set `session.gc_maxlifetime` to `604800` seconds (seven
+days). If you set a longer ChurchCRM timeout, raise the PHP value too. On a
+manual install, use your hosting control panel or the web server's `php.ini`.
+In Docker, mount an override `.ini` file under `/usr/local/etc/php/conf.d/`.
+Apply the same retention to any scheduled session cleanup or other PHP apps
+that share the session directory, or give ChurchCRM its own `session.save_path`.
+
 ## Contributing
 
 Real churches rely on what contributors build here, and new contributors are welcome, however you found the project.

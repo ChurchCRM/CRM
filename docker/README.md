@@ -7,6 +7,8 @@ with the published release images. Copy it somewhere of your own, copy
 The full guide (setup wizard, backup and restore, upgrades) is the
 [installation guide](https://docs.churchcrm.io/installation/docker). Details are
 in [Official Release Images](#official-release-images) below.
+See [PHP session storage](../README.md#php-session-storage) when configuring a
+custom ChurchCRM session timeout.
 
 Everything else in this directory is for contributors: development, test and CI
 stacks.
@@ -228,8 +230,8 @@ Every stable GitHub release publishes versioned multi-arch images
 
 | Tag | Variant | Supported |
 | --- | --- | --- |
-| `latest-php8-apache`, `latest` | Current stable Apache build, HTTP on 8080 | Yes. Production Compose uses `latest-php8-apache`. |
-| `<version>-php8-apache` | Apache build for a specific release | Latest stable release only |
+| `latest-php8-apache`, `latest` | Current stable Apache build, HTTP on 8080 | Yes. Production Compose pins a version tag. |
+| `<version>-php8-apache` | Apache build for a specific release | Latest stable release only. Production Compose uses it via `CHURCHCRM_VERSION`. |
 | `<version>-php8-fpm`, `latest-php8-fpm` | PHP-FPM, FastCGI on 9000 | No — needs your own web server |
 
 **To run one:** copy `production/` somewhere of your own, copy `.env.example` to
@@ -255,6 +257,24 @@ discard a live receipt serial or cancellation is refused, with the affected
 entries listed in the safety backup. It adds receipts and never deletes one.
 An archived receipt PDF missing from the backup's register reopens its year
 until the register records it. One restore runs at a time.
+
+**Custom Member Portal themes (Docker).** Put each theme folder at
+`/var/lib/churchcrm/themes/<name>` on the `churchcrm-data` volume. For a theme
+folder named `church`:
+
+```sh
+tar -cf - church | docker compose exec -T web sh -c \
+  'mkdir -p /var/lib/churchcrm/themes && tar -xf - -C /var/lib/churchcrm/themes'
+docker compose restart web
+```
+
+Use this instead of `docker compose cp`, which leaves files the web user does
+not own and `restore.sh` cannot replace. The web container links the folder into
+`Include/themes` on every start, and `backup.sh` archives it. A theme copied
+straight into `Include/themes` lives only in that container, so `backup.sh` stops
+and names it. Move it onto the volume first (check that no theme there already
+has the same name, and that it is not called `default`), restart web, and run the
+backup again. The backup also stops when the selected Member Portal theme is not on the volume.
 
 [`DOCKER_RELEASE.md`](DOCKER_RELEASE.md) covers the release engineering side:
 how the workflow builds and publishes, and the one-time DockerHub credentials.
