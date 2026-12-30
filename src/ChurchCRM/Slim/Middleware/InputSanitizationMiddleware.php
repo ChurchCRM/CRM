@@ -150,9 +150,7 @@ class InputSanitizationMiddleware implements MiddlewareInterface
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        $body = $request->getParsedBody();
-
-        $body ??= [];
+        $body = $request->getParsedBody() ?? [];
 
         if (is_array($body)) {
             foreach ($this->fieldSpecs as $field => $spec) {
