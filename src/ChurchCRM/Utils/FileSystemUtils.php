@@ -2,7 +2,6 @@
 
 namespace ChurchCRM\Utils;
 
-use ChurchCRM\Utils\LoggerUtils;
 
 class FileSystemUtils
 {

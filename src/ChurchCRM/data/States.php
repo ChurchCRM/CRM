@@ -2,7 +2,6 @@
 
 namespace ChurchCRM\data;
 
-use ChurchCRM\data\Countries;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\MiscUtils;
 

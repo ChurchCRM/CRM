@@ -619,7 +619,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
             </div>
             <?php if (count($relatedFamilies) === 0) { ?>
             <div class="card-body text-body-secondary" id="related-families-empty">
-                <?= gettext('No related families. Link another household, such as a married child\'s family, to keep the connection on both family records.') ?>
+                <?= gettext("No related families. Link another household, such as a married child's family, to keep the connection on both family records.") ?>
             </div>
             <?php } else { ?>
             <div class="list-group list-group-flush" id="related-families-list">

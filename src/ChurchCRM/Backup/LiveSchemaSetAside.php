@@ -243,7 +243,7 @@ final class LiveSchemaSetAside
      */
     public function keepUntilUpgraded(string $restoredVersion, bool $sweepPhotos): void
     {
-        $insert = $this->connection->prepare('INSERT INTO ' . self::quote(self::STATE) . ' (`kind`, `tbl`, `name`, `definition`) VALUES (?, \'\', \'\', ?)');
+        $insert = $this->connection->prepare('INSERT INTO ' . self::quote(self::STATE) . " (`kind`, `tbl`, `name`, `definition`) VALUES (?, '', '', ?)");
         if ($sweepPhotos) {
             $insert->execute([self::SWEEP_PHOTOS, '']);
         }
@@ -256,7 +256,7 @@ final class LiveSchemaSetAside
      */
     public function replacingImages(string $root): void
     {
-        $this->connection->prepare('INSERT INTO ' . self::quote(self::STATE) . ' (`kind`, `tbl`, `name`, `definition`) VALUES (?, \'\', \'\', ?)')->execute([self::REPLACED_IMAGES, $root]);
+        $this->connection->prepare('INSERT INTO ' . self::quote(self::STATE) . " (`kind`, `tbl`, `name`, `definition`) VALUES (?, '', '', ?)")->execute([self::REPLACED_IMAGES, $root]);
     }
 
     /**
@@ -270,7 +270,7 @@ final class LiveSchemaSetAside
         if (!is_dir($folder) && !mkdir($folder, 0755) && !is_dir($folder)) {
             throw new \RuntimeException('Could not create the held image folder');
         }
-        $this->connection->prepare('INSERT INTO ' . self::quote(self::STATE) . ' (`kind`, `tbl`, `name`, `definition`) VALUES (?, \'\', \'\', ?)')->execute([self::HELD_IMAGE, $original]);
+        $this->connection->prepare('INSERT INTO ' . self::quote(self::STATE) . " (`kind`, `tbl`, `name`, `definition`) VALUES (?, '', '', ?)")->execute([self::HELD_IMAGE, $original]);
         if (!rename($original, $folder . '/' . basename($original))) {
             throw new \RuntimeException('Could not hold image ' . basename($original));
         }
@@ -550,7 +550,7 @@ final class LiveSchemaSetAside
 
     private function mark(string $kind): void
     {
-        $this->connection->prepare('INSERT INTO ' . self::quote(self::STATE) . ' (`kind`, `tbl`, `name`, `definition`) VALUES (?, \'\', \'\', \'\')')->execute([$kind]);
+        $this->connection->prepare('INSERT INTO ' . self::quote(self::STATE) . " (`kind`, `tbl`, `name`, `definition`) VALUES (?, '', '', '')")->execute([$kind]);
     }
 
     /**

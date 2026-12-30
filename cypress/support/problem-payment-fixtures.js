@@ -1,5 +1,5 @@
 // A payment flagged as a problem (plg_Problem). Older tools and migrations set the flag; no route
-// or screen in ChurchCRM writes it. The payment is deleted with its group key.
+// or screen in ChurchCRM sets it. The payment is deleted with its group key.
 
 const FILE = "cypress/support/problem-payment-fixtures.js";
 

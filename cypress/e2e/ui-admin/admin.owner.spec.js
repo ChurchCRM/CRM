@@ -1,17 +1,20 @@
 /// <reference types="cypress" />
 
-import { resetToNoRoles, setImportId, setOwner } from "../../support/owner-fixtures";
+import { clearStatus, resetToNoRoles, setImportId, setOwner } from "../../support/owner-fixtures";
 
 // Admin (1) and cory.coreadmin (917) are administrators; the seed has no Owner. noperm.user (901) has no roles.
 const ADMIN = 1;
 const CORY = 917;
 const NO_ROLES = 901;
-const clearOwner = () => setOwner(0);
+const reset = () => {
+    setOwner(0);
+    clearStatus(CORY);
+};
 
 describe("Owner", () => {
-    beforeEach(clearOwner);
+    beforeEach(reset);
     after(() => {
-        clearOwner();
+        reset();
         resetToNoRoles(NO_ROLES);
     });
 
@@ -101,6 +104,37 @@ describe("Owner", () => {
         cy.visit(`/admin/system/users/${NO_ROLES}/edit`);
         cy.get('[data-cy="role-card"][data-role="administrator"] input[type="checkbox"]').should("be.checked");
         resetToNoRoles(NO_ROLES);
+    });
+
+    it("emails administrators, the Owner and the church once each when an administrator marks the Owner inactive or deceased", () => {
+        const mailIds = () => cy.task("mail:list").then(({ ok, body }) => {
+            expect(ok).to.equal(true);
+            return body.messages;
+        });
+        const expectTold = (subject, before) => mailIds().then((messages) => {
+            const addresses = messages
+                .filter(({ ID, Subject }) => Subject === subject && !before.includes(ID))
+                .flatMap(({ To }) => To.map(({ Address }) => Address.toLowerCase()));
+            expect(addresses).to.include.members(["cory.coreadmin@example.com", "demo@churchcrm.io"]);
+            expect(addresses).to.have.length(new Set(addresses).size);
+        });
+        setOwner(CORY);
+        mailIds().then((messages) => {
+            const before = messages.map(({ ID }) => ID);
+            cy.makePrivateAdminAPICall("POST", `/api/person/${CORY}/activate/false`, null, 200);
+            expectTold("The ChurchCRM Owner was marked inactive", before);
+        });
+        cy.makePrivateAdminAPICall("POST", `/api/person/${CORY}/activate/true`, null, 200);
+
+        cy.setupAdminSession({ forceLogin: true });
+        mailIds().then((messages) => {
+            const before = messages.map(({ ID }) => ID);
+            cy.visit(`/people/person/${CORY}/edit`);
+            cy.get("#IsDeceased").check();
+            cy.get('button[name="PersonSubmit"]').click();
+            cy.location("pathname").should("include", `/people/view/${CORY}`);
+            expectTold("The ChurchCRM Owner was marked deceased", before);
+        });
     });
 
     it("keeps the Owner active when staff, or a family's status, would mark them inactive", () => {

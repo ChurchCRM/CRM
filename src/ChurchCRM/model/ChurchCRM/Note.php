@@ -3,7 +3,6 @@
 namespace ChurchCRM\model\ChurchCRM;
 
 use ChurchCRM\model\ChurchCRM\Base\Note as BaseNote;
-use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\Service\PersonDeletionService;
 use ChurchCRM\Utils\InputUtils;
 use Propel\Runtime\Connection\ConnectionInterface;

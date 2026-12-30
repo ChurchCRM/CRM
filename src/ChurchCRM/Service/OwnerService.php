@@ -11,6 +11,7 @@ use ChurchCRM\dto\ChurchMetaData;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Emails\users\OwnerChangedEmail;
 use ChurchCRM\Emails\users\OwnerSecurityEmail;
+use ChurchCRM\Emails\users\OwnerStatusEmail;
 use ChurchCRM\model\ChurchCRM\Map\UserConfigTableMap;
 use ChurchCRM\model\ChurchCRM\Map\UserTableMap;
 use ChurchCRM\model\ChurchCRM\RoleAudit;
@@ -97,6 +98,27 @@ final class OwnerService
         }
 
         return gettext('Only an administrator can mark the Owner inactive or deceased.');
+    }
+
+    /**
+     * Tells the administrators, the Owner and the church's own address that the actor marked the Owner
+     * inactive or deceased, which lets any administrator choose a new Owner without a password.
+     */
+    public function notifyStatusChange(int $personId, User $actor, bool $deceased): void
+    {
+        $owner = $this->current();
+        if ($owner === null || (int) $owner->getId() !== $personId || !SystemConfig::isEmailEnabled()) {
+            return;
+        }
+        foreach ($this->recipients([$owner, ...$this->candidates()]) as [$address, $name, $recipientId]) {
+            try {
+                (new OwnerStatusEmail($address, $name, $owner->getFullName(), $actor->getFullName(), $deceased))
+                    ->setLogContext($recipientId, sentByUserId: (int) $actor->getId())
+                    ->send();
+            } catch (Throwable $e) {
+                LoggerUtils::getAppLogger()->warning('Owner status notification failed', ['exception' => $e]);
+            }
+        }
     }
 
     /**
@@ -266,18 +288,7 @@ final class OwnerService
         if (!SystemConfig::isEmailEnabled()) {
             return;
         }
-        $recipients = [];
-        foreach ([$owner, $previous, ...$this->candidates()] as $admin) {
-            $address = trim((string) $admin?->getEmail());
-            if ($address !== '') {
-                $recipients[mb_strtolower($address)] ??= [$address, $admin->getPerson()->getFirstName(), (int) $admin->getId()];
-            }
-        }
-        $churchEmail = trim(ChurchMetaData::getChurchEmail());
-        if ($churchEmail !== '') {
-            $recipients[mb_strtolower($churchEmail)] ??= [$churchEmail, ChurchMetaData::getChurchName(), null];
-        }
-        foreach ($recipients as [$address, $name, $personId]) {
+        foreach ($this->recipients([$owner, $previous, ...$this->candidates()]) as [$address, $name, $personId]) {
             try {
                 (new OwnerChangedEmail($address, $name, $owner->getFullName(), $actor->getFullName()))
                     ->setLogContext($personId, sentByUserId: (int) $actor->getId())
@@ -286,5 +297,29 @@ final class OwnerService
                 LoggerUtils::getAppLogger()->warning('Owner change notification failed', ['exception' => $e]);
             }
         }
+    }
+
+    /**
+     * One entry per address, the church's own address last, which someone other than the administrators may read.
+     *
+     * @param list<?User> $users
+     *
+     * @return list<array{0: string, 1: string, 2: ?int}>
+     */
+    private function recipients(array $users): array
+    {
+        $recipients = [];
+        foreach ($users as $user) {
+            $address = trim((string) $user?->getEmail());
+            if ($address !== '') {
+                $recipients[mb_strtolower($address)] ??= [$address, $user->getPerson()->getFirstName(), (int) $user->getId()];
+            }
+        }
+        $churchEmail = trim(ChurchMetaData::getChurchEmail());
+        if ($churchEmail !== '') {
+            $recipients[mb_strtolower($churchEmail)] ??= [$churchEmail, ChurchMetaData::getChurchName(), null];
+        }
+
+        return array_values($recipients);
     }
 }
