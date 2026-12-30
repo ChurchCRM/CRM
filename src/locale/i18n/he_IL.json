@@ -8734,5 +8734,39 @@
   "Two-factor authentication was turned on for your ChurchCRM account.": "האימות הדו-שלבי הופעל עבור חשבון ChurchCRM שלכם.",
   "US Census (United States), Nominatim as backup": "US Census (United States), Nominatim כגיבוי",
   "deposits that hold payments from this import": "הפקדות שמכילות תשלומים מהייבוא הזה",
-  "fundraisers that use these funds": "גיוסי תרומות שמשתמשים בכספים אלה"
+  "fundraisers that use these funds": "גיוסי תרומות שמשתמשים בכספים אלה",
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": {
+    "one": "%1$d תשלום אנונימי בכרטיס אשראי או בהוראת קבע בנקאית (%2$s) נמצא בהפקדה שעדיין לא נסגרה. הוא נמצא ב-CSV ואינו מופיע בשום דוח: אשרו שהוא נפרע, ואז סגרו את ההפקדה.",
+    "other": "%1$d תשלומים אנונימיים בכרטיס אשראי או בהוראת קבע בנקאית (%2$s) נמצאים בהפקדות שעדיין לא נסגרו. הם נמצאים ב-CSV ואינם מופיעים בשום דוח: אשרו שהם נפרעו, ואז סגרו את ההפקדות."
+  },
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": {
+    "one": "%1$d תשלום אנונימי מיובא (%2$s) אינו נמצא בשום הפקדה, כפי שתשלומים מיובאים לעולם אינם נמצאים. הוא נמצא ב-CSV ואינו מופיע בשום דוח.",
+    "other": "%1$d תשלומים אנונימיים מיובאים (%2$s) אינם נמצאים בשום הפקדה, כפי שתשלומים מיובאים לעולם אינם נמצאים. הם נמצאים ב-CSV ואינם מופיעים בשום דוח."
+  },
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": {
+    "one": "%1$d תשלום אנונימי (%2$s) אינו נמצא בשום הפקדה. הוא נמצא ב-CSV ואינו מופיע בשום דוח: אשרו אותו, או שימו אותו בהפקדה.",
+    "other": "%1$d תשלומים אנונימיים (%2$s) אינם נמצאים בשום הפקדה. הם נמצאים ב-CSV ואינם מופיעים בשום דוח: אשרו אותם, או שימו אותם בהפקדה."
+  },
+  "Anonymous, in the CSV, to confirm: %d": "אנונימי, ב-CSV, לאישור: %d",
+  "Edit the member roles of groups": "עריכת תפקידי החברים של קבוצות",
+  "Edits the member roles of every group in the Group Member Roles Editor.": "עורך את תפקידי החברים של כל קבוצה בעורך תפקידי חברי הקבוצה.",
+  "Group Member Roles": "תפקידי חברי קבוצה",
+  "Groups: Member Roles": "קבוצות: תפקידי חברים",
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": "אם קובץ ה-.env שלכם מגדיר את CHURCHCRM_VERSION, שנו אותו למהדורה החדשה.",
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": "בהתקנה חדשה, ייבוא זה מאפשר לכל מי שיכול לפתוח אתר זה להתחבר ל-Member Portal בתור שני חברי הדגמה. Start Fresh מסיר את שני החיבורים ואת נתוני הדוגמה.",
+  "Restore Undone": "השחזור בוטל",
+  "Sign in as %s": "התחברות בתור %s",
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": "הגיבוי נטען, אך שדרוגו ל-ChurchCRM %s נכשל.",
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": "הגיבוי נטען, אך שדרוגו לגרסה זו של ChurchCRM נכשל.",
+  "This site has sample data. Explore the Member Portal as one of these demo members.": "באתר זה יש נתוני דוגמה. חקרו את Member Portal בתור אחד מחברי ההדגמה האלה.",
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": "כדי לשמור את נתוני הדוגמה ולכבות את כל חיבורי החברים, עברו אל Admin → Member Portal → התחברות וכבו את האפשרות לאפשר לחברים להתחבר עם הדוא\"ל שלהם. עשו זאת לפני הוספת רשומות אמיתיות.",
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": "כדי לראות מה החברים רואים, פתחו את Member Portal והתחברו בתור חבר הדגמה. פעולה זו תנתק אתכם מחשבון זה.",
+  "A new household with several members is quicker with Add New Family.": "יצירת משק בית חדש עם כמה חברים מהירה יותר באמצעות הוסף משפחה חדשה.",
+  "Add one person step by step": "הוסיפו אדם אחד שלב אחר שלב",
+  "Add this person to an existing family, or skip this step.": "הוסיפו אדם זה למשפחה קיימת, או דלגו על שלב זה.",
+  "Add this person to groups now, or skip this step.": "הוסיפו אדם זה לקבוצות כעת, או דלגו על שלב זה.",
+  "After the person is created you land on their page, where you can add a photo, an address, notes and properties.": "לאחר יצירת האדם, תגיעו לדף שלו, שם תוכלו להוסיף תמונה, כתובת, הערות ומאפיינים.",
+  "Create Person": "צור אדם",
+  "Leave blank to use the family name.": "השאירו ריק כדי להשתמש בשם המשפחה.",
+  "The person could not be created.": "לא ניתן היה ליצור את האדם."
 }

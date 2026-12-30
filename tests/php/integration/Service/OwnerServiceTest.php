@@ -138,6 +138,20 @@ try {
     Assert::contains('person1@example.test', $told);
     Assert::same(array_unique($told), $told);
     Assert::same([], (new UserRoleService())->rolesByUser(), 'the Owner is shown without other roles');
+
+    // Marking the Owner inactive or deceased tells the same people, once each; anyone else's status tells nobody.
+    $statusMail = static fn (): array => $db->query("SELECT eml_Address, eml_Subject FROM email_log_eml WHERE eml_Kind = 'ownerstatus' ORDER BY eml_ID")->fetchAll(PDO::FETCH_NUM);
+    $service->notifyStatusChange(3, $user(1), false);
+    Assert::same([], $statusMail());
+    $service->notifyStatusChange(1, $user(1), true);
+    $told = array_column($statusMail(), 0);
+    Assert::contains('office@example.test', $told);
+    Assert::contains('person1@example.test', $told);
+    Assert::same(array_unique($told), $told);
+    Assert::same(['The ChurchCRM Owner was marked deceased'], array_values(array_unique(array_column($statusMail(), 1))));
+    SystemConfig::setValue('bEnabledEmail', '0');
+    $service->notifyStatusChange(1, $user(1), false);
+    Assert::same(count($told), count($statusMail()), 'nothing is sent while email is off');
 } finally {
     Propel::getServiceContainer()->closeConnections();
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");

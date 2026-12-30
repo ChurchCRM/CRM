@@ -1,6 +1,5 @@
 <?php
 
-use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\PersonSignin;
 use ChurchCRM\model\ChurchCRM\PersonSigninQuery;
 use ChurchCRM\Portal\Auth\PortalContext;
@@ -159,10 +158,11 @@ function getPortalCalendarSubscriptionAPI(Request $request, Response $response):
  *     path="/portal/calendar/subscription",
  *     operationId="putPortalCalendarSubscription",
  *     summary="Choose which shared calendars the member's feed carries",
- *     description="Stores the member's selection. The first save mints the feed token and returns its address in `url`, the only time it is shown; later saves return a null `url` and keep the same address working. Every id must name a calendar the administrator currently shares with members; anything else is a 400, with the same message whether the calendar does not exist or is simply not shared. At least one calendar is required — a feed of nothing is not a useful thing to hand a calendar app.",
+ *     description="Stores the member's selection. The first save mints the feed token and returns its address in `url`, the only time it is shown; later saves return a null `url` and keep the same address working. Every id must name a calendar the administrator currently shares with members; anything else is a 400, with the same message whether the calendar does not exist or is simply not shared. At least one calendar, or the serving dates, is required — a feed of nothing is not a useful thing to hand a calendar app.",
  *     tags={"Member Portal"},
  *     @OA\RequestBody(required=true, @OA\JsonContent(
- *         @OA\Property(property="calendars", type="array", description="Calendar ids, as GET returns them", @OA\Items(type="string", example="calendar:3"))
+ *         @OA\Property(property="calendars", type="array", description="Calendar ids, as GET returns them", @OA\Items(type="string", example="calendar:3")),
+ *         @OA\Property(property="serving", type="boolean", description="Add the member's own serving dates. Left out, the stored choice is kept")
  *     )),
  *     @OA\Response(response=200, description="The saved subscription", @OA\JsonContent(ref="#/components/schemas/PortalCalendarSubscription")),
  *     @OA\Response(response=400, description="Empty selection, or a calendar that is not shared with members"),
@@ -176,6 +176,9 @@ function putPortalCalendarSubscriptionAPI(Request $request, Response $response):
     $calendars = is_array($body) && isset($body['calendars']) && is_array($body['calendars'])
         ? $body['calendars']
         : [];
+    $serving = is_array($body) && array_key_exists('serving', $body)
+        ? filter_var($body['serving'], FILTER_VALIDATE_BOOLEAN)
+        : null;
 
     // The list is not run through InputSanitizationMiddleware: that middleware
     // cleans scalar fields, and the only field here is a list. Sanitizing each
@@ -188,7 +191,7 @@ function putPortalCalendarSubscriptionAPI(Request $request, Response $response):
     );
 
     try {
-        $token = PortalCalendarSubscription::save($state, $calendars);
+        $token = PortalCalendarSubscription::save($state, $calendars, $serving);
     } catch (PortalSelfServiceException $e) {
         return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], $e->getStatus(), null, $request);
     }
@@ -227,7 +230,10 @@ function resetPortalCalendarSubscriptionAPI(Request $request, Response $response
  *         @OA\Property(property="name", type="string", example="Public Calendar"),
  *         @OA\Property(property="color", type="string", example="#2c3e50"),
  *         @OA\Property(property="selected", type="boolean")
- *     ))
+ *     )),
+ *     @OA\Property(property="serving", type="object", nullable=true, description="The member's own serving dates; null when volunteering is not offered to them",
+ *         @OA\Property(property="selected", type="boolean")
+ *     )
  * )
  *
  * The answer all three routes give, so a client never has to guess what a save
@@ -238,7 +244,7 @@ function resetPortalCalendarSubscriptionAPI(Request $request, Response $response
 function portalCalendarSubscriptionPayload(Request $request, ?string $token = null): array
 {
     $state = portalCalendarSubscriptionState($request);
-    $url = $token === null ? null : portalCalendarAbsoluteUrl($request, PortalCalendarSubscription::feedPath($token));
+    $url = $token === null ? null : PortalCalendarSubscription::absoluteUrl($request->getUri(), PortalCalendarSubscription::feedPath($token));
 
     return [
         'title' => PortalCalendarSubscription::title(),
@@ -253,6 +259,7 @@ function portalCalendarSubscriptionPayload(Request $request, ?string $token = nu
         // webpack/portal/portal-calendar-subscribe.ts.
         'webcalUrl' => $url === null ? null : preg_replace('#^https?://#', 'webcal://', $url),
         'choices' => PortalCalendarSubscription::choices($state),
+        'serving' => PortalCalendarSubscription::servingChoice($state),
     ];
 }
 
@@ -270,25 +277,4 @@ function portalCalendarSubscriptionState(Request $request): PersonSignin
 
     return PersonSigninQuery::create()->findPk((int) $person->getId())
         ?? (new PersonSignin())->setPersonId((int) $person->getId());
-}
-
-/**
- * An absolute URL for a path on this installation.
- *
- * Built from the request rather than from `SystemURLs::getURL()` on purpose: a
- * member is told to paste this address into a phone, and the host they are
- * browsing on is the one that demonstrably reaches the server. The configured
- * canonical URL is often a bare domain that does not carry the port or the
- * hostname a church actually uses inside its own network.
- */
-function portalCalendarAbsoluteUrl(Request $request, string $path): string
-{
-    $uri = $request->getUri();
-    $authority = $uri->getHost();
-    $port = $uri->getPort();
-    if ($port !== null && $port !== 80 && $port !== 443) {
-        $authority .= ':' . $port;
-    }
-
-    return $uri->getScheme() . '://' . $authority . SystemURLs::getRootPath() . $path;
 }

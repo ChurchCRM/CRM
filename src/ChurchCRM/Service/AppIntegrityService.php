@@ -581,7 +581,7 @@ class AppIntegrityService
                         $thumbFiles = @scandir($fullPath);
                         if ($thumbFiles !== false) {
                             foreach ($thumbFiles as $thumbFile) {
-                                if ($thumbFile === '.' || $thumbFile === '..' || $thumbFile === '.gitkeep') {
+                                if (in_array($thumbFile, ['.', '..', '.gitkeep'], true)) {
                                     continue;
                                 }
                                 $thumbFullPath = $fullPath . '/' . $thumbFile;

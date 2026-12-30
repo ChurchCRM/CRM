@@ -331,15 +331,13 @@ $schedule->save();
 
 ## DDL
 
-Run `ALTER TABLE`, `CREATE TABLE`, and `DROP` with `exec()` on the Propel write connection. Validate interpolated identifiers:
+Run `ALTER TABLE`, `CREATE TABLE`, and `DROP` with `exec()` on the Propel write connection, and validate interpolated identifiers. Add and drop custom field value columns (`cN` in `person_custom`, `family_custom`, `groupprop_N`) through `CustomFieldService`, which checks both names:
 
 ```php
-if (!preg_match('/^c\d+$/', $sField)) {          // custom field columns: c1, c2, ...
-    throw new \InvalidArgumentException('Invalid custom field column');
-}
-Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME)
-    ->exec('ALTER TABLE `person_custom` DROP COLUMN `' . $sField . '`');
+(new CustomFieldService())->dropFieldColumn(PersonCustomTableMap::TABLE_NAME, $sField);
 ```
+
+DDL commits at once and cannot be rolled back: drop the column before its list options and definition, so a failed drop loses nothing else.
 
 Table name suffixes take an `(int)` cast (`'groupprop_' . (int)$groupId`). Schema changes: `db-schema-migration.md`.
 

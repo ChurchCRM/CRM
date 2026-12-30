@@ -96,7 +96,7 @@ function viewReleases(Request $request, Response $response, array $args): Respon
 
     return $renderer->render($response, 'releases.php', [
         'sRootPath' => SystemURLs::getRootPath(),
-        'sPageTitle' => gettext('What\'s New'),
+        'sPageTitle' => gettext("What's New"),
         'aBreadcrumbs' => PageHeader::breadcrumbs([[gettext('Releases')]]),
         'preview' => $preview,
     ]);

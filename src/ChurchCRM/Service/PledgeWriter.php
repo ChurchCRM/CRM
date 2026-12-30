@@ -17,6 +17,7 @@ use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
+use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\TransactionConflict;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
@@ -40,6 +41,8 @@ use Propel\Runtime\Propel;
 final class PledgeWriter
 {
     public const float MAX_AMOUNT = 999999.99;
+
+    public const int MAX_PROBLEM_NOTE = 200;
 
     /** Entries on different funds can lock the same group-key gap, so creations deadlock more than once. */
     private const int CREATE_ATTEMPTS = 5;
@@ -292,6 +295,79 @@ final class PledgeWriter
     }
 
     /**
+     * Puts payments that are on no deposit on an open deposit, all or none. Each payment
+     * keeps every other field and gets its own update entry in the finance audit log.
+     *
+     * @param list<string> $groupKeys
+     * @return int the payments added
+     *
+     * @throws \UnexpectedValueException when the list is empty, or names a pledge or an imported payment
+     * @throws \InvalidArgumentException when the deposit or a payment does not exist
+     * @throws \DomainException when the deposit is closed or a payment is already on a deposit
+     */
+    public function addToDeposit(int $depositId, array $groupKeys): int
+    {
+        $groupKeys = array_values(array_unique(array_map(strval(...), $groupKeys)));
+        sort($groupKeys);
+        if ($groupKeys === [] || in_array('', $groupKeys, true)) {
+            throw new \UnexpectedValueException(gettext('Choose at least one payment.'));
+        }
+        $con = $this->connection();
+
+        return TransactionConflict::retry($con, function () use ($depositId, $groupKeys, $con): int {
+            FinanceAuditService::lockActor($this->actorPersonId, $con);
+            $deposit = DepositQuery::create()->filterById($depositId)->lockForShare()->select(['Id', 'Closed'])->findOne($con);
+            if ($deposit === null) {
+                throw new \InvalidArgumentException(gettext('Deposit not found'));
+            }
+            if ((bool) $deposit['Closed']) {
+                throw new \DomainException(gettext('Cannot add a payment to a closed deposit'));
+            }
+
+            $byKey = [];
+            foreach (PledgeQuery::create()->filterByGroupKey($groupKeys)->orderById()->lockForUpdate()->find($con) as $row) {
+                $byKey[(string) $row->getGroupKey()][] = $row;
+            }
+            foreach ($groupKeys as $groupKey) {
+                $rows = $byKey[$groupKey] ?? [];
+                if ($rows === []) {
+                    throw new \InvalidArgumentException(gettext('Payment not found'));
+                }
+                if (array_any($rows, static fn (Pledge $row): bool => $row->getPledgeOrPayment() !== Pledge::TYPE_PAYMENT)) {
+                    throw new \UnexpectedValueException(gettext('A pledge cannot be added to a deposit.'));
+                }
+                if (array_any($rows, static fn (Pledge $row): bool => $row->getImportBatchId() !== null)) {
+                    throw new \UnexpectedValueException(gettext('Imported payments cannot be added to a deposit.'));
+                }
+                if (array_any($rows, static fn (Pledge $row): bool => (int) $row->getDepId() > 0)) {
+                    throw new \DomainException(gettext('This payment is already on a deposit.'));
+                }
+            }
+
+            foreach ($groupKeys as $groupKey) {
+                $before = array_map(FinanceAuditService::snapshotRow(...), $byKey[$groupKey]);
+                foreach ($byKey[$groupKey] as $row) {
+                    $row->setDepId($depositId)
+                        ->setDateLastEdited(date('Y-m-d'))
+                        ->setEditedBy($this->actorPersonId)
+                        ->save($con);
+                }
+                $this->audit->record(
+                    self::auditAction(Pledge::TYPE_PAYMENT, 'update'),
+                    FinanceAuditService::ENTITY_PLEDGE_GROUP,
+                    $groupKey,
+                    $before,
+                    array_map(FinanceAuditService::snapshotRow(...), $byKey[$groupKey]),
+                    $this->actorPersonId,
+                    $con
+                );
+            }
+
+            return count($groupKeys);
+        });
+    }
+
+    /**
      * Runs the hooks held back while the caller's transaction was open. Call it
      * only after that transaction commits.
      */
@@ -338,6 +414,65 @@ final class PledgeWriter
                 $con
             );
         });
+    }
+
+    /**
+     * Clears the problem flag on every fund row of a payment, with a note on what was checked.
+     * It changes no amount and no deposit total, so a payment on a closed deposit clears too.
+     *
+     * @throws \UnexpectedValueException when the note is blank or longer than MAX_PROBLEM_NOTE
+     * @throws \InvalidArgumentException when no payment has this group key
+     * @throws \DomainException when the payment is not flagged
+     */
+    public function clearProblem(string $groupKey, string $note): void
+    {
+        // A note made only of Unicode spaces (NBSP, BOM) is blank too.
+        $note = mb_trim(str_replace("\u{FEFF}", '', $note));
+        if ($note === '') {
+            throw new \UnexpectedValueException(gettext('Enter what you checked before clearing the problem flag.'));
+        }
+        if (mb_strlen($note) > self::MAX_PROBLEM_NOTE) {
+            throw new \UnexpectedValueException(sprintf(gettext('The note must be %d characters or fewer.'), self::MAX_PROBLEM_NOTE));
+        }
+        $con = $this->connection();
+        TransactionConflict::retry($con, function () use ($groupKey, $note, $con): void {
+            FinanceAuditService::lockActor($this->actorPersonId, $con);
+            $rows = PledgeQuery::create()
+                ->filterByGroupKey($groupKey)
+                ->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT)
+                ->orderById()
+                ->lockForUpdate()
+                ->find($con);
+            if ($rows->count() === 0) {
+                throw new \InvalidArgumentException('Payment not found');
+            }
+            $flaggedFundIds = [];
+            foreach ($rows as $row) {
+                if ((bool) $row->getProblem()) {
+                    $flaggedFundIds[(int) $row->getFundId()] = true;
+                }
+            }
+            if ($flaggedFundIds === []) {
+                throw new \DomainException(gettext('This payment is not flagged as a problem.'));
+            }
+            $fundNames = DonationFundQuery::create()
+                ->filterById(array_keys($flaggedFundIds))
+                ->orderByOrder()
+                ->select(['Name'])
+                ->find($con)
+                ->getData();
+            PledgeQuery::create()->filterByGroupKey($groupKey)->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT)->update(['Problem' => false], $con);
+            $this->audit->record(
+                'payment.problem-clear',
+                FinanceAuditService::ENTITY_PLEDGE_GROUP,
+                $groupKey,
+                ['problem' => true, 'flaggedFunds' => array_map(strval(...), $fundNames)],
+                ['problem' => false, 'note' => $note],
+                $this->actorPersonId,
+                $con
+            );
+        });
+        LoggerUtils::getAppLogger()->info('Payment problem flag cleared');
     }
 
     /**

@@ -37,7 +37,7 @@ class PortalCalendarFeed
     private const int FOLD_OCTETS = 75;
 
     /**
-     * @param array<int, array<string, mixed>> $events as PortalCalendarService::eventsBetween() shapes them
+     * @param array<int, array<string, mixed>> $events as PortalCalendarService::eventsBetween() shapes them, plus the optional `uid`, `status`, `transparent` and `alarmMinutes` PortalServingFeed sets
      */
     public static function build(array $events, string $calendarName, string $uidHost): string
     {
@@ -95,7 +95,7 @@ class PortalCalendarFeed
 
         $lines = [
             'BEGIN:VEVENT',
-            'UID:' . self::uid($event, $start, $uidHost),
+            'UID:' . (isset($event['uid']) ? (string) $event['uid'] : self::uid($event, $start, $uidHost)),
             'DTSTAMP:' . $stamp,
         ];
 
@@ -110,6 +110,14 @@ class PortalCalendarFeed
         }
 
         $lines[] = 'SUMMARY:' . self::escape((string) ($event['title'] ?? ''));
+
+        if (isset($event['status'])) {
+            $lines[] = 'STATUS:' . $event['status'];
+        }
+
+        if (($event['transparent'] ?? false) === true) {
+            $lines[] = 'TRANSP:TRANSPARENT';
+        }
 
         $props = is_array($event['extendedProps'] ?? null) ? $event['extendedProps'] : [];
 
@@ -126,6 +134,15 @@ class PortalCalendarFeed
         $calendarName = trim((string) ($props['calendarName'] ?? ''));
         if ($calendarName !== '') {
             $lines[] = 'CATEGORIES:' . self::escape($calendarName);
+        }
+
+        $alarmMinutes = (int) ($event['alarmMinutes'] ?? 0);
+        if ($alarmMinutes > 0) {
+            $lines[] = 'BEGIN:VALARM';
+            $lines[] = 'ACTION:DISPLAY';
+            $lines[] = 'DESCRIPTION:' . self::escape((string) ($event['title'] ?? ''));
+            $lines[] = 'TRIGGER:-PT' . $alarmMinutes . 'M';
+            $lines[] = 'END:VALARM';
         }
 
         $lines[] = 'END:VEVENT';

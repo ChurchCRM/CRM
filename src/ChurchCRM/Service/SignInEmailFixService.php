@@ -219,7 +219,6 @@ final readonly class SignInEmailFixService
     {
         $familyIds = array_unique(array_map(static fn (Person $person): int => self::familyId($person) ?? 0, $sharers));
         $keeper = null;
-        $reason = null;
         if (count($familyIds) !== 1 || in_array(0, $familyIds, true)) {
             $reason = self::BY_HAND_FAMILIES;
         } else {

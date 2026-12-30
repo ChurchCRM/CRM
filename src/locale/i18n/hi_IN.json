@@ -8734,5 +8734,39 @@
   "Two-factor authentication was turned on for your ChurchCRM account.": "आपके ChurchCRM खाते के लिए टू-फैक्टर ऑथेंटिकेशन चालू किया गया था।",
   "US Census (United States), Nominatim as backup": "US Census (United States), बैकअप के रूप में Nominatim",
   "deposits that hold payments from this import": "जमा जिनमें इस आयात के भुगतान रखे हैं",
-  "fundraisers that use these funds": "फंडरेज़र जो इन निधियों का उपयोग करते हैं"
+  "fundraisers that use these funds": "फंडरेज़र जो इन निधियों का उपयोग करते हैं",
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": {
+    "one": "%1$d अनाम क्रेडिट कार्ड या बैंक ड्राफ्ट भुगतान (%2$s) ऐसी जमा में है जो अभी तक बंद नहीं हुई है। यह CSV में है और किसी विवरण में नहीं है: पुष्टि करें कि यह क्लियर हो गया है, फिर जमा बंद करें।",
+    "other": "%1$d अनाम क्रेडिट कार्ड या बैंक ड्राफ्ट भुगतान (%2$s) ऐसी जमाओं में हैं जो अभी तक बंद नहीं हुई हैं। ये CSV में हैं और किसी विवरण में नहीं हैं: पुष्टि करें कि ये क्लियर हो गए हैं, फिर जमाएँ बंद करें।"
+  },
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": {
+    "one": "%1$d अनाम आयातित भुगतान (%2$s) किसी जमा में नहीं है, जैसा कि आयातित भुगतान कभी होते ही नहीं। यह CSV में है और किसी विवरण में नहीं है।",
+    "other": "%1$d अनाम आयातित भुगतान (%2$s) किसी जमा में नहीं हैं, जैसा कि आयातित भुगतान कभी होते ही नहीं। ये CSV में हैं और किसी विवरण में नहीं हैं।"
+  },
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": {
+    "one": "%1$d अनाम भुगतान (%2$s) किसी जमा में नहीं है। यह CSV में है और किसी विवरण में नहीं है: इसकी पुष्टि करें, या इसे किसी जमा में डालें।",
+    "other": "%1$d अनाम भुगतान (%2$s) किसी जमा में नहीं हैं। ये CSV में हैं और किसी विवरण में नहीं हैं: इनकी पुष्टि करें, या इन्हें किसी जमा में डालें।"
+  },
+  "Anonymous, in the CSV, to confirm: %d": "अनाम, CSV में, पुष्टि के लिए: %d",
+  "Edit the member roles of groups": "समूहों की सदस्य भूमिकाएँ संपादित करें",
+  "Edits the member roles of every group in the Group Member Roles Editor.": "समूह सदस्य भूमिका संपादक में हर समूह की सदस्य भूमिकाएँ संपादित करता है।",
+  "Group Member Roles": "समूह सदस्य भूमिकाएँ",
+  "Groups: Member Roles": "समूह: सदस्य भूमिकाएँ",
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": "यदि आपकी .env फ़ाइल CHURCHCRM_VERSION सेट करती है, तो उसे नई रिलीज़ में बदल दें।",
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": "नए इंस्टॉलेशन पर, यह आयात इस साइट को खोल सकने वाले किसी भी व्यक्ति को दो डेमो सदस्यों के रूप में Member Portal में साइन इन करने देता है। Start Fresh दोनों साइन-इन और नमूना डेटा हटा देता है।",
+  "Restore Undone": "पुनर्स्थापना पूर्ववत की गई",
+  "Sign in as %s": "%s के रूप में साइन इन करें",
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": "बैकअप लोड हो गया, लेकिन उसे ChurchCRM %s पर अपग्रेड करना विफल रहा।",
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": "बैकअप लोड हो गया, लेकिन उसे ChurchCRM के इस संस्करण पर अपग्रेड करना विफल रहा।",
+  "This site has sample data. Explore the Member Portal as one of these demo members.": "इस साइट में नमूना डेटा है। इन डेमो सदस्यों में से एक के रूप में Member Portal देखें।",
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": "नमूना डेटा रखने और सभी सदस्य साइन-इन बंद करने के लिए, Admin → Member Portal → साइन-इन पर जाएँ और सदस्यों को उनके ईमेल से साइन इन करने दें बंद कर दें। वास्तविक रिकॉर्ड जोड़ने से पहले यह करें।",
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": "सदस्य क्या देखते हैं यह देखने के लिए, Member Portal खोलें और डेमो सदस्य के रूप में साइन इन करें। इससे आप इस खाते से साइन आउट हो जाएँगे।",
+  "A new household with several members is quicker with Add New Family.": "कई सदस्यों वाला नया घराना नया परिवार जोड़ें के साथ अधिक तेज़ी से बनता है।",
+  "Add one person step by step": "एक व्यक्ति को चरण दर चरण जोड़ें",
+  "Add this person to an existing family, or skip this step.": "इस व्यक्ति को किसी मौजूदा परिवार में जोड़ें, या इस चरण को छोड़ें।",
+  "Add this person to groups now, or skip this step.": "इस व्यक्ति को अभी समूहों में जोड़ें, या इस चरण को छोड़ें।",
+  "After the person is created you land on their page, where you can add a photo, an address, notes and properties.": "व्यक्ति बन जाने के बाद आप उसके पेज पर पहुँचते हैं, जहाँ आप फ़ोटो, पता, नोट्स और गुण जोड़ सकते हैं।",
+  "Create Person": "व्यक्ति बनाएँ",
+  "Leave blank to use the family name.": "परिवार का नाम उपयोग करने के लिए खाली छोड़ें।",
+  "The person could not be created.": "व्यक्ति नहीं बनाया जा सका।"
 }

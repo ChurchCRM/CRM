@@ -99,6 +99,12 @@ function confirmSection(category: string, list: ConfirmList, labels: DOMStringMa
   text.dataset.confirmText = "";
   head.append(element("div", "flex-grow-1"));
   head.lastElementChild?.append(text);
+  if (category === "noDeposit" && labels.undepositedUrl) {
+    const link = element("a", "small", labels.labelUndeposited ?? "");
+    link.href = labels.undepositedUrl;
+    link.dataset.confirmUndeposited = "";
+    head.lastElementChild?.append(link);
+  }
   section.append(head);
   if (list.statements.length === 0) {
     return section;

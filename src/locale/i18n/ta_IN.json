@@ -8734,5 +8734,39 @@
   "Two-factor authentication was turned on for your ChurchCRM account.": "உங்கள் ChurchCRM கணக்கிற்கான இரண்டு-காரணி அங்கீகாரம் இயக்கப்பட்டது.",
   "US Census (United States), Nominatim as backup": "US Census (United States), காப்புப்பிரதியாக Nominatim",
   "deposits that hold payments from this import": "இந்த இறக்குமதியிலிருந்து பணம் செலுத்துதல்களைக் கொண்ட வைப்புகள்",
-  "fundraisers that use these funds": "இந்த நிதிகளைப் பயன்படுத்தும் நிதி திரட்டுபவர்கள்"
+  "fundraisers that use these funds": "இந்த நிதிகளைப் பயன்படுத்தும் நிதி திரட்டுபவர்கள்",
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": {
+    "one": "%1$d அநாமதேய கடன் அட்டை அல்லது வங்கி வரைவு கட்டணம் (%2$s) இன்னும் மூடப்படாத ஒரு வைப்பில் உள்ளது. அது CSV இல் உள்ளது, எந்த அறிக்கையிலும் இல்லை: அது செலுத்தப்பட்டதை உறுதிப்படுத்தி, பின் வைப்பை மூடவும்.",
+    "other": "%1$d அநாமதேய கடன் அட்டை அல்லது வங்கி வரைவு கட்டணங்கள் (%2$s) இன்னும் மூடப்படாத வைப்புகளில் உள்ளன. அவை CSV இல் உள்ளன, எந்த அறிக்கையிலும் இல்லை: அவை செலுத்தப்பட்டதை உறுதிப்படுத்தி, பின் வைப்புகளை மூடவும்."
+  },
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": {
+    "one": "%1$d அநாமதேய இறக்குமதி செய்யப்பட்ட கட்டணம் (%2$s) எந்த வைப்பிலும் இல்லை, இறக்குமதி செய்யப்பட்ட கட்டணங்கள் ஒருபோதும் இருப்பதில்லை என்பதால். அது CSV இல் உள்ளது, எந்த அறிக்கையிலும் இல்லை.",
+    "other": "%1$d அநாமதேய இறக்குமதி செய்யப்பட்ட கட்டணங்கள் (%2$s) எந்த வைப்பிலும் இல்லை, இறக்குமதி செய்யப்பட்ட கட்டணங்கள் ஒருபோதும் இருப்பதில்லை என்பதால். அவை CSV இல் உள்ளன, எந்த அறிக்கையிலும் இல்லை."
+  },
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": {
+    "one": "%1$d அநாமதேய கட்டணம் (%2$s) எந்த வைப்பிலும் இல்லை. அது CSV இல் உள்ளது, எந்த அறிக்கையிலும் இல்லை: அதை உறுதிப்படுத்தவும், அல்லது ஒரு வைப்பில் இடவும்.",
+    "other": "%1$d அநாமதேய கட்டணங்கள் (%2$s) எந்த வைப்பிலும் இல்லை. அவை CSV இல் உள்ளன, எந்த அறிக்கையிலும் இல்லை: அவற்றை உறுதிப்படுத்தவும், அல்லது ஒரு வைப்பில் இடவும்."
+  },
+  "Anonymous, in the CSV, to confirm: %d": "அநாமதேய, CSV இல், உறுதிப்படுத்த: %d",
+  "Edit the member roles of groups": "குழுக்களின் உறுப்பினர் பாத்திரங்களைத் திருத்தவும்",
+  "Edits the member roles of every group in the Group Member Roles Editor.": "குழு உறுப்பினர் பாத்திரங்கள் திருத்துநரில் உள்ள ஒவ்வொரு குழுவின் உறுப்பினர் பாத்திரங்களையும் திருத்துகிறது.",
+  "Group Member Roles": "குழு உறுப்பினர் பாத்திரங்கள்",
+  "Groups: Member Roles": "குழுக்கள்: உறுப்பினர் பாத்திரங்கள்",
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": "உங்கள் .env கோப்பு CHURCHCRM_VERSION ஐ அமைத்தால், அதைப் புதிய வெளியீட்டிற்கு மாற்றவும்.",
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": "புதிய நிறுவலில், இந்த இறக்குமதி இந்தத் தளத்தைத் திறக்கக்கூடிய எவரும் இரண்டு டெமோ உறுப்பினர்களாக Member Portal இல் உள்நுழைய அனுமதிக்கிறது. Start Fresh இரண்டு உள்நுழைவுகளையும் மாதிரி தரவையும் நீக்குகிறது.",
+  "Restore Undone": "மீட்டமைப்பு செயல்தவிர்க்கப்பட்டது",
+  "Sign in as %s": "%s ஆக உள்நுழையவும்",
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": "காப்புப்பிரதி ஏற்றப்பட்டது, ஆனால் அதை ChurchCRM %s க்கு மேம்படுத்துவது தோல்வியடைந்தது.",
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": "காப்புப்பிரதி ஏற்றப்பட்டது, ஆனால் அதை ChurchCRM இன் இந்தப் பதிப்பிற்கு மேம்படுத்துவது தோல்வியடைந்தது.",
+  "This site has sample data. Explore the Member Portal as one of these demo members.": "இந்தத் தளத்தில் மாதிரி தரவு உள்ளது. இந்த டெமோ உறுப்பினர்களில் ஒருவராக Member Portal ஐ ஆராயவும்.",
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": "மாதிரி தரவை வைத்திருக்கவும் அனைத்து உறுப்பினர் உள்நுழைவுகளையும் முடக்கவும், நிர்வாகம் → Member Portal → உள்நுழைவு என்பதற்குச் சென்று 'உறுப்பினர்கள் தங்கள் மின்னஞ்சலுடன் உள்நுழைய அனுமதிக்கவும்' என்பதை முடக்கவும். உண்மையான பதிவுகளைச் சேர்ப்பதற்கு முன் இதைச் செய்யவும்.",
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": "உறுப்பினர்கள் என்ன பார்க்கிறார்கள் என்பதைப் பார்க்க, Member Portal ஐத் திறந்து ஒரு டெமோ உறுப்பினராக உள்நுழையவும். அது இந்தக் கணக்கிலிருந்து உங்களை வெளியேற்றும்.",
+  "A new household with several members is quicker with Add New Family.": "'புதிய குடும்பம் சேர்' மூலம் பல உறுப்பினர்களைக் கொண்ட புதிய வீட்டினரை விரைவாகச் சேர்க்கலாம்.",
+  "Add one person step by step": "ஒரு நபரை படிப்படியாகச் சேர்க்கவும்",
+  "Add this person to an existing family, or skip this step.": "இந்த நபரை ஏற்கனவே உள்ள குடும்பத்தில் சேர்க்கவும், அல்லது இந்தப் படியைத் தவிர்க்கவும்.",
+  "Add this person to groups now, or skip this step.": "இந்த நபரை இப்போது குழுக்களில் சேர்க்கவும், அல்லது இந்தப் படியைத் தவிர்க்கவும்.",
+  "After the person is created you land on their page, where you can add a photo, an address, notes and properties.": "நபர் உருவாக்கப்பட்ட பிறகு நீங்கள் அவரது பக்கத்திற்குச் செல்வீர்கள், அங்கு புகைப்படம், முகவரி, குறிப்புகள் மற்றும் பண்புகளைச் சேர்க்கலாம்.",
+  "Create Person": "நபரை உருவாக்கவும்",
+  "Leave blank to use the family name.": "குடும்பப் பெயரைப் பயன்படுத்த காலியாக விடவும்.",
+  "The person could not be created.": "நபரை உருவாக்க முடியவில்லை."
 }

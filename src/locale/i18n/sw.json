@@ -8734,5 +8734,39 @@
   "Two-factor authentication was turned on for your ChurchCRM account.": "Uthibitishaji wa hatua mbili umewashwa kwa akaunti yako ya ChurchCRM.",
   "US Census (United States), Nominatim as backup": "US Census (United States), Nominatim kama mbadala",
   "deposits that hold payments from this import": "amana zinazoshikilia malipo kutoka kwa uingizaji huu",
-  "fundraisers that use these funds": "wachangishaji wanaotumia fedha hizi"
+  "fundraisers that use these funds": "wachangishaji wanaotumia fedha hizi",
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": {
+    "one": "%1$d malipo ya kadi ya benki au rasimu ya benki yasiyojulikana (%2$s) yako katika amana ambayo bado haijafungwa. Yako katika CSV na hayako kwenye taarifa yoyote: thibitisha kuwa yamepokelewa, kisha funga amana.",
+    "other": "%1$d malipo ya kadi ya benki au rasimu ya benki yasiyojulikana (%2$s) yako katika amana ambazo bado hazijafungwa. Yako katika CSV na hayako kwenye taarifa yoyote: thibitisha kuwa yamepokelewa, kisha funga amana hizo."
+  },
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": {
+    "one": "%1$d malipo yaliyoletwa yasiyojulikana (%2$s) hayako kwenye amana yoyote, kama malipo yaliyoletwa hayawi kamwe. Yako katika CSV na hayako kwenye taarifa yoyote.",
+    "other": "%1$d malipo yaliyoletwa yasiyojulikana (%2$s) hayako kwenye amana yoyote, kama malipo yaliyoletwa hayawi kamwe. Yako katika CSV na hayako kwenye taarifa yoyote."
+  },
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": {
+    "one": "%1$d malipo yasiyojulikana (%2$s) hayako kwenye amana yoyote. Yako katika CSV na hayako kwenye taarifa yoyote: yathibitishe, au yaweke kwenye amana.",
+    "other": "%1$d malipo yasiyojulikana (%2$s) hayako kwenye amana yoyote. Yako katika CSV na hayako kwenye taarifa yoyote: yathibitishe, au yaweke kwenye amana."
+  },
+  "Anonymous, in the CSV, to confirm: %d": "Yasiyojulikana, katika CSV, ya kuthibitisha: %d",
+  "Edit the member roles of groups": "Hariri majukumu ya wanachama wa vikundi",
+  "Edits the member roles of every group in the Group Member Roles Editor.": "Huhariri majukumu ya wanachama wa kila kikundi katika Kihariri cha Majukumu ya Wanachama wa Kikundi.",
+  "Group Member Roles": "Majukumu ya Wanachama wa Kikundi",
+  "Groups: Member Roles": "Vikundi: Majukumu ya Wanachama",
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": "Ikiwa faili yako ya .env inaweka CHURCHCRM_VERSION, ibadilishe kuwa toleo jipya.",
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": "Kwenye usakinishaji mpya, uletaji huu unaruhusu mtu yeyote anayeweza kufungua tovuti hii kuingia kwenye Member Portal kama wanachama wawili wa majaribio. Start Fresh huondoa kuingia kote na data za sampuli.",
+  "Restore Undone": "Kurejesha Kumetenguliwa",
+  "Sign in as %s": "Ingia kama %s",
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": "Nakala imepakiwa, lakini kuisasisha hadi ChurchCRM %s kumeshindikana.",
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": "Nakala imepakiwa, lakini kuisasisha hadi toleo hili la ChurchCRM kumeshindikana.",
+  "This site has sample data. Explore the Member Portal as one of these demo members.": "Tovuti hii ina data za sampuli. Chunguza Member Portal kama mmoja wa wanachama hawa wa majaribio.",
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": "Ili kuweka data za sampuli na kuzima kuingia kwa wanachama wote, nenda kwa Msimamizi → Member Portal → Kuingia na uzime Waruhusu wanachama kuingia kwa barua pepe yao. Fanya hivi kabla ya kuongeza rekodi halisi.",
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": "Ili kuona wanachama wanachoona, fungua Member Portal na uingie kama mshiriki wa majaribio. Hiyo itakutoa kwenye akaunti hii.",
+  "A new household with several members is quicker with Add New Family.": "Kaya mpya yenye wanachama kadhaa huundwa haraka zaidi kwa kutumia Ongeza Familia Mpya.",
+  "Add one person step by step": "Ongeza mtu mmoja hatua kwa hatua",
+  "Add this person to an existing family, or skip this step.": "Ongeza mtu huyu kwenye familia iliyopo, au ruka hatua hii.",
+  "Add this person to groups now, or skip this step.": "Ongeza mtu huyu kwenye vikundi sasa, au ruka hatua hii.",
+  "After the person is created you land on their page, where you can add a photo, an address, notes and properties.": "Baada ya mtu kuundwa, utafika kwenye ukurasa wake, ambapo unaweza kuongeza picha, anuani, vidokezo na mali.",
+  "Create Person": "Unda Mtu",
+  "Leave blank to use the family name.": "Acha wazi ili kutumia jina la familia.",
+  "The person could not be created.": "Mtu huyo hakuweza kuundwa."
 }

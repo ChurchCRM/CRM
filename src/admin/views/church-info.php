@@ -318,7 +318,7 @@ $socialPlaceholders = [
                 </div>
                 <div class="card-body">
                     <p class="text-body-secondary mb-3">
-                        <?= gettext('Optional. Links to the church\'s own accounts, shown to members on pages such as the portal footer. Leave a field blank to hide that network.') ?>
+                        <?= gettext("Optional. Links to the church's own accounts, shown to members on pages such as the portal footer. Leave a field blank to hide that network.") ?>
                     </p>
                     <div class="row">
                         <?php foreach ($socialNetworks as $network): ?>

@@ -6,7 +6,6 @@ namespace ChurchCRM\Service;
 
 use ChurchCRM\dto\ConfigItem;
 use ChurchCRM\dto\SystemConfig;
-use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Map\UserTableMap;
 use ChurchCRM\Utils\VersionUtils;
 use Propel\Runtime\Adapter\Pdo\SqliteAdapter;

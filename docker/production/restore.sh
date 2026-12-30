@@ -127,17 +127,52 @@ db_uptime() {
     sql -N -B -e "SHOW GLOBAL STATUS LIKE 'Uptime'" 2>/dev/null | awk '{ print $2 }' | tr -d '\r'
 }
 
-# The mariadb client's error text can quote the failing statement, which holds members' records.
+# The mariadb client's error text can quote members' records, so only the error
+# code, the line number and a disk-full marker ever reach a file or the terminal.
+safe_errors() {
+    awk '
+        !seen && match($0, /^ERROR [0-9]+( \([0-9A-Z]+\))?( at line [0-9]+)?/) { print substr($0, RSTART, RLENGTH); seen = 1 }
+        /No space left/ { full = 1 }
+        END { if (full) print "No space left" }'
+}
+
+# Loads the dump into database $1. The pipeline reports the filter's status, so
+# the client's own status goes through a file.
+load_database() {
+    {
+        rc=0
+        sql "$1" < "$backup/database.sql" 2>&1 >/dev/null || rc=$?
+        echo "$rc" > "$work/load.status"
+    } | safe_errors > "$work/load.err"
+    [ "$(cat "$work/load.status")" = 0 ]
+}
+
+# The first error's code and line, with fixed guidance for that code.
+load_reason() {
+    reason=$(grep -m1 '^ERROR' "$work/load.err") || return 0
+    code=$(printf '%s\n' "$reason" | awk '{ print $2 }')
+    case $code in
+        1062) hint='A record has a duplicate unique key.' ;;
+        1064) hint='The dump may be damaged or edited.' ;;
+        1292 | 1366 | 1406) hint='A value does not fit its column.' ;;
+        1452) hint='A record refers to a missing record.' ;;
+        1115 | 1273) hint="The database server does not support the dump's character set or collation." ;;
+        1153) hint='Increase max_allowed_packet on the database server.' ;;
+        *) hint='Make a new backup, or look up the error code.' ;;
+    esac
+    printf '%s' "$reason. $hint"
+}
+
 trial_load_failed() {
     before=$1
     after=$(db_uptime) || after=
-    reason=$(grep -m1 '^ERROR' "$work/load.err" 2>/dev/null | sed "s/ near '.*//" | cut -c1-200) || reason=
     if [ -z "$after" ] || { [ -n "$before" ] && [ "$after" -lt "$before" ]; }; then
         untouched 'The database server stopped during the trial load, so the backup may be fine. This is often a memory limit: see docker compose logs db and the host kernel log, give the server more memory, and run this again.'
     fi
-    if grep -Eq 'ERROR (1114|1021|3) |No space left' "$work/load.err" 2>/dev/null; then
+    if grep -Eq '^ERROR (1114|1021|3)( |$)|No space left' "$work/load.err"; then
         untouched 'The database disk ran out of space during the trial load, so the backup may be fine. A restore needs room for a second copy of the database: free disk space and run this again.'
     fi
+    reason=$(load_reason)
     untouched "The database backup does not load.${reason:+ $reason}"
 }
 
@@ -198,7 +233,7 @@ db_ready=1
 
 sql -e "DROP DATABASE IF EXISTS \`$scratch\`; CREATE DATABASE \`$scratch\`"
 uptime_before=$(db_uptime) || uptime_before=
-sql "$scratch" < "$backup/database.sql" 2> "$work/load.err" || trial_load_failed "$uptime_before"
+load_database "$scratch" || trial_load_failed "$uptime_before"
 schema=$(sql -N -B -e "SELECT ver_version FROM \`$scratch\`.version_ver ORDER BY ver_ID DESC LIMIT 1" 2>/dev/null) || schema=
 [ -n "$schema" ] || untouched 'The database backup has no ChurchCRM version: it is not a ChurchCRM database.'
 
@@ -318,7 +353,7 @@ printf '%s\n' "$safety" > "$unfinished"
 stage=replacing
 # IF EXISTS: a database someone already dropped is recreated and loaded.
 sql -e "DROP DATABASE IF EXISTS \`$db\`; CREATE DATABASE \`$db\`"
-sql "$db" < "$backup/database.sql"
+load_database "$db" || fail "The database did not load. $(load_reason)"
 replace='set -e; mkdir -p "$1"; cd "$1"; find . -mindepth 1 ! -path ./.htaccess -delete; tar xzf - --exclude=./.htaccess'
 for entry in person-photos:/var/www/html/Images/Person family-photos:/var/www/html/Images/Family \
     tax-signatures:/var/www/html/Images/TaxSignatures themes:/var/lib/churchcrm/themes \

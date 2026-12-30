@@ -8734,5 +8734,39 @@
   "Two-factor authentication was turned on for your ChurchCRM account.": "നിങ്ങളുടെ ChurchCRM അക്കൗണ്ടിനുള്ള ഇരട്ടഘടക ആധികാരികത ഓണാക്കി.",
   "US Census (United States), Nominatim as backup": "US Census (United States), ബാക്കപ്പായി Nominatim",
   "deposits that hold payments from this import": "ഈ ഇറക്കുമതിയിൽ നിന്നുള്ള പേമെന്റുകൾ ഉൾക്കൊള്ളുന്ന ഡിപ്പോസിറ്റുകൾ",
-  "fundraisers that use these funds": "ഈ ഫണ്ടുകൾ ഉപയോഗിക്കുന്ന ഫണ്ട്‌റൈസറുകൾ"
+  "fundraisers that use these funds": "ഈ ഫണ്ടുകൾ ഉപയോഗിക്കുന്ന ഫണ്ട്‌റൈസറുകൾ",
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": {
+    "one": "%1$d അജ്ഞാത ക്രെഡിറ്റ് കാർഡ് അല്ലെങ്കിൽ ബാങ്ക് ഡ്രാഫ്റ്റ് പേമെന്റ് (%2$s) ഇതുവരെ അടയ്ക്കാത്ത ഒരു ഡിപ്പോസിറ്റിലാണ്. അത് CSV-യിലുണ്ട്, ഒരു സ്റ്റേറ്റ്മെന്റിലും ഇല്ല: അത് ക്ലിയർ ആയെന്ന് സ്ഥിരീകരിച്ച് ഡിപ്പോസിറ്റ് അടയ്ക്കുക.",
+    "other": "%1$d അജ്ഞാത ക്രെഡിറ്റ് കാർഡ് അല്ലെങ്കിൽ ബാങ്ക് ഡ്രാഫ്റ്റ് പേമെന്റുകൾ (%2$s) ഇതുവരെ അടയ്ക്കാത്ത ഡിപ്പോസിറ്റുകളിലാണ്. അവ CSV-യിലുണ്ട്, ഒരു സ്റ്റേറ്റ്മെന്റിലും ഇല്ല: അവ ക്ലിയർ ആയെന്ന് സ്ഥിരീകരിച്ച് ഡിപ്പോസിറ്റുകൾ അടയ്ക്കുക."
+  },
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": {
+    "one": "%1$d അജ്ഞാത ഇറക്കുമതി ചെയ്ത പേമെന്റ് (%2$s) ഒരു ഡിപ്പോസിറ്റിലും ഇല്ല, ഇറക്കുമതി ചെയ്ത പേമെന്റുകൾ ഒരിക്കലും ഉണ്ടാകാറില്ലാത്തതുപോലെ. അത് CSV-യിലുണ്ട്, ഒരു സ്റ്റേറ്റ്മെന്റിലും ഇല്ല.",
+    "other": "%1$d അജ്ഞാത ഇറക്കുമതി ചെയ്ത പേമെന്റുകൾ (%2$s) ഒരു ഡിപ്പോസിറ്റിലും ഇല്ല, ഇറക്കുമതി ചെയ്ത പേമെന്റുകൾ ഒരിക്കലും ഉണ്ടാകാറില്ലാത്തതുപോലെ. അവ CSV-യിലുണ്ട്, ഒരു സ്റ്റേറ്റ്മെന്റിലും ഇല്ല."
+  },
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": {
+    "one": "%1$d അജ്ഞാത പേമെന്റ് (%2$s) ഒരു ഡിപ്പോസിറ്റിലും ഇല്ല. അത് CSV-യിലുണ്ട്, ഒരു സ്റ്റേറ്റ്മെന്റിലും ഇല്ല: അത് സ്ഥിരീകരിക്കുക, അല്ലെങ്കിൽ ഒരു ഡിപ്പോസിറ്റിൽ ഇടുക.",
+    "other": "%1$d അജ്ഞാത പേമെന്റുകൾ (%2$s) ഒരു ഡിപ്പോസിറ്റിലും ഇല്ല. അവ CSV-യിലുണ്ട്, ഒരു സ്റ്റേറ്റ്മെന്റിലും ഇല്ല: അവയെ സ്ഥിരീകരിക്കുക, അല്ലെങ്കിൽ ഒരു ഡിപ്പോസിറ്റിൽ ഇടുക."
+  },
+  "Anonymous, in the CSV, to confirm: %d": "അജ്ഞാതം, CSV-യിൽ, സ്ഥിരീകരിക്കാൻ: %d",
+  "Edit the member roles of groups": "ഗ്രൂപ്പുകളുടെ അംഗ റോളുകൾ എഡിറ്റ് ചെയ്യുക",
+  "Edits the member roles of every group in the Group Member Roles Editor.": "ഗ്രൂപ്പ് അംഗ റോളുകൾ എഡിറ്ററിൽ എല്ലാ ഗ്രൂപ്പിന്റെയും അംഗ റോളുകൾ എഡിറ്റ് ചെയ്യുന്നു.",
+  "Group Member Roles": "ഗ്രൂപ്പ് അംഗ റോളുകൾ",
+  "Groups: Member Roles": "ഗ്രൂപ്പുകൾ: അംഗ റോളുകൾ",
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": "നിങ്ങളുടെ .env ഫയൽ CHURCHCRM_VERSION സജ്ജമാക്കുന്നുവെങ്കിൽ, അത് പുതിയ റിലീസിലേക്ക് മാറ്റുക.",
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": "പുതിയ ഇൻസ്റ്റാളേഷനിൽ, ഈ ഇറക്കുമതി ഈ സൈറ്റ് തുറക്കാൻ കഴിയുന്ന ആർക്കും രണ്ട് ഡെമോ അംഗങ്ങളായി Member Portal-ൽ സൈൻ ഇൻ ചെയ്യാൻ അനുവദിക്കുന്നു. Start Fresh രണ്ട് സൈൻ-ഇന്നുകളും സാമ്പിൾ ഡേറ്റയും നീക്കം ചെയ്യുന്നു.",
+  "Restore Undone": "പുനഃസ്ഥാപനം പൂർവസ്ഥിതിയിലാക്കി",
+  "Sign in as %s": "%s ആയി സൈൻ ഇൻ ചെയ്യുക",
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": "ബാക്കപ്പ് ലോഡ് ചെയ്തു, പക്ഷേ അത് ChurchCRM %s-ലേക്ക് അപ്‌ഗ്രേഡ് ചെയ്യുന്നത് പരാജയപ്പെട്ടു.",
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": "ബാക്കപ്പ് ലോഡ് ചെയ്തു, പക്ഷേ അത് ChurchCRM-ന്റെ ഈ പതിപ്പിലേക്ക് അപ്‌ഗ്രേഡ് ചെയ്യുന്നത് പരാജയപ്പെട്ടു.",
+  "This site has sample data. Explore the Member Portal as one of these demo members.": "ഈ സൈറ്റിൽ സാമ്പിൾ ഡേറ്റയുണ്ട്. ഈ ഡെമോ അംഗങ്ങളിൽ ഒരാളായി Member Portal പര്യവേക്ഷണം ചെയ്യുക.",
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": "സാമ്പിൾ ഡേറ്റ നിലനിർത്താനും എല്ലാ അംഗ സൈൻ-ഇന്നുകളും ഓഫാക്കാനും, അഡ്‌മിൻ → Member Portal → സൈൻ-ഇൻ എന്നതിലേക്ക് പോയി 'അംഗങ്ങൾക്ക് ഇമെയിൽ ഉപയോഗിച്ച് സൈൻ ഇൻ ചെയ്യാൻ അനുവദിക്കുക' ഓഫാക്കുക. യഥാർത്ഥ രേഖകൾ ചേർക്കുന്നതിന് മുമ്പ് ഇത് ചെയ്യുക.",
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": "അംഗങ്ങൾ എന്താണ് കാണുന്നതെന്ന് കാണാൻ, Member Portal തുറന്ന് ഒരു ഡെമോ അംഗമായി സൈൻ ഇൻ ചെയ്യുക. അത് ഈ അക്കൗണ്ടിൽ നിന്ന് നിങ്ങളെ സൈൻ ഔട്ട് ചെയ്യും.",
+  "A new household with several members is quicker with Add New Family.": "നിരവധി അംഗങ്ങളുള്ള ഒരു പുതിയ ഗൃഹം 'പുതിയ കുടുംബം ചേർക്കുക' ഉപയോഗിച്ച് വേഗത്തിൽ ചേർക്കാം.",
+  "Add one person step by step": "ഒരു വ്യക്തിയെ ഘട്ടം ഘട്ടമായി ചേർക്കുക",
+  "Add this person to an existing family, or skip this step.": "ഈ വ്യക്തിയെ നിലവിലുള്ള ഒരു കുടുംബത്തിൽ ചേർക്കുക, അല്ലെങ്കിൽ ഈ ഘട്ടം ഒഴിവാക്കുക.",
+  "Add this person to groups now, or skip this step.": "ഈ വ്യക്തിയെ ഇപ്പോൾ ഗ്രൂപ്പുകളിൽ ചേർക്കുക, അല്ലെങ്കിൽ ഈ ഘട്ടം ഒഴിവാക്കുക.",
+  "After the person is created you land on their page, where you can add a photo, an address, notes and properties.": "വ്യക്തിയെ സൃഷ്ടിച്ച ശേഷം നിങ്ങൾ അവരുടെ പേജിൽ എത്തും, അവിടെ ഒരു ഫോട്ടോ, വിലാസം, കുറിപ്പുകൾ, സ്വഭാവങ്ങൾ എന്നിവ ചേർക്കാം.",
+  "Create Person": "വ്യക്തിയെ സൃഷ്ടിക്കുക",
+  "Leave blank to use the family name.": "കുടുംബ പേര് ഉപയോഗിക്കാൻ ശൂന്യമായി വിടുക.",
+  "The person could not be created.": "വ്യക്തിയെ സൃഷ്ടിക്കാൻ കഴിഞ്ഞില്ല."
 }
