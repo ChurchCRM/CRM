@@ -6,6 +6,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\UserQuery;
+use ChurchCRM\Portal\Auth\DemoMemberSignIn;
 use ChurchCRM\Service\DashboardLandingService;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Service\InstallSetupService;
@@ -48,6 +49,7 @@ $app->get('/setup', function (Request $request, Response $response) {
         'sGlobalMessageClass' => $flash['class'] ?? 'success',
         'needsChurchSetup'    => $needsChurchSetup,
         'demoLoaded'          => InstallSetupService::isDemoDataLoaded(),
+        'demoPortalSignIn'    => DemoMemberSignIn::members() !== [],
         'givingIncomplete'    => InstallSetupService::isDemoGivingIncomplete(),
         'canMoveFromChurchInfo' => InstallSetupService::canMoveFromChurchInfo(),
         'hasExistingData'     => $personCount > 1 || $familyCount > 0,

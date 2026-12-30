@@ -36,6 +36,7 @@ function viewAccessDenied(Request $request, Response $response, array $args): Re
         'Email' => PermissionRegistry::get('email.mailto')->description(),
         'Manage places' => PermissionRegistry::get('places.manage')->description(),
         'ManageFundraisers' => PermissionRegistry::get('fundraisers.manage')->description(),
+        'groups.roles.manage' => PermissionRegistry::get('groups.roles.manage')->description(),
         'ViewEvents' => PermissionRegistry::get('events.read')->description(),
         'Staff' => gettext('User must be a staff user'),
         'PersonView' => gettext('View Person'),

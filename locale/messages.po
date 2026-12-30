@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-29 18:39+0000\n"
+"POT-Creation-Date: 2026-12-29 23:08+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -38,6 +38,24 @@ msgstr ""
 
 msgid "% Paid"
 msgstr ""
+
+#, php-format
+msgid "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit."
+msgid_plural "%1$d anonymous credit card or bank draft payments (%2$s) are in deposits that are not closed yet. They are in the CSV and on no statement: confirm they cleared, then close the deposits."
+msgstr[0] ""
+msgstr[1] ""
+
+#, php-format
+msgid "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement."
+msgid_plural "%1$d anonymous imported payments (%2$s) are not on any deposit, as imported payments never are. They are in the CSV and on no statement."
+msgstr[0] ""
+msgstr[1] ""
+
+#, php-format
+msgid "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit."
+msgid_plural "%1$d anonymous payments (%2$s) are not on any deposit. They are in the CSV and on no statement: confirm them, or put them on a deposit."
+msgstr[0] ""
+msgstr[1] ""
 
 #, php-format
 msgid "%1$d checked in, %2$d could not be checked in and remain in the cart. See the application log for details."
@@ -2353,6 +2371,10 @@ msgid "Anonymous gifts (excluded from PDF and email, included in CSV):"
 msgstr ""
 
 msgid "Anonymous usage data"
+msgstr ""
+
+#, php-format
+msgid "Anonymous, in the CSV, to confirm: %d"
 msgstr ""
 
 msgid "Another database rebuild is already running. Try again shortly."
@@ -7048,6 +7070,9 @@ msgstr ""
 msgid "Edit team"
 msgstr ""
 
+msgid "Edit the member roles of groups"
+msgstr ""
+
 msgid "Edit the schedule and choose another class."
 msgstr ""
 
@@ -7077,6 +7102,9 @@ msgid "Editing a Pledge"
 msgstr ""
 
 msgid "Edits people and families, their properties, and why they came."
+msgstr ""
+
+msgid "Edits the member roles of every group in the Group Member Roles Editor."
 msgstr ""
 
 #. Context: countries
@@ -10116,6 +10144,9 @@ msgstr ""
 msgid "Group Member Role"
 msgstr ""
 
+msgid "Group Member Roles"
+msgstr ""
+
 msgid "Group Member Roles Editor"
 msgstr ""
 
@@ -10243,6 +10274,9 @@ msgid "Groups to Create"
 msgstr ""
 
 msgid "Groups: Manage"
+msgstr ""
+
+msgid "Groups: Member Roles"
 msgstr ""
 
 #. Context: countries
@@ -10793,6 +10827,9 @@ msgid ""
 msgstr ""
 
 msgid "If you upload a backup from ChurchInfo or a previous version of ChurchCRM, it will be automatically upgraded to the current database schema."
+msgstr ""
+
+msgid "If your .env file sets CHURCHCRM_VERSION, change it to the new release."
 msgstr ""
 
 msgid "If your information is already in a spreadsheet, use separate files for people and families, giving history, and group members. Keep the column names in the first row."
@@ -14982,6 +15019,9 @@ msgstr ""
 msgid "On %1$s we signed out a device that you had asked the %2$s Member Portal to remember, because its saved sign-in was used twice."
 msgstr ""
 
+msgid "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data."
+msgstr ""
+
 msgid "On staff calendar"
 msgstr ""
 
@@ -17976,6 +18016,9 @@ msgstr ""
 msgid "Restore Status"
 msgstr ""
 
+msgid "Restore Undone"
+msgstr ""
+
 msgid "Restore a Backup"
 msgstr ""
 
@@ -19709,6 +19752,10 @@ msgid "Sign in"
 msgstr ""
 
 #, php-format
+msgid "Sign in as %s"
+msgstr ""
+
+#, php-format
 msgid "Sign in as %s?"
 msgstr ""
 
@@ -21161,6 +21208,13 @@ msgid "The attached original must be a PDF file no larger than 20 MB."
 msgstr ""
 
 msgid "The attached original must be a PDF file."
+msgstr ""
+
+#, php-format
+msgid "The backup loaded, but upgrading it to ChurchCRM %s failed."
+msgstr ""
+
+msgid "The backup loaded, but upgrading it to this version of ChurchCRM failed."
 msgstr ""
 
 msgid "The buildings and rooms your church uses, added once and picked for events."
@@ -23001,6 +23055,9 @@ msgstr ""
 msgid "This signs you out everywhere, including here, and forgets every device. Your passkeys stay: you can sign in again with a passkey or your email address."
 msgstr ""
 
+msgid "This site has sample data. Explore the Member Portal as one of these demo members."
+msgstr ""
+
 msgid "This substitution request has already been decided"
 msgstr ""
 
@@ -23212,10 +23269,16 @@ msgstr ""
 msgid "To import skipped rows, correct them in the CSV and upload it again. If you have already imported this file, upload only the skipped rows."
 msgstr ""
 
+msgid "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records."
+msgstr ""
+
 msgid "To restore member photos, use a full backup (.tar.gz) that includes the database and photo files."
 msgstr ""
 
 msgid "To restore originals, upload this export on the receipt register page. Each PDF is written back only when it matches the fingerprint the register recorded."
+msgstr ""
+
+msgid "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account."
 msgstr ""
 
 msgid "To start over with a clean database, use Reset Database from the Admin Dashboard before importing demo data."
