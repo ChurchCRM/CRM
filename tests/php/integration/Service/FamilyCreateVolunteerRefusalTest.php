@@ -10,11 +10,11 @@ use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOption;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\UserQuery;
+use ChurchCRM\model\ChurchCRM\VolunteerMinistry;
+use ChurchCRM\model\ChurchCRM\VolunteerTeam;
 use ChurchCRM\Service\FamilyCreateService;
 use ChurchCRM\Utils\SQLUtils;
 use ChurchCRM\Volunteer\Service\VolunteerClassLinkService;
-use ChurchCRM\Volunteer\Service\VolunteerMinistryService;
-use ChurchCRM\Volunteer\Service\VolunteerTeamService;
 use Propel\Runtime\Connection\ConnectionManagerSingle;
 use Propel\Runtime\Propel;
 use Tester\Assert;
@@ -62,12 +62,17 @@ try {
     $class = GroupQuery::create()->findPk($groupId);
     Assert::notNull($class);
 
-    $ministry = (new VolunteerMinistryService())->create(['name' => 'Youth Ministry', 'sundaySchool' => true]);
-    (new VolunteerTeamService())->create((int) $ministry->getId(), [
-        'name' => 'Locked Class Team',
-        'linkMode' => 'class',
-        'groupId' => $groupId,
-    ]);
+    $ministry = new VolunteerMinistry();
+    $ministry->setName('Youth Ministry');
+    $ministry->setActive(true);
+    $ministry->save();
+
+    $team = new VolunteerTeam();
+    $team->setMinistryId((int) $ministry->getId());
+    $team->setName('Locked Class Team');
+    $team->setClassGroupId($groupId);
+    $team->setActive(true);
+    $team->save();
 
     $teacherRoleId = VolunteerClassLinkService::teacherRoleId($class);
     Assert::notNull($teacherRoleId);
