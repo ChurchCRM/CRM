@@ -13,6 +13,7 @@ export const MVC_PAGES = {
         "/people/family",
         "/people/family/new",
         "/people/family/wizard",
+        "/people/person/wizard",
         "/people/verify",
         "/people/email",
         "/people/text",
