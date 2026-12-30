@@ -129,8 +129,8 @@ final class OwnerService
             // A bulk update: usr_IsOwner loads lazily, so a setter given false sees no change to save.
             UserQuery::create()->filterByIsOwner(true)->update(['IsOwner' => false], $con);
             $this->mark($target, $actor, $previous, $con);
-            if ((int) $previous?->getId() === (int) $actor->getId()) {
-                $this->stepDown($actor, (int) $administrator->getId(), $con);
+            if ($previous !== null) {
+                $this->stepDown($previous, $actor, (int) $administrator->getId(), $con);
             }
 
             return $target;
@@ -194,22 +194,22 @@ final class OwnerService
     }
 
     /**
-     * Permission switches from before roles would count again once the actor is not the Owner, so they are turned off.
-     * Owning needs no role, so an Owner who hands over may hold none. They stay an administrator.
+     * Permission switches from before roles would count again once the previous Owner is not the Owner, so they are turned off.
+     * Owning needs no role, so the previous Owner may hold none. They stay an administrator, whoever chose their successor.
      */
-    private function stepDown(User $actor, int $administratorRoleId, ConnectionInterface $con): void
+    private function stepDown(User $previous, User $actor, int $administratorRoleId, ConnectionInterface $con): void
     {
         UserTableMap::clearInstancePool();
         UserConfigTableMap::clearInstancePool();
-        $actor = UserQuery::create()->findPk($actor->getId(), $con);
-        $switches = (new AuthorizationService())->legacySwitchRoleKeys($actor);
+        $previous = UserQuery::create()->findPk($previous->getId(), $con);
+        $switches = (new AuthorizationService())->legacySwitchRoleKeys($previous);
         if ($switches !== []) {
             $users = new UserService();
-            $users->updateUserWithConfig((int) $actor->getId(), $users->legacyPermsKeeping([]), $actor->getUserName(), [], [], []);
+            $users->updateUserWithConfig((int) $previous->getId(), $users->legacyPermsKeeping([]), $previous->getUserName(), [], [], []);
             foreach ($switches as $key) {
                 (new RoleAudit())
                     ->setActorUserId($actor->getId())
-                    ->setSubjectUserId($actor->getId())
+                    ->setSubjectUserId($previous->getId())
                     ->setAction('legacy.revoked')
                     ->setDetail(json_encode(['role' => $key], JSON_THROW_ON_ERROR))
                     ->setTime(new DateTimeImmutable())
@@ -218,22 +218,23 @@ final class OwnerService
             UserTableMap::clearInstancePool();
             UserConfigTableMap::clearInstancePool();
         }
-        if (UserQuery::create()->findPk($actor->getId(), $con)->isAdmin()) {
+        if (UserQuery::create()->findPk($previous->getId(), $con)->isAdmin()) {
             return;
         }
-        if (in_array('administrator', DisabledRoles::keys(), true)) {
+        // A previous Owner who is not choosing cannot sign in, so a disabled role takes nothing from them now.
+        if ((int) $previous->getId() === (int) $actor->getId() && in_array('administrator', DisabledRoles::keys(), true)) {
             throw new RuntimeException(gettext('The Church Administrator role is disabled, and you need it to stay an administrator. Enable the role, then choose the new Owner.'));
         }
         $now = new DateTimeImmutable();
         (new UserRole())
-            ->setUserId($actor->getId())
+            ->setUserId($previous->getId())
             ->setRoleId($administratorRoleId)
             ->setAssignedByUserId($actor->getId())
             ->setAssignedAt($now)
             ->save($con);
         (new RoleAudit())
             ->setActorUserId($actor->getId())
-            ->setSubjectUserId($actor->getId())
+            ->setSubjectUserId($previous->getId())
             ->setAction('role.assigned')
             ->setDetail(json_encode(['role' => 'administrator'], JSON_THROW_ON_ERROR))
             ->setTime($now)

@@ -123,6 +123,7 @@ try {
     ));
 
     // An Owner who can no longer sign in leaves the place open to any administrator, not to staff.
+    $db->exec('UPDATE user_usr SET usr_Admin = 0 WHERE usr_per_ID = 2');
     $db->exec('UPDATE person_per SET per_DateDeceased = CURDATE() WHERE per_ID = 2');
     Assert::true($service->isVacant());
     $refused(static fn () => $service->choose($user(3), 3, ''), 'Only the Owner can choose a new Owner.');
@@ -133,11 +134,14 @@ try {
     }
     $service->choose($user(1), 1, '');
     Assert::same([1], $owners());
+    $db->exec('UPDATE person_per SET per_DateDeceased = NULL WHERE per_ID = 2');
+    Assert::true($user(2)->isAdmin(), 'an Owner replaced by another administrator stays an administrator');
+    Assert::same(['role.assigned', '1', '2'], array_map('strval', $db->query("SELECT rau_Action, rau_Actor_usr_ID, rau_Subject_usr_ID FROM role_audit_rau ORDER BY rau_ID DESC LIMIT 1")->fetch(PDO::FETCH_NUM)));
     $told = $db->query("SELECT eml_Address FROM email_log_eml WHERE eml_Kind = 'ownerchanged' ORDER BY eml_Address")->fetchAll(PDO::FETCH_COLUMN);
     Assert::contains('office@example.test', $told);
     Assert::contains('person1@example.test', $told);
     Assert::same(array_unique($told), $told);
-    Assert::same([], (new UserRoleService())->rolesByUser(), 'the Owner is shown without other roles');
+    Assert::same([2 => ['administrator']], (new UserRoleService())->rolesByUser(), 'the Owner is shown without other roles');
 } finally {
     Propel::getServiceContainer()->closeConnections();
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");

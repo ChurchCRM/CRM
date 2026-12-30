@@ -1,15 +1,19 @@
 /// <reference types="cypress" />
 
-import { setImportId, setOwner } from "../../support/owner-fixtures";
+import { resetToNoRoles, setImportId, setOwner } from "../../support/owner-fixtures";
 
-// Admin (1) and cory.coreadmin (917) are administrators; the seed has no Owner.
+// Admin (1) and cory.coreadmin (917) are administrators; the seed has no Owner. noperm.user (901) has no roles.
 const ADMIN = 1;
 const CORY = 917;
+const NO_ROLES = 901;
 const clearOwner = () => setOwner(0);
 
 describe("Owner", () => {
     beforeEach(clearOwner);
-    after(clearOwner);
+    after(() => {
+        clearOwner();
+        resetToNoRoles(NO_ROLES);
+    });
 
     it("makes an administrator the Owner from the user editor, then grays out their roles", () => {
         cy.setupAdminSession({ forceLogin: true });
@@ -80,6 +84,23 @@ describe("Owner", () => {
         cy.get(".alert-danger").should("contain", "That is not your password.");
         cy.get(`#chooseOwnerForm input[value="${CORY}"]`).should("be.checked");
         cy.request({ method: "POST", url: `/admin/api/user/${ADMIN}/login/reset`, failOnStatusCode: false });
+    });
+
+    it("keeps an Owner an administrator when another administrator replaces them while inactive", () => {
+        setOwner(NO_ROLES);
+        cy.makePrivateAdminAPICall("POST", `/api/person/${NO_ROLES}/activate/false`, null, 200);
+        cy.setupAdminSession({ forceLogin: true });
+        cy.visit("/admin/system/owner");
+        cy.get("#ownerPassword").should("not.exist");
+        cy.get(`#chooseOwnerForm input[name="owner"][value="${CORY}"]`).check();
+        cy.get("#saveOwner").click();
+        cy.visit("/admin/system/users");
+        cy.get('[data-cy="owner-card"]').should("contain", "Coreadmin");
+
+        cy.makePrivateAdminAPICall("POST", `/api/person/${NO_ROLES}/activate/true`, null, 200);
+        cy.visit(`/admin/system/users/${NO_ROLES}/edit`);
+        cy.get('[data-cy="role-card"][data-role="administrator"] input[type="checkbox"]').should("be.checked");
+        resetToNoRoles(NO_ROLES);
     });
 
     it("keeps the Owner active when staff, or a family's status, would mark them inactive", () => {
