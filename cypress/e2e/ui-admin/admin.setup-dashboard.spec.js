@@ -173,6 +173,18 @@ describe("Admin of a new install signs in to the Setup Dashboard", () => {
         cy.getSystemConfig(MEMBER_SIGN_IN).should("eq", "1");
     });
 
+    it("keeps member sign-in off with demo data when email starts working after an admin turned it off", () => {
+        cy.setSystemConfig(PROFILE, "demo");
+        cy.setSystemConfig(MEMBER_SIGN_IN, 0);
+        cy.setSystemConfig(EMAIL, 0);
+        cy.adminRequestLogin();
+        cy.visit("/admin/email");
+        cy.get("#bEnabledEmail").check();
+        cy.get("#bEnabledEmail").closest("form").find("button[type=submit]").click();
+        cy.contains("Email settings saved successfully").should("be.visible");
+        cy.getSystemConfig(MEMBER_SIGN_IN).should("eq", "0");
+    });
+
     it("leaves a staff user's sign-in on the standard dashboard", () => {
         staffSignIn();
         cy.location("pathname").should("match", STANDARD);

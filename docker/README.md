@@ -7,6 +7,8 @@ with the published release images. Copy it somewhere of your own, copy
 The full guide (setup wizard, backup and restore, upgrades) is the
 [installation guide](https://docs.churchcrm.io/installation/docker). Details are
 in [Official Release Images](#official-release-images) below.
+See [PHP session storage](../README.md#php-session-storage) when configuring a
+custom ChurchCRM session timeout.
 
 Everything else in this directory is for contributors: development, test and CI
 stacks.
@@ -228,8 +230,8 @@ Every stable GitHub release publishes versioned multi-arch images
 
 | Tag | Variant | Supported |
 | --- | --- | --- |
-| `latest-php8-apache`, `latest` | Current stable Apache build, HTTP on 8080 | Yes. Production Compose uses `latest-php8-apache`. |
-| `<version>-php8-apache` | Apache build for a specific release | Latest stable release only |
+| `latest-php8-apache`, `latest` | Current stable Apache build, HTTP on 8080 | Yes. Production Compose pins a version tag. |
+| `<version>-php8-apache` | Apache build for a specific release | Latest stable release only. Production Compose uses it via `CHURCHCRM_VERSION`. |
 | `<version>-php8-fpm`, `latest-php8-fpm` | PHP-FPM, FastCGI on 9000 | No — needs your own web server |
 
 **To run one:** copy `production/` somewhere of your own, copy `.env.example` to

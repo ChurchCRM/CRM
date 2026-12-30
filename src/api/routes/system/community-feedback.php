@@ -24,4 +24,4 @@ use Psr\Http\Message\ServerRequestInterface as Request;
  */
 $app->get('/community-feedback', function (Request $request, Response $response): Response {
     return SlimUtils::renderJSON($response, CommunityFeedbackService::getPayload());
-});
+})->add(\ChurchCRM\Slim\Middleware\ReadOnlySessionMiddleware::class);

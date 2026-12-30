@@ -53,6 +53,7 @@ final class BuiltinRoles
             'places.manage',
             'email.mailto',
             'export.people',
+            'groups.roles.manage',
         ];
 
         return $roles ??= [
@@ -95,6 +96,9 @@ final class BuiltinRoles
                 'groups.manage',
                 'groups.properties.manage',
                 'sundayschool.manage',
+            ]),
+            'groups.roles' => self::grantsFor([
+                'groups.roles.manage',
             ]),
             'finance' => self::grantsFor([
                 'finance.deposits.manage',

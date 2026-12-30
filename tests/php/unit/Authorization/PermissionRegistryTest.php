@@ -55,6 +55,7 @@ $catalog = [
     ['export.people', null, 'sensitive'],
     ['communication.log.read', null, 'sensitive'],
     ['notes.private.read', null, 'sensitive'],
+    ['groups.roles.manage', null, 'ordinary'],
 ];
 
 $keys = [];

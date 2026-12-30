@@ -248,7 +248,7 @@ class ReportPresetService
         ];
         foreach (['bExcludeInactive', 'bDirAddress', 'bDirMailingAddress', 'bDirWedding', 'bDirBirthday', 'bDirFamilyPhone',
             'bDirFamilyWork', 'bDirFamilyCell', 'bDirPersonalPhone', 'bDirPersonalWork', 'bDirPersonalCell',
-            'bDirPersonalEmail', 'bDirPersonalWorkEmail', 'bDirPhoto', 'bDirUseTitlePage'] as $name) {
+            'bDirPersonalEmail', 'bDirPersonalWorkEmail', 'bDirPhoto', 'bDirClassification', 'bDirUseTitlePage'] as $name) {
             $fields[$name] = $flag;
         }
         foreach ((new CustomFieldService())->getVisiblePersonFields() as $customField) {

@@ -88,7 +88,7 @@ try {
     $container->setDefaultDatasource('default');
     $db = Propel::getConnection();
     SQLUtils::sqlImport(APP_ROOT . '/mysql/install/Install.sql', $db);
-    $db->exec("INSERT INTO version_ver (ver_version, ver_update_start, ver_update_end) VALUES ('7.9.0', NOW(), NOW())");
+    $db->prepare('INSERT INTO version_ver (ver_version, ver_update_start, ver_update_end) VALUES (?, NOW(), NOW())')->execute([VersionUtils::getInstalledVersion()]);
     $db->exec("INSERT INTO family_fam (fam_ID, fam_Name, fam_DateEntered) VALUES (10, 'Rivera', NOW())");
     $db->exec("INSERT INTO person_per (per_ID, per_FirstName, per_LastName, per_fam_ID, per_Suffix, per_DateEntered) VALUES (101, 'Ann', 'Rivera', 10, '', NOW()), (102, 'Ben', 'Rivera', 10, 'Jr.', NOW())");
 
