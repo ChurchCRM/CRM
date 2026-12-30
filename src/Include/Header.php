@@ -18,6 +18,7 @@ use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
+use ChurchCRM\Utils\MapTiles;
 use ChurchCRM\Utils\TablePageSize;
 use ChurchCRM\Utils\SystemIdentity;
 use ChurchCRM\view\MenuRenderer;
@@ -27,6 +28,7 @@ use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\LocaleService;
 
 $localeInfo = Bootstrapper::getCurrentLocale();
+$headerPageName = $issueReportPath ?? ($_SERVER['REQUEST_URI'] ?? '');
 
 // Turn ON output buffering
 ob_start();
@@ -87,7 +89,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
     <div class="modal-dialog">
       <div class="modal-content" id="bugForm">
         <form name="issueReport">
-          <input type="hidden" name="pageName" value="<?= InputUtils::escapeAttribute($_SERVER['REQUEST_URI'] ?? '') ?>"/>
+          <input type="hidden" name="pageName" value="<?= InputUtils::escapeAttribute($headerPageName) ?>"/>
           <div class="modal-header">
             <h5 class="modal-title"><i class="fa-solid fa-bug me-2"></i><?= gettext('Report an Issue') ?></h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= gettext('Close') ?>"></button>
@@ -144,6 +146,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
           'maxUploadSizeBytes' => (string) SystemService::getMaxUploadFileSize(false),
           'datePickerformat' => DateTimeUtils::datePickerJsFormat(),
           'churchWebSite' => SystemConfig::getValue('sChurchWebSite'),
+          'mapTileUrl' => MapTiles::getUrl(),
           'systemConfigs' => [
               'sDateTimeFormat' => json_decode(DateTimeUtils::getDateTimeFormatForJs(), true),
           ],
@@ -153,7 +156,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
               'vonageEnabled' => PluginManager::getPlugin('vonage')?->isConfigured() ?? false,
               'defaultEmailToAddress' => $currentUser->isEmailEnabled() ? SystemConfig::getValue('sToEmailAddress') : '',
               'emailHistoryURL' => match (true) {
-                  $currentUser->isAdmin()        => SystemURLs::getRootPath() . '/admin/email/log',
+                  $currentUser->canReadCommunicationLog() => SystemURLs::getRootPath() . '/admin/email/log',
                   $currentUser->isEmailEnabled() => SystemURLs::getRootPath() . '/people/email',
                   default                        => '',
               },
@@ -162,9 +165,10 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
           'permissions' => [
               'addRecords' => $currentUser->isAddRecordsEnabled(),
               'editRecords' => $currentUser->isEditRecordsEnabled(),
+              'exportPeopleLists' => $currentUser->canExportPeopleLists(),
           ],
           'personDeleteBlocked' => (object) PersonService::getLoginDeletionBlockedReasons(),
-          'PageName' => $_SERVER['REQUEST_URI'] ?? '',
+          'PageName' => $headerPageName,
           'telemetry' => [
               'level' => TelemetryService::getLevel(),
               'properties' => array_diff_key(TelemetryService::baseProperties(), ['$lib' => true]),

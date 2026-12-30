@@ -65,7 +65,7 @@ describe("Import a season of group rosters", () => {
         });
 
         cy.visit("/admin/import");
-        const rosterLink = 'a[href$="/admin/import/rosters"]';
+        const rosterLink = '#importRosters a[href$="/admin/import/rosters"]';
         checkImportLayout(rosterLink);
         cy.get(rosterLink).click();
         checkImportLayout("#upload-card", "#csv-import-form button[type=submit]");
@@ -148,6 +148,7 @@ describe("Import a season of group rosters", () => {
         cy.intercept("POST", "**/admin/api/import/roster/upload").as("splitUpload");
         cy.intercept("POST", "**/admin/api/import/roster/preview").as("splitPreview");
         cy.intercept("POST", "**/admin/api/import/roster/execute").as("splitExecute");
+        cy.intercept("GET", "**/api/persons/search/**").as("splitPersonSearch");
 
         cy.visit("/admin/import/rosters");
         cy.get('a[href$="/admin/demo/import-pack/group-roster.csv"]').should("be.visible");
@@ -173,6 +174,18 @@ describe("Import a season of group rosters", () => {
         cy.wait("@splitPreview").its("response.statusCode").should("eq", 200);
         cy.get("#roster-match-card").should("not.be.visible");
         cy.get("#group-preview-card").should("be.visible");
+        cy.get("#preview-roster-rows-section").should("be.visible");
+        cy.get("#preview-roster-rows tr").should("have.length", 1).first()
+            .should("contain.text", `Jordan ${suffix}`)
+            .and("contain.text", splitGroup)
+            .and("contain.text", "Add");
+        // Override automatic match (Jordan -> Casey) directly in the preview before importing (#13407).
+        cy.get("#preview-roster-rows-section .ts-control").click();
+        cy.get("#preview-roster-rows-section .ts-control input").type(suffix);
+        cy.wait("@splitPersonSearch");
+        cy.get("body > .ts-dropdown:visible .option").contains(`Casey ${suffix}`).click();
+        cy.wait("@splitPreview").its("response.statusCode").should("eq", 200);
+        cy.get("#preview-roster-rows tr").first().should("contain.text", `Casey ${suffix}`);
         cy.get("#execute-group-import").click();
         cy.wait("@splitExecute").its("response.statusCode").should("eq", 200);
         cy.get("#summary-memberships-added").should("have.text", "1");
@@ -181,7 +194,7 @@ describe("Import a season of group rosters", () => {
             const created = body.find(({ Name }) => Name === splitGroup);
             expect(created, "split-name group created").to.exist;
             cy.makePrivateAdminAPICall("GET", `/api/groups/${created.Id}/members`, null, 200).then(({ body: membersBody }) => {
-                expect(membersBody.Person2group2roleP2g2rs.map(({ Person }) => Person.FirstName)).to.deep.eq(["Jordan"]);
+                expect(membersBody.Person2group2roleP2g2rs.map(({ Person }) => Person.FirstName)).to.deep.eq(["Casey"]);
                 cy.makePrivateAdminAPICall("DELETE", `/api/groups/${created.Id}`, null, 200);
             });
         });

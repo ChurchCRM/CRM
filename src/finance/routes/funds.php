@@ -24,7 +24,7 @@ $app->get('/funds', function (Request $request, Response $response): Response {
         $fundIds[] = (int) $fund->getId();
     }
     $pledgedFundIds = [];
-    if (!empty($fundIds)) {
+    if ($fundIds !== []) {
         // Single query: get distinct fund IDs that have at least one pledge
         // 'FundId' is the Propel phpName for plg_fundID (schema.xml)
         $pledgesRaw = PledgeQuery::create()

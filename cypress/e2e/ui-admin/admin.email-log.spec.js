@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { saveEditorRoles } from "../../support/user-access";
+
 /**
  * Email Log (#10601): an administrator finds a failed send and why it failed, follows the
  * queue, narrows the table by type and sender, and deletes the queue (#10356).
@@ -124,5 +126,79 @@ describe("Administrator works through the email log", () => {
         cy.get("#email-queued-count").should("not.exist");
         cy.get("#email-log-card .dt-search input").type(subject);
         cy.get("#email-log-table tbody .dt-empty").should("be.visible");
+    });
+});
+
+describe("A role with only Email: Log", () => {
+    const staff = "zero-permission-staff";
+    const staffId = 901;
+    const role = "Cy email log role";
+    const log = `/api/email/log?q=${encodeURIComponent(`${tag} failed`)}`;
+
+    const submitForm = (page, action, fields) =>
+        cy.request(page).then(({ body }) => {
+            const token = Cypress.$(new DOMParser().parseFromString(body, "text/html")).find("#roleEditorForm input[name=csrf_token]").val();
+            cy.request({
+                method: "POST",
+                url: action,
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: new URLSearchParams([["csrf_token", token], ...fields]).toString(),
+                followRedirect: false,
+            })
+                .its("status")
+                .should("eq", 302);
+        });
+    const roleKeys = () => {
+        cy.setupAdminSession({ forceLogin: true });
+        return cy.request("/admin/system/roles").then(({ body }) =>
+            Cypress.$(new DOMParser().parseFromString(body, "text/html"))
+                .find('[data-cy="role"]')
+                .filter((_, card) => card.textContent.includes(role))
+                .map((_, card) => card.dataset.role)
+                .get(),
+        );
+    };
+    const removeRole = () => {
+        saveEditorRoles(staffId, []);
+        roleKeys().then((keys) => {
+            for (const key of keys) {
+                submitForm(`/admin/system/roles/${key}/edit`, `/admin/system/roles/${key}/delete`, []);
+            }
+        });
+    };
+
+    beforeEach(removeRole);
+    after(removeRole);
+
+    it("reads everyone's mail, without server errors, settings or the queue", () => {
+        cy.personaAPICall(staff, "GET", log, null, 403);
+        cy.setupPersonaSession(staff);
+        cy.request({ url: "/admin/email/log", followRedirect: false }).its("status").should("eq", 302);
+
+        roleKeys();
+        submitForm("/admin/system/roles/new", "/admin/system/roles/new", [
+            ["name", role],
+            ["roles[]", "email.log"],
+        ]);
+        roleKeys().then(([key]) => saveEditorRoles(staffId, [key]));
+
+        cy.personaAPICall(staff, "GET", log).then(({ body }) => {
+            expect(body.rows).to.have.length(1);
+            expect(body.rows[0]).to.include({ subject: `${tag} failed`, status: "failed", error: null });
+            cy.personaAPICall(staff, "GET", `/api/email/log/${body.rows[0].id}`);
+        });
+        cy.personaAPICall(staff, "DELETE", "/admin/api/email/queue", null, 403);
+        cy.personaAPICall(staff, "GET", "/admin/api/system/config/sSMTPHost", null, 403);
+
+        cy.setupPersonaSession(staff);
+        cy.visit("/people/dashboard");
+        cy.get('.navbar-vertical a[href$="/admin/email/log"]').should("exist");
+        cy.visit("/admin/email/log");
+        cy.get("#email-log-card .dt-search input").type(`${tag} failed`);
+        cy.get("#email-log-table tbody tr").should("have.length", 1);
+        cy.get(".breadcrumb").should("contain", "Email Log").and("not.contain", "Admin");
+        cy.get('.page-header a[href$="/admin/email"], .page-header a[href$="/admin/email/debug"]').should("not.exist");
+        cy.visit("/admin/system/access/history");
+        cy.location("pathname").should("match", /\/v2\/access-denied$/);
     });
 });

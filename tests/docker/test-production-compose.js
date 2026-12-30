@@ -32,14 +32,17 @@ fs.writeFileSync(path.join(directory, 'image.yaml'), [
     '  web:',
     `    image: ${JSON.stringify(image)}`,
     '    pull_policy: never',
+    '    environment: { CHURCHCRM_DISABLE_POSTHOG_TELEMETRY: "1" }',
     '    healthcheck:',
     '      test: ["CMD", "curl", "-sS", "-o", "/dev/null", "http://127.0.0.1:8080/setup/"]',
     '  scheduler:',
     `    image: ${JSON.stringify(image)}`,
     '    pull_policy: never',
+    '    environment: { CHURCHCRM_DISABLE_POSTHOG_TELEMETRY: "1" }',
     '',
 ].join('\n'));
 fs.writeFileSync(path.join(directory, '.env'), [
+    'CHURCHCRM_VERSION=0.0.0',
     'CHURCHCRM_DB_NAME=churchcrm',
     'CHURCHCRM_DB_USER=churchcrm',
     'CHURCHCRM_DB_PASSWORD=compose-check-app',

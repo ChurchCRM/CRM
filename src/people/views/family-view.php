@@ -452,7 +452,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
 
         // Helper: standard member table (Key People / Other)
         function renderMemberTable(array $members, string $label, string $icon, string $color, bool $canSendEmail = false, array $portalStatuses = []): void {
-            if (empty($members)) { return; } ?>
+            if ($members === []) { return; } ?>
             <div class="mb-1">
                 <?php renderSectionHeader($label, $icon, $color, count($members)); ?>
                 <div class="table-clip-x">
@@ -493,7 +493,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
 
         // Helper: children table (no Role column, adds Sunday School column if enabled)
         function renderChildrenTable(array $members, string $label, string $icon, string $color, bool $canSendEmail = false, array $portalStatuses = []): void {
-            if (empty($members)) { return; }
+            if ($members === []) { return; }
 
             $ssEnabled = SystemConfig::getBooleanValue('bEnabledSundaySchool');
 
@@ -502,7 +502,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
             if ($ssEnabled) {
                 try {
                     $childIds = array_map(fn($p) => $p->getId(), $members);
-                    if (!empty($childIds)) {
+                    if ($childIds !== []) {
                         $groups = GroupQuery::create()
                             ->filterByType(4) // Sunday School type
                             ->usePerson2group2roleP2g2rQuery()
@@ -591,7 +591,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
                 <h3 class="card-title m-0"><i class="fa-solid fa-people-roof me-1"></i> <?= gettext("Family Members") ?></h3>
                 <span class="badge bg-primary-lt text-primary ms-2"><?= $livingMemberCount ?></span>
                 <?php if (AuthenticationManager::getCurrentUser()->isAddRecordsEnabled()) { ?>
-                <a class="btn btn-sm btn-outline-primary ms-auto" href="<?= SystemURLs::getRootPath() ?>/people/person/new?familyId=<?= $family->getId() ?>">
+                <a class="btn btn-sm btn-outline-primary ms-auto" href="<?= SystemURLs::getRootPath() ?>/people/person/wizard?familyId=<?= $family->getId() ?>">
                     <i class="fa-solid fa-user-plus me-1"></i><?= gettext('Add Member') ?>
                 </a>
                 <?php } ?>

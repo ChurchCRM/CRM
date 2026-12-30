@@ -56,7 +56,7 @@ $_eventRowId = (int) $event['id'];
               $countParts[] = '<span class="text-body-secondary small">' . InputUtils::escapeHTML($count['name']) . '</span> ' . $count['count'];
           }
       }
-      echo !empty($countParts) ? implode('<br>', $countParts) : '<span class="text-body-secondary">—</span>';
+      echo $countParts !== [] ? implode('<br>', $countParts) : '<span class="text-body-secondary">—</span>';
       ?>
     <?php endif; ?>
   </td>

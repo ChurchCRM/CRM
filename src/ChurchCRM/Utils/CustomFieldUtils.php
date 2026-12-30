@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Utils;
 
+use ChurchCRM\Bootstrapper;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
@@ -349,7 +350,7 @@ class CustomFieldUtils
         switch ($type) {
             case 2:
                 $data = trim((string) $data);
-                if (strlen($data) > 0) {
+                if ($data !== '') {
                     $dateString = DateTimeUtils::parseAndValidate($data);
                     if ($dateString === false) {
                         $aErrors[$col_Name] = gettext('Not a valid date');
@@ -449,6 +450,30 @@ class CustomFieldUtils
     }
 
     /**
+     * How the create wizards show dates and money on their review step and check money input.
+     *
+     * @return array{date: string, currencySymbol: string, currencyPosition: string, currencyThousandsSeparator: string, currencyDecimalSeparator: string, thousandsSeparator: string, decimalPoint: string, moneyGrouping: int[]}
+     */
+    public static function wizardFormats(): array
+    {
+        $moneyLocale = is_array($GLOBALS['aLocaleInfo'] ?? null) ? $GLOBALS['aLocaleInfo'] : [];
+
+        return [
+            'date' => DateTimeUtils::datePickerFormat(),
+            'dateLocale' => str_replace('_', '-', Bootstrapper::churchLocale()),
+            'currencySymbol' => (string) SystemConfig::getValue('sCurrencySymbol'),
+            'currencyPosition' => (string) SystemConfig::getValue('sCurrencyPosition'),
+            // Display separators come from the currency settings, as in CurrencyFormatter.
+            'currencyThousandsSeparator' => (string) SystemConfig::getValue('sThousandsSeparator'),
+            'currencyDecimalSeparator' => (string) SystemConfig::getValue('sDecimalSeparator'),
+            // Save parses money with localeconv (parseMoney()), not the currency display separators.
+            'thousandsSeparator' => (string) ($moneyLocale['mon_thousands_sep'] ?? ''),
+            'decimalPoint' => (string) ($moneyLocale['mon_decimal_point'] ?? '.'),
+            'moneyGrouping' => $moneyLocale['mon_grouping'] ?? [],
+        ];
+    }
+
+    /**
      * Plain-text form input for a custom field: tags stripped, whitespace trimmed, no SQL escaping.
      * CustomFieldService writes the values through Propel.
      */
@@ -495,7 +520,7 @@ class CustomFieldUtils
             case 6:
             case 10:
             case 11:
-                return strlen($data) > 0 ? $data : null;
+                return $data !== '' ? $data : null;
 
             default:
                 return $data;

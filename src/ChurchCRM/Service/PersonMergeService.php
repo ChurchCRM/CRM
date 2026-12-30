@@ -10,10 +10,12 @@ use ChurchCRM\model\ChurchCRM\EmailLogQuery;
 use ChurchCRM\model\ChurchCRM\EventAttendQuery;
 use ChurchCRM\model\ChurchCRM\EventQuery;
 use ChurchCRM\model\ChurchCRM\FamilyEmailMoveQuery;
+use ChurchCRM\model\ChurchCRM\FamilyImportantDateQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\FinanceAuditQuery;
 use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
+use ChurchCRM\model\ChurchCRM\LifecycleRecordQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\LoginAsPersonSessionQuery;
 use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
@@ -466,6 +468,12 @@ final class PersonMergeService
         if ($ownerReason !== null) {
             $blockers[] = $ownerReason;
         }
+        // Authorship moves with the merge, so the kept login would read private notes the duplicate wrote.
+        if ($winnerUser !== null && !$actor?->canReadPrivateNotes()
+            && NoteQuery::create()->filterByEnteredBy((int) $duplicate->getId())->filterByPrivate(0, Criteria::NOT_EQUAL)->exists($con)
+        ) {
+            $blockers[] = gettext("The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.");
+        }
         if ($winnerUser !== null && $duplicateUser !== null) {
             if ($duplicateUser->getIsOwner() && !$winnerUser->getIsOwner()) {
                 $blockers[] = gettext("The duplicate's login is the owner of this install, and the kept record's login is not. Keep the owner's record instead.");
@@ -501,13 +509,7 @@ final class PersonMergeService
             $blockers[] = gettext("The duplicate is the only member of a family with pledges or payments. Merge the two families first, so that giving is not left on a family with no members.");
         }
 
-        $winnerTypes = PersonImportantDateQuery::create()->filterByPersonId($winner->getId())->select(['TypeId'])->find($con)->getData();
-        if ($winnerTypes !== [] && PersonImportantDateQuery::create()
-            ->filterByPersonId($duplicate->getId())
-            ->filterByTypeId($winnerTypes)
-            ->useTypeQuery()->filterByAllowMultiple(false)->endUse()
-            ->exists($con)
-        ) {
+        if ((new ImportantDateService())->mergeHasConflictingDates($winner, $duplicate, $con)) {
             $blockers[] = gettext('Both records have an important date of the same single-date type. Resolve the dates before merging.');
         }
 
@@ -617,6 +619,7 @@ final class PersonMergeService
                 + $count(PaddleNumQuery::create()->filterByPnPerId($id)),
             gettext('Event contacts') => $count(EventQuery::create()->filterByPrimaryContactPersonId($id)->_or()->filterBySecondaryContactPersonId($id)),
             gettext('Email History') => $count(EmailLogQuery::create()->filterByPerId($id)),
+            gettext('Church register entries') => $count(LifecycleRecordQuery::create()->filterByPersonId($id)->_or()->filterByPartnerPersonId($id)->_or()->filterByOfficiantPersonId($id)),
             self::financeChangesLabel() => $count(FinanceAuditQuery::create()->filterByActorPerId($id)),
             self::receiptActionsLabel() => CanadianDonationReceiptService::actorCount($id, $con),
             gettext('Properties') => $count(RecordPropertyQuery::create()->filterByRecordId($id)->usePropertyQuery()->filterByProClass('p')->endUse()),
@@ -651,7 +654,7 @@ final class PersonMergeService
             if ($winnerProperty === null || $duplicateValue === '' || $duplicateValue === trim((string) $winnerProperty->getPropertyValue())) {
                 continue;
             }
-            $conflicts[$propertyId] = [(string) gettext($duplicateProperty->getProperty($con)->getProName()), (string) $winnerProperty->getPropertyValue(), $duplicateValue];
+            $conflicts[$propertyId] = [gettext($duplicateProperty->getProperty($con)->getProName()), (string) $winnerProperty->getPropertyValue(), $duplicateValue];
         }
 
         return $conflicts;
@@ -830,6 +833,11 @@ final class PersonMergeService
         DonatedItemQuery::create()->filterByBuyerId($duplicateId)->update(['BuyerId' => $winnerId], $con);
         MultibuyQuery::create()->filterByMbPerId($duplicateId)->update(['MbPerId' => $winnerId], $con);
         PaddleNumQuery::create()->filterByPnPerId($duplicateId)->update(['PnPerId' => $winnerId], $con);
+
+        LifecycleRecordQuery::create()->filterByPersonId($duplicateId)->update(['PersonId' => $winnerId], $con);
+        LifecycleRecordQuery::create()->filterByPartnerPersonId($duplicateId)->update(['PartnerPersonId' => $winnerId], $con);
+        LifecycleRecordQuery::create()->filterByOfficiantPersonId($duplicateId)->update(['OfficiantPersonId' => $winnerId], $con);
+        LifecycleRecordQuery::create()->filterByPersonId($winnerId)->filterByPartnerPersonId($winnerId)->update(['PartnerPersonId' => null], $con);
     }
 
     private function moveVolunteering(int $winnerId, int $duplicateId, ConnectionInterface $con): void
@@ -981,9 +989,12 @@ final class PersonMergeService
     private function repointActors(int $winnerId, int $duplicateId, ConnectionInterface $con): void
     {
         $actorColumns = [
+            [PersonImportantDateQuery::class, ['EnteredBy', 'EditedBy']],
+            [FamilyImportantDateQuery::class, ['EnteredBy', 'EditedBy']],
             [PersonQuery::class, ['EnteredBy', 'EditedBy']],
             [FamilyQuery::class, ['EnteredBy', 'EditedBy']],
             [NoteQuery::class, ['EnteredBy', 'EditedBy']],
+            [LifecycleRecordQuery::class, ['EnteredBy', 'EditedBy']],
             [PledgeQuery::class, ['EditedBy']],
             [DepositQuery::class, ['Enteredby']],
             [DonatedItemQuery::class, ['Enteredby']],

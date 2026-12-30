@@ -1,99 +1,54 @@
 {
-  "A random ID for this installation": [
-    "src/admin/views/debug.php:538"
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:762"
   ],
-  "Anonymous usage data": [
-    "src/admin/views/debug.php:513"
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:772"
   ],
-  "Approved plugins you have installed, and how many others": [
-    "src/admin/views/debug.php:543"
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:767"
   ],
-  "Choose which translations and regions to support": [
-    "src/admin/views/debug.php:540"
+  "Anonymous, in the CSV, to confirm: %d": [
+    "src/finance/views/reports/year-end.php:31"
   ],
-  "ChurchCRM sends the project one small report a day, plus a note when an install, an upgrade or an error happens. It is about the software, never your people, your giving or your church.": [
-    "src/ChurchCRM/dto/SystemConfig.php:380",
-    "src/admin/views/debug.php:520"
+  "Edit the member roles of groups": [
+    "src/ChurchCRM/Authorization/PermissionRegistry.php:94"
   ],
-  "ChurchCRM tells the project which version you run, your language and country, and about errors, under a random ID.": [
-    "src/setup/templates/setup-steps.php:246"
+  "Edits the member roles of every group in the Group Member Roles Editor.": [
+    "src/ChurchCRM/Service/UserRoleService.php:348"
   ],
-  "ChurchCRM version, and the previous one after an upgrade": [
-    "src/admin/views/debug.php:539"
+  "Group Member Roles": [
+    "src/ChurchCRM/Config/Menu/Menu.php:154"
   ],
-  "Count how many churches use ChurchCRM": [
-    "src/admin/views/debug.php:538"
+  "Groups: Member Roles": [
+    "src/ChurchCRM/Service/UserRoleService.php:348"
   ],
-  "Country, language and time zone": [
-    "src/admin/views/debug.php:540"
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": [
+    "src/admin/views/upgrade.php:21"
   ],
-  "Decide what to improve first": [
-    "src/admin/views/debug.php:547"
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": [
+    "webpack/demo-import.js:36"
   ],
-  "Donors, giving or other financial data": [
-    "src/admin/views/debug.php:557"
+  "Restore Undone": [
+    "src/external/routes/system.php:74",
+    "src/external/templates/system-db-update.php:37"
   ],
-  "Errors: what kind, where in the ChurchCRM code, and which system checks or release files failed": [
-    "src/admin/views/debug.php:545"
+  "Sign in as %s": [
+    "src/Include/themes/default/templates/login/request.html.twig:74"
   ],
-  "Find where setup and upgrades get stuck": [
-    "src/admin/views/debug.php:544"
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": [
+    "src/external/templates/system-db-update.php:39"
   ],
-  "Fix problems for every church": [
-    "src/admin/views/debug.php:545"
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": [
+    "src/external/templates/system-db-update.php:40"
   ],
-  "It never sends your people, donors, giving or church details. You can see everything it shares in Admin → Debug.": [
-    "src/setup/templates/setup-steps.php:246"
+  "This site has sample data. Explore the Member Portal as one of these demo members.": [
+    "src/Include/themes/default/templates/login/request.html.twig:71"
   ],
-  "Keep popular plugins working": [
-    "src/admin/views/debug.php:543"
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": [
+    "webpack/demo-import.js:37"
   ],
-  "Make ChurchCRM work well for churches of every size": [
-    "src/admin/views/debug.php:542"
-  ],
-  "Only if you turn it on": [
-    "src/admin/views/debug.php:547"
-  ],
-  "Optional. Shows us which parts of ChurchCRM to improve first.": [
-    "src/admin/views/debug.php:526"
-  ],
-  "Pages a user was not allowed to open, and the permission they need": [
-    "src/admin/views/debug.php:546"
-  ],
-  "Pages used, such as Groups or Events": [
-    "src/admin/views/debug.php:547"
-  ],
-  "People, family or group records": [
-    "src/admin/views/debug.php:556"
-  ],
-  "See which versions are in use": [
-    "src/admin/views/debug.php:539"
-  ],
-  "Server basics: PHP, database, operating system, memory limit and how ChurchCRM was installed": [
-    "src/admin/views/debug.php:541"
-  ],
-  "Setup and upgrade steps, and whether the update notice was opened": [
-    "src/admin/views/debug.php:544"
-  ],
-  "Size as a range, never an exact number: people, families, and accounts that signed in during the last 30 days": [
-    "src/admin/views/debug.php:542"
-  ],
-  "Support the servers churches really use": [
-    "src/admin/views/debug.php:541"
-  ],
-  "The reports go to PostHog, a service in the United States that is told not to keep IP addresses. Test installations send nothing.": [
-    "src/admin/views/debug.php:562"
-  ],
-  "The text of notes, emails, searches or files": [
-    "src/admin/views/debug.php:559"
-  ],
-  "User names, emails or passwords": [
-    "src/admin/views/debug.php:555"
-  ],
-  "Write this sign-in down now. You use it once, then choose a new password before anything else. Keep the new password safe: a new installation cannot email you a reset link.": [
-    "src/setup/templates/setup-steps.php:264"
-  ],
-  "Your web address or server name": [
-    "src/admin/views/debug.php:558"
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": [
+    "src/admin/views/setup.php:84"
   ]
 }

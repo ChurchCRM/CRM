@@ -59,8 +59,9 @@ describe("Member chooses a contribution statement year", () => {
         cy.useHostTimeZone();
     });
 
+    // Amanda Black, head of family 20: the household statement stays with a head whatever the tabs.
     beforeEach(() => {
-        cy.signInAsMember(100);
+        cy.signInAsMember(99);
     });
 
     it("lists family years and prints the household gifts for a year that has them", () => {
@@ -130,10 +131,21 @@ describe("Member chooses a contribution statement year", () => {
         });
     });
 
+    it("offers no household statement to a spouse while the household grant is off with the tabs", () => {
+        cy.signInAsMember(100);
+        cy.visit("/portal/giving");
+        cy.get('[data-cy="no-statement"]').should("contain", "Contribution statements are issued to the head of household");
+        cy.get('[data-cy="household-statement"]').should("not.exist");
+        cy.request({ url: absoluteUrl("/portal/giving/statement?year=2018"), followRedirect: false }).then((response) => {
+            expect(response.status).to.equal(303);
+            expect(response.headers.location).to.match(/\/portal\/giving$/);
+        });
+    });
+
     it("offers no statement to a member who is not an adult of the household", () => {
         cy.signInAsMember(4);
         cy.visit("/portal/giving");
-        cy.get('[data-cy="no-statement"]').should("contain", "Contribution statements are issued to the adults of a household");
+        cy.get('[data-cy="no-statement"]').should("contain", "Contribution statements are issued to the head of household");
         cy.get('[data-cy="household-statement"]').should("not.exist");
         cy.get('[data-cy="history-statement"]').should("not.exist");
         cy.request({ url: absoluteUrl("/portal/giving/statement?year=2018"), followRedirect: false }).then((response) => {
@@ -150,6 +162,7 @@ describe("Member downloads statements from the Giving tab while pledges are on",
     const fund = { name: `Statement Spec ${stamp}` };
     const thisYear = () => cy.get("#history-year option:selected").invoke("val");
     let today;
+    let spouseGrant;
     const thisYearPage = () => `/portal/giving?year=${today.slice(0, 4)}`;
 
     const recordPayment = (giver, amount) =>
@@ -187,6 +200,9 @@ describe("Member downloads statements from the Giving tab while pledges are on",
     });
 
     after(() => {
+        if (spouseGrant) {
+            cy.makePrivateAdminAPICall("POST", `/admin/api/person/100/sign-in/grants/${spouseGrant}/remove`, null, [200, 404]);
+        }
         savePersonEditor(4, { Family: 1, FamilyRole: 4 }).its("status").should("eq", 302);
         createdKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404]));
         cy.then(() => cy.makePrivateAdminAPICall("DELETE", `/finance/api/funds/${fund.id}`, null, [200, 404]));
@@ -213,18 +229,43 @@ describe("Member downloads statements from the Giving tab while pledges are on",
         cy.get('[data-cy="household-statement"]').should("not.exist");
     });
 
-    it("gives a spouse the household statement and a summary of the gifts credited to her", () => {
+    it("gives a spouse without the household grant only the gifts credited to her", () => {
         cy.signInAsMember(100);
         cy.visit(thisYearPage());
-        cy.get('[data-cy="household-statement"]').should("contain", "Household statement");
-        cy.get('[data-cy="history-statement"]').should("contain", "My gifts");
+        cy.get('[data-cy="household-statement"]').should("not.exist");
+        cy.get('[data-cy="history-statement"]').should("contain", "Download statement");
         pdfLines('[data-cy="history-statement"]').then((lines) => {
             const title = isCurrentYearInProgress(today) ? "Year-to-date giving summary as of" : "Giving summary (not a tax statement)";
             expect(lines.join(" ")).to.contain(title);
             expect(lines.join(" ")).to.contain("15.00");
         });
+        // The household's 2018 gifts ($ 775.00) are not hers.
+        statementAt(2018).then((lines) => {
+            expect(lines).to.include("No contributions were recorded for this period.");
+            expect(lines.join(" ")).not.to.contain("775.00");
+        });
+    });
+
+    it("gives a spouse the household statement once an administrator grants it", () => {
+        cy.makePrivateAdminAPICall("POST", "/admin/api/person/100/sign-in/grants", {
+            capability: "portal.giving.household",
+            scopeId: 20,
+            endsOn: "2099-01-01",
+            reason: `household statement ${stamp}`,
+        }, 201).then(({ body }) => {
+            spouseGrant = body.grantId;
+        });
+        cy.signInAsMember(100);
+        cy.visit(thisYearPage());
+        cy.get('[data-cy="household-statement"]').should("contain", "Household statement");
+        // With the grant her gifts are the household's, so, as for a head, there is no second PDF.
+        cy.get('[data-cy="history-statement"]').should("not.exist");
         statementLines(2018).then((lines) => {
             expect(householdName(lines), "household name").to.equal("Black");
+        });
+        cy.then(() => cy.makePrivateAdminAPICall("POST", `/admin/api/person/100/sign-in/grants/${spouseGrant}/remove`, null, 200));
+        cy.then(() => {
+            spouseGrant = undefined;
         });
     });
 
@@ -241,10 +282,10 @@ describe("Member downloads statements from the Giving tab while pledges are on",
         cy.setSystemConfig("sGivingStatementMode", "household");
     });
 
-    it("keeps the household statement for a household adult while Finance is off", () => {
+    it("keeps the household statement for a head of household while Finance is off", () => {
         cy.getSystemConfig("bEnabledFinance").then((finance) => {
             cy.setSystemConfig("bEnabledFinance", "0");
-            cy.signInAsMember(100);
+            cy.signInAsMember(99);
             cy.visit("/portal/giving");
             cy.get(".portal-tabs").should("not.exist");
             cy.get('[data-cy="history-statement"]').should("not.exist");
@@ -348,9 +389,9 @@ describe("A church theme that overrides My Giving with the 7.8 template keeps th
     });
 
     ["0", "1"].forEach((showGiving) => {
-        it(`offers a household adult the statement form and labels the years with Show giving ${showGiving === "1" ? "on" : "off"}`, () => {
+        it(`offers a head of household the statement form and labels the years with Show giving ${showGiving === "1" ? "on" : "off"}`, () => {
             cy.setSystemConfig("bPortalShowGiving", showGiving);
-            cy.signInAsMember(100);
+            cy.signInAsMember(99);
             cy.visit("/portal/giving");
             cy.get("#portal-giving").should("contain", "This is the household statement");
             cy.get('#portal-giving form[action$="/portal/giving/statement"] button[type="submit"]').should("be.visible");

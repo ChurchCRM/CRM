@@ -1,7 +1,7 @@
 # Feature lifecycle
 
 > **TL;DR / BLUF**
-> Every piece of ChurchCRM work moves through the same stages — intake, discovery, an RFC gate when a consequential decision is open, decision, decomposition, readiness, claiming, implementation, and a shipped / deferred / declined outcome. Four states are kept distinct: **approved design**, **community feedback received**, **implementation-ready**, and **scheduled**. Only a maintainer schedules, and only a milestone means scheduled.
+> Every piece of ChurchCRM work moves through the same stages — intake, discovery, an RFC gate when a consequential decision is open, decision, decomposition, readiness, claiming, implementation, and a shipped / deferred / declined outcome. Five states are kept distinct: **approved design**, **community feedback received**, **implementation-ready**, **scheduled**, and **building**. Only a maintainer schedules, and only a milestone means scheduled.
 
 **Use this page for the lifecycle itself.** Issue readiness rules live in [Issue readiness and contributor handoff](./issue-readiness.md); agent roles and boundaries live in the [AI operating model](./ai-operating-model.md); the decisions this lifecycle runs on are [RFC 0001](../decisions/0001-issue-quality-and-contributor-readiness.md) (issue quality and readiness) and [RFC 0003](../decisions/0003-rfc-community-prioritization.md) (community feedback with GitHub Discussions, tracked from #10543). Where a rule already lives in one of those documents, this guide links to it instead of restating it.
 
@@ -17,10 +17,10 @@ Each stage names its owner and its exit test.
 6. **Decomposition** — *Owner: maintainer.* Implementation work is filed as an epic with native sub-issues, one per vertical end-to-end outcome. An issue carrying 3+ distinct tasks is split before it is worked (#10110 → #11457 + #11458; #11226 → #11455 once its first half shipped). Sequenced work names its keystone: in the Sortable epic (#11277–#11285), the consumer slices became ready only after the base helper #11278 landed. Exit: every outcome has its own issue.
 7. **Readiness and good-first-issue certification** — *Owner: maintainer.* Per RFC 0001 as operationalized in the [readiness guide](./issue-readiness.md), including the two checks adopted Nov 13, 2026: **one task** and **spec'd enough to start cold**. A one-line wish is written up by a maintainer *before* it gets the label, not after. Certification is a maintainer act. Exit: the issue passes the readiness checks.
 8. **Claiming** — *Owner: contributor.* Work is claimed visibly: assignment plus an early draft PR. Assignment staleness: no PR after one week earns a check-in comment; no reply in three days and the issue returns to the pool. Maintainer assignments are exempt. Exit: a draft PR exists.
-9. **Implementation** — *Owner: contributor.* Focused PRs, one outcome per PR (the RFC 0001 PR-scope rule), merged by a maintainer. Exit: the PR is merged.
+9. **Implementation** — *Owner: contributor.* Focused PRs, one outcome per PR (the RFC 0001 PR-scope rule), merged by a maintainer. Where there is an RFC, its status reads **Building** from the first implementation PR, in the RFC and on the [status page](../decisions/README.md) ([RFC 0003](../decisions/0003-rfc-community-prioritization.md#lifecycle)). Exit: the PR is merged.
 10. **Shipped / deferred / declined** — *Owner: maintainer.* Shipped work links to the real release: the milestone closes when its release ships, and the release-reporter notification posts the release link back on the reporter's issue. Deferred and declined items close with the reason and a pointer, never silently.
 
-## The four states, kept distinct
+## The five states, kept distinct
 
 | State | Test |
 |---|---|
@@ -28,6 +28,7 @@ Each stage names its owner and its exit test.
 | **Community feedback received** | A linked Feature Proposal Discussion exists and its feedback is summarized on the canonical issue. |
 | **Implementation-ready** | The issue passes the readiness checks: settled design, one task, spec'd enough to start cold, an existing test pattern, an owner available. |
 | **Scheduled** | A maintainer has put it on a release milestone. Nothing else — not acceptance, not enthusiasm, not an assignee — means scheduled. |
+| **Building** | An implementation PR is open or merged, and the release has not shipped. |
 
 ## RFC, epic, or ordinary issue
 

@@ -2,13 +2,17 @@
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\Exceptions\CreateRefusedException;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Service\HeaderBadgeService;
+use ChurchCRM\Service\PersonCreateService;
 use ChurchCRM\Service\PersonService;
+use ChurchCRM\Slim\Middleware\CSRFMiddleware;
+use ChurchCRM\Slim\Middleware\Request\Auth\AddRecordsRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\EditRecordsRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\EmailRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
@@ -22,6 +26,9 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Routing\RouteCollectorProxy;
 
 $app->group('/persons', function (RouteCollectorProxy $group): void {
+    $group->post('', 'createPersonAPI')
+        ->add(new CSRFMiddleware('person_wizard'))
+        ->add(AddRecordsRoleAuthMiddleware::class);
     $group->get('/roles', 'getAllRolesAPI');
     $group->get('/roles/', 'getAllRolesAPI');
     $group->get('/duplicate/emails', 'getEmailDupesAPI')->add(new EditRecordsRoleAuthMiddleware());
@@ -205,7 +212,7 @@ $app->group('/persons', function (RouteCollectorProxy $group): void {
         $con->beginTransaction();
         try {
             $approved = 0;
-            if ($familyIds) {
+            if ($familyIds !== []) {
                 $pendingFamilyIds = FamilyQuery::create()
                     ->filterById($familyIds, Criteria::IN)
                     ->filterByEnteredBy(Person::SELF_REGISTER)
@@ -218,7 +225,7 @@ $app->group('/persons', function (RouteCollectorProxy $group): void {
                     PersonQuery::create()->filterByFamId($pendingFamilyIds, Criteria::IN)->update(['NeedsReview' => false], $con);
                 }
             }
-            if ($personIds) {
+            if ($personIds !== []) {
                 $approved += PersonService::selfRegisteredPersonQuery()
                     ->filterById($personIds, Criteria::IN)
                     ->filterByNeedsReview(true)
@@ -299,7 +306,7 @@ function getEmailDupesAPI(Request $request, Response $response, array $args): Re
         ->groupBy('EmailKey')
         ->having('Sharers > ?', 1, \PDO::PARAM_INT)
         ->orderBy('FirstId')
-        ->select(['EmailKey', 'Ids'])
+        ->select(['EmailKey', 'Ids', 'FirstId', 'Sharers'])
         ->find();
 
     $idsByEmail = [];
@@ -606,3 +613,73 @@ $app->get('/people/emails', function (Request $request, Response $response): Res
         return SlimUtils::renderErrorJSON($response, gettext('Failed to retrieve email addresses'), [], 500, $e, $request);
     }
 })->add(EmailRoleAuthMiddleware::class);
+
+/**
+ * @OA\Post(
+ *     path="/persons",
+ *     operationId="createPerson",
+ *     summary="Create a person with their family link, classification, groups and custom fields",
+ *     description="Used by the guided Add Person wizard. Everything is saved in one transaction; nothing is saved when any part is invalid. Group assignments need Manage Groups.",
+ *     tags={"People"},
+ *     security={{"ApiKeyAuth":{}}},
+ *     @OA\RequestBody(required=true,
+ *         @OA\JsonContent(
+ *             required={"person"},
+ *             @OA\Property(property="person", type="object",
+ *                 @OA\Property(property="firstName", type="string", example="Pat"),
+ *                 @OA\Property(property="middleName", type="string"),
+ *                 @OA\Property(property="lastName", type="string", description="Defaults to the family name when a family is chosen"),
+ *                 @OA\Property(property="suffix", type="string"),
+ *                 @OA\Property(property="gender", type="integer", enum={0,1,2}),
+ *                 @OA\Property(property="birthDate", type="string", format="date"),
+ *                 @OA\Property(property="hideAge", type="boolean"),
+ *                 @OA\Property(property="email", type="string"),
+ *                 @OA\Property(property="cellPhone", type="string"),
+ *                 @OA\Property(property="homePhone", type="string"),
+ *                 @OA\Property(property="familyId", type="integer", description="An existing family, or 0 for none"),
+ *                 @OA\Property(property="roleId", type="integer", description="Family role; ignored without a family"),
+ *                 @OA\Property(property="classificationId", type="integer"),
+ *                 @OA\Property(property="gradeId", type="integer", nullable=true),
+ *                 @OA\Property(property="groups", type="array", @OA\Items(type="object",
+ *                     @OA\Property(property="groupId", type="integer"),
+ *                     @OA\Property(property="roleId", type="integer", description="Omit or 0 for the default role"),
+ *                     @OA\Property(property="roleName", type="string", description="The role name shown to the user; refused if roleId now names another role")
+ *                 ))
+ *             ),
+ *             @OA\Property(property="customFields", type="object")
+ *         )
+ *     ),
+ *     @OA\Response(response=201, description="Person created",
+ *         @OA\JsonContent(@OA\Property(property="person", type="object",
+ *             @OA\Property(property="id", type="integer"),
+ *             @OA\Property(property="url", type="string")
+ *         ))
+ *     ),
+ *     @OA\Response(response=400, description="Validation errors keyed by field path",
+ *         @OA\JsonContent(
+ *             @OA\Property(property="message", type="string"),
+ *             @OA\Property(property="errors", type="object")
+ *         )
+ *     ),
+ *     @OA\Response(response=403, description="Add Records permission or CSRF token missing")
+ * )
+ */
+function createPersonAPI(Request $request, Response $response, array $args): Response
+{
+    $input = (array) $request->getParsedBody();
+    $user = AuthenticationManager::getCurrentUser();
+    $service = new PersonCreateService();
+
+    $errors = $service->validate($input, $user);
+    if ($errors !== []) {
+        return SlimUtils::renderErrorJSON($response, gettext('Please correct the highlighted fields.'), ['errors' => $errors], 400);
+    }
+
+    try {
+        $person = $service->create($input, $user);
+    } catch (CreateRefusedException $e) {
+        return SlimUtils::renderErrorJSON($response, gettext('Please correct the highlighted fields.'), ['errors' => [$e->path => $e->getMessage()]], 400);
+    }
+
+    return SlimUtils::renderJSON($response, ['person' => ['id' => (int) $person->getId(), 'url' => $person->getViewURI()]], 201);
+}

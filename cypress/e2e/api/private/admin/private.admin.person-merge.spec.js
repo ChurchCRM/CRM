@@ -5,8 +5,10 @@ import { createPersonInEditor, savePersonEditor } from "../../../../support/pers
 import {
     cleanupMergeFixture,
     readMergeReferences,
+    readImportantDateActors,
     recordPaddleNumber,
     recordVolunteerRole,
+    setImportantDateActors,
 } from "../../../../support/person-merge-fixtures";
 
 const LAST_NAME = "Mergeapi";
@@ -33,6 +35,8 @@ describe("API — Merge a duplicate person into the record that is kept", () => 
     const ids = {};
     const families = [];
     const groupKeys = [];
+    const noteIds = [];
+    const dateTypeIds = [];
     let groupId;
 
     before(() => {
@@ -78,19 +82,48 @@ describe("API — Merge a duplicate person into the record that is kept", () => 
             .then((solo) => {
                 families.push(Number(solo.FamId));
                 return createPaymentForFamily(Number(solo.FamId), groupKeys);
+            })
+            .then(() => {
+                cy.makePrivateAdminAPICall("POST", `/api/person/${ids.duplicate}/register`, { typeId: 1, date: "2015-03-01", officiantId: ids.winner }, 201);
+                cy.makePrivateAdminAPICall("POST", `/api/person/${ids.solo}/register`, { typeId: 4, date: "2016-07-09", partnerId: ids.duplicate }, 201);
             });
     });
 
     after(() => {
+        [ids.winner, ids.solo].filter(Boolean).forEach((personId) =>
+            cy.makePrivateAdminAPICall("GET", `/api/person/${personId}/register`, null, 200).then(({ body }) =>
+                body.entries.forEach((entry) => cy.makePrivateAdminAPICall("DELETE", `/api/person/${personId}/register/${entry.id}`, null, [200, 404])),
+            ),
+        );
+        cy.then(() => cy.cleanupNotes(noteIds));
         groupKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${key}`, null, [200, 404]));
         cy.then(() => cleanupMergeFixture(Object.values(ids)));
         cy.then(() => groupId && cy.makePrivateAdminAPICall("DELETE", `/api/groups/${groupId}`, null, [200, 404]));
         cy.then(() => cy.cleanupFamilies(families));
+        cy.then(() => {
+            for (const typeId of dateTypeIds) {
+                cy.makePrivateAdminAPICall("DELETE", `/admin/api/important-date-types/${typeId}`, null, [200, 404]);
+            }
+        });
     });
 
     it("refuses people who are not administrators and changes nothing", () => {
         cy.makePrivateNoPermAPICall("POST", "/admin/api/person-merge", { winnerId: ids.winner, duplicateId: ids.duplicate }, 403);
         readPerson(ids.duplicate).its("Email").should("equal", `jordan.dup${suffix}@example.test`);
+    });
+
+    it("stops an administrator who cannot read private notes from merging their author into another login", () => {
+        const preview = "/admin/api/person-merge/preview?winner=96&duplicate=3";
+        const blocker = "The duplicate wrote private notes";
+        cy.makePrivateUserAPICall("POST", "/api/person/2/note", { text: "<p>Private</p>", private: true }, 201).then(({ body }) => {
+            noteIds.push(body.note.id);
+            cy.personaAPICall("core-administrator", "GET", preview, null, 200).its("body.blockers").then((blockers) => {
+                expect(blockers.join()).to.include(blocker);
+            });
+            cy.makePrivateAdminAPICall("GET", preview, null, 200).its("body.blockers").then((blockers) => {
+                expect(blockers.join()).to.not.include(blocker);
+            });
+        });
     });
 
     it("refuses to strand a family's giving on a family with no members", () => {
@@ -108,6 +141,27 @@ describe("API — Merge a duplicate person into the record that is kept", () => 
     });
 
     it("moves everything to the kept person, takes the picked values, removes the duplicate and records the merge", () => {
+        const date = { month: 4, day: 13, note: "Recorded by the duplicate" };
+        let personDate;
+        let familyDate;
+        const recordDate = (path, appliesTo, allowMultiple = false) => {
+            const name = `Merge audit ${appliesTo} ${suffix}`;
+            return cy.makePrivateAdminAPICall("POST", "/admin/api/important-date-types", { name, appliesTo, allowMultiple }, 201)
+                .then(({ body }) => {
+                    const typeId = body.types.find((type) => type.name === name).id;
+                    dateTypeIds.push(typeId);
+                    return cy.makePrivateAdminAPICall("POST", path, { ...date, typeId }, 201)
+                        .then(({ body: result }) => result.dates.find((item) => item.typeId === typeId));
+                });
+        };
+        const familyDates = `/api/family/${families[0]}/important-dates`;
+        const winnerDates = `/api/person/${ids.winner}/important-dates`;
+        recordDate(`/api/person/${ids.duplicate}/important-dates`, "person", true).then((recorded) => {
+            personDate = recorded;
+            return cy.makePrivateAdminAPICall("POST", winnerDates, { typeId: recorded.typeId, month: 5, day: 22 }, 201);
+        });
+        recordDate(familyDates, "family").then((recorded) => { familyDate = recorded; });
+        cy.then(() => setImportantDateActors(personDate.id, familyDate.id, ids.duplicate));
         previewMerge(ids.winner, ids.duplicate).then((plan) => {
             expect(plan.blockers).to.deep.equal([]);
             const conflict = plan.conflicts.find((row) => row.key === "person:Email");
@@ -118,6 +172,7 @@ describe("API — Merge a duplicate person into the record that is kept", () => 
             const listed = Object.fromEntries(plan.moves.map((kind) => [kind.label, kind.count]));
             expect(listed["Attendance and check-ins"]).to.equal(2);
             expect(listed["Volunteer assignments"]).to.equal(1);
+            expect(listed["Church register entries"]).to.equal(2);
 
             return cy.makePrivateAdminAPICall("POST", "/admin/api/person-merge", {
                 winnerId: ids.winner,
@@ -160,6 +215,24 @@ describe("API — Merge a duplicate person into the record that is kept", () => 
             expect(Number(members[0].RoleId), "picked role").to.equal(2);
         });
 
+        cy.makePrivateAdminAPICall("GET", `/api/person/${ids.winner}/register`, null, 200).its("body.entries").then((entries) => {
+            expect(entries.find((entry) => entry.typeId === 1)).to.include({ personId: ids.winner, officiantId: ids.winner });
+            expect(entries.find((entry) => entry.typeId === 4)).to.include({ personId: ids.solo, partnerId: ids.winner, asPartner: true });
+        });
+
+        cy.then(() => {
+            readImportantDateActors(personDate.id, familyDate.id)
+                .should("deep.equal", [[ids.winner, ids.winner], [ids.winner, ids.winner]]);
+            const otherPerson = `/api/person/${ids.solo}/important-dates/${personDate.id}`;
+            cy.makePrivateAdminAPICall("PUT", otherPerson, { month: 1, day: 1 }, 404);
+            cy.makePrivateAdminAPICall("DELETE", otherPerson, null, 404);
+            cy.makePrivateAdminAPICall("GET", winnerDates).then(({ body }) => {
+                const recorded = body.dates.filter((item) => item.typeId === personDate.typeId);
+                expect(recorded).to.have.length(2);
+                expect(recorded.find((item) => item.id === personDate.id)).to.include(date);
+            });
+            cy.makePrivateAdminAPICall("PATCH", `/admin/api/important-date-types/${personDate.typeId}`, { allowMultiple: false }, 409);
+        });
         readMergeReferences(ids.winner).should("deep.equal", { assignments: 1, qualifications: 1, paddles: 2 });
         readMergeReferences(ids.duplicate).should("deep.equal", { assignments: 0, qualifications: 0, paddles: 0 });
 

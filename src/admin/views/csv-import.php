@@ -242,6 +242,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <div class="alert alert-warning" role="status" id="summary-unused-notice"></div>
         <h4><?= gettext('Values Not Imported') ?></h4>
         <p><?= gettext('For values that can only be imported when a family is created, edit the family record. For other values, review the reason before retrying the import.') ?></p>
+        <p id="summary-unused-shown" class="d-none"></p>
         <div class="table-responsive">
             <table class="table table-sm mb-0">
                 <thead>
@@ -396,6 +397,24 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <tbody id="preview-roster-groups"></tbody>
             </table>
         </div>
+        <div id="preview-roster-rows-section" class="d-none mt-3">
+            <h4><?= gettext('Roster Rows') ?></h4>
+            <p class="text-body-secondary small"><?= gettext('Review each matched person, group, and role. Change a person to override an automatic match before importing.') ?></p>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col"><?= gettext('CSV Row') ?></th>
+                            <th scope="col"><?= gettext('Person') ?></th>
+                            <th scope="col"><?= gettext('Group') ?></th>
+                            <th scope="col"><?= gettext('Role') ?></th>
+                            <th scope="col"><?= gettext('Status') ?></th>
+                        </tr>
+                    </thead>
+                    <tbody id="preview-roster-rows"></tbody>
+                </table>
+            </div>
+        </div>
         <?php else: ?>
         <div id="duplicate-review" class="d-none mb-3">
             <h4 id="duplicate-review-title" tabindex="-1"><?= gettext('Likely Duplicates') ?></h4>
@@ -446,6 +465,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         </div>
         <?php endif; ?>
         <p class="d-none mb-0" id="preview-unresolved-groups"></p>
+        <ul class="d-none mt-2 mb-0" id="preview-unresolved-group-details"></ul>
         <div id="preview-blocked-teachers" class="d-none mt-3">
             <h4><?= gettext('Teacher Rows Skipped') ?></h4>
             <p><?= gettext('The teachers of these classes are managed in Ministries. These rows add no membership.') ?></p>

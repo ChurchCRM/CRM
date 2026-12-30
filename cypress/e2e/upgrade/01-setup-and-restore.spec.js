@@ -32,6 +32,7 @@ import { storedGuid } from "../../support/photo-guid-fixtures";
  */
 
 const firstUpgradeVersions = { '2.10.4': '3.0.0', '5.17.0': '6.0.0' };
+const legacyMigrationData = 'cypress/fixtures/upgrade/fragments/legacy-migration-data.sql';
 
 describe('Upgrade via Restore', () => {
     let dbConfig = {
@@ -47,6 +48,7 @@ describe('Upgrade via Restore', () => {
 
     let upgradeSqlFile;
     let snapshotVersion;
+    const usesLegacyMigrationData = () => snapshotVersion === '2.10.4';
     let upgradeAdminUser = 'Admin';
     let upgradeAdminPass = 'changeme';
 
@@ -214,7 +216,7 @@ describe('Upgrade via Restore', () => {
             cy.get('#continue-to-login').should('be.visible').click();
             cy.location('pathname', { timeout: 10000 }).should('match', /\/session\/begin$/);
             cy.get('input[name=User]', { timeout: 10000 }).should('be.visible');
-            cy.get('.login-form-title h1').should('contain.text', 'Log in to your account');
+            cy.get('.login-form-title h1').should('contain.text', 'Sign in');
         });
 
         describe('Unfinished database setup', () => {
@@ -243,6 +245,17 @@ describe('Upgrade via Restore', () => {
                 cy.visit('/session/begin', { failOnStatusCode: false });
                 cy.contains('h1', 'Installation in progress').should('be.visible');
                 cy.get('[role="alert"]').should('contain.text', 'This page will continue on its own.');
+                cy.get('meta[http-equiv="refresh"]').should('have.attr', 'content', '5');
+                cy.get('[role="alert"]').should('not.contain.text', 'Still waiting?');
+
+                // Move the start of the wait back instead of waiting a real minute.
+                cy.getCookie('churchcrm_install_wait').then((cookie) => {
+                    cy.setCookie(cookie.name, String(Number(cookie.value) - 61), { path: cookie.path });
+                });
+                cy.reload();
+                cy.get('[role="alert"]')
+                    .should('contain.text', 'Still waiting?')
+                    .and('contain.text', 'database permissions');
                 cy.get('meta[http-equiv="refresh"]').should('have.attr', 'content', '5');
                 cy.then(restoreVersion);
                 cy.get('input[name=User]', { timeout: 15000 }).should('be.visible');
@@ -333,8 +346,23 @@ describe('Upgrade via Restore', () => {
                 photosBeforeUpgrade = files;
             });
 
-            // Upload the old SQL file
-            cy.get('#restoreFile').selectFile(upgradeSqlFile, { force: true });
+            cy.then(() => {
+                if (!usesLegacyMigrationData()) {
+                    return upgradeSqlFile;
+                }
+                return cy.readFile(upgradeSqlFile, null).then((snapshot) =>
+                    cy.readFile(legacyMigrationData, null).then((migrationData) => {
+                        const footer = snapshot.lastIndexOf('\n-- Dump completed');
+                        expect(footer, 'mysqldump footer').to.be.greaterThan(0);
+                        return {
+                            contents: Cypress.Buffer.concat([snapshot.subarray(0, footer), migrationData, snapshot.subarray(footer)]),
+                            fileName: 'churchcrm-2.10.4.sql',
+                        };
+                    }),
+                );
+            }).then((file) => {
+                cy.get('#restoreFile').selectFile(file, { force: true });
+            });
             cy.get('#fileInfo').should('be.visible');
 
             // Click restore
@@ -496,6 +524,19 @@ describe('Upgrade via Restore', () => {
             cy.contains('Admin Dashboard', { timeout: 15000 }).should('be.visible');
         });
 
+        // churchinfo-1.3.1.sql has one login. churchcrm-2.10.4.sql has four, and the upgrade turns the
+        // three self-service ones into members, so both end with the administrator alone.
+        it('makes the only login the Owner and moves the church to roles only', function () {
+            if (snapshotVersion && snapshotVersion !== '2.10.4') {
+                this.skip();
+            }
+            cy.request('/admin/api/system/config/sAuthorizationMode').its('body.value').should('eq', 'roles-only');
+            cy.visit('/admin/system/access');
+            cy.get('[data-cy="legacy-card"]').should('contain', 'Only roles grant access.');
+            cy.get('[data-cy="move-to-roles"]').should('not.exist');
+            cy.get('[data-cy="owner-card"]').should('contain', 'Change the Owner');
+        });
+
         it('should have a working people API', () => {
             cy.request({
                 method: 'GET',
@@ -565,28 +606,25 @@ describe('Upgrade via Restore', () => {
             cy.request('/admin/api/system/config/sDefaultCity').its('body.value').should('eq', 'Kansas City');
         });
 
-        // churchcrm-6.0.0.sql has a cash payment (row 35) under the key of the Diaz pledge.
         it('should give a payment that shared a pledge GroupKey its own key (#10725)', function () {
-            if (!upgradeSqlFile.includes('churchcrm-6.0.0')) {
+            if (!usesLegacyMigrationData() && snapshotVersion !== '6.0.0') {
                 this.skip();
             }
             const pledgeKey = 'cash|0|9|1|2019-09-19';
             cy.request(`/api/payments/pledges/${encodeURIComponent(pledgeKey)}`).then(({ body }) => {
                 expect(body.pledgeOrPayment).to.equal('Pledge');
-                expect(body.funds).to.have.length(2);
+                expect(body.funds.map((fund) => fund.id)).to.deep.equal([20, 21]);
             });
             cy.request(`/api/payments/pledges/${encodeURIComponent(`${pledgeKey}|35`)}`).then(({ body }) => {
                 expect(body.pledgeOrPayment).to.equal('Payment');
                 expect(body.depositId).to.equal(5);
                 expect(body.total).to.be.closeTo(25, 0.01);
+                expect(body.funds.map((fund) => fund.id)).to.deep.equal([35]);
             });
         });
 
-        // churchcrm-6.0.0.sql has three Volunteer Opportunities: Greeter (people 2 and 6, twice
-        // for person 2, and a person who no longer exists), the inactive Nursery (person 7) and
-        // one with no name.
         it('should turn the Volunteer Opportunities into positions and qualifications (#10606)', function () {
-            if (!upgradeSqlFile.includes('churchcrm-6.0.0')) {
+            if (!usesLegacyMigrationData() && snapshotVersion !== '6.0.0') {
                 this.skip();
             }
             cy.request('/api/ministries/ministries').then(({ body }) => {
@@ -604,6 +642,26 @@ describe('Upgrade via Restore', () => {
                         .its('body.qualifications')
                         .then((rows) => expect(rows.map((row) => Number(row.personId))).to.deep.equal([7]));
                 });
+            });
+        });
+
+        it('converts custom group properties to utf8mb4 and preserves the value', function () {
+            if (!usesLegacyMigrationData()) {
+                this.skip();
+            }
+            cy.dbQuery(`
+                SELECT c1 AS location, COLLATION(c1) AS columnCollation, TABLE_COLLATION AS tableCollation
+                FROM groupprop_9
+                JOIN information_schema.TABLES
+                  ON TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'groupprop_9'
+                WHERE per_ID = 2
+            `).then(({ rows, error }) => {
+                expect(error).to.be.null;
+                expect(rows).to.deep.equal([{
+                    location: 'Café',
+                    columnCollation: 'utf8mb4_unicode_ci',
+                    tableCollation: 'utf8mb4_unicode_ci',
+                }]);
             });
         });
 

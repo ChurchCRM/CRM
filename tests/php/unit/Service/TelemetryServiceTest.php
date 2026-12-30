@@ -22,6 +22,9 @@ Assert::false($acknowledgement->invoke(null, false, 0));
 $errorSanitizer = new ReflectionMethod(TelemetryService::class, 'sanitizeDatabaseError');
 Assert::same('Duplicate entry [redacted]', $errorSanitizer->invoke(null, "Duplicate entry 'private-value' for key 'member_email'"));
 Assert::same('Duplicate entry [redacted]', $errorSanitizer->invoke(null, "Duplicate entry 'O'Connor-212-555-0199' for key 'person.contact'"));
+$lookupFailure = new RuntimeException('SQLSTATE[HY000] [2002] failed', 0, new ErrorException('getaddrinfo for database failed'));
+Assert::same(2002, TelemetryService::databaseErrorCode($lookupFailure));
+Assert::same(0, TelemetryService::databaseErrorCode(new ErrorException('getaddrinfo for database failed')));
 $sqlFailure = new SQLImportException('INSERT INTO private_table VALUES (1)', 'Duplicate entry \'private-value\' for key \'member_email\'');
 Assert::same("Duplicate entry 'private-value' for key 'member_email'", $sqlFailure->getDatabaseError());
 

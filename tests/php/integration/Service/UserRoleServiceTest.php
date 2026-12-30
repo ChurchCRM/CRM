@@ -178,6 +178,8 @@ try {
     $db->exec('UPDATE user_usr SET usr_Notes = 1, usr_Finance = 1, usr_ManageMyMinistries = 1 WHERE usr_per_ID = 2');
     $db->exec("UPDATE userconfig_ucfg SET ucfg_permission = 'TRUE' WHERE ucfg_per_id = 2 AND ucfg_name = 'bAddEvent'");
     $db->exec('UPDATE user_usr SET usr_Admin = 1 WHERE usr_per_ID = 3');
+    Assert::false($user(2)->canExportPeople());
+    Assert::true($user(2)->canExportPeopleLists(), 'a login not yet moved to roles keeps CSV and print on lists');
     $answers = static fn (int $id): array => array_map(static fn (string $permission): bool => (new AuthorizationService())->can($user($id), $permission), PermissionRegistry::keys());
     foreach ([2 => ['pastor', 'finance-manager', 'ministries.manage-mine'], 3 => ['administrator', 'pastor', 'finance-manager']] as $id => $confirmed) {
         Assert::contains($id, $users->getLegacySwitchUserIds());
@@ -187,6 +189,7 @@ try {
         $lost = array_diff(array_keys(array_filter($before)), array_keys(array_filter($answers($id))));
         Assert::same($id === 3 ? ['notes.private.read'] : [], array_values(array_map(static fn (int $i): string => PermissionRegistry::keys()[$i], $lost)));
         Assert::same([], (new AuthorizationService())->legacySwitchRoleKeys($user($id)));
+        Assert::true($user($id)->canExportPeopleLists(), 'Pastor and Church Administrator include export');
         Assert::false((new AuthorizationService())->reliesOnLegacyPermissions($user($id)));
         Assert::false(in_array($id, $users->getLegacySwitchUserIds(), true));
     }
@@ -206,11 +209,20 @@ try {
     Assert::contains('communication.log.read', $keys(['administrator']));
     Assert::false(in_array('export.people', $keys(['notes']), true));
     Assert::false(in_array('communication.log.read', $keys(['email']), true));
+    Assert::contains('communication.log.read', $keys(['email.log']));
     foreach ([['administrator'], ['administrator', 'notes']] as $roles) {
         Assert::false(in_array('notes.private.read', $keys($roles), true), 'administrators do not read private notes');
         Assert::false(in_array('finance.reports.read', $keys($roles), true), 'administrators do not see giving');
     }
+    foreach (['office-staff', 'pastor', 'people.export'] as $role) {
+        Assert::contains('export.people', $keys([$role]), $role);
+    }
     Assert::contains('notes.private.read', $keys(['legacy-administrator']));
+    // #13818: the Group Member Roles Editor is its own access area, given to the office, the pastor and administrators.
+    foreach (['office-staff', 'pastor', 'administrator', 'legacy-administrator', 'groups.roles'] as $role) {
+        Assert::contains('groups.roles.manage', $keys([$role]), $role);
+    }
+    Assert::false(in_array('groups.roles.manage', $keys(['groups.manage']), true), 'Groups: Manage keeps exactly what it had');
     Assert::false(in_array('notes.private.read', $keys(['notes']), true));
 
     // A role the church defines: what it grants follows its areas, whatever the editor holds.
@@ -222,6 +234,7 @@ try {
     $can = static fn (string $permission): bool => (new AuthorizationService())->can($user(2), $permission, false);
     Assert::true($can('groups.manage'));
     Assert::false($can('people.create'));
+    Assert::false($user(2)->canExportPeopleLists(), 'once on roles, only export.people opens it');
     $refused = static fn (callable $change, string $message) => Assert::exception($change, RuntimeException::class, $message);
     $refused(static fn () => $editor->save($user(1), null, 'office', ['notes']), 'Another role already has this name.');
     $refused(static fn () => $editor->save($user(1), null, 'owner', ['notes']), 'Another role already has this name.');

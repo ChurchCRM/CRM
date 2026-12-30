@@ -7,6 +7,7 @@ use ChurchCRM\model\ChurchCRM\EventAttendQuery;
 use ChurchCRM\model\ChurchCRM\DonatedItemQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\FinanceAuditQuery;
+use ChurchCRM\model\ChurchCRM\LifecycleRecordQuery;
 use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\MultibuyQuery;
 use ChurchCRM\model\ChurchCRM\PaddleNumQuery;
@@ -72,6 +73,10 @@ final class PersonDeletionService
             || self::hasSubstantiveNotes(NoteQuery::create()->filterByEditedBy($personId), $connection)
         ) {
             $categories[] = gettext('notes');
+        }
+
+        if (LifecycleRecordQuery::create()->filterByPersonId($personId)->_or()->filterByPartnerPersonId($personId)->exists($connection)) {
+            $categories[] = gettext('church register entries');
         }
 
         if (DonatedItemQuery::create()->filterByDonorId($personId)->_or()->filterByBuyerId($personId)->exists($connection)

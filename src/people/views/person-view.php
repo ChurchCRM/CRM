@@ -153,13 +153,13 @@ if ($person->isMale()) {
                         <button class="btn btn-sm btn-ghost-secondary py-0 px-1 copy-email-btn" type="button" data-email="<?= InputUtils::escapeAttribute($per_WorkEmail) ?>" title="<?= gettext('Copy to clipboard') ?>"><i class="fa-solid fa-copy"></i></button>
                     </span>
                     <?php endif; ?>
-                    <?php if (strlen($per_Facebook) > 0) : ?>
+                    <?php if ($per_Facebook !== '') : ?>
                     <a href="https://www.facebook.com/<?= InputUtils::escapeAttribute($per_Facebook) ?>" target="_blank" rel="noopener noreferrer" class="text-nowrap"><i class="fa-brands fa-facebook me-1"></i><?= InputUtils::escapeHTML($per_Facebook) ?></a>
                     <?php endif; ?>
-                    <?php if (strlen($per_Twitter) > 0) : ?>
+                    <?php if ($per_Twitter !== '') : ?>
                     <a href="https://www.twitter.com/<?= InputUtils::escapeAttribute($per_Twitter) ?>" target="_blank" rel="noopener noreferrer" class="text-nowrap"><i class="fa-brands fa-x-twitter me-1"></i>@<?= InputUtils::escapeHTML($per_Twitter) ?></a>
                     <?php endif; ?>
-                    <?php if (strlen($per_LinkedIn) > 0) : ?>
+                    <?php if ($per_LinkedIn !== '') : ?>
                     <a href="https://www.linkedin.com/in/<?= InputUtils::escapeAttribute($per_LinkedIn) ?>" target="_blank" rel="noopener noreferrer" class="text-nowrap"><i class="fa-brands fa-linkedin me-1"></i><?= InputUtils::escapeHTML($per_LinkedIn) ?></a>
                     <?php endif; ?>
                 </div>
@@ -524,6 +524,8 @@ if ($person->isMale()) {
         <?php endif; ?>
 
         <?php $importantDatesOwner = 'person'; $importantDatesOwnerId = (int) $person->getId(); include __DIR__ . '/partials/important-dates-card.php'; ?>
+
+        <?php $registerPersonId = (int) $person->getId(); include __DIR__ . '/partials/register-card.php'; ?>
 
         <!-- Tabbed Content -->
         <div class="card">

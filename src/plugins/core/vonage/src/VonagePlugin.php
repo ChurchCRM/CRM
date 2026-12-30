@@ -158,7 +158,7 @@ class VonagePlugin extends AbstractPlugin
             empty($fromNumber) ? 'From Number' : null,
         ]);
 
-        if (!empty($missing)) {
+        if ($missing !== []) {
             return [
                 'success' => false,
                 'message' => sprintf(gettext('Missing required settings: %s'), implode(', ', $missing)),

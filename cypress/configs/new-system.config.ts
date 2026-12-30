@@ -204,7 +204,6 @@ export default defineConfig({
     'admin.password': 'changeme',
     'demo.giving.email': 'nancy.hernandez@demo.churchcrm.io',
     'demo.volunteer.email': 'richard.scott2@demo.churchcrm.io',
-    'demo.portal.code': '121040',
   },
   // Moving from ChurchInfo refreshes the progress page once per migration file.
   redirectionLimit: 100,

@@ -54,4 +54,4 @@ $app->get('/search/{query}', function (Request $request, Response $response, arr
     }
 
     return SlimUtils::renderJSON($response, array_values(array_filter($resultsArray)));
-});
+})->add(\ChurchCRM\Slim\Middleware\ReadOnlySessionMiddleware::class);

@@ -6,6 +6,7 @@ use ChurchCRM\model\ChurchCRM\Map\NoteTableMap;
 use ChurchCRM\model\ChurchCRM\Note;
 use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\RoleAudit;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\Utils\DateTimeUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
@@ -13,6 +14,20 @@ use Propel\Runtime\ActiveQuery\Criteria;
 class NoteService
 {
     private const int EXCERPT_LENGTH = 140;
+
+    public static function recordRead(Note $note, User $viewer): void
+    {
+        if (!$note->isPrivate() || $note->getEnteredBy() === $viewer->getId() || !$viewer->getIsOwner()) {
+            return;
+        }
+
+        (new RoleAudit())
+            ->setActorUserId($viewer->getId())
+            ->setAction('notes.private.read')
+            ->setDetail(json_encode(['noteId' => $note->getId()], JSON_THROW_ON_ERROR))
+            ->setTime(new \DateTimeImmutable())
+            ->save();
+    }
 
     /**
      * The newest person and family notes the user may read, newest first.
@@ -82,12 +97,11 @@ class NoteService
         } else {
             return null;
         }
-        if (!$viewer->canReadNotes($person?->getId(), $familyId > 0 ? $familyId : null)) {
-            return null;
-        }
         if ($familyId > 0 && !$viewer->canReadFamily($familyId)) {
             return null;
         }
+
+        self::recordRead($note, $viewer);
 
         return [
             'subject' => $subject,

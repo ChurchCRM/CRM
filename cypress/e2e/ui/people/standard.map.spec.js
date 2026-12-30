@@ -13,12 +13,27 @@ describe("Congregation Map (/people/map)", () => {
         cy.visit("people/map");
         cy.title().should("include", "Congregation Map");
         cy.get("#map").should("be.visible");
-        cy.get(".leaflet-tile-pane", { timeout: 10000 }).should("exist");
+        cy.get("#map img.leaflet-tile", { timeout: 10000 })
+            .should("have.attr", "referrerpolicy", "strict-origin-when-cross-origin");
         // Leaflet renders SVG circle markers via path elements
         cy.get(".leaflet-overlay-pane path", { timeout: 10000 }).should("have.length.at.least", 1);
         cy.get("#map-legend .legend-item").should("have.length.at.least", 1);
         cy.get(".legend-item").each(($item) => {
             cy.wrap($item).find(".legend-dot").should("exist");
+        });
+    });
+
+    describe("Tile server", () => {
+        const defaultUrl = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+        after(() => cy.setSystemConfig("sMapTileUrl", defaultUrl));
+
+        it("draws tiles from the configured server with a report link", () => {
+            cy.setSystemConfig("sMapTileUrl", "https://tiles.example.org/osm/{z}/{x}/{y}.png");
+            cy.visit("people/map");
+            cy.get("#map img.leaflet-tile", { timeout: 10000 })
+                .should("have.attr", "src")
+                .and("include", "https://tiles.example.org/osm/");
+            cy.get('#map .leaflet-control-attribution a[href="https://www.openstreetmap.org/fixthemap"]').should("exist");
         });
     });
 

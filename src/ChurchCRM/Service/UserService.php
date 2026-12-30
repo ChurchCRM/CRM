@@ -69,7 +69,6 @@ class UserService
     }
 
     /**
-     * Get all users
      * @return User[]|ObjectCollection
      */
     public function getAllUsers()
@@ -390,14 +389,6 @@ class UserService
             throw new \RuntimeException(gettext('A valid person must be selected.'));
         }
 
-        if (PersonQuery::create()->findPk($personId) === null) {
-            throw new \RuntimeException(gettext('The selected person was not found.'));
-        }
-
-        if (UserQuery::create()->findPk($personId) !== null) {
-            throw new \RuntimeException(gettext('This person already has a user account.'));
-        }
-
         if (strlen($userName) < 3) {
             throw new \RuntimeException(gettext('Login must be at least 3 characters!'));
         }
@@ -421,6 +412,15 @@ class UserService
         $con = \Propel\Runtime\Propel::getWriteConnection('default');
         $con->beginTransaction();
         try {
+            // Removing the person (an import batch, a delete) locks this row first, so a login
+            // created here is either in that removal's inventory or refused because the person is gone.
+            if (PersonQuery::create()->filterById($personId)->lockForUpdate()->findOne($con) === null) {
+                throw new \RuntimeException(gettext('The selected person was not found.'));
+            }
+            if (UserQuery::create()->findPk($personId, $con) !== null) {
+                throw new \RuntimeException(gettext('This person already has a user account.'));
+            }
+
             $newUser = new User();
             $newUser->setPersonId($personId)
                 ->setNeedPasswordChange(true)
@@ -770,7 +770,28 @@ class UserService
     }
 
     /**
-     * Emails a reset link when the login name belongs to an account that may
+     * A login name wins. Otherwise an email address identifies the account
+     * only when exactly one account uses it; a shared address matches nothing.
+     */
+    private static function findResetCandidate(string $identifier): ?User
+    {
+        $user = UserQuery::create()->findOneByUserName($identifier);
+        if ($user !== null || !filter_var($identifier, FILTER_VALIDATE_EMAIL)) {
+            return $user;
+        }
+
+        $matches = UserQuery::create()
+            ->usePersonQuery()
+                ->filterByEmail($identifier)
+            ->endUse()
+            ->limit(2)
+            ->find();
+
+        return $matches->count() === 1 ? $matches->getFirst() : null;
+    }
+
+    /**
+     * Emails a reset link when the login name or email belongs to an account that may
      * sign in and has an email. Callers answer the same way whatever happens.
      */
     public function requestPasswordReset(string $userName): void
@@ -785,7 +806,7 @@ class UserService
         }
         SignInThrottle::recordIpAttempt();
 
-        $user = UserQuery::create()->findOneByUserName($userName);
+        $user = self::findResetCandidate($userName);
         if ($user === null || empty($user->getEmail())) {
             $logger->warning('Password reset requested for an unknown user or a user without an email', $logCtx);
 

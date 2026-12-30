@@ -268,7 +268,7 @@ class EnvelopeService
             return true;
         }
 
-        return (int) ($stored ?? 0) === $original;
+        return ($stored ?? 0) === $original;
     }
 
     public static function envelopeEditIsStale(int $stored, int $original, int $submitted): bool

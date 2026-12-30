@@ -3,6 +3,7 @@
 use ChurchCRM\dto\Cart;
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\Exceptions\CreateRefusedException;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Map\FamilyTableMap;
 use ChurchCRM\model\ChurchCRM\NoteQuery;
@@ -464,7 +465,8 @@ function buildFormattedFamilies($families): array
  *                 @OA\Property(property="cellPhone", type="string"),
  *                 @OA\Property(property="groups", type="array", @OA\Items(type="object",
  *                     @OA\Property(property="groupId", type="integer"),
- *                     @OA\Property(property="roleId", type="integer")
+ *                     @OA\Property(property="roleId", type="integer"),
+ *                     @OA\Property(property="roleName", type="string")
  *                 ))
  *             )),
  *             @OA\Property(property="properties", type="array", @OA\Items(type="object",
@@ -505,7 +507,11 @@ function createFamilyAPI(Request $request, Response $response, array $args): Res
         return SlimUtils::renderErrorJSON($response, gettext('Please correct the highlighted fields.'), ['errors' => $errors], 400);
     }
 
-    $family = $service->create($input, $user);
+    try {
+        $family = $service->create($input, $user);
+    } catch (CreateRefusedException $e) {
+        return SlimUtils::renderErrorJSON($response, gettext('Please correct the highlighted fields.'), ['errors' => [$e->path => $e->getMessage()]], 400);
+    }
 
     return SlimUtils::renderJSON($response, ['family' => ['id' => (int) $family->getId(), 'url' => $family->getViewURI()]], 201);
 }

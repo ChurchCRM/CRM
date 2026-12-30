@@ -215,7 +215,7 @@ class OpenLPPlugin extends AbstractPlugin
         if (empty($password)) {
             // Only fall back to the saved password when testing the same server URL.
             // Sending stored credentials to an attacker-controlled URL would leak them.
-            $savedUrl = rtrim((string) $this->getConfigValue('serverUrl'), '/');
+            $savedUrl = rtrim($this->getConfigValue('serverUrl'), '/');
             if ($savedUrl !== '' && $serverUrl === $savedUrl) {
                 $password = $this->getConfigValue('password');
             }
