@@ -124,7 +124,7 @@ $hasTickable = array_any($listing['payments'], static fn (array $payment): bool 
                             <td>
                                 <span<?= $payment['anonymous'] ? ' class="text-body-secondary"' : '' ?>><?= InputUtils::escapeHTML($payment['givenBy']) ?></span>
                                 <?php if ($payment['problem']) : ?>
-                                    <span class="badge bg-red-lt text-red ms-1" data-badge="problem"><?= gettext('Problem') ?></span>
+                                    <span class="badge bg-warning-lt text-warning ms-1" data-badge="problem" title="<?= InputUtils::escapeAttribute(gettext('Flagged as a problem.')) ?>"><?= gettext('Problem') ?></span>
                                 <?php endif; ?>
                                 <?php if ($payment['imported']) : ?>
                                     <span class="badge bg-secondary-lt text-secondary ms-1" data-badge="imported"><?= gettext('Imported') ?></span>

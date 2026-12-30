@@ -59,6 +59,8 @@ try {
     $anonymous = $writer->create($gift('2026-11-16', [1 => 25.0], null));
     $person = $writer->create($gift('2026-11-23', [1 => 15.0], 10, null, Pledge::TYPE_PAYMENT, 20));
     $deposited = $writer->create($gift('2026-12-01', [1 => 60.0], 10, 5));
+    $partial = $writer->create($gift('2026-11-30', [1 => 10.0, 2 => 5.0]));
+    $db->prepare('UPDATE pledge_plg SET plg_depID = 5 WHERE plg_GroupKey = ? AND plg_fundID = 2')->execute([$partial]);
     $pledge = $writer->create($gift('2026-01-01', [1 => 500.0], 10, null, Pledge::TYPE_PLEDGE));
     $imported = $writer->create($gift('2014-06-01', [1 => 90.0]), true);
     $db->prepare('UPDATE pledge_plg SET import_batch_id = 1 WHERE plg_GroupKey = ?')->execute([$imported]);
@@ -95,6 +97,7 @@ try {
     Assert::exception(static fn () => $writer->addToDeposit(5, [$old, $imported]), UnexpectedValueException::class);
     Assert::exception(static fn () => $writer->addToDeposit(5, [$old, $pledge]), UnexpectedValueException::class);
     Assert::exception(static fn () => $writer->addToDeposit(5, [$old, $deposited]), DomainException::class);
+    Assert::exception(static fn () => $writer->addToDeposit(5, [$old, $partial]), DomainException::class);
     Assert::exception(static fn () => $writer->addToDeposit(5, [$old, 'no|such|key']), InvalidArgumentException::class);
     Assert::exception(static fn () => $writer->addToDeposit(99, [$old]), InvalidArgumentException::class);
     Assert::exception(static fn () => $writer->addToDeposit(5, []), UnexpectedValueException::class);

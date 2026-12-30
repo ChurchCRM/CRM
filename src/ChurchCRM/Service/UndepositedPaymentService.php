@@ -103,6 +103,8 @@ class UndepositedPaymentService
             ->condition('noDeposit', PledgeTableMap::COL_PLG_DEPID . ' IS NULL')
             ->condition('zeroDeposit', PledgeTableMap::COL_PLG_DEPID . ' = ?', 0)
             ->where(['noDeposit', 'zeroDeposit'], Criteria::LOGICAL_OR);
+        // A payment with any fund row on a deposit is on that deposit, not on none.
+        $query->where('NOT EXISTS (SELECT 1 FROM pledge_plg deposited WHERE deposited.plg_GroupKey = ' . PledgeTableMap::COL_PLG_GROUPKEY . " AND deposited.plg_PledgeOrPayment = 'Payment' AND deposited.plg_depID > 0)");
         if ($from !== '') {
             $query->filterByDate($from, Criteria::GREATER_EQUAL);
         }

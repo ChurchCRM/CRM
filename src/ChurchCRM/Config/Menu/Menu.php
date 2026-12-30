@@ -463,7 +463,7 @@ class Menu
 
         $depositsMenu->addSubMenu(new MenuItem(gettext('Dashboard'), 'finance/', $isFinanceEnabled, 'fa-gauge'));
         $depositsMenu->addSubMenu(new MenuItem(gettext('View All Deposits'), 'finance/deposit/search', $isFinanceEnabled, 'fa-list'));
-        $depositsMenu->addSubMenu(new MenuItem(gettext('Payments Not on a Deposit'), 'finance/payment/undeposited', $isFinanceEnabled, 'fa-circle-question'));
+        $depositsMenu->addSubMenu(new MenuItem(gettext('Undeposited Payments'), 'finance/payment/undeposited', $isFinanceEnabled, 'fa-circle-question'));
         $depositsMenu->addSubMenu(new MenuItem(gettext('Pledge Dashboard'), 'finance/pledge/dashboard', $isFinanceEnabled, 'fa-handshake'));
         $depositsMenu->addSubMenu(new MenuItem(gettext('Financial Reports'), 'finance/reports', $isFinanceEnabled, 'fa-file-invoice-dollar'));
         $depositsMenu->addSubMenu(new MenuItem(gettext('Year-End Giving'), 'finance/reports/year-end', $isFinanceEnabled, 'fa-calendar-check'));

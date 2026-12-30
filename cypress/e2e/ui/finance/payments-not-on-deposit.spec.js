@@ -99,6 +99,6 @@ describe("Treasurer puts payments that are on no deposit onto a deposit", () => 
         cy.get("#undepositedPaymentsNotice").should("contain", "not on any deposit").contains("a", "Review").click();
         cy.location("pathname").should("match", /\/finance\/payment\/undeposited$/);
         cy.get("#undepositedSummary").should("contain", "Payments:");
-        cy.get('#sidebar-menu a[href$="/finance/payment/undeposited"]').should("contain", "Payments Not on a Deposit");
+        cy.get('#sidebar-menu a[href$="/finance/payment/undeposited"]').should("contain", "Undeposited Payments");
     });
 });
