@@ -102,7 +102,7 @@ describe("Volunteer v2 — an event move asks the volunteer again (#14786)", () 
             api(
                 "POST",
                 `${VOLUNTEER_URL}/occurrences/${occurrenceId}/assignments`,
-                { positionId, personId: VOLUNTEER_ID, status: "accepted" },
+                { positionId, personId: VOLUNTEER_ID, accepted: true },
                 201,
             ).then((resp) => {
                 assignmentId = resp.body.assignment.id;
