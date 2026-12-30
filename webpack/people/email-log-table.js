@@ -29,6 +29,9 @@ function filterParams(search) {
     if (select.value) params.set(param, select.value);
   }
   if (search) params.set("q", search);
+  // Keep a linked entry in the address so a reload opens it again.
+  const linked = new URLSearchParams(window.location.search).get("id");
+  if (linked && /^[0-9]+$/.test(linked)) params.set("id", linked);
   return params;
 }
 
