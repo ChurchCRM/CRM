@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use ChurchCRM\model\ChurchCRM\User;
-use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Utils\SQLUtils;
 use Tester\Assert;
 

@@ -7,7 +7,6 @@ use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use ChurchCRM\Service\EnvelopeService;
 use Propel\Runtime\Propel;
 use ChurchCRM\Service\GradePromotionService;
-use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\MemberSignInSettingsService;
 use ChurchCRM\Service\MpdfRenderer;
 use ChurchCRM\Service\UserService;
