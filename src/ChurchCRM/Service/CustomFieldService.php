@@ -848,12 +848,30 @@ class CustomFieldService
         Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME)->exec("DROP TABLE IF EXISTS groupprop_$groupId");
     }
 
+    /**
+     * Drops a value column with all its stored values, in SQL both MySQL and MariaDB accept. A
+     * column that is already gone is a no-op; a missing table throws, so the caller keeps the
+     * definition of values that were never dropped.
+     */
     public function dropFieldColumn(string $table, string $column): void
     {
         $this->assertTable($table);
         $this->assertColumn($column);
 
-        Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME)->exec("ALTER TABLE `$table` DROP `$column`");
+        $connection = Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME);
+        // `DROP ... IF EXISTS` for a column is MariaDB-only, so look the names up first. Both are validated above.
+        $tableExists = (int) $connection->query(
+            "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '" . $table . "'" // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
+        )->fetchColumn();
+        if ($tableExists === 0) {
+            throw new \RuntimeException('Custom field value table does not exist: ' . $table);
+        }
+        $columnExists = (int) $connection->query(
+            "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '" . $table . "' AND COLUMN_NAME = '" . $column . "'" // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
+        )->fetchColumn();
+        if ($columnExists > 0) {
+            $connection->exec('ALTER TABLE `' . $table . '` DROP COLUMN `' . $column . '`'); // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
+        }
     }
 
     private function replaceColumnValue(string $table, string $column, int $personId, ?int $replacement, ?ConnectionInterface $connection = null): void
@@ -968,7 +986,7 @@ class CustomFieldService
     private function assertColumn(string $column): void
     {
         if (!self::isValidColumnName($column)) {
-            throw new \InvalidArgumentException('Invalid custom field column');
+            throw new \InvalidArgumentException('Invalid custom field column: ' . $column);
         }
     }
 
