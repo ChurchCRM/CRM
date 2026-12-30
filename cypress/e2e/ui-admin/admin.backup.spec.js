@@ -41,26 +41,38 @@ describe('Admin Backup Database', () => {
 describe('Backup and restore need their own permission', () => {
     const STAFF = 'zero-permission-staff';
     const STAFF_ID = 901;
-    const refused = (options) =>
-        cy.request({ followRedirect: false, failOnStatusCode: false, ...options }).then(({ status, headers }) => {
-            if (status === 302) {
-                expect(headers.location).to.contain('/v2/access-denied');
-            } else {
-                expect(status).to.eq(403);
-            }
+    const PLUGIN = '/plugins/api/plugins/external-backup';
+    const pageRefused = (url) =>
+        cy.request({ url, followRedirect: false, failOnStatusCode: false }).then(({ status, headers }) => {
+            expect(status, url).to.eq(302);
+            expect(headers.location, url).to.contain('/v2/access-denied');
+        });
+    const apiRefused = (url) =>
+        cy.request({ method: 'POST', url, failOnStatusCode: false }).then(({ status, body }) => {
+            expect(status, url).to.eq(403);
+            expect(body.message, url).to.eq('User must be an Admin');
         });
 
-    before(() => giveAdminWithoutBackup(STAFF_ID));
-    after(removeAdminWithoutBackup);
+    before(() => {
+        giveAdminWithoutBackup(STAFF_ID);
+        cy.setupAdminSession();
+        cy.request({ method: 'POST', url: `${PLUGIN}/enable`, headers: { 'Content-Type': 'application/json' } });
+    });
+    after(() => {
+        removeAdminWithoutBackup();
+        cy.setupAdminSession();
+        cy.request({ method: 'POST', url: `${PLUGIN}/disable`, headers: { 'Content-Type': 'application/json' }, failOnStatusCode: false });
+    });
 
     it('refuses the backup and restore pages and API to an administrator without it', () => {
         cy.setupPersonaSession(STAFF);
-        refused({ url: '/admin/system/backup' });
-        refused({ url: '/admin/system/restore' });
-        refused({ url: '/admin/system/restore?context=churchinfo' });
+        pageRefused('/admin/system/backup');
+        pageRefused('/admin/system/restore');
+        pageRefused('/admin/system/restore?context=churchinfo');
         for (const path of ['backup', 'backupRemote', 'restore', 'restore/churchinfo', 'download/ChurchCRM.sql.gz']) {
-            refused({ method: 'POST', url: `/admin/api/database/${path}` });
+            apiRefused(`/admin/api/database/${path}`);
         }
+        apiRefused('/plugins/external-backup/api/backup');
     });
 
     it('shows that administrator no backup or restore links', () => {

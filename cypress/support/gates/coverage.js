@@ -13,10 +13,12 @@ const VOLUNTEER = "cypress/e2e/api/private/standard/private.volunteer";
 
 export const COVERAGE = {
     "src/admin/index.php": { rows: ["admin-app"] },
+    "src/admin/routes/api/database.php": { spec: "cypress/e2e/ui-admin/admin.backup.spec.js" },
     "src/admin/routes/api/import.php": APP_GATE,
     "src/admin/routes/api/system/system-config.php": APP_GATE,
     "src/admin/routes/api/user-admin.php": APP_GATE,
     "src/admin/routes/import.php": { rows: ["import-batches"] },
+    "src/admin/routes/system.php": { spec: "cypress/e2e/ui-admin/admin.backup.spec.js" },
     "src/admin/routes/finance-import.php": { rows: ["finance-import"] },
 
     "src/finance/index.php": { rows: ["finance-app"] },
