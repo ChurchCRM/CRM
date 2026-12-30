@@ -3,7 +3,6 @@
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\model\ChurchCRM\Map\VolunteerMinistryTableMap;
-use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerMinistry;
@@ -73,8 +72,13 @@ if ($v1Tables) {
     $people = [];
     $linkedIds = array_keys(array_replace([], ...array_values($links)));
     if ($linkedIds !== []) {
-        foreach (PersonQuery::create()->filterById($linkedIds)->find($connection) as $person) {
-            $people[(int) $person->getId()] = $person;
+        // Query only historical columns so future columns added to person_per (e.g. per_IsGuardian)
+        // do not break upgrades running this script before later migrations execute.
+        $placeholders = implode(',', array_fill(0, count($linkedIds), '?'));
+        $stmt = $connection->prepare("SELECT per_ID, per_DateDeceased FROM person_per WHERE per_ID IN ($placeholders)");
+        $stmt->execute(array_values($linkedIds));
+        foreach ($stmt->fetchAll(\PDO::FETCH_ASSOC) as $personRow) {
+            $people[(int) $personRow['per_ID']] = $personRow['per_DateDeceased'];
         }
     }
 
@@ -82,9 +86,9 @@ if ($v1Tables) {
     $peopleOf = static function (int $opportunityId) use ($links, $people, &$skipped): array {
         $ids = [];
         foreach (array_keys($links[$opportunityId] ?? []) as $personId) {
-            if (!isset($people[$personId])) {
+            if (!array_key_exists($personId, $people)) {
                 $skipped[] = ['opportunityId' => $opportunityId, 'personId' => $personId, 'reason' => 'missing'];
-            } elseif ($people[$personId]->isDeceased()) {
+            } elseif ($people[$personId] !== null && $people[$personId] !== '' && $people[$personId] !== '0000-00-00') {
                 $skipped[] = ['opportunityId' => $opportunityId, 'personId' => $personId, 'reason' => 'deceased'];
             } else {
                 $ids[] = $personId;
