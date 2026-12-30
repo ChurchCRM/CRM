@@ -315,7 +315,7 @@ class PluginManager
         try {
             $reason = SystemConfig::getValue("plugin.{$pluginId}.quarantined");
 
-            return $reason !== '' && $reason !== null && $reason !== '0';
+            return !in_array($reason, ['', null, '0'], true);
         } catch (\Throwable) {
             return false;
         }
@@ -831,6 +831,28 @@ class PluginManager
         }
 
         return $map;
+    }
+
+    /**
+     * A plugin may refuse one setting before it is written.
+     * Null means the value may be saved.
+     */
+    public static function rejectSettingValue(string $pluginId, string $settingKey, string $value): ?string
+    {
+        $metadata = self::$discoveredPlugins[$pluginId] ?? null;
+        if ($metadata === null || self::isPluginQuarantined($pluginId)) {
+            return null;
+        }
+
+        self::registerPluginAutoloader($metadata);
+        $class = $metadata->getMainClass();
+        if ($class === '' || !method_exists($class, 'rejectSettingValue')) {
+            return null;
+        }
+
+        $rejection = $class::rejectSettingValue($settingKey, $value);
+
+        return is_string($rejection) && $rejection !== '' ? $rejection : null;
     }
 
     /**

@@ -5,8 +5,6 @@ declare(strict_types=1);
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\DonatedItem;
-use ChurchCRM\model\ChurchCRM\DonatedItemQuery;
-use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
 use ChurchCRM\Service\FundRaiserService;
 use ChurchCRM\Utils\SQLUtils;
 use Propel\Runtime\Connection\ConnectionFactory;

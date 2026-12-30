@@ -10,7 +10,6 @@ use ChurchCRM\model\ChurchCRM\ExpenseQuery;
 use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
 use ChurchCRM\model\ChurchCRM\Map\DonationFundTableMap;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
-use ChurchCRM\Service\AuthService;
 use ChurchCRM\Utils\InputUtils;
 use Propel\Runtime\Collection\ObjectCollection;
 use Propel\Runtime\Propel;

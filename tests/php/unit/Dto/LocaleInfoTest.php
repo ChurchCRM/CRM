@@ -14,8 +14,9 @@ SystemURLs::init('', [], APP_ROOT);
 $hasEnglish = setlocale(LC_ALL, 'en_US.UTF-8', 'en_US.utf8', 'en_GB.UTF-8', 'en_GB.utf8') !== false;
 
 putenv('LANGUAGE');
-Assert::same('C', (new LocaleInfo('C', null))->activate(), 'an installed OS locale is returned as set');
-Assert::same('C', getenv('LANGUAGE'));
+$posixLocale = setlocale(LC_ALL, 'POSIX');
+Assert::same($posixLocale, (new LocaleInfo('POSIX', null))->activate(), 'the bare locale is used when UTF-8 variants are unavailable');
+Assert::same('POSIX', getenv('LANGUAGE'));
 
 $locale = 'xx_NOWHERE';
 setlocale(LC_ALL, 'C');

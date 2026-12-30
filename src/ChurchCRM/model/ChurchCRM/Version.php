@@ -24,7 +24,7 @@ class Version extends BaseVersion
 
         $query = 'DESCRIBE version_ver';
         $statement = $con->prepare($query);
-        $resultset = $statement->execute();
+        $statement->execute();
         $results = $statement->fetchAll(\PDO::FETCH_ASSOC);
 
         if (!ArrayUtils::inArrayRecursive('ver_update_start', $results)) { //the versions table does not contain the ver_update_start column.

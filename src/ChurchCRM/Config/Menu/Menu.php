@@ -13,7 +13,6 @@ use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
 use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Service\DashboardLandingService;
-use ChurchCRM\Service\FundRaiserService;
 use ChurchCRM\Service\ReportCatalog;
 use ChurchCRM\Volunteer\Service\VolunteerAuthorizationService;
 
@@ -463,6 +462,7 @@ class Menu
 
         $depositsMenu->addSubMenu(new MenuItem(gettext('Dashboard'), 'finance/', $isFinanceEnabled, 'fa-gauge'));
         $depositsMenu->addSubMenu(new MenuItem(gettext('View All Deposits'), 'finance/deposit/search', $isFinanceEnabled, 'fa-list'));
+        $depositsMenu->addSubMenu(new MenuItem(gettext('Undeposited Payments'), 'finance/payment/undeposited', $isFinanceEnabled, 'fa-circle-question'));
         $depositsMenu->addSubMenu(new MenuItem(gettext('Expenses'), 'finance/expenses', $isFinanceEnabled, 'fa-receipt'));
         $depositsMenu->addSubMenu(new MenuItem(gettext('Pledge Dashboard'), 'finance/pledge/dashboard', $isFinanceEnabled, 'fa-handshake'));
         $depositsMenu->addSubMenu(new MenuItem(gettext('Financial Reports'), 'finance/reports', $isFinanceEnabled, 'fa-file-invoice-dollar'));

@@ -635,7 +635,7 @@ class VolunteerMinistryService
         $eventTypeCount = EventTypeQuery::create()->filterByGroupId($poolGroupId)->lockForUpdate()->find($connection)->count();
         if ($audienceCount + $eventTypeCount > 0) {
             throw VolunteerException::conflict(sprintf(
-                gettext('This ministry\'s volunteer group is the audience for %d event(s) and the default group for %d event type(s). Reassign those before deleting the ministry.'),
+                gettext("This ministry's volunteer group is the audience for %d event(s) and the default group for %d event type(s). Reassign those before deleting the ministry."),
                 $audienceCount,
                 $eventTypeCount
             ));

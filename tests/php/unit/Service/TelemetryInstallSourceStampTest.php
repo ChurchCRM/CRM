@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace ChurchCRM\Service;
 
 use ChurchCRM\dto\SystemConfig;
-use ChurchCRM\dto\SystemURLs;
 use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';

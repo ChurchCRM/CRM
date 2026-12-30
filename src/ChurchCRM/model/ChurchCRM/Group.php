@@ -129,7 +129,7 @@ class Group extends BaseGroup
     {
         if ($this->getMinistryId() !== null && !VolunteerPoolWriter::isManagedWriteOpen()) {
             throw new Exception(
-                gettext('This group is a volunteer ministry\'s pool and is deleted with the ministry'),
+                gettext("This group is a volunteer ministry's pool and is deleted with the ministry"),
                 409
             );
         }
