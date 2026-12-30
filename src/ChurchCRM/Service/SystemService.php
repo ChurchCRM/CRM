@@ -59,22 +59,6 @@ class SystemService
         return 'Missing Prerequisites: ' . json_encode(array_values($unmetNames));
     }
 
-    private static function isTimerThresholdExceeded(string $LastTime, int $ThresholdHours): bool
-    {
-        if (empty($LastTime)) {
-            return true;
-        }
-        $tz = DateTimeUtils::getConfiguredTimezone();
-        $now = new \DateTime('now', $tz);  //get the current time
-        $previous = \DateTime::createFromFormat(SystemConfig::getValue('sDateFilenameFormat'), $LastTime, $tz); // get a DateTime object for the last time a backup was done.
-        if ($previous === false) {
-            return true;
-        }
-        $diff = abs($now->getTimestamp() - $previous->getTimestamp()) / 60 / 60;
-
-        return $diff >= $ThresholdHours;
-    }
-
     /**
      * Config key holding the moment the timer jobs last completed.
      */

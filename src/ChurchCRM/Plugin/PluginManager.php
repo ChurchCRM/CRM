@@ -315,7 +315,7 @@ class PluginManager
         try {
             $reason = SystemConfig::getValue("plugin.{$pluginId}.quarantined");
 
-            return $reason !== '' && $reason !== null && $reason !== '0';
+            return !in_array($reason, ['', null, '0'], true);
         } catch (\Throwable) {
             return false;
         }

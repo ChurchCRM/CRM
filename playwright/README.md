@@ -252,3 +252,25 @@ Each screenshot test captures desktop 1440×900, tablet 1024×768 and mobile
   inactive-record filtering). A new workflow should get the same visual
   once-over before being considered done — see the note at the top of
   `.agents/skills/churchcrm/marketing-visuals-pipeline.md`.
+
+## UI validation for pull requests
+
+On the designated review machine, set `UI_VALIDATION_HOST` to that machine's
+hostname and `STACK_SH` to the absolute path to `ai-tooling/agent-queue/stack.sh`
+in the operator's local environment. Prepare the checkout for the PR under review
+with the usual dependencies and `npm run build`. Use Playwright's installed
+Chromium, or set `BROWSER_CHANNEL=chrome` to use installed Chrome.
+
+```bash
+npm run ui:validate -- /people/dashboard '/people/list?personActiveStatus=inactive'
+```
+
+The command acquires the local Docker slot, starts the seeded test stack in
+that checkout, signs in as the seeded admin, and checks each path in both
+themes at 1280, 820 and 375 pixels. Use the review checkout's local page paths
+and the final URL for pages that redirect. The command exits nonzero on
+console errors, uncaught exceptions, horizontal page scrolling, or a failed
+capture. It releases the stack and deletes the scratch captures at exit.
+
+Paste the printed `## UI validation` block into the PR description after a
+passing run.

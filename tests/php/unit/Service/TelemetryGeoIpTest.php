@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace ChurchCRM\Service;
 
 use ChurchCRM\dto\SystemConfig;
-use ChurchCRM\dto\SystemURLs;
 use Monolog\Level;
 use Monolog\LogRecord;
 use Tester\Assert;

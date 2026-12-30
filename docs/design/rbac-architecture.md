@@ -238,7 +238,7 @@ New code calls a `User` predicate or `can()`. It never reads a `usr_*` permissio
 | `role_rol` | `rol_ID`, `rol_Key` (unique), `rol_Name`, `rol_Kind` (`builtin`, `custom`), `rol_Version`, `rol_CopiedFrom`, `rol_Disabled` | Built-in rows seeded idempotently by key |
 | `role_grant_rgr` | `rgr_ID`, `rgr_rol_ID` FK, `rgr_Permission`, `rgr_Scope` | Unique (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) |
 | `user_role_uro` | `uro_usr_ID` FK, `uro_rol_ID` FK, `uro_AssignedBy_usr_ID`, `uro_ApprovedBy_usr_ID`, `uro_AssignedAt` | `uro_ApprovedBy_usr_ID` is unused (A11). Primary key (`uro_usr_ID`, `uro_rol_ID`); cascades on user delete |
-| `role_audit_rau` | `rau_ID`, `rau_Actor_usr_ID`, `rau_Subject_usr_ID`, `rau_Action`, `rau_Detail` JSON, `rau_Time` | `role.assigned`, `role.revoked`, `legacy.revoked`, `role.created`, `role.updated`, `role.deleted`, `role.disabled`, `role.enabled`, `owner.changed`, `notes.private.read`. An Owner read of another author's private note has `{"noteId": …}` as its detail. A reader treats a `rau_Detail` that is not JSON as the plain value it holds |
+| `role_audit_rau` | `rau_ID`, `rau_Actor_usr_ID`, `rau_Subject_usr_ID`, `rau_Action`, `rau_Detail` JSON, `rau_Time` | `role.assigned`, `role.revoked`, `legacy.revoked`, `role.created`, `role.updated`, `role.deleted`, `role.disabled`, `role.enabled`, `owner.changed`, `notes.private.read`. A read of another author's private note has `{"noteId": …}` as its detail. A reader treats a `rau_Detail` that is not JSON as the plain value it holds |
 | `user_usr.usr_IsOwner` | boolean, at most one true | Enforced in `OwnerService` and by the setup wizard |
 
 All access goes through Propel models and the service; no page writes these tables directly (same rule and lint pattern as custom fields).
@@ -270,6 +270,7 @@ The server enforces every rule below; the pages explain it.
 | Page | What it does |
 |---|---|
 | Users & Roles `/admin/system/access` | Counts, roles with how many hold each, the logins that still rely on V1 switches, and the button that turns the switches off for good |
+| Access History `/admin/system/access/history` | Administrators can filter and page through access changes and reads of someone else's private notes. The reader and time are visible to all administrators. The note number requires `notes.private.read` |
 | Roles `/admin/system/roles` | Owner first, then built-in, custom and disabled roles, with what each allows and who holds it. Copy, disable, enable; create, edit and delete custom roles |
 | Move to roles `/admin/system/access/migrate` | For each login on V1 switches: the closest roles, and what the person gains and loses |
 | Choose the Owner `/admin/system/owner` | Pick an administrator who can sign in |

@@ -500,7 +500,7 @@ if ($person->isMale()) {
                                         $attributes = "value=\"{$pro_ID}\"";
                                         $pro_Prompt = $prop->getProPrompt() ?? '';
                                         if (!empty($pro_Prompt)) {
-                                            $attributes .= " data-pro_Prompt=\"" . InputUtils::escapeAttribute($pro_Prompt) . "\"";
+                                            $attributes .= ' data-pro_Prompt="' . InputUtils::escapeAttribute($pro_Prompt) . '"';
                                         }
                                         echo "<option {$attributes}>" . InputUtils::escapeHTML(gettext($prop->getProName())) . "</option>";
                                     } ?>
@@ -524,6 +524,8 @@ if ($person->isMale()) {
         <?php endif; ?>
 
         <?php $importantDatesOwner = 'person'; $importantDatesOwnerId = (int) $person->getId(); include __DIR__ . '/partials/important-dates-card.php'; ?>
+
+        <?php $registerPersonId = (int) $person->getId(); include __DIR__ . '/partials/register-card.php'; ?>
 
         <!-- Tabbed Content -->
         <div class="card">

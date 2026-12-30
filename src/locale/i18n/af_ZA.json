@@ -8734,5 +8734,39 @@
   "Two-factor authentication was turned on for your ChurchCRM account.": "Tweefaktor-verifikasie is vir jou ChurchCRM-rekening aangeskakel.",
   "US Census (United States), Nominatim as backup": "US Census (United States), Nominatim as rugsteun",
   "deposits that hold payments from this import": "deposito's wat betalings van hierdie invoer bevat",
-  "fundraisers that use these funds": "fondsinsamelings wat hierdie fondse gebruik"
+  "fundraisers that use these funds": "fondsinsamelings wat hierdie fondse gebruik",
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": {
+    "one": "%1$d anonieme kredietkaart- of bankwisselbetaling (%2$s) is in 'n deposito wat nog nie gesluit is nie. Dit is in die CSV en op geen staat nie: bevestig dat dit vereffen is, en sluit dan die deposito.",
+    "other": "%1$d anonieme kredietkaart- of bankwisselbetalings (%2$s) is in deposito's wat nog nie gesluit is nie. Hulle is in die CSV en op geen staat nie: bevestig dat hulle vereffen is, en sluit dan die deposito's."
+  },
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": {
+    "one": "%1$d anonieme ingevoerde betaling (%2$s) is op geen deposito nie, soos ingevoerde betalings nooit is nie. Dit is in die CSV en op geen staat nie.",
+    "other": "%1$d anonieme ingevoerde betalings (%2$s) is op geen deposito nie, soos ingevoerde betalings nooit is nie. Hulle is in die CSV en op geen staat nie."
+  },
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": {
+    "one": "%1$d anonieme betaling (%2$s) is op geen deposito nie. Dit is in die CSV en op geen staat nie: bevestig dit, of plaas dit op 'n deposito.",
+    "other": "%1$d anonieme betalings (%2$s) is op geen deposito nie. Hulle is in die CSV en op geen staat nie: bevestig hulle, of plaas hulle op 'n deposito."
+  },
+  "Anonymous, in the CSV, to confirm: %d": "Anoniem, in die CSV, om te bevestig: %d",
+  "Edit the member roles of groups": "Redigeer die lidrolle van groepe",
+  "Edits the member roles of every group in the Group Member Roles Editor.": "Redigeer die lidrolle van elke groep in die Groeplidrolle-redigeerder.",
+  "Group Member Roles": "Groeplidrolle",
+  "Groups: Member Roles": "Groepe: Lidrolle",
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": "As jou .env-lêer CHURCHCRM_VERSION stel, verander dit na die nuwe vrystelling.",
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": "By 'n nuwe installasie laat hierdie invoer enigiemand wat hierdie webwerf kan oopmaak, as twee demolide by die Member Portal aanmeld. Start Fresh verwyder albei aanmeldings en die voorbeelddata.",
+  "Restore Undone": "Herstel ontdoen",
+  "Sign in as %s": "Meld aan as %s",
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": "Die rugsteun het gelaai, maar die opgradering daarvan na ChurchCRM %s het misluk.",
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": "Die rugsteun het gelaai, maar die opgradering daarvan na hierdie weergawe van ChurchCRM het misluk.",
+  "This site has sample data. Explore the Member Portal as one of these demo members.": "Hierdie webwerf het voorbeelddata. Verken die Member Portal as een van hierdie demolide.",
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": "Om die voorbeelddata te hou en alle lidaanmeldings af te skakel, gaan na Admin → Member Portal → Sign-in en skakel Laat lede met hul e-pos aanmeld af. Doen dit voordat jy werklike rekords byvoeg.",
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": "Om te sien wat lede sien, maak die Member Portal oop en meld as 'n demolid aan. Dit meld jou uit hierdie rekening af.",
+  "A new household with several members is quicker with Add New Family.": "'n Nuwe huishouding met verskeie lede is vinniger met Voeg Nuwe Gesin By.",
+  "Add one person step by step": "Voeg een persoon stap vir stap by",
+  "Add this person to an existing family, or skip this step.": "Voeg hierdie persoon by 'n bestaande gesin, of slaan hierdie stap oor.",
+  "Add this person to groups now, or skip this step.": "Voeg hierdie persoon nou by groepe, of slaan hierdie stap oor.",
+  "After the person is created you land on their page, where you can add a photo, an address, notes and properties.": "Nadat die persoon geskep is, land jy op hul bladsy, waar jy 'n foto, 'n adres, aantekeninge en eiendomme kan byvoeg.",
+  "Create Person": "Skep Persoon",
+  "Leave blank to use the family name.": "Los leeg om die gesinsnaam te gebruik.",
+  "The person could not be created.": "Die persoon kon nie geskep word nie."
 }

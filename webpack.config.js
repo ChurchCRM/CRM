@@ -140,8 +140,10 @@ module.exports = {
     'people-family-list': './webpack/people/family-list',
     'people-family-view': './webpack/people/family-view',
     'people-family-wizard': './webpack/people/family-wizard.ts',
+    'people-person-wizard': './webpack/people/person-wizard.ts',
     'people-family-editor': './webpack/people/family-editor',
     'people-person-view': './webpack/people/person-view',
+    'people-register-card': './webpack/people/register-card',
     'people-person-editor': './webpack/people/person-editor',
     'people-map-view': './webpack/people/map-view',
     'people-map-neighbors': './webpack/people/map-neighbors',
@@ -214,6 +216,7 @@ module.exports = {
     'finance-dashboard': './webpack/finance-dashboard',
     'finance-deposit-editor': './webpack/finance-deposit-editor',
     'finance-deposit-search': './webpack/finance-deposit-search',
+    'finance-undeposited-payments': './webpack/finance-undeposited-payments',
     // The feedback page list. The nav badge stays in CRMJSOM.js.
     'community-feedback': './webpack/community-feedback',
     'update-notice': './webpack/update-notice',

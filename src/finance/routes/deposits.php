@@ -10,6 +10,7 @@ use ChurchCRM\Service\DepositService;
 use ChurchCRM\Service\FinanceAuditService;
 use ChurchCRM\Service\FinanceSessionService;
 use ChurchCRM\Service\FinancialService;
+use ChurchCRM\Service\UndepositedPaymentService;
 use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\view\FinanceHistoryPresenter;
@@ -105,6 +106,7 @@ $app->group('/deposit', function (RouteCollectorProxy $group): void {
             'availableYears' => $availableYears,
             'selectedFyid'   => $selectedFyid,
             'currentFyid'    => $currentFyid,
+            'undeposited'    => (new UndepositedPaymentService())->summary(),
         ];
 
         return $renderer->render($response, 'deposits/search.php', $pageArgs);

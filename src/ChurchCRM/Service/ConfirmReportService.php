@@ -197,7 +197,7 @@ class ConfirmReportService
         }
 
         $subjectTemplate = sprintf(
-            gettext('%s: Please verify your family\'s information'),
+            gettext("%s: Please verify your family's information"),
             gettext('[Family Name]')
         );
 

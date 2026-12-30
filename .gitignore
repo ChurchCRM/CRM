@@ -79,6 +79,7 @@ cypress.env.json
 playwright/artifacts/
 playwright/.auth
 playwright/.playwright-output
+playwright/.ui-validation/
 playwright-report
 test-results
 

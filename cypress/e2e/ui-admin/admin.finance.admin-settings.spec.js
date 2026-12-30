@@ -265,7 +265,7 @@ describe("Finance Settings hub", () => {
             cy.personaAPICall(persona, "GET", "/admin/api/users/access-preview", null, 403);
 
             cy.setupPersonaSession(persona, { forceLogin: true });
-            for (const path of ["/admin/system/users", "/admin/system/roles", "/admin/system/backup", "/admin/import", "/admin/people"]) {
+            for (const path of ["/admin/system/users", "/admin/system/roles", "/admin/system/access/history", "/admin/system/backup", "/admin/import", "/admin/people"]) {
                 cy.visit(path);
                 cy.location("pathname").should("match", /\/v2\/access-denied$/);
             }

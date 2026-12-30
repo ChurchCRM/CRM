@@ -246,6 +246,28 @@ describe("Member Portal calendar", () => {
             cy.get(`#portal-calendar-subscribe-choices input[value="system:${BIRTHDAYS_CALENDAR_ID}"]`).should("not.be.checked");
         });
 
+        it("Offers My serving unticked, and saves a feed of serving dates alone", () => {
+            setVisibleCalendars([{ type: "calendar", id: CHURCH_CALENDAR_ID }]);
+            loginAsMember();
+
+            cy.visit("/portal/calendar");
+            cy.get("#portal-calendar-subscribe").click();
+            cy.get("#portal-calendar-subscribe-serving").should("be.visible");
+            cy.get("#portal-calendar-subscribe-serving-input").should("not.be.checked").check();
+            cy.get(`#portal-calendar-subscribe-choices input[value="calendar:${CHURCH_CALENDAR_ID}"]`).uncheck();
+            cy.intercept("PUT", "**/api/portal/calendar/subscription").as("saveServing");
+            cy.get("#portal-calendar-subscribe-save").click();
+            cy.wait("@saveServing").its("request.body").should("deep.equal", { calendars: [], serving: true });
+            cy.contains("#portal-calendar-subscribe-notice", "Your calendar subscription was saved.", { timeout: 10000 }).should("be.visible");
+
+            cy.reload();
+            cy.get("#portal-calendar-subscribe").click();
+            cy.get("#portal-calendar-subscribe-serving-input").should("be.checked").uncheck();
+            cy.get(`#portal-calendar-subscribe-choices input[value="calendar:${CHURCH_CALENDAR_ID}"]`).check();
+            cy.get("#portal-calendar-subscribe-save").click();
+            cy.contains("#portal-calendar-subscribe-notice", "Your calendar subscription was saved.", { timeout: 10000 }).should("be.visible");
+        });
+
         it("Does not show a saved address again, and gives a new one on Reset link", () => {
             setVisibleCalendars([{ type: "calendar", id: CHURCH_CALENDAR_ID }]);
             loginAsMember();

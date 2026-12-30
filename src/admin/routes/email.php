@@ -52,6 +52,7 @@ function adminEmailSettingsPageArgs(array $settings, string $message, string $me
         'bEmailEnabled'        => SystemConfig::getBooleanValue('bEnabledEmail'),
         'bSmtpConfigured'      => SystemConfig::hasValidMailServerSettings(),
         'bMailchimpConfigured' => PluginManager::getPlugin('mailchimp')?->isConfigured() ?? false,
+        'queuedEmailCount'     => (int) ((new EmailLogService())->getLogFacets()['queued'] ?? 0),
         'settings'             => $settings,
         'hasSmtpPassword'      => SystemConfig::getValue('sSMTPPass') !== '',
         'encryptionChoices'    => ['' => gettext('None'), 'tls' => 'TLS', 'ssl' => 'SSL'],

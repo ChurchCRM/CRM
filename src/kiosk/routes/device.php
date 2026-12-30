@@ -359,7 +359,6 @@ $app->group('/device', function (RouteCollectorProxy $group) use ($getKioskFromC
         // Use configured timezone for "today" calculations
         $today = DateTimeUtils::getToday();
         $currentMonth = (int) $today->format('n');
-        $currentDay = (int) $today->format('j');
         $currentYear = (int) $today->format('Y');
         $peopleData = [];
 
@@ -370,7 +369,7 @@ $app->group('/device', function (RouteCollectorProxy $group) use ($getKioskFromC
          * @param int|null  $statusOverride  Pass an int to override the Propel virtual column (e.g. for guests).
          * @param bool      $isGuest         Whether this person is a walk-in guest.
          */
-        $buildPersonEntry = function ($person, ?int $statusOverride = null, bool $isGuest = false) use ($today, $currentMonth, $currentDay, $currentYear): array {
+        $buildPersonEntry = function ($person, ?int $statusOverride = null, bool $isGuest = false) use ($today, $currentMonth, $currentYear): array {
             $photo = $person->getPhoto();
 
             $birthMonth = (int) $person->getBirthMonth();

@@ -32,7 +32,6 @@ function renderPluginCard(array $plugin, string $rootPath, string $nonce): void 
     // Verification, risk, quarantine state surfaced by PluginManager.
     $isCommunity = ($plugin['type'] ?? 'community') === 'community';
     $isVerified = !empty($plugin['verified']);
-    $verificationSource = $plugin['verificationSource'] ?? 'unknown';
     $verificationReason = $plugin['verificationReason'] ?? null;
     $isQuarantined = !empty($plugin['quarantined']);
     $quarantineReason = $plugin['quarantineReason'] ?? null;

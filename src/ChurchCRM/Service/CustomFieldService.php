@@ -3,6 +3,7 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Exceptions\CreateRefusedException;
 use ChurchCRM\model\ChurchCRM\FamilyCustom;
 use ChurchCRM\model\ChurchCRM\FamilyCustomMaster;
 use ChurchCRM\model\ChurchCRM\FamilyCustomMasterQuery;
@@ -17,6 +18,7 @@ use ChurchCRM\model\ChurchCRM\PersonCustomMasterQuery;
 use ChurchCRM\model\ChurchCRM\PersonCustomQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Utils\CustomFieldUtils;
+use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use InvalidArgumentException;
 use PDO;
@@ -108,6 +110,102 @@ class CustomFieldService
         }
 
         return $visible;
+    }
+
+    /**
+     * Checks the create wizards' custom field input (dates in ISO) against the person or
+     * family fields the user may see. A value that cannot be saved as entered is an error,
+     * including one for a field restricted or deleted since the form opened.
+     *
+     * @param 'person'|'family' $scope
+     * @return array{values: array<string, string>, errors: array<string, string>} both keyed by field id
+     */
+    public function checkCreateValues(string $scope, array $raw): array
+    {
+        $types = [];
+        foreach ($scope === 'person' ? PersonCustomMasterQuery::create()->find() : FamilyCustomMasterQuery::create()->find() as $field) {
+            $types[$field instanceof PersonCustomMaster ? $field->getId() : $field->getField()] = (int) $field->getTypeId();
+        }
+        $visible = [];
+        foreach ($scope === 'person' ? $this->getVisiblePersonFields() : $this->getVisibleFamilyFields() as $field) {
+            $visible[$field instanceof PersonCustomMaster ? $field->getId() : $field->getField()] = true;
+        }
+
+        $values = [];
+        $errors = [];
+        foreach ($raw as $fieldId => $rawValue) {
+            if ($rawValue === null) {
+                continue;
+            }
+            if (!is_string($rawValue)) {
+                $errors[$fieldId] = gettext('Invalid value');
+                continue;
+            }
+            $value = CustomFieldUtils::cleanInput($rawValue);
+            $type = $types[$fieldId] ?? 0;
+            // What an untouched select sends; anything else was entered by someone.
+            $entered = !in_array($value, ['', '0', 'none'], true);
+            if (!isset($visible[$fieldId])) {
+                if ($value !== '' && CustomFieldUtils::toColumnValue($type, $value) !== null) {
+                    $errors[$fieldId] = gettext('This custom field can no longer be saved. Reload the page and try again.');
+                }
+                continue;
+            }
+            if ($type === 2) {
+                if ($value !== '' && DateTimeUtils::parseIsoDate($value) === '') {
+                    $errors[$fieldId] = gettext('Not a valid date');
+                    continue;
+                }
+            } elseif (!CustomFieldUtils::validate($type, $value, $fieldId, $errors)) {
+                continue;
+            }
+            unset($errors[$fieldId]);
+            if ($entered && CustomFieldUtils::toColumnValue($type, $value) === null) {
+                $errors[$fieldId] = gettext('Invalid value');
+                continue;
+            }
+            $values[$fieldId] = $value;
+        }
+
+        return ['values' => $values, 'errors' => $errors];
+    }
+
+    /**
+     * Saves values checked by {@see checkCreateValues()}, refusing the create when the writer
+     * leaves an entered value out because access changed in between.
+     *
+     * @param 'person'|'family' $scope
+     * @param array<string, string> $values
+     *
+     * @throws CreateRefusedException
+     */
+    public function saveCreateValues(string $scope, int $recordId, array $values): void
+    {
+        if ($values !== []) {
+            $connection = Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME);
+            $fieldIds = array_keys($values);
+            $person = $scope === 'person';
+            $idColumn = $person ? 'Id' : 'Field';
+            $query = $person
+                ? PersonCustomMasterQuery::create()->filterById($fieldIds)
+                : FamilyCustomMasterQuery::create()->filterByField($fieldIds);
+            // Read current permissions without Propel's instance pool and hold them through commit.
+            $security = array_column($query->select([$idColumn, 'FieldSecurity'])->lockForUpdate()->find($connection)->toArray(), 'FieldSecurity', $idColumn);
+            foreach ($values as $fieldId => $value) {
+                if (!array_key_exists($fieldId, $security) || !$this->canView($security[$fieldId])) {
+                    if ($value !== '') {
+                        throw new CreateRefusedException('customFields.' . $fieldId, gettext('This custom field can no longer be saved. Reload the page and try again.'));
+                    }
+                    unset($values[$fieldId]);
+                }
+            }
+        }
+        $written = $scope === 'person' ? $this->savePersonValues($recordId, $values) : $this->saveFamilyValues($recordId, $values);
+        foreach ($values as $fieldId => $value) {
+            if ($value !== '' && !in_array($fieldId, $written, true)) {
+                throw new CreateRefusedException('customFields.' . $fieldId, gettext('This custom field can no longer be saved. Reload the page and try again.'));
+            }
+        }
     }
 
     /**
@@ -330,8 +428,10 @@ class CustomFieldService
      * Every other column keeps its stored value.
      *
      * @param array<string, string> $submitted field id (c1, c2, ...) => cleaned form value
+     *
+     * @return list<string> the field ids written
      */
-    public function savePersonValues(int $personId, array $submitted): void
+    public function savePersonValues(int $personId, array $submitted): array
     {
         $values = [];
         foreach ($this->getVisiblePersonFields() as $field) {
@@ -341,7 +441,7 @@ class CustomFieldService
             }
         }
         if ($values === []) {
-            return;
+            return [];
         }
 
         $con = Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME);
@@ -354,6 +454,38 @@ class CustomFieldService
             }
             $this->updateColumns('person_custom', 'per_ID', $personId, $values, $con);
         });
+
+        return array_keys($values);
+    }
+
+    /**
+     * Names the submitted person fields whose values differ from the saved record.
+     *
+     * @param array<string, string> $submitted
+     * @return list<string>
+     */
+    public function getUnsavedPersonFieldNames(int $personId, array $submitted): array
+    {
+        $stored = $this->getPersonValues($personId);
+        $names = [];
+        foreach ($this->getVisiblePersonFields() as $field) {
+            $id = $field->getId();
+            if (!array_key_exists($id, $submitted) || !array_key_exists($id, $stored)) {
+                continue;
+            }
+            $type = (int) $field->getTypeId();
+            $before = CustomFieldUtils::toColumnValue($type, (string) $stored[$id]);
+            $after = CustomFieldUtils::toColumnValue($type, trim($submitted[$id]));
+            // DECIMAL pads amounts with zeros when it stores them.
+            if ($type === 10 && $before !== null && $after !== null && (float) $before === (float) $after) {
+                continue;
+            }
+            if ($before !== $after) {
+                $names[] = $field->getName();
+            }
+        }
+
+        return $names;
     }
 
     /**
@@ -508,8 +640,10 @@ class CustomFieldService
      * Every other column keeps its stored value.
      *
      * @param array<string, string> $submitted field id (c1, c2, ...) => cleaned form value
+     *
+     * @return list<string> the field ids written
      */
-    public function saveFamilyValues(int $familyId, array $submitted): void
+    public function saveFamilyValues(int $familyId, array $submitted): array
     {
         $values = [];
         foreach ($this->getVisibleFamilyFields() as $field) {
@@ -536,6 +670,8 @@ class CustomFieldService
             $con->rollBack();
             throw $e;
         }
+
+        return array_keys($values);
     }
 
     /**
@@ -712,12 +848,30 @@ class CustomFieldService
         Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME)->exec("DROP TABLE IF EXISTS groupprop_$groupId");
     }
 
+    /**
+     * Drops a value column with all its stored values, in SQL both MySQL and MariaDB accept. A
+     * column that is already gone is a no-op; a missing table throws, so the caller keeps the
+     * definition of values that were never dropped.
+     */
     public function dropFieldColumn(string $table, string $column): void
     {
         $this->assertTable($table);
         $this->assertColumn($column);
 
-        Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME)->exec("ALTER TABLE `$table` DROP `$column`");
+        $connection = Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME);
+        // `DROP ... IF EXISTS` for a column is MariaDB-only, so look the names up first. Both are validated above.
+        $tableExists = (int) $connection->query(
+            "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '" . $table . "'" // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
+        )->fetchColumn();
+        if ($tableExists === 0) {
+            throw new \RuntimeException('Custom field value table does not exist: ' . $table);
+        }
+        $columnExists = (int) $connection->query(
+            "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '" . $table . "' AND COLUMN_NAME = '" . $column . "'" // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
+        )->fetchColumn();
+        if ($columnExists > 0) {
+            $connection->exec('ALTER TABLE `' . $table . '` DROP COLUMN `' . $column . '`'); // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
+        }
     }
 
     private function replaceColumnValue(string $table, string $column, int $personId, ?int $replacement, ?ConnectionInterface $connection = null): void
@@ -832,7 +986,7 @@ class CustomFieldService
     private function assertColumn(string $column): void
     {
         if (!self::isValidColumnName($column)) {
-            throw new \InvalidArgumentException('Invalid custom field column');
+            throw new \InvalidArgumentException('Invalid custom field column: ' . $column);
         }
     }
 

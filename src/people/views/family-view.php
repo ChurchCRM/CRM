@@ -591,7 +591,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
                 <h3 class="card-title m-0"><i class="fa-solid fa-people-roof me-1"></i> <?= gettext("Family Members") ?></h3>
                 <span class="badge bg-primary-lt text-primary ms-2"><?= $livingMemberCount ?></span>
                 <?php if (AuthenticationManager::getCurrentUser()->isAddRecordsEnabled()) { ?>
-                <a class="btn btn-sm btn-outline-primary ms-auto" href="<?= SystemURLs::getRootPath() ?>/people/person/new?familyId=<?= $family->getId() ?>">
+                <a class="btn btn-sm btn-outline-primary ms-auto" href="<?= SystemURLs::getRootPath() ?>/people/person/wizard?familyId=<?= $family->getId() ?>">
                     <i class="fa-solid fa-user-plus me-1"></i><?= gettext('Add Member') ?>
                 </a>
                 <?php } ?>
@@ -619,7 +619,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
             </div>
             <?php if (count($relatedFamilies) === 0) { ?>
             <div class="card-body text-body-secondary" id="related-families-empty">
-                <?= gettext('No related families. Link another household, such as a married child\'s family, to keep the connection on both family records.') ?>
+                <?= gettext("No related families. Link another household, such as a married child's family, to keep the connection on both family records.") ?>
             </div>
             <?php } else { ?>
             <div class="list-group list-group-flush" id="related-families-list">
