@@ -47,6 +47,7 @@ export const MVC_PAGES = {
         "/admin/export",
         "/admin/export/csv",
         "/admin/system/access",
+        "/admin/system/access/history",
         "/admin/system/access/migrate",
         "/admin/system/owner",
         "/admin/system/roles",
