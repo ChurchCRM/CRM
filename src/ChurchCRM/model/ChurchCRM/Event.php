@@ -38,6 +38,8 @@ class Event extends BaseEvent
      */
     private ?array $hookDataSnapshot = null;
 
+    private bool $startOrEndChanged = false;
+
     /**
      * Capture the pre-update state so EVENT_UPDATED can report what changed.
      *
@@ -49,6 +51,8 @@ class Event extends BaseEvent
     public function preUpdate(?ConnectionInterface $con = null): bool
     {
         $this->hookDataSnapshot = null;
+        $this->startOrEndChanged = $this->isColumnModified(EventTableMap::COL_EVENT_START)
+            || $this->isColumnModified(EventTableMap::COL_EVENT_END);
 
         if (HookManager::hasAction(Hooks::EVENT_UPDATED)) {
             $row = EventQuery::create()
@@ -97,7 +101,8 @@ class Event extends BaseEvent
      */
     public function postUpdate(?ConnectionInterface $con = null): void
     {
-        (new VolunteerScheduleService())->followEventDates((int) $this->getId(), $con);
+        (new VolunteerScheduleService())->followEventDates((int) $this->getId(), $con, $this->startOrEndChanged);
+        $this->startOrEndChanged = false;
 
         HookManager::doAction(Hooks::EVENT_UPDATED, $this, $this->hookDataSnapshot ?? []);
         $this->hookDataSnapshot = null;
