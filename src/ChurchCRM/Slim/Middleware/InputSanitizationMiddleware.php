@@ -172,7 +172,7 @@ class InputSanitizationMiddleware implements MiddlewareInterface
                     continue;
                 }
 
-                if ($kind === self::KIND_DATE || $kind === self::KIND_DATETIME || $kind === self::KIND_ENUM) {
+                if (in_array($kind, [self::KIND_DATE, self::KIND_DATETIME, self::KIND_ENUM], true)) {
                     $value = $body[$field] ?? null;
                     if (!array_key_exists($field, $body) || $value === null || $value === '') {
                         // The optional form leaves an unsupplied value exactly as it is:
