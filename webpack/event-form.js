@@ -300,7 +300,7 @@ function loadEventPlaces(event) {
     .catch(() => {});
 }
 
-function renderAdvancedSection(event, groups) {
+function renderAdvancedSection(event, groups, offeringState) {
   const inactive = Number(event.InActive || 0) === 1;
   const linkedGroupId = Number(event.LinkedGroupId || 0);
 
@@ -392,11 +392,11 @@ function renderAdvancedSection(event, groups) {
           </div>
 
           ${
-            window.CRM?.eventEditorPage?.canEditOffering === true || Object.hasOwn(event, "OfferingAmount")
+            offeringState?.show
               ? `<div class="mb-3">
             <label class="form-label" for="eventOfferingAmountInput">${t("Offering amount")}</label>
             <input id="eventOfferingAmountInput" type="number" step="0.01" min="0" class="form-control"
-              value="${escapeAttribute(event.OfferingAmount ?? "")}" placeholder="0.00">
+              value="${escapeAttribute(offeringState.initial)}" placeholder="0.00">
             <small class="form-text text-secondary">${t("Optional offering collected at this event. Does not create a deposit or payment.")}</small>
           </div>`
               : ""
@@ -408,7 +408,7 @@ function renderAdvancedSection(event, groups) {
     </div>`;
 }
 
-function renderEditorFields(event, calendars, eventTypes, groups, allDay) {
+function renderEditorFields(event, calendars, eventTypes, groups, allDay, offeringState) {
   const calOptions = calendars
     .map(
       (c) =>
@@ -506,7 +506,7 @@ function renderEditorFields(event, calendars, eventTypes, groups, allDay) {
       <div id="quill-Text" class="quill-editor-container" data-editor-size="compact"></div>
     </div>
 
-    ${renderAdvancedSection(event, groups)}
+    ${renderAdvancedSection(event, groups, offeringState)}
   `;
 }
 
@@ -656,7 +656,14 @@ export function renderEventEditor(container, event, calendars, eventTypes, optio
   const { titleHost = null, onValidityChange = null, groups = [] } = options;
 
   const allDay = isAllDay(event);
-  const fieldsMarkup = renderEditorFields(event, calendars, eventTypes, groups, allDay);
+  const offeringState = {
+    show: window.CRM?.eventEditorPage?.canEditOffering === true || Object.hasOwn(event, "OfferingAmount"),
+    initial: event.OfferingAmount ?? "",
+    invalid: false,
+  };
+  // Keep OfferingAmount off the outgoing payload until the user explicitly edits the input.
+  delete event.OfferingAmount;
+  const fieldsMarkup = renderEditorFields(event, calendars, eventTypes, groups, allDay, offeringState);
 
   if (titleHost) {
     titleHost.innerHTML = renderTitleFieldInHeader(event);
@@ -683,7 +690,9 @@ export function renderEventEditor(container, event, calendars, eventTypes, optio
   // calendar view). The empty state surfaces as a warning hint below the
   // select, not as a block on save.
   function validate() {
-    return Boolean(event.Title && event.Title.length > 0 && event.Start != null && event.End != null);
+    return Boolean(
+      event.Title && event.Title.length > 0 && event.Start != null && event.End != null && !offeringState.invalid,
+    );
   }
 
   function updateCalendarsEmptyHint() {
@@ -942,8 +951,15 @@ export function renderEventEditor(container, event, calendars, eventTypes, optio
   const offeringEl = document.getElementById("eventOfferingAmountInput");
   if (offeringEl) {
     offeringEl.addEventListener("input", () => {
-      const val = offeringEl.value.trim();
-      event.OfferingAmount = val === "" ? null : val;
+      const invalid = !offeringEl.checkValidity() || offeringEl.validity?.badInput === true;
+      offeringState.invalid = invalid;
+      if (invalid) {
+        delete event.OfferingAmount;
+      } else {
+        const val = offeringEl.value.trim();
+        event.OfferingAmount = val === "" ? null : val;
+      }
+      fireValidity();
     });
   }
 

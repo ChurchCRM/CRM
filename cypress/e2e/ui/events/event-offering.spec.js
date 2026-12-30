@@ -45,6 +45,28 @@ describe("Event offering amount (#261)", () => {
             cy.contains("dt", "Offering").next("dd").should("contain.text", "125.50");
         });
 
+        // Shared event list API must omit OfferingAmount
+        cy.then(() => {
+            api("GET", "/api/events").then(({ body }) => {
+                const list = body.Events || body;
+                const row = Array.isArray(list) ? list.find((e) => Number(e.Id) === eventId) : undefined;
+                if (row) {
+                    expect(row).to.not.have.property("OfferingAmount");
+                }
+            });
+        });
+
+        // Ordinary title-only edit must not overwrite a concurrent offering update
+        cy.then(() => {
+            cy.visit(`/event/editor/${eventId}`);
+            api("POST", `/api/events/${eventId}`, { OfferingAmount: "250.00" });
+            cy.get("#event-title-input").clear().type(`${title}Renamed`);
+            cy.get("#event-editor-save").click();
+            cy.location("pathname").should("include", "/event/dashboard");
+            cy.visit(`/event/view/${eventId}`);
+            cy.contains("dt", "Offering").next("dd").should("contain.text", "250.00");
+        });
+
         // Negative value is rejected with 400
         cy.then(() => {
             api("POST", `/api/events/${eventId}`, { OfferingAmount: "-10" }, 400);

@@ -150,6 +150,7 @@ class Event extends BaseEvent
     public function toArray(string $keyType = TableMap::TYPE_PHPNAME, bool $includeLazyLoadColumns = true, array $alreadyDumpedObjects = [], bool $includeForeignObjects = false): array
     {
         $array = parent::toArray($keyType, $includeLazyLoadColumns, $alreadyDumpedObjects, $includeForeignObjects);
+        unset($array[EventTableMap::translateFieldName('OfferingAmount', TableMap::TYPE_PHPNAME, $keyType)]);
         $array['PinnedCalendars'] = array_map(intval(...), Base\CalendarEventQuery::create()
             ->filterByEventId($this->getId())
             ->select(Map\CalendarEventTableMap::COL_CALENDAR_ID)
