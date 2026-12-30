@@ -198,5 +198,7 @@ describe("A role with only Email: Log", () => {
         cy.get("#email-log-table tbody tr").should("have.length", 1);
         cy.get(".breadcrumb").should("contain", "Email Log").and("not.contain", "Admin");
         cy.get('.page-header a[href$="/admin/email"], .page-header a[href$="/admin/email/debug"]').should("not.exist");
+        cy.visit("/admin/system/access/history");
+        cy.location("pathname").should("match", /\/v2\/access-denied$/);
     });
 });
