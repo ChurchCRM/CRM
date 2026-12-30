@@ -790,17 +790,25 @@ class PersonService
         $failedGroupIds = $this->addToGroups($personId, $groupIds);
 
         $customError = null;
+        $customFieldService = new CustomFieldService();
         try {
             if ($isNew) {
                 (new PersonCustom())->setPerId($personId)->save();
             }
-            (new CustomFieldService())->savePersonValues($personId, $customValues);
+            $customFieldService->savePersonValues($personId, $customValues);
         } catch (\InvalidArgumentException $e) {
             $customError = $e->getMessage();
         } catch (\Throwable $e) {
-            // A value the column cannot hold (for example a Money amount past DECIMAL(10,2)).
             LoggerUtils::getAppLogger()->error('Person custom field values could not be saved', ['personId' => $personId, 'exception' => $e]);
-            $customError = gettext('Changes not saved! Please correct and try again!');
+            $customError = gettext('The person record was saved. Please review your custom field changes and try again.');
+            try {
+                $unsavedFields = $customFieldService->getUnsavedPersonFieldNames($personId, $customValues);
+                if ($unsavedFields !== []) {
+                    $customError = sprintf(gettext('The person record was saved. Your changes to these custom fields still need to be saved (%s).'), implode(', ', $unsavedFields));
+                }
+            } catch (\Throwable $lookupError) {
+                LoggerUtils::getAppLogger()->warning('Unsaved person custom fields could not be identified', ['personId' => $personId, 'exception' => $lookupError]);
+            }
         }
 
         return ['person' => $person, 'familyMessage' => $familyMessage, 'failedGroupIds' => $failedGroupIds, 'customError' => $customError];

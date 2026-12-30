@@ -459,6 +459,36 @@ class CustomFieldService
     }
 
     /**
+     * Names the submitted person fields whose values differ from the saved record.
+     *
+     * @param array<string, string> $submitted
+     * @return list<string>
+     */
+    public function getUnsavedPersonFieldNames(int $personId, array $submitted): array
+    {
+        $stored = $this->getPersonValues($personId);
+        $names = [];
+        foreach ($this->getVisiblePersonFields() as $field) {
+            $id = $field->getId();
+            if (!array_key_exists($id, $submitted) || !array_key_exists($id, $stored)) {
+                continue;
+            }
+            $type = (int) $field->getTypeId();
+            $before = CustomFieldUtils::toColumnValue($type, (string) $stored[$id]);
+            $after = CustomFieldUtils::toColumnValue($type, trim($submitted[$id]));
+            // DECIMAL pads amounts with zeros when it stores them.
+            if ($type === 10 && $before !== null && $after !== null && (float) $before === (float) $after) {
+                continue;
+            }
+            if ($before !== $after) {
+                $names[] = $field->getName();
+            }
+        }
+
+        return $names;
+    }
+
+    /**
      * Compares two people's person custom field values, in display order. A value only the
      * second person holds is a fill; two different values are a conflict.
      *
