@@ -8674,5 +8674,36 @@
   "Two-factor authentication was turned on for your ChurchCRM account.": "การยืนยันตัวตนแบบสองปัจจัยถูกเปิดสำหรับบัญชี ChurchCRM ของคุณ",
   "US Census (United States), Nominatim as backup": "US Census (United States), Nominatim เป็นสำรอง",
   "deposits that hold payments from this import": "เงินฝากที่ถือการชำระเงินจากการนำเข้านี้",
-  "fundraisers that use these funds": "การระดมทุนที่ใช้เงินเหล่านี้"
+  "fundraisers that use these funds": "การระดมทุนที่ใช้เงินเหล่านี้",
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": {
+    "other": "การชำระเงินแบบไม่ระบุชื่อด้วยบัตรเครดิตหรือดราฟท์ธนาคารจำนวน %1$d รายการ (%2$s) อยู่ในการฝากที่ยังไม่ปิด อยู่ใน CSV และไม่อยู่ในใบแจ้งการถวายใด ๆ: โปรดยืนยันว่าเงินเข้าบัญชีแล้ว จากนั้นปิดการฝาก"
+  },
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": {
+    "other": "การชำระเงินที่นำเข้าแบบไม่ระบุชื่อจำนวน %1$d รายการ (%2$s) ไม่อยู่ในการฝากใด ๆ เพราะการชำระเงินที่นำเข้าจะไม่อยู่ในการฝากเลย อยู่ใน CSV และไม่อยู่ในใบแจ้งการถวายใด ๆ"
+  },
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": {
+    "other": "การชำระเงินแบบไม่ระบุชื่อจำนวน %1$d รายการ (%2$s) ไม่อยู่ในการฝากใด ๆ อยู่ใน CSV และไม่อยู่ในใบแจ้งการถวายใด ๆ: โปรดยืนยัน หรือใส่ไว้ในการฝาก"
+  },
+  "Anonymous, in the CSV, to confirm: %d": "ไม่ระบุชื่อ, ใน CSV, ต้องยืนยัน: %d",
+  "Edit the member roles of groups": "แก้ไขบทบาทสมาชิกของกลุ่ม",
+  "Edits the member roles of every group in the Group Member Roles Editor.": "แก้ไขบทบาทสมาชิกของทุกกลุ่มในตัวแก้ไขบทบาทสมาชิกของกลุ่ม",
+  "Group Member Roles": "บทบาทสมาชิกของกลุ่ม",
+  "Groups: Member Roles": "กลุ่ม: บทบาทสมาชิก",
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": "หากไฟล์ .env ของคุณตั้งค่า CHURCHCRM_VERSION ไว้ ให้เปลี่ยนเป็นรุ่นใหม่",
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": "ในการติดตั้งใหม่ การนำเข้านี้อนุญาตให้ทุกคนที่เปิดไซต์นี้ได้ลงชื่อเข้าใช้ Member Portal ในฐานะสมาชิกสาธิตสองคน Start Fresh จะลบการลงชื่อเข้าใช้ทั้งสองและข้อมูลตัวอย่างออก",
+  "Restore Undone": "ยกเลิกการกู้คืนแล้ว",
+  "Sign in as %s": "เข้าสู่ระบบในฐานะ %s",
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": "โหลดข้อมูลสำรองแล้ว แต่การอัปเกรดเป็น ChurchCRM %s ล้มเหลว",
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": "โหลดข้อมูลสำรองแล้ว แต่การอัปเกรดเป็น ChurchCRM เวอร์ชันนี้ล้มเหลว",
+  "This site has sample data. Explore the Member Portal as one of these demo members.": "ไซต์นี้มีข้อมูลตัวอย่าง สำรวจ Member Portal ในฐานะหนึ่งในสมาชิกสาธิตเหล่านี้",
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": "เพื่อเก็บข้อมูลตัวอย่างไว้และปิดการลงชื่อเข้าใช้ของสมาชิกทั้งหมด ให้ไปที่ผู้ดูแลระบบ → Member Portal → การลงชื่อเข้าใช้ และปิด ให้สมาชิกลงชื่อเข้าใช้ด้วยอีเมล ทำสิ่งนี้ก่อนเพิ่มบันทึกจริง",
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": "หากต้องการดูสิ่งที่สมาชิกเห็น ให้เปิด Member Portal และลงชื่อเข้าใช้ในฐานะสมาชิกสาธิต การทำเช่นนั้นจะทำให้คุณออกจากบัญชีนี้",
+  "A new household with several members is quicker with Add New Family.": "การสร้างครัวเรือนใหม่ที่มีสมาชิกหลายคนจะเร็วกว่าเมื่อใช้ เพิ่มครอบครัวใหม่",
+  "Add one person step by step": "เพิ่มบุคคลหนึ่งคนทีละขั้นตอน",
+  "Add this person to an existing family, or skip this step.": "เพิ่มบุคคลนี้ไปยังครอบครัวที่มีอยู่ หรือข้ามขั้นตอนนี้",
+  "Add this person to groups now, or skip this step.": "เพิ่มบุคคลนี้ไปยังกลุ่มตอนนี้ หรือข้ามขั้นตอนนี้",
+  "After the person is created you land on their page, where you can add a photo, an address, notes and properties.": "หลังจากสร้างบุคคลแล้ว คุณจะไปยังหน้าของบุคคลนั้น ซึ่งคุณสามารถเพิ่มรูปถ่าย ที่อยู่ บันทึก และคุณสมบัติได้",
+  "Create Person": "สร้างบุคคล",
+  "Leave blank to use the family name.": "เว้นว่างไว้เพื่อใช้นามสกุลของครอบครัว",
+  "The person could not be created.": "ไม่สามารถสร้างบุคคลได้"
 }

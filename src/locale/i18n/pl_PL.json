@@ -8794,5 +8794,42 @@
   "Two-factor authentication was turned on for your ChurchCRM account.": "Uwierzytelnianie dwuskładnikowe zostało włączone dla Twojego konta ChurchCRM.",
   "US Census (United States), Nominatim as backup": "US Census (United States), Nominatim jako wsparcie zapasowe",
   "deposits that hold payments from this import": "depozyty zawierające płatności z tego importu",
-  "fundraisers that use these funds": "zbiórki funduszy wykorzystujące te środki"
+  "fundraisers that use these funds": "zbiórki funduszy wykorzystujące te środki",
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": {
+    "one": "%1$d anonimowa płatność kartą kredytową lub poleceniem zapłaty (%2$s) znajduje się w depozycie, który nie jest jeszcze zamknięty. Znajduje się w CSV i na żadnym zestawieniu: potwierdź, że została rozliczona, a następnie zamknij depozyt.",
+    "few": "%1$d anonimowe płatności kartą kredytową lub poleceniem zapłaty (%2$s) znajdują się w depozytach, które nie są jeszcze zamknięte. Znajdują się w CSV i na żadnym zestawieniu: potwierdź, że zostały rozliczone, a następnie zamknij depozyty.",
+    "other": "%1$d anonimowe płatności kartą kredytową lub poleceniem zapłaty (%2$s) znajdują się w depozytach, które nie są jeszcze zamknięte. Znajdują się w CSV i na żadnym zestawieniu: potwierdź, że zostały rozliczone, a następnie zamknij depozyty."
+  },
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": {
+    "one": "%1$d anonimowa zaimportowana płatność (%2$s) nie znajduje się na żadnym depozycie, ponieważ zaimportowane płatności nigdy się na nich nie znajdują. Znajduje się w CSV i na żadnym zestawieniu.",
+    "few": "%1$d anonimowe zaimportowane płatności (%2$s) nie znajdują się na żadnym depozycie, ponieważ zaimportowane płatności nigdy się na nich nie znajdują. Znajdują się w CSV i na żadnym zestawieniu.",
+    "other": "%1$d anonimowe zaimportowane płatności (%2$s) nie znajdują się na żadnym depozycie, ponieważ zaimportowane płatności nigdy się na nich nie znajdują. Znajdują się w CSV i na żadnym zestawieniu."
+  },
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": {
+    "one": "%1$d anonimowa płatność (%2$s) nie znajduje się na żadnym depozycie. Znajduje się w CSV i na żadnym zestawieniu: potwierdź ją lub umieść ją na depozycie.",
+    "few": "%1$d anonimowe płatności (%2$s) nie znajdują się na żadnym depozycie. Znajdują się w CSV i na żadnym zestawieniu: potwierdź je lub umieść je na depozycie.",
+    "other": "%1$d anonimowe płatności (%2$s) nie znajdują się na żadnym depozycie. Znajdują się w CSV i na żadnym zestawieniu: potwierdź je lub umieść je na depozycie."
+  },
+  "Anonymous, in the CSV, to confirm: %d": "Anonimowe, w CSV, do potwierdzenia: %d",
+  "Edit the member roles of groups": "Edytuj role członków grup",
+  "Edits the member roles of every group in the Group Member Roles Editor.": "Edytuje role członków każdej grupy w Edytorze ról członków grup.",
+  "Group Member Roles": "Role członków grup",
+  "Groups: Member Roles": "Grupy: Role członków",
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": "Jeśli Twój plik .env ustawia CHURCHCRM_VERSION, zmień ją na nowe wydanie.",
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": "Przy świeżej instalacji ten import pozwala każdemu, kto może otworzyć tę stronę, zalogować się do Member Portal jako dwoje demonstracyjnych członków. Start Fresh usuwa oba logowania i przykładowe dane.",
+  "Restore Undone": "Przywracanie cofnięte",
+  "Sign in as %s": "Zaloguj się jako %s",
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": "Kopia zapasowa została wczytana, ale jej aktualizacja do ChurchCRM %s nie powiodła się.",
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": "Kopia zapasowa została wczytana, ale jej aktualizacja do tej wersji ChurchCRM nie powiodła się.",
+  "This site has sample data. Explore the Member Portal as one of these demo members.": "Ta strona zawiera przykładowe dane. Poznaj Member Portal jako jeden z tych demonstracyjnych członków.",
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": "Aby zachować przykładowe dane i wyłączyć wszystkie logowania członków, przejdź do Admin → Member Portal → Logowanie i wyłącz opcję Pozwól członkom logować się przy użyciu adresu e-mail. Zrób to przed dodaniem prawdziwych rekordów.",
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": "Aby zobaczyć, co widzą członkowie, otwórz Member Portal i zaloguj się jako demonstracyjny członek. Spowoduje to wylogowanie Cię z tego konta.",
+  "A new household with several members is quicker with Add New Family.": "Nowe gospodarstwo domowe z kilkoma członkami szybciej dodasz przez Dodaj nową rodzinę.",
+  "Add one person step by step": "Dodaj jedną osobę krok po kroku",
+  "Add this person to an existing family, or skip this step.": "Dodaj tę osobę do istniejącej rodziny lub pomiń ten krok.",
+  "Add this person to groups now, or skip this step.": "Dodaj tę osobę do grup już teraz lub pomiń ten krok.",
+  "After the person is created you land on their page, where you can add a photo, an address, notes and properties.": "Po utworzeniu osoby przejdziesz na jej stronę, gdzie możesz dodać zdjęcie, adres, notatki i właściwości.",
+  "Create Person": "Utwórz osobę",
+  "Leave blank to use the family name.": "Pozostaw puste, aby użyć nazwiska rodziny.",
+  "The person could not be created.": "Nie udało się utworzyć osoby."
 }

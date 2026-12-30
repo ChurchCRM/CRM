@@ -8734,5 +8734,39 @@
   "Two-factor authentication was turned on for your ChurchCRM account.": "L'authentification à deux facteurs a été activée pour votre compte ChurchCRM.",
   "US Census (United States), Nominatim as backup": "US Census (United States), Nominatim en secours",
   "deposits that hold payments from this import": "dépôts qui contiennent des paiements de cet import",
-  "fundraisers that use these funds": "collectes de fonds qui utilisent ces fonds"
+  "fundraisers that use these funds": "collectes de fonds qui utilisent ces fonds",
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": {
+    "one": "%1$d paiement anonyme par carte bancaire ou prélèvement bancaire (%2$s) se trouve dans un dépôt qui n'est pas encore fermé. Il figure dans le CSV et sur aucun relevé : confirmez qu'il a été encaissé, puis fermez le dépôt.",
+    "other": "%1$d paiements anonymes par carte bancaire ou prélèvement bancaire (%2$s) se trouvent dans des dépôts qui ne sont pas encore fermés. Ils figurent dans le CSV et sur aucun relevé : confirmez qu'ils ont été encaissés, puis fermez les dépôts."
+  },
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": {
+    "one": "%1$d paiement anonyme importé (%2$s) ne figure sur aucun dépôt, car les paiements importés n'y figurent jamais. Il figure dans le CSV et sur aucun relevé.",
+    "other": "%1$d paiements anonymes importés (%2$s) ne figurent sur aucun dépôt, car les paiements importés n'y figurent jamais. Ils figurent dans le CSV et sur aucun relevé."
+  },
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": {
+    "one": "%1$d paiement anonyme (%2$s) ne figure sur aucun dépôt. Il figure dans le CSV et sur aucun relevé : confirmez-le ou ajoutez-le à un dépôt.",
+    "other": "%1$d paiements anonymes (%2$s) ne figurent sur aucun dépôt. Ils figurent dans le CSV et sur aucun relevé : confirmez-les ou ajoutez-les à un dépôt."
+  },
+  "Anonymous, in the CSV, to confirm: %d": "Anonymes, dans le CSV, à confirmer : %d",
+  "Edit the member roles of groups": "Modifier les rôles des membres des groupes",
+  "Edits the member roles of every group in the Group Member Roles Editor.": "Modifie les rôles des membres de chaque groupe dans le Gestionnaire des Rôles des Membres du groupe.",
+  "Group Member Roles": "Rôles des membres du groupe",
+  "Groups: Member Roles": "Groupes : Rôles des membres",
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": "Si votre fichier .env définit CHURCHCRM_VERSION, remplacez-le par la nouvelle version.",
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": "Sur une nouvelle installation, cet import permet à toute personne pouvant ouvrir ce site de se connecter au Member Portal en tant que deux membres de démonstration. Start Fresh supprime ces deux connexions et les données d'exemple.",
+  "Restore Undone": "Restauration annulée",
+  "Sign in as %s": "Se connecter en tant que %s",
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": "La sauvegarde a été chargée, mais sa mise à niveau vers ChurchCRM %s a échoué.",
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": "La sauvegarde a été chargée, mais sa mise à niveau vers cette version de ChurchCRM a échoué.",
+  "This site has sample data. Explore the Member Portal as one of these demo members.": "Ce site contient des données d'exemple. Explorez le Member Portal en tant que l'un de ces membres de démonstration.",
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": "Pour conserver les données d'exemple et désactiver toutes les connexions des membres, allez dans Admin → Member Portal → Connexion et désactivez Permettre aux membres de se connecter avec leur e-mail. Faites-le avant d'ajouter de vrais enregistrements.",
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": "Pour voir ce que voient les membres, ouvrez le Member Portal et connectez-vous en tant que membre de démonstration. Cela vous déconnectera de ce compte.",
+  "A new household with several members is quicker with Add New Family.": "Un nouveau foyer avec plusieurs membres se crée plus vite avec Ajouter une nouvelle famille.",
+  "Add one person step by step": "Ajouter une personne, étape par étape",
+  "Add this person to an existing family, or skip this step.": "Ajoutez cette personne à une famille existante, ou ignorez cette étape.",
+  "Add this person to groups now, or skip this step.": "Ajoutez cette personne à des groupes maintenant, ou ignorez cette étape.",
+  "After the person is created you land on their page, where you can add a photo, an address, notes and properties.": "Une fois la personne créée, vous arrivez sur sa page, où vous pouvez ajouter une photo, une adresse, des notes et des propriétés.",
+  "Create Person": "Créer la personne",
+  "Leave blank to use the family name.": "Laissez vide pour utiliser le nom de famille.",
+  "The person could not be created.": "La personne n'a pas pu être créée."
 }
