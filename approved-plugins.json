@@ -92,8 +92,10 @@
       "version": "1.0.0",
       "downloadUrl": "https://github.com/huttonjd/ChurchCRM-Newsletters-Plugin/releases/download/1.0.0/newsletters.zip",
       "sha256": "edb2b563b6af193b4dbb8df0710892e8f767ea61a10484c1ac62c040b76ab724",
-      "notes ": "This plugin allows you to create and send newsletters to your congregation. It uses Groups to target specific members. It integrates with ChurchCRM's email system and provides templates for easy newsletter creation.",
-      "risk": "medium"
+      "notes": "This plugin allows you to create and send newsletters to your congregation. It uses Groups to target specific members. It integrates with ChurchCRM's email system and provides templates for easy newsletter creation.",
+      "risk": "medium",
+      "riskSummary": "Reads member data from ChurchCRM and sends emails via the configured SMTP server. No external API calls or secret storage.",
+      "minimumCRMVersion": "7.0.0"
     }
 
   ]
