@@ -60,7 +60,9 @@ window.CRM.onLocalesReady(() => {
         {
           inputType: "text",
           message: `<p>${window.CRM.escapeHtml(
-            i18next.t("This payment goes back on the giving statement, the CSV and the Member Portal."),
+            i18next.t(
+              "The flag will no longer keep this payment off the giving statement, the CSV and the Member Portal.",
+            ),
           )}</p><p class="fw-bold mb-0">${window.CRM.escapeHtml(i18next.t("What did you check?"))}</p>`,
           required: true,
           maxlength: config.maxNoteLength,

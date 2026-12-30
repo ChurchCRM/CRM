@@ -647,7 +647,7 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
      * @OA\Post(
      *     path="/payments/{groupKey}/problem/clear",
      *     summary="Clear a payment's problem flag on every fund row, with a note on what was checked (Finance role required)",
-     *     description="The payment goes back on giving statements, the statement CSV and the Member Portal. It changes no amount, so a payment on a closed deposit clears too. Recorded in the payment's finance history.",
+     *     description="The flag no longer keeps the payment off giving statements, the statement CSV and the Member Portal. It changes no amount, so a payment on a closed deposit clears too. Recorded in the payment's finance history.",
      *     tags={"Finance"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Parameter(name="groupKey", in="path", required=true, description="The payment group key (plg_GroupKey)", @OA\Schema(type="string")),
