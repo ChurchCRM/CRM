@@ -793,8 +793,12 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
                 $family = $member->getFamily();
 
                 $address = '';
-                $dadName = $dadCell = $dadEmail = '';
-                $momName = $momCell = $momEmail = '';
+                $dadName = '';
+                $dadCell = '';
+                $dadEmail = '';
+                $momName = '';
+                $momCell = '';
+                $momEmail = '';
 
                 if ($family !== null) {
                     $address = $family->getAddress();

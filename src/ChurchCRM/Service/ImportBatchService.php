@@ -831,7 +831,10 @@ final class ImportBatchService
             return $found;
         };
 
-        $people = $families = $groups = $events = [];
+        $people = [];
+        $families = [];
+        $groups = [];
+        $events = [];
         if ($type === 'membership' || $type === 'email') {
             $people = $byId(PersonQuery::create(), array_map(
                 static fn ($row) => $type === 'email' ? $row->getPerId() : $row->getPersonId(),

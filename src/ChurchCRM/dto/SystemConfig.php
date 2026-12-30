@@ -732,10 +732,6 @@ class   SystemConfig
 
     public static function debugEnabled(): bool
     {
-        if (intval(self::getValue('sLogLevel')) == Level::Debug->value) {
-            return true;
-        }
-
-        return false;
+        return intval(self::getValue('sLogLevel')) == Level::Debug->value;
     }
 }

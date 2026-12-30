@@ -525,7 +525,8 @@ final class UserRoleService
         $adminIds = $this->lockedAdminIds;
         $owner = $this->lockedTarget['owner'] ?? $this->authorization->isOwner($target);
         $legacyCurrent = $this->lockedTarget['switches'] ?? $this->authorization->legacySwitchRoleKeys($target);
-        $this->lockedAdminIds = $this->lockedTarget = null;
+        $this->lockedAdminIds = null;
+        $this->lockedTarget = null;
 
         $catalog = $this->catalog();
         $roleKeys = $this->selection($roleKeys);

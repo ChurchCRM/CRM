@@ -399,7 +399,8 @@ $prereqRow = static function ($prerequisite) use ($appPrereqs): void {
                                             $charset = $row['charset'] ?? '?';
                                             $collation = $row['collation'] ?? '?';
                                         } catch (\Throwable $e) {
-                                            $charset = $collation = '?';
+                                            $charset = '?';
+                                            $collation = '?';
                                         }
                                         ?>
                                         <?= gettext('Charset') ?>: <code class="debug-code"><?= InputUtils::escapeHTML($charset) ?></code>

@@ -579,8 +579,7 @@ final class DemoCanadaService
         }
         ob_start();
         imagepng($image);
-        $bytes = (string) ob_get_clean();
 
-        return $bytes;
+        return (string) ob_get_clean();
     }
 }

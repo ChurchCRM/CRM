@@ -115,9 +115,8 @@ class FinancialService
         }
         $query->addAsColumn('deposit_total', 'SUM(' . PledgeTableMap::COL_PLG_AMOUNT . ')')
             ->select(['deposit_total']);
-        $deposit_total = $query->findOne();
 
-        return $deposit_total;
+        return $query->findOne();
     }
         // ...existing code...
 

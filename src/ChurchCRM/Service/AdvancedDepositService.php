@@ -41,7 +41,8 @@ class AdvancedDepositService
         $dateStart = DateTimeUtils::parseIsoDate($query['DateStart'] ?? '');
         $dateEnd = DateTimeUtils::parseIsoDate($query['DateEnd'] ?? '');
         if ($dateStart === '' && $dateEnd === '') {
-            $dateStart = $dateEnd = DateTimeUtils::getTodayDate();
+            $dateStart = DateTimeUtils::getTodayDate();
+            $dateEnd = $dateStart;
         }
         $dateStart = $dateStart !== '' ? $dateStart : $dateEnd;
         $dateEnd = $dateEnd !== '' ? $dateEnd : $dateStart;
@@ -50,7 +51,8 @@ class AdvancedDepositService
         }
         // The form says a chosen deposit overrides the dates.
         if ($depositId > 0) {
-            $dateStart = $dateEnd = '';
+            $dateStart = '';
+            $dateEnd = '';
         }
 
         return [
