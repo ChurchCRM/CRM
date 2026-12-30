@@ -34,10 +34,16 @@ use Propel\Runtime\ActiveQuery\Criteria;
  */
 class DirectoryReportService
 {
+    public const string DEFAULT_MEMBER_FLAG = ' *';
+
     private const string CUSTOM_FIELD_PATTERN = '/^c\d+$/';
 
     /** @var array<string, bool> */
     private array $show = [];
+
+    private string $memberFlag = self::DEFAULT_MEMBER_FLAG;
+
+    private ?int $memberClsId = null;
 
     private DirectoryListingService $listing;
 
@@ -57,10 +63,15 @@ class DirectoryReportService
     public function entries(array $options): array
     {
         $this->show = (array) ($options['show'] ?? []);
+        $rawFlag = array_key_exists('memberFlag', $options) && is_scalar($options['memberFlag'])
+            ? (string) $options['memberFlag']
+            : self::DEFAULT_MEMBER_FLAG;
+        $this->memberFlag = mb_substr((string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $rawFlag), 0, 20);
         $this->listing = new DirectoryListingService();
         $people = $this->people($options);
         $this->loadCustomFields((array) ($options['customFieldOrders'] ?? []), $people);
         $this->loadClassificationNames();
+        $this->loadMemberClassificationId();
 
         $headRoles = array_map(intval(...), (array) ($options['headRoles'] ?? []));
         $spouseRoles = array_map(intval(...), (array) ($options['spouseRoles'] ?? []));
@@ -250,6 +261,27 @@ class DirectoryReportService
         }
     }
 
+    private function loadMemberClassificationId(): void
+    {
+        $this->memberClsId = null;
+        if ($this->memberFlag === '') {
+            return;
+        }
+        foreach (ListOptionQuery::create()->filterById(1)->find() as $option) {
+            if (strcasecmp((string) $option->getOptionName(), 'Member') === 0) {
+                $this->memberClsId = (int) $option->getOptionId();
+                return;
+            }
+        }
+    }
+
+    private function memberFlag(Person $person): string
+    {
+        return $this->memberFlag !== '' && $this->memberClsId !== null && (int) $person->getClsId() === $this->memberClsId
+            ? $this->memberFlag
+            : '';
+    }
+
     private function on(string $option): bool
     {
         return !empty($this->show[$option]);
@@ -357,6 +389,7 @@ class DirectoryReportService
         if ((string) $person->getSuffix() !== '') {
             $name .= ' ' . $person->getSuffix();
         }
+        $name .= $this->memberFlag($person);
         if ($this->birthday($person) !== '') {
             $name .= ' ' . $this->birthday($person);
         }
@@ -458,6 +491,7 @@ class DirectoryReportService
         if ((string) $person->getSuffix() !== '') {
             $part .= ' ' . $person->getSuffix();
         }
+        $part .= $this->memberFlag($person);
 
         return $part;
     }
@@ -471,6 +505,7 @@ class DirectoryReportService
         if ((string) $person->getSuffix() !== '') {
             $label .= ' ' . $person->getSuffix();
         }
+        $label .= $this->memberFlag($person);
         if ($this->birthday($person) !== '') {
             $label .= ' ' . $this->birthday($person);
         }
