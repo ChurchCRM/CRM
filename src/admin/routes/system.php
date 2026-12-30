@@ -1050,6 +1050,7 @@ function adminChangeUserPassword(Request $request, Response $response, array $ar
             }
 
             $user->adminSetUserPassword($newPassword);
+            OwnerService::notifyPasswordChanged($user);
 
             $pageArgs['sPasswordChangeSuccess'] = true;
 
