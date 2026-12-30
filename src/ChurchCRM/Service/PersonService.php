@@ -615,6 +615,7 @@ class PersonService
 
         $familyStatus = new FamilyStatusService();
         $wasActiveMember = null;
+        $markedDeceased = !$isNew && $fields['isDeceased'] && empty($person->getDateDeceased());
         if ($isNew) {
             $person = (new Person())
                 ->setDateEntered(date('YmdHis'))
@@ -774,6 +775,9 @@ class PersonService
             }
         };
         $commitPerson();
+        if ($markedDeceased) {
+            (new OwnerService())->notifyStatusChange((int) $person->getId(), $editor, true);
+        }
 
         $familyMessage = $wasActiveMember === null
             ? null

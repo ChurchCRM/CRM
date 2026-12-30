@@ -343,6 +343,9 @@ $app->group('/person/{personId:[0-9]+}', function (RouteCollectorProxy $group): 
             $person->saveWithoutUpdateNote();
 
             $message = $familyStatus->followMember($person, $wasActiveMember, $currentUser->getId());
+            if ($newStatus === false) {
+                (new OwnerService())->notifyStatusChange((int) $person->getId(), $currentUser, false);
+            }
         }
 
         return SlimUtils::renderJSON($response, ['success' => true, 'message' => $message]);
