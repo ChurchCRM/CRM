@@ -8674,5 +8674,36 @@
   "Two-factor authentication was turned on for your ChurchCRM account.": "ChurchCRM アカウントの二要素認証がオンになりました。",
   "US Census (United States), Nominatim as backup": "US Census (United States)、バックアップとして Nominatim",
   "deposits that hold payments from this import": "このインポートからの支払いを含む入金",
-  "fundraisers that use these funds": "これらの資金を使用する資金調達"
+  "fundraisers that use these funds": "これらの資金を使用する資金調達",
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": {
+    "other": "%1$d 件の匿名のクレジットカードまたは銀行振替の支払い（%2$s）は、まだクローズされていない入金に含まれています。CSV には含まれていますが、どの明細書にも載っていません：入金が完了したことを確認してから、その入金をクローズしてください。"
+  },
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": {
+    "other": "%1$d 件の匿名のインポートされた支払い（%2$s）は、どの入金にも含まれていません。インポートされた支払いは常に対象外です。CSV には含まれていますが、どの明細書にも載っていません。"
+  },
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": {
+    "other": "%1$d 件の匿名の支払い（%2$s）は、どの入金にも含まれていません。CSV には含まれていますが、どの明細書にも載っていません：確認するか、入金に追加してください。"
+  },
+  "Anonymous, in the CSV, to confirm: %d": "匿名、CSV 内、確認が必要：%d",
+  "Edit the member roles of groups": "グループのメンバーの役割を編集",
+  "Edits the member roles of every group in the Group Member Roles Editor.": "グループメンバーの役割エディタで、すべてのグループのメンバーの役割を編集します。",
+  "Group Member Roles": "グループメンバーの役割",
+  "Groups: Member Roles": "グループ：メンバーの役割",
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": ".env ファイルで CHURCHCRM_VERSION が設定されている場合は、新しいリリースに変更してください。",
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": "新規インストールでは、このインポートにより、このサイトを開ける人は誰でも 2 人のデモメンバーとして Member Portal にサインインできます。Start Fresh を使うと、その両方のサインインとサンプルデータが削除されます。",
+  "Restore Undone": "復元を取り消しました",
+  "Sign in as %s": "%s としてサインイン",
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": "バックアップは読み込まれましたが、ChurchCRM %s へのアップグレードに失敗しました。",
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": "バックアップは読み込まれましたが、このバージョンの ChurchCRM へのアップグレードに失敗しました。",
+  "This site has sample data. Explore the Member Portal as one of these demo members.": "このサイトにはサンプルデータがあります。これらのデモメンバーの 1 人として Member Portal を探索してください。",
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": "サンプルデータを保持し、すべてのメンバーのサインインを無効にするには、管理者 → Member Portal → サインイン に移動し、「会員がメールでサインインできるようにする」を無効にしてください。実際のレコードを追加する前にこれを行ってください。",
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": "メンバーが見ている内容を確認するには、Member Portal を開き、デモメンバーとしてサインインしてください。これにより、このアカウントからサインアウトします。",
+  "A new household with several members is quicker with Add New Family.": "複数のメンバーがいる新しい世帯は、「新しい家族を追加」を使うとより早く作成できます。",
+  "Add one person step by step": "手順に沿って1人を追加",
+  "Add this person to an existing family, or skip this step.": "この人を既存の家族に追加するか、このステップをスキップしてください。",
+  "Add this person to groups now, or skip this step.": "この人を今グループに追加するか、このステップをスキップしてください。",
+  "After the person is created you land on their page, where you can add a photo, an address, notes and properties.": "作成が完了すると、その人のページに移動し、写真、住所、メモ、プロパティを追加できます。",
+  "Create Person": "個人を作成",
+  "Leave blank to use the family name.": "家族名を使用する場合は空白のままにしてください。",
+  "The person could not be created.": "個人を作成できませんでした。"
 }

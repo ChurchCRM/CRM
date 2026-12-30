@@ -8674,5 +8674,36 @@
   "Two-factor authentication was turned on for your ChurchCRM account.": "Autentikasi dua faktor telah diaktifkan untuk akun ChurchCRM Anda.",
   "US Census (United States), Nominatim as backup": "US Census (United States), Nominatim sebagai cadangan",
   "deposits that hold payments from this import": "setoran yang menampung pembayaran dari impor ini",
-  "fundraisers that use these funds": "penggalangan dana yang menggunakan dana ini"
+  "fundraisers that use these funds": "penggalangan dana yang menggunakan dana ini",
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": {
+    "other": "%1$d pembayaran kartu kredit atau draf bank anonim (%2$s) berada dalam simpanan yang belum ditutup. Pembayaran tersebut ada di CSV dan tidak ada di laporan mana pun: konfirmasikan bahwa pembayaran telah cair, lalu tutup simpanan tersebut."
+  },
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": {
+    "other": "%1$d pembayaran impor anonim (%2$s) tidak ada di simpanan mana pun, karena pembayaran impor memang tidak pernah ada. Pembayaran tersebut ada di CSV dan tidak ada di laporan mana pun."
+  },
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": {
+    "other": "%1$d pembayaran anonim (%2$s) tidak ada di simpanan mana pun. Pembayaran tersebut ada di CSV dan tidak ada di laporan mana pun: konfirmasikan, atau masukkan ke dalam simpanan."
+  },
+  "Anonymous, in the CSV, to confirm: %d": "Anonim, di CSV, untuk dikonfirmasi: %d",
+  "Edit the member roles of groups": "Edit peran anggota grup",
+  "Edits the member roles of every group in the Group Member Roles Editor.": "Mengedit peran anggota setiap grup di Editor Peran Anggota Grup.",
+  "Group Member Roles": "Peran Anggota Grup",
+  "Groups: Member Roles": "Grup: Peran Anggota",
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": "Jika berkas .env Anda menetapkan CHURCHCRM_VERSION, ubah ke rilis baru.",
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": "Pada pemasangan baru, impor ini memungkinkan siapa pun yang dapat membuka situs ini untuk masuk ke Member Portal sebagai dua anggota demo. Start Fresh menghapus kedua akses masuk dan data contoh tersebut.",
+  "Restore Undone": "Pemulihan Dibatalkan",
+  "Sign in as %s": "Masuk sebagai %s",
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": "Cadangan telah dimuat, tetapi peningkatannya ke ChurchCRM %s gagal.",
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": "Cadangan telah dimuat, tetapi peningkatannya ke versi ChurchCRM ini gagal.",
+  "This site has sample data. Explore the Member Portal as one of these demo members.": "Situs ini memiliki data contoh. Jelajahi Member Portal sebagai salah satu anggota demo ini.",
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": "Untuk mempertahankan data contoh dan menonaktifkan semua akses masuk anggota, buka Admin → Member Portal → Masuk dan nonaktifkan Izinkan anggota masuk dengan surel mereka. Lakukan ini sebelum menambahkan catatan asli.",
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": "Untuk melihat apa yang dilihat anggota, buka Member Portal dan masuk sebagai anggota demo. Tindakan itu akan mengeluarkan Anda dari akun ini.",
+  "A new household with several members is quicker with Add New Family.": "Rumah tangga baru dengan beberapa anggota lebih cepat dengan Tambah Keluarga Baru.",
+  "Add one person step by step": "Tambahkan satu orang langkah demi langkah",
+  "Add this person to an existing family, or skip this step.": "Tambahkan orang ini ke keluarga yang sudah ada, atau lewati langkah ini.",
+  "Add this person to groups now, or skip this step.": "Tambahkan orang ini ke grup sekarang, atau lewati langkah ini.",
+  "After the person is created you land on their page, where you can add a photo, an address, notes and properties.": "Setelah orang dibuat, Anda akan diarahkan ke halamannya, di mana Anda dapat menambahkan foto, alamat, catatan, dan properti.",
+  "Create Person": "Buat Orang",
+  "Leave blank to use the family name.": "Biarkan kosong untuk menggunakan nama keluarga.",
+  "The person could not be created.": "Orang tersebut tidak dapat dibuat."
 }

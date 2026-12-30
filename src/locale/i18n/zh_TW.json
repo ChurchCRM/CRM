@@ -8674,5 +8674,36 @@
   "Two-factor authentication was turned on for your ChurchCRM account.": "您的 ChurchCRM 帳戶的二階段驗證已開啟。",
   "US Census (United States), Nominatim as backup": "US Census (United States)，Nominatim 作為備份",
   "deposits that hold payments from this import": "存放了此次匯入付款的存款",
-  "fundraisers that use these funds": "使用這些資金的籌款活動"
+  "fundraisers that use these funds": "使用這些資金的籌款活動",
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": {
+    "other": "%1$d 筆匿名信用卡或銀行扣款付款（%2$s）所在的存款尚未關閉。它在 CSV 中，但不在任何對帳單上：請確認它已入帳，然後關閉該存款。"
+  },
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": {
+    "other": "%1$d 筆匿名匯入付款（%2$s）不在任何存款中，因為匯入付款從來不在存款中。它在 CSV 中，但不在任何對帳單上。"
+  },
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": {
+    "other": "%1$d 筆匿名付款（%2$s）不在任何存款中。它在 CSV 中，但不在任何對帳單上：請確認它，或將它放入一筆存款中。"
+  },
+  "Anonymous, in the CSV, to confirm: %d": "匿名，在 CSV 中，待確認：%d",
+  "Edit the member roles of groups": "編輯各組的會員角色",
+  "Edits the member roles of every group in the Group Member Roles Editor.": "編輯群組成員角色編輯器中每個組的會員角色。",
+  "Group Member Roles": "群組成員角色",
+  "Groups: Member Roles": "組：成員角色",
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": "如果您的 .env 檔案設定了 CHURCHCRM_VERSION，請將其改為新版本。",
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": "在全新安裝中，此匯入會讓任何能開啟此網站的人以兩位示範會員的身分登入 Member Portal。Start Fresh 會刪除這兩個登入和範例資料。",
+  "Restore Undone": "還原已撤銷",
+  "Sign in as %s": "以 %s 的身分登入",
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": "備份已載入，但將其升級到 ChurchCRM %s 失敗。",
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": "備份已載入，但將其升級到此版本的 ChurchCRM 失敗。",
+  "This site has sample data. Explore the Member Portal as one of these demo members.": "此網站有範例資料。以其中一位示範會員的身分探索 Member Portal。",
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": "要保留範例資料並關閉所有會員登入，請前往管理員 → Member Portal → 登入，並關閉「讓會友以自己的電子郵件登入」。請在新增真實紀錄之前這樣做。",
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": "要查看會員所看到的內容，請開啟 Member Portal 並以示範會員的身分登入。這會讓您登出此帳戶。",
+  "A new household with several members is quicker with Add New Family.": "使用「新增家庭」可以更快地新增有多位成員的新家庭。",
+  "Add one person step by step": "逐步新增一個人",
+  "Add this person to an existing family, or skip this step.": "將此人新增至現有家庭，或略過此步驟。",
+  "Add this person to groups now, or skip this step.": "現在將此人新增至群組，或略過此步驟。",
+  "After the person is created you land on their page, where you can add a photo, an address, notes and properties.": "建立此人後，您會進入其頁面，可在該處新增照片、地址、注釋和屬性。",
+  "Create Person": "建立人員",
+  "Leave blank to use the family name.": "留空以使用家庭名稱。",
+  "The person could not be created.": "無法建立此人。"
 }

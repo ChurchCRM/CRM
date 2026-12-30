@@ -8734,5 +8734,39 @@
   "Two-factor authentication was turned on for your ChurchCRM account.": "మీ ChurchCRM ఖాతా కోసం రెండు-కారకాల ప్రమాణీకరణ ఆన్ చేయబడింది.",
   "US Census (United States), Nominatim as backup": "US Census (United States), బ్యాకప్‌గా Nominatim",
   "deposits that hold payments from this import": "ఈ దిగుమతి నుండి చెల్లింపులను కలిగి ఉన్న డిపాజిట్లు",
-  "fundraisers that use these funds": "ఈ నిధులను ఉపయోగించే నిధుల సేకరణలు"
+  "fundraisers that use these funds": "ఈ నిధులను ఉపయోగించే నిధుల సేకరణలు",
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": {
+    "one": "%1$d అజ్ఞాత క్రెడిట్ కార్డ్ లేదా బ్యాంక్ డ్రాఫ్ట్ చెల్లింపు (%2$s) ఇంకా మూసివేయని ఒక డిపాజిట్‌లో ఉంది. అది CSVలో ఉంది, ఏ స్టేట్‌మెంట్‌లోనూ లేదు: అది క్లియర్ అయిందని నిర్ధారించి, ఆపై డిపాజిట్‌ను మూసివేయండి.",
+    "other": "%1$d అజ్ఞాత క్రెడిట్ కార్డ్ లేదా బ్యాంక్ డ్రాఫ్ట్ చెల్లింపులు (%2$s) ఇంకా మూసివేయని డిపాజిట్‌లలో ఉన్నాయి. అవి CSVలో ఉన్నాయి, ఏ స్టేట్‌మెంట్‌లోనూ లేవు: అవి క్లియర్ అయ్యాయని నిర్ధారించి, ఆపై డిపాజిట్‌లను మూసివేయండి."
+  },
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": {
+    "one": "%1$d అజ్ఞాత దిగుమతి చేసిన చెల్లింపు (%2$s) ఏ డిపాజిట్‌లోనూ లేదు, దిగుమతి చేసిన చెల్లింపులు ఎప్పుడూ ఉండవు కాబట్టి. అది CSVలో ఉంది, ఏ స్టేట్‌మెంట్‌లోనూ లేదు.",
+    "other": "%1$d అజ్ఞాత దిగుమతి చేసిన చెల్లింపులు (%2$s) ఏ డిపాజిట్‌లోనూ లేవు, దిగుమతి చేసిన చెల్లింపులు ఎప్పుడూ ఉండవు కాబట్టి. అవి CSVలో ఉన్నాయి, ఏ స్టేట్‌మెంట్‌లోనూ లేవు."
+  },
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": {
+    "one": "%1$d అజ్ఞాత చెల్లింపు (%2$s) ఏ డిపాజిట్‌లోనూ లేదు. అది CSVలో ఉంది, ఏ స్టేట్‌మెంట్‌లోనూ లేదు: దాన్ని నిర్ధారించండి, లేదా ఒక డిపాజిట్‌లో ఉంచండి.",
+    "other": "%1$d అజ్ఞాత చెల్లింపులు (%2$s) ఏ డిపాజిట్‌లోనూ లేవు. అవి CSVలో ఉన్నాయి, ఏ స్టేట్‌మెంట్‌లోనూ లేవు: వాటిని నిర్ధారించండి, లేదా ఒక డిపాజిట్‌లో ఉంచండి."
+  },
+  "Anonymous, in the CSV, to confirm: %d": "అజ్ఞాత, CSVలో, నిర్ధారించడానికి: %d",
+  "Edit the member roles of groups": "సమూహాల సభ్య పాత్రలను సవరించండి",
+  "Edits the member roles of every group in the Group Member Roles Editor.": "సమూహ సభ్యుల పాత్రల సంపాదకుడిలో ప్రతి సమూహం యొక్క సభ్య పాత్రలను సవరిస్తుంది.",
+  "Group Member Roles": "సమూహ సభ్యుల పాత్రలు",
+  "Groups: Member Roles": "సమూహాలు: సభ్య పాత్రలు",
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": "మీ .env ఫైల్ CHURCHCRM_VERSIONను సెట్ చేస్తే, దాన్ని కొత్త విడుదలకు మార్చండి.",
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": "కొత్త ఇన్‌స్టాలేషన్‌లో, ఈ దిగుమతి ఈ సైట్‌ను తెరవగల ఎవరైనా ఇద్దరు డెమో సభ్యులుగా Member Portalలో సైన్ ఇన్ చేయడానికి అనుమతిస్తుంది. Start Fresh రెండు సైన్-ఇన్‌లను మరియు నమూనా డేటాను తీసివేస్తుంది.",
+  "Restore Undone": "పునరుద్ధరణ రద్దు చేయబడింది",
+  "Sign in as %s": "%sగా సైన్ ఇన్ చేయండి",
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": "బ్యాకప్ లోడ్ అయింది, కానీ దాన్ని ChurchCRM %sకు అప్‌గ్రేడ్ చేయడం విఫలమైంది.",
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": "బ్యాకప్ లోడ్ అయింది, కానీ దాన్ని ChurchCRM యొక్క ఈ వెర్షన్‌కు అప్‌గ్రేడ్ చేయడం విఫలమైంది.",
+  "This site has sample data. Explore the Member Portal as one of these demo members.": "ఈ సైట్‌లో నమూనా డేటా ఉంది. ఈ డెమో సభ్యులలో ఒకరిగా Member Portalను అన్వేషించండి.",
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": "నమూనా డేటాను ఉంచడానికి మరియు అన్ని సభ్య సైన్-ఇన్‌లను ఆఫ్ చేయడానికి, అడ్మిన్ → Member Portal → సైన్ ఇన్‌కు వెళ్లి 'సభ్యులు తమ ఇమెయిల్‌తో సైన్ ఇన్ చేయనివ్వండి'ని ఆఫ్ చేయండి. నిజమైన రికార్డులను జోడించే ముందు ఇలా చేయండి.",
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": "సభ్యులు ఏమి చూస్తారో చూడడానికి, Member Portalను తెరిచి డెమో సభ్యుడిగా సైన్ ఇన్ చేయండి. అది మిమ్మల్ని ఈ ఖాతా నుండి సైన్ అవుట్ చేస్తుంది.",
+  "A new household with several members is quicker with Add New Family.": "'కొత్త కుటుంబాన్ని జోడించు'తో అనేక మంది సభ్యులు ఉన్న కొత్త గృహాన్ని త్వరగా జోడించవచ్చు.",
+  "Add one person step by step": "ఒక వ్యక్తిని దశలవారీగా జోడించండి",
+  "Add this person to an existing family, or skip this step.": "ఈ వ్యక్తిని ఇప్పటికే ఉన్న కుటుంబానికి జోడించండి, లేదా ఈ దశను దాటవేయండి.",
+  "Add this person to groups now, or skip this step.": "ఈ వ్యక్తిని ఇప్పుడు సమూహాలకు జోడించండి, లేదా ఈ దశను దాటవేయండి.",
+  "After the person is created you land on their page, where you can add a photo, an address, notes and properties.": "వ్యక్తి సృష్టించబడిన తర్వాత మీరు వారి పేజీకి చేరుకుంటారు, అక్కడ మీరు ఫోటో, చిరునామా, గమనికలు మరియు లక్షణాలను జోడించవచ్చు.",
+  "Create Person": "వ్యక్తిని సృష్టించండి",
+  "Leave blank to use the family name.": "కుటుంబం పేరును ఉపయోగించడానికి ఖాళీగా వదిలివేయండి.",
+  "The person could not be created.": "వ్యక్తిని సృష్టించలేకపోయారు."
 }

@@ -8674,5 +8674,36 @@
   "Two-factor authentication was turned on for your ChurchCRM account.": "ChurchCRM 계정의 이중 인증이 켜졌습니다.",
   "US Census (United States), Nominatim as backup": "US Census (United States), 백업으로 Nominatim",
   "deposits that hold payments from this import": "이 가져오기의 결제를 포함하는 입금",
-  "fundraisers that use these funds": "이 기금을 사용하는 모금 캠페인"
+  "fundraisers that use these funds": "이 기금을 사용하는 모금 캠페인",
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": {
+    "other": "익명의 신용카드 또는 은행 이체 결제 %1$d건(%2$s)이 아직 마감되지 않은 입금에 들어 있습니다. CSV에는 있지만 어떤 명세서에도 없습니다: 입금이 완료되었는지 확인한 후 해당 입금을 마감하세요."
+  },
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": {
+    "other": "익명의 가져온 결제 %1$d건(%2$s)은 어떤 입금에도 들어 있지 않습니다. 가져온 결제는 원래 입금에 포함되지 않습니다. CSV에는 있지만 어떤 명세서에도 없습니다."
+  },
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": {
+    "other": "익명의 결제 %1$d건(%2$s)이 어떤 입금에도 들어 있지 않습니다. CSV에는 있지만 어떤 명세서에도 없습니다: 확인하거나 입금에 넣으세요."
+  },
+  "Anonymous, in the CSV, to confirm: %d": "익명, CSV에 있음, 확인 필요: %d",
+  "Edit the member roles of groups": "그룹의 구성원 역할 편집",
+  "Edits the member roles of every group in the Group Member Roles Editor.": "그룹 구성원 역할 편집기에서 모든 그룹의 구성원 역할을 편집합니다.",
+  "Group Member Roles": "그룹 구성원 역할",
+  "Groups: Member Roles": "그룹: 구성원 역할",
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": ".env 파일에 CHURCHCRM_VERSION이 설정되어 있으면 새 릴리스로 변경하세요.",
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": "새로 설치한 경우, 이 가져오기를 하면 이 사이트를 열 수 있는 누구나 두 명의 데모 회원으로 Member Portal에 로그인할 수 있습니다. Start Fresh를 하면 두 로그인 정보와 샘플 데이터가 모두 삭제됩니다.",
+  "Restore Undone": "복원 실행 취소됨",
+  "Sign in as %s": "%s(으)로 로그인",
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": "백업이 로드되었지만 ChurchCRM %s(으)로 업그레이드하는 데 실패했습니다.",
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": "백업이 로드되었지만 이 버전의 ChurchCRM으로 업그레이드하는 데 실패했습니다.",
+  "This site has sample data. Explore the Member Portal as one of these demo members.": "이 사이트에는 샘플 데이터가 있습니다. 이 데모 회원 중 한 명으로 Member Portal을 둘러보세요.",
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": "샘플 데이터를 유지하고 모든 회원 로그인을 끄려면 관리자 → Member Portal → 로그인으로 이동하여 '교인이 이메일로 로그인하도록 허용'을 끄세요. 실제 기록을 추가하기 전에 이렇게 하세요.",
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": "회원이 보는 내용을 보려면 Member Portal을 열고 데모 회원으로 로그인하세요. 그러면 이 계정에서 로그아웃됩니다.",
+  "A new household with several members is quicker with Add New Family.": "'새 가정 추가'를 이용하면 여러 구성원이 있는 새 세대를 더 빠르게 추가할 수 있습니다.",
+  "Add one person step by step": "한 사람을 단계별로 추가",
+  "Add this person to an existing family, or skip this step.": "이 사람을 기존 가족에 추가하거나 이 단계를 건너뛰세요.",
+  "Add this person to groups now, or skip this step.": "이 사람을 지금 그룹에 추가하거나 이 단계를 건너뛰세요.",
+  "After the person is created you land on their page, where you can add a photo, an address, notes and properties.": "사람이 생성되면 해당 사람의 페이지로 이동하며, 그곳에서 사진, 주소, 메모, 속성을 추가할 수 있습니다.",
+  "Create Person": "개인 생성",
+  "Leave blank to use the family name.": "가족명을 사용하려면 비워 두세요.",
+  "The person could not be created.": "개인을 생성할 수 없었습니다."
 }

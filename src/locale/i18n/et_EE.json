@@ -8734,5 +8734,39 @@
   "Two-factor authentication was turned on for your ChurchCRM account.": "Teie ChurchCRM-i konto kahe faktori autentimine lülitati sisse.",
   "US Census (United States), Nominatim as backup": "US Census (United States), varuvariandina Nominatim",
   "deposits that hold payments from this import": "sissemaksed, mis sisaldavad selle impordi makseid",
-  "fundraisers that use these funds": "korjandused, mis kasutavad neid vahendeid"
+  "fundraisers that use these funds": "korjandused, mis kasutavad neid vahendeid",
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": {
+    "one": "%1$d anonüümne krediitkaardi- või pangaülekande makse (%2$s) on sissemakses, mida ei ole veel suletud. See on CSV-s ja ühelgi väljavõttel mitte: kinnitage, et see on laekunud, ja sulgege seejärel sissemakse.",
+    "other": "%1$d anonüümset krediitkaardi- või pangaülekande makset (%2$s) on sissemaksetes, mida ei ole veel suletud. Need on CSV-s ja ühelgi väljavõttel mitte: kinnitage, et need on laekunud, ja sulgege seejärel sissemaksed."
+  },
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": {
+    "one": "%1$d anonüümne imporditud makse (%2$s) ei ole ühelgi sissemaksel, nagu imporditud maksed kunagi ei ole. See on CSV-s ja ühelgi väljavõttel mitte.",
+    "other": "%1$d anonüümset imporditud makset (%2$s) ei ole ühelgi sissemaksel, nagu imporditud maksed kunagi ei ole. Need on CSV-s ja ühelgi väljavõttel mitte."
+  },
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": {
+    "one": "%1$d anonüümne makse (%2$s) ei ole ühelgi sissemaksel. See on CSV-s ja ühelgi väljavõttel mitte: kinnitage see või lisage see sissemaksele.",
+    "other": "%1$d anonüümset makset (%2$s) ei ole ühelgi sissemaksel. Need on CSV-s ja ühelgi väljavõttel mitte: kinnitage need või lisage need sissemaksele."
+  },
+  "Anonymous, in the CSV, to confirm: %d": "Anonüümsed, CSV-s, kinnitamiseks: %d",
+  "Edit the member roles of groups": "Muuda gruppide liikmerolle",
+  "Edits the member roles of every group in the Group Member Roles Editor.": "Muudab iga grupi liikmerolle grupi liikmete rollide redigeerijas.",
+  "Group Member Roles": "Grupi liikmete rollid",
+  "Groups: Member Roles": "Grupid: Liikmerollid",
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": "Kui teie .env-fail määrab CHURCHCRM_VERSION, muutke see uueks väljalaskeks.",
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": "Uue paigalduse korral võimaldab see import kõigil, kes saavad selle saidi avada, logida Member Portal portaali sisse kahe demoliikmena. Start Fresh eemaldab mõlemad sisselogimised ja näidisandmed.",
+  "Restore Undone": "Taastamine tagasi võetud",
+  "Sign in as %s": "Logi sisse kui %s",
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": "Varukoopia laaditi, kuid selle uuendamine versioonile ChurchCRM %s ebaõnnestus.",
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": "Varukoopia laaditi, kuid selle uuendamine ChurchCRM-i sellele versioonile ebaõnnestus.",
+  "This site has sample data. Explore the Member Portal as one of these demo members.": "Sellel saidil on näidisandmed. Avastage Member Portal ühe demoliikmena.",
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": "Näidisandmete säilitamiseks ja kõigi liikmete sisselogimiste väljalülitamiseks minge jaotisse Admin → Member Portal → Sign-in ja lülitage välja Luba liikmetel oma e-postiga sisse logida. Tehke seda enne tegelike kirjete lisamist.",
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": "Et näha, mida liikmed näevad, avage Member Portal ja logige sisse demoliikmena. See logib teid sellelt kontolt välja.",
+  "A new household with several members is quicker with Add New Family.": "Mitme liikmega uue leibkonna lisamine on kiirem valikuga Lisa uus pere.",
+  "Add one person step by step": "Lisa üks isik samm-sammult",
+  "Add this person to an existing family, or skip this step.": "Lisa see isik olemasolevasse perekonda või jäta see samm vahele.",
+  "Add this person to groups now, or skip this step.": "Lisa see isik kohe gruppidesse või jäta see samm vahele.",
+  "After the person is created you land on their page, where you can add a photo, an address, notes and properties.": "Pärast isiku loomist jõuad tema lehele, kus saad lisada foto, aadressi, märkusi ja omadusi.",
+  "Create Person": "Loo isik",
+  "Leave blank to use the family name.": "Jäta tühjaks, et kasutada perekonnanime.",
+  "The person could not be created.": "Isikut ei saanud luua."
 }

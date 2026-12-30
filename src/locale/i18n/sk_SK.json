@@ -8854,5 +8854,45 @@
   "Two-factor authentication was turned on for your ChurchCRM account.": "Dvojfaktorová autentifikácia bola pre váš účet ChurchCRM zapnutá.",
   "US Census (United States), Nominatim as backup": "US Census (United States), Nominatim ako záloha",
   "deposits that hold payments from this import": "vklady, ktoré obsahujú platby z tohto importu",
-  "fundraisers that use these funds": "zbierky, ktoré používajú tieto prostriedky"
+  "fundraisers that use these funds": "zbierky, ktoré používajú tieto prostriedky",
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": {
+    "one": "%1$d anonymná platba kreditnou kartou alebo bankovým prevodom (%2$s) je vo vklade, ktorý ešte nie je uzavretý. Je v CSV a na žiadnom výpise: potvrďte, že bola zúčtovaná, a potom vklad uzavrite.",
+    "few": "%1$d anonymné platby kreditnou kartou alebo bankovým prevodom (%2$s) sú vo vkladoch, ktoré ešte nie sú uzavreté. Sú v CSV a na žiadnom výpise: potvrďte, že boli zúčtované, a potom vklady uzavrite.",
+    "many": "%1$d anonymné platby kreditnou kartou alebo bankovým prevodom (%2$s) sú vo vkladoch, ktoré ešte nie sú uzavreté. Sú v CSV a na žiadnom výpise: potvrďte, že boli zúčtované, a potom vklady uzavrite.",
+    "other": "%1$d anonymné platby kreditnou kartou alebo bankovým prevodom (%2$s) sú vo vkladoch, ktoré ešte nie sú uzavreté. Sú v CSV a na žiadnom výpise: potvrďte, že boli zúčtované, a potom vklady uzavrite."
+  },
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": {
+    "one": "%1$d anonymná importovaná platba (%2$s) nie je na žiadnom vklade, pretože importované platby na nich nikdy nie sú. Je v CSV a na žiadnom výpise.",
+    "few": "%1$d anonymné importované platby (%2$s) nie sú na žiadnom vklade, pretože importované platby na nich nikdy nie sú. Sú v CSV a na žiadnom výpise.",
+    "many": "%1$d anonymné importované platby (%2$s) nie sú na žiadnom vklade, pretože importované platby na nich nikdy nie sú. Sú v CSV a na žiadnom výpise.",
+    "other": "%1$d anonymné importované platby (%2$s) nie sú na žiadnom vklade, pretože importované platby na nich nikdy nie sú. Sú v CSV a na žiadnom výpise."
+  },
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": {
+    "one": "%1$d anonymná platba (%2$s) nie je na žiadnom vklade. Je v CSV a na žiadnom výpise: potvrďte ju, alebo ju vložte na vklad.",
+    "few": "%1$d anonymné platby (%2$s) nie sú na žiadnom vklade. Sú v CSV a na žiadnom výpise: potvrďte ich, alebo ich vložte na vklad.",
+    "many": "%1$d anonymné platby (%2$s) nie sú na žiadnom vklade. Sú v CSV a na žiadnom výpise: potvrďte ich, alebo ich vložte na vklad.",
+    "other": "%1$d anonymné platby (%2$s) nie sú na žiadnom vklade. Sú v CSV a na žiadnom výpise: potvrďte ich, alebo ich vložte na vklad."
+  },
+  "Anonymous, in the CSV, to confirm: %d": "Anonymné, v CSV, na potvrdenie: %d",
+  "Edit the member roles of groups": "Upraviť roly členov skupín",
+  "Edits the member roles of every group in the Group Member Roles Editor.": "Upravuje roly členov každej skupiny v Editore rol členov skupín.",
+  "Group Member Roles": "Roly členov skupín",
+  "Groups: Member Roles": "Skupiny: Roly členov",
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": "Ak váš súbor .env nastavuje CHURCHCRM_VERSION, zmeňte ju na nové vydanie.",
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": "Pri čerstvej inštalácii tento import umožní každému, kto môže otvoriť túto stránku, prihlásiť sa do Member Portal ako dvaja ukážkoví členovia. Start Fresh odstráni obe prihlásenia aj ukážkové údaje.",
+  "Restore Undone": "Obnova vrátená späť",
+  "Sign in as %s": "Prihlásiť sa ako %s",
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": "Záloha sa načítala, ale jej aktualizácia na ChurchCRM %s zlyhala.",
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": "Záloha sa načítala, ale jej aktualizácia na túto verziu ChurchCRM zlyhala.",
+  "This site has sample data. Explore the Member Portal as one of these demo members.": "Táto stránka obsahuje ukážkové údaje. Preskúmajte Member Portal ako jeden z týchto ukážkových členov.",
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": "Ak chcete zachovať ukážkové údaje a vypnúť všetky prihlásenia členov, prejdite do Admin → Member Portal → Prihlásenie a vypnite voľbu Povoliť členom prihlasovať sa e-mailom. Urobte to pred pridaním skutočných záznamov.",
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": "Ak chcete vidieť, čo vidia členovia, otvorte Member Portal a prihláste sa ako ukážkový člen. Tým budete odhlásení z tohto účtu.",
+  "A new household with several members is quicker with Add New Family.": "Novú domácnosť s niekoľkými členmi rýchlejšie pridáte cez Pridať novú rodinu.",
+  "Add one person step by step": "Pridajte jednu osobu krok za krokom",
+  "Add this person to an existing family, or skip this step.": "Pridajte túto osobu do existujúcej rodiny, alebo tento krok preskočte.",
+  "Add this person to groups now, or skip this step.": "Pridajte túto osobu teraz do skupín, alebo tento krok preskočte.",
+  "After the person is created you land on their page, where you can add a photo, an address, notes and properties.": "Po vytvorení osoby sa dostanete na jej stránku, kde môžete pridať fotografiu, adresu, poznámky a vlastnosti.",
+  "Create Person": "Vytvoriť osobu",
+  "Leave blank to use the family name.": "Ponechajte prázdne, ak chcete použiť priezvisko rodiny.",
+  "The person could not be created.": "Osobu sa nepodarilo vytvoriť."
 }
