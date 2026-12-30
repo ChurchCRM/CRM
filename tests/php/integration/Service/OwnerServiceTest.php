@@ -142,6 +142,17 @@ try {
     Assert::contains('person1@example.test', $told);
     Assert::same(array_unique($told), $told);
     Assert::same([2 => ['administrator']], (new UserRoleService())->rolesByUser(), 'the Owner is shown without other roles');
+
+    // An inactive Owner who holds a disabled Church Administrator role keeps that one assignment.
+    $db->exec('UPDATE user_usr SET usr_IsOwner = (usr_per_ID = 2)');
+    $db->exec('UPDATE user_usr SET usr_Admin = 1 WHERE usr_per_ID = 1');
+    $db->exec("UPDATE role_rol SET rol_Disabled = 1 WHERE rol_Key = 'administrator'");
+    $db->exec('UPDATE person_per SET per_DateDeactivated = CURDATE() WHERE per_ID = 2');
+    $lastAudit = (int) $db->query('SELECT MAX(rau_ID) FROM role_audit_rau')->fetchColumn();
+    $service->choose($user(1), 1, '');
+    Assert::same([1], $owners());
+    Assert::same(['1'], array_map('strval', $db->query("SELECT COUNT(*) FROM user_role_uro JOIN role_rol ON rol_ID = uro_rol_ID WHERE uro_usr_ID = 2 AND rol_Key = 'administrator'")->fetchAll(PDO::FETCH_COLUMN)));
+    Assert::same(['owner.changed'], $db->query("SELECT rau_Action FROM role_audit_rau WHERE rau_ID > $lastAudit")->fetchAll(PDO::FETCH_COLUMN));
 } finally {
     Propel::getServiceContainer()->closeConnections();
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");

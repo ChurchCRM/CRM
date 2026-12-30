@@ -18,6 +18,7 @@ use ChurchCRM\model\ChurchCRM\RoleQuery;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\model\ChurchCRM\UserRole;
+use ChurchCRM\model\ChurchCRM\UserRoleQuery;
 use ChurchCRM\Utils\LoggerUtils;
 use DateTimeImmutable;
 use Propel\Runtime\Connection\ConnectionInterface;
@@ -224,6 +225,9 @@ final class OwnerService
         // A previous Owner who is not choosing cannot sign in, so a disabled role takes nothing from them now.
         if ((int) $previous->getId() === (int) $actor->getId() && in_array('administrator', DisabledRoles::keys(), true)) {
             throw new RuntimeException(gettext('The Church Administrator role is disabled, and you need it to stay an administrator. Enable the role, then choose the new Owner.'));
+        }
+        if (UserRoleQuery::create()->filterByUserId($previous->getId())->filterByRoleId($administratorRoleId)->exists($con)) {
+            return;
         }
         $now = new DateTimeImmutable();
         (new UserRole())
