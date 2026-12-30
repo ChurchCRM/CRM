@@ -1,150 +1,54 @@
 {
-  "Already a member": [
-    "webpack/csv-import.js:478"
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:762"
   ],
-  "Ask someone with access to Events to open these records.": [
-    "src/ChurchCRM/Service/ImportBatchService.php:612",
-    "src/ChurchCRM/Service/ImportBatchService.php:613"
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:772"
   ],
-  "Ask someone with access to Fundraisers to open these records.": [
-    "src/ChurchCRM/Service/ImportBatchService.php:618"
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:767"
   ],
-  "Ask someone with access to these ministries to open these records.": [
-    "src/ChurchCRM/Service/ImportBatchService.php:620"
+  "Anonymous, in the CSV, to confirm: %d": [
+    "src/finance/views/reports/year-end.php:31"
   ],
-  "Ask someone with Add Event permission to open these records.": [
-    "src/ChurchCRM/Service/ImportBatchService.php:614"
+  "Edit the member roles of groups": [
+    "src/ChurchCRM/Authorization/PermissionRegistry.php:94"
   ],
-  "Ask someone with Finance permission to open these records.": [
-    "src/ChurchCRM/Service/ImportBatchService.php:608"
+  "Edits the member roles of every group in the Group Member Roles Editor.": [
+    "src/ChurchCRM/Service/UserRoleService.php:348"
   ],
-  "Ask someone with Manage Groups permission to open these records.": [
-    "src/ChurchCRM/Service/ImportBatchService.php:615"
+  "Group Member Roles": [
+    "src/ChurchCRM/Config/Menu/Menu.php:154"
   ],
-  "Assigned by %1$s on %2$s": [
-    "src/admin/views/user-view.php:139"
+  "Groups: Member Roles": [
+    "src/ChurchCRM/Service/UserRoleService.php:348"
   ],
-  "Assigned by %s": [
-    "src/admin/views/user-view.php:138"
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": [
+    "src/admin/views/upgrade.php:21"
   ],
-  "Assignment details unavailable": [
-    "src/admin/views/user-view.php:137"
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": [
+    "webpack/demo-import.js:36"
   ],
-  "Before You Can Remove This Batch": [
-    "src/admin/views/import-batches.php:181"
+  "Restore Undone": [
+    "src/external/routes/system.php:74",
+    "src/external/templates/system-db-update.php:37"
   ],
-  "Change matched person for row {{row}}": [
-    "webpack/csv-import.js:487"
+  "Sign in as %s": [
+    "src/Include/themes/default/templates/login/request.html.twig:74"
   ],
-  "ChurchCRM Owner Account Security Alert": [
-    "src/ChurchCRM/Emails/users/OwnerSecurityEmail.php:16",
-    "src/ChurchCRM/Service/EmailLogService.php:372"
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": [
+    "src/external/templates/system-db-update.php:39"
   ],
-  "Contribution statements are issued to the head of household. Please contact the church office if you need one.": [
-    "src/Include/themes/default/templates/giving/index.html.twig:124"
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": [
+    "src/external/templates/system-db-update.php:40"
   ],
-  "deposits that hold payments from this import": [
-    "src/ChurchCRM/Service/ImportBatchService.php:709"
+  "This site has sample data. Explore the Member Portal as one of these demo members.": [
+    "src/Include/themes/default/templates/login/request.html.twig:71"
   ],
-  "fundraisers that use these funds": [
-    "src/ChurchCRM/Service/ImportBatchService.php:585"
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": [
+    "webpack/demo-import.js:37"
   ],
-  "Geocoding service": [
-    "src/admin/routes/people.php:71"
-  ],
-  "Group name has unreadable characters. Save the CSV as UTF-8 and upload again.": [
-    "src/ChurchCRM/Service/GroupImportService.php:87"
-  ],
-  "Group name is blank. Enter a group name in the CSV and upload again.": [
-    "src/ChurchCRM/Service/GroupImportService.php:86"
-  ],
-  "Group name is longer than 50 characters. Shorten it in the CSV and upload again.": [
-    "src/ChurchCRM/Service/GroupImportService.php:88"
-  ],
-  "If you did not make this change, contact your ChurchCRM support team immediately.": [
-    "src/ChurchCRM/Emails/users/OwnerSecurityEmail.php:26"
-  ],
-  "Import batches to remove first": [
-    "src/admin/views/import-batches.php:186"
-  ],
-  "More than one existing group uses this name. Rename the duplicate group in ChurchCRM or fix the CSV and upload again.": [
-    "src/ChurchCRM/Service/GroupImportService.php:89"
-  ],
-  "Move the payments out of these deposits before removing the batch.": [
-    "src/ChurchCRM/Service/ImportBatchService.php:715"
-  ],
-  "Nominatim (worldwide)": [
-    "src/admin/routes/people.php:115"
-  ],
-  "Nominatim works worldwide. US Census (United States) and Postcodes.io (United Kingdom) cover one country each, so Nominatim backs them up. Choose None to turn geocoding off. Street addresses are sent to these services.": [
-    "src/ChurchCRM/dto/SystemConfig.php:192"
-  ],
-  "None (geocoding off)": [
-    "src/admin/routes/people.php:114"
-  ],
-  "On the Docker install, put each theme folder in /var/lib/churchcrm/themes/ (the churchcrm-data volume) and restart the web service, so backups and container replacement keep it.": [
-    "src/admin/views/member-portal.php:301"
-  ],
-  "Please upgrade ChurchCRM to match your database version to continue.": [
-    "src/external/templates/system-db-update.php:52"
-  ],
-  "Postcodes.io (United Kingdom), Nominatim as backup": [
-    "src/admin/routes/people.php:122"
-  ],
-  "Review each matched person, group, and role. Change a person to override an automatic match before importing.": [
-    "src/admin/views/csv-import.php:398"
-  ],
-  "Roster Rows": [
-    "src/admin/views/csv-import.php:397"
-  ],
-  "Row {{row}} ({{group}}): {{message}}": [
-    "webpack/csv-import.js:454"
-  ],
-  "Row {{row}}: {{message}}": [
-    "webpack/csv-import.js:455"
-  ],
-  "Scope: All gifts credited to the selected donor across all families (individual donor statement).": [
-    "src/ChurchCRM/Service/GivingStatementService.php:174",
-    "src/finance/views/reports/giving-statements.php:388"
-  ],
-  "Scope: All matching families and donors.": [
-    "src/ChurchCRM/Service/GivingStatementService.php:180",
-    "src/finance/views/reports/giving-statements.php:387"
-  ],
-  "Scope: Matching gifts in the selected families (household statements).": [
-    "src/ChurchCRM/Service/GivingStatementService.php:177",
-    "src/finance/views/reports/giving-statements.php:389"
-  ],
-  "Scope: Selected donor's credited gifts plus all matching gifts in the selected families (combined OR filter).": [
-    "src/ChurchCRM/Service/GivingStatementService.php:171",
-    "src/finance/views/reports/giving-statements.php:390"
-  ],
-  "Skipped (teacher managed in Ministries)": [
-    "webpack/csv-import.js:479"
-  ],
-  "Still waiting? Ask your host to check the ChurchCRM log and the database permissions.": [
-    "src/ChurchCRM/Bootstrapper.php:188"
-  ],
-  "The record details could not be loaded.": [
-    "src/ChurchCRM/Service/ImportBatchService.php:568"
-  ],
-  "These emails are waiting to be sent or are being sent. Remove the batch after they have gone out. Emails that were already sent do not block removal.": [
-    "src/ChurchCRM/Service/ImportBatchService.php:693"
-  ],
-  "These records still use data from this import. Open each one to remove or reassign it.": [
-    "src/admin/views/import-batches.php:184"
-  ],
-  "Two-factor authentication was reset for your ChurchCRM account.": [
-    "src/api/routes/users/user-current.php:256"
-  ],
-  "Two-factor authentication was turned off for your ChurchCRM account.": [
-    "src/admin/routes/api/user-admin.php:106",
-    "src/api/routes/users/user-current.php:199"
-  ],
-  "Two-factor authentication was turned on for your ChurchCRM account.": [
-    "src/api/routes/users/user-current.php:257"
-  ],
-  "US Census (United States), Nominatim as backup": [
-    "src/admin/routes/people.php:121"
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": [
+    "src/admin/views/setup.php:84"
   ]
 }

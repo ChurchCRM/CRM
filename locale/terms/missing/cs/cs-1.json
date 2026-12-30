@@ -1,0 +1,31 @@
+{
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": {
+    "one": "",
+    "few": "",
+    "other": ""
+  },
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": {
+    "one": "",
+    "few": "",
+    "other": ""
+  },
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": {
+    "one": "",
+    "few": "",
+    "other": ""
+  },
+  "Anonymous, in the CSV, to confirm: %d": "",
+  "Edit the member roles of groups": "",
+  "Edits the member roles of every group in the Group Member Roles Editor.": "",
+  "Group Member Roles": "",
+  "Groups: Member Roles": "",
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": "",
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": "",
+  "Restore Undone": "",
+  "Sign in as %s": "",
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": "",
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": "",
+  "This site has sample data. Explore the Member Portal as one of these demo members.": "",
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": "",
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": ""
+}
