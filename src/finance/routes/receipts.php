@@ -288,7 +288,7 @@ $app->group('/receipts', function (RouteCollectorProxy $group): void {
         return $back($response, '/' . (int) $args['id']);
     })->add(new CSRFMiddleware('canadian_receipts'));
 
-    $renderReplace = function (Response $response, CanadianDonationReceipt $receipt, array $input, string $error = '', int $status = 200) use ($breadcrumbs): Response {
+    $renderReplace = function (Response $response, CanadianDonationReceipt $receipt, array $input, string $error = '', int $status = 200): Response {
         $review = [];
         $familyId = (int) $receipt->getFamId();
         if ($familyId > 0 && $receipt->getState() === CanadianDonationReceipt::STATE_ISSUED) {
