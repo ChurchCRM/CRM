@@ -17,6 +17,7 @@ use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
+use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\TransactionConflict;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
@@ -40,6 +41,8 @@ use Propel\Runtime\Propel;
 final class PledgeWriter
 {
     public const float MAX_AMOUNT = 999999.99;
+
+    public const int MAX_PROBLEM_NOTE = 200;
 
     /** Entries on different funds can lock the same group-key gap, so creations deadlock more than once. */
     private const int CREATE_ATTEMPTS = 5;
@@ -338,6 +341,65 @@ final class PledgeWriter
                 $con
             );
         });
+    }
+
+    /**
+     * Clears the problem flag on every fund row of a payment, with a note on what was checked.
+     * It changes no amount and no deposit total, so a payment on a closed deposit clears too.
+     *
+     * @throws \UnexpectedValueException when the note is blank or longer than MAX_PROBLEM_NOTE
+     * @throws \InvalidArgumentException when no payment has this group key
+     * @throws \DomainException when the payment is not flagged
+     */
+    public function clearProblem(string $groupKey, string $note): void
+    {
+        // A note made only of Unicode spaces (NBSP, BOM) is blank too.
+        $note = mb_trim(str_replace("\u{FEFF}", '', $note));
+        if ($note === '') {
+            throw new \UnexpectedValueException(gettext('Enter what you checked before clearing the problem flag.'));
+        }
+        if (mb_strlen($note) > self::MAX_PROBLEM_NOTE) {
+            throw new \UnexpectedValueException(sprintf(gettext('The note must be %d characters or fewer.'), self::MAX_PROBLEM_NOTE));
+        }
+        $con = $this->connection();
+        TransactionConflict::retry($con, function () use ($groupKey, $note, $con): void {
+            FinanceAuditService::lockActor($this->actorPersonId, $con);
+            $rows = PledgeQuery::create()
+                ->filterByGroupKey($groupKey)
+                ->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT)
+                ->orderById()
+                ->lockForUpdate()
+                ->find($con);
+            if ($rows->count() === 0) {
+                throw new \InvalidArgumentException('Payment not found');
+            }
+            $flaggedFundIds = [];
+            foreach ($rows as $row) {
+                if ((bool) $row->getProblem()) {
+                    $flaggedFundIds[(int) $row->getFundId()] = true;
+                }
+            }
+            if ($flaggedFundIds === []) {
+                throw new \DomainException(gettext('This payment is not flagged as a problem.'));
+            }
+            $fundNames = DonationFundQuery::create()
+                ->filterById(array_keys($flaggedFundIds))
+                ->orderByOrder()
+                ->select(['Name'])
+                ->find($con)
+                ->getData();
+            PledgeQuery::create()->filterByGroupKey($groupKey)->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT)->update(['Problem' => false], $con);
+            $this->audit->record(
+                'payment.problem-clear',
+                FinanceAuditService::ENTITY_PLEDGE_GROUP,
+                $groupKey,
+                ['problem' => true, 'flaggedFunds' => array_map(strval(...), $fundNames)],
+                ['problem' => false, 'note' => $note],
+                $this->actorPersonId,
+                $con
+            );
+        });
+        LoggerUtils::getAppLogger()->info('Payment problem flag cleared');
     }
 
     /**

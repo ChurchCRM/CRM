@@ -221,9 +221,11 @@ class FinancialService
                 'nonDeductible'        => (float) $pledge->getNondeductible(),
                 'nonDeductible_formatted' => CurrencyFormatter::format($pledge->getNondeductible()),
                 'comment'              => $pledge->getComment() ?? '',
+                'problem'              => (bool) $pledge->getProblem(),
             ];
         }
 
+        $header['problem'] = array_any($funds, static fn (array $fund): bool => $fund['problem']);
         $header['total'] = $total;
         $header['total_formatted'] = CurrencyFormatter::format($total);
         $header['funds'] = $funds;
