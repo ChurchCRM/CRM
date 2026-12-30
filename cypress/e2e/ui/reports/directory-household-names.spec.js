@@ -46,7 +46,7 @@ describe("Directory report - household names", () => {
                 return pdfText(response.body);
             })
             .then((lines) => {
-                expect(lines, "the household heading").to.include("Lewis, Nathan");
+                expect(lines, "the household heading").to.include("Lewis, Nathan *");
                 expect(lines.filter((line) => line.includes("Nathan and Nathan"))).to.be.empty;
             });
     });

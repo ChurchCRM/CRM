@@ -145,6 +145,9 @@ class ReportPresetService
         if (!is_scalar($value)) {
             return null;
         }
+        if ($type === 'marker') {
+            return mb_substr((string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', (string) $value), 0, 20);
+        }
         $value = trim((string) $value);
 
         if ($type === 'text') {
@@ -245,6 +248,7 @@ class ReportPresetService
             'NumCols' => ['choice', [1, 2, 3]],
             'PageSize' => ['choice', ['letter', 'legal', 'a4']],
             'FSize' => ['choice', [6, 8, 10, 12, 14, 16]],
+            'sDirMemberFlag' => ['marker'],
         ];
         foreach (['bExcludeInactive', 'bDirAddress', 'bDirMailingAddress', 'bDirWedding', 'bDirBirthday', 'bDirFamilyPhone',
             'bDirFamilyWork', 'bDirFamilyCell', 'bDirPersonalPhone', 'bDirPersonalWork', 'bDirPersonalCell',
