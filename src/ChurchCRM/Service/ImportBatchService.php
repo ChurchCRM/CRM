@@ -83,26 +83,38 @@ final class ImportBatchService
                 : self::MAX_REPORT_BYTES;
             $encodedReport = self::encodeReport($report, $maxBytes);
         }
-        ImportBatchQuery::create()->findPk($id, $connection)
+        $batch = ImportBatchQuery::create()->findPk($id, $connection);
+        $batch
             ->setRecordCounts(json_encode($counts, JSON_THROW_ON_ERROR))
-            ->setReport($encodedReport)
-            ->save($connection);
+            ->setReport($encodedReport);
+        try {
+            $batch->save($connection);
+        } catch (\Throwable $error) {
+            if (
+                $encodedReport === null
+                || strlen($encodedReport) <= self::MAX_REPORT_BYTES
+                || !self::reportTooLong($error)
+            ) {
+                throw $error;
+            }
+            $encodedReport = self::encodeReport($report, self::MAX_REPORT_BYTES);
+            $batch->setReport($encodedReport);
+            $batch->save($connection);
+        }
 
         return $encodedReport;
     }
 
     /**
-     * ColumnMap keeps the Propel type and size. This build records report as LONGVARCHAR
-     * with no size, and sqlType is not part of that map, so the TEXT-safe limit stays in force.
+     * ColumnMap stores size, not MySQL sqlType. MEDIUMTEXT is generated with size 16777215.
      */
     private static function reportMaxBytes(): int
     {
         try {
             $tableMap = new ImportBatchTableMap();
             $tableMap->initialize();
-            $column = $tableMap->getColumn(ImportBatchTableMap::COL_REPORT);
-            $type = strtolower($column->getType());
-            if ($type === 'mediumtext' || $type === 'longtext') {
+            $size = $tableMap->getColumn(ImportBatchTableMap::COL_REPORT)->getSize();
+            if ($size >= self::MAX_MEDIUMTEXT_REPORT_BYTES) {
                 return self::MAX_MEDIUMTEXT_REPORT_BYTES;
             }
         } catch (\Throwable) {
@@ -110,6 +122,22 @@ final class ImportBatchService
         }
 
         return self::MAX_REPORT_BYTES;
+    }
+
+    private static function reportTooLong(\Throwable $error): bool
+    {
+        for ($current = $error; $current !== null; $current = $current->getPrevious()) {
+            if (!$current instanceof \PDOException) {
+                continue;
+            }
+            $state = (string) ($current->errorInfo[0] ?? $current->getCode());
+            $driverCode = (int) ($current->errorInfo[1] ?? 0);
+            if ($state === '22001' || $driverCode === 1406) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

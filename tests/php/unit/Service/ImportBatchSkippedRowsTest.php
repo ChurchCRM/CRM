@@ -133,10 +133,36 @@ Assert::true(strlen($listsJson) <= 300);
 $lists = json_decode($listsJson, true, flags: JSON_THROW_ON_ERROR);
 Assert::same(3999, $lists['skipped']['noName']);
 
-// The table map records report as LONGVARCHAR with no size, so the TEXT-safe limit is the one finish() uses.
+// MEDIUMTEXT is size 16777215 on the generated table map, so reports may use the larger limit.
 $reportLimit = new ReflectionMethod(ImportBatchService::class, 'reportMaxBytes');
-Assert::same(ImportBatchService::MAX_REPORT_BYTES, $reportLimit->invoke(null));
-$column = new ChurchCRM\model\ChurchCRM\Map\ImportBatchTableMap();
-$column->initialize();
-Assert::same('LONGVARCHAR', $column->getColumn('report')->getType());
-Assert::same(0, $column->getColumn('report')->getSize());
+Assert::same(ImportBatchService::MAX_MEDIUMTEXT_REPORT_BYTES, $reportLimit->invoke(null));
+$tableMap = new ChurchCRM\model\ChurchCRM\Map\ImportBatchTableMap();
+$tableMap->initialize();
+Assert::same(16777215, $tableMap->getColumn('report')->getSize());
+
+$wide = [
+    'rows' => 10,
+    'skipped' => ['noName' => [2]],
+    'skippedRows' => [
+        'header' => ['Note'],
+        'rows' => [2 => [str_repeat('x', 70000)]],
+    ],
+];
+$wideJson = ImportBatchService::encodeReport($wide, ImportBatchService::MAX_MEDIUMTEXT_REPORT_BYTES);
+Assert::true(strlen($wideJson) > ImportBatchService::MAX_REPORT_BYTES);
+Assert::true(strlen($wideJson) <= ImportBatchService::MAX_MEDIUMTEXT_REPORT_BYTES);
+$wideReport = json_decode($wideJson, true, flags: JSON_THROW_ON_ERROR);
+Assert::true(isset($wideReport['skippedRows']));
+
+$textJson = ImportBatchService::encodeReport($wide, ImportBatchService::MAX_REPORT_BYTES);
+Assert::true(strlen($textJson) <= ImportBatchService::MAX_REPORT_BYTES);
+$textReport = json_decode($textJson, true, flags: JSON_THROW_ON_ERROR);
+Assert::false(isset($textReport['skippedRows']));
+Assert::same([2], $textReport['skipped']['noName']);
+
+$tooLong = new PDOException('SQLSTATE[22001]: String data, right truncated: 1406 Data too long for column \'report\'');
+$tooLong->errorInfo = ['22001', 1406, 'Data too long for column \'report\''];
+$wrapped = new Propel\Runtime\Exception\PropelException('Unable to save', 0, $tooLong);
+$reportTooLong = new ReflectionMethod(ImportBatchService::class, 'reportTooLong');
+Assert::true($reportTooLong->invoke(null, $wrapped));
+Assert::false($reportTooLong->invoke(null, new RuntimeException('connection lost')));
