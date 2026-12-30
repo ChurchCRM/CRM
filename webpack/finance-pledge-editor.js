@@ -62,23 +62,47 @@ window.CRM.onLocalesReady(() => {
   const familyNameEl = document.getElementById("FamilyName");
   const giverLocked = familyNameEl?.disabled === true;
   let searchRequest = 0;
-  let pendingEnvelope = null;
-  let completedQuery = null;
+  let activeEnvelopeSearch = null;
+  let requestedEnvelope = null;
   let envelopeMatches = [];
+  const envelopeMatchesByQuery = new Map();
   let explicitSelection = false;
   let automaticGiver = null;
 
-  function selectEnvelopeMatch(select) {
-    if (envelopeMatches.length !== 1) return;
+  function selectEnvelopeMatch(select, matches = envelopeMatches) {
+    if (matches.length !== 1) return;
 
-    const giver = envelopeMatches[0];
+    const giver = matches[0];
     const id = giver.type === "family" ? "family:" + giver.familyId : "person:" + giver.personId;
 
     select.setValue(id);
     if (select.getValue() === id) {
+      requestedEnvelope = null;
       automaticGiver = { id, text: giver.text };
     }
     select.close();
+  }
+
+  function notifyUnresolvedEnvelope() {
+    window.CRM.notify(
+      window.CRM.escapeHtml(i18next.t("Retry the scan, select a giver, or press Escape to cancel the envelope scan.")),
+      { type: "warning", delay: 4000 },
+    );
+  }
+
+  function blockSaveForUnresolvedEnvelope() {
+    if (!requestedEnvelope) return false;
+
+    notifyUnresolvedEnvelope();
+    familyNameEl?.tomselect?.focus();
+    return true;
+  }
+
+  function retryEnvelopeSearch(select, query) {
+    envelopeMatchesByQuery.delete(query);
+    select.clearCache();
+    activeEnvelopeSearch = null;
+    select.load(query);
   }
 
   function discardSearch(select, callback) {
@@ -112,8 +136,10 @@ window.CRM.onLocalesReady(() => {
 
       load: async function (query, callback) {
         const request = ++searchRequest;
+        activeEnvelopeSearch = { query, request };
 
         if (query.length < 2 && !/^\d+$/.test(query)) {
+          activeEnvelopeSearch = null;
           callback();
           return;
         }
@@ -128,19 +154,24 @@ window.CRM.onLocalesReady(() => {
           data = await res.json();
         } catch {
           if (request === searchRequest) {
-            pendingEnvelope = null;
+            activeEnvelopeSearch = null;
+            envelopeMatchesByQuery.delete(query);
+            if (requestedEnvelope === query) {
+              notifyUnresolvedEnvelope();
+            }
           }
 
           discardSearch(this, callback);
           return;
         }
 
-        if (request !== searchRequest || this.control_input.value.trim() !== query) {
+        if (request !== searchRequest || (this.control_input.value.trim() !== query && requestedEnvelope !== query)) {
           discardSearch(this, callback);
           return;
         }
 
         const givers = data.givers || [];
+        const matches = givers.filter((giver) => giver.envelopeMatch === true);
 
         const options = givers.map((giver) => ({
           id: giver.type === "family" ? "family:" + giver.familyId : "person:" + giver.personId,
@@ -148,24 +179,25 @@ window.CRM.onLocalesReady(() => {
           text: giver.text,
         }));
 
-        completedQuery = query;
-        envelopeMatches = givers.filter((giver) => giver.envelopeMatch === true);
+        envelopeMatches = matches;
+        envelopeMatchesByQuery.set(query, matches);
+        if (activeEnvelopeSearch?.request === request) {
+          activeEnvelopeSearch = null;
+        }
 
         callback(options);
 
-        if (
-          pendingEnvelope === query &&
-          this.control_input.value.trim() === query &&
-          !explicitSelection &&
-          this.isFocused
-        ) {
-          pendingEnvelope = null;
-          selectEnvelopeMatch(this);
+        if (requestedEnvelope === query && !explicitSelection) {
+          if (matches.length === 1) {
+            selectEnvelopeMatch(this, matches);
+          } else {
+            notifyUnresolvedEnvelope();
+          }
         }
       },
 
       onChange: (value) => {
-        pendingEnvelope = null;
+        if (value) requestedEnvelope = null;
         explicitSelection = false;
         automaticGiver = null;
         setGiver(value);
@@ -178,8 +210,7 @@ window.CRM.onLocalesReady(() => {
       "input",
       () => {
         searchRequest++;
-        pendingEnvelope = null;
-        completedQuery = null;
+        activeEnvelopeSearch = null;
         envelopeMatches = [];
         explicitSelection = false;
 
@@ -191,8 +222,9 @@ window.CRM.onLocalesReady(() => {
     );
 
     giverSelect.control_input.addEventListener("blur", () => {
-      pendingEnvelope = null;
-      explicitSelection = false;
+      if (!requestedEnvelope) {
+        explicitSelection = false;
+      }
     });
 
     giverSelect.control_input.addEventListener(
@@ -201,15 +233,16 @@ window.CRM.onLocalesReady(() => {
         const query = giverSelect.control_input.value.trim();
 
         if (event.key === "Escape") {
-          pendingEnvelope = null;
+          requestedEnvelope = null;
           explicitSelection = false;
           return;
         }
 
         if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-          pendingEnvelope = null;
-
-          if (completedQuery === query && giverSelect.canSelect(giverSelect.activeOption)) {
+          if (
+            (requestedEnvelope === query || envelopeMatchesByQuery.has(query)) &&
+            giverSelect.canSelect(giverSelect.activeOption)
+          ) {
             explicitSelection = true;
           }
 
@@ -220,8 +253,7 @@ window.CRM.onLocalesReady(() => {
           return;
         }
 
-        if (explicitSelection && completedQuery === query && giverSelect.canSelect(giverSelect.activeOption)) {
-          pendingEnvelope = null;
+        if (explicitSelection && giverSelect.canSelect(giverSelect.activeOption)) {
           return;
         }
 
@@ -230,11 +262,22 @@ window.CRM.onLocalesReady(() => {
 
         if (explicitSelection) return;
 
-        if (completedQuery === query) {
-          pendingEnvelope = null;
-          selectEnvelopeMatch(giverSelect);
+        const retrying = requestedEnvelope === query;
+        requestedEnvelope = query;
+
+        if (activeEnvelopeSearch?.query === query && activeEnvelopeSearch.request === searchRequest) {
+          return;
+        }
+
+        const matches = envelopeMatchesByQuery.get(query);
+        if (matches) {
+          if (matches.length === 1) {
+            selectEnvelopeMatch(giverSelect, matches);
+          } else if (retrying) {
+            retryEnvelopeSearch(giverSelect, query);
+          }
         } else {
-          pendingEnvelope = query;
+          retryEnvelopeSearch(giverSelect, query);
         }
       },
       true,
@@ -613,7 +656,7 @@ window.CRM.onLocalesReady(() => {
   }
 
   async function savePledge(redirectAfter) {
-    if (saving) return;
+    if (saving || blockSaveForUnresolvedEnvelope()) return;
     setSaving(true);
     try {
       while (dateEl?.value && resolvedFiscalYearDate !== dateEl.value) {
@@ -628,6 +671,11 @@ window.CRM.onLocalesReady(() => {
           fiscalYearLookup = null;
           throw new Error("Fiscal year lookup failed");
         }
+      }
+
+      if (blockSaveForUnresolvedEnvelope()) {
+        setSaving(false);
+        return;
       }
 
       const payload = collectPayload();
@@ -657,6 +705,11 @@ window.CRM.onLocalesReady(() => {
           setSaving(false);
           return;
         }
+      }
+
+      if (blockSaveForUnresolvedEnvelope()) {
+        setSaving(false);
+        return;
       }
 
       const isEditMode = !!GROUP_KEY;

@@ -449,12 +449,18 @@ describe("Payment editor Ctrl+Enter shortcut (#8942)", { defaultCommandTimeout: 
             };
         }
 
+        function prepareEnvelopePayment() {
+            cy.get("#Method").select("CASH");
+            cy.get(".fund-select").first().select(1);
+            cy.get(".fund-amount").first().clear().type("50");
+        }
+
         it("respects an explicitly highlighted keyboard selection", () => {
             cy.intercept("GET", "**/givers/search/" + envelope, {
                 body: {
                     givers: [
                         envelopeGiver(5, "Exact Family"),
-                        envelopeGiver(6, "Other Family", false),
+                        envelopeGiver(1, "Other Family"),
                     ],
                 },
             }).as("keyboardSearch");
@@ -469,10 +475,10 @@ describe("Payment editor Ctrl+Enter shortcut (#8942)", { defaultCommandTimeout: 
             cy.get("#FamilyName-ts-control").type("{downarrow}");
 
             cy.get(".ts-dropdown .option.active")
-                .should("have.attr", "data-value", "family:6");
+                .should("have.attr", "data-value", "family:1");
 
             cy.get("#FamilyName-ts-control").type("{enter}");
-            cy.get("#FamilyID").should("have.value", "6");
+            cy.get("#FamilyID").should("have.value", "1");
         });
 
         it("retains exact-match behavior when returning to an earlier query", () => {
@@ -584,6 +590,133 @@ describe("Payment editor Ctrl+Enter shortcut (#8942)", { defaultCommandTimeout: 
 
             cy.wait("@envelopeSearch");
             cy.get("#FamilyID").should("have.value", String(familyId));
+        });
+
+        it("keeps a delayed scan unresolved after blur and blocks every save shortcut", () => {
+            let releaseSearch;
+            let searchStarted = false;
+            const delayedSearch = new Promise((resolve) => {
+                releaseSearch = resolve;
+            });
+
+            cy.intercept("GET", `**/givers/search/${envelope}`, (req) => {
+                searchStarted = true;
+                return delayedSearch.then(() =>
+                    req.reply({ body: { givers: [envelopeGiver(familyId, "Scanned Family")] } }),
+                );
+            }).as("delayedEnvelopeSearch");
+            cy.intercept("POST", "**/api/payments/pledges", {
+                statusCode: 200,
+                body: {},
+            }).as("unexpectedSubmit");
+
+            cy.get("@depositId").then((depositId) => {
+                cy.visit("/finance/payment/new?depositId=" + depositId);
+            });
+            prepareEnvelopePayment();
+            cy.get("#FamilyName-ts-control").type(String(envelope) + "{enter}", { delay: 0 });
+            cy.wrap(null).should(() => expect(searchStarted).to.eq(true));
+            cy.get(".fund-amount").first().click();
+
+            cy.get("#savePledgeBtn").click();
+            cy.get("#saveAndAddBtn").click();
+            cy.document().trigger("keydown", { key: "Enter", ctrlKey: true });
+            cy.document().trigger("keydown", { key: "Enter", metaKey: true });
+            cy.get("@unexpectedSubmit.all").should("have.length", 0);
+
+            cy.then(() => releaseSearch());
+            cy.wait("@delayedEnvelopeSearch");
+            cy.get("#FamilyID").should("have.value", String(familyId));
+            cy.get("#savePledgeBtn").click();
+            cy.get(".bootbox-confirm").should("contain.text", "Scanned Family");
+            cy.get(".bootbox-confirm .bootbox-cancel").click();
+            cy.get("@unexpectedSubmit.all").should("have.length", 0);
+        });
+
+        it("allows retry after an envelope search fails", () => {
+            let searchCount = 0;
+            cy.intercept("GET", `**/givers/search/${envelope}`, (req) => {
+                searchCount++;
+                req.reply(
+                    searchCount === 1
+                        ? { statusCode: 503 }
+                        : { body: { givers: [envelopeGiver(familyId, "Retried Family")] } },
+                );
+            }).as("envelopeRetry");
+            cy.intercept("POST", "**/api/payments/pledges", {
+                statusCode: 200,
+                body: {},
+            }).as("unexpectedSubmit");
+
+            cy.get("@depositId").then((depositId) => {
+                cy.visit("/finance/payment/new?depositId=" + depositId);
+            });
+            prepareEnvelopePayment();
+            cy.get("#FamilyName-ts-control").type(String(envelope), { delay: 0 });
+            cy.wait("@envelopeRetry").its("response.statusCode").should("eq", 503);
+            cy.get("#FamilyName-ts-control").type("{enter}");
+            cy.wait("@envelopeRetry").its("response.statusCode").should("eq", 200);
+            cy.get("#FamilyID").should("have.value", String(familyId));
+            cy.get("@unexpectedSubmit.all").should("have.length", 0);
+        });
+
+        it("allows manual keyboard selection when an envelope search is ambiguous", () => {
+            cy.intercept("GET", `**/givers/search/${envelope}`, {
+                body: {
+                    givers: [
+                        envelopeGiver(familyId, "First Exact Family"),
+                        envelopeGiver(1, "Second Exact Family"),
+                    ],
+                },
+            }).as("ambiguousEnvelopeSearch");
+            cy.intercept("POST", "**/api/payments/pledges", {
+                statusCode: 422,
+                body: { error: "Expected test rejection" },
+            }).as("manualSubmit");
+
+            cy.get("@depositId").then((depositId) => {
+                cy.visit("/finance/payment/new?depositId=" + depositId);
+            });
+            prepareEnvelopePayment();
+            cy.get("#FamilyName-ts-control").type(String(envelope), { delay: 0 });
+            cy.wait("@ambiguousEnvelopeSearch");
+            cy.get("#FamilyName-ts-control").type("{enter}");
+            cy.get("#FamilyID").should("have.value", "0");
+
+            cy.get("#FamilyName-ts-control").type("{downarrow}{enter}");
+            cy.get("#FamilyID").should("have.value", "1");
+            cy.get("#savePledgeBtn").click();
+            cy.wait("@manualSubmit").then(({ request }) => {
+                expect(request.body.FamilyID).to.eq(1);
+            });
+            cy.get(".bootbox-confirm").should("not.exist");
+        });
+
+        it("requires explicit cancellation before saving after a zero-match scan", () => {
+            cy.intercept("GET", `**/givers/search/${envelope}`, {
+                body: { givers: [] },
+            }).as("emptyEnvelopeSearch");
+            cy.intercept("POST", "**/api/payments/pledges", {
+                statusCode: 422,
+                body: { error: "Expected test rejection" },
+            }).as("anonymousSubmit");
+
+            cy.get("@depositId").then((depositId) => {
+                cy.visit("/finance/payment/new?depositId=" + depositId);
+            });
+            prepareEnvelopePayment();
+            cy.get("#FamilyName-ts-control").type(String(envelope), { delay: 0 });
+            cy.wait("@emptyEnvelopeSearch");
+            cy.get("#FamilyName-ts-control").type("{enter}");
+            cy.get("#savePledgeBtn").click();
+            cy.get("@anonymousSubmit.all").should("have.length", 0);
+
+            cy.get("#FamilyName-ts-control").type("{esc}");
+            cy.get("#savePledgeBtn").click();
+            cy.wait("@anonymousSubmit").then(({ request, response }) => {
+                expect(response.statusCode).to.eq(422);
+                expect(request.body.FamilyID).to.be.oneOf([null, 0]);
+            });
         });
     });
 
