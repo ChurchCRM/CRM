@@ -151,6 +151,37 @@ class VolunteerAssignmentService
         return $this->schedules;
     }
 
+    /**
+     * The occurrence's day or time changed: each live volunteer is asked again. The answer
+     * goes back to "Needs an answer" and the assignment message is queued with the new
+     * day and time.
+     */
+    public function reaskForChangedOccurrence(VolunteerOccurrence $occurrence): int
+    {
+        $assignments = VolunteerAssignmentQuery::create()
+            ->filterByOccurrenceId((int) $occurrence->getId())
+            ->filterByStatus(self::LIVE_STATUSES, Criteria::IN)
+            ->find();
+
+        foreach ($assignments as $assignment) {
+            if ($assignment->getStatus() !== VolunteerAssignment::STATUS_PENDING) {
+                $assignment->setStatus(VolunteerAssignment::STATUS_PENDING);
+                $assignment->setRespondedDate(null);
+                $assignment->save();
+            }
+            $this->notifications->requeueForMovedOccurrence($assignment);
+        }
+
+        if (count($assignments) > 0) {
+            $this->logger->info('Volunteers asked again after an occurrence moved', [
+                'occurrenceId' => $occurrence->getId(),
+                'count' => count($assignments),
+            ]);
+        }
+
+        return count($assignments);
+    }
+
     // ── Assign ─────────────────────────────────────────────────────────────
 
     /**

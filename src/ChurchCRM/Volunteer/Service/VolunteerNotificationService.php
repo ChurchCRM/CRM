@@ -190,6 +190,22 @@ class VolunteerNotificationService
     }
 
     /**
+     * An occurrence moved: send the assignment message again with the new day and time,
+     * and let the reminder follow the new day by dropping the reminder row that holds
+     * its dedupe key.
+     */
+    public function requeueForMovedOccurrence(VolunteerAssignment $assignment): VolunteerNotification
+    {
+        VolunteerNotificationQuery::create()
+            ->filterByDedupeKey($this->reminderKey((int) $assignment->getId(), (int) $assignment->getPersonId()))
+            ->delete();
+
+        $row = $this->enqueueAssignment($assignment);
+
+        return $row->getStatus() === VolunteerNotification::STATUS_PENDING ? $row : $this->rearm($row);
+    }
+
+    /**
      * Delete the `pending` outbox rows of an assignment that has stopped being live.
      *
      * §3.6: a cancelled or declined assignment must never produce a reminder. Only
