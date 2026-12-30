@@ -212,7 +212,8 @@ class DepositService {
      * Get pledges or payments from a deposit, grouped by GroupKey
      * @param int $depositId The deposit ID
      * @param string $type Must be exactly 'Pledge' or 'Payment' (case-sensitive)
-     * @return array Array of pledge/payment records with FamilyString and FundName populated
+     * @return array Array of pledge/payment records with FamilyString and FundName populated,
+     *               and PaymentFlagged set when any fund row of the group is flagged as a problem
      */
     public function getDepositItemsByType(int $depositId, string $type): array
     {
@@ -227,6 +228,7 @@ class DepositService {
             ->groupByGroupKey()
             ->addAsColumn('sumAmount', 'SUM(' . PledgeTableMap::COL_PLG_AMOUNT . ')')
             ->addAsColumn('FundName', 'GROUP_CONCAT(' . DonationFundTableMap::COL_FUN_NAME . " SEPARATOR ', ')")
+            ->addAsColumn('PaymentFlagged', 'MAX(COALESCE(' . PledgeTableMap::COL_PLG_PROBLEM . ', 0))')
             ->joinDonationFund()
             ->leftJoinWithFamily()
             ->orderBy('GroupKey', 'ASC')
@@ -238,6 +240,7 @@ class DepositService {
         return array_map(function ($pledge) {
             $row = $pledge->toArray();
             $row['sumAmount_formatted'] = CurrencyFormatter::format($row['sumAmount'] ?? null);
+            $row['PaymentFlagged'] = (bool) ($row['PaymentFlagged'] ?? false);
             return $row;
         }, iterator_to_array($items));
     }
