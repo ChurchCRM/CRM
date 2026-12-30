@@ -32,18 +32,18 @@ Assert::true(file_exists($targetFile), 'target files outside symlinked folder mu
 
 // Temporarily unavailable persistent storage symlink for canonical Person/Family folders
 // must be preserved and reported rather than replaced with local storage.
-$imagesRoot = sys_get_temp_dir() . '/churchcrm-images-root-' . uniqid('', true);
+$docRoot = sys_get_temp_dir() . '/churchcrm-doc-root-' . uniqid('', true);
+$imagesRoot = $docRoot . '/Images';
 @mkdir($imagesRoot, 0777, true);
 $personLink = $imagesRoot . '/Person';
 $legacyLink = $imagesRoot . '/person';
-$missingTarget = $imagesRoot . '/unavailable-mount/Person';
+$missingTarget = $docRoot . '/unavailable-mount/Person';
 symlink($missingTarget, $personLink);
 symlink($missingTarget, $legacyLink);
 
-$rootProp = new ReflectionProperty(SystemURLs::class, 'sRootPath');
-$imagesProp = new ReflectionProperty(SystemURLs::class, 'sImagesRoot');
-$prevImagesRoot = $imagesProp->getValue();
-$imagesProp->setValue(null, $imagesRoot);
+$docRootProp = new ReflectionProperty(SystemURLs::class, 'documentRoot');
+$prevDocRoot = $docRootProp->getValue();
+$docRootProp->setValue(null, $docRoot);
 
 try {
     Assert::exception(
@@ -59,10 +59,11 @@ try {
     PhotoStorageService::deleteAll();
     Assert::false(is_link($legacyLink), 'legacy lowercase dangling symlink should be unlinked');
 } finally {
-    $imagesProp->setValue(null, $prevImagesRoot);
+    $docRootProp->setValue(null, $prevDocRoot);
     @unlink($legacyLink);
     @unlink($personLink);
     @rmdir($personLink);
     @rmdir($imagesRoot . '/Family');
     @rmdir($imagesRoot);
+    @rmdir($docRoot);
 }
