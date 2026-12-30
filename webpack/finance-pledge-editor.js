@@ -249,7 +249,7 @@ window.CRM.onLocalesReady(() => {
           return;
         }
 
-        if (event.key !== "Enter" || event.ctrlKey || event.metaKey || !/^\d+$/.test(query) || Number(query) <= 0) {
+        if (event.key !== "Enter" || !/^\d+$/.test(query) || Number(query) <= 0) {
           return;
         }
 

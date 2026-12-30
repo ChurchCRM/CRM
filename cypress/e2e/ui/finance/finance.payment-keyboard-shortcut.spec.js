@@ -683,6 +683,14 @@ describe("Payment editor Ctrl+Enter shortcut (#8942)", { defaultCommandTimeout: 
             cy.get("#FamilyName-ts-control").type("{enter}");
             cy.get("#FamilyID").should("have.value", "0");
 
+            cy.get("#FamilyName-ts-control").type("{ctrl}{enter}");
+            cy.get("#FamilyID").should("have.value", "0");
+            cy.get("@manualSubmit.all").should("have.length", 0);
+
+            cy.get("#FamilyName-ts-control").type("{meta}{enter}");
+            cy.get("#FamilyID").should("have.value", "0");
+            cy.get("@manualSubmit.all").should("have.length", 0);
+
             cy.get("#FamilyName-ts-control").type("{downarrow}{enter}");
             cy.get("#FamilyID").should("have.value", "1");
             cy.get("#savePledgeBtn").click();
