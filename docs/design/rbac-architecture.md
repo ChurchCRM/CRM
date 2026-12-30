@@ -143,7 +143,7 @@ What a custom role is built from. All but **People: Export**, **Email: Log**, **
 | Area | Grants (scope `all` unless stated) |
 |---|---|
 | People: Add | `people.create`, `families.create`, `cart.to-family` |
-| People: Edit | `people.update`, `families.update`, `people.properties.assign`, `whycame.update`, `people.verify`, `groups.member-properties.update` |
+| People: Edit | `people.update`, `families.update`, `people.properties.assign`, `whycame.update`, `people.verify`, `groups.member-properties.update`, `people.register.update`, `people.register.read` |
 | People: Delete | `people.delete`, `families.delete` |
 | People: Export | `export.people` |
 | Notes: Read | `notes.read` |

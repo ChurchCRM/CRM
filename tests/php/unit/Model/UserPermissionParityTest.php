@@ -103,6 +103,7 @@ $editor = (new User())->setPersonId(101)->setIsOwner(false)->setFinance(true);
 $editor->setNew(false);
 $placesManager = (new User())->setPersonId(104)->setIsOwner(false)->setAddRecords(true);
 $placesManager->setNew(false);
+$legacyEditor = (new User())->setPersonId(111)->setIsOwner(false)->setEditRecords(true);
 $legacy = (new User())->setPersonId(105)->setAdmin(true);
 $legacySwitches = (new User())->setPersonId(106)
     ->setAddRecords(true)->setEditRecords(true)->setDeleteRecords(true)->setManageGroups(true)
@@ -122,6 +123,10 @@ Assert::true($editor->isFinanceEnabled());
 Assert::false($editor->isAdmin());
 Assert::true($placesManager->isManagePlacesEnabled());
 Assert::true($placesManager->isAddRecordsEnabled());
+Assert::true($legacyEditor->canRecordRegisterEntries());
+Assert::true($legacyEditor->canReadChurchRegister());
+Assert::false($placesManager->canRecordRegisterEntries());
+Assert::false($placesManager->canReadChurchRegister());
 Assert::true($legacySwitches->isEnabledSecurity('bPluginExample'));
 foreach (PermissionRegistry::keys() as $permission) {
     Assert::true($authorization->can($legacy, $permission), $permission);
@@ -157,6 +162,11 @@ Assert::true($coreAdmin->isEditRecordsEnabled());
 Assert::true($coreAdmin->isDeleteRecordsEnabled());
 Assert::true($editor->isEditRecordsEnabled());
 Assert::false($editor->isFinanceEnabled());
+Assert::true($editor->canRecordRegisterEntries());
+Assert::true($editor->canReadChurchRegister());
+Assert::true($coreAdmin->canReadChurchRegister());
+Assert::false($legacyEditor->canRecordRegisterEntries());
+Assert::false($legacyEditor->canReadChurchRegister());
 Assert::true($placesManager->isManagePlacesEnabled());
 Assert::false($placesManager->isAddRecordsEnabled());
 Assert::false($legacySwitches->isEnabledSecurity('bPluginExample'));
