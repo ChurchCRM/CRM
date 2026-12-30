@@ -1,0 +1,59 @@
+/// <reference types="cypress" />
+
+describe("Event offering amount (#261)", () => {
+    const runId = Date.now();
+    const title = `OfferingEvent${runId}`;
+    let eventId = null;
+
+    const api = (method, url, body, status = 200) =>
+        cy.makePrivateAdminAPICall(method, url, body, status);
+
+    after(() => {
+        cy.setupAdminSession();
+        if (eventId) {
+            api("DELETE", `/api/events/${eventId}`, null, [200, 404]);
+        }
+    });
+
+    it("enters, displays formatted offering amount, clears it, and rejects negative values", () => {
+        cy.setupAdminSession();
+
+        // Create a test event and open the editor
+        api("POST", "/api/events/quick-create", { title }).then(({ body }) => {
+            eventId = Number(body.eventId);
+        });
+
+        cy.then(() => {
+            cy.visit(`/event/editor/${eventId}`);
+            cy.contains("button", "Show more options").click();
+            cy.get("#eventOfferingAmountInput").clear().type("125.5");
+            cy.get("#event-editor-save").click();
+            cy.location("pathname").should("include", "/event/dashboard");
+        });
+
+        // View displays formatted offering amount
+        cy.then(() => {
+            cy.visit(`/event/view/${eventId}`);
+            cy.contains("dt", "Offering").next("dd").should("contain.text", "125.50");
+        });
+
+        // Negative value is rejected with 400
+        cy.then(() => {
+            api("POST", `/api/events/${eventId}`, { OfferingAmount: "-10" }, 400);
+        });
+
+        // Clearing removes the Offering row from the event view
+        cy.then(() => {
+            cy.visit(`/event/editor/${eventId}`);
+            cy.contains("button", "Show more options").click();
+            cy.get("#eventOfferingAmountInput").clear();
+            cy.get("#event-editor-save").click();
+            cy.location("pathname").should("include", "/event/dashboard");
+        });
+
+        cy.then(() => {
+            cy.visit(`/event/view/${eventId}`);
+            cy.contains("dt", "Offering").should("not.exist");
+        });
+    });
+});

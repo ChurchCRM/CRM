@@ -391,6 +391,13 @@ function renderAdvancedSection(event, groups) {
             <small class="form-text text-secondary">${t("Lets that ministry's coordinators schedule volunteers for this event — and edit the event itself.")}</small>
           </div>
 
+          <div class="mb-3">
+            <label class="form-label" for="eventOfferingAmountInput">${t("Offering amount")}</label>
+            <input id="eventOfferingAmountInput" type="number" step="0.01" min="0" class="form-control"
+              value="${escapeAttribute(event.OfferingAmount ?? "")}" placeholder="0.00">
+            <small class="form-text text-secondary">${t("Optional offering collected at this event. Does not create a deposit or payment.")}</small>
+          </div>
+
           ${countsMarkup}
         </div>
       </div>
@@ -925,6 +932,14 @@ export function renderEventEditor(container, event, calendars, eventTypes, optio
   if (linkedGroupEl) {
     linkedGroupEl.addEventListener("change", () => {
       event.LinkedGroupId = Number.parseInt(linkedGroupEl.value, 10) || 0;
+    });
+  }
+
+  const offeringEl = document.getElementById("eventOfferingAmountInput");
+  if (offeringEl) {
+    offeringEl.addEventListener("input", () => {
+      const val = offeringEl.value.trim();
+      event.OfferingAmount = val === "" ? null : val;
     });
   }
 

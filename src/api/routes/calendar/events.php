@@ -258,6 +258,9 @@ function getEvent(Request $request, Response $response, $args): Response
         $data['MinistryName'] = $ministry?->getName();
     }
 
+    $offeringRaw = EventQuery::create()->filterById($eventId)->select('OfferingAmount')->findOne();
+    $data['OfferingAmount'] = $offeringRaw === null ? null : number_format((float) $offeringRaw, 2, '.', '');
+
     $counts = [];
     foreach (EventCountsQuery::create()->filterByEvtcntEventid($eventId)->orderByEvtcntCountid()->find() as $ec) {
         $counts[] = [
@@ -805,6 +808,9 @@ function newEvent(Request $request, Response $response, array $args): Response
     $eventService = new EventService();
     try {
         $place = $eventService->placeFields($input);
+        $offeringAmount = array_key_exists('OfferingAmount', $input)
+            ? EventService::normalizeOfferingAmount($input['OfferingAmount'])
+            : null;
     } catch (\InvalidArgumentException $e) {
         return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400);
     }
@@ -818,6 +824,7 @@ function newEvent(Request $request, Response $response, array $args): Response
         'end' => str_replace('T', ' ', $input['End']),
         'inactive' => array_key_exists('InActive', $input) ? (int) $input['InActive'] : null,
         'ministryId' => $ministryId,
+        'offeringAmount' => $offeringAmount,
         'place' => $place,
         'calendars' => $calendars,
     ]);
@@ -1007,8 +1014,13 @@ function updateEvent(Request $request, Response $response, array $args): Respons
         }
     }
     $eventService = new EventService();
+    $hasOfferingAmount = array_key_exists('OfferingAmount', $input);
+    $offeringAmount = null;
     try {
         $place = $eventService->placeFields($input, $Event);
+        if ($hasOfferingAmount) {
+            $offeringAmount = EventService::normalizeOfferingAmount($input['OfferingAmount']);
+        }
     } catch (\InvalidArgumentException $e) {
         return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400);
     }
@@ -1048,6 +1060,12 @@ function updateEvent(Request $request, Response $response, array $args): Respons
     }
 
     $Event->save();
+
+    if ($hasOfferingAmount) {
+        EventQuery::create()
+            ->filterById($Event->getId())
+            ->update(['OfferingAmount' => $offeringAmount]);
+    }
 
     applyEventExtendedFields($Event, $input);
 
