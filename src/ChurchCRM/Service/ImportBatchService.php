@@ -83,12 +83,10 @@ final class ImportBatchService
                 : self::MAX_REPORT_BYTES;
             $encodedReport = self::encodeReport($report, $maxBytes);
         }
+        $countsJson = json_encode($counts, JSON_THROW_ON_ERROR);
         $batch = ImportBatchQuery::create()->findPk($id, $connection);
-        $batch
-            ->setRecordCounts(json_encode($counts, JSON_THROW_ON_ERROR))
-            ->setReport($encodedReport);
         try {
-            $batch->save($connection);
+            self::persistBatchReport($id, $batch, $countsJson, $encodedReport, $connection);
         } catch (\Throwable $error) {
             if (
                 $encodedReport === null
@@ -98,11 +96,28 @@ final class ImportBatchService
                 throw $error;
             }
             $encodedReport = self::encodeReport($report, self::MAX_REPORT_BYTES);
-            $batch->setReport($encodedReport);
-            $batch->save($connection);
+            self::persistBatchReport($id, $batch, $countsJson, $encodedReport, $connection);
         }
 
         return $encodedReport;
+    }
+
+    /**
+     * Write the finished batch without opening a nested Propel transaction.
+     * A failed save() rolls that nested transaction back, which marks the outer
+     * import transaction uncommitable, and leaves the object unable to save again.
+     */
+    private static function persistBatchReport(int $id, ImportBatch $batch, string $countsJson, ?string $encodedReport, ConnectionInterface $connection): void
+    {
+        ImportBatchQuery::create()
+            ->filterById($id)
+            ->doUpdate([
+                'RecordCounts' => $countsJson,
+                'Report' => $encodedReport,
+            ], $connection);
+        $batch->setRecordCounts($countsJson);
+        $batch->setReport($encodedReport);
+        $batch->resetModified();
     }
 
     /**

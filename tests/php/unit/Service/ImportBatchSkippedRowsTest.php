@@ -166,3 +166,6 @@ $wrapped = new Propel\Runtime\Exception\PropelException('Unable to save', 0, $to
 $reportTooLong = new ReflectionMethod(ImportBatchService::class, 'reportTooLong');
 Assert::true($reportTooLong->invoke(null, $wrapped));
 Assert::false($reportTooLong->invoke(null, new RuntimeException('connection lost')));
+Assert::true(method_exists(ChurchCRM\model\ChurchCRM\ImportBatchQuery::class, 'doUpdate'));
+Assert::true(method_exists(Propel\Runtime\Map\ColumnMap::class, 'getSize'));
+Assert::false(method_exists(Propel\Runtime\Map\ColumnMap::class, 'getType'));
