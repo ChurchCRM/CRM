@@ -239,7 +239,7 @@ class AttendanceService
         }
 
         $streaks = [];
-        foreach ($byType as $key => $typeRecords) {
+        foreach ($byType as $typeRecords) {
             $typeName = $typeRecords[0]['typeName'];
             $typeId = $typeRecords[0]['typeId'];
             $streak = $this->computeStreak($typeRecords);
