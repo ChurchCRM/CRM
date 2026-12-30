@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Utils;
 
+use ChurchCRM\Bootstrapper;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
@@ -446,6 +447,30 @@ class CustomFieldUtils
         $integer = str_replace($thousands, '', $matches[1]);
 
         return isset($matches[2]) ? $integer . '.' . $matches[2] : $integer;
+    }
+
+    /**
+     * How the create wizards show dates and money on their review step and check money input.
+     *
+     * @return array{date: string, currencySymbol: string, currencyPosition: string, currencyThousandsSeparator: string, currencyDecimalSeparator: string, thousandsSeparator: string, decimalPoint: string, moneyGrouping: int[]}
+     */
+    public static function wizardFormats(): array
+    {
+        $moneyLocale = is_array($GLOBALS['aLocaleInfo'] ?? null) ? $GLOBALS['aLocaleInfo'] : [];
+
+        return [
+            'date' => DateTimeUtils::datePickerFormat(),
+            'dateLocale' => str_replace('_', '-', Bootstrapper::churchLocale()),
+            'currencySymbol' => (string) SystemConfig::getValue('sCurrencySymbol'),
+            'currencyPosition' => (string) SystemConfig::getValue('sCurrencyPosition'),
+            // Display separators come from the currency settings, as in CurrencyFormatter.
+            'currencyThousandsSeparator' => (string) SystemConfig::getValue('sThousandsSeparator'),
+            'currencyDecimalSeparator' => (string) SystemConfig::getValue('sDecimalSeparator'),
+            // Save parses money with localeconv (parseMoney()), not the currency display separators.
+            'thousandsSeparator' => (string) ($moneyLocale['mon_thousands_sep'] ?? ''),
+            'decimalPoint' => (string) ($moneyLocale['mon_decimal_point'] ?? '.'),
+            'moneyGrouping' => $moneyLocale['mon_grouping'] ?? [],
+        ];
     }
 
     /**

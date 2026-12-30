@@ -8734,5 +8734,39 @@
   "Two-factor authentication was turned on for your ChurchCRM account.": "ChurchCRM hesabınız için iki faktörlü kimlik doğrulama açıldı.",
   "US Census (United States), Nominatim as backup": "US Census (United States), yedek olarak Nominatim",
   "deposits that hold payments from this import": "bu içe aktarmadan ödemeler içeren depozitolar",
-  "fundraisers that use these funds": "bu fonları kullanan bağış toplama etkinlikleri"
+  "fundraisers that use these funds": "bu fonları kullanan bağış toplama etkinlikleri",
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": {
+    "one": "%1$d anonim kredi kartı veya banka taslağı ödemesi (%2$s) henüz kapatılmamış bir depozitoda bulunuyor. CSV'de yer alıyor ve hiçbir bildirimde yok: tahsil edildiğini onaylayın, ardından depoziti kapatın.",
+    "other": "%1$d anonim kredi kartı veya banka taslağı ödemeleri (%2$s) henüz kapatılmamış depozitolarda bulunuyor. CSV'de yer alıyorlar ve hiçbir bildirimde yoklar: tahsil edildiklerini onaylayın, ardından depozitoları kapatın."
+  },
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": {
+    "one": "%1$d anonim içe aktarılan ödeme (%2$s) hiçbir depozitoda değildir, içe aktarılan ödemeler zaten hiçbir zaman olmaz. CSV'de yer alır ve hiçbir bildirimde yoktur.",
+    "other": "%1$d anonim içe aktarılan ödemeler (%2$s) hiçbir depozitoda değildir, içe aktarılan ödemeler zaten hiçbir zaman olmaz. CSV'de yer alırlar ve hiçbir bildirimde yokturlar."
+  },
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": {
+    "one": "%1$d anonim ödeme (%2$s) hiçbir depozitoda değildir. CSV'de yer alır ve hiçbir bildirimde yoktur: onaylayın veya bir depozite koyun.",
+    "other": "%1$d anonim ödemeler (%2$s) hiçbir depozitoda değildir. CSV'de yer alırlar ve hiçbir bildirimde yokturlar: onları onaylayın veya bir depozite koyun."
+  },
+  "Anonymous, in the CSV, to confirm: %d": "Anonim, CSV'de, onaylanacak: %d",
+  "Edit the member roles of groups": "Grupların üye rollerini düzenle",
+  "Edits the member roles of every group in the Group Member Roles Editor.": "Grup Üye Rolleri Düzenleyicisi'nde her grubun üye rollerini düzenler.",
+  "Group Member Roles": "Grup Üye Rolleri",
+  "Groups: Member Roles": "Gruplar: Üye Rolleri",
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": ".env dosyanız CHURCHCRM_VERSION değerini ayarlıyorsa, onu yeni sürümle değiştirin.",
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": "Yeni bir kurulumda, bu içe aktarma, bu siteyi açabilen herkesin iki demo üye olarak Member Portal'da oturum açmasına izin verir. Start Fresh, her iki oturum açmayı ve örnek verileri kaldırır.",
+  "Restore Undone": "Geri Yükleme Geri Alındı",
+  "Sign in as %s": "%s olarak giriş yap",
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": "Yedek yüklendi, ancak ChurchCRM %s sürümüne yükseltilmesi başarısız oldu.",
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": "Yedek yüklendi, ancak ChurchCRM'nin bu sürümüne yükseltilmesi başarısız oldu.",
+  "This site has sample data. Explore the Member Portal as one of these demo members.": "Bu sitede örnek veriler var. Bu demo üyelerden biri olarak Member Portal'ı keşfedin.",
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": "Örnek verileri korumak ve tüm üye oturum açmalarını kapatmak için Admin → Member Portal → Oturum Açma bölümüne gidin ve Üyelerin e-postalarıyla oturum açmasına izin ver seçeneğini kapatın. Bunu gerçek kayıtlar eklemeden önce yapın.",
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": "Üyelerin ne gördüğünü görmek için Member Portal'ı açın ve bir demo üye olarak oturum açın. Bu, bu hesaptaki oturumunuzu kapatır.",
+  "A new household with several members is quicker with Add New Family.": "Birkaç üyesi olan yeni bir hane için Yeni Aile Ekle daha hızlıdır.",
+  "Add one person step by step": "Bir kişiyi adım adım ekleyin",
+  "Add this person to an existing family, or skip this step.": "Bu kişiyi mevcut bir aileye ekleyin veya bu adımı atlayın.",
+  "Add this person to groups now, or skip this step.": "Bu kişiyi şimdi gruplara ekleyin veya bu adımı atlayın.",
+  "After the person is created you land on their page, where you can add a photo, an address, notes and properties.": "Kişi oluşturulduktan sonra, bir fotoğraf, bir adres, notlar ve özellikler ekleyebileceğiniz sayfasına gidersiniz.",
+  "Create Person": "Kişi Oluştur",
+  "Leave blank to use the family name.": "Aile adını kullanmak için boş bırakın.",
+  "The person could not be created.": "Kişi oluşturulamadı."
 }

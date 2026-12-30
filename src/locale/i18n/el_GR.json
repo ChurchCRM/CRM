@@ -8734,5 +8734,39 @@
   "Two-factor authentication was turned on for your ChurchCRM account.": "Ο έλεγχος ταυτότητας δύο παραγόντων ενεργοποιήθηκε για τον λογαριασμό σας στο ChurchCRM.",
   "US Census (United States), Nominatim as backup": "US Census (United States), Nominatim ως εφεδρικό",
   "deposits that hold payments from this import": "καταθέσεις που περιέχουν πληρωμές από αυτή την εισαγωγή",
-  "fundraisers that use these funds": "έρανοι που χρησιμοποιούν αυτά τα κεφάλαια"
+  "fundraisers that use these funds": "έρανοι που χρησιμοποιούν αυτά τα κεφάλαια",
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": {
+    "one": "%1$d ανώνυμη πληρωμή με πιστωτική κάρτα ή τραπεζική επιταγή (%2$s) βρίσκεται σε κατάθεση που δεν έχει κλείσει ακόμη. Περιλαμβάνεται στο CSV και σε καμία βεβαίωση: επιβεβαιώστε ότι εκκαθαρίστηκε και, στη συνέχεια, κλείστε την κατάθεση.",
+    "other": "%1$d ανώνυμες πληρωμές με πιστωτική κάρτα ή τραπεζική επιταγή (%2$s) βρίσκονται σε καταθέσεις που δεν έχουν κλείσει ακόμη. Περιλαμβάνονται στο CSV και σε καμία βεβαίωση: επιβεβαιώστε ότι εκκαθαρίστηκαν και, στη συνέχεια, κλείστε τις καταθέσεις."
+  },
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": {
+    "one": "%1$d ανώνυμη εισαγόμενη πληρωμή (%2$s) δεν βρίσκεται σε καμία κατάθεση, όπως ποτέ δεν βρίσκονται οι εισαγόμενες πληρωμές. Περιλαμβάνεται στο CSV και σε καμία βεβαίωση.",
+    "other": "%1$d ανώνυμες εισαγόμενες πληρωμές (%2$s) δεν βρίσκονται σε καμία κατάθεση, όπως ποτέ δεν βρίσκονται οι εισαγόμενες πληρωμές. Περιλαμβάνονται στο CSV και σε καμία βεβαίωση."
+  },
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": {
+    "one": "%1$d ανώνυμη πληρωμή (%2$s) δεν βρίσκεται σε καμία κατάθεση. Περιλαμβάνεται στο CSV και σε καμία βεβαίωση: επιβεβαιώστε την ή βάλτε την σε μια κατάθεση.",
+    "other": "%1$d ανώνυμες πληρωμές (%2$s) δεν βρίσκονται σε καμία κατάθεση. Περιλαμβάνονται στο CSV και σε καμία βεβαίωση: επιβεβαιώστε τις ή βάλτε τις σε μια κατάθεση."
+  },
+  "Anonymous, in the CSV, to confirm: %d": "Ανώνυμες, στο CSV, προς επιβεβαίωση: %d",
+  "Edit the member roles of groups": "Επεξεργασία των ρόλων μελών των ομάδων",
+  "Edits the member roles of every group in the Group Member Roles Editor.": "Επεξεργάζεται τους ρόλους μελών κάθε ομάδας στον Επεξεργαστή ρόλων μελών ομάδας.",
+  "Group Member Roles": "Ρόλοι μελών ομάδας",
+  "Groups: Member Roles": "Ομάδες: Ρόλοι μελών",
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": "Εάν το αρχείο .env ορίζει το CHURCHCRM_VERSION, αλλάξτε το στη νέα έκδοση.",
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": "Σε μια νέα εγκατάσταση, αυτή η εισαγωγή επιτρέπει σε οποιονδήποτε μπορεί να ανοίξει αυτόν τον ιστότοπο να συνδεθεί στο Member Portal ως δύο μέλη επίδειξης. Το Start Fresh καταργεί και τις δύο συνδέσεις και τα δείγματα δεδομένων.",
+  "Restore Undone": "Η επαναφορά αναιρέθηκε",
+  "Sign in as %s": "Σύνδεση ως %s",
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": "Το αντίγραφο ασφαλείας φορτώθηκε, αλλά η αναβάθμισή του στο ChurchCRM %s απέτυχε.",
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": "Το αντίγραφο ασφαλείας φορτώθηκε, αλλά η αναβάθμισή του σε αυτή την έκδοση του ChurchCRM απέτυχε.",
+  "This site has sample data. Explore the Member Portal as one of these demo members.": "Αυτός ο ιστότοπος έχει δείγματα δεδομένων. Εξερευνήστε το Member Portal ως ένα από αυτά τα μέλη επίδειξης.",
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": "Για να διατηρήσετε τα δείγματα δεδομένων και να απενεργοποιήσετε όλες τις συνδέσεις μελών, μεταβείτε στο Admin → Member Portal → Σύνδεση και απενεργοποιήστε την επιλογή Να επιτρέπεται στα μέλη να συνδέονται με το email τους. Κάντε το πριν προσθέσετε πραγματικές εγγραφές.",
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": "Για να δείτε τι βλέπουν τα μέλη, ανοίξτε το Member Portal και συνδεθείτε ως μέλος επίδειξης. Αυτό θα σας αποσυνδέσει από αυτόν τον λογαριασμό.",
+  "A new household with several members is quicker with Add New Family.": "Ένα νέο νοικοκυριό με αρκετά μέλη δημιουργείται πιο γρήγορα με την Προσθήκη Νέας Οικογένειας.",
+  "Add one person step by step": "Προσθέστε ένα άτομο βήμα προς βήμα",
+  "Add this person to an existing family, or skip this step.": "Προσθέστε αυτό το άτομο σε μια υπάρχουσα οικογένεια ή παραλείψτε αυτό το βήμα.",
+  "Add this person to groups now, or skip this step.": "Προσθέστε αυτό το άτομο σε ομάδες τώρα ή παραλείψτε αυτό το βήμα.",
+  "After the person is created you land on their page, where you can add a photo, an address, notes and properties.": "Αφού δημιουργηθεί το άτομο, μεταβαίνετε στη σελίδα του, όπου μπορείτε να προσθέσετε μια φωτογραφία, μια διεύθυνση, σημειώσεις και ιδιότητες.",
+  "Create Person": "Δημιουργία ατόμου",
+  "Leave blank to use the family name.": "Αφήστε κενό για να χρησιμοποιηθεί το όνομα της οικογένειας.",
+  "The person could not be created.": "Το άτομο δεν μπόρεσε να δημιουργηθεί."
 }

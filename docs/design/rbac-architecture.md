@@ -270,6 +270,7 @@ The server enforces every rule below; the pages explain it.
 | Page | What it does |
 |---|---|
 | Users & Roles `/admin/system/access` | Counts, roles with how many hold each, the logins that still rely on V1 switches, and the button that turns the switches off for good |
+| Access History `/admin/system/access/history` | Administrators can filter and page through access changes and reads of someone else's private notes. The reader and time are visible to all administrators. The note number requires `notes.private.read` |
 | Roles `/admin/system/roles` | Owner first, then built-in, custom and disabled roles, with what each allows and who holds it. Copy, disable, enable; create, edit and delete custom roles |
 | Move to roles `/admin/system/access/migrate` | For each login on V1 switches: the closest roles, and what the person gains and loses |
 | Choose the Owner `/admin/system/owner` | Pick an administrator who can sign in |

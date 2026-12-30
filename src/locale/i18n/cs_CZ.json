@@ -8794,5 +8794,42 @@
   "Two-factor authentication was turned on for your ChurchCRM account.": "Dvoufaktorové ověřování bylo pro váš účet ChurchCRM zapnuto.",
   "US Census (United States), Nominatim as backup": "US Census (United States), Nominatim jako záloha",
   "deposits that hold payments from this import": "vklady, které obsahují platby z tohoto importu",
-  "fundraisers that use these funds": "sbírky, které používají tyto prostředky"
+  "fundraisers that use these funds": "sbírky, které používají tyto prostředky",
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": {
+    "one": "%1$d anonymní platba kreditní kartou nebo bankovním převodem (%2$s) je ve vkladu, který ještě není uzavřen. Je v CSV a na žádném výpisu: potvrďte, že byla zúčtována, a poté vklad uzavřete.",
+    "few": "%1$d anonymní platby kreditní kartou nebo bankovním převodem (%2$s) jsou ve vkladech, které ještě nejsou uzavřeny. Jsou v CSV a na žádném výpisu: potvrďte, že byly zúčtovány, a poté vklady uzavřete.",
+    "other": "%1$d anonymní platby kreditní kartou nebo bankovním převodem (%2$s) jsou ve vkladech, které ještě nejsou uzavřeny. Jsou v CSV a na žádném výpisu: potvrďte, že byly zúčtovány, a poté vklady uzavřete."
+  },
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": {
+    "one": "%1$d anonymní importovaná platba (%2$s) není na žádném vkladu, protože importované platby na nich nikdy nejsou. Je v CSV a na žádném výpisu.",
+    "few": "%1$d anonymní importované platby (%2$s) nejsou na žádném vkladu, protože importované platby na nich nikdy nejsou. Jsou v CSV a na žádném výpisu.",
+    "other": "%1$d anonymní importované platby (%2$s) nejsou na žádném vkladu, protože importované platby na nich nikdy nejsou. Jsou v CSV a na žádném výpisu."
+  },
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": {
+    "one": "%1$d anonymní platba (%2$s) není na žádném vkladu. Je v CSV a na žádném výpisu: potvrďte ji, nebo ji vložte na vklad.",
+    "few": "%1$d anonymní platby (%2$s) nejsou na žádném vkladu. Jsou v CSV a na žádném výpisu: potvrďte je, nebo je vložte na vklad.",
+    "other": "%1$d anonymní platby (%2$s) nejsou na žádném vkladu. Jsou v CSV a na žádném výpisu: potvrďte je, nebo je vložte na vklad."
+  },
+  "Anonymous, in the CSV, to confirm: %d": "Anonymní, v CSV, k potvrzení: %d",
+  "Edit the member roles of groups": "Upravit role členů skupin",
+  "Edits the member roles of every group in the Group Member Roles Editor.": "Upravuje role členů každé skupiny v Editoru rolí členů skupin.",
+  "Group Member Roles": "Role členů skupin",
+  "Groups: Member Roles": "Skupiny: Role členů",
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": "Pokud váš soubor .env nastavuje CHURCHCRM_VERSION, změňte ji na nové vydání.",
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": "U čerstvé instalace tento import umožní každému, kdo může otevřít tento web, přihlásit se do Member Portal jako dva ukázkoví členové. Start Fresh odstraní obě přihlášení i ukázková data.",
+  "Restore Undone": "Obnovení vráceno zpět",
+  "Sign in as %s": "Přihlásit se jako %s",
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": "Záloha byla načtena, ale její aktualizace na ChurchCRM %s se nezdařila.",
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": "Záloha byla načtena, ale její aktualizace na tuto verzi ChurchCRM se nezdařila.",
+  "This site has sample data. Explore the Member Portal as one of these demo members.": "Tento web obsahuje ukázková data. Prozkoumejte Member Portal jako jeden z těchto ukázkových členů.",
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": "Chcete-li zachovat ukázková data a vypnout všechna přihlášení členů, přejděte do Admin → Member Portal → Přihlášení a vypněte volbu Povolit členům přihlašovat se e-mailem. Udělejte to před přidáním skutečných záznamů.",
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": "Chcete-li vidět, co vidí členové, otevřete Member Portal a přihlaste se jako ukázkový člen. Tím budete odhlášeni z tohoto účtu.",
+  "A new household with several members is quicker with Add New Family.": "Novou domácnost s několika členy rychleji přidáte přes Přidat novou rodinu.",
+  "Add one person step by step": "Přidejte jednu osobu krok za krokem",
+  "Add this person to an existing family, or skip this step.": "Přidejte tuto osobu do existující rodiny, nebo tento krok přeskočte.",
+  "Add this person to groups now, or skip this step.": "Přidejte tuto osobu nyní do skupin, nebo tento krok přeskočte.",
+  "After the person is created you land on their page, where you can add a photo, an address, notes and properties.": "Po vytvoření osoby se dostanete na její stránku, kde můžete přidat fotografii, adresu, poznámky a vlastnosti.",
+  "Create Person": "Vytvořit osobu",
+  "Leave blank to use the family name.": "Ponechte prázdné, chcete-li použít jméno rodiny.",
+  "The person could not be created.": "Osobu se nepodařilo vytvořit."
 }

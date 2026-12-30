@@ -8734,5 +8734,39 @@
   "US Census (United States), Nominatim as backup": "US Census (United States)፣ Nominatim እንደ ምትኬ",
   "deposits that hold payments from this import": "ከዚህ ማስመጣት ክፍያዎችን የያዙ ተቀማጭ ገንዘቦች",
   "fundraisers that use these funds": "እነዚህን ገንዘቦች የሚጠቀሙ ገቢ ማሰባሰቢያዎች",
-  "On the Docker install, put each theme folder in /var/lib/churchcrm/themes/ (the churchcrm-data volume) and restart the web service, so backups and container replacement keep it.": "በDocker ጭነት ላይ፣ እያንዳንዱን የ테ማ አቃፊ በ/var/lib/churchcrm/themes/ (የchurchcrm-data ጥራዝ) ውስጥ ያስገቡና የድር አገልግሎቱን እንደገና ያስጀምሩ፣ በዚህም ምትኬዎችና የኮንቴይነር መተካት ይጠብቁታል።"
+  "On the Docker install, put each theme folder in /var/lib/churchcrm/themes/ (the churchcrm-data volume) and restart the web service, so backups and container replacement keep it.": "በDocker ጭነት ላይ፣ እያንዳንዱን የ테ማ አቃፊ በ/var/lib/churchcrm/themes/ (የchurchcrm-data ጥራዝ) ውስጥ ያስገቡና የድር አገልግሎቱን እንደገና ያስጀምሩ፣ በዚህም ምትኬዎችና የኮንቴይነር መተካት ይጠብቁታል።",
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": {
+    "one": "%1$d ስም የለሽ የክሬዲት ካርድ ወይም የባንክ ረቂቅ ክፍያ (%2$s) ገና ባልተዘጋ ተቀማጭ ገንዘብ ውስጥ አለ። በCSV ውስጥ አለ እና በማንም መግለጫ ላይ የለም፦ ክፍያው እንደተፈጸመ ያረጋግጡ፣ ከዚያ ተቀማጭ ገንዘቡን ይዝጉ።",
+    "other": "%1$d ስም የለሽ የክሬዲት ካርድ ወይም የባንክ ረቂቅ ክፍያዎች (%2$s) ገና ባልተዘጉ ተቀማጭ ገንዘቦች ውስጥ አሉ። በCSV ውስጥ አሉ እና በማንም መግለጫ ላይ የሉም፦ እንደተፈጸሙ ያረጋግጡ፣ ከዚያ ተቀማጭ ገንዘቦቹን ይዝጉ።"
+  },
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": {
+    "one": "%1$d ስም የለሽ ከውጭ የመጣ ክፍያ (%2$s) በማንም ተቀማጭ ገንዘብ ላይ የለም፣ ከውጭ የመጡ ክፍያዎች በጭራሽ እንደማይኖሩ። በCSV ውስጥ አለ እና በማንም መግለጫ ላይ የለም።",
+    "other": "%1$d ስም የለሽ ከውጭ የመጡ ክፍያዎች (%2$s) በማንም ተቀማጭ ገንዘብ ላይ የሉም፣ ከውጭ የመጡ ክፍያዎች በጭራሽ እንደማይኖሩ። በCSV ውስጥ አሉ እና በማንም መግለጫ ላይ የሉም።"
+  },
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": {
+    "one": "%1$d ስም የለሽ ክፍያ (%2$s) በማንም ተቀማጭ ገንዘብ ላይ የለም። በCSV ውስጥ አለ እና በማንም መግለጫ ላይ የለም፦ ያረጋግጡት፣ ወይም በተቀማጭ ገንዘብ ላይ ያስቀምጡት።",
+    "other": "%1$d ስም የለሽ ክፍያዎች (%2$s) በማንም ተቀማጭ ገንዘብ ላይ የሉም። በCSV ውስጥ አሉ እና በማንም መግለጫ ላይ የሉም፦ ያረጋግጧቸው፣ ወይም በተቀማጭ ገንዘብ ላይ ያስቀምጧቸው።"
+  },
+  "Anonymous, in the CSV, to confirm: %d": "ስም የለሽ፣ በCSV ውስጥ፣ ለማረጋገጥ፦ %d",
+  "Edit the member roles of groups": "የቡድኖችን የአባላት ሚናዎች ያርትዑ",
+  "Edits the member roles of every group in the Group Member Roles Editor.": "በቡድን አባላት ሚናዎች አርታኢ ውስጥ ያለውን የእያንዳንዱን ቡድን የአባላት ሚናዎች ያርትዓል።",
+  "Group Member Roles": "የቡድን አባላት ሚናዎች",
+  "Groups: Member Roles": "ቡድኖች፦ የአባላት ሚናዎች",
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": "የእርስዎ .env ፋይል CHURCHCRM_VERSION ካዘጋጀ፣ ወደ አዲሱ ስሪት ይቀይሩት።",
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": "በአዲስ ጭነት ላይ፣ ይህ ከውጭ ማስገባት ይህን ጣቢያ መክፈት የሚችል ማንኛውም ሰው እንደ ሁለት ማሳያ አባላት ወደ Member Portal እንዲገባ ያስችለዋል። Start Fresh ሁለቱንም መግቢያዎች እና የናሙና መረጃውን ያስወግዳል።",
+  "Restore Undone": "መልሶ ማግኘቱ ተቀልብሷል",
+  "Sign in as %s": "እንደ %s ይግቡ",
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": "መጠባበቂያው ተጭኗል፣ ግን ወደ ChurchCRM %s ማሻሻል አልተሳካም።",
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": "መጠባበቂያው ተጭኗል፣ ግን ወደዚህ የChurchCRM ስሪት ማሻሻል አልተሳካም።",
+  "This site has sample data. Explore the Member Portal as one of these demo members.": "ይህ ጣቢያ የናሙና መረጃ አለው። Member Portalን ከእነዚህ ማሳያ አባላት አንዱ ሆነው ይመልከቱ።",
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": "የናሙና መረጃውን ለማቆየት እና ሁሉንም የአባላት መግቢያዎች ለማጥፋት፣ ወደ አስተዳደር → Member Portal → መግቢያ ይሂዱ እና አባላት በኢሜይላቸው እንዲገቡ ይፍቀዱ የሚለውን ያጥፉ። ይህን እውነተኛ መዝገቦችን ከመጨመርዎ በፊት ያድርጉ።",
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": "አባላት የሚያዩትን ለማየት፣ Member Portalን ይክፈቱ እና እንደ ማሳያ አባል ይግቡ። ያ ከዚህ መለያ ያወጣዎታል።",
+  "A new household with several members is quicker with Add New Family.": "በርካታ አባላት ላሉት አዲስ ቤተሰብ አዲስ ቤተሰብ ጨምርን መጠቀም ፈጣን ነው።",
+  "Add one person step by step": "አንድን ሰው ደረጃ በደረጃ ማከል",
+  "Add this person to an existing family, or skip this step.": "ይህንን ሰው ወደ ያለ ቤተሰብ ያክሉ ወይም ይህን እርምጃ ይዝለሉ።",
+  "Add this person to groups now, or skip this step.": "ይህንን ሰው አሁን ወደ ቡድኖች ያክሉ ወይም ይህን እርምጃ ይዝለሉ።",
+  "After the person is created you land on their page, where you can add a photo, an address, notes and properties.": "ሰውየው ከተፈጠረ በኋላ ወደ ገጹ ይደርሳሉ፤ እዚያም ሥዕል፣ አድራሻ፣ ማስታወሻዎች እና ንብረቶች ማከል ይችላሉ።",
+  "Create Person": "ግለሰብ ፍጠር",
+  "Leave blank to use the family name.": "የቤተሰቡን ስም ለመጠቀም ባዶ ይተዉት።",
+  "The person could not be created.": "ግለሰቡ ሊፈጠር አልቻለም።"
 }

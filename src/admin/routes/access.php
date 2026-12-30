@@ -5,6 +5,7 @@ use ChurchCRM\Authorization\AuthorizationService;
 use ChurchCRM\Authorization\CustomRoles;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\UserQuery;
+use ChurchCRM\Service\AccessHistoryService;
 use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Service\RoleEditorService;
 use ChurchCRM\Service\UserRoleService;
@@ -36,6 +37,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             ]),
             'sPageHeaderButtons' => PageHeader::buttons([
                 ['label' => gettext('Users'), 'url' => '/admin/system/users', 'icon' => 'fa-users'],
+                ['label' => gettext('Access History'), 'url' => '/admin/system/access/history', 'icon' => 'fa-clock-rotate-left'],
                 ['label' => gettext('Security Settings'), 'url' => '/admin/settings#securitySettings', 'icon' => 'fa-shield-halved'],
                 ['label' => gettext('New Role'), 'url' => '/admin/system/roles/new', 'icon' => 'fa-plus'],
                 ['label' => gettext('Add User'), 'url' => '/admin/system/users/new', 'icon' => 'fa-user-plus', 'class' => 'btn-primary'],
@@ -49,6 +51,29 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             'legacySwitchCount' => count($userService->getLegacySwitchUserIds()),
             'legacyLogins' => $userService->getLoginsRelyingOnLegacyPermissions(),
             'legacyHonored' => (new AuthorizationService())->legacyFallbackEnabled(),
+        ]);
+    });
+
+    $group->get('/access/history', function (Request $request, Response $response): Response {
+        $query = $request->getQueryParams();
+        $action = $query['action'] ?? '';
+        $action = is_string($action) && mb_strlen($action) <= 32 ? $action : '';
+        $positiveInt = ['options' => ['min_range' => 1, 'max_range' => 2147483647]];
+        $actorId = filter_var($query['actor'] ?? null, FILTER_VALIDATE_INT, $positiveInt) ?: 0;
+        $page = filter_var($query['page'] ?? null, FILTER_VALIDATE_INT, $positiveInt) ?: 1;
+        $history = (new AccessHistoryService())->history(AuthenticationManager::getCurrentUser(), $action, $actorId, $page);
+
+        return (new PhpRenderer(__DIR__ . '/../views/'))->render($response->withHeader('Cache-Control', 'private, no-store'), 'access-history.php', $history + [
+            'sPageTitle' => gettext('Access History'),
+            'sPageSubtitle' => gettext('See who changed access or read someone else’s private note'),
+            'aBreadcrumbs' => PageHeader::breadcrumbs([
+                [gettext('Admin'), '/admin/'],
+                [gettext('Users & Roles'), '/admin/system/access'],
+                [gettext('Access History')],
+            ]),
+            'action' => $action,
+            'actorId' => $actorId,
+            'page' => $page,
         ]);
     });
 

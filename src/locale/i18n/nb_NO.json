@@ -8734,5 +8734,39 @@
   "Two-factor authentication was turned on for your ChurchCRM account.": "Totrinnsverifisering ble slått på for ChurchCRM-kontoen din.",
   "US Census (United States), Nominatim as backup": "US Census (United States), Nominatim som reserve",
   "deposits that hold payments from this import": "innskudd som inneholder betalinger fra denne importen",
-  "fundraisers that use these funds": "innsamlingsaksjoner som bruker disse midlene"
+  "fundraisers that use these funds": "innsamlingsaksjoner som bruker disse midlene",
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": {
+    "one": "%1$d anonym betaling med kredittkort eller banktrekk (%2$s) er i et innskudd som ikke er lukket ennå. Den er i CSV-filen og på ingen oversikt: bekreft at den er gjennomført, og lukk deretter innskuddet.",
+    "other": "%1$d anonyme betalinger med kredittkort eller banktrekk (%2$s) er i innskudd som ikke er lukket ennå. De er i CSV-filen og på ingen oversikt: bekreft at de er gjennomført, og lukk deretter innskuddene."
+  },
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": {
+    "one": "%1$d anonym importert betaling (%2$s) er ikke på noe innskudd, slik importerte betalinger aldri er. Den er i CSV-filen og på ingen oversikt.",
+    "other": "%1$d anonyme importerte betalinger (%2$s) er ikke på noe innskudd, slik importerte betalinger aldri er. De er i CSV-filen og på ingen oversikt."
+  },
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": {
+    "one": "%1$d anonym betaling (%2$s) er ikke på noe innskudd. Den er i CSV-filen og på ingen oversikt: bekreft den, eller sett den på et innskudd.",
+    "other": "%1$d anonyme betalinger (%2$s) er ikke på noe innskudd. De er i CSV-filen og på ingen oversikt: bekreft dem, eller sett dem på et innskudd."
+  },
+  "Anonymous, in the CSV, to confirm: %d": "Anonymt, i CSV-filen, som skal bekreftes: %d",
+  "Edit the member roles of groups": "Rediger medlemsrollene til grupper",
+  "Edits the member roles of every group in the Group Member Roles Editor.": "Redigerer medlemsrollene til hver gruppe i redigeringen av roller for gruppemedlemmer.",
+  "Group Member Roles": "Roller for gruppemedlemmer",
+  "Groups: Member Roles": "Grupper: Medlemsroller",
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": "Hvis .env-filen din angir CHURCHCRM_VERSION, endre den til den nye utgivelsen.",
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": "Ved en ny installasjon lar denne importen alle som kan åpne dette nettstedet logge inn på Member Portal som to demomedlemmer. Start Fresh fjerner begge innloggingene og eksempeldataene.",
+  "Restore Undone": "Gjenoppretting angret",
+  "Sign in as %s": "Logg inn som %s",
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": "Sikkerhetskopien ble lastet inn, men oppgraderingen til ChurchCRM %s mislyktes.",
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": "Sikkerhetskopien ble lastet inn, men oppgraderingen til denne versjonen av ChurchCRM mislyktes.",
+  "This site has sample data. Explore the Member Portal as one of these demo members.": "Dette nettstedet har eksempeldata. Utforsk Member Portal som ett av disse demomedlemmene.",
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": "For å beholde eksempeldataene og slå av alle medlemsinnlogginger, gå til Admin → Member Portal → Sign-in og slå av La medlemmer logge inn med e-posten sin. Gjør dette før du legger til virkelige poster.",
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": "For å se hva medlemmer ser, åpne Member Portal og logg inn som et demomedlem. Det logger deg ut av denne kontoen.",
+  "A new household with several members is quicker with Add New Family.": "En ny husholdning med flere medlemmer går raskere med Legg til ny familie.",
+  "Add one person step by step": "Legg til én person trinn for trinn",
+  "Add this person to an existing family, or skip this step.": "Legg denne personen til i en eksisterende familie, eller hopp over dette trinnet.",
+  "Add this person to groups now, or skip this step.": "Legg denne personen til i grupper nå, eller hopp over dette trinnet.",
+  "After the person is created you land on their page, where you can add a photo, an address, notes and properties.": "Etter at personen er opprettet, kommer du til siden deres, der du kan legge til et bilde, en adresse, notater og egenskaper.",
+  "Create Person": "Opprett person",
+  "Leave blank to use the family name.": "La det stå tomt for å bruke familienavnet.",
+  "The person could not be created.": "Personen kunne ikke opprettes."
 }

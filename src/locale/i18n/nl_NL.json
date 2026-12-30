@@ -8734,5 +8734,39 @@
   "Two-factor authentication was turned on for your ChurchCRM account.": "Tweestapsverificatie is ingeschakeld voor uw ChurchCRM-account.",
   "US Census (United States), Nominatim as backup": "US Census (United States), Nominatim als back-up",
   "deposits that hold payments from this import": "stortingen die betalingen uit deze import bevatten",
-  "fundraisers that use these funds": "inzamelingsacties die deze fondsen gebruiken"
+  "fundraisers that use these funds": "inzamelingsacties die deze fondsen gebruiken",
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": {
+    "one": "%1$d anonieme betaling met creditcard of bankafschrijving (%2$s) staat in een storting die nog niet is afgesloten. Deze staat in de CSV en op geen enkel overzicht: bevestig dat deze is verwerkt en sluit vervolgens de storting af.",
+    "other": "%1$d anonieme betalingen met creditcard of bankafschrijving (%2$s) staan in stortingen die nog niet zijn afgesloten. Deze staan in de CSV en op geen enkel overzicht: bevestig dat deze zijn verwerkt en sluit vervolgens de stortingen af."
+  },
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": {
+    "one": "%1$d anonieme geïmporteerde betaling (%2$s) staat in geen enkele storting, zoals geïmporteerde betalingen dat nooit doen. Deze staat in de CSV en op geen enkel overzicht.",
+    "other": "%1$d anonieme geïmporteerde betalingen (%2$s) staan in geen enkele storting, zoals geïmporteerde betalingen dat nooit doen. Deze staan in de CSV en op geen enkel overzicht."
+  },
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": {
+    "one": "%1$d anonieme betaling (%2$s) staat in geen enkele storting. Deze staat in de CSV en op geen enkel overzicht: bevestig deze of voeg deze toe aan een storting.",
+    "other": "%1$d anonieme betalingen (%2$s) staan in geen enkele storting. Deze staan in de CSV en op geen enkel overzicht: bevestig deze of voeg deze toe aan een storting."
+  },
+  "Anonymous, in the CSV, to confirm: %d": "Anoniem, in de CSV, te bevestigen: %d",
+  "Edit the member roles of groups": "De ledenrollen van groepen bewerken",
+  "Edits the member roles of every group in the Group Member Roles Editor.": "Bewerkt de ledenrollen van elke groep in de editor Rollen van de groepsleden.",
+  "Group Member Roles": "Rollen van groepsleden",
+  "Groups: Member Roles": "Groepen: Ledenrollen",
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": "Als uw .env-bestand CHURCHCRM_VERSION instelt, wijzig dit dan naar de nieuwe release.",
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": "Bij een nieuwe installatie kan iedereen die deze site kan openen zich met deze import aanmelden bij Member Portal als twee demoleden. Start Fresh verwijdert beide aanmeldingen en de voorbeeldgegevens.",
+  "Restore Undone": "Herstel ongedaan gemaakt",
+  "Sign in as %s": "Aanmelden als %s",
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": "De back-up is geladen, maar het bijwerken naar ChurchCRM %s is mislukt.",
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": "De back-up is geladen, maar het bijwerken naar deze versie van ChurchCRM is mislukt.",
+  "This site has sample data. Explore the Member Portal as one of these demo members.": "Deze site bevat voorbeeldgegevens. Verken Member Portal als een van deze demoleden.",
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": "Om de voorbeeldgegevens te behouden en alle aanmeldingen van leden uit te schakelen, gaat u naar Admin → Member Portal → Aanmelden en schakelt u Laat leden aanmelden met hun e-mail uit. Doe dit voordat u echte gegevens toevoegt.",
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": "Om te zien wat leden zien, opent u Member Portal en meldt u zich aan als demolied. Daarmee wordt u afgemeld bij dit account.",
+  "A new household with several members is quicker with Add New Family.": "Een nieuw huishouden met meerdere leden gaat sneller met Nieuw gezin toevoegen.",
+  "Add one person step by step": "Eén persoon stap voor stap toevoegen",
+  "Add this person to an existing family, or skip this step.": "Voeg deze persoon toe aan een bestaand gezin, of sla deze stap over.",
+  "Add this person to groups now, or skip this step.": "Voeg deze persoon nu toe aan groepen, of sla deze stap over.",
+  "After the person is created you land on their page, where you can add a photo, an address, notes and properties.": "Nadat de persoon is aangemaakt, komt u op zijn of haar pagina, waar u een foto, een adres, notities en kenmerken kunt toevoegen.",
+  "Create Person": "Persoon aanmaken",
+  "Leave blank to use the family name.": "Laat leeg om de gezinsnaam te gebruiken.",
+  "The person could not be created.": "De persoon kon niet worden aangemaakt."
 }

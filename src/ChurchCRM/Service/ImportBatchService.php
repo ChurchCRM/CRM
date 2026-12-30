@@ -7,6 +7,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\EmailLogQuery;
+use ChurchCRM\Service\EmailLogService;
 use ChurchCRM\model\ChurchCRM\EventAttendQuery;
 use ChurchCRM\model\ChurchCRM\EventAudienceQuery;
 use ChurchCRM\model\ChurchCRM\EventQuery;
@@ -902,9 +903,19 @@ final class ImportBatchService
                 case 'email':
                     $owner = $people[(int) $row->getPerId()] ?? null;
                     $family = $families[(int) $row->getFamId()] ?? null;
+                    // The status, queued time and log id tell apart two messages with the same subject.
                     $item = [
-                        implode(' · ', array_filter([$owner?->getFullName() ?? $family?->getName(), $row->getSubject()])),
-                        $owner?->getViewURI() ?? $family?->getViewURI(),
+                        implode(' · ', array_filter([
+                            $owner?->getFullName() ?? $family?->getName(),
+                            $row->getSubject(),
+                            EmailLogService::statusLabel((string) $row->getStatus()),
+                            DateTimeUtils::formatDate($row->getDateSent(), true),
+                            '#' . $row->getId(),
+                        ])),
+                        // Only someone who may read the email log is sent to the matching entry.
+                        $user->canReadCommunicationLog()
+                            ? $root . '/admin/email/log?id=' . (int) $row->getId()
+                            : ($owner?->getViewURI() ?? $family?->getViewURI()),
                     ];
                     break;
                 default:
