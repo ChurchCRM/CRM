@@ -447,7 +447,7 @@ class ChurchCRMReleaseManager
                 $error ??= 'Empty response';
                 if ($attempt === $maxAttempts) {
                     $logger->error('Failed to download release file', ['url' => $url, 'error' => $error]);
-                    throw new \RuntimeException(gettext('Failed to download the release file from GitHub after multiple attempts. Please check your server\'s internet connection and try again.') . ' Error: ' . $error);
+                    throw new \RuntimeException(gettext("Failed to download the release file from GitHub after multiple attempts. Please check your server's internet connection and try again.") . ' Error: ' . $error);
                 }
                 $logger->warning('Download attempt failed, retrying', ['attempt' => $attempt, 'url' => $url, 'error' => $error]);
                 sleep($attempt);

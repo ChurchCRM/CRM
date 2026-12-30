@@ -194,7 +194,7 @@ require_once __DIR__ . '/header.php';
         <section id="step-database" class="card setup-card">
             <div class="card-body">
                 <h2 class="setup-card-title"><?= gettext('Connect your database') ?></h2>
-                <p class="text-secondary mb-1"><?= gettext('ChurchCRM stores your church\'s information in a database. Create an empty database first, then enter its details below.') ?>
+                <p class="text-secondary mb-1"><?= gettext("ChurchCRM stores your church's information in a database. Create an empty database first, then enter its details below.") ?>
                     <a href="<?= SystemURLs::attributed('https://docs.churchcrm.io/installation/database-setup-troubleshooting#creating-the-database-and-user', 'setup_database_create') ?>" target="_blank" rel="noopener noreferrer"><?= gettext('How do I create a database?') ?></a></p>
                 <p class="small text-secondary"><?= sprintf(gettext('Requires MySQL %1$s or newer, or MariaDB %2$s or newer. MySQL %3$s+ or MariaDB %4$s+ is recommended.'), DatabaseVersionService::REQUIRED_MYSQL, DatabaseVersionService::REQUIRED_MARIADB, DatabaseVersionService::MIN_MYSQL, DatabaseVersionService::MIN_MARIADB) ?></p>
 

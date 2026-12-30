@@ -49,7 +49,7 @@ final class DemoCanadaService
         ['Campbell', 'Robert', 'Alison', '312 Main Street', 'Winnipeg', 'MB', 'R3B 1B2'],
         ['Chen', 'Wei', 'Mei', '4821 Granville Street', 'Vancouver', 'BC', 'V6C 1V3'],
         ['Okafor', 'Chidi', 'Ngozi', '36 King Street North', 'Waterloo', 'ON', 'N2J 2W9'],
-        ['Fraser', 'Duncan', 'Heather', '119 Water Street', 'St. John\'s', 'NL', 'A1C 1A6'],
+        ['Fraser', 'Duncan', 'Heather', '119 Water Street', "St. John's", 'NL', 'A1C 1A6'],
         ['Gagnon', 'Luc', 'Isabelle', '640 Boulevard Charest Est', 'Quebec City', 'QC', 'G1K 3J1'],
     ];
 

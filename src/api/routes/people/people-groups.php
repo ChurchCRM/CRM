@@ -1155,7 +1155,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
             ->filterByOptionId($roleID)
             ->count() > 0;
         if (!$isGroupRole) {
-            return SlimUtils::renderErrorJSON($response, gettext('That role is not one of this group\'s roles.'), [], 400);
+            return SlimUtils::renderErrorJSON($response, gettext("That role is not one of this group's roles."), [], 400);
         }
         $locked = _renderTeacherRoleConflict(
             $response,
@@ -1240,7 +1240,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
             if (!$isGroupRole) {
                 $con->rollBack();
 
-                return SlimUtils::renderErrorJSON($response, gettext('That role is not one of this group\'s roles.'), [], 400);
+                return SlimUtils::renderErrorJSON($response, gettext("That role is not one of this group's roles."), [], 400);
             }
             $memberships = Person2group2roleP2g2rQuery::create()
                 ->filterByGroupId($groupId)
