@@ -162,23 +162,11 @@ import { escapeAttribute } from "./utils/escape-html";
         return el.value || null;
       },
     },
-    // An ordered pick from a fixed list (setting.choices = [{ value, label }]), stored as a
-    // comma-separated string. The order the items were picked in is the order that is saved.
-    multiselect: {
-      render: (setting) => `
-            <div class="col-md-6 col-lg-4 mb-3">
-              <label for="${setting.name}" class="form-label small fw-bold mb-1">
-                ${escapeAttribute(resolve(setting.label))}${hint(setting)}
-              </label>
-              <select multiple class="form-select setting-input"
-                      id="${setting.name}" name="${setting.name}"
-                      data-type="multiselect">
-                ${(setting.choices || []).map((c) => `<option value="${escapeAttribute(String(c.value))}">${escapeAttribute(c.label)}</option>`).join("")}
-              </select>
-            </div>
-          `,
-      getValue: (el) =>
-        (el.tomselect ? el.tomselect.getValue() : Array.from(el.selectedOptions, (o) => o.value)).join(","),
+    // A single pick whose stored value is a comma-separated ranking. A saved ranking that matches no
+    // option is offered as written, so the picker never shows a policy the server is not following.
+    ranking: {
+      render: (setting, value) => SettingTypes.choice.render(setting, value).replace('"choice"', '"ranking"'),
+      getValue: (el) => el.value,
     },
     // setting.selected = [{ id, text }]: the picker needs names, which the config API does not return.
     persons: {
@@ -551,13 +539,19 @@ import { escapeAttribute } from "./utils/escape-html";
       if (inputs.length === 0) return;
 
       const input = inputs[0];
-      if (input.dataset.type === "multiselect" && input.tomselect) {
-        const options = Array.from(input.options, (o) => o.value);
-        const picked = String(value ?? "")
-          .split(",")
-          .map((part) => options.find((option) => option.toLowerCase() === part.trim().toLowerCase()))
-          .filter(Boolean);
-        input.tomselect.setValue(picked, true);
+      if (input.dataset.type === "ranking") {
+        const normalize = (ranking) =>
+          ranking
+            .split(",")
+            .map((name) => name.trim().toLowerCase())
+            .join(",");
+        const stored = String(value ?? "").trim();
+        let match = Array.from(input.options).find((o) => normalize(o.value) === normalize(stored));
+        if (!match) {
+          match = new Option(stored, stored);
+          input.add(match);
+        }
+        input.value = match.value;
         return;
       }
       if (input.dataset.type === "boolean") {
@@ -686,10 +680,6 @@ import { escapeAttribute } from "./utils/escape-html";
               this.syncState(cfg, keep, true);
             });
         });
-      });
-
-      this.container.querySelectorAll('select[data-type="multiselect"]').forEach((el) => {
-        new window.TomSelect(el, { plugins: ["remove_button"], maxOptions: null });
       });
 
       this.container.querySelectorAll('select[data-type="persons"]').forEach((el) => {

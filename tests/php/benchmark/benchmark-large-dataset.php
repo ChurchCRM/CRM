@@ -44,7 +44,7 @@ insertBatches($db, $peopleToAdd, 1000, static function (int $start, int $end) us
     $rows = [];
     for ($i = $start; $i <= $end; $i++) {
         $personId = $personStart + $i - 1;
-        $familyId = $familiesFirst + (($i - 1) % max(1, $familiesToAdd));
+        $familyId = $i % 10 === 0 ? 0 : $familiesFirst + (($i - 1) % max(1, $familiesToAdd));
         $rows[] = "('Benchmark$personId', 'Member$personId', $familyId, 'benchmark$personId@example.test', NOW(), 1)";
     }
     return 'INSERT INTO person_per (per_FirstName, per_LastName, per_fam_ID, per_Email, per_DateEntered, per_EnteredBy) VALUES ' . implode(',', $rows);
@@ -72,8 +72,8 @@ insertBatches($db, $personTarget * 4, 1000, static function (int $start, int $en
 insertBatches($db, 50000, 1000, static function (int $start, int $end) use ($personFirst, $familyStart, $personTarget, $familyTarget): string {
     $rows = [];
     for ($i = $start; $i <= $end; $i++) {
-        $personId = $personFirst + (($i - 1) % $personTarget);
-        $familyId = $familyStart + (($i - 1) % $familyTarget);
+        $personId = $i % 2 === 1 ? $personFirst + (($i - 1) % $personTarget) : 0;
+        $familyId = $i % 2 === 0 ? $familyStart + (($i - 1) % $familyTarget) : 0;
         $rows[] = "($personId, $familyId, 0, 'Benchmark note $i', NOW(), 1, 1, 'benchmark')";
     }
     return 'INSERT INTO note_nte (nte_per_ID, nte_fam_ID, nte_Private, nte_Text, nte_DateEntered, nte_EnteredBy, nte_EditedBy, nte_Type) VALUES ' . implode(',', $rows);

@@ -1,17 +1,312 @@
 {
-  "Email: Log": [
-    "src/ChurchCRM/Service/UserRoleService.php:292"
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:762"
   ],
-  "If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own.": [
-    "src/ChurchCRM/Bootstrapper.php:491"
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:772"
   ],
-  "If this keeps happening, ask your web host to check the database server.": [
-    "src/ChurchCRM/Bootstrapper.php:491"
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:767"
   ],
-  "Reads every email ChurchCRM sent, whoever sent it.": [
-    "src/ChurchCRM/Service/UserRoleService.php:292"
+  "%1$s is longer than %2$d characters.": [
+    "src/ChurchCRM/Service/LifecycleRegisterService.php:344"
   ],
-  "The database server is not answering.": [
-    "src/ChurchCRM/Bootstrapper.php:491"
+  "%1$s Register %2$d": [
+    "src/people/routes/register.php:40"
+  ],
+  "A marriage partner must be another person.": [
+    "src/ChurchCRM/Service/LifecycleRegisterService.php:316"
+  ],
+  "A new household with several members is quicker with Add New Family.": [
+    "src/people/views/person-wizard.php:117"
+  ],
+  "Access History": [
+    "src/admin/routes/access.php:40",
+    "src/admin/routes/access.php:67",
+    "src/admin/routes/access.php:72"
+  ],
+  "Add Entry": [
+    "src/people/views/partials/register-card.php:25"
+  ],
+  "Add one person step by step": [
+    "src/people/routes/person.php:84"
+  ],
+  "Add this person to an existing family, or skip this step.": [
+    "src/people/views/person-wizard.php:105"
+  ],
+  "Add this person to groups now, or skip this step.": [
+    "src/people/views/person-wizard.php:145"
+  ],
+  "After the person is created you land on their page, where you can add a photo, an address, notes and properties.": [
+    "src/people/views/person-wizard.php:177"
+  ],
+  "All actions": [
+    "src/admin/views/access-history.php:18"
+  ],
+  "All registers": [
+    "src/people/views/register.php:28"
+  ],
+  "Anonymous, in the CSV, to confirm: %d": [
+    "src/finance/views/reports/year-end.php:31"
+  ],
+  "Assigned a role": [
+    "src/ChurchCRM/Service/AccessHistoryService.php:21"
+  ],
+  "Baptisms, marriages, funerals and other milestones recorded on people": [
+    "src/people/routes/register.php:47"
+  ],
+  "Changed the Owner": [
+    "src/ChurchCRM/Service/AccessHistoryService.php:29"
+  ],
+  "Choose a register type.": [
+    "src/ChurchCRM/Service/LifecycleRegisterService.php:293"
+  ],
+  "Choose or name the marriage partner.": [
+    "src/ChurchCRM/Service/LifecycleRegisterService.php:320"
+  ],
+  "Church Register": [
+    "src/ChurchCRM/Config/Menu/Menu.php:120",
+    "src/people/routes/register.php:50",
+    "src/people/views/partials/register-card.php:21"
+  ],
+  "Church Register %d": [
+    "src/people/routes/register.php:39"
+  ],
+  "church register entries": [
+    "src/ChurchCRM/Service/PersonDeletionService.php:79"
+  ],
+  "Church register entries": [
+    "src/ChurchCRM/Service/PersonMergeService.php:622"
+  ],
+  "Could not save the register entry": [
+    "webpack/people/register-card.js:54"
+  ],
+  "Create Person": [
+    "src/people/views/person-wizard.php:190"
+  ],
+  "Created a role": [
+    "src/ChurchCRM/Service/AccessHistoryService.php:24"
+  ],
+  "Deleted a role": [
+    "src/ChurchCRM/Service/AccessHistoryService.php:26"
+  ],
+  "Disabled a role": [
+    "src/ChurchCRM/Service/AccessHistoryService.php:27"
+  ],
+  "Done by": [
+    "src/admin/views/access-history.php:25",
+    "src/admin/views/access-history.php:44"
+  ],
+  "Edit the member roles of groups": [
+    "src/ChurchCRM/Authorization/PermissionRegistry.php:94"
+  ],
+  "Edits the member roles of every group in the Group Member Roles Editor.": [
+    "src/ChurchCRM/Service/UserRoleService.php:348"
+  ],
+  "Enabled a role": [
+    "src/ChurchCRM/Service/AccessHistoryService.php:28"
+  ],
+  "Enter the date of the entry.": [
+    "src/ChurchCRM/Service/LifecycleRegisterService.php:298"
+  ],
+  "Entry number": [
+    "src/ChurchCRM/Service/LifecycleRegisterService.php:469",
+    "src/people/views/partials/register-card.php:85"
+  ],
+  "Funeral": [
+    "src/ChurchCRM/model/ChurchCRM/LifecycleType.php:31"
+  ],
+  "Group Member Roles": [
+    "src/ChurchCRM/Config/Menu/Menu.php:155"
+  ],
+  "Groups: Member Roles": [
+    "src/ChurchCRM/Service/UserRoleService.php:348"
+  ],
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": [
+    "src/admin/views/upgrade.php:21"
+  ],
+  "Invalid request": [
+    "src/ChurchCRM/Service/LifecycleRegisterService.php:130"
+  ],
+  "Invalid value": [
+    "src/ChurchCRM/Service/CustomFieldService.php:141",
+    "src/ChurchCRM/Service/CustomFieldService.php:164"
+  ],
+  "Leave blank to use the family name.": [
+    "src/people/views/person-wizard.php:63"
+  ],
+  "Look for them in the people list before you try again.": [
+    "webpack/people/person-wizard.ts:407"
+  ],
+  "Marriage": [
+    "src/ChurchCRM/model/ChurchCRM/LifecycleType.php:29"
+  ],
+  "No date of death is recorded for %s. Record it in the person editor; the funeral entry does not set it.": [
+    "src/ChurchCRM/Service/LifecycleRegisterService.php:414"
+  ],
+  "No register entries for this year. Record them on each person's profile.": [
+    "src/people/views/register.php:82"
+  ],
+  "No register entries. Record baptisms, marriages, funerals and other milestones here.": [
+    "webpack/people/register-card.js:113"
+  ],
+  "no. %s": [
+    "src/ChurchCRM/Service/LifecycleRegisterService.php:281"
+  ],
+  "Note #%d": [
+    "src/ChurchCRM/Service/AccessHistoryService.php:124"
+  ],
+  "Officiant": [
+    "src/ChurchCRM/Service/LifecycleRegisterService.php:464",
+    "src/people/views/partials/register-card.php:62",
+    "src/people/views/register.php:73"
+  ],
+  "Officiant name": [
+    "src/people/views/partials/register-card.php:64"
+  ],
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": [
+    "webpack/demo-import.js:36"
+  ],
+  "Open the people list": [
+    "webpack/people/person-wizard.ts:408"
+  ],
+  "Or type a name not in ChurchCRM": [
+    "src/people/views/partials/register-card.php:59",
+    "src/people/views/partials/register-card.php:64"
+  ],
+  "p. %s": [
+    "src/ChurchCRM/Service/LifecycleRegisterService.php:278"
+  ],
+  "Page %d": [
+    "src/admin/views/access-history.php:75"
+  ],
+  "Partner": [
+    "src/ChurchCRM/Service/LifecycleRegisterService.php:463",
+    "src/people/views/partials/register-card.php:57",
+    "src/people/views/register.php:71"
+  ],
+  "Partner name": [
+    "src/people/views/partials/register-card.php:59"
+  ],
+  "Person affected": [
+    "src/admin/views/access-history.php:46"
+  ],
+  "Place": [
+    "src/ChurchCRM/Service/LifecycleRegisterService.php:466",
+    "src/people/views/partials/register-card.php:71",
+    "src/people/views/register.php:75"
+  ],
+  "Read a private note": [
+    "src/ChurchCRM/Service/AccessHistoryService.php:30"
+  ],
+  "Reference": [
+    "src/people/views/register.php:76"
+  ],
+  "Register": [
+    "src/people/views/partials/register-card.php:49",
+    "src/people/views/register.php:26",
+    "src/people/views/register.php:68"
+  ],
+  "Register Entry": [
+    "src/people/views/partials/register-card.php:42"
+  ],
+  "Register entry not found": [
+    "src/api/routes/people/people-register.php:126",
+    "src/api/routes/people/people-register.php:142"
+  ],
+  "Register entry removed": [
+    "webpack/people/register-card.js:284"
+  ],
+  "Register entry saved": [
+    "webpack/people/register-card.js:251"
+  ],
+  "Remarks": [
+    "src/ChurchCRM/Service/LifecycleRegisterService.php:470",
+    "src/people/views/partials/register-card.php:92",
+    "src/people/views/register.php:77"
+  ],
+  "Remove register entry": [
+    "webpack/people/register-card.js:269"
+  ],
+  "Remove the {{type}} entry of {{date}}? The family wedding date and date of death are not changed.": [
+    "webpack/people/register-card.js:272"
+  ],
+  "Removed a role": [
+    "src/ChurchCRM/Service/AccessHistoryService.php:22"
+  ],
+  "Removed an old permission": [
+    "src/ChurchCRM/Service/AccessHistoryService.php:23"
+  ],
+  "Restore Undone": [
+    "src/external/routes/system.php:74",
+    "src/external/templates/system-db-update.php:37"
+  ],
+  "See who changed access or read someone else’s private note": [
+    "src/admin/routes/access.php:68"
+  ],
+  "Sign in as %s": [
+    "src/Include/themes/default/templates/login/request.html.twig:74"
+  ],
+  "The %1$s family wedding date is %2$s. It was not changed; anniversaries use the family date.": [
+    "src/ChurchCRM/Service/LifecycleRegisterService.php:453"
+  ],
+  "The %1$s family wedding date was blank and is now %2$s.": [
+    "src/ChurchCRM/Service/LifecycleRegisterService.php:447"
+  ],
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": [
+    "src/external/templates/system-db-update.php:39"
+  ],
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": [
+    "src/external/templates/system-db-update.php:40"
+  ],
+  "The group role you chose has changed. Reload the page and choose it again.": [
+    "src/ChurchCRM/Service/PersonCreateService.php:288"
+  ],
+  "The partners are not in the same family, so no family wedding date was changed.": [
+    "src/ChurchCRM/Service/LifecycleRegisterService.php:434"
+  ],
+  "The person could not be created.": [
+    "webpack/people/person-wizard.ts:385"
+  ],
+  "The server did not confirm whether this person was saved.": [
+    "webpack/people/person-wizard.ts:406"
+  ],
+  "This custom field can no longer be saved. Reload the page and try again.": [
+    "src/ChurchCRM/Service/CustomFieldService.php:150",
+    "src/ChurchCRM/Service/CustomFieldService.php:197",
+    "src/ChurchCRM/Service/CustomFieldService.php:206"
+  ],
+  "This entry was already saved. Check it, and edit it if something is wrong.": [
+    "src/ChurchCRM/Service/LifecycleRegisterService.php:381"
+  ],
+  "This site has sample data. Explore the Member Portal as one of these demo members.": [
+    "src/Include/themes/default/templates/login/request.html.twig:71"
+  ],
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": [
+    "webpack/demo-import.js:37"
+  ],
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": [
+    "src/admin/views/setup.php:84"
+  ],
+  "Updated a role": [
+    "src/ChurchCRM/Service/AccessHistoryService.php:25"
+  ],
+  "Vol. %s": [
+    "src/ChurchCRM/Service/LifecycleRegisterService.php:275"
+  ],
+  "Volume": [
+    "src/ChurchCRM/Service/LifecycleRegisterService.php:467",
+    "src/people/views/partials/register-card.php:77"
+  ],
+  "Where the entry is in the paper register, if your church keeps one.": [
+    "src/people/views/partials/register-card.php:89"
+  ],
+  "With": [
+    "webpack/people/register-card.js:71"
+  ],
+  "Witnesses or sponsors": [
+    "src/ChurchCRM/Service/LifecycleRegisterService.php:465",
+    "src/people/views/partials/register-card.php:67",
+    "src/people/views/register.php:74"
   ]
 }

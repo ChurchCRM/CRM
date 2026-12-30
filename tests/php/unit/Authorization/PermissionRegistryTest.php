@@ -55,6 +55,7 @@ $catalog = [
     ['export.people', null, 'sensitive'],
     ['communication.log.read', null, 'sensitive'],
     ['notes.private.read', null, 'sensitive'],
+    ['groups.roles.manage', null, 'ordinary'],
 ];
 
 $keys = [];
@@ -69,6 +70,9 @@ foreach ($catalog as [$key, $module, $sensitivity]) {
 }
 
 Assert::same($keys, PermissionRegistry::keys());
+foreach (PermissionRegistry::all() as $key => $definition) {
+    Assert::notSame('', trim($definition->description()), $key);
+}
 Assert::null(PermissionRegistry::get('not.a.permission'));
 Assert::null(PermissionRegistry::get('People.Create'));
 

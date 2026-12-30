@@ -4,20 +4,13 @@ import { inOwnCookieJar } from "../../../support/cookie-jar";
 
 describe("Kiosk guardian pickup flag (#8850)", () => {
     const runId = Date.now();
-    const familyName = `GuardianFam${runId}`;
-    const otherFamilyName = `GuardianOther${runId}`;
-    const groupName = `GuardianClass${runId}`;
     const eventDate = new Date(Date.UTC(2091, 0, 1 + (Math.floor(runId / 1000) % 2500))).toISOString().slice(0, 10);
 
-    let familyId = null;
-    let otherFamilyId = null;
-    let averyId = null;
-    let childId = null;
-    let groupId = null;
-    let eventId = null;
-    let kioskId = null;
-    let kioskCookie = null;
-    let kioskCookiePath = null;
+    const createdFamilyNames = [];
+    const createdFamilies = [];
+    const createdGroups = [];
+    const createdEvents = [];
+    const createdKiosks = [];
     let originalVisibility;
 
     const api = (method, url, body, status = 200) =>
@@ -28,22 +21,32 @@ describe("Kiosk guardian pickup flag (#8850)", () => {
         if (originalVisibility !== undefined) {
             inOwnCookieJar(() => cy.restoreSystemConfig("sKioskVisibilityTimestamp", originalVisibility));
         }
-        if (kioskId) {
-            cy.request({ method: "DELETE", url: `/kiosk/api/devices/${kioskId}`, failOnStatusCode: false });
-        }
-        if (eventId) {
-            cy.request({ method: "DELETE", url: `/api/events/${eventId}`, failOnStatusCode: false });
-        }
-        if (groupId) {
-            cy.request({ method: "DELETE", url: `/api/groups/${groupId}`, failOnStatusCode: false });
-        }
-        api("GET", `/api/persons/search/${familyName}`, null, 200).then(({ body }) => {
-            cy.cleanupImportedPeople(body.map(({ objid }) => objid));
+        createdKiosks.forEach((id) => api("DELETE", `/kiosk/api/devices/${id}`, null, [200, 404]));
+        createdEvents.forEach((id) => api("DELETE", `/api/events/${id}`, null, [200, 404]));
+        createdGroups.forEach((id) => api("DELETE", `/api/groups/${id}`, null, [200, 404]));
+        createdFamilyNames.forEach((name) => {
+            api("GET", `/api/persons/search/${name}`, null, 200).then(({ body }) => {
+                cy.cleanupImportedPeople(body.map(({ objid }) => objid));
+            });
         });
-        cy.cleanupFamilies([familyId, otherFamilyId]);
+        cy.cleanupFamilies(createdFamilies);
     });
 
     it("saves guardian flags from family and person editors and sorts guardians first in kiosk picker", () => {
+        const suffix = Cypress.currentRetry ? `r${Cypress.currentRetry}` : "";
+        const familyName = `GuardianFam${runId}${suffix}`;
+        const otherFamilyName = `GuardianOther${runId}${suffix}`;
+        const groupName = `GuardianClass${runId}${suffix}`;
+        createdFamilyNames.push(familyName);
+
+        let averyId = null;
+        let childId = null;
+        let groupId = null;
+        let eventId = null;
+        let otherFamilyId = null;
+        let kioskCookie = null;
+        let kioskCookiePath = null;
+
         cy.getSystemConfig("sKioskVisibilityTimestamp").then((v) => {
             originalVisibility = v;
         });
@@ -75,7 +78,7 @@ describe("Kiosk guardian pickup flag (#8850)", () => {
         cy.get('button[name="FamilySubmit"]').click();
         cy.location("pathname").should("match", /\/people\/family\/\d+$/);
         cy.location("pathname").then((pathname) => {
-            familyId = Number(pathname.split("/").pop());
+            createdFamilies.push(Number(pathname.split("/").pop()));
         });
 
         cy.then(() => {
@@ -92,9 +95,11 @@ describe("Kiosk guardian pickup flag (#8850)", () => {
         cy.then(() => {
             api("POST", "/api/groups/", { groupName, description: "" }).then(({ body }) => {
                 groupId = Number(body.Id);
+                createdGroups.push(groupId);
                 api("POST", `/api/groups/${groupId}/addperson/${childId}`, {});
                 api("POST", "/api/events/quick-create", { groupId, date: eventDate }).then((ev) => {
                     eventId = Number(ev.body.eventId);
+                    createdEvents.push(eventId);
                 });
             });
         });
@@ -114,7 +119,8 @@ describe("Kiosk guardian pickup flag (#8850)", () => {
                 api("GET", "/kiosk/api/devices").then((after) => {
                     const device = (after.body.KioskDevices || []).find((k) => !existingIds.has(k.Id));
                     expect(device).to.not.be.undefined;
-                    kioskId = Number(device.Id);
+                    const kioskId = Number(device.Id);
+                    createdKiosks.push(kioskId);
                     api("POST", `/kiosk/api/devices/${kioskId}/accept`);
                     api("POST", `/kiosk/api/devices/${kioskId}/assignment`, {
                         assignmentType: 1,
@@ -176,6 +182,7 @@ describe("Kiosk guardian pickup flag (#8850)", () => {
             cy.location("pathname").should("match", /\/people\/family\/\d+$/);
             cy.location("pathname").then((pathname) => {
                 otherFamilyId = Number(pathname.split("/").pop());
+                createdFamilies.push(otherFamilyId);
             });
         });
 

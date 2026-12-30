@@ -41,7 +41,7 @@ The scripts are rerun-safe and registered in the `current` (7.9.0) bucket of `up
 | My Giving (Giving tab) | `GET /portal/giving?year=` | nav: `portal.family.view` or `portal.giving.pledges`; the tabs, gifts and own statement need `portal.giving.pledges` |
 | Pledges tab ("My Pledges") | `GET /portal/giving/pledges` | `portal.giving.pledges`; otherwise 303 to `/portal/giving` |
 | Member's statement or giving summary | `GET /portal/giving/{year}/statement` | `portal.giving.pledges` |
-| Household statement (master) | `GET /portal/giving/statement?year=` | household adult; anyone else, a head of household under 18 included, gets only the gifts credited to them with `portal.giving.pledges` (an empty statement when there are none), otherwise 303 to `/portal/giving`; during Login as Person also an administrator with Finance and `portal.giving.pledges`, otherwise 404 |
+| Household statement (master) | `GET /portal/giving/statement?year=` | a head of household who is a household adult; a spouse who is a household adult and holds `portal.giving.household`; anyone else, a head of household under 18 included, gets only the gifts credited to them with `portal.giving.pledges` (an empty statement when there are none), otherwise 303 to `/portal/giving`; during Login as Person also an administrator with Finance and `portal.giving.pledges`, otherwise 404 |
 | Pledges API | `/api/portal/giving/pledges` (`GET`, `POST`, `PUT /{id}`, `POST /{id}/end`, `DELETE /{id}`, `GET /{id}/gifts`) | `portal.giving.pledges`, portal session, CSRF |
 
 - Tabs: Giving (`/portal/giving`), then Pledges (`/portal/giving/pledges`, pledges only); My Giving opens on Giving. With `portal.giving.pledges` off there are no tabs and Giving shows the year picker and the household statement only. During Login as Person without Finance, or with `portal.giving.pledges` off, Giving shows no years, gifts or statements ("Giving is hidden during Login as Person.").
@@ -49,8 +49,9 @@ The scripts are rerun-safe and registered in the `current` (7.9.0) bucket of `up
 
   | Member | Household statement (master's, `/portal/giving/statement?year=`) | Own statement (`/portal/giving/{year}/statement`) |
   |---|---|---|
-  | Household adult (head or spouse, `PortalSelfService::isAdultOf`) | always, whatever the tabs (owner decision 4), except during Login as Person without the tabs | with the tabs, when they have gifts in scope, as "My gifts"; left out for a head under `household` mode, where it is the same PDF |
-  | Anyone else | none ("Contribution statements are issued to the adults…" while the tabs are off) | with the tabs, when they have gifts in scope ("Download statement") |
+  | Head of household who is a household adult (`PortalSelfService::isAdultOf`) | always, whatever the tabs (owner decision 4), except during Login as Person without the tabs | with the tabs, when they have gifts in scope, as "My gifts"; left out for a head under `household` mode, where it is the same PDF |
+  | Spouse who is a household adult | only with `portal.giving.household`, which follows the tabs (owner decision 4) | as for a head with the grant; otherwise as for anyone else |
+  | Anyone else | none ("Contribution statements are issued to the head of household…" while the tabs are off) | with the tabs, when they have gifts in scope ("Download statement") |
 
   The year list is the family's years since it was entered (household adults, "No contributions" marked) plus the years with gifts in scope; it opens on the year just ended without the tabs, on this year with them.
 - Capabilities (A41): `portal.giving.pledges` "Record my pledges" (Everyone rule) and `portal.giving.household` "Pledge for the household" (family scope, new Head of household rule). Both follow the `bPortalShowGiving` switch (Admin → Member Portal → What members can use, default off) and the Finance module.
@@ -76,7 +77,7 @@ The scripts are rerun-safe and registered in the `current` (7.9.0) bucket of `up
 1. Recurring pledges use #11330's installment columns, not `plg_EndDate` and a schedule helper.
 2. A portal pledge with several funds is edited, ended and deleted as one pledge, not fund line by fund line.
 3. The portal statement years are fiscal years, as master's household statement is; the RFC's note that statements run by calendar year does not apply.
-4. Master already gives household adults (head and spouse) the household statement; that stays. D3 applies to pledges and the Giving tab, where a spouse sees only their own gifts unless the household grant is widened on the Permissions page.
+4. A head of household keeps master's household statement whatever the tabs. A spouse gets it only with `portal.giving.household` (owner ruling on #13453, 2026-12-28). D3 applies to pledges and the Giving tab, where a spouse sees only their own gifts unless the household grant is widened on the Permissions page.
 5. D11's move offer is on the person's Giving card, not after each screen that changes a family.
 6. The four #9313 per-person reports are one Giving by Person report with fund and fiscal-year filters.
 7. My Giving has two tabs, Giving first: `/portal/giving` is the giving history (RFC 0005's `/portal/giving/history`) and the pledges view is `/portal/giving/pledges`, not `/portal/giving`.

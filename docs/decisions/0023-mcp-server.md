@@ -1,5 +1,7 @@
 # An MCP server for ChurchCRM
 
+**Status:** Proposed; no release commitment. Tracked in [#12694](https://github.com/ChurchCRM/CRM/issues/12694).
+
 [Epic #12694](https://github.com/ChurchCRM/CRM/issues/12694) tracks this work. ChurchCRM already has a REST API that apps and integrations build on. This RFC proposes the agent-facing counterpart: a Model Context Protocol (MCP) endpoint in every install, so an AI agent a church trusts can find and add people, manage group membership, and do the other daily work staff do, through tools the agent can discover and call.
 
 ## Why

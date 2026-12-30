@@ -2584,4 +2584,81 @@
         </vendor>
     </table>
 
+    <table name="lifecycle_type_lct" idMethod="native" phpName="LifecycleType"
+           description="A kind of church register entry (baptism, marriage, funeral...). The kind decides behaviour: general (one person), marriage (two people) or funeral (sits beside date deceased). Hide a type in use; a type with entries cannot be deleted">
+        <column name="lct_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="lct_Key" phpName="Key" type="VARCHAR" size="50" required="true" description="Stable slug, unique"/>
+        <column name="lct_Name" phpName="Name" type="VARCHAR" size="100" description="The church's own name; NULL shows the built-in name for the key in the reader's language"/>
+        <column name="lct_Kind" phpName="Kind" type="VARCHAR" size="10" required="true" description="general, marriage or funeral"/>
+        <column name="lct_Active" phpName="Active" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="1"/>
+        <column name="lct_Order" phpName="SortOrder" type="SMALLINT" size="5" required="true" defaultValue="0"/>
+        <unique name="lct_key_uidx">
+            <unique-column name="lct_Key"/>
+        </unique>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="lifecycle_record_lcr" idMethod="native" phpName="LifecycleRecord"
+           description="One church register entry: a baptism, marriage, funeral or other milestone on a person, with officiant, witnesses, place and the paper register reference. A marriage is one entry with the partner linked or named, shown on both records. Linked names are stored with the link so the printed register still reads correctly after a link is cleared">
+        <column name="lcr_ID" phpName="Id" type="INTEGER" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="lcr_lct_ID" phpName="TypeId" type="INTEGER" required="true"/>
+        <column name="lcr_per_ID" phpName="PersonId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="lcr_Date" phpName="Date" type="DATE" required="true"/>
+        <column name="lcr_partner_per_ID" phpName="PartnerPersonId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="lcr_PartnerName" phpName="PartnerName" type="VARCHAR" size="150"/>
+        <column name="lcr_officiant_per_ID" phpName="OfficiantPersonId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="lcr_OfficiantName" phpName="OfficiantName" type="VARCHAR" size="150"/>
+        <column name="lcr_Witnesses" phpName="Witnesses" type="VARCHAR" size="500" description="Witnesses or sponsors, as written in the register"/>
+        <column name="lcr_Place" phpName="Place" type="VARCHAR" size="255"/>
+        <column name="lcr_Volume" phpName="Volume" type="VARCHAR" size="20" description="Paper register volume"/>
+        <column name="lcr_Page" phpName="Page" type="VARCHAR" size="20"/>
+        <column name="lcr_Entry" phpName="EntryNumber" type="VARCHAR" size="20"/>
+        <column name="lcr_Remarks" phpName="Remarks" type="VARCHAR" size="1000" description="The register's remarks column, printed with the entry"/>
+        <column name="lcr_DateEntered" phpName="DateEntered" type="TIMESTAMP" required="true"/>
+        <column name="lcr_EnteredBy" phpName="EnteredBy" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="lcr_DateLastEdited" phpName="DateLastEdited" type="TIMESTAMP"/>
+        <column name="lcr_EditedBy" phpName="EditedBy" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="lcr_CreateToken" phpName="CreateToken" type="VARCHAR" size="36" description="Identifies the create request, so a resend adds nothing"/>
+        <foreign-key foreignTable="lifecycle_type_lct" name="LifecycleRecordType" phpName="Type"
+                     refPhpName="LifecycleRecord" onDelete="restrict">
+            <reference local="lcr_lct_ID" foreign="lct_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="person_per" name="LifecycleRecordPerson" phpName="Person"
+                     refPhpName="LifecycleRecord" onDelete="restrict">
+            <reference local="lcr_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="person_per" name="LifecycleRecordPartner" phpName="Partner"
+                     refPhpName="LifecycleRecordAsPartner" onDelete="restrict">
+            <reference local="lcr_partner_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="person_per" name="LifecycleRecordOfficiant" phpName="Officiant"
+                     refPhpName="LifecycleRecordAsOfficiant" onDelete="setnull">
+            <reference local="lcr_officiant_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <unique name="lcr_create_token_uidx">
+            <unique-column name="lcr_CreateToken"/>
+        </unique>
+        <index name="lcr_person_idx">
+            <index-column name="lcr_per_ID"/>
+        </index>
+        <index name="lcr_partner_idx">
+            <index-column name="lcr_partner_per_ID"/>
+        </index>
+        <index name="lcr_officiant_idx">
+            <index-column name="lcr_officiant_per_ID"/>
+        </index>
+        <index name="lcr_type_date_idx">
+            <index-column name="lcr_lct_ID"/>
+            <index-column name="lcr_Date"/>
+        </index>
+        <index name="lcr_date_idx">
+            <index-column name="lcr_Date"/>
+        </index>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
 </database>

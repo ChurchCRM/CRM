@@ -423,7 +423,7 @@ $socialPlaceholders = [
                             <i class="fa-solid fa-floppy-disk me-1"></i>
                             <?= gettext('Save Church Information') ?>
                         </button>
-                        <?php if (empty($churchInfo['sChurchName'])): ?>
+                        <?php if ($isFirstSetup ?? empty($churchInfo['sChurchName'])): ?>
                         <a href="<?= $sRootPath ?>/admin/setup" class="btn btn-secondary ms-2" id="church-info-back-to-setup">
                             <?= gettext('Back to Setup') ?>
                         </a>

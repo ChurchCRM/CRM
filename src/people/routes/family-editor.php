@@ -62,6 +62,7 @@ function familyEditorStoredForm(?Family $family): array
             'secondZip' => '', 'secondCountry' => '', 'secondIsMailing' => false,
             'homePhone' => '', 'noFormatHomePhone' => false, 'sendNewsletter' => true,
             'envelope' => '', 'weddingDate' => '', 'latitude' => 0.0, 'longitude' => 0.0,
+            'originalLatitude' => '', 'originalLongitude' => '', 'keepCoordinates' => false,
         ];
     }
 
@@ -89,6 +90,9 @@ function familyEditorStoredForm(?Family $family): array
         'weddingDate' => $family->getWeddingdate('Y-m-d') ?? '',
         'latitude' => $family->getLatitude(),
         'longitude' => $family->getLongitude(),
+        'originalLatitude' => $family->getLatitude() ? (string) $family->getLatitude() : '',
+        'originalLongitude' => $family->getLongitude() ? (string) $family->getLongitude() : '',
+        'keepCoordinates' => false,
     ];
 }
 
@@ -109,6 +113,7 @@ function familyEditorPostedForm(array $body, ?Family $family): array
 
         return is_numeric(trim((string) $body[$key])) ? InputUtils::filterFloat((string) $body[$key]) : null;
     };
+    $untouched = static fn (string $key): bool => trim((string) ($body[$key] ?? '')) === trim((string) ($body['Original' . $key] ?? ''));
     // The country lists are filled by script; a select it never filled posts nothing.
     $country = static fn (string $key, ?string $stored): string => array_key_exists($key, $body) || $family === null ? $text($key) : ($stored ?? '');
 
@@ -135,6 +140,10 @@ function familyEditorPostedForm(array $body, ?Family $family): array
         'weddingDate' => $text('WeddingDate'),
         'latitude' => $coordinate('Latitude'),
         'longitude' => $coordinate('Longitude'),
+        'originalLatitude' => $text('OriginalLatitude'),
+        'originalLongitude' => $text('OriginalLongitude'),
+        // Coordinates the editor did not change may have been looked up since the page opened.
+        'keepCoordinates' => $family !== null && $untouched('Latitude') && $untouched('Longitude'),
     ];
 
     // The second country select has no blank option, so it always posts a value. A block with
