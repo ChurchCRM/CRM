@@ -100,10 +100,9 @@ class PortalCalendarFeed
         ];
 
         if ($allDay) {
-            // A whole-day event is a date, not an instant. DTEND is exclusive
-            // in RFC 5545, so a one-day event ends on the following day.
+            // DTEND is exclusive in RFC 5545.
             $lines[] = 'DTSTART;VALUE=DATE:' . $start->format('Ymd');
-            $lines[] = 'DTEND;VALUE=DATE:' . $start->modify('+1 day')->format('Ymd');
+            $lines[] = 'DTEND;VALUE=DATE:' . ($end ?? $start->modify('+1 day'))->format('Ymd');
         } else {
             $utc = new DateTimeZone('UTC');
             $lines[] = 'DTSTART:' . $start->setTimezone($utc)->format('Ymd\THis\Z');

@@ -152,6 +152,29 @@ describe("Member Portal calendar", () => {
         cy.get(".portal-calendar-legend").should("contain", CHURCH_CALENDAR_NAME);
     });
 
+    it("Shows a one-day event by date on the home page and calendar", () => {
+        const Title = "Portal all-day camp";
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        const day = tomorrow.toLocaleDateString("sv-SE");
+        createdEventTitles.push(Title);
+        setVisibleCalendars([{ type: "calendar", id: CHURCH_CALENDAR_ID }]);
+        cy.makePrivateAdminAPICall("POST", "/api/events", {
+            Title, Type: 1, Start: day, End: day, PinnedCalendars: [CHURCH_CALENDAR_ID],
+        });
+
+        loginAsMember();
+        cy.contains(".portal-upcoming-item", Title).find("time")
+            .should("have.attr", "datetime", day);
+        cy.contains(".portal-upcoming-item", Title).find("time[data-format='day']")
+            .should("not.contain.text", "12:00");
+
+        cy.visit("/portal/calendar");
+        gotoDay(day);
+        cy.get("#portal-calendar").contains(Title, { timeout: 15000 }).click();
+        cy.get("#portal-calendar-detail-when").should("be.visible").and("not.contain.text", "12:00");
+    });
+
     it("Shows a birthday as a first name and a last initial, with no age", () => {
         setVisibleCalendars([{ type: "system", id: BIRTHDAYS_CALENDAR_ID }]);
         loginAsMember();
