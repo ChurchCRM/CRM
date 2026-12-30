@@ -132,7 +132,7 @@ if (!$cartDirectory) {
 
       <div class="mb-3 col-12 col-sm-6 col-md-4">
         <label class="form-label" for="sDirMemberFlag"><?= gettext('Member Flag') ?></label>
-        <input type="text" class="form-control" name="sDirMemberFlag" id="sDirMemberFlag" value=" *" maxlength="20">
+        <input type="text" class="form-control" name="sDirMemberFlag" id="sDirMemberFlag" value=" *" maxlength="20" data-preset-default=" *">
         <div class="form-text"><?= gettext('Appended after names of people classified as Member. Leave blank to hide.') ?></div>
       </div>
 
