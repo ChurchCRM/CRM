@@ -178,7 +178,7 @@ class PortalSelfService
             ];
         }
 
-        $view = [
+        return [
             'family' => [
                 'id' => (int) $family->getId(),
                 'name' => (string) $family->getName(),
@@ -196,8 +196,6 @@ class PortalSelfService
             'canConfirm' => self::mayOnFamily($actor, CorePortalCapabilities::FAMILY_CONFIRM, $family),
             'canSeeContacts' => $canSeeContacts,
         ];
-
-        return $view;
     }
 
     /**
