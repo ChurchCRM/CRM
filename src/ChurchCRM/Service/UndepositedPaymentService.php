@@ -2,7 +2,6 @@
 
 namespace ChurchCRM\Service;
 
-use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
 use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Portal\PortalGivingHistoryService;
@@ -100,9 +99,9 @@ class UndepositedPaymentService
     {
         $query = PledgeQuery::create()
             ->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT)
-            ->condition('noDeposit', PledgeTableMap::COL_PLG_DEPID . ' IS NULL')
-            ->condition('zeroDeposit', PledgeTableMap::COL_PLG_DEPID . ' = ?', 0)
-            ->where(['noDeposit', 'zeroDeposit'], Criteria::LOGICAL_OR);
+            ->filterByDepId(null, Criteria::ISNULL)
+            ->_or()
+            ->filterByDepId(0);
         if ($from !== '') {
             $query->filterByDate($from, Criteria::GREATER_EQUAL);
         }
