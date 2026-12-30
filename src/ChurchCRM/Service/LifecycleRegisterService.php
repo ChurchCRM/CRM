@@ -127,7 +127,7 @@ class LifecycleRegisterService
         $record->setEnteredBy($actorId);
         $token = InputUtils::sanitizeText(is_string($input['createToken'] ?? null) ? $input['createToken'] : '');
         if (mb_strlen($token) > 36) {
-            throw new RegisterEntryRefusedException(gettext('Invalid request'));
+            throw new RegisterEntryRefusedException(gettext('Invalid request.'));
         }
         $record->setCreateToken($token === '' ? null : $token);
         $type = $this->apply($record, $person, $input);
