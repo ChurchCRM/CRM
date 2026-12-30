@@ -26,16 +26,13 @@ if ($emailErrorReason !== '') {
     // Map reason → alert class and icon (display concerns stay in the view)
     switch ($emailErrorReason) {
         case ConfirmReportEmailResult::STATUS_NO_RECIPIENTS:
+        case ConfirmReportEmailResult::STATUS_EMAIL_DISABLED:
             $emailAlertClass = 'danger';
             $emailAlertIcon  = 'fa-solid fa-envelope';
             break;
         case ConfirmReportEmailResult::STATUS_SMTP_FAILURE:
             $emailAlertClass = 'danger';
             $emailAlertIcon  = 'fa-solid fa-cloud-meatball';
-            break;
-        case ConfirmReportEmailResult::STATUS_EMAIL_DISABLED:
-            $emailAlertClass = 'danger';
-            $emailAlertIcon  = 'fa-solid fa-envelope';
             break;
         case ConfirmReportEmailResult::STATUS_PARTIAL_FAILURE:
             $emailAlertClass = 'warning';
