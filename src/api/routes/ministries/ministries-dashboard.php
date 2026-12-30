@@ -47,7 +47,7 @@ use Slim\Routing\RouteCollectorProxy;
  * to be trusted.
  */
 $app->group('/ministries', function (RouteCollectorProxy $group): void {
-    $group->get('/dashboard', 'getVolunteerDashboard');
+    $group->get('/dashboard', 'getVolunteerDashboard')->add(\ChurchCRM\Slim\Middleware\ReadOnlySessionMiddleware::class);
 })->add(VolunteerCoordinatorRoleAuthMiddleware::class);
 
 /** Default window, per §3.3.2's `?days=28`. */

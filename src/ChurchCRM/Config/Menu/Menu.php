@@ -48,7 +48,7 @@ class Menu
             'Dashboard'    => new MenuItem(gettext('Dashboard'), DashboardLandingService::ENTRY_PATH, true, 'fa-gauge'),
             'Calendar'     => self::getCalendarMenu($canViewEvents),
             'People'       => self::getPeopleMenu($isAdmin, $currentUser->isAddRecordsEnabled(), $currentUser->canExportPeople()),
-            'Groups'       => self::getGroupMenu($isAdmin, $isManageGroups),
+            'Groups'       => self::getGroupMenu($isAdmin, $isManageGroups, $currentUser->canManageGroupRoles()),
             'SundaySchool' => self::getSundaySchoolMenu($isManageGroups),
             'Communication' => self::getCommunicationMenu($currentUser->isEmailEnabled(), $isAdmin, $currentUser->canReadCommunicationLog()),
             'Events'       => self::getEventsMenu($currentUser->isAddEventEnabled(), $canViewEvents, $currentUser->canWriteEvents(), $isAdmin),
@@ -143,11 +143,19 @@ class Menu
         return $peopleMenu;
     }
 
-    private static function getGroupMenu(bool $isAdmin, bool $isManageGroups): MenuItem
+    private static function getGroupMenu(bool $isAdmin, bool $isManageGroups, bool $canManageGroupRoles): MenuItem
     {
         $groupMenu = new MenuItem(gettext('Groups'), '', $isManageGroups, 'fa-users');
         if (!$isManageGroups) {
             // Every /groups route is behind ManageGroupRoleAuthMiddleware; skip the lookups.
+            // A login with only groups.roles.manage (#13818) gets the Group Member Roles Editor and nothing else.
+            if (!$isAdmin && $canManageGroupRoles) {
+                $rolesMenu = new MenuItem(gettext('Groups'), '', true, 'fa-users');
+                $rolesMenu->addSubMenu(new MenuItem(gettext('Group Member Roles'), 'admin/system/options?mode=grproles', true, 'fa-user-tag'));
+
+                return $rolesMenu;
+            }
+
             return $groupMenu;
         }
 

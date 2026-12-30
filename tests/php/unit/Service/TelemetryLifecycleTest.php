@@ -261,8 +261,12 @@ foreach (array_unique(array_merge(array_keys($demoConfig), ['sInstallDataProfile
 $configs->setValue(null, $demoSettings);
 $demoImport = new \ReflectionMethod(DemoDataService::class, 'importSystemConfig');
 $demoService = new DemoDataService();
-$demoImport->invoke($demoService);
+$demoImport->invoke($demoService, false);
 Assert::same('full', SystemConfig::getValue('sTelemetryLevel'));
+Assert::same('1', SystemConfig::getValue('bMemberSignIn'));
+SystemConfig::setValue('bMemberSignIn', '0');
+$demoImport->invoke($demoService, true);
+Assert::same('0', SystemConfig::getValue('bMemberSignIn'), 'a reload keeps member sign-in off');
 SystemConfig::setValue('sInstallDataProfile', 'demo');
 Assert::same('test', TelemetryService::installProfile());
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');

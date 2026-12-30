@@ -9,7 +9,7 @@ use ChurchCRM\Utils\InputUtils;
  * the lists of payments that stay on the statements open with Review, unless $confirmOpen
  * shows every list.
  *
- * @var array<string, array{count: int, allocations: int, total: string, text: string, statements: array<int, array{name: string, url: string, total: string, payments: array<int, array<string, string>>}>}> $toConfirm
+ * @var array<string, array{count: int, allocations: int, anonymous: int, total: string, text: string, statements: array<int, array{name: string, url: string, total: string, payments: array<int, array<string, string>>}>}> $toConfirm
  * @var string $confirmPrefix id prefix, unique on the page
  * @var bool|null $confirmOpen
  */

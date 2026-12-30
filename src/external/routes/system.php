@@ -4,6 +4,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\DatabaseVersionService;
 use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\TelemetryService;
+use ChurchCRM\Utils\RedirectUtils;
 use ChurchCRM\Utils\VersionUtils;
 use Slim\Routing\RouteCollectorProxy;
 use Slim\Views\PhpRenderer;
@@ -40,6 +41,22 @@ $app->get('/limited-access', function (Request $request, Response $response): Re
                 'errorMessage' => null,
                 'databaseNotice' => null,
                 'blockedMessage' => $blockedMessage,
+            ]);
+        }
+        if (!empty($_SESSION['dbRestoreUndone'])) {
+            if (RedirectUtils::isPageNavigation()) {
+                unset($_SESSION['dbRestoreUndone']);
+            }
+
+            return $renderer->render($response->withHeader('Cache-Control', 'no-store'), 'system-db-update.php', [
+                'sRootPath' => SystemURLs::getRootPath(),
+                'sPageTitle' => gettext('Restore Undone'),
+                'dbVersion' => VersionUtils::getDBVersion(),
+                'softwareVersion' => VersionUtils::getInstalledVersion(),
+                'showVersions' => $showVersions,
+                'errorMessage' => null,
+                'databaseNotice' => null,
+                'restoreUndone' => true,
             ]);
         }
         if (!empty($_SESSION['dbUpgradeError'])) {

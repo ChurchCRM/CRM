@@ -6,8 +6,7 @@
  *  1. The database server is older than ChurchCRM can install or upgrade
  *  2. The DB version is newer than the installed software (downgrade detected)
  *  3. An automatic database upgrade failed (error from Bootstrapper)
- *
- * No page or issue shows version numbers: the system ID identifies the install.
+ *  4. A restored backup failed its upgrade and the previous data was put back
  */
 use ChurchCRM\Utils\InputUtils;
 
@@ -19,7 +18,23 @@ if (!empty($blockedMessage)) {
         . InputUtils::escapeHTML($blockedMessage) . '</div>';
     $variant = 'danger';
     $icon = '🛑';
-    $issueSections = "### Database below the minimum\n\nChurchCRM stopped before changing the database.\n\n" . $blockedMessage;
+    $issueSections = $showVersions
+        ? "### Database below the minimum\n\nChurchCRM stopped before changing the database.\n\n" . $blockedMessage
+        : "### Database below the minimum\n\nChurchCRM stopped before changing the database.";
+} elseif (!empty($restoreUndone)) {
+    $title = gettext('Restore Undone');
+    $failedUpgrade = $showVersions
+        ? sprintf(gettext('The backup loaded, but upgrading it to ChurchCRM %s failed.'), $softwareVersion)
+        : gettext('The backup loaded, but upgrading it to this version of ChurchCRM failed.');
+    $content = '<div class="alert alert-warning mb-0" id="db-restore-undone" role="alert">'
+        . InputUtils::escapeHTML($failedUpgrade)
+        . ' ' . InputUtils::escapeHTML(gettext('Your previous data was put back, so ChurchCRM works as before.'))
+        . '</div>';
+    $variant = 'warning';
+    $icon = '↩️';
+    $issueSections = $showVersions
+        ? "### Restore Undone\n\nThe restored backup failed its upgrade to ChurchCRM " . $softwareVersion . '; the previous data was put back.'
+        : "### Restore Undone\n\nThe restored backup failed its upgrade; the previous data was put back.";
 } elseif (!empty($errorMessage)) {
     $title = gettext('Database Upgrade Failed');
     $lead = gettext('An automatic database upgrade was attempted but failed. Please review the error below and contact your system administrator.');

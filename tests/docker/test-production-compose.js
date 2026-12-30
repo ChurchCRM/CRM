@@ -42,6 +42,7 @@ fs.writeFileSync(path.join(directory, 'image.yaml'), [
     '',
 ].join('\n'));
 fs.writeFileSync(path.join(directory, '.env'), [
+    'CHURCHCRM_VERSION=0.0.0',
     'CHURCHCRM_DB_NAME=churchcrm',
     'CHURCHCRM_DB_USER=churchcrm',
     'CHURCHCRM_DB_PASSWORD=compose-check-app',

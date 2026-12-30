@@ -2,10 +2,12 @@
 
 namespace ChurchCRM\model\ChurchCRM;
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\Cart;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Base\Group as BaseGroup;
+use ChurchCRM\model\ChurchCRM\Map\GroupTableMap;
 use ChurchCRM\model\ChurchCRM\Map\ListOptionTableMap;
 use ChurchCRM\Service\AuthService;
 use ChurchCRM\Volunteer\Service\VolunteerClassLinkService;
@@ -66,12 +68,36 @@ class Group extends BaseGroup
             return;
         }
 
+        if ($this->isDefaultRoleOnlyChangeByGroupRolesEditor()) {
+            return;
+        }
+
         if (VolunteerPoolWriter::mayWriteMinistryGroup($this->getMinistryId() === null ? null : (int) $this->getMinistryId())) {
             return;
         }
 
         // Unchanged V1 behaviour, including the message and the 401 code.
         AuthService::requireUserGroupMembership('bManageGroups');
+    }
+
+    /**
+     * The Group Member Roles Editor (#13818) may change a group's default role and nothing
+     * else: an existing group whose only modified column is grp_DefaultRole, saved by an
+     * administrator or a login with groups.roles.manage. Every other change keeps the gate above.
+     */
+    private function isDefaultRoleOnlyChangeByGroupRolesEditor(): bool
+    {
+        if ($this->isNew() || $this->getModifiedColumns() !== [GroupTableMap::COL_GRP_DEFAULTROLE]) {
+            return false;
+        }
+
+        try {
+            $user = AuthenticationManager::getCurrentUser();
+        } catch (\Throwable) {
+            return false;
+        }
+
+        return $user->isAdmin() || $user->canManageGroupRoles();
     }
 
     public function preSave(?ConnectionInterface $con = null): bool

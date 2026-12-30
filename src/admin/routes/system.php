@@ -123,6 +123,18 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         $mode = InputUtils::sanitizeText((string) ($queryParams['mode'] ?? ''));
 
         $customListId = (int) ($queryParams['ListID'] ?? 0);
+        $currentUser = AuthenticationManager::getCurrentUser();
+        $isAdmin = $currentUser->isAdmin();
+        // Only the Group Member Roles Editor opens to groups.roles.manage; every other list stays with administrators.
+        if (!$isAdmin && $mode !== 'grproles') {
+            return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/v2/access-denied?role=groups.roles.manage');
+        }
+        if ($mode === 'grproles' && $customListId === 0) {
+            $firstGroup = GroupQuery::create()->orderByName()->findOne();
+            if ($firstGroup !== null) {
+                return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/system/options?mode=grproles&ListID=' . (int) $firstGroup->getRoleListId());
+            }
+        }
 
         // Determine list config based on mode
         $listConfig = match ($mode) {
@@ -166,7 +178,8 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         }
 
         $breadcrumbParent = match ($mode) {
-            'grptypes', 'grproles', 'groupcustom' => [gettext('Groups'), '/groups/dashboard'],
+            'grproles' => $currentUser->isManageGroupsEnabled() ? [gettext('Groups'), '/groups/dashboard'] : [gettext('Groups')],
+            'grptypes', 'groupcustom' => [gettext('Groups'), '/groups/dashboard'],
             'famroles', 'famcustom', 'classes', 'custom', 'grades' => [gettext('People'), '/people/dashboard'],
             default => [gettext('Admin'), '/admin/'],
         };
@@ -192,6 +205,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             'inactiveClasses' => $inactiveClasses,
             'directoryClasses' => $directoryClasses,
             'gradePresets' => $mode === 'grades' ? array_map(static fn (array $preset): string => $preset['name'], GradePresets::all()) : [],
+            'roleGroups' => $mode === 'grproles' ? GroupQuery::create()->orderByName()->find() : [],
             'currentGradePreset' => $mode === 'grades' ? GradeService::currentPresetKey() : '',
         ];
 
