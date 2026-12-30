@@ -840,7 +840,7 @@ class PluginManager
     public static function rejectSettingValue(string $pluginId, string $settingKey, string $value): ?string
     {
         $metadata = self::$discoveredPlugins[$pluginId] ?? null;
-        if ($metadata === null) {
+        if ($metadata === null || self::isPluginQuarantined($pluginId)) {
             return null;
         }
 
