@@ -156,6 +156,9 @@ describe("People Settings hub", () => {
                 expect(interception.response.statusCode).to.eq(200);
                 expect(interception.request.body.value).to.eq("US Census");
             });
+            cy.reload();
+            cy.get("#peopleMap .settings-panel-fields", { timeout: 10000 }).should("not.be.disabled");
+            cy.get("#peopleMap select[name='sGeocoderProviders']").should("have.value", "US Census");
         });
 
         it("offers Postcodes.io to a United Kingdom church", () => {
