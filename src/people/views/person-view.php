@@ -525,6 +525,8 @@ if ($person->isMale()) {
 
         <?php $importantDatesOwner = 'person'; $importantDatesOwnerId = (int) $person->getId(); include __DIR__ . '/partials/important-dates-card.php'; ?>
 
+        <?php $registerPersonId = (int) $person->getId(); include __DIR__ . '/partials/register-card.php'; ?>
+
         <!-- Tabbed Content -->
         <div class="card">
             <div class="card-header d-flex align-items-center">

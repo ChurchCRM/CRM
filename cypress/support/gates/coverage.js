@@ -58,6 +58,8 @@ export const COVERAGE = {
     "src/api/routes/people/people-groups.php": RECORD_ROUTES,
     "src/api/routes/people/people-important-dates.php": { rows: ["person-important-date-add-api", "person-important-date-update-api", "person-important-date-remove-api", "family-important-date-add-api", "family-important-date-update-api", "family-important-date-remove-api"] },
     "src/api/routes/people/people-person.php": { rows: ["person-photo-upload-api", "person-activate-api", "person-directory-api", "person-role-api", "person-approve-review-api", "person-add-to-cart-api", "person-photo-delete-api", "person-delete-api"] },
+    "src/api/routes/people/people-register.php": { spec: "cypress/e2e/api/private/standard/private.people.register.spec.js" },
+    "src/people/routes/register.php": { spec: "cypress/e2e/ui/people/standard.person.church-register.spec.js" },
     "src/api/routes/people/people-sign-in-email.php": { rows: ["sign-in-email-api"] },
     "src/api/routes/people/people-persons.php": { rows: ["persons-duplicate-emails-api", "persons-self-register-approve-api", "people-emails-api", "person-create-api"] },
     "src/api/routes/geocoder.php": { rows: ["geocoder-address-api"] },
