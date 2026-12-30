@@ -1,0 +1,91 @@
+<?php
+
+use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\ExpenseService;
+use ChurchCRM\Utils\CSRFUtils;
+use ChurchCRM\Utils\CurrencyFormatter;
+use ChurchCRM\Utils\InputUtils;
+
+require SystemURLs::getDocumentRoot() . '/Include/Header.php';
+
+$value = static fn (string $key): string => is_scalar($data[$key] ?? null) ? (string) $data[$key] : '';
+$fields = [
+    'payee' => [gettext('Payee'), 'text', 100, true],
+    'date' => [gettext('Date'), 'date', 0, true],
+    'amount' => [gettext('Amount'), 'text', 11, true],
+    'categoryId' => [gettext('Category'), 'select', 0, true],
+    'fundId' => [gettext('Fund'), 'select', 0, true],
+    'method' => [gettext('Payment Method'), 'select', 0, false],
+    'reference' => [gettext('Reference'), 'text', 100, false],
+    'description' => [gettext('Description'), 'textarea', 255, false],
+];
+$methods = ExpenseService::methods();
+?>
+<div class="container-xl">
+    <?php if ($conflict !== ''): ?>
+        <div class="alert alert-warning" role="alert"><?= InputUtils::escapeHTML($conflict) ?></div>
+    <?php endif; ?>
+    <form method="post" class="card">
+        <div class="card-body">
+            <input type="hidden" name="csrf_token" value="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>">
+            <?php if ($value('version') !== ''): ?>
+                <input type="hidden" name="version" value="<?= InputUtils::escapeAttribute($value('version')) ?>">
+            <?php endif; ?>
+            <div class="row g-3">
+            <?php foreach ($fields as $field => [$label, $type, $limit, $required]): ?>
+                <?php
+                $fieldId = 'expense-' . $field;
+                $error = $errors[$field] ?? '';
+                $help = $error !== '' ? $fieldId . '-error' : ($field === 'amount' ? 'expense-amount-help' : '');
+                ?>
+                <div class="<?= $type === 'textarea' ? 'col-12' : 'col-12 col-md-6' ?>">
+                    <label class="form-label <?= $required ? 'required' : '' ?>" for="<?= $fieldId ?>"><?= $label ?></label>
+                    <?php if ($type === 'select'): ?>
+                        <select id="<?= $fieldId ?>" name="<?= $field ?>" class="form-select <?= $error !== '' ? 'is-invalid' : '' ?>"
+                                <?= $required ? 'required' : '' ?> <?= $error !== '' ? 'aria-invalid="true" aria-describedby="' . $help . '"' : '' ?>>
+                            <option value=""><?= $field === 'categoryId' ? gettext('Choose an expense category') : ($field === 'fundId' ? gettext('Select a fund') : '') ?></option>
+                            <?php if ($field === 'categoryId'): ?>
+                                <?php foreach ($categories as $category): ?>
+                                    <?php $selected = $value($field) === (string) $category->getId(); ?>
+                                    <?php if ($category->getActive() || $selected): ?>
+                                        <option value="<?= (int) $category->getId() ?>" data-default-fund="<?= (int) $category->getFundId() ?>" <?= $selected ? 'selected' : '' ?> <?= $category->getActive() ? '' : 'disabled' ?>>
+                                            <?= InputUtils::escapeHTML($category->getName()) ?>
+                                        </option>
+                                    <?php endif; ?>
+                                <?php endforeach; ?>
+                            <?php elseif ($field === 'fundId'): ?>
+                                <?php foreach ($funds as $fund): ?>
+                                    <option value="<?= (int) $fund->getId() ?>" <?= $value($field) === (string) $fund->getId() ? 'selected' : '' ?>><?= InputUtils::escapeHTML($fund->getName()) ?></option>
+                                <?php endforeach; ?>
+                            <?php else: ?>
+                                <?php foreach ($methods as $method => $name): ?>
+                                    <option value="<?= $method ?>" <?= $value($field) === $method ? 'selected' : '' ?>><?= $name ?></option>
+                                <?php endforeach; ?>
+                            <?php endif; ?>
+                        </select>
+                    <?php elseif ($type === 'textarea'): ?>
+                        <textarea rows="3" id="<?= $fieldId ?>" name="<?= $field ?>" class="form-control <?= $error !== '' ? 'is-invalid' : '' ?>"
+                                  maxlength="<?= $limit ?>" <?= $error !== '' ? 'aria-invalid="true" aria-describedby="' . $help . '"' : '' ?>><?= InputUtils::escapeHTML($value($field)) ?></textarea>
+                    <?php else: ?>
+                        <input type="<?= $type ?>" id="<?= $fieldId ?>" name="<?= $field ?>" class="form-control <?= $error !== '' ? 'is-invalid' : '' ?>"
+                               value="<?= InputUtils::escapeAttribute($value($field)) ?>" <?= $limit ? 'maxlength="' . $limit . '"' : '' ?>
+                               <?= $required ? 'required' : '' ?> <?= $field === 'amount' ? 'inputmode="decimal"' : '' ?>
+                               <?= $error !== '' ? 'aria-invalid="true"' : '' ?> <?= $help !== '' ? 'aria-describedby="' . $help . '"' : '' ?>>
+                    <?php endif; ?>
+                    <?php if ($error !== ''): ?>
+                        <div class="invalid-feedback" id="<?= $fieldId ?>-error"><?= InputUtils::escapeHTML($error) ?></div>
+                    <?php elseif ($field === 'amount'): ?>
+                        <div class="form-text" id="expense-amount-help"><?= InputUtils::escapeHTML(sprintf(gettext('Currency: %s. Use a decimal point for cents.'), CurrencyFormatter::symbol())) ?></div>
+                    <?php endif; ?>
+                </div>
+            <?php endforeach; ?>
+            </div>
+        </div>
+        <div class="card-footer d-flex gap-2">
+            <button type="submit" class="btn btn-primary" <?= $conflict !== '' ? 'disabled' : '' ?>><?= gettext('Save') ?></button>
+            <a class="btn btn-outline-secondary" href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . $backUrl) ?>"><?= gettext('Cancel') ?></a>
+        </div>
+    </form>
+</div>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/finance-expenses.min.js') ?>"></script>
+<?php require SystemURLs::getDocumentRoot() . '/Include/Footer.php'; ?>
