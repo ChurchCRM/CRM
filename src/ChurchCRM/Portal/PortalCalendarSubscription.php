@@ -4,6 +4,7 @@ namespace ChurchCRM\Portal;
 
 use ChurchCRM\dto\ChurchMetaData;
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonSignin;
 use ChurchCRM\model\ChurchCRM\PersonSigninQuery;
@@ -11,6 +12,7 @@ use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Portal\Auth\PortalSignInRules;
 use ChurchCRM\Portal\Auth\SignInMethod;
 use DateTimeImmutable;
+use Psr\Http\Message\UriInterface;
 
 /**
  * A member's calendar subscription: which of the shared calendars they want in
@@ -56,6 +58,9 @@ class PortalCalendarSubscription
 {
     /** 32 bytes of entropy, written as 64 hex characters. */
     private const int TOKEN_BYTES = 32;
+
+    /** The stored selection's entry for the member's own serving dates. */
+    private const string SERVING_KEY = 'serving:mine';
 
     private const string HASH_PREFIX = 'sha256:';
 
@@ -120,14 +125,20 @@ class PortalCalendarSubscription
     /**
      * Store a member's selection, minting their token if this is the first time.
      *
-     * @param array<int, mixed> $ids the ids the member ticked
+     * @param array<int, mixed> $ids     the ids the member ticked
+     * @param bool|null         $serving whether the feed carries the member's serving dates; null keeps the stored choice
      *
      * @return string|null the new token on a first save, null when the member already has one
      *
      * @throws PortalSelfServiceException when the selection is empty or names a calendar the portal does not share (400)
      */
-    public static function save(PersonSignin $state, array $ids): ?string
+    public static function save(PersonSignin $state, array $ids, ?bool $serving = null): ?string
     {
+        $serving ??= self::servingSelected($state) && self::servingAvailable($state);
+        if ($serving && !self::servingAvailable($state)) {
+            throw new PortalSelfServiceException(gettext('Your serving dates cannot be added to this calendar.'));
+        }
+
         $allowed = [];
         foreach (self::choices($state) as $choice) {
             $allowed[$choice['id']] = true;
@@ -152,10 +163,14 @@ class PortalCalendarSubscription
             $accepted[$id] = true;
         }
 
-        if ($accepted === []) {
+        if ($accepted === [] && !$serving) {
             throw new PortalSelfServiceException(
                 gettext('Choose at least one calendar to subscribe to.')
             );
+        }
+
+        if ($serving) {
+            $accepted[self::SERVING_KEY] = true;
         }
 
         $token = self::hasFeed($state) ? null : self::mintToken($state);
@@ -232,18 +247,66 @@ class PortalCalendarSubscription
      *
      * @return array<int, array<string, mixed>>
      */
-    public static function events(PersonSignin $state): array
+    public static function events(PersonSignin $state, UriInterface $uri): array
     {
-        $wanted = self::servedKeys($state);
-        if ($wanted === []) {
-            return [];
-        }
-
         $today = new DateTimeImmutable('today');
         $from = $today->modify('-' . self::WINDOW_MONTHS_BACK . ' months');
         $to = $today->modify('+' . self::WINDOW_MONTHS_AHEAD . ' months');
 
-        return PortalCalendarService::eventsBetween($from, $to, $wanted, externalFeed: true);
+        $wanted = self::servedKeys($state);
+        $events = $wanted === [] ? [] : PortalCalendarService::eventsBetween($from, $to, $wanted, externalFeed: true);
+
+        if (self::servingSelected($state) && self::servingAvailable($state)) {
+            array_push($events, ...PortalServingFeed::events(
+                (int) $state->getPersonId(),
+                $from,
+                $to,
+                $uri->getHost(),
+                self::absoluteUrl($uri, '/portal/volunteer/schedule')
+            ));
+        }
+
+        return $events;
+    }
+
+    /**
+     * The member's "My serving" choice, or null when it is not offered to them.
+     *
+     * @return array{selected: bool}|null
+     */
+    public static function servingChoice(PersonSignin $state): ?array
+    {
+        return self::servingAvailable($state) ? ['selected' => self::servingSelected($state)] : null;
+    }
+
+    private static function servingSelected(PersonSignin $state): bool
+    {
+        return isset(self::selectionKeys($state)[self::SERVING_KEY]);
+    }
+
+    private static function servingAvailable(PersonSignin $state): bool
+    {
+        return PortalServingFeed::isAvailableTo((int) $state->getPersonId());
+    }
+
+    /**
+     * An absolute URL for a path on this installation.
+     *
+     * Built from the request rather than from `SystemURLs::getURL()` on purpose: a
+     * member is told to paste this address into a phone, and the host they are
+     * browsing on is the one that demonstrably reaches the server. The configured
+     * canonical URL is often a bare domain that does not carry the port or the
+     * hostname a church actually uses inside its own network.
+     */
+    public static function absoluteUrl(UriInterface $uri, string $path): string
+    {
+        $authority = $uri->getHost();
+        $port = $uri->getPort();
+        if ($port !== null && $port !== 80 && $port !== 443) {
+            $authority .= ':' . $port;
+        }
+
+        return $uri->getScheme() . '://' . $authority . SystemURLs::getRootPath() . $path;
     }
 
     /**

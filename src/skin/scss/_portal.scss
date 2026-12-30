@@ -1585,6 +1585,19 @@ textarea.portal-input {
     margin-block: var(--portal-gap);
 }
 
+.portal-calendar-subscribe-serving {
+    margin-block-end: var(--portal-gap);
+
+    &[hidden] {
+        display: none;
+    }
+
+    .portal-field-label,
+    .portal-field-hint {
+        margin: 0;
+    }
+}
+
 .portal-calendar-subscribe-result {
     margin-block-start: var(--portal-gap);
     padding-block-start: var(--portal-gap);
