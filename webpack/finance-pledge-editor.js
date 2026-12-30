@@ -203,9 +203,12 @@ window.CRM.onLocalesReady(() => {
     const giftInKind = isGiftInKind();
     document.getElementById("addFundRow")?.classList.toggle("d-none", giftInKind);
     document.getElementById("allocationCommentRequired")?.classList.toggle("d-none", !giftInKind);
-    for (const id of ["allocationAmountLabel", "allocationCommentLabel"]) {
-      const label = document.getElementById(id);
-      if (label) label.textContent = giftInKind ? label.dataset.giftInKind : label.dataset.money;
+    // A pledge has no method, and its amount label follows the installment basis instead.
+    if (methodEl) {
+      for (const id of ["allocationAmountLabel", "allocationCommentLabel"]) {
+        const label = document.getElementById(id);
+        if (label) label.textContent = giftInKind ? label.dataset.giftInKind : label.dataset.money;
+      }
     }
     document.querySelectorAll(".fund-comment").forEach((input) => {
       input.required = giftInKind;

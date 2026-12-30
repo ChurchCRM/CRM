@@ -210,9 +210,14 @@ class PledgeReminderService
                 'method' => self::methodLabel((string) $payment->getMethod()),
                 'fund' => $fundName($payment->getFundId()),
                 'memo' => (string) $payment->getComment(),
-                'amount' => CurrencyFormatter::format($payment->getAmount()),
+                'amount' => $payment->isGiftInKind()
+                    ? sprintf(gettext("%s (giver's estimate)"), CurrencyFormatter::format($payment->getAmount()))
+                    : CurrencyFormatter::format($payment->getAmount()),
             ], $payments),
-            'payment_total' => count($payments) > 1 ? CurrencyFormatter::format(array_sum($paidByFund) / 100) : '',
+            'payment_total' => count($payments) > 1 ? sprintf(
+                array_any($payments, static fn ($payment): bool => $payment->isGiftInKind()) ? gettext("%s (includes the giver's estimates)") : '%s',
+                CurrencyFormatter::format(array_sum($paidByFund) / 100)
+            ) : '',
             'due' => $due,
         ];
     }

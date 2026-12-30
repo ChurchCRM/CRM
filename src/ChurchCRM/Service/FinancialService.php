@@ -717,7 +717,8 @@ class FinancialService
     public function getPaymentsByFundPerDay(?string $fromDate = null, ?string $toDate = null): array
     {
         $query = PledgeQuery::create()
-            ->filterByPledgeOrPayment('Payment');
+            ->filterByPledgeOrPayment('Payment')
+            ->filterOutGiftsInKind();
         // One deposit join, filtered by deposit date — see PledgeQuery::filterByDateRange():
         // opening a second useDepositQuery() (or an innerJoinWithDeposit() first) leaves
         // conditions pointing at a stale alias and the query returns no rows.

@@ -5,6 +5,7 @@ use ChurchCRM\Service\DepositReportService;
 use ChurchCRM\Service\MpdfRenderer;
 use ChurchCRM\Utils\PdfResponse;
 use ChurchCRM\model\ChurchCRM\DepositQuery;
+use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Service\DepositService;
 use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Utils\CsvExporter;
@@ -272,7 +273,7 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
      */
     $group->get('/{id:[0-9]+}/ofx', function (Request $request, Response $response, array $args): Response {
         $deposit = $request->getAttribute('deposit');
-        if ($deposit->getPayments()->count() === 0) {
+        if (PledgeQuery::create()->filterByDepositPayments($deposit->getId())->filterOutGiftsInKind()->count() === 0) {
             return SlimUtils::renderJSON($response, ['message' => gettext('No Payments on this Deposit')], 404);
         }
         $OFX = $deposit->getOFX();

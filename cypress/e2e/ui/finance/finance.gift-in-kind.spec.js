@@ -23,6 +23,7 @@ describe("Treasurer records a gift in kind", () => {
     const keys = {};
     let familyId;
     let depositId;
+    let inKindDepositId;
 
     const pay = (name, fields, comment = "", amount = 25) =>
         cy
@@ -56,6 +57,7 @@ describe("Treasurer records a gift in kind", () => {
         cy.setupAdminSession();
         cy.then(() => Object.values(keys).forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404])));
         cy.then(() => depositId && cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${depositId}`, null, [200, 404]));
+        cy.then(() => inKindDepositId && cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${inKindDepositId}`, null, [200, 404]));
         cy.then(() => familyId && cy.cleanupFamilies([familyId]));
     });
 
@@ -111,6 +113,61 @@ describe("Treasurer records a gift in kind", () => {
         ]), 400).its("body").then((body) => expect(JSON.stringify(body)).to.include("A gift in kind goes to one fund only."));
         cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", payload([{ FundID: "1", Amount: 50, NonDeductible: 10, Comment: "Chairs" }]), 400)
             .its("body").then((body) => expect(JSON.stringify(body)).to.include("A gift in kind has no non-deductible amount."));
+    });
+
+    it("keeps the installment heading on a pledge when a fund is added", () => {
+        cy.visit(`/finance/pledge/new?type=Pledge&familyId=${familyId}`);
+        cy.get("#AmountBasis").select("installment");
+        cy.get("#allocationAmountLabel").should("have.text", "Amount per installment");
+        cy.get("#addFundRow").click();
+        cy.get("#fundRows .fund-row").should("have.length", 2);
+        cy.get("#allocationAmountLabel").should("have.text", "Amount per installment");
+    });
+
+    it("holds a lower-case method to the gift in kind rules", () => {
+        const payload = (split) => ({
+            type: "Payment", iMethod: "noncash", FYID: 29, FamilyID: String(familyId), Date: `${year}-08-01`, FundSplit: JSON.stringify([split]),
+        });
+        cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", payload({ FundID: "1", Amount: 50, NonDeductible: 0, Comment: "" }), 400)
+            .its("body").then((body) => expect(JSON.stringify(body)).to.include("Describe what was given."));
+        cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", payload({ FundID: "1", Amount: 50, NonDeductible: 10, Comment: "Chairs" }), 400)
+            .its("body").then((body) => expect(JSON.stringify(body)).to.include("A gift in kind has no non-deductible amount."));
+    });
+
+    it("has no OFX export for a deposit that holds only gifts in kind", () => {
+        cy.makePrivateAdminAPICall("POST", "/api/deposits", { depositType: "Bank", depositComment: `${familyName} property`, depositDate: "1992-02-01" }, 200)
+            .then(({ body }) => {
+                inKindDepositId = body.Id;
+                pay("organ", { DepositID: inKindDepositId, iMethod: "NONCASH", Date: "1992-02-01", FYID: 20 }, "Reed organ", 200);
+            });
+        cy.then(() => cy.makePrivateAdminAPICall("GET", `/api/deposits/${inKindDepositId}/ofx`, null, 404))
+            .its("body.message").should("eq", "No Payments on this Deposit");
+    });
+
+    it("leaves the gift out of the deposit chart's fund totals", () => {
+        cy.makePrivateAdminAPICall("GET", `/api/deposits/dashboard-by-fund?from=${year}-06-13&to=${year}-06-13`, null, 200)
+            .then(({ body }) => {
+                expect(body.dates).to.deep.equal([`${year}-06-13`]);
+                expect(body.funds.map(({ fundId, data }) => [fundId, data])).to.deep.equal([[1, [65]]]);
+            });
+    });
+
+    it("marks the giver's estimate on the pledge reminder letter and its payment total", () => {
+        cy.request({
+            method: "POST",
+            url: "/finance/reports/pledge-reminders/download",
+            form: true,
+            body: { FYID: "29", "family[]": String(familyId), pledge_filter: "all", only_owe: "no" },
+            encoding: "binary",
+        }).then((response) => {
+            expect(response.headers["content-type"]).to.include("application/pdf");
+            return pdfText(response.body).then((lines) => {
+                const text = plain(lines.join(" "));
+                expect(text).to.include("$ 300.00 (giver's estimate)");
+                expect(text).to.include("$ 365.00 (includes the giver's estimates)");
+                expect(text).to.not.include("$ 25.00 (giver's estimate)");
+            });
+        });
     });
 
     it("lists the gift apart on the deposit and leaves it out of the deposit total", () => {
