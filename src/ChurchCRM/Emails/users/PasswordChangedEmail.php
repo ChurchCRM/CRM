@@ -26,6 +26,11 @@ final class PasswordChangedEmail extends BaseUserEmail
         return gettext('Your ChurchCRM password has been changed.') . ' ' . gettext('If you did not make this change, contact your ChurchCRM administrator immediately.');
     }
 
+    protected function getButtonText(): string
+    {
+        return gettext('Sign in');
+    }
+
     protected function getLogKind(): string
     {
         return 'account.password-changed';
