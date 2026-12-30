@@ -764,6 +764,7 @@ class PersonService
                 $oldEmail = $isNew
                     ? null
                     : (string) PersonQuery::create()->filterById($person->getId())->lockForUpdate()->select(['Email'])->findOne($connection);
+                $nextIsGuardian = null;
                 if ($isNew) {
                     $person->setIsGuardian($isGuardian);
                 } else {
@@ -775,14 +776,20 @@ class PersonService
                     $lockedFamilyId = (int) ($lockedGuardianRow['FamId'] ?? $oldFamilyId);
                     $targetFamilyId = $familyId > 0 ? $familyId : 0;
                     if ($lockedFamilyId !== $targetFamilyId) {
-                        $person->setIsGuardian(false);
+                        $nextIsGuardian = false;
                     } elseif ($guardianChanged) {
-                        $person->setIsGuardian($isGuardian);
-                    } else {
-                        $person->setIsGuardian((bool) ($lockedGuardianRow['IsGuardian'] ?? false));
+                        $nextIsGuardian = $isGuardian;
                     }
                 }
                 $person->save($connection);
+                // per_IsGuardian is lazyLoad="true" with default false, so setIsGuardian(false) on an
+                // unloaded Person instance is treated as a no-op by Propel; write explicitly inside tx.
+                if (!$isNew && $nextIsGuardian !== null) {
+                    PersonQuery::create()
+                        ->filterById($person->getId())
+                        ->update(['IsGuardian' => $nextIsGuardian], $connection);
+                    $person->setIsGuardian($nextIsGuardian);
+                }
                 $person->reload(false, $connection);
                 $emailPolicy->recordChange($person, $oldEmail, EmailChangeChannel::STAFF, $editor);
                 $connection->commit();
