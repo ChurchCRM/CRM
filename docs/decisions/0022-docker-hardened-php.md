@@ -1,5 +1,7 @@
 # Evaluate Docker Hardened Images for production PHP
 
+**Status:** Proposed: an evaluation; adoption is [#12021](https://github.com/ChurchCRM/CRM/issues/12021).
+
 [Issue #12021](https://github.com/ChurchCRM/CRM/issues/12021) follows the PHP 8.5 move. The published Apache and FPM Dockerfiles already default to PHP 8.5. Evaluate Debian 13 PHP 8.5 FPM as the first production candidate and keep the Apache tag available for single-container deployments during the evaluation.
 
 ## Production layout

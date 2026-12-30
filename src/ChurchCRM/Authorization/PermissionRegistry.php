@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace ChurchCRM\Authorization;
 
+use Closure;
+
 /**
  * Staff permission keys (RBAC architecture §3.1). An unknown key is absent;
  * the authorization service denies it. This registry does not decide access.
@@ -55,50 +57,51 @@ final class PermissionRegistry
     private static function entries(): array
     {
         return [
-            self::ordinary('directory.read'),
-            self::ordinary('people.create'),
-            self::ordinary('families.create'),
-            self::ordinary('cart.to-family'),
-            self::ordinary('people.update'),
-            self::ordinary('families.update'),
-            self::ordinary('people.properties.assign'),
-            self::ordinary('whycame.update'),
-            self::ordinary('people.verify'),
-            self::ordinary('groups.member-properties.update'),
-            self::ordinary('people.delete'),
-            self::ordinary('families.delete'),
-            self::ordinary('groups.manage'),
-            self::ordinary('groups.properties.manage'),
-            self::ordinary('sundayschool.manage'),
-            self::sensitive('finance.deposits.manage', 'bEnabledFinance'),
-            self::sensitive('finance.pledges.manage', 'bEnabledFinance'),
-            self::sensitive('finance.reports.read', 'bEnabledFinance'),
-            self::ordinary('finance.settings.manage', 'bEnabledFinance'),
-            self::ordinary('fundraisers.manage', 'bEnabledFundraiser'),
-            self::ordinary('ministries.access'),
-            self::ordinary('ministries.manage'),
-            self::ordinary('notes.read'),
-            self::ordinary('notes.create'),
-            self::ordinary('events.read', 'bEnabledEvents'),
-            self::ordinary('events.create', 'bEnabledEvents'),
-            self::ordinary('calendars.manage', 'bEnabledEvents'),
-            self::ordinary('places.manage'),
-            self::ordinary('email.mailto'),
-            self::ordinary('system.admin'),
-            self::ordinary('roles.assign'),
-            self::sensitive('export.people'),
-            self::sensitive('communication.log.read'),
-            self::sensitive('notes.private.read'),
+            self::ordinary('directory.read', static fn (): string => gettext('View people and families')),
+            self::ordinary('people.create', static fn (): string => gettext('Add people')),
+            self::ordinary('families.create', static fn (): string => gettext('Add families')),
+            self::ordinary('cart.to-family', static fn (): string => gettext('Make a family from the cart')),
+            self::ordinary('people.update', static fn (): string => gettext('Edit people')),
+            self::ordinary('families.update', static fn (): string => gettext('Edit families')),
+            self::ordinary('people.properties.assign', static fn (): string => gettext('Assign properties to people')),
+            self::ordinary('whycame.update', static fn (): string => gettext('Record why people came')),
+            self::ordinary('people.verify', static fn (): string => gettext('Verify people and families')),
+            self::ordinary('groups.member-properties.update', static fn (): string => gettext('Edit group member properties')),
+            self::ordinary('people.delete', static fn (): string => gettext('Delete people')),
+            self::ordinary('families.delete', static fn (): string => gettext('Delete families')),
+            self::ordinary('groups.manage', static fn (): string => gettext('Manage groups')),
+            self::ordinary('groups.properties.manage', static fn (): string => gettext('Manage group properties')),
+            self::ordinary('sundayschool.manage', static fn (): string => gettext('Manage Sunday School')),
+            self::sensitive('finance.deposits.manage', static fn (): string => gettext('Manage deposits and payments'), 'bEnabledFinance'),
+            self::sensitive('finance.pledges.manage', static fn (): string => gettext('Manage pledges'), 'bEnabledFinance'),
+            self::sensitive('finance.reports.read', static fn (): string => gettext('Read finance reports'), 'bEnabledFinance'),
+            self::ordinary('finance.settings.manage', static fn (): string => gettext('Change finance settings'), 'bEnabledFinance'),
+            self::ordinary('fundraisers.manage', static fn (): string => gettext('Manage Fundraisers'), 'bEnabledFundraiser'),
+            self::ordinary('ministries.access', static fn (): string => gettext('Open the Ministries area')),
+            self::ordinary('ministries.manage', static fn (): string => gettext('Manage Ministries')),
+            self::ordinary('notes.read', static fn (): string => gettext('Read notes')),
+            self::ordinary('notes.create', static fn (): string => gettext('Write notes')),
+            self::ordinary('events.read', static fn (): string => gettext('View events'), 'bEnabledEvents'),
+            self::ordinary('events.create', static fn (): string => gettext('Add and edit events'), 'bEnabledEvents'),
+            self::ordinary('calendars.manage', static fn (): string => gettext('Manage calendars'), 'bEnabledEvents'),
+            self::ordinary('places.manage', static fn (): string => gettext('Manage places')),
+            self::ordinary('email.mailto', static fn (): string => gettext('Email people and groups')),
+            self::ordinary('system.admin', static fn (): string => gettext('Administer users, settings, and the system')),
+            self::ordinary('roles.assign', static fn (): string => gettext('Give roles to other users')),
+            self::sensitive('export.people', static fn (): string => gettext('Export people to CSV')),
+            self::sensitive('communication.log.read', static fn (): string => gettext("Read other users' email and text logs")),
+            self::sensitive('notes.private.read', static fn (): string => gettext("Read other users' private notes")),
+            self::ordinary('groups.roles.manage', static fn (): string => gettext('Edit the member roles of groups')),
         ];
     }
 
-    private static function ordinary(string $key, ?string $module = null): PermissionDefinition
+    private static function ordinary(string $key, Closure $describe, ?string $module = null): PermissionDefinition
     {
-        return new PermissionDefinition($key, $module, PermissionDefinition::ORDINARY, self::SINCE);
+        return new PermissionDefinition($key, $describe, $module, PermissionDefinition::ORDINARY, self::SINCE);
     }
 
-    private static function sensitive(string $key, ?string $module = null): PermissionDefinition
+    private static function sensitive(string $key, Closure $describe, ?string $module = null): PermissionDefinition
     {
-        return new PermissionDefinition($key, $module, PermissionDefinition::SENSITIVE, self::SINCE);
+        return new PermissionDefinition($key, $describe, $module, PermissionDefinition::SENSITIVE, self::SINCE);
     }
 }

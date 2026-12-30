@@ -156,7 +156,7 @@ final class ImportPersonMatcher
     public function withSavedName(array $row): array
     {
         $personId = $this->byExternalId($row['ExternalPersonID'] ?? '');
-        if (!isset($this->savedNameParts[$personId])) {
+        if ($personId === null || !isset($this->savedNameParts[$personId])) {
             return $row;
         }
         [$first, $last] = $this->savedNameParts[$personId];

@@ -291,6 +291,63 @@ class GroupService
         return $this->getGroupRoles($groupID);
     }
 
+    public function deleteGroupRoleFromEditor(int $groupID, int $groupRoleID): array
+    {
+        // The Group Member Roles Editor: administrators, or groups.roles.manage instead of Manage Groups (#13818).
+        $user = \ChurchCRM\Authentication\AuthenticationManager::getCurrentUser();
+        if (!$user->isAdmin() && !$user->canManageGroupRoles()) {
+            throw new \Exception('User is not authorized to access deleteGroupRoleFromEditor', 401);
+        }
+
+
+        $con = Propel::getWriteConnection(GroupTableMap::DATABASE_NAME);
+        $con->beginTransaction();
+        try {
+            // Locking the group serializes deletes on its roles, so two cannot both pass the
+            // last-role check below.
+            $group = GroupQuery::create()->filterById($groupID)->lockForUpdate()->findOne($con);
+            if ($group === null) {
+                throw new \InvalidArgumentException('Group not found', 404);
+            }
+            $roleListId = $group->getRoleListId();
+            $roles = fn (): ListOptionQuery => ListOptionQuery::create()->filterById($roleListId);
+            $role = $roles()->filterByOptionId($groupRoleID)->findOne($con);
+            if ($role === null) {
+                throw new \InvalidArgumentException('Group role not found', 404);
+            }
+            if ($roles()->count($con) <= 1) {
+                throw new \InvalidArgumentException('A group must keep at least one role', 400);
+            }
+
+            $deletedSequence = $role->getOptionSequence();
+            $role->delete($con);
+
+            $laterRoles = $roles()
+                ->filterByOptionSequence($deletedSequence, Criteria::GREATER_THAN)
+                ->find($con);
+            foreach ($laterRoles as $laterRole) {
+                $laterRole->setOptionSequence($laterRole->getOptionSequence() - 1);
+                $laterRole->save($con);
+            }
+
+            if ((int) $group->getDefaultRole() === $groupRoleID) {
+                $group->setDefaultRole($roles()->orderByOptionSequence()->findOne($con)->getOptionId());
+                $group->save($con);
+            }
+            Person2group2roleP2g2rQuery::create()
+                ->filterByGroupId($groupID)
+                ->filterByRoleId($groupRoleID)
+                ->update(['RoleId' => (int) $group->getDefaultRole()], $con);
+
+            $con->commit();
+        } catch (\Throwable $e) {
+            $con->rollBack();
+            throw $e;
+        }
+
+        return $this->getGroupRoles($groupID);
+    }
+
     public function addGroupRole(string $groupID, string $groupRoleName): array
     {
         AuthService::requireUserGroupMembership('bManageGroups');

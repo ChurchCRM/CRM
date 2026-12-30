@@ -3,7 +3,7 @@
 > **BLUF**
 > CI runs in three tiers. A pull request runs the smoke suite, the UI specs of the areas it touches, the API and setup wizard tests when its diff reaches them, and the PHP tests. Master runs the whole quick suite on a schedule instead of after every merge. The full suite runs on master a few times a day. A failing pull request then stops early and cheaply. A merge storm no longer floods the 20 shared runners, and every master commit is still covered by the next quick and full run. One workflow runs all three tiers, and one green full run on a commit is its release verdict.
 
-**Status:** Accepted by @dawoudio, 2026-12-23. Tier 1 ships in [#14203](https://github.com/ChurchCRM/CRM/pull/14203); tiers 2 and 3 in [#14204](https://github.com/ChurchCRM/CRM/pull/14204). The combined PHP integration job, narrowed pull request runs and the single CI workflow ship in [#14210](https://github.com/ChurchCRM/CRM/pull/14210) and [#14218](https://github.com/ChurchCRM/CRM/pull/14218).
+**Status:** Shipped in 7.9.3. Accepted 2026-12-23 ([epic #14012](https://github.com/ChurchCRM/CRM/issues/14012)).
 **Epic:** [#14012](https://github.com/ChurchCRM/CRM/issues/14012)
 
 ## Why

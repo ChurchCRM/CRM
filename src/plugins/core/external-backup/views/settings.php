@@ -226,7 +226,7 @@ $(document).ready(function() {
             var icon = data.success ? 'check-circle' : 'times-circle';
             $('#testResult').html(
                 '<div class="alert ' + alertClass + '">' +
-                '<i class="fa-solid fa-' + icon + ' me-1"></i>' + data.message +
+                '<i class="fa-solid fa-' + icon + ' me-1"></i>' + window.CRM.escapeHtml(data.message || '') +
                 '</div>'
             );
         })
@@ -266,7 +266,7 @@ $(document).ready(function() {
             var icon = data.success ? 'check-circle' : 'times-circle';
             $('#backupResult').html(
                 '<div class="alert ' + alertClass + '">' +
-                '<i class="fa-solid fa-' + icon + ' me-1"></i>' + data.message +
+                '<i class="fa-solid fa-' + icon + ' me-1"></i>' + window.CRM.escapeHtml(data.message || '') +
                 '</div>'
             );
             if (data.success) {

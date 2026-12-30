@@ -15,6 +15,7 @@ use ChurchCRM\model\ChurchCRM\Version;
 use ChurchCRM\Portal\MemberLanguage;
 use ChurchCRM\Service\DatabaseBelowMinimumException;
 use ChurchCRM\Service\DatabaseVersionService;
+use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\SystemService;
 use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Service\PhotoStorageService;
@@ -54,6 +55,11 @@ class Bootstrapper
     private const int PROPEL_CONFIG_VERSION = 2; // Perpl ORM configuration version
     private const string LOCALHOST_IDENTIFIER = 'localhost';
     private const int REBUILD_RETRY_SECONDS = 5;
+
+    private const int INSTALL_STALLED_SECONDS = 60;
+
+    private const string INSTALL_WAIT_COOKIE = 'churchcrm_install_wait';
+    private const int DATABASE_RETRY_SECONDS = 30;
     
     private static ?ConnectionManagerSingle $manager = null;
     private static ?string $dbClassName = null;
@@ -67,6 +73,7 @@ class Bootstrapper
     private static ?array $allowableURLs = null;
 
     private static ?Logger $bootStrapLogger = null;
+    private static bool $restoreUndone = false;
     private static ?ServiceContainerInterface $serviceContainer = null;
     private static bool $initialized = false;
 
@@ -159,6 +166,33 @@ class Bootstrapper
         }
     }
 
+    /**
+     * The waiting page reloads itself, so a short-lived cookie remembers when this browser
+     * started waiting. After a minute the message also says what to ask the host to check.
+     */
+    private static function installationWaitMessage(): string
+    {
+        $now = time();
+        $since = (int) ($_COOKIE[self::INSTALL_WAIT_COOKIE] ?? 0);
+        if ($since <= 0 || $since > $now) {
+            $since = $now;
+        }
+        // Each reload renews the cookie. It expires soon after the page stops reloading.
+        setcookie(self::INSTALL_WAIT_COOKIE, (string) $since, [
+            'expires' => $now + 120,
+            'path' => SystemURLs::getRootPath() . '/',
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
+
+        $message = InputUtils::escapeHTML(gettext('This takes a moment. This page will continue on its own.'));
+        if ($now - $since >= self::INSTALL_STALLED_SECONDS) {
+            $message .= '<p class="mt-2 mb-0">' . InputUtils::escapeHTML(gettext('Still waiting? Ask your host to check the ChurchCRM log and the database permissions.')) . '</p>';
+        }
+
+        return $message;
+    }
+
     private static function initFromDatabase(bool $installedByWizard, bool $schemaInstalled): void
     {
         // Initialize SystemConfig with database values only once during bootstrap
@@ -179,7 +213,7 @@ class Bootstrapper
                 self::gettingReadyIfRebuilding();
                 // Tables without a version row and nobody rebuilding: an install that never finished.
                 self::systemFailure(
-                    InputUtils::escapeHTML(gettext('This takes a moment. This page will continue on its own.')),
+                    self::installationWaitMessage(),
                     gettext('Installation in progress'),
                     refreshSeconds: self::REBUILD_RETRY_SECONDS
                 );
@@ -213,6 +247,7 @@ class Bootstrapper
                         }
                         self::$bootStrapLogger->info('Database auto-upgrade completed successfully');
                     } catch (DatabaseBelowMinimumException $e) {
+                        self::putBackRestoreThatCannotUpgrade();
                         self::stopForUnsupportedDatabase($e->getMessage());
 
                         return;
@@ -231,6 +266,7 @@ class Bootstrapper
                         // not expose SQL, table names, or filesystem paths.
                         // UpgradeService already reported this failure to telemetry.
                         self::$bootStrapLogger->error('Database auto-upgrade failed', ['exception' => $e, 'telemetry' => false]);
+                        self::putBackRestoreThatCannotUpgrade();
                         $_SESSION['dbUpgradeError'] = gettext('An automatic database upgrade was attempted but failed. Please check the server logs or contact your system administrator.');
                         RedirectUtils::redirect('external/system/db-upgrade');
                     }
@@ -245,6 +281,14 @@ class Bootstrapper
                     RedirectUtils::redirect('external/system/db-upgrade');
                 }
             }
+        }
+
+        if (self::$restoreUndone) {
+            self::markRestoreUndone();
+        }
+        if (!empty($_SESSION['dbRestoreUndone']) && RedirectUtils::isPageNavigation()
+            && parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) !== SystemURLs::getRootPath() . '/external/system/db-upgrade') {
+            RedirectUtils::redirect('external/system/db-upgrade');
         }
 
         // The system ID file is canonical: sSystemID mirrors it, and a lost file is rewritten from sSystemID.
@@ -484,7 +528,12 @@ class Bootstrapper
         $reason = TelemetryService::databaseFailureReason($errorCode);
         require_once __DIR__ . '/../errors/template.php';
         standaloneActivateLocale();
-        self::systemFailure(InputUtils::escapeHTML(DatabaseVersionService::connectionMessage($reason)), gettext('Database Connection Failed'), $reason, $errorCode);
+        // A configured install passed the setup connection test, so an unreachable server is most often a host outage.
+        $unreachable = $reason === 'database_host_unreachable';
+        $message = $unreachable
+            ? gettext('The database server is not answering.') . ' ' . gettext('If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own.') . ' ' . gettext('If this keeps happening, ask your web host to check the database server.')
+            : DatabaseVersionService::connectionMessage($reason);
+        self::systemFailure(InputUtils::escapeHTML($message), gettext('Database Connection Failed'), $reason, $errorCode, $unreachable ? self::DATABASE_RETRY_SECONDS : 0);
         exit;
     }
     private static function initPropel(): void
@@ -513,7 +562,7 @@ class Bootstrapper
             $results = $statement->fetchAll(\PDO::FETCH_COLUMN);
             if (LiveSchemaSetAside::restoreRecorded($results)) {
                 try {
-                    $ready = LiveSchemaSetAside::recoverAbandoned();
+                    $ready = LiveSchemaSetAside::recoverAbandoned(self::$restoreUndone);
                 } catch (\Throwable $e) {
                     self::$bootStrapLogger->error('Could not finish an interrupted restore', ['exception' => $e]);
                     $ready = false;
@@ -539,7 +588,7 @@ class Bootstrapper
             while ($cause->getPrevious() !== null) {
                 $cause = $cause->getPrevious();
             }
-            self::connectionFailure($cause->getMessage(), TelemetryService::databaseErrorCode($cause));
+            self::connectionFailure($cause->getMessage(), TelemetryService::databaseErrorCode($e));
         } catch (\PDOException $e) {
             self::$bootStrapLogger->error('Database check failed', ['exception' => $e]);
             require_once __DIR__ . '/../errors/template.php';
@@ -591,6 +640,31 @@ class Bootstrapper
         if ($rebuilding) {
             self::gettingReady();
         }
+    }
+
+    /**
+     * A restored backup whose upgrade failed gives way to the database it replaced, which
+     * already runs on this version. Returns only when no restore was waiting on the upgrade.
+     */
+    private static function putBackRestoreThatCannotUpgrade(): void
+    {
+        try {
+            if (!LiveSchemaSetAside::putBackFailedUpgrade()) {
+                return;
+            }
+        } catch (\Throwable $e) {
+            self::$bootStrapLogger->error('Could not put the previous database back after the upgrade failed', ['exception' => $e]);
+
+            return;
+        }
+        self::markRestoreUndone();
+        RedirectUtils::redirect('external/system/db-upgrade');
+    }
+
+    private static function markRestoreUndone(): void
+    {
+        unset($_SESSION['dbUpgradePending'], $_SESSION['dbUpgradeError'], $_SESSION['dbUpgradeBlocked'], $_SESSION[InstallSetupService::CHURCHINFO_MOVE_SESSION_KEY]);
+        $_SESSION['dbRestoreUndone'] = true;
     }
 
     /**
@@ -778,9 +852,9 @@ class Bootstrapper
             'path'     => $cookiePath,
         ]);
 
-        // iSessionTimeout is enforced by the app but SystemConfig is not loaded yet; PHP's 1440s default
-        // would delete idle sessions first (#8959).
-        ini_set('session.gc_maxlifetime', (string) (7 * 24 * 3600));
+        // Keep the seven-day minimum before SystemConfig loads and honor longer PHP settings.
+        $configuredLifetime = ini_parse_quantity((string) ini_get('session.gc_maxlifetime'));
+        ini_set('session.gc_maxlifetime', (string) max(604800, $configuredLifetime));
 
         // Initialize the session
         $sessionName = self::SESSION_PREFIX . hash("md5", SystemURLs::getDocumentRoot());
@@ -870,6 +944,7 @@ class Bootstrapper
      * @param string      $message      HTML built by the caller, with every dynamic value already escaped
      * @param string|null $reportReason fixed reason code for standaloneReportInstallFailure(); never the message
      * @param int|null    $reportErrorCode MySQL error number for a database failure
+     * @param int         $refreshSeconds reload the page after this many seconds and answer 503; 0 answers 500
      */
     public static function systemFailure(string $message, string $header = '', ?string $reportReason = null, ?int $reportErrorCode = null, int $refreshSeconds = 0): void
     {
@@ -877,7 +952,12 @@ class Bootstrapper
             ob_end_clean();
         }
 
-        http_response_code(500);
+        if ($refreshSeconds > 0) {
+            http_response_code(503);
+            header('Retry-After: ' . $refreshSeconds);
+        } else {
+            http_response_code(500);
+        }
 
         try {
             require_once __DIR__ . '/../errors/template.php';

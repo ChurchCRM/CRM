@@ -55,6 +55,7 @@ $catalog = [
     ['export.people', null, 'sensitive'],
     ['communication.log.read', null, 'sensitive'],
     ['notes.private.read', null, 'sensitive'],
+    ['groups.roles.manage', null, 'ordinary'],
 ];
 
 $keys = [];
@@ -69,6 +70,9 @@ foreach ($catalog as [$key, $module, $sensitivity]) {
 }
 
 Assert::same($keys, PermissionRegistry::keys());
+foreach (PermissionRegistry::all() as $key => $definition) {
+    Assert::notSame('', trim($definition->description()), $key);
+}
 Assert::null(PermissionRegistry::get('not.a.permission'));
 Assert::null(PermissionRegistry::get('People.Create'));
 
@@ -115,7 +119,7 @@ Assert::same(PermissionRegistry::keys(), array_column(BuiltinRoles::grants('lega
 
 $held = static fn (string $role): array => array_column(BuiltinRoles::grants($role), 'permission');
 foreach (['office-staff', 'pastor'] as $job) {
-    foreach (['system.admin', 'roles.assign', 'export.people', 'notes.private.read', 'finance.deposits.manage', 'people.delete'] as $permission) {
+    foreach (['system.admin', 'roles.assign', 'notes.private.read', 'finance.deposits.manage', 'people.delete'] as $permission) {
         Assert::notContains($permission, $held($job), $job);
     }
 }
@@ -126,6 +130,8 @@ Assert::same(
 );
 Assert::contains('finance.settings.manage', $held('finance-manager'));
 Assert::notContains('finance.settings.manage', $held('finance'));
+Assert::contains('export.people', $held('office-staff'));
+Assert::contains('export.people', $held('pastor'));
 Assert::notContains('notes.read', $held('office-staff'));
 Assert::same(['notes.read'], $held('notes.view'));
 Assert::same([], array_diff($held('office-staff'), $held('pastor')), 'in a small church the pastor also runs the office');

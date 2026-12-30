@@ -174,6 +174,40 @@ $url = SystemURLs::getRootPath() . '/admin/import/batches';
             </div>
         <?php } ?>
 
+        <?php $blockers = $verification['blockers']; ?>
+        <?php if ($blockers['records'] !== []) { ?>
+            <div class="card mb-3" id="importBatchBlockers">
+                <div class="card-header">
+                    <h3 class="card-title"><?= gettext('Before You Can Remove This Batch') ?></h3>
+                </div>
+                <div class="card-body">
+                    <p><?= gettext('These records still use data from this import. Open each one to remove or reassign it.') ?></p>
+                    <?php if ($blockers['batches'] !== []) { ?>
+                        <h4><?= gettext('Import batches to remove first') ?></h4>
+                        <ul id="importBatchDependents">
+                            <?php foreach ($blockers['batches'] as $item) { ?>
+                                <li class="text-break"><a href="<?= InputUtils::escapeAttribute($item['url']) ?>"><?= InputUtils::escapeHTML($item['name']) ?></a></li>
+                            <?php } ?>
+                        </ul>
+                    <?php } ?>
+                    <?php foreach ($blockers['records'] as $blocker) { ?>
+                        <h4 class="mt-3"><?= InputUtils::escapeHTML(mb_ucfirst($blocker['label'])) ?></h4>
+                        <?php if ($blocker['help'] !== null) { ?>
+                            <p><?= InputUtils::escapeHTML($blocker['help']) ?></p>
+                        <?php } ?>
+                        <ul class="mb-1">
+                            <?php foreach ($blocker['items'] as $item) { ?>
+                                <li class="text-break"><a href="<?= InputUtils::escapeAttribute($item['url']) ?>"><?= InputUtils::escapeHTML($item['name']) ?></a></li>
+                            <?php } ?>
+                        </ul>
+                        <?php if ($blocker['total'] > count($blocker['items'])) { ?>
+                            <p class="text-secondary"><?= sprintf(gettext('Showing the first %1$d of %2$d.'), count($blocker['items']), $blocker['total']) ?></p>
+                        <?php } ?>
+                    <?php } ?>
+                </div>
+            </div>
+        <?php } ?>
+
         <div class="card">
             <div class="card-header">
                 <h3 class="card-title"><?= gettext('Remove Import Batch') ?></h3>

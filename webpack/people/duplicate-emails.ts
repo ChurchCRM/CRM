@@ -83,7 +83,7 @@ function init(): void {
     ajax: { url: `${window.CRM?.root}/api/persons/duplicate/emails`, dataSrc: "emails" },
     autoWidth: false,
     columns,
-    ...window.CRM?.plugin?.dataTable,
+    ...window.CRM?.plugin?.peopleDataTable,
   });
 }
 

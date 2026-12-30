@@ -3,8 +3,8 @@ name: 'CI: full-tier jobs'
 # The jobs only the full tier runs, called by build-test-package.yml after its
 # build. It calls no reusable workflow: nesting stays one level deep.
 #
-# Two lanes, one job at a time each, plus the Windows lint, so the full tier adds
-# 3 jobs beside its Cypress matrix:
+# Two lanes, one job at a time each, plus the Windows lint and PHP 8.6, so the full tier adds
+# 4 jobs beside its Cypress matrix:
 #   setup and locale: test-new-system (PHP 8.5) ->
 #     test-new-system-subdir -> test-locale-root -> test-locale-subdir
 #   upgrades: upgrade-mysql -> upgrade-mariadb -> tier-journey-mysql -> tier-journey-mariadb
@@ -42,6 +42,48 @@ jobs:
         uses: ./.github/actions/checkout-node-npm
       - name: Run the lint checks that need only Node
         run: node scripts/lint/lint.js --node-only
+
+  # PHP 8.6 runs in full CI only, never on a pull request (#14189). Allowed to
+  # fail until its first full run is green; a failure never blocks the full tier.
+  php-8-6:
+    name: PHP 8.6 unit and integration (MariaDB)
+    continue-on-error: true
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    env:
+      CYPRESS_INSTALL_BINARY: '0'
+    steps:
+    - name: Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    - name: Start MariaDB
+      run: node scripts/ci/start-service-database.js --image mariadb:11.8
+
+    - uses: ./.github/actions/checkout-node-npm
+
+    - uses: ./.github/actions/composer-install
+      with:
+        php-version: '8.6'
+
+    - name: Install PHP test tooling
+      run: npm run test:php:install
+
+    - name: Unit tests
+      run: npm run test:php
+
+    - name: Database and HTTP regressions
+      env:
+        PHP_TEST_DISPOSABLE_DB: '1'
+        UPGRADE_TEST_DSN: mysql:host=127.0.0.1;port=3306
+        UPGRADE_TEST_USER: root
+        UPGRADE_TEST_PASSWORD: php-test-password
+      run: npm run test:php:integration -- --junit
+
+    - name: Stop MariaDB
+      if: always()
+      run: node scripts/ci/start-service-database.js --stop
 
   # ── New system setup wizard — root path (PHP 8.5) ────────────────────────
   test-new-system:

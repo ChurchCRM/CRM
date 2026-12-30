@@ -6,62 +6,96 @@ Run the benchmark with:
 npm run benchmark:upgrade:large
 ```
 
-The command uses the existing test Compose database service in a unique Compose project, loads the repository's ChurchInfo 1.3.1 fixture into isolated benchmark databases, and executes the registered upgrade files in order. It creates the large synthetic data at the 7.8.0 checkpoint, runs the 7.8.0-to-current path twice, then repeats that recent path from a separate clean checkpoint. It reports each SQL statement and file duration. PHP migration files are timed as whole files.
+The command starts a throwaway MariaDB 10.11 container on `127.0.0.1:33318`, loads the repository's ChurchInfo 1.3.1 fixture into isolated benchmark databases, and executes the registered upgrade files in order. It creates the large synthetic data at the 7.8.0 checkpoint, runs the 7.8.0-to-current path twice, then repeats that recent path from a separate clean checkpoint. It reports each SQL statement and file duration, including each statement a PHP migration file runs.
 
-The harness mirrors the order in `upgrade.json` and invokes the PHP migration files after initializing the application. It does not run the web request loop: timing each SQL statement requires the harness to execute the same SQL statements individually.
+Pick the database engine with `--image`:
+
+```sh
+node tests/php/benchmark/benchmark-large-upgrade.js --image mysql:8.4
+```
+
+The image must already be on the machine (`docker run --pull never`); the command never downloads one. `mariadb:<tag>` and `mysql:<tag>` images are accepted. Set `UPGRADE_BENCHMARK_PORT` when host port 33318 is occupied.
+
+The harness mirrors the order in `upgrade.json`. Like `UpgradeService`, it runs `LegacyZeroDateRepair` before the first upgrade file, and it connects with the application's own connection settings (`Bootstrapper`), so the measured path runs in the application's SQL mode. It invokes the PHP migration files after initializing the application. It does not run the web request loop: timing each SQL statement requires the harness to execute the same SQL statements individually.
 
 The oldest included fixture is ChurchInfo 1.3.1; the repository has no 1.2.14 dump. The timing report focuses on 7.8.0-to-current and does not claim an exact 1.2.14 starting-schema run.
 
-Stop the main stack first (`docker compose -p docker stop`) and start it again after the run: one ChurchCRM stack runs at a time.
+The command starts only its own database container and leaves running ChurchCRM stacks alone. Other running stacks share the host's CPU and disk, so stop the ones you own for a clean measurement and record the ones that stayed up.
 
-Requirements: Docker Compose, PHP extensions from `npm run env:check -- php`, and installed PHP dependencies (`npm run build:php`). The database container uses MariaDB 10.11 from `docker/docker-compose.yaml`. Set `UPGRADE_BENCHMARK_PORT` when host port 33318 is occupied.
+Requirements: Docker, PHP extensions from `npm run env:check -- php`, and installed PHP dependencies (`npm run build:php`).
 
-The harness uses a temporary `src/Include/Config.php` to initialize ChurchCRM for PHP migrations, then removes it on exit. Start from a clean checkout without an existing `src/Include/Config.php`. Benchmark databases and Compose volumes are removed with the unique Compose project when the command exits.
+The harness uses a temporary `src/Include/Config.php` to initialize ChurchCRM for PHP migrations. Start from a checkout without an existing `src/Include/Config.php`. The command removes the temporary config and the database container when it exits, including after Ctrl+C.
 
-## Timing report — 2026-11-03
+## Timing report — 2026-12-28
 
-The measured development checkout was package version 7.8.3. MariaDB reported `10.11.19-MariaDB-ubu2204`; PHP was 8.5.12. Docker Desktop ran on a 6-core, 8 GiB host. Each run completed through 7.8.3, and the post-upgrade `UpgradeService` check and family/person count smoke check passed.
+The measured checkout was package version 7.10.0 (`master` at `c373005b18`). PHP was 8.4.14; Docker Desktop ran with 12 CPUs and 16 GiB on Apple silicon. Three other ChurchCRM test stacks, the main development stack and unrelated containers were running during every run, so the absolute numbers carry host noise; compare engines and files, not single milliseconds.
 
-The synthetic generator is deterministic and contains no real church data. Final counts at the 7.8.0 checkpoint:
+| Engine | Reported version |
+|---|---|
+| MariaDB 10.11 | `10.11.19-MariaDB-ubu2204` |
+| MariaDB 11.4 | `11.4.13-MariaDB-ubu2404` |
+| MariaDB 11.8 | `11.8.9-MariaDB-ubu2404` |
+| MySQL 8.0 | `8.0.46` |
+| MySQL 8.4 | `8.4.13` |
+
+Every run completed through 7.10.0, and the post-upgrade `UpgradeService` check and core table count smoke check passed.
+
+The synthetic generator is deterministic and contains no real church data. Counts at the 7.8.0 checkpoint:
 
 | Table | Rows |
 |---|---:|
 | `family_fam` | 9,000 |
-| `person_per` | 25,000 |
-| `pledge_plg` | 400,000 |
+| `person_per` | 25,000 (every tenth person has no family) |
+| `pledge_plg` | 400,000 (200,000 groups, each holding a pledge and a payment) |
+| `pledge_denominations_pdem` | 200,000 |
 | `email_log_eml` | 500,000 |
 | `event_attend` | 100,000 |
-| `note_nte` | 50,001 (50,000 generated plus one fixture row) |
+| `note_nte` | 50,001 (half person notes, half family notes, plus one fixture row) |
 
-These measurements cover the recent 7.8.0-to-7.8.3 path. The older fixture was used to prepare a real 7.8.0 schema; data is generated at that checkpoint so the large email-log and pledge rekey operations run at the target scale. Earlier 7.x migrations are not included in the large-data timing table.
+### 7.9.3 legacy schema parity
 
-### Per-file timings
+`7.9.3-legacy-schema-parity.php` turns the legacy `0` "no family" and "no person" values into `NULL` on the people and note tables. Seconds per statement, as the range over two full runs and the separate 7.8.0-to-current run:
 
-Seconds, from two full benchmark runs and the separate 7.8.0-to-current run:
+| Statement | MariaDB 10.11 | MariaDB 11.4 | MariaDB 11.8 | MySQL 8.0 | MySQL 8.4 |
+|---|---:|---:|---:|---:|---:|
+| `ALTER TABLE person_per MODIFY per_fam_ID ... NULL` | 0.09–0.10 | 0.09–0.10 | 0.09 | 0.26–1.94 | 0.21–0.25 |
+| `UPDATE person_per SET per_fam_ID = NULL WHERE per_fam_ID = 0` (about 2,500 rows) | 0.02 | 0.02–0.03 | 0.02 | 0.05–0.42 | 0.05 |
+| `ALTER TABLE note_nte MODIFY nte_per_ID ... NULL` | 0.07–0.08 | 0.07–0.08 | 0.07–0.08 | 0.23–1.43 | 0.16–0.49 |
+| `UPDATE note_nte SET nte_per_ID = NULL WHERE nte_per_ID = 0` (about 25,000 rows) | 0.06–0.07 | 0.07 | 0.06–0.07 | 0.16–0.50 | 0.12–0.38 |
+| `UPDATE note_nte SET nte_fam_ID = NULL WHERE nte_fam_ID = 0` (about 25,000 rows) | 0.06–0.07 | 0.07–0.08 | 0.06–0.07 | 0.16–1.06 | 0.11–0.13 |
+| Whole file | 0.33–0.36 | 0.35–0.38 | 0.33–0.35 | 1.00–5.87 | 0.72–1.34 |
 
-| Upgrade file | Full run 1 | Full run 2 | 7.8.0 path run |
-|---|---:|---:|---:|
-| `7.8.0.sql` | 0.1103 | 0.2135 | checkpoint 0.0986 |
-| `7.8.1.sql` | 19.0102 | 19.1870 | 19.8255 |
-| `7.8.1.php` | 0.0213 | 0.0224 | 0.0237 |
-| `7.8.2.sql` | 0.0099 | 0.0086 | 0.0075 |
-| `7.8.2-pledge-groupkey-index.sql` | 0.4492 | 0.3075 | 0.3337 |
-| `7.8.2-tokens-valid-until-datetime.sql` | 0.0083 | 0.0054 | 0.0054 |
-| `7.8.3.sql` | 0.0014 | 0.0011 | 0.0010 |
-| `7.8.3-member-sign-in.sql` | 0.0060 | 0.0033 | 0.0037 |
+The other parity statements touch small tables and each stayed under 0.01 seconds on MariaDB, 0.03 seconds on MySQL 8.4 and 0.18 seconds on MySQL 8.0.
 
-### Top five statements
+Lock windows use the statement wall time as the upper bound: each statement runs in autocommit, and the `ALTER TABLE ... MODIFY` statements rebuild the table while holding its metadata lock. The harness does not collect concurrent-session lock waits. The longest hot-table window was the `person_per` rebuild at 1.94 seconds on MySQL 8.0; on MariaDB every window stayed under 0.11 seconds. No parity statement needs chunking.
 
-The ordering matched in both full runs. Statement duration is shown in seconds.
+MySQL 8.0 varied most between runs (1.00–5.87 seconds for the parity file). The three runs upgrade identical data, so that spread is host load, not data size.
 
-| Rank | Statement | Run 1 | Run 2 | Table operation and lock window | Recommendation |
-|---:|---|---:|---:|---|---|
-| 1 | `7.8.1.sql`: payment rekey `UPDATE pledge_plg ... JOIN` | 9.5110 | 9.2503 | Updates payment rows in `pledge_plg`; InnoDB holds affected row locks until the autocommit statement ends. | Chunk by stable batches of old `plg_GroupKey` values, updating each whole group. A rerun can select only groups that still contain both pledge and payment rows. |
-| 2 | `7.8.1.sql`: denomination rekey `UPDATE pledge_denominations_pdem ... JOIN` | 7.0312 | 7.3527 | Updates matching denomination rows while scanning/grouping `pledge_plg`; the measured write lock is on `pledge_denominations_pdem`. | Use the same bounded old-GroupKey batches as the payment rekey, in the same script. |
-| 3 | `7.8.1.sql`: `UPDATE email_log_eml SET eml_Attempts = 1 ...` | 2.0666 | 2.2236 | Updates up to 500,000 rows in the hot `email_log_eml` table; affected row locks last for the statement. | Chunk by `eml_ID`, filtering `eml_Attempts = 0` and sent/failed status so a rerun skips completed rows. |
-| 4 | `7.8.2-pledge-groupkey-index.sql`: add `idx_plg_GroupKey` | 0.4464 | 0.3056 | Builds an index on the 400,000-row `pledge_plg`; metadata/table lock is held during index creation. | Leave. The measured build is under 0.5 seconds. |
-| 5 | `7.8.1.sql`: add `idx_eml_Batch` | 0.3020 | 0.2470 | Builds an index on the 500,000-row `email_log_eml`; metadata/table lock is held during index creation. | Leave. The measured build is under 0.31 seconds. |
+### Recent path per file
 
-Lock durations above use the statement wall time as the autocommit lock window. The harness does not collect concurrent-session lock waits. No single statement approached 30 seconds; the two pledge updates still warrant chunking because they hold locks for multiple seconds on an active table.
+Seconds for the files that dominate the 7.8.0-to-current path, as the range over the three runs:
 
-No upgrade SQL was changed. The measured chunking recommendations should be handled in separate follow-up work with before/after runs using this command.
+| Upgrade file | MariaDB 10.11 | MariaDB 11.4 | MariaDB 11.8 | MySQL 8.0 | MySQL 8.4 |
+|---|---:|---:|---:|---:|---:|
+| `LegacyZeroDateRepair` at the 7.8.0 checkpoint | 0.20 | 0.22 | 0.21 | 0.30 | 0.24 |
+| `7.8.1.sql` | 14.4–14.5 | 14.7–14.8 | 14.1–14.2 | 8,856–9,285 | 7,756–8,032 |
+| `7.8.5-email-log-cascade.sql` | 5.0 | 5.0–5.1 | 4.4–4.5 | 7.2–11.9 | 7.0–7.4 |
+| `7.9.3-legacy-schema-parity.php` | 0.33–0.36 | 0.35–0.38 | 0.33–0.35 | 1.00–5.87 | 0.72–1.34 |
+| `7.10.0-builtin-roles.sql` | 0.05 | 0.05–0.06 | 0.05–0.06 | 0.17–0.91 | 0.09–0.12 |
+| Whole 7.8.0-to-current path | 23.9–24.1 | 24.4–24.7 | 23.0–23.2 | 8,895–9,305 | 7,772–8,049 |
+
+### `7.8.1.sql` on MySQL
+
+Seconds for the three large statements in `7.8.1.sql`:
+
+| Statement | MariaDB 10.11 | MariaDB 11.4 | MariaDB 11.8 | MySQL 8.0 | MySQL 8.4 |
+|---|---:|---:|---:|---:|---:|
+| Denomination rekey `UPDATE pledge_denominations_pdem ... JOIN` | 5.4 | 5.4 | 5.2 | 8,843–9,267 | 7,745–8,011 |
+| Payment rekey `UPDATE pledge_plg ... JOIN` | 7.1–7.3 | 7.2–7.3 | 7.0 | 8.6–8.9 | 6.6–6.9 |
+| `UPDATE email_log_eml SET eml_Attempts = 1 ...` | 1.6 | 1.8–1.9 | 1.7 | 4.3–7.8 | 3.4–13.8 |
+
+The denomination rekey joins `pledge_denominations_pdem.pdem_plg_GroupKey` (`utf8mb4`, the table's 7.6.4 definition) to a grouped read of `pledge_plg.plg_GroupKey`, which an upgraded database still holds as `utf8mb3` until `7.8.7-remaining-utf8mb4.sql`. MySQL cannot use `pdem_groupkey_idx` across the two character sets, so it scans the denomination table once per rekeyed group. With the two columns in one character set, MySQL looks each group up by key and the same statement took 6.5 seconds. MariaDB is not affected.
+
+The cost grows with rekeyed groups times denomination rows: about 0.2 microseconds per pair on this host. The benchmark is the worst case on both factors. Every synthetic group holds both a pledge and a payment, which in real data happens only for the GroupKey collision #10725 repaired, and the denomination table holds 200,000 rows, while a real database reaching 7.8.1 has only the cash counts recorded since 7.6.4. A database with 500 colliding groups and 1,000 denomination rows needs about 0.1 seconds.
+
+No upgrade SQL was changed. Changes to the measured statements belong in separate work with before/after runs of this command.

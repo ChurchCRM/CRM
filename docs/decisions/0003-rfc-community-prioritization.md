@@ -7,7 +7,7 @@
 **Audience:** Technical — maintainer only; no community discussion.
 **Date:** 2026-10-17  
 **Owner:** George Dawoud  
-**Index:** [#10550](https://github.com/ChurchCRM/CRM/issues/10550) lists each proposal and its status. Decisions live in the RFC.  
+**Index:** [the RFC status page](README.md) lists each RFC, its status and its Discussion. Decisions live in the RFC.  
 **Rollout:** [#10545](https://github.com/ChurchCRM/CRM/issues/10545), [#10546](https://github.com/ChurchCRM/CRM/issues/10546), [#10544](https://github.com/ChurchCRM/CRM/issues/10544)
 
 ## The two categories
@@ -28,7 +28,7 @@ Both categories use Announcement format: maintainers create posts, and signed-in
 1. Anyone files an issue, recommendation or PR. Maintainers triage it.
 2. When it is ready for feedback, a maintainer posts it to the matching category. The issue holds the draft post, written to the templates below, so agents and contributors can prepare it and a maintainer publishes it.
 3. The maintainer shares the Discussion link on Discord and asks for comments there. Useful Discord feedback is copied into the Discussion.
-4. The Discussion URL goes into the issue and the [#10550](https://github.com/ChurchCRM/CRM/issues/10550) entry; the post links the issue.
+4. The Discussion URL goes into the issue, the RFC and the [status page](README.md); the post links the issue.
 5. Feedback is summarized in the issue or RFC, and the post's status is updated. Discord hears about status changes only: opened, accepted, shipped.
 
 ### A Feature Proposals post
@@ -38,7 +38,7 @@ Title:  <The church outcome, plain words>
 Body:   Why: the problem, in two or three sentences
         What we are considering: the outcome, in a few bullets
         We would like to hear: two or three focused questions
-        Status: Proposed | Design approved, unscheduled | Seeking contributor | Planned | Shipped | Deferred
+        Status: Proposed | Design approved, unscheduled | Seeking contributor | Planned | Building | Shipped | Deferred
         Details: link to the canonical issue
         A reaction or comment helps us see demand. Maintainers decide the design and the schedule.
 ```
@@ -51,7 +51,7 @@ Body:   What it decides, in two sentences
         What feedback we want: the open questions
         Review it in: link to the PR (line-level feedback goes there)
         Church-facing context: link to the feature issue, if any
-        Status: Proposed | Accepted | Rejected
+        Status: Proposed | Accepted | Building | Shipped | Rejected
 ```
 
 Update the post's status when the PR or issue changes, and add the release link when it ships.
@@ -72,9 +72,16 @@ Update the post's status when the PR or issue changes, and add the release link 
 | Design accepted, unscheduled | No |
 | Seeking contributor | Not by default |
 | Planned (explicit scheduling decision, owned implementation issues) | Yes, on those issues only |
+| Building (implementation started, not yet released) | On implementation issues, once scheduled |
 | Shipped, deferred or declined | Resolve the issue |
 
-An accepted design can stay unscheduled. The RFC holds the decision; the Discussion and the index link to it. Certify `good first issue` only under the [issue-readiness guide](../contributing/issue-readiness.md).
+The state shows in three places: the RFC's `Status:` line, the [status page](README.md) and the RFC's Discussion post. All three change when implementation starts and again at release. The PR that starts implementation updates the `Status:` line and the status page.
+
+An RFC's `Status:` line starts with one of **Draft**, **Proposed**, **Accepted**, **Building**, **Shipped**, **Shipped in part** or **Rejected**.
+
+An RFC is a record: it stays in `docs/decisions/` after it ships.
+
+An accepted design can stay unscheduled. The RFC holds the decision; the Discussion and the status page link to it. Certify `good first issue` only under the [issue-readiness guide](../contributing/issue-readiness.md).
 
 ## In-app notices
 

@@ -122,7 +122,7 @@ const count = (list) => (list ? list.split(',').length : 0);
 test('a fundraiser or account change runs the security specs that guard it', () => {
     assert.match(selectUiSpecs(['src/fundraiser/routes/fundraiser.php']).staff, /ui\/security\/finance-page-guards\.spec\.js/);
     assert.match(selectUiSpecs(['src/finance/routes/deposits.php']).staff, /ui\/security\/finance-page-guards\.spec\.js/);
-    assert.match(selectUiSpecs(['src/account/routes/2fa.php']).staff, /ui\/security\/2fa-per-user-required\.spec\.js/);
+    assert.match(selectUiSpecs(['src/account/routes/2fa.php']).admin, /ui-admin\/admin\.2fa-per-user-required\.spec\.js/);
 });
 
 test('a finance-only pull request runs the finance UI specs', () => {
@@ -130,14 +130,20 @@ test('a finance-only pull request runs the finance UI specs', () => {
     assert.equal(result.scope, 'areas');
     assert.deepEqual(result.areas, ['finance']);
     assert.ok(result.staff.split(',').every((spec) => spec.startsWith('cypress/e2e/ui/finance/') || spec === 'cypress/e2e/ui/security/finance-page-guards.spec.js'));
-    assert.equal(result.admin, 'cypress/e2e/ui-admin/admin.finance-import.spec.js,cypress/e2e/ui-admin/admin.import-batches.spec.js');
+    assert.equal(
+        result.admin,
+        'cypress/e2e/ui-admin/admin.finance-import.spec.js,cypress/e2e/ui-admin/admin.finance.admin-settings.spec.js,cypress/e2e/ui-admin/admin.finance.check-number-optional.spec.js,cypress/e2e/ui-admin/admin.import-batches.spec.js,cypress/e2e/ui-admin/admin.settings-panel.choices.spec.js',
+    );
 });
 
 test('an admin-only pull request runs the admin UI specs of its area', () => {
     const finance = selectUiSpecs(['src/admin/routes/finance-import.php', 'src/admin/views/finance-import.php']);
     assert.equal(finance.scope, 'areas');
     assert.equal(finance.staff, '');
-    assert.equal(finance.admin, 'cypress/e2e/ui-admin/admin.finance-import.spec.js,cypress/e2e/ui-admin/admin.import-batches.spec.js');
+    assert.equal(
+        finance.admin,
+        'cypress/e2e/ui-admin/admin.finance-import.spec.js,cypress/e2e/ui-admin/admin.finance.admin-settings.spec.js,cypress/e2e/ui-admin/admin.finance.check-number-optional.spec.js,cypress/e2e/ui-admin/admin.import-batches.spec.js,cypress/e2e/ui-admin/admin.settings-panel.choices.spec.js',
+    );
 
     const settings = selectUiSpecs(['src/admin/views/settings.php']);
     assert.equal(settings.scope, 'areas');

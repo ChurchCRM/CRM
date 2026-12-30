@@ -467,6 +467,21 @@ describe('01 - Setup Wizard', () => {
             });
         });
 
+        it('shows the security token message in the chosen language', () => {
+            // No csrf_token, so the server rejects the post; its refresh message
+            // must still be in the language the form carries, not the default.
+            cy.request({
+                method: 'POST',
+                url: '/setup/',
+                body: { LOCALE: 'pt_BR' },
+                failOnStatusCode: false,
+            }).then(({ status, body: answer }) => {
+                expect(status).to.eq(403);
+                expect(answer.reason).to.eq('setup_token_invalid');
+                expect(answer.message).to.eq('Token de segurança ausente. Atualize a página.');
+            });
+        });
+
         it('sends the form with Enter from a field', () => {
             cy.intercept('POST', /\/setup\/?$/, {
                 valid: true,
@@ -860,6 +875,9 @@ describe('01 - Setup Wizard', () => {
             cy.get('#sChurchState').should('have.value', 'IL');
 
             cy.get('#sChurchZip').clear().type('62701');
+            // Entered coordinates keep the save off the live geocoder.
+            cy.get('#iChurchLatitude').clear().type('39.8');
+            cy.get('#iChurchLongitude').clear().type('-89.65');
             cy.get('#sChurchZip').should('have.value', '62701');
 
             // Submit via the real button, settled first - a programmatic
@@ -874,6 +892,9 @@ describe('01 - Setup Wizard', () => {
             cy.contains('Church information saved successfully', { timeout: 30000 }).should('be.visible');
             cy.get('#globalSearch').should('exist');
             cy.get('#firstWalk').should('not.exist');
+
+            cy.visit('/admin/people');
+            cy.get("#peopleMap select[name='sGeocoderProviders']").should('have.value', 'Nominatim');
         });
     });
 

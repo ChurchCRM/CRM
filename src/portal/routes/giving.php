@@ -2,6 +2,7 @@
 
 use ChurchCRM\dto\ChurchMetaData;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Portal\Auth\LoginAsPerson;
@@ -24,8 +25,11 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Exception\HttpNotFoundException;
 
 // Member-facing year-end statement.
-// A household adult sees the family's gifts. Anyone else sees the gifts credited
-// to them, or an empty statement when there are none.
+// The household statement goes to a head of household always, and to a spouse only with the
+// `portal.giving.household` grant (#13453). Anyone else sees the gifts credited to them, or an
+// empty statement when there are none.
+$receivesHouseholdStatement = static fn (Family $family, Person $actor): bool => PortalSelfService::isAdultOf($family, $actor)
+    && (GivingScope::isHeadOfHousehold($actor, $family) || GivingScope::forPortal($actor)->household);
 
 $portalGivingActor = static function (Request $request): ?Person {
     $person = $request->getAttribute(PortalSelfService::ACTOR_ATTRIBUTE);
@@ -113,7 +117,7 @@ $portalPledgesPage = static function (Response $response, Person $actor): Respon
     ], PortalNav::GIVING);
 };
 
-$group->get('/giving/statement', function (Request $request, Response $response) use ($portalGivingActor, $portalGivingTabs, $portalOwnStatement): Response {
+$group->get('/giving/statement', function (Request $request, Response $response) use ($portalGivingActor, $portalGivingTabs, $portalOwnStatement, $receivesHouseholdStatement): Response {
     $actor = $portalGivingActor($request);
     if (LoginAsPerson::isActive() && !$portalGivingTabs($actor)) {
         throw new HttpNotFoundException($request);
@@ -147,7 +151,7 @@ $group->get('/giving/statement', function (Request $request, Response $response)
     $period = GivingStatementService::periodForYear($year);
 
     $family = $actor->getFamily();
-    $isHousehold = PortalSelfService::isAdultOf($family, $actor);
+    $isHousehold = $receivesHouseholdStatement($family, $actor);
     if (!$isHousehold) {
         // My Giving explains who receives statements when the member's own gifts are hidden.
         if (!$portalGivingTabs($actor)) {
@@ -161,7 +165,7 @@ $group->get('/giving/statement', function (Request $request, Response $response)
     }
     $criteria = ['dateStart' => $period['startDate'], 'dateEnd' => $period['endDate']] + GivingStatementService::criteriaFromQuery(['familyId' => $family->getId()]);
 
-    // Only a household adult receives the family's gifts.
+    // Only someone who receives the household statement gets the family's gifts.
     $statements = $isHousehold
         ? GivingStatementService::families(GivingStatementService::paymentsByStatement($criteria, GivingStatementService::MODE_HOUSEHOLD))
         : [];
@@ -177,13 +181,13 @@ $group->get('/giving/statement', function (Request $request, Response $response)
 
 // My Giving: the Giving tab, and the whole page while the tabs are off. The gifts and the
 // member's own statement (RFC 0004 GIV-30, D3) follow the tabs; master's household statement
-// stays with every household adult, head and spouse, whatever the tabs, except during Login as
-// Person, where it follows the tabs too.
-$portalGivingPage = static function (Request $request, Response $response, ?Person $actor) use ($portalGivingTabs): Response {
+// stays with a head of household whatever the tabs, and with a spouse who holds the household
+// grant, except during Login as Person, where it follows the tabs too.
+$portalGivingPage = static function (Request $request, Response $response, ?Person $actor) use ($portalGivingTabs, $receivesHouseholdStatement): Response {
     $showGifts = $portalGivingTabs($actor);
     $family = $actor?->getFamily();
     $givingHidden = LoginAsPerson::isActive() && !$showGifts;
-    $householdStatement = !$givingHidden && $family !== null && PortalSelfService::isAdultOf($family, $actor);
+    $householdStatement = !$givingHidden && $family !== null && $receivesHouseholdStatement($family, $actor);
     $currentYear = GivingStatementService::currentYear();
     $previousYear = $currentYear - 1;
     $history = $showGifts ? new PortalGivingHistoryService($actor, GivingScope::forPortal($actor)) : null;
