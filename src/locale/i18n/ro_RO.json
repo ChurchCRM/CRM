@@ -8794,5 +8794,42 @@
   "Two-factor authentication was turned on for your ChurchCRM account.": "Autentificarea cu doi factori a fost activată pentru contul dumneavoastră ChurchCRM.",
   "US Census (United States), Nominatim as backup": "US Census (United States), Nominatim ca rezervă",
   "deposits that hold payments from this import": "depozite care conțin plăți din acest import",
-  "fundraisers that use these funds": "strângeri de fonduri care folosesc aceste fonduri"
+  "fundraisers that use these funds": "strângeri de fonduri care folosesc aceste fonduri",
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": {
+    "one": "%1$d plată anonimă cu cardul de credit sau debit bancar (%2$s) se află într-un depozit care nu este încă închis. Se află în CSV și în nicio declarație: confirmați că a fost încasată, apoi închideți depozitul.",
+    "few": "%1$d plăți anonime cu cardul de credit sau debit bancar (%2$s) se află în depozite care nu sunt încă închise. Se află în CSV și în nicio declarație: confirmați că au fost încasate, apoi închideți depozitele.",
+    "other": "%1$d plăți anonime cu cardul de credit sau debit bancar (%2$s) se află în depozite care nu sunt încă închise. Se află în CSV și în nicio declarație: confirmați că au fost încasate, apoi închideți depozitele."
+  },
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": {
+    "one": "%1$d plată anonimă importată (%2$s) nu se află în niciun depozit, așa cum plățile importate nu sunt niciodată. Se află în CSV și în nicio declarație.",
+    "few": "%1$d plăți anonime importate (%2$s) nu se află în niciun depozit, așa cum plățile importate nu sunt niciodată. Se află în CSV și în nicio declarație.",
+    "other": "%1$d plăți anonime importate (%2$s) nu se află în niciun depozit, așa cum plățile importate nu sunt niciodată. Se află în CSV și în nicio declarație."
+  },
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": {
+    "one": "%1$d plată anonimă (%2$s) nu se află în niciun depozit. Se află în CSV și în nicio declarație: confirmați-o sau adăugați-o într-un depozit.",
+    "few": "%1$d plăți anonime (%2$s) nu se află în niciun depozit. Se află în CSV și în nicio declarație: confirmați-le sau adăugați-le într-un depozit.",
+    "other": "%1$d plăți anonime (%2$s) nu se află în niciun depozit. Se află în CSV și în nicio declarație: confirmați-le sau adăugați-le într-un depozit."
+  },
+  "Anonymous, in the CSV, to confirm: %d": "Anonime, în CSV, de confirmat: %d",
+  "Edit the member roles of groups": "Editați rolurile membrilor grupurilor",
+  "Edits the member roles of every group in the Group Member Roles Editor.": "Editează rolurile membrilor fiecărui grup în Editor roluri membri grup.",
+  "Group Member Roles": "Roluri membri grup",
+  "Groups: Member Roles": "Grupuri: Rolurile membrilor",
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": "Dacă fișierul dvs. .env setează CHURCHCRM_VERSION, schimbați-l cu noua versiune.",
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": "La o instalare nouă, acest import permite oricui poate deschide acest site să se autentifice în Member Portal ca doi membri demonstrativi. Start Fresh elimină ambele autentificări și datele de exemplu.",
+  "Restore Undone": "Restaurare anulată",
+  "Sign in as %s": "Autentificați-vă ca %s",
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": "Copia de rezervă a fost încărcată, dar actualizarea la ChurchCRM %s a eșuat.",
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": "Copia de rezervă a fost încărcată, dar actualizarea la această versiune de ChurchCRM a eșuat.",
+  "This site has sample data. Explore the Member Portal as one of these demo members.": "Acest site conține date de exemplu. Explorați Member Portal ca unul dintre acești membri demonstrativi.",
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": "Pentru a păstra datele de exemplu și a dezactiva toate autentificările membrilor, mergeți la Admin → Member Portal → Autentificare și dezactivați Permiteți membrilor să se autentifice cu e-mailul. Faceți acest lucru înainte de a adăuga înregistrări reale.",
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": "Pentru a vedea ce văd membrii, deschideți Member Portal și autentificați-vă ca membru demonstrativ. Astfel veți fi deconectat de la acest cont.",
+  "A new household with several members is quicker with Add New Family.": "O gospodărie nouă cu mai mulți membri se creează mai repede cu Adaugati o familie noua.",
+  "Add one person step by step": "Adăugați o persoană pas cu pas",
+  "Add this person to an existing family, or skip this step.": "Adăugați această persoană la o familie existentă sau săriți peste acest pas.",
+  "Add this person to groups now, or skip this step.": "Adăugați această persoană în grupuri acum sau săriți peste acest pas.",
+  "After the person is created you land on their page, where you can add a photo, an address, notes and properties.": "După crearea persoanei, ajungeți pe pagina acesteia, unde puteți adăuga o fotografie, o adresă, note și proprietăți.",
+  "Create Person": "Creează persoana",
+  "Leave blank to use the family name.": "Lăsați necompletat pentru a folosi numele de familie.",
+  "The person could not be created.": "Persoana nu a putut fi creată."
 }

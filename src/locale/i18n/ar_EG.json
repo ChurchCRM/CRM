@@ -8974,5 +8974,51 @@
   "Two-factor authentication was turned on for your ChurchCRM account.": "فُعّلت المصادقة الثنائية لحساب ChurchCRM الخاص بك.",
   "US Census (United States), Nominatim as backup": "US Census (United States)، وNominatim كنسخة احتياطية",
   "deposits that hold payments from this import": "الإيداعات التي تحتوي على مدفوعات من هذا الاستيراد",
-  "fundraisers that use these funds": "حملات جمع التبرعات التي تستخدم هذه الأموال"
+  "fundraisers that use these funds": "حملات جمع التبرعات التي تستخدم هذه الأموال",
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": {
+    "zero": "لا توجد أي دفعة مجهولة ببطاقة ائتمان أو حوالة مصرفية (%2$s) في إيداع لم يُغلق بعد، وعددها %1$d. وهي موجودة في CSV ولا تظهر في أي كشف: أكّدوا أنها سُوّيت، ثم أغلقوا الإيداع.",
+    "one": "%1$d دفعة مجهولة ببطاقة ائتمان أو حوالة مصرفية (%2$s) موجودة في إيداع لم يُغلق بعد. وهي موجودة في CSV ولا تظهر في أي كشف: أكّدوا أنها سُوّيت، ثم أغلقوا الإيداع.",
+    "two": "%1$d دفعتان مجهولتان ببطاقة ائتمان أو حوالة مصرفية (%2$s) موجودتان في إيداعين لم يُغلقا بعد. وهما موجودتان في CSV ولا تظهران في أي كشف: أكّدوا أنهما سُوّيتا، ثم أغلقوا الإيداعين.",
+    "few": "%1$d دفعات مجهولة ببطاقة ائتمان أو حوالة مصرفية (%2$s) موجودة في إيداعات لم تُغلق بعد. وهي موجودة في CSV ولا تظهر في أي كشف: أكّدوا أنها سُوّيت، ثم أغلقوا الإيداعات.",
+    "many": "%1$d دفعةً مجهولةً ببطاقة ائتمان أو حوالة مصرفية (%2$s) موجودة في إيداعات لم تُغلق بعد. وهي موجودة في CSV ولا تظهر في أي كشف: أكّدوا أنها سُوّيت، ثم أغلقوا الإيداعات.",
+    "other": "%1$d دفعات مجهولة ببطاقة ائتمان أو حوالة مصرفية (%2$s) موجودة في إيداعات لم تُغلق بعد. وهي موجودة في CSV ولا تظهر في أي كشف: أكّدوا أنها سُوّيت، ثم أغلقوا الإيداعات."
+  },
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": {
+    "zero": "لا توجد أي دفعة مجهولة مستوردة (%2$s) في أي إيداع، كما هو حال الدفعات المستوردة دائمًا، وعددها %1$d. وهي موجودة في CSV ولا تظهر في أي كشف.",
+    "one": "%1$d دفعة مجهولة مستوردة (%2$s) ليست في أي إيداع، كما هو حال الدفعات المستوردة دائمًا. وهي موجودة في CSV ولا تظهر في أي كشف.",
+    "two": "%1$d دفعتان مجهولتان مستوردتان (%2$s) ليستا في أي إيداع، كما هو حال الدفعات المستوردة دائمًا. وهما موجودتان في CSV ولا تظهران في أي كشف.",
+    "few": "%1$d دفعات مجهولة مستوردة (%2$s) ليست في أي إيداع، كما هو حال الدفعات المستوردة دائمًا. وهي موجودة في CSV ولا تظهر في أي كشف.",
+    "many": "%1$d دفعةً مجهولةً مستوردةً (%2$s) ليست في أي إيداع، كما هو حال الدفعات المستوردة دائمًا. وهي موجودة في CSV ولا تظهر في أي كشف.",
+    "other": "%1$d دفعات مجهولة مستوردة (%2$s) ليست في أي إيداع، كما هو حال الدفعات المستوردة دائمًا. وهي موجودة في CSV ولا تظهر في أي كشف."
+  },
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": {
+    "zero": "لا توجد أي دفعة مجهولة (%2$s) في أي إيداع، وعددها %1$d. وهي موجودة في CSV ولا تظهر في أي كشف: أكّدوها، أو ضعوها في إيداع.",
+    "one": "%1$d دفعة مجهولة (%2$s) ليست في أي إيداع. وهي موجودة في CSV ولا تظهر في أي كشف: أكّدوها، أو ضعوها في إيداع.",
+    "two": "%1$d دفعتان مجهولتان (%2$s) ليستا في أي إيداع. وهما موجودتان في CSV ولا تظهران في أي كشف: أكّدوهما، أو ضعوهما في إيداع.",
+    "few": "%1$d دفعات مجهولة (%2$s) ليست في أي إيداع. وهي موجودة في CSV ولا تظهر في أي كشف: أكّدوها، أو ضعوها في إيداع.",
+    "many": "%1$d دفعةً مجهولةً (%2$s) ليست في أي إيداع. وهي موجودة في CSV ولا تظهر في أي كشف: أكّدوها، أو ضعوها في إيداع.",
+    "other": "%1$d دفعات مجهولة (%2$s) ليست في أي إيداع. وهي موجودة في CSV ولا تظهر في أي كشف: أكّدوها، أو ضعوها في إيداع."
+  },
+  "Anonymous, in the CSV, to confirm: %d": "مجهول، في CSV، للتأكيد: %d",
+  "Edit the member roles of groups": "تحرير أدوار أعضاء المجموعات",
+  "Edits the member roles of every group in the Group Member Roles Editor.": "يحرّر أدوار أعضاء كل مجموعة في محرر أدوار أعضاء المجموعة.",
+  "Group Member Roles": "أدوار أعضاء المجموعة",
+  "Groups: Member Roles": "المجموعات: أدوار الأعضاء",
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": "إذا كان ملف .env الخاص بك يضبط CHURCHCRM_VERSION، فغيّره إلى الإصدار الجديد.",
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": "في تثبيت جديد، يتيح هذا الاستيراد لأي شخص يمكنه فتح هذا الموقع تسجيل الدخول إلى Member Portal بصفة عضوين تجريبيين. يزيل Start Fresh كلا تسجيلي الدخول والبيانات النموذجية.",
+  "Restore Undone": "تم التراجع عن الاستعادة",
+  "Sign in as %s": "تسجيل الدخول بصفة %s",
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": "تم تحميل النسخة الاحتياطية، لكن ترقيتها إلى ChurchCRM %s فشلت.",
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": "تم تحميل النسخة الاحتياطية، لكن ترقيتها إلى هذا الإصدار من ChurchCRM فشلت.",
+  "This site has sample data. Explore the Member Portal as one of these demo members.": "يحتوي هذا الموقع على بيانات نموذجية. استكشفوا Member Portal بصفة أحد هؤلاء الأعضاء التجريبيين.",
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": "للاحتفاظ بالبيانات النموذجية وإيقاف جميع تسجيلات دخول الأعضاء، انتقلوا إلى Admin → Member Portal → تسجيل الدخول وأوقفوا خيار السماح للأعضاء بتسجيل الدخول ببريدهم الإلكتروني. افعلوا ذلك قبل إضافة سجلات حقيقية.",
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": "لرؤية ما يراه الأعضاء، افتحوا Member Portal وسجّلوا الدخول بصفة عضو تجريبي. سيؤدي ذلك إلى تسجيل خروجكم من هذا الحساب.",
+  "A new household with several members is quicker with Add New Family.": "أسرة جديدة تضم عدة أفراد تكون أسرع مع إضافة عائلة جديدة.",
+  "Add one person step by step": "أضف شخصًا واحدًا خطوة بخطوة",
+  "Add this person to an existing family, or skip this step.": "أضف هذا الشخص إلى أسرة موجودة، أو تخطَّ هذه الخطوة.",
+  "Add this person to groups now, or skip this step.": "أضف هذا الشخص إلى مجموعات الآن، أو تخطَّ هذه الخطوة.",
+  "After the person is created you land on their page, where you can add a photo, an address, notes and properties.": "بعد إنشاء الشخص، ستصل إلى صفحته، حيث يمكنك إضافة صورة وعنوان وملاحظات وخواص.",
+  "Create Person": "إنشاء شخص",
+  "Leave blank to use the family name.": "اتركه فارغًا لاستخدام اسم العائلة.",
+  "The person could not be created.": "تعذّر إنشاء الشخص."
 }

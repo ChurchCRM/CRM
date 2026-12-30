@@ -8734,5 +8734,39 @@
   "Two-factor authentication was turned on for your ChurchCRM account.": "Die Zwei-Faktor-Authentifizierung wurde für Ihr ChurchCRM-Konto aktiviert.",
   "US Census (United States), Nominatim as backup": "US Census (United States), Nominatim als Sicherung",
   "deposits that hold payments from this import": "Einzahlungen, die Zahlungen aus diesem Import enthalten",
-  "fundraisers that use these funds": "Spendenaktionen, die diese Mittel verwenden"
+  "fundraisers that use these funds": "Spendenaktionen, die diese Mittel verwenden",
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": {
+    "one": "%1$d anonyme Zahlung per Kreditkarte oder Bankeinzug (%2$s) befindet sich in einer Einzahlung, die noch nicht abgeschlossen ist. Sie steht in der CSV und auf keinem Auszug: Bestätigen Sie, dass sie gebucht wurde, und schließen Sie dann die Einzahlung.",
+    "other": "%1$d anonyme Zahlungen per Kreditkarte oder Bankeinzug (%2$s) befinden sich in Einzahlungen, die noch nicht abgeschlossen sind. Sie stehen in der CSV und auf keinem Auszug: Bestätigen Sie, dass sie gebucht wurden, und schließen Sie dann die Einzahlungen."
+  },
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": {
+    "one": "%1$d anonyme importierte Zahlung (%2$s) befindet sich in keiner Einzahlung, wie importierte Zahlungen nie. Sie steht in der CSV und auf keinem Auszug.",
+    "other": "%1$d anonyme importierte Zahlungen (%2$s) befinden sich in keiner Einzahlung, wie importierte Zahlungen nie. Sie stehen in der CSV und auf keinem Auszug."
+  },
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": {
+    "one": "%1$d anonyme Zahlung (%2$s) befindet sich in keiner Einzahlung. Sie steht in der CSV und auf keinem Auszug: Bestätigen Sie sie oder fügen Sie sie einer Einzahlung hinzu.",
+    "other": "%1$d anonyme Zahlungen (%2$s) befinden sich in keiner Einzahlung. Sie stehen in der CSV und auf keinem Auszug: Bestätigen Sie sie oder fügen Sie sie einer Einzahlung hinzu."
+  },
+  "Anonymous, in the CSV, to confirm: %d": "Anonym, in der CSV, zu bestätigen: %d",
+  "Edit the member roles of groups": "Mitgliederrollen von Gruppen bearbeiten",
+  "Edits the member roles of every group in the Group Member Roles Editor.": "Bearbeitet die Mitgliederrollen jeder Gruppe im Editor für die Rollen der Gruppenmitglieder.",
+  "Group Member Roles": "Rollen der Gruppenmitglieder",
+  "Groups: Member Roles": "Gruppen: Mitgliederrollen",
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": "Wenn Ihre .env-Datei CHURCHCRM_VERSION festlegt, ändern Sie sie auf die neue Version.",
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": "Bei einer Neuinstallation kann sich mit diesem Import jeder, der diese Seite öffnen kann, als zwei Demo-Mitglieder beim Member Portal anmelden. Start Fresh entfernt beide Anmeldungen und die Beispieldaten.",
+  "Restore Undone": "Wiederherstellung rückgängig gemacht",
+  "Sign in as %s": "Als %s anmelden",
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": "Die Sicherung wurde geladen, aber ihre Aktualisierung auf ChurchCRM %s ist fehlgeschlagen.",
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": "Die Sicherung wurde geladen, aber ihre Aktualisierung auf diese Version von ChurchCRM ist fehlgeschlagen.",
+  "This site has sample data. Explore the Member Portal as one of these demo members.": "Diese Seite enthält Beispieldaten. Erkunden Sie das Member Portal als eines dieser Demo-Mitglieder.",
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": "Um die Beispieldaten zu behalten und alle Mitgliederanmeldungen zu deaktivieren, gehen Sie zu Admin → Member Portal → Anmeldung und deaktivieren Sie Mitgliedern die Anmeldung mit ihrer E-Mail erlauben. Tun Sie dies, bevor Sie echte Datensätze hinzufügen.",
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": "Um zu sehen, was Mitglieder sehen, öffnen Sie das Member Portal und melden Sie sich als Demo-Mitglied an. Dadurch werden Sie von diesem Konto abgemeldet.",
+  "A new household with several members is quicker with Add New Family.": "Ein neuer Haushalt mit mehreren Mitgliedern geht schneller mit Neue Familie hinzufügen.",
+  "Add one person step by step": "Eine Person Schritt für Schritt hinzufügen",
+  "Add this person to an existing family, or skip this step.": "Fügen Sie diese Person zu einer bestehenden Familie hinzu, oder überspringen Sie diesen Schritt.",
+  "Add this person to groups now, or skip this step.": "Fügen Sie diese Person jetzt zu Gruppen hinzu, oder überspringen Sie diesen Schritt.",
+  "After the person is created you land on their page, where you can add a photo, an address, notes and properties.": "Nachdem die Person angelegt wurde, landen Sie auf ihrer Seite, wo Sie ein Foto, eine Adresse, Notizen und Eigenschaften hinzufügen können.",
+  "Create Person": "Person anlegen",
+  "Leave blank to use the family name.": "Leer lassen, um den Familiennamen zu verwenden.",
+  "The person could not be created.": "Die Person konnte nicht angelegt werden."
 }

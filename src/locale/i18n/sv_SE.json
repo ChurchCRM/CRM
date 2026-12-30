@@ -8734,5 +8734,39 @@
   "Two-factor authentication was turned on for your ChurchCRM account.": "Tvåfaktorsautentisering slogs på för ditt ChurchCRM-konto.",
   "US Census (United States), Nominatim as backup": "US Census (United States), Nominatim som backup",
   "deposits that hold payments from this import": "insättningar som innehåller betalningar från den här importen",
-  "fundraisers that use these funds": "insamlingar som använder dessa medel"
+  "fundraisers that use these funds": "insamlingar som använder dessa medel",
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": {
+    "one": "%1$d anonym kreditkorts- eller bankväxelbetalning (%2$s) finns i en insättning som ännu inte har stängts. Den finns i CSV-filen och på inget utdrag: bekräfta att den har gått igenom och stäng sedan insättningen.",
+    "other": "%1$d anonyma kreditkorts- eller bankväxelbetalningar (%2$s) finns i insättningar som ännu inte har stängts. De finns i CSV-filen och på inget utdrag: bekräfta att de har gått igenom och stäng sedan insättningarna."
+  },
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": {
+    "one": "%1$d anonym importerad betalning (%2$s) finns inte på någon insättning, eftersom importerade betalningar aldrig gör det. Den finns i CSV-filen och på inget utdrag.",
+    "other": "%1$d anonyma importerade betalningar (%2$s) finns inte på någon insättning, eftersom importerade betalningar aldrig gör det. De finns i CSV-filen och på inget utdrag."
+  },
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": {
+    "one": "%1$d anonym betalning (%2$s) finns inte på någon insättning. Den finns i CSV-filen och på inget utdrag: bekräfta den, eller lägg den på en insättning.",
+    "other": "%1$d anonyma betalningar (%2$s) finns inte på någon insättning. De finns i CSV-filen och på inget utdrag: bekräfta dem, eller lägg dem på en insättning."
+  },
+  "Anonymous, in the CSV, to confirm: %d": "Anonyma, i CSV-filen, att bekräfta: %d",
+  "Edit the member roles of groups": "Redigera gruppernas medlemsroller",
+  "Edits the member roles of every group in the Group Member Roles Editor.": "Redigerar medlemsrollerna för varje grupp i redigeraren för gruppmedlemmars roller.",
+  "Group Member Roles": "Gruppmedlemmars roller",
+  "Groups: Member Roles": "Grupper: Medlemsroller",
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": "Om din .env-fil anger CHURCHCRM_VERSION, ändra den till den nya versionen.",
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": "Vid en ny installation låter den här importen alla som kan öppna den här webbplatsen logga in i Member Portal som två demomedlemmar. Start Fresh tar bort båda inloggningarna och exempeldata.",
+  "Restore Undone": "Återställning ångrad",
+  "Sign in as %s": "Logga in som %s",
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": "Säkerhetskopian lästes in, men det gick inte att uppgradera den till ChurchCRM %s.",
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": "Säkerhetskopian lästes in, men det gick inte att uppgradera den till den här versionen av ChurchCRM.",
+  "This site has sample data. Explore the Member Portal as one of these demo members.": "Den här webbplatsen har exempeldata. Utforska Member Portal som en av dessa demomedlemmar.",
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": "För att behålla exempeldata och stänga av alla medlemsinloggningar, gå till Admin → Member Portal → Sign-in och stäng av Låt medlemmar logga in med sin e-post. Gör detta innan du lägger till riktiga poster.",
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": "För att se vad medlemmar ser, öppna Member Portal och logga in som en demomedlem. Det loggar ut dig från det här kontot.",
+  "A new household with several members is quicker with Add New Family.": "Ett nytt hushåll med flera medlemmar går snabbare med Lägg till ny familj.",
+  "Add one person step by step": "Lägg till en person steg för steg",
+  "Add this person to an existing family, or skip this step.": "Lägg till den här personen i en befintlig familj, eller hoppa över det här steget.",
+  "Add this person to groups now, or skip this step.": "Lägg till den här personen i grupper nu, eller hoppa över det här steget.",
+  "After the person is created you land on their page, where you can add a photo, an address, notes and properties.": "När personen har skapats hamnar du på deras sida, där du kan lägga till ett foto, en adress, anteckningar och egenskaper.",
+  "Create Person": "Skapa person",
+  "Leave blank to use the family name.": "Lämna tomt för att använda familjenamnet.",
+  "The person could not be created.": "Personen kunde inte skapas."
 }

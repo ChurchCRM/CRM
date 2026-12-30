@@ -8734,5 +8734,39 @@
   "Two-factor authentication was turned on for your ChurchCRM account.": "Na-on ang two-factor authentication para sa iyong ChurchCRM account.",
   "US Census (United States), Nominatim as backup": "US Census (United States), Nominatim bilang backup",
   "deposits that hold payments from this import": "mga deposito na naglalaman ng mga bayad mula sa import na ito",
-  "fundraisers that use these funds": "mga fundraiser na gumagamit ng mga pondong ito"
+  "fundraisers that use these funds": "mga fundraiser na gumagamit ng mga pondong ito",
+  "%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.": {
+    "one": "Ang %1$d na hindi kilalang bayad sa credit card o bank draft (%2$s) ay nasa isang deposito na hindi pa sarado. Nasa CSV ito at wala sa anumang pahayag: kumpirmahin na na-clear ito, pagkatapos ay isara ang deposito.",
+    "other": "Ang %1$d na hindi kilalang mga bayad sa credit card o bank draft (%2$s) ay nasa mga deposito na hindi pa sarado. Nasa CSV ang mga ito at wala sa anumang pahayag: kumpirmahin na na-clear ang mga ito, pagkatapos ay isara ang mga deposito."
+  },
+  "%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.": {
+    "one": "Ang %1$d na hindi kilalang na-import na bayad (%2$s) ay wala sa anumang deposito, dahil ang mga na-import na bayad ay hindi kailanman napapasama. Nasa CSV ito at wala sa anumang pahayag.",
+    "other": "Ang %1$d na hindi kilalang na-import na mga bayad (%2$s) ay wala sa anumang deposito, dahil ang mga na-import na bayad ay hindi kailanman napapasama. Nasa CSV ang mga ito at wala sa anumang pahayag."
+  },
+  "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": {
+    "one": "Ang %1$d na hindi kilalang bayad (%2$s) ay wala sa anumang deposito. Nasa CSV ito at wala sa anumang pahayag: kumpirmahin ito, o ilagay ito sa isang deposito.",
+    "other": "Ang %1$d na hindi kilalang mga bayad (%2$s) ay wala sa anumang deposito. Nasa CSV ang mga ito at wala sa anumang pahayag: kumpirmahin ang mga ito, o ilagay ang mga ito sa isang deposito."
+  },
+  "Anonymous, in the CSV, to confirm: %d": "Anonimo, nasa CSV, para kumpirmahin: %d",
+  "Edit the member roles of groups": "I-edit ang mga papel ng miyembro ng mga grupo",
+  "Edits the member roles of every group in the Group Member Roles Editor.": "Ine-edit nito ang mga papel ng miyembro ng bawat grupo sa Editor ng Mga Papel ng Miyembro ng Grupo.",
+  "Group Member Roles": "Mga Papel ng Miyembro ng Grupo",
+  "Groups: Member Roles": "Mga Grupo: Mga Papel ng Miyembro",
+  "If your .env file sets CHURCHCRM_VERSION, change it to the new release.": "Kung itinatakda ng iyong .env file ang CHURCHCRM_VERSION, palitan ito ng bagong release.",
+  "On a fresh installation, this import lets anyone who can open this site sign in to the Member Portal as two demo members. Start Fresh removes both sign-ins and the sample data.": "Sa isang bagong pag-install, ang pag-import na ito ay nagpapahintulot sa sinumang makakapagbukas ng site na ito na mag-sign in sa Member Portal bilang dalawang demo na miyembro. Tinatanggal ng Start Fresh ang parehong pag-sign in at ang sample na datos.",
+  "Restore Undone": "Na-undo ang Pag-restore",
+  "Sign in as %s": "Mag-sign in bilang %s",
+  "The backup loaded, but upgrading it to ChurchCRM %s failed.": "Na-load ang backup, ngunit nabigo ang pag-upgrade nito sa ChurchCRM %s.",
+  "The backup loaded, but upgrading it to this version of ChurchCRM failed.": "Na-load ang backup, ngunit nabigo ang pag-upgrade nito sa bersyong ito ng ChurchCRM.",
+  "This site has sample data. Explore the Member Portal as one of these demo members.": "May sample na datos ang site na ito. Tuklasin ang Member Portal bilang isa sa mga demo na miyembrong ito.",
+  "To keep the sample data and turn off all member sign-ins, go to Admin → Member Portal → Sign-in and turn off Let members sign in with their email. Do this before adding real records.": "Para panatilihin ang sample na datos at i-off ang lahat ng pag-sign in ng miyembro, pumunta sa Admin → Member Portal → Pag-sign in at i-off ang Payagan ang mga miyembro na mag-sign in gamit ang kanilang email. Gawin ito bago magdagdag ng mga tunay na record.",
+  "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": "Para makita kung ano ang nakikita ng mga miyembro, buksan ang Member Portal at mag-sign in bilang isang demo na miyembro. Magsa-sign out ka nito sa account na ito.",
+  "A new household with several members is quicker with Add New Family.": "Mas mabilis ang bagong sambahayan na may ilang miyembro gamit ang Magdagdag ng Bagong Pamilya.",
+  "Add one person step by step": "Magdagdag ng isang tao nang hakbang-hakbang",
+  "Add this person to an existing family, or skip this step.": "Idagdag ang taong ito sa isang umiiral na pamilya, o laktawan ang hakbang na ito.",
+  "Add this person to groups now, or skip this step.": "Idagdag ang taong ito sa mga grupo ngayon, o laktawan ang hakbang na ito.",
+  "After the person is created you land on their page, where you can add a photo, an address, notes and properties.": "Pagkatapos malikha ang tao, mapupunta ka sa kanyang pahina, kung saan maaari kang magdagdag ng larawan, tirahan, mga tala at mga katangian.",
+  "Create Person": "Lumikha ng Tao",
+  "Leave blank to use the family name.": "Iwanang blangko upang gamitin ang pangalan ng pamilya.",
+  "The person could not be created.": "Hindi nalikha ang tao."
 }
