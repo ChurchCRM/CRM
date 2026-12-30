@@ -397,7 +397,7 @@ class VolunteerAssignmentService
         // to be answering for themselves — the channel describes the surface, not the
         // relationship.
         if ($channel === VolunteerResponse::CHANNEL_COORDINATOR && !$isCoordinator) {
-            throw VolunteerException::forbidden(gettext('Only a coordinator may record a response on someone else\'s behalf'));
+            throw VolunteerException::forbidden(gettext("Only a coordinator may record a response on someone else's behalf"));
         }
 
         // Idempotency FIRST, before the transition table: "accept an accepted

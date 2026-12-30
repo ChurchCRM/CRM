@@ -459,6 +459,36 @@ class CustomFieldService
     }
 
     /**
+     * Names the submitted person fields whose values differ from the saved record.
+     *
+     * @param array<string, string> $submitted
+     * @return list<string>
+     */
+    public function getUnsavedPersonFieldNames(int $personId, array $submitted): array
+    {
+        $stored = $this->getPersonValues($personId);
+        $names = [];
+        foreach ($this->getVisiblePersonFields() as $field) {
+            $id = $field->getId();
+            if (!array_key_exists($id, $submitted) || !array_key_exists($id, $stored)) {
+                continue;
+            }
+            $type = (int) $field->getTypeId();
+            $before = CustomFieldUtils::toColumnValue($type, (string) $stored[$id]);
+            $after = CustomFieldUtils::toColumnValue($type, trim($submitted[$id]));
+            // DECIMAL pads amounts with zeros when it stores them.
+            if ($type === 10 && $before !== null && $after !== null && (float) $before === (float) $after) {
+                continue;
+            }
+            if ($before !== $after) {
+                $names[] = $field->getName();
+            }
+        }
+
+        return $names;
+    }
+
+    /**
      * Compares two people's person custom field values, in display order. A value only the
      * second person holds is a fill; two different values are a conflict.
      *
@@ -818,12 +848,30 @@ class CustomFieldService
         Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME)->exec("DROP TABLE IF EXISTS groupprop_$groupId");
     }
 
+    /**
+     * Drops a value column with all its stored values, in SQL both MySQL and MariaDB accept. A
+     * column that is already gone is a no-op; a missing table throws, so the caller keeps the
+     * definition of values that were never dropped.
+     */
     public function dropFieldColumn(string $table, string $column): void
     {
         $this->assertTable($table);
         $this->assertColumn($column);
 
-        Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME)->exec("ALTER TABLE `$table` DROP `$column`");
+        $connection = Propel::getWriteConnection(PersonCustomTableMap::DATABASE_NAME);
+        // `DROP ... IF EXISTS` for a column is MariaDB-only, so look the names up first. Both are validated above.
+        $tableExists = (int) $connection->query(
+            "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '" . $table . "'" // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
+        )->fetchColumn();
+        if ($tableExists === 0) {
+            throw new \RuntimeException('Custom field value table does not exist: ' . $table);
+        }
+        $columnExists = (int) $connection->query(
+            "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '" . $table . "' AND COLUMN_NAME = '" . $column . "'" // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
+        )->fetchColumn();
+        if ($columnExists > 0) {
+            $connection->exec('ALTER TABLE `' . $table . '` DROP COLUMN `' . $column . '`'); // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
+        }
     }
 
     private function replaceColumnValue(string $table, string $column, int $personId, ?int $replacement, ?ConnectionInterface $connection = null): void
@@ -938,7 +986,7 @@ class CustomFieldService
     private function assertColumn(string $column): void
     {
         if (!self::isValidColumnName($column)) {
-            throw new \InvalidArgumentException('Invalid custom field column');
+            throw new \InvalidArgumentException('Invalid custom field column: ' . $column);
         }
     }
 

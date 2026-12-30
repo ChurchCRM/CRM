@@ -15,6 +15,8 @@ use ChurchCRM\Utils\DateTimeUtils;
  */
 final class FinanceHistoryPresenter
 {
+    private const string PROBLEM_CLEAR = 'payment.problem-clear';
+
     private const array FIELDS = [
         'amount', 'date', 'fyId', 'schedule', 'installmentAmount', 'firstInstallment', 'lastInstallment',
         'method', 'checkNo', 'transferReference', 'familyId', 'personId', 'depositId', 'nonDeductible', 'comment',
@@ -33,14 +35,35 @@ final class FinanceHistoryPresenter
      */
     public function present(array $history): array
     {
-        $this->loadNames($history);
+        $this->loadNames(array_filter($history, static fn (array $entry): bool => $entry['action'] !== self::PROBLEM_CLEAR));
 
         return array_map(fn (array $entry): array => [
             'date'  => DateTimeUtils::formatDate(new \DateTimeImmutable($entry['date']), true),
             'actor' => $entry['actor']['name'],
             'label' => $this->label($entry['action']),
-            'lines' => $this->lines($entry['before'] ?? [], $entry['after'] ?? []),
+            'lines' => $entry['action'] === self::PROBLEM_CLEAR
+                ? self::problemClearLines($entry['before'] ?? [], $entry['after'] ?? [])
+                : $this->lines($entry['before'] ?? [], $entry['after'] ?? []),
         ], $history);
+    }
+
+    /**
+     * @param array<string, mixed> $before
+     * @param array<string, mixed> $after
+     *
+     * @return string[]
+     */
+    private static function problemClearLines(array $before, array $after): array
+    {
+        $lines = [];
+        if (!empty($before['flaggedFunds'])) {
+            $lines[] = sprintf(gettext('Flagged funds: %s'), implode(', ', $before['flaggedFunds']));
+        }
+        if (isset($after['note'])) {
+            $lines[] = sprintf(gettext('What was checked: %s'), $after['note']);
+        }
+
+        return $lines;
     }
 
     /**
@@ -118,6 +141,7 @@ final class FinanceHistoryPresenter
             'attribution.person-deleted' => gettext('Giver deleted'),
             'deposit.reopen'             => gettext('Reopened'),
             'deposit.close'              => gettext('Closed'),
+            self::PROBLEM_CLEAR          => gettext('Problem flag cleared'),
             default                      => match (substr($action, strpos($action, '.') + 1)) {
                 'create' => gettext('Recorded'),
                 'update' => gettext('Edited'),

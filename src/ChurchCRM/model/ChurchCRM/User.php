@@ -696,7 +696,7 @@ class User extends BaseUser
     public function getThemeMode(): string
     {
         $raw = $this->getSettingValue(UserSetting::UI_STYLE);
-        if ($raw === null || $raw === '' || $raw === 'auto') {
+        if (in_array($raw, [null, '', 'auto'], true)) {
             return 'auto';
         }
         if ($raw === 'dark') {

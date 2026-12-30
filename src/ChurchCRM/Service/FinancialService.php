@@ -9,7 +9,6 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\MICRUtils;
 use ChurchCRM\model\ChurchCRM\Deposit;
 use ChurchCRM\model\ChurchCRM\DepositQuery;
-use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Map\DepositTableMap;
 use ChurchCRM\model\ChurchCRM\Map\DonationFundTableMap;
@@ -17,20 +16,15 @@ use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
-use ChurchCRM\Plugin\Hook\HookManager;
-use ChurchCRM\Plugin\Hooks;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\TransactionConflict;
-use ChurchCRM\Service\AuthService;
-use ChurchCRM\Service\DonationFundService;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Collection\ObjectCollection;
 use Propel\Runtime\Connection\ConnectionInterface;
-use Propel\Runtime\Map\TableMap;
 use Propel\Runtime\Propel;
 
 class FinancialService
@@ -116,9 +110,8 @@ class FinancialService
         }
         $query->addAsColumn('deposit_total', 'SUM(' . PledgeTableMap::COL_PLG_AMOUNT . ')')
             ->select(['deposit_total']);
-        $deposit_total = $query->findOne();
 
-        return $deposit_total;
+        return $query->findOne();
     }
         // ...existing code...
 
@@ -222,9 +215,11 @@ class FinancialService
                 'nonDeductible'        => (float) $pledge->getNondeductible(),
                 'nonDeductible_formatted' => CurrencyFormatter::format($pledge->getNondeductible()),
                 'comment'              => $pledge->getComment() ?? '',
+                'problem'              => (bool) $pledge->getProblem(),
             ];
         }
 
+        $header['problem'] = array_any($funds, static fn (array $fund): bool => $fund['problem']);
         $header['total'] = $total;
         $header['total_formatted'] = CurrencyFormatter::format($total);
         $header['funds'] = $funds;

@@ -114,3 +114,46 @@ describe("Person editor Number custom field", () => {
         stored().should("eq", "7");
     });
 });
+
+describe("Person editor partial save", () => {
+    const personIds = [];
+
+    after(() => cy.cleanupPeople(personIds));
+
+    it("tells staff which custom field changes still need attention after saving the person", () => {
+        cy.makePrivateAdminAPICall(
+            "POST",
+            "/api/persons",
+            {
+                person: { firstName: "Riley", lastName: "PartialSave" },
+                customFields: { c3: "Bachelor", c7: "Previous note" },
+            },
+            201,
+        ).then(({ body }) => {
+            const personId = body.person.id;
+            personIds.push(personId);
+            const editorPath = `/people/person/${personId}/edit`;
+
+            cy.setupPersonaSession("church-admin");
+            cy.visit(editorPath);
+            cy.get("#FirstName").clear().type("Jordan");
+            cy.get("#c3").clear().type("Master");
+            // Four-byte characters fit the control's character limit but exceed the TEXT column's byte limit.
+            cy.get("#c7").invoke("val", "🌍".repeat(16_384));
+            cy.get('button[name="PersonSubmit"]').click();
+
+            cy.contains(".toast", "The person record was saved. Your changes to these custom fields still need to be saved (Highest Degree Received, Pastoral Care Notes).")
+                .should("be.visible");
+            cy.location("pathname").should("include", editorPath);
+            cy.get("#FirstName").should("have.value", "Jordan");
+            cy.get("#c3").should("have.value", "Bachelor");
+            cy.get("#c7").should("have.value", "Previous note");
+            cy.request(`/api/person/${personId}`).then(({ body: person }) => {
+                expect(person.FirstName).to.eq("Jordan");
+                const values = Cypress._.keyBy(person.singlePersonCustom, "id");
+                expect(values.c3.value).to.eq("Bachelor");
+                expect(values.c7.value).to.eq("Previous note");
+            });
+        });
+    });
+});

@@ -11,7 +11,6 @@ use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Service\FundRaiserService;
 use ChurchCRM\Utils\InputUtils;
-use ChurchCRM\Utils\MiscUtils;
 use ChurchCRM\view\PageHeader;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;

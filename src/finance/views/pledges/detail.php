@@ -3,6 +3,8 @@
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\Service\FinancialService;
+use ChurchCRM\Service\PledgeWriter;
+use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -24,6 +26,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
  *     depositId:       int|null,
  *     pledgeOrPayment: string ('Pledge'|'Payment'),
  *     schedule:        string|null,
+ *     problem:         bool (a fund row is flagged as a problem),
  *     total:           float,
  *     funds:           array of {fundId, fundName, amount, nonDeductible, comment}
  *   }
@@ -54,6 +57,23 @@ if ($isGiftInKind) {
 ?>
 
 <div class="container-xl">
+
+    <?php if (!$isPledge && $pledge['problem']): ?>
+    <div class="alert alert-warning" role="alert" id="paymentProblemAlert">
+        <div class="d-flex align-items-start">
+            <div class="me-3">
+                <i class="fa-solid fa-triangle-exclamation fa-2x"></i>
+            </div>
+            <div class="flex-grow-1">
+                <h4 class="alert-heading mb-2"><?= gettext('Flagged as a problem.') ?></h4>
+                <p class="mb-3"><?= gettext('This payment is left off every giving statement, the statement CSV and the Member Portal. Clear the flag once you have checked the payment.') ?></p>
+                <button type="button" class="btn btn-warning" id="clearProblemBtn">
+                    <i class="fa-solid fa-flag-checkered me-1"></i><?= gettext('Clear problem flag') ?>
+                </button>
+            </div>
+        </div>
+    </div>
+    <?php endif; ?>
 
     <!-- Header Card -->
     <div class="card mb-3">
@@ -268,7 +288,7 @@ if ($isGiftInKind) {
 
 </div>
 
-<script nonce="<?= SystemURLs::getCSPNonce() ?>">window.CRM.pledgeDetail = <?= InputUtils::jsonEncodeForScript(['isPledge' => $isPledge]) ?>;</script>
+<script nonce="<?= SystemURLs::getCSPNonce() ?>">window.CRM.pledgeDetail = <?= InputUtils::jsonEncodeForScript(['isPledge' => $isPledge, 'groupKey' => $pledge['groupKey'], 'csrfToken' => CSRFUtils::generateToken(), 'maxNoteLength' => PledgeWriter::MAX_PROBLEM_NOTE]) ?>;</script>
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/finance-pledge-detail.min.js') ?>" nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
 
 <?php require SystemURLs::getDocumentRoot() . '/Include/Footer.php'; ?>

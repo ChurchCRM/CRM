@@ -127,11 +127,8 @@ class PublicCalendarMiddleware implements MiddlewareInterface
             return true;
         }
         $accept = strtolower($request->getHeaderLine('Accept'));
-        if ($accept !== '' && str_contains($accept, 'application/json') && !str_contains($accept, 'text/html')) {
-            return true;
-        }
 
-        return false;
+        return $accept !== '' && str_contains($accept, 'application/json') && !str_contains($accept, 'text/html');
     }
 
     /**
