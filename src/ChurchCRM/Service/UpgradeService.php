@@ -10,6 +10,7 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\UserPasskeyQuery;
 use ChurchCRM\model\ChurchCRM\Version;
 use ChurchCRM\Utils\SchemaRebuildLock;
 use ChurchCRM\Utils\SQLUtils;
@@ -264,12 +265,19 @@ class UpgradeService
      */
     public static function ensureStaffPasskeyTable(): void
     {
-        $connection = Propel::getConnection();
-        $found = $connection->query("SHOW TABLES LIKE 'user_passkey_upk'")->fetch();
-        if ($found !== false) {
+        $script = SystemURLs::getDocumentRoot() . '/mysql/upgrade/7.10.0-staff-passkeys.sql';
+        // Synthetic upgrade tests use a temporary document root and an older version.
+        if (!is_file($script)) {
             return;
         }
-        SQLUtils::sqlImport(SystemURLs::getDocumentRoot() . '/mysql/upgrade/7.10.0-staff-passkeys.sql', $connection);
+        try {
+            UserPasskeyQuery::create()->limit(1)->findOne();
+        } catch (\Throwable $e) {
+            if (!str_contains($e->getMessage(), 'user_passkey_upk')) {
+                throw $e;
+            }
+            SQLUtils::sqlImport($script, Propel::getConnection());
+        }
     }
 
     /**

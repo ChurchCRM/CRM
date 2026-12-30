@@ -29,7 +29,9 @@ try {
     SQLUtils::sqlImport(APP_ROOT . '/mysql/install/Install.sql', $db);
     $db->exec('DROP TABLE user_passkey_upk');
     $db->prepare('INSERT INTO version_ver (ver_version, ver_update_start, ver_update_end) VALUES (?, NOW(), NOW())')->execute([VersionUtils::getInstalledVersion()]);
-    Assert::same([], $db->query("SHOW TABLES LIKE 'user_passkey_upk'")->fetchAll());
+    $table = $db->prepare('SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?');
+    $table->execute(['user_passkey_upk']);
+    Assert::same(0, (int) $table->fetchColumn());
 
     $container = Propel::getServiceContainer();
     $container->closeConnections();
@@ -45,7 +47,8 @@ try {
     VersionUtils::resetCache();
 
     Assert::true(UpgradeService::upgradeDatabaseVersion(false));
-    Assert::same(['user_passkey_upk'], $db->query("SHOW TABLES LIKE 'user_passkey_upk'")->fetchAll(PDO::FETCH_COLUMN));
+    $table->execute(['user_passkey_upk']);
+    Assert::same(1, (int) $table->fetchColumn());
 
     $account = UserQuery::create()->findPk(1);
     $account->setNeedPasswordChange(false)->save();
