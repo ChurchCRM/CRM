@@ -6,7 +6,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Exceptions\CreateRefusedException;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
-use ChurchCRM\model\ChurchCRM\Group;
+use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOption;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\UserQuery;
@@ -57,14 +57,10 @@ try {
         $opt->save();
     }
 
-    $class = new Group();
-    $class->setName('Locked Class');
-    $class->setType(4);
-    $class->setRoleListId($roleListId);
-    $class->setDefaultRole(2);
-    $class->setActive(true);
-    $class->save();
-    $groupId = (int) $class->getId();
+    $db->exec("INSERT INTO group_grp (grp_Type, grp_RoleListID, grp_DefaultRole, grp_Name, grp_active) VALUES (4, 900, 2, 'Locked Class', 1)");
+    $groupId = (int) $db->lastInsertId();
+    $class = GroupQuery::create()->findPk($groupId);
+    Assert::notNull($class);
 
     $ministry = (new VolunteerMinistryService())->create(['name' => 'Youth Ministry', 'sundaySchool' => true]);
     (new VolunteerTeamService())->create((int) $ministry->getId(), [
