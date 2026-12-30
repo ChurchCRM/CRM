@@ -289,7 +289,8 @@ function renderRoles(Response $response, string $error = ''): Response
     $actor = AuthenticationManager::getCurrentUser();
     $holders = array_count_values(array_merge([], ...array_values($roleService->rolesByUser())));
     $ownerService = new OwnerService();
-    $customRoles = $disabledRoles = [];
+    $customRoles = [];
+    $disabledRoles = [];
     $builtinRoles = [UserRoleService::ownerRole() + [
         'key' => 'owner',
         'custom' => false,

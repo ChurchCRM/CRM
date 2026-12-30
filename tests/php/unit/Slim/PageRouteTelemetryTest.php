@@ -7,7 +7,6 @@ namespace ChurchCRM\Service;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use Slim\Factory\AppFactory;
-use Slim\Psr7\Factory\ServerRequestFactory;
 use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';

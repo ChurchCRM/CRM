@@ -84,6 +84,20 @@ $paymentDefaultsScope = session_id() !== ''
         </div>
     </div>
 
+    <?php if (!$isPledge && $isEdit && !empty($pledge['problem'])): ?>
+    <div class="alert alert-warning" role="alert" id="paymentProblemAlert">
+        <div class="d-flex align-items-start">
+            <div class="me-3">
+                <i class="fa-solid fa-triangle-exclamation fa-2x"></i>
+            </div>
+            <div class="flex-grow-1">
+                <h4 class="alert-heading mb-2"><?= gettext('Flagged as a problem.') ?></h4>
+                <p class="mb-0"><?= gettext('This payment is left off every giving statement, the statement CSV and the Member Portal. Saving keeps the flag. Clear it on the payment page.') ?></p>
+            </div>
+        </div>
+    </div>
+    <?php endif; ?>
+
     <!-- Main Form Card -->
     <div class="card mb-3">
         <div class="card-header <?= $cardClass ?>">

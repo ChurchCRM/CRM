@@ -85,6 +85,11 @@ export interface PromptOptions {
   value?: string;
   inputType?: "text" | "select" | "textarea" | "number" | "password";
   inputOptions?: { text: string; value: string }[];
+  /** A text or textarea input that must be filled; the dialog stays open until it is. */
+  required?: boolean;
+  maxlength?: number;
+  /** A text input only. */
+  pattern?: string;
   confirmLabel?: string;
   cancelLabel?: string;
 }

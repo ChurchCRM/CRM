@@ -27,7 +27,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <label for="csvFile" class="form-label required"><?= gettext('CSV File') ?></label>
                 <input type="file" class="form-control" id="csvFile" name="csvFile" accept=".csv" required>
                 <div class="form-text">
-                    <?= gettext('The first row names the columns. The ID column, for example member_id, holds each person\'s External Person ID or person ID.') ?>
+                    <?= gettext("The first row names the columns. The ID column, for example member_id, holds each person's External Person ID or person ID.") ?>
                     <?= gettext('Other columns are ignored, and each check-in is recorded at the time of the import.') ?>
                 </div>
             </div>
