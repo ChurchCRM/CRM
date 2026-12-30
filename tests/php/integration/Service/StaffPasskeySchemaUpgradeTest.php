@@ -2,16 +2,13 @@
 
 declare(strict_types=1);
 
-use ChurchCRM\dto\SystemConfig;
-use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Bootstrapper;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Service\PersonSignInService;
 use ChurchCRM\Service\StaffPasskeyService;
-use ChurchCRM\Service\UpgradeService;
 use ChurchCRM\Utils\SQLUtils;
 use ChurchCRM\Utils\VersionUtils;
-use Propel\Runtime\Connection\ConnectionManagerSingle;
 use Propel\Runtime\Propel;
 use Tester\Assert;
 
@@ -20,6 +17,8 @@ require dirname(__DIR__, 2) . '/integration/bootstrap.php';
 $dsn = getenv('UPGRADE_TEST_DSN');
 $user = getenv('UPGRADE_TEST_USER');
 $password = getenv('UPGRADE_TEST_PASSWORD');
+preg_match('/host=([^;]+)/', $dsn, $host);
+preg_match('/port=(\d+)/', $dsn, $port);
 $admin = new PDO($dsn, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
 $schema = 'staff_passkey_schema_' . bin2hex(random_bytes(6));
 
@@ -32,21 +31,11 @@ try {
     $table = $db->prepare('SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?');
     $table->execute(['user_passkey_upk']);
     Assert::same(0, (int) $table->fetchColumn());
+    Assert::same(VersionUtils::getInstalledVersion(), $db->query('SELECT ver_version FROM version_ver ORDER BY ver_ID DESC LIMIT 1')->fetchColumn());
 
-    $container = Propel::getServiceContainer();
-    $container->closeConnections();
-    $container->setAdapterClass('default', 'mysql');
-    $manager = new ConnectionManagerSingle('default');
-    $manager->setConfiguration(['dsn' => $dsn . ';dbname=' . $schema, 'user' => $user, 'password' => $password]);
-    $container->setConnectionManager($manager);
-    $container->setDefaultDatasource('default');
-    Propel::disableInstancePooling();
-    require APP_ROOT . '/ChurchCRM/Config/PropelDatabaseMap.php';
-    SystemURLs::init('', ['http://localhost/'], APP_ROOT);
-    SystemConfig::init();
-    VersionUtils::resetCache();
+    // Startup sees a current database and never enters the upgrade runner.
+    Bootstrapper::init($host[1], $port[1] ?? null, $user, $password, $schema, '', false, ['http://localhost/']);
 
-    Assert::true(UpgradeService::upgradeDatabaseVersion(false));
     $table->execute(['user_passkey_upk']);
     Assert::same(1, (int) $table->fetchColumn());
 
@@ -59,5 +48,6 @@ try {
     $removed = (new PersonSignInService())->disable(PersonQuery::create()->findPk(20), UserQuery::create()->findPk(1), 'schema check');
     Assert::same(0, $removed['passkeysRemoved']);
 } finally {
+    Propel::getServiceContainer()->closeConnections();
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");
 }
