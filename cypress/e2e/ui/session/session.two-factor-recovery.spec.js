@@ -50,17 +50,9 @@ describe("2FA Login Template", () => {
         cy.get("#TwoFACode").should("have.value", "654321");
     });
 
-    it("renders recovery mode without segmented entry when ?recovery is present", () => {
-        cy.visit("session/two-factor?recovery");
-        cy.get(".otp").should("not.exist");
-        cy.get("#TwoFACode")
-            .should("have.attr", "maxlength", "20")
-            .should("have.attr", "placeholder", "xxxxxxxx-xxxxxxxx")
-            .should("not.have.attr", "inputmode", "numeric");
-    });
-
     it("renders recovery mode when ?recovery is present", () => {
         cy.visit("session/two-factor?recovery");
+        cy.get(".otp").should("not.exist");
         cy.get("#TwoFACode")
             .should("have.attr", "maxlength", "20")
             .should("have.attr", "placeholder", "xxxxxxxx-xxxxxxxx")
