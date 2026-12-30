@@ -29,10 +29,28 @@ describe("2FA Login Template", () => {
             .should("have.attr", "maxlength", "6")
             .should("have.attr", "inputmode", "numeric")
             .should("have.attr", "placeholder", "000000");
+        // Segmented (Tabler) OTP entry is layered over the real input.
+        cy.get(".otp").should("exist");
+        cy.get(".otp-slot").should("have.length", 6);
         cy.contains("a", "Use a recovery code instead")
             .should("have.attr", "href")
             .and("include", "/session/two-factor?recovery");
         cy.contains("a", "Use a different account");
+    });
+
+    it("renders segmented OTP entry that stays keyboard and paste friendly", () => {
+        cy.visit("session/two-factor");
+        cy.get("#TwoFACode").type("123456");
+        cy.get("#TwoFACode").should("have.value", "123456");
+    });
+
+    it("renders recovery mode without segmented entry when ?recovery is present", () => {
+        cy.visit("session/two-factor?recovery");
+        cy.get(".otp").should("not.exist");
+        cy.get("#TwoFACode")
+            .should("have.attr", "maxlength", "20")
+            .should("have.attr", "placeholder", "xxxxxxxx-xxxxxxxx")
+            .should("not.have.attr", "inputmode", "numeric");
     });
 
     it("renders recovery mode when ?recovery is present", () => {

@@ -40,7 +40,9 @@ $rootPath = SystemURLs::getRootPath();
           <input type="text" id="TwoFACode" name="TwoFACode" class="form-control" placeholder="xxxxxxxx-xxxxxxxx" maxlength="20" autocomplete="off" required autofocus>
         <?php else : ?>
           <label for="TwoFACode" class="form-label"><?= gettext('Authentication Code') ?></label>
-          <input type="text" id="TwoFACode" name="TwoFACode" class="form-control" placeholder="000000" maxlength="6" inputmode="numeric" autocomplete="one-time-code" required autofocus>
+          <div class="otp otp-connected" data-bs-toggle="otp" data-bs-length="6" data-bs-type="numeric">
+            <input type="text" id="TwoFACode" name="TwoFACode" placeholder="000000" maxlength="6" inputmode="numeric" autocomplete="one-time-code" required autofocus aria-label="<?= gettext('Authentication Code') ?>">
+          </div>
         <?php endif; ?>
       </div>
 
