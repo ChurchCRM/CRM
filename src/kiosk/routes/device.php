@@ -143,8 +143,22 @@ function getAdultFamilyMembers(Person $person): array
             'FirstName'  => $member->getFirstName(),
             'LastName'   => $member->getLastName(),
             'hasPhoto'   => $photo->hasUploadedPhoto(),
-            'isGuardian' => (bool) $member->getIsGuardian(),
+            'isGuardian' => false,
         ];
+    }
+
+    // per_IsGuardian is lazyLoad="true" so historical upgrade scripts do not select it before
+    // 7.10.0-guardian-flag.sql runs; load all eligible adults in one bulk query to avoid N+1.
+    if ($members !== []) {
+        $guardianById = [];
+        $memberIds = array_column($members, 'Id');
+        foreach (PersonQuery::create()->filterById($memberIds)->select(['Id', 'IsGuardian'])->find() as $row) {
+            $guardianById[(int) $row['Id']] = (bool) $row['IsGuardian'];
+        }
+        foreach ($members as &$memberRow) {
+            $memberRow['isGuardian'] = $guardianById[$memberRow['Id']] ?? false;
+        }
+        unset($memberRow);
     }
 
     // Show pre-approved guardians first, then sort alphabetically so the picker is predictable.
