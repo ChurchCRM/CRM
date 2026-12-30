@@ -745,17 +745,24 @@ CREATE TABLE `property_pro` (
   `pro_Prompt` varchar(255) default NULL,
   PRIMARY KEY  (`pro_ID`),
   KEY `property_type_idx` (`pro_prt_ID`)
-) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  AUTO_INCREMENT=4 ;
+) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  AUTO_INCREMENT=11 ;
 
 --
 -- Dumping data for table `property_pro`
 --
 
+-- install-only: #12676
 INSERT INTO `property_pro` (`pro_ID`, `pro_Class`, `pro_prt_ID`, `pro_Name`, `pro_Description`, `pro_Prompt`) VALUES
   (1, 'p', 1, 'Disabled', 'has a disability.', 'What is the nature of the disability?'),
   (2, 'f', 2, 'Single Parent', 'is a single-parent household.', ''),
   (3, 'g', 3, 'Youth', 'is youth-oriented.', ''),
-  (4, 'p', 1, 'Do Not Email', 'does not receive email.', '');
+  (4, 'p', 1, 'Do Not Email', 'does not receive email.', ''),
+  (5, 'p', 1, 'Safeguarding Training Completed', 'has completed safeguarding training.', 'When was the training completed?'),
+  (6, 'p', 1, 'Allergies', 'has allergies.', 'Which allergies?'),
+  (7, 'f', 2, 'Hosts a Home Group', 'hosts a home group.', 'Which group?'),
+  (8, 'f', 2, 'Foster Family', 'is a foster family.', ''),
+  (9, 'f', 2, 'Needs Transportation', 'needs transportation to church.', 'Pickup notes?'),
+  (10, 'f', 2, 'Blended Family', 'is a blended family.', '');
 
 -- --------------------------------------------------------
 
