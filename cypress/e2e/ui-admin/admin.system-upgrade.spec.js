@@ -697,5 +697,32 @@ describe("System Upgrade Page", () => {
             // Release notes content should be rendered
             cy.get("#whatsNewNotes").should("contain", "5.0.3 another fix");
         });
+
+        it("sanitizes markdown release notes and prevents attribute breakout in links", () => {
+            cy.intercept("GET", "**/admin/api/upgrade/preview", {
+                statusCode: 200,
+                body: {
+                    ...previewFixture,
+                    upgradePath: [
+                        {
+                            version: "5.0.1",
+                            type: "patch",
+                            notes: '[Click](https://example.com/a"data-injected="1) ![img](https://example.com/x"onerror="window.__upgradeXss=1)',
+                            changelogUrl: "https://github.com/ChurchCRM/CRM/blob/master/changelog/5.0.1.md",
+                            isNext: true,
+                        },
+                    ],
+                },
+            }).as("previewRequest");
+
+            cy.visit("/admin/system/upgrade");
+            cy.get("#acceptWarnings").click();
+            cy.get("#skipBackup").click();
+
+            cy.wait("@previewRequest", { timeout: 10000 });
+            cy.get("#whatsNewNotes .version-notes-block a").first().should("not.have.attr", "data-injected");
+            cy.get("#whatsNewNotes [onerror]").should("not.exist");
+            cy.window().its("__upgradeXss").should("be.undefined");
+        });
     });
 });
