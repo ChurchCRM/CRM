@@ -295,6 +295,79 @@ final class PledgeWriter
     }
 
     /**
+     * Puts payments that are on no deposit on an open deposit, all or none. Each payment
+     * keeps every other field and gets its own update entry in the finance audit log.
+     *
+     * @param list<string> $groupKeys
+     * @return int the payments added
+     *
+     * @throws \UnexpectedValueException when the list is empty, or names a pledge or an imported payment
+     * @throws \InvalidArgumentException when the deposit or a payment does not exist
+     * @throws \DomainException when the deposit is closed or a payment is already on a deposit
+     */
+    public function addToDeposit(int $depositId, array $groupKeys): int
+    {
+        $groupKeys = array_values(array_unique(array_map(strval(...), $groupKeys)));
+        sort($groupKeys);
+        if ($groupKeys === [] || in_array('', $groupKeys, true)) {
+            throw new \UnexpectedValueException(gettext('Choose at least one payment.'));
+        }
+        $con = $this->connection();
+
+        return TransactionConflict::retry($con, function () use ($depositId, $groupKeys, $con): int {
+            FinanceAuditService::lockActor($this->actorPersonId, $con);
+            $deposit = DepositQuery::create()->filterById($depositId)->lockForShare()->select(['Id', 'Closed'])->findOne($con);
+            if ($deposit === null) {
+                throw new \InvalidArgumentException(gettext('Deposit not found'));
+            }
+            if ((bool) $deposit['Closed']) {
+                throw new \DomainException(gettext('Cannot add a payment to a closed deposit'));
+            }
+
+            $byKey = [];
+            foreach (PledgeQuery::create()->filterByGroupKey($groupKeys)->orderById()->lockForUpdate()->find($con) as $row) {
+                $byKey[(string) $row->getGroupKey()][] = $row;
+            }
+            foreach ($groupKeys as $groupKey) {
+                $rows = $byKey[$groupKey] ?? [];
+                if ($rows === []) {
+                    throw new \InvalidArgumentException(gettext('Payment not found'));
+                }
+                if (array_any($rows, static fn (Pledge $row): bool => $row->getPledgeOrPayment() !== Pledge::TYPE_PAYMENT)) {
+                    throw new \UnexpectedValueException(gettext('A pledge cannot be added to a deposit.'));
+                }
+                if (array_any($rows, static fn (Pledge $row): bool => $row->getImportBatchId() !== null)) {
+                    throw new \UnexpectedValueException(gettext('Imported payments cannot be added to a deposit.'));
+                }
+                if (array_any($rows, static fn (Pledge $row): bool => (int) $row->getDepId() > 0)) {
+                    throw new \DomainException(gettext('This payment is already on a deposit.'));
+                }
+            }
+
+            foreach ($groupKeys as $groupKey) {
+                $before = array_map(FinanceAuditService::snapshotRow(...), $byKey[$groupKey]);
+                foreach ($byKey[$groupKey] as $row) {
+                    $row->setDepId($depositId)
+                        ->setDateLastEdited(date('Y-m-d'))
+                        ->setEditedBy($this->actorPersonId)
+                        ->save($con);
+                }
+                $this->audit->record(
+                    self::auditAction(Pledge::TYPE_PAYMENT, 'update'),
+                    FinanceAuditService::ENTITY_PLEDGE_GROUP,
+                    $groupKey,
+                    $before,
+                    array_map(FinanceAuditService::snapshotRow(...), $byKey[$groupKey]),
+                    $this->actorPersonId,
+                    $con
+                );
+            }
+
+            return count($groupKeys);
+        });
+    }
+
+    /**
      * Runs the hooks held back while the caller's transaction was open. Call it
      * only after that transaction commits.
      */
