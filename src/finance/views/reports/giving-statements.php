@@ -187,7 +187,12 @@ $chosen = array_map(strval(...), $canadianPage !== null ? $canadianPage['selecti
             <div class="col-12 col-md-4">
                 <div class="text-secondary"><?= gettext('PDF / Email Total') ?></div>
                 <div class="h2 mb-0" id="previewTotal"><?= InputUtils::escapeHTML($summary['total']) ?></div>
-                <?php if (($summary['anonymous']['allocations'] ?? 0) > 0) : ?>
+                <?php if (($summary['giftsInKind']['gifts'] ?? 0) > 0) : ?>
+                <div class="small text-secondary" id="previewGiftsInKind">
+                    <?= InputUtils::escapeHTML(sprintf(ngettext('%1$d gift in kind, valued at %2$s by its giver, is listed without a value and not in the total.', '%1$d gifts in kind, valued at %2$s by their givers, are listed without a value and not in the total.', (int) $summary['giftsInKind']['gifts']), (int) $summary['giftsInKind']['gifts'], $summary['giftsInKind']['estimate'])) ?>
+                </div>
+                <?php endif; ?>
+                <?php if (($summary['anonymous']['allocations'] ?? 0) > 0 || ($summary['giftsInKind']['gifts'] ?? 0) > 0) : ?>
                 <div class="small text-secondary" id="previewCsvReconcile">
                     <?= sprintf(gettext('CSV Total: %s (%d gifts, %d allocations)'), InputUtils::escapeHTML($summary['csvTotal']), (int) $summary['csvGifts'], (int) $summary['csvAllocations']) ?>
                 </div>

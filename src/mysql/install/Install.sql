@@ -672,7 +672,7 @@ CREATE TABLE `pledge_plg` (
   `plg_first_installment` date DEFAULT NULL,
   `plg_last_installment` date DEFAULT NULL,
   `plg_schedule` enum('Weekly', 'Monthly','Quarterly','Once','Other') default NULL,
-  `plg_method` enum('CREDITCARD','CHECK','CASH','BANKDRAFT','TRANSFER') default NULL,
+  `plg_method` enum('CREDITCARD','CHECK','CASH','BANKDRAFT','TRANSFER','NONCASH') default NULL,
   `plg_comment` text,
   `plg_DateLastEdited` date NOT NULL default '2016-01-01',
   `plg_EditedBy` mediumint(9) NOT NULL default '0',
