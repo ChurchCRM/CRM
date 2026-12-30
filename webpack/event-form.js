@@ -391,12 +391,16 @@ function renderAdvancedSection(event, groups) {
             <small class="form-text text-secondary">${t("Lets that ministry's coordinators schedule volunteers for this event — and edit the event itself.")}</small>
           </div>
 
-          <div class="mb-3">
+          ${
+            window.CRM?.eventEditorPage?.canEditOffering === true || Object.hasOwn(event, "OfferingAmount")
+              ? `<div class="mb-3">
             <label class="form-label" for="eventOfferingAmountInput">${t("Offering amount")}</label>
             <input id="eventOfferingAmountInput" type="number" step="0.01" min="0" class="form-control"
               value="${escapeAttribute(event.OfferingAmount ?? "")}" placeholder="0.00">
             <small class="form-text text-secondary">${t("Optional offering collected at this event. Does not create a deposit or payment.")}</small>
-          </div>
+          </div>`
+              : ""
+          }
 
           ${countsMarkup}
         </div>

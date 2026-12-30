@@ -258,8 +258,10 @@ function getEvent(Request $request, Response $response, $args): Response
         $data['MinistryName'] = $ministry?->getName();
     }
 
-    $offeringRaw = EventQuery::create()->filterById($eventId)->select('OfferingAmount')->findOne();
-    $data['OfferingAmount'] = $offeringRaw === null ? null : number_format((float) $offeringRaw, 2, '.', '');
+    if (AuthenticationManager::getCurrentUser()->isFinanceEnabled()) {
+        $offeringRaw = EventQuery::create()->filterById($eventId)->select('OfferingAmount')->findOne();
+        $data['OfferingAmount'] = $offeringRaw === null ? null : number_format((float) $offeringRaw, 2, '.', '');
+    }
 
     $counts = [];
     foreach (EventCountsQuery::create()->filterByEvtcntEventid($eventId)->orderByEvtcntCountid()->find() as $ec) {
@@ -806,9 +808,13 @@ function newEvent(Request $request, Response $response, array $args): Response
     }
 
     $eventService = new EventService();
+    $hasOfferingAmount = array_key_exists('OfferingAmount', $input);
+    if ($hasOfferingAmount && !AuthenticationManager::getCurrentUser()->isFinanceEnabled()) {
+        return SlimUtils::renderErrorJSON($response, gettext('Finance permission required to record offering amounts'), [], 403);
+    }
     try {
         $place = $eventService->placeFields($input);
-        $offeringAmount = array_key_exists('OfferingAmount', $input)
+        $offeringAmount = $hasOfferingAmount
             ? EventService::normalizeOfferingAmount($input['OfferingAmount'])
             : null;
     } catch (\InvalidArgumentException $e) {
@@ -1015,6 +1021,9 @@ function updateEvent(Request $request, Response $response, array $args): Respons
     }
     $eventService = new EventService();
     $hasOfferingAmount = array_key_exists('OfferingAmount', $input);
+    if ($hasOfferingAmount && !AuthenticationManager::getCurrentUser()->isFinanceEnabled()) {
+        return SlimUtils::renderErrorJSON($response, gettext('Finance permission required to record offering amounts'), [], 403);
+    }
     $offeringAmount = null;
     try {
         $place = $eventService->placeFields($input, $Event);

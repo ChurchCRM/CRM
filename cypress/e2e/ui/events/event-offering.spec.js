@@ -18,8 +18,16 @@ describe("Event offering amount (#261)", () => {
     it("enters, displays formatted offering amount, clears it, and rejects negative values", () => {
         cy.setupAdminSession();
 
-        // Create a test event and open the editor
-        api("POST", "/api/events/quick-create", { title }).then(({ body }) => {
+        // Create an isolated test event and open the editor
+        api("POST", "/api/events", {
+            Type: 1,
+            Title: title,
+            Desc: "",
+            Text: "",
+            Start: "2091-06-01 09:00:00",
+            End: "2091-06-01 10:00:00",
+            PinnedCalendars: [],
+        }).then(({ body }) => {
             eventId = Number(body.eventId);
         });
 
