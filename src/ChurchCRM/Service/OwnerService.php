@@ -80,7 +80,7 @@ final class OwnerService
         }
 
         try {
-            if (!SystemConfig::isEmailEnabled() || empty($user->getEmail())) {
+            if (!SystemConfig::isEmailEnabled() || empty($user->getEmail()) || !empty($user->getPerson()?->getDateDeceased())) {
                 return;
             }
 
