@@ -707,7 +707,7 @@ describe("System Upgrade Page", () => {
                         {
                             version: "5.0.1",
                             type: "patch",
-                            notes: '[Click](https://example.com/a"data-injected="1) ![img](https://example.com/x"onerror="window.__upgradeXss=1)',
+                            notes: '[Click](https://example.com/a"data-injected="1) [</a><img src=x onerror=window.__upgradeXss=1>](https://example.com/ok)',
                             changelogUrl: "https://github.com/ChurchCRM/CRM/blob/master/changelog/5.0.1.md",
                             isNext: true,
                         },
@@ -720,7 +720,7 @@ describe("System Upgrade Page", () => {
             cy.get("#skipBackup").click();
 
             cy.wait("@previewRequest", { timeout: 10000 });
-            cy.get("#whatsNewNotes .version-notes-block a").first().should("not.have.attr", "data-injected");
+            cy.contains("#whatsNewNotes .release-notes a", "Click").should("not.have.attr", "data-injected");
             cy.get("#whatsNewNotes [onerror]").should("not.exist");
             cy.window().its("__upgradeXss").should("be.undefined");
         });
