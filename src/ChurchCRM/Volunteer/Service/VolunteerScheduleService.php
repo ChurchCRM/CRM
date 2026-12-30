@@ -1164,8 +1164,24 @@ class VolunteerScheduleService
      */
     public function shiftedWindow(Event $event, ?VolunteerSchedule $schedule): array
     {
-        $start = $this->shift($event->getStart(), $schedule === null ? 0 : (int) $schedule->getStartOffsetMinutes());
-        $end = $this->shift($event->getEnd(), $schedule === null ? 0 : (int) $schedule->getEndOffsetMinutes());
+        $eventStart = $event->getStart();
+        $eventEnd = $event->getEnd();
+        $isAllDay = $eventStart instanceof \DateTimeInterface
+            && $eventEnd instanceof \DateTimeInterface
+            && $eventStart->format('H:i:s') === '00:00:00'
+            && $eventEnd->format('H:i:s') === '00:00:00';
+        if ($isAllDay) {
+            $start = \DateTime::createFromInterface($eventStart);
+            $end = \DateTime::createFromInterface($eventEnd);
+            if ($end <= $start) {
+                $end = (clone $start)->modify('+1 day');
+            }
+            $end->modify('-1 second');
+
+            return ['start' => $start, 'end' => $end];
+        }
+        $start = $this->shift($eventStart, $schedule === null ? 0 : (int) $schedule->getStartOffsetMinutes());
+        $end = $this->shift($eventEnd, $schedule === null ? 0 : (int) $schedule->getEndOffsetMinutes());
 
         // Offsets that cross on a short event would end the shift before it starts.
         if ($start !== null && $end !== null && $end < $start) {
