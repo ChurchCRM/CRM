@@ -67,6 +67,17 @@ describe("User Editor - ORM Migration Tests", () => {
         deleteUser(throwawayPersonId2, 200);
     });
 
+    it("Names the church-wide Sunday School role so admins can tell it from class teachers", () => {
+        openNewUser(throwawayPersonId);
+        cy.get('[data-cy="role-card"][data-role="sunday-school-teacher"]')
+            .should("contain", "Sunday School Coordinator")
+            .and("contain", "coordinates the whole Sunday School program")
+            .and("contain", "every class");
+
+        cy.visit("admin/system/roles/new");
+        cy.get('[data-cy="role-card"][data-role="sunday-school-teacher"]').should("contain", "Sunday School: Manage All Classes");
+    });
+
     it("Should update username via ORM", () => {
         // The username field is independent of access level, so exercising it on
         // the admin user (PersonID 1) is safe — its mode/permissions are untouched.
