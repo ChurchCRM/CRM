@@ -481,7 +481,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             $apiKeyExpired = $hasApiKey && $user->isApiKeyExpired();
             $apiKeyExpiresDate = $user->getApiKeyExpiresAt('Y-m-d');
             $apiKeyExpiresDisplay = $hasApiKey
-                ? ($user->getApiKeyExpiresAt(SystemConfig::getValue('sDateFormat')) ?: gettext('Never'))
+                ? ($user->getApiKeyExpiresAt(SystemConfig::getValue('sDatePickerFormat')) ?: gettext('Never'))
                 : '—';
             $apiKeyLastUsedDisplay = $user->getApiKeyLastUsedAt(SystemConfig::getValue('sDateTimeFormat')) ?: gettext('Never');
             ?>

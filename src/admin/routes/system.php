@@ -959,7 +959,7 @@ function adminViewUserAccount(Request $request, Response $response, array $args)
         ? $user->getApiKeyPrefix() . '…' . ($user->isApiKeyExpired() ? ' (' . gettext('Expired') . ')' : '')
         : gettext('None');
     $apiKeyExpires = $hasApiKey
-        ? ($user->getApiKeyExpiresAt(SystemConfig::getValue('sDateFormat')) ?: gettext('Never'))
+        ? ($user->getApiKeyExpiresAt(SystemConfig::getValue('sDatePickerFormat')) ?: gettext('Never'))
         : '—';
     $apiKeyLastUsed = $user->getApiKeyLastUsedAt(SystemConfig::getValue('sDateTimeFormat')) ?: gettext('Never');
 

@@ -1,5 +1,18 @@
 import { confirmAction } from "./common/confirm-action";
 
+function notifyError(xhr: { responseJSON?: { message?: string } }, fallback: string): void {
+  const msg = xhr?.responseJSON?.message || fallback;
+  const escaped = window.CRM?.escapeHtml?.(msg) ?? msg;
+  window.CRM?.notify?.(escaped, {
+    type: "danger",
+    delay: 5000,
+  });
+}
+
+function getViewUserId(): number | undefined {
+  return (window.CRM as { viewUserId?: number } | undefined)?.viewUserId;
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   const apiKeyInput = document.getElementById("apiKey") as HTMLInputElement | null;
   const expiresAtInput = document.getElementById("apiKeyExpiresAt") as HTMLInputElement | null;
@@ -13,10 +26,14 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   regenBtn.addEventListener("click", () => {
+    const viewUserId = getViewUserId();
+    if (!viewUserId || typeof window.CRM?.APIRequest !== "function") {
+      return;
+    }
     const expiresAt = expiresAtInput?.value?.trim() || null;
     window.CRM.APIRequest({
       method: "POST",
-      path: `user/${window.CRM.viewUserId}/apikey/regen`,
+      path: `user/${viewUserId}/apikey/regen`,
       dataType: "json",
       data: JSON.stringify({ expiresAt }),
     })
@@ -31,29 +48,31 @@ document.addEventListener("DOMContentLoaded", () => {
         if (lastUsedEl) {
           lastUsedEl.textContent = i18next.t("Never");
         }
-        window.CRM.notify(i18next.t("API key regenerated"), {
+        window.CRM?.notify?.(i18next.t("API key regenerated"), {
           type: "success",
           delay: 3000,
         });
       })
       .fail((xhr: { responseJSON?: { message?: string } }) => {
-        const msg = xhr?.responseJSON?.message || i18next.t("Failed to regenerate API key");
-        window.CRM.notify(window.CRM.escapeHtml(msg), {
-          type: "danger",
-          delay: 5000,
-        });
+        notifyError(xhr, i18next.t("Failed to regenerate API key"));
       });
   });
 
   if (revokeBtn) {
     revokeBtn.addEventListener("click", () => {
+      const viewUserId = getViewUserId();
+      if (!viewUserId || typeof window.CRM?.APIRequest !== "function") {
+        return;
+      }
       confirmAction(
         i18next.t("Revoke API Key"),
-        i18next.t("Revoking this API key will immediately stop any integration using it. Your password will not change."),
+        i18next.t(
+          "Revoking this API key will immediately stop any integration using it. Your password will not change.",
+        ),
         () => {
-          window.CRM.APIRequest({
+          window.CRM?.APIRequest?.({
             method: "POST",
-            path: `user/${window.CRM.viewUserId}/apikey/revoke`,
+            path: `user/${viewUserId}/apikey/revoke`,
             dataType: "json",
           })
             .done(() => {
@@ -68,17 +87,13 @@ document.addEventListener("DOMContentLoaded", () => {
               if (lastUsedEl) {
                 lastUsedEl.textContent = i18next.t("Never");
               }
-              window.CRM.notify(i18next.t("API key revoked"), {
+              window.CRM?.notify?.(i18next.t("API key revoked"), {
                 type: "success",
                 delay: 3000,
               });
             })
             .fail((xhr: { responseJSON?: { message?: string } }) => {
-              const msg = xhr?.responseJSON?.message || i18next.t("Failed to revoke API key");
-              window.CRM.notify(window.CRM.escapeHtml(msg), {
-                type: "danger",
-                delay: 5000,
-              });
+              notifyError(xhr, i18next.t("Failed to revoke API key"));
             });
         },
         {
