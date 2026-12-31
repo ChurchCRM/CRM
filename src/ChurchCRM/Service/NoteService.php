@@ -17,7 +17,7 @@ class NoteService
 
     public static function recordRead(Note $note, User $viewer): void
     {
-        if (!$note->isPrivate() || $note->getEnteredBy() === $viewer->getId() || !$viewer->getIsOwner()) {
+        if (!$note->isPrivate() || $note->getEnteredBy() === $viewer->getId()) {
             return;
         }
 

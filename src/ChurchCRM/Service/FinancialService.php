@@ -103,7 +103,8 @@ class FinancialService
         AuthService::requireUserGroupMembership('bFinance');
         $query = PledgeQuery::create()
             ->filterByDepId((int) $id)
-            ->filterByPledgeOrPayment('Payment');
+            ->filterByPledgeOrPayment('Payment')
+            ->filterOutGiftsInKind();
         if ($type) {
             $query->filterByMethod($type);
         }
@@ -317,7 +318,7 @@ class FinancialService
             return;
         }
         $method = $payment->iMethod ?? '';
-        if ($method === 'TRANSFER') {
+        if (in_array($method, ['TRANSFER', Pledge::METHOD_GIFT_IN_KIND], true)) {
             return;
         }
         $checkNumber = trim((string) ($payment->iCheckNo ?? ''));
@@ -711,7 +712,8 @@ class FinancialService
     public function getPaymentsByFundPerDay(?string $fromDate = null, ?string $toDate = null): array
     {
         $query = PledgeQuery::create()
-            ->filterByPledgeOrPayment('Payment');
+            ->filterByPledgeOrPayment('Payment')
+            ->filterOutGiftsInKind();
         // One deposit join, filtered by deposit date — see PledgeQuery::filterByDateRange():
         // opening a second useDepositQuery() (or an innerJoinWithDeposit() first) leaves
         // conditions pointing at a stale alias and the query returns no rows.

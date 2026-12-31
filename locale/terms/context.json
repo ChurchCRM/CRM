@@ -8,11 +8,14 @@
   "%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.": [
     "src/ChurchCRM/Service/GivingStatementService.php:767"
   ],
+  "%1$s Register %2$d": [
+    "src/people/routes/register.php:40"
+  ],
   "%1$s is longer than %2$d characters.": [
     "src/ChurchCRM/Service/LifecycleRegisterService.php:344"
   ],
-  "%1$s Register %2$d": [
-    "src/people/routes/register.php:40"
+  "%1$s → %2$s": [
+    "src/finance/views/expenses/detail.php:111"
   ],
   "A marriage partner must be another person.": [
     "src/ChurchCRM/Service/LifecycleRegisterService.php:316"
@@ -28,6 +31,9 @@
   "Add Entry": [
     "src/people/views/partials/register-card.php:25"
   ],
+  "Add Expense Category": [
+    "src/finance/views/expenses/categories.php:17"
+  ],
   "Add one person step by step": [
     "src/people/routes/person.php:84"
   ],
@@ -40,14 +46,23 @@
   "After the person is created you land on their page, where you can add a photo, an address, notes and properties.": [
     "src/people/views/person-wizard.php:177"
   ],
+  "All Categories": [
+    "src/finance/views/expenses/list.php:26"
+  ],
   "All actions": [
     "src/admin/views/access-history.php:18"
   ],
   "All registers": [
     "src/people/views/register.php:28"
   ],
+  "An expense category with this name already exists.": [
+    "src/ChurchCRM/Service/ExpenseCategoryService.php:66"
+  ],
   "Anonymous, in the CSV, to confirm: %d": [
     "src/finance/views/reports/year-end.php:31"
+  ],
+  "Apply Filters": [
+    "src/finance/views/expenses/list.php:61"
   ],
   "Assigned a role": [
     "src/ChurchCRM/Service/AccessHistoryService.php:21"
@@ -55,11 +70,33 @@
   "Baptisms, marriages, funerals and other milestones recorded on people": [
     "src/people/routes/register.php:47"
   ],
+  "Cancel Expense": [
+    "src/finance/views/expenses/detail.php:74",
+    "src/finance/views/expenses/detail.php:85"
+  ],
   "Changed the Owner": [
     "src/ChurchCRM/Service/AccessHistoryService.php:29"
   ],
+  "Check the highlighted fields.": [
+    "src/ChurchCRM/Exceptions/ExpenseValidationException.php:9"
+  ],
+  "Choose a fund.": [
+    "src/ChurchCRM/Service/ExpenseCategoryService.php:41",
+    "src/ChurchCRM/Service/ExpenseCategoryService.php:52",
+    "src/ChurchCRM/Service/ExpenseService.php:166"
+  ],
+  "Choose a payment method.": [
+    "src/ChurchCRM/Service/ExpenseService.php:226"
+  ],
   "Choose a register type.": [
     "src/ChurchCRM/Service/LifecycleRegisterService.php:293"
+  ],
+  "Choose an active expense category.": [
+    "src/ChurchCRM/Service/ExpenseService.php:163",
+    "src/ChurchCRM/Service/ExpenseService.php:217"
+  ],
+  "Choose an expense category": [
+    "src/finance/views/expenses/editor.php:46"
   ],
   "Choose or name the marriage partner.": [
     "src/ChurchCRM/Service/LifecycleRegisterService.php:320"
@@ -71,9 +108,6 @@
   ],
   "Church Register %d": [
     "src/people/routes/register.php:39"
-  ],
-  "church register entries": [
-    "src/ChurchCRM/Service/PersonDeletionService.php:79"
   ],
   "Church register entries": [
     "src/ChurchCRM/Service/PersonMergeService.php:622"
@@ -87,6 +121,15 @@
   "Created a role": [
     "src/ChurchCRM/Service/AccessHistoryService.php:24"
   ],
+  "Currency: %s. Use a decimal point for cents.": [
+    "src/finance/views/expenses/editor.php:78"
+  ],
+  "Default Fund": [
+    "src/finance/views/expenses/category-form.php:30"
+  ],
+  "Delete this expense category?": [
+    "webpack/finance-expenses.ts:20"
+  ],
   "Deleted a role": [
     "src/ChurchCRM/Service/AccessHistoryService.php:26"
   ],
@@ -97,6 +140,9 @@
     "src/admin/views/access-history.php:25",
     "src/admin/views/access-history.php:44"
   ],
+  "Edit Expense": [
+    "src/finance/routes/expenses.php:142"
+  ],
   "Edit the member roles of groups": [
     "src/ChurchCRM/Authorization/PermissionRegistry.php:94"
   ],
@@ -106,12 +152,71 @@
   "Enabled a role": [
     "src/ChurchCRM/Service/AccessHistoryService.php:28"
   ],
+  "Enter a cancellation reason of 1 to 255 characters.": [
+    "src/ChurchCRM/Service/ExpenseService.php:154"
+  ],
+  "Enter a category name of 1 to 50 characters.": [
+    "src/ChurchCRM/Service/ExpenseCategoryService.php:35"
+  ],
+  "Enter a description of up to 255 characters.": [
+    "src/ChurchCRM/Service/ExpenseService.php:223"
+  ],
+  "Enter a payee of 1 to 100 characters.": [
+    "src/ChurchCRM/Service/ExpenseService.php:208"
+  ],
+  "Enter a reference of up to 100 characters.": [
+    "src/ChurchCRM/Service/ExpenseService.php:229"
+  ],
+  "Enter a valid date.": [
+    "src/ChurchCRM/Service/ExpenseService.php:211"
+  ],
+  "Enter a whole number for the display order.": [
+    "src/ChurchCRM/Service/ExpenseCategoryService.php:38"
+  ],
+  "Enter an amount from 0.01 to 99,999,999.99 with up to two decimal places.": [
+    "src/ChurchCRM/Service/ExpenseService.php:214"
+  ],
   "Enter the date of the entry.": [
     "src/ChurchCRM/Service/LifecycleRegisterService.php:298"
   ],
   "Entry number": [
     "src/ChurchCRM/Service/LifecycleRegisterService.php:469",
     "src/people/views/partials/register-card.php:85"
+  ],
+  "Expense #%s": [
+    "src/finance/routes/expenses.php:103"
+  ],
+  "Expense Categories": [
+    "src/ChurchCRM/Service/DonationFundService.php:195",
+    "src/finance/routes/expenses.php:35",
+    "src/finance/routes/expenses.php:178"
+  ],
+  "Expense Details": [
+    "src/finance/views/expenses/detail.php:63"
+  ],
+  "Expense canceled": [
+    "src/finance/views/expenses/detail.php:53"
+  ],
+  "Expense category not found.": [
+    "src/ChurchCRM/Service/ExpenseCategoryService.php:85"
+  ],
+  "Expense edited": [
+    "src/finance/views/expenses/detail.php:52"
+  ],
+  "Expense not found.": [
+    "src/ChurchCRM/Service/ExpenseService.php:46",
+    "src/ChurchCRM/Service/ExpenseService.php:140"
+  ],
+  "Expense recorded": [
+    "src/finance/views/expenses/detail.php:51"
+  ],
+  "Expenses": [
+    "src/ChurchCRM/Config/Menu/Menu.php:466",
+    "src/ChurchCRM/Service/DonationFundService.php:191",
+    "src/finance/routes/expenses.php:29"
+  ],
+  "Export CSV": [
+    "src/finance/views/expenses/list.php:75"
   ],
   "Funeral": [
     "src/ChurchCRM/model/ChurchCRM/LifecycleType.php:31"
@@ -144,14 +249,14 @@
   "No date of death is recorded for %s. Record it in the person editor; the funeral entry does not set it.": [
     "src/ChurchCRM/Service/LifecycleRegisterService.php:414"
   ],
+  "No expenses match these filters.": [
+    "src/finance/views/expenses/list.php:79"
+  ],
   "No register entries for this year. Record them on each person's profile.": [
     "src/people/views/register.php:82"
   ],
   "No register entries. Record baptisms, marriages, funerals and other milestones here.": [
     "webpack/people/register-card.js:113"
-  ],
-  "no. %s": [
-    "src/ChurchCRM/Service/LifecycleRegisterService.php:281"
   ],
   "Note #%d": [
     "src/ChurchCRM/Service/AccessHistoryService.php:124"
@@ -174,9 +279,6 @@
     "src/people/views/partials/register-card.php:59",
     "src/people/views/partials/register-card.php:64"
   ],
-  "p. %s": [
-    "src/ChurchCRM/Service/LifecycleRegisterService.php:278"
-  ],
   "Page %d": [
     "src/admin/views/access-history.php:75"
   ],
@@ -188,6 +290,11 @@
   "Partner name": [
     "src/people/views/partials/register-card.php:59"
   ],
+  "Payee": [
+    "src/finance/routes/expenses.php:42",
+    "src/finance/views/expenses/detail.php:14",
+    "src/finance/views/expenses/editor.php:13"
+  ],
   "Person affected": [
     "src/admin/views/access-history.php:46"
   ],
@@ -198,6 +305,10 @@
   ],
   "Read a private note": [
     "src/ChurchCRM/Service/AccessHistoryService.php:30"
+  ],
+  "Record Expense": [
+    "src/finance/routes/expenses.php:34",
+    "src/finance/routes/expenses.php:142"
   ],
   "Reference": [
     "src/people/views/register.php:76"
@@ -271,6 +382,9 @@
   "The server did not confirm whether this person was saved.": [
     "webpack/people/person-wizard.ts:406"
   ],
+  "This category has expenses. Set it inactive to keep its history.": [
+    "src/ChurchCRM/Service/ExpenseCategoryService.php:76"
+  ],
   "This custom field can no longer be saved. Reload the page and try again.": [
     "src/ChurchCRM/Service/CustomFieldService.php:150",
     "src/ChurchCRM/Service/CustomFieldService.php:197",
@@ -278,6 +392,12 @@
   ],
   "This entry was already saved. Check it, and edit it if something is wrong.": [
     "src/ChurchCRM/Service/LifecycleRegisterService.php:381"
+  ],
+  "This expense changed. Reload it and try again.": [
+    "src/ChurchCRM/Service/ExpenseService.php:142"
+  ],
+  "This expense has already been canceled.": [
+    "src/ChurchCRM/Service/ExpenseService.php:145"
   ],
   "This site has sample data. Explore the Member Portal as one of these demo members.": [
     "src/Include/themes/default/templates/login/request.html.twig:71"
@@ -287,6 +407,9 @@
   ],
   "To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.": [
     "src/admin/views/setup.php:84"
+  ],
+  "Too many registrations. Please try again in a few minutes.": [
+    "src/api/routes/public/public-register.php:44"
   ],
   "Updated a role": [
     "src/ChurchCRM/Service/AccessHistoryService.php:25"
@@ -308,5 +431,14 @@
     "src/ChurchCRM/Service/LifecycleRegisterService.php:465",
     "src/people/views/partials/register-card.php:67",
     "src/people/views/register.php:74"
+  ],
+  "church register entries": [
+    "src/ChurchCRM/Service/PersonDeletionService.php:79"
+  ],
+  "no. %s": [
+    "src/ChurchCRM/Service/LifecycleRegisterService.php:281"
+  ],
+  "p. %s": [
+    "src/ChurchCRM/Service/LifecycleRegisterService.php:278"
   ]
 }

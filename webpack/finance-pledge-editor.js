@@ -415,6 +415,7 @@ window.CRM.onLocalesReady(() => {
     const tmpl = document.getElementById("fundRowTemplate");
     const clone = tmpl.content.cloneNode(true);
     document.getElementById("fundRows").appendChild(clone);
+    toggleGiftInKind();
     recalcTotal();
   });
 
@@ -438,10 +439,36 @@ window.CRM.onLocalesReady(() => {
   const methodEl = document.getElementById("Method");
   const checkGroup = document.getElementById("checkNumberGroup");
   const checkEl = document.getElementById("CheckNo");
+  // A gift in kind is one item of property: one fund, a required description, and the giver's estimate as the amount.
+  function isGiftInKind() {
+    return methodEl?.value === "NONCASH";
+  }
+
+  function toggleGiftInKind() {
+    const giftInKind = isGiftInKind();
+    document.getElementById("addFundRow")?.classList.toggle("d-none", giftInKind);
+    document.getElementById("allocationCommentRequired")?.classList.toggle("d-none", !giftInKind);
+    // A pledge has no method, and its amount label follows the installment basis instead.
+    if (methodEl) {
+      for (const id of ["allocationAmountLabel", "allocationCommentLabel"]) {
+        const label = document.getElementById(id);
+        if (label) label.textContent = giftInKind ? label.dataset.giftInKind : label.dataset.money;
+      }
+    }
+    document.querySelectorAll(".fund-comment").forEach((input) => {
+      input.required = giftInKind;
+    });
+    document.querySelectorAll(".fund-nondeductible").forEach((input) => {
+      if (giftInKind) input.value = "0.00";
+      input.disabled = giftInKind;
+    });
+  }
+
   function toggleCheckGroup() {
     if (!methodEl || !checkGroup || !checkEl) return;
 
     document.getElementById("transferReferenceGroup")?.classList.toggle("d-none", methodEl.value !== "TRANSFER");
+    toggleGiftInKind();
 
     if (methodEl.value === "CHECK") {
       checkGroup.style.display = "";
@@ -570,6 +597,13 @@ window.CRM.onLocalesReady(() => {
 
     // Build FundSplit array
     const fundRows = document.querySelectorAll(".fund-row");
+    if (method === "NONCASH" && fundRows.length > 1) {
+      window.CRM.notify(window.CRM.escapeHtml(i18next.t("A gift in kind goes to one fund only.")), {
+        type: "danger",
+        delay: 4000,
+      });
+      return null;
+    }
     const fundSplit = [];
     let hasAmount = false;
     let validationError = null;
@@ -595,6 +629,10 @@ window.CRM.onLocalesReady(() => {
       }
       if (nd > amount) {
         validationError = i18next.t("Non-deductible amount can't exceed fund amount");
+        return;
+      }
+      if (method === "NONCASH" && !comment.trim()) {
+        validationError = i18next.t("Describe what was given.");
         return;
       }
       if (amount > 0) hasAmount = true;

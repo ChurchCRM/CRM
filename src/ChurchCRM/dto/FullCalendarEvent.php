@@ -37,18 +37,20 @@ class FullCalendarEvent
         $fce = new self();
 
         $fce->title = $CRMEvent->getTitle();
-        $fce->allDay = $CRMEvent->getEnd() === null;
-        
-        // For all-day events, use date-only format (Y-m-d) to avoid timezone issues
-        // For timed events, use ISO 8601 format (c) which includes time and timezone
+        // Match the event form's church-local midnight convention.
+        $endTime = $CRMEvent->getEnd('H:i');
+        $fce->allDay = $endTime === null || ($CRMEvent->getStart('H:i') === '00:00' && $endTime === '00:00');
+
         if ($fce->allDay) {
             $fce->start = $CRMEvent->getStart('Y-m-d');
-            $fce->end = null; // All-day events don't need an end date in FullCalendar
+            $endDate = $CRMEvent->getEnd('Y-m-d');
+            // FullCalendar defaults to one day. A later end marks the first day outside the event.
+            $fce->end = $endDate !== null && $endDate > $fce->start ? $endDate : null;
         } else {
             $fce->start = $CRMEvent->getStart('c');
             $fce->end = $CRMEvent->getEnd('c');
         }
-        
+
         $fce->id = $CRMEvent->getId();
         $fce->color = '#' . $CRMCalendar->getBackgroundColor();
         $fce->contrastColor = '#' . $CRMCalendar->getForegroundColor();

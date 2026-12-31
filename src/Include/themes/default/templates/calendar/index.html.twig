@@ -147,6 +147,19 @@
     <div class="portal-calendar-subscribe-choices" id="portal-calendar-subscribe-choices"
          role="group" aria-labelledby="portal-calendar-subscribe-title"></div>
 
+    <div class="portal-calendar-subscribe-serving" id="portal-calendar-subscribe-serving"
+         role="group" aria-labelledby="portal-calendar-subscribe-serving-title" hidden>
+        <p class="portal-field-label" id="portal-calendar-subscribe-serving-title">{{ gettext('Your own dates') }}</p>
+        <label class="portal-choice">
+            <input type="checkbox" id="portal-calendar-subscribe-serving-input"
+                   aria-describedby="portal-calendar-subscribe-serving-hint">
+            <span>{{ gettext('My serving') }}</span>
+        </label>
+        <p class="portal-field-hint" id="portal-calendar-subscribe-serving-hint">
+            {{ gettext('The dates you serve or are asked to serve. Anyone you give this calendar address to sees them too.') }}
+        </p>
+    </div>
+
     <div class="portal-calendar-subscribe-result" id="portal-calendar-subscribe-result" hidden>
         {# Only a hash of the feed token is stored, so the address is shown by
            the save that creates it and by a reset, and never again. #}

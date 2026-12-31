@@ -152,6 +152,29 @@ describe("Member Portal calendar", () => {
         cy.get(".portal-calendar-legend").should("contain", CHURCH_CALENDAR_NAME);
     });
 
+    it("Shows a one-day event by date on the home page and calendar", () => {
+        const Title = "Portal all-day camp";
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        const day = tomorrow.toLocaleDateString("sv-SE");
+        createdEventTitles.push(Title);
+        setVisibleCalendars([{ type: "calendar", id: CHURCH_CALENDAR_ID }]);
+        cy.makePrivateAdminAPICall("POST", "/api/events", {
+            Title, Type: 1, Start: day, End: day, PinnedCalendars: [CHURCH_CALENDAR_ID],
+        });
+
+        loginAsMember();
+        cy.contains(".portal-upcoming-item", Title).find("time")
+            .should("have.attr", "datetime", day);
+        cy.contains(".portal-upcoming-item", Title).find("time[data-format='day']")
+            .should("not.contain.text", "12:00");
+
+        cy.visit("/portal/calendar");
+        gotoDay(day);
+        cy.get("#portal-calendar").contains(Title, { timeout: 15000 }).click();
+        cy.get("#portal-calendar-detail-when").should("be.visible").and("not.contain.text", "12:00");
+    });
+
     it("Shows a birthday as a first name and a last initial, with no age", () => {
         setVisibleCalendars([{ type: "system", id: BIRTHDAYS_CALENDAR_ID }]);
         loginAsMember();
@@ -244,6 +267,28 @@ describe("Member Portal calendar", () => {
             cy.get("#portal-calendar-subscribe").click();
             cy.get(`#portal-calendar-subscribe-choices input[value="calendar:${CHURCH_CALENDAR_ID}"]`).should("be.checked");
             cy.get(`#portal-calendar-subscribe-choices input[value="system:${BIRTHDAYS_CALENDAR_ID}"]`).should("not.be.checked");
+        });
+
+        it("Offers My serving unticked, and saves a feed of serving dates alone", () => {
+            setVisibleCalendars([{ type: "calendar", id: CHURCH_CALENDAR_ID }]);
+            loginAsMember();
+
+            cy.visit("/portal/calendar");
+            cy.get("#portal-calendar-subscribe").click();
+            cy.get("#portal-calendar-subscribe-serving").should("be.visible");
+            cy.get("#portal-calendar-subscribe-serving-input").should("not.be.checked").check();
+            cy.get(`#portal-calendar-subscribe-choices input[value="calendar:${CHURCH_CALENDAR_ID}"]`).uncheck();
+            cy.intercept("PUT", "**/api/portal/calendar/subscription").as("saveServing");
+            cy.get("#portal-calendar-subscribe-save").click();
+            cy.wait("@saveServing").its("request.body").should("deep.equal", { calendars: [], serving: true });
+            cy.contains("#portal-calendar-subscribe-notice", "Your calendar subscription was saved.", { timeout: 10000 }).should("be.visible");
+
+            cy.reload();
+            cy.get("#portal-calendar-subscribe").click();
+            cy.get("#portal-calendar-subscribe-serving-input").should("be.checked").uncheck();
+            cy.get(`#portal-calendar-subscribe-choices input[value="calendar:${CHURCH_CALENDAR_ID}"]`).check();
+            cy.get("#portal-calendar-subscribe-save").click();
+            cy.contains("#portal-calendar-subscribe-notice", "Your calendar subscription was saved.", { timeout: 10000 }).should("be.visible");
         });
 
         it("Does not show a saved address again, and gives a new one on Reset link", () => {

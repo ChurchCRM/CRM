@@ -443,7 +443,7 @@ class AppIntegrityService
                 $rootPath = '';
                 try {
                     $rootPath = SystemURLs::getRootPath();
-                } catch (\Exception $e) {
+                } catch (\Exception) {
                     $rootPath = $GLOBALS['CHURCHCRM_SETUP_ROOT_PATH'] ?? '';
                 }
 

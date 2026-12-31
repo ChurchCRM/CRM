@@ -116,7 +116,7 @@ class Menu
         $peopleMenu->addSubMenu(new MenuItem(gettext('Family Listing'), 'people/family', true, 'fa-people-roof'));
         $peopleMenu->addSubMenu(new MenuItem(gettext('Family Map'), 'people/map', true, 'fa-map'));
         $peopleMenu->addSubMenu(new MenuItem(gettext('Important Dates'), 'people/important-dates', true, 'fa-calendar-day'));
-        $peopleMenu->addSubMenu(new MenuItem(gettext('Church Register'), 'people/register', AuthenticationManager::getCurrentUser()->isEditRecordsEnabled(), 'fa-book-bible'));
+        $peopleMenu->addSubMenu(new MenuItem(gettext('Church Register'), 'people/register', AuthenticationManager::getCurrentUser()->canReadChurchRegister(), 'fa-book-bible'));
         $selfRegisterItem = new MenuItem(gettext('Self Registrations'), 'people/self-register', true, 'fa-user-clock');
         // Count loads from the API after page load in Footer.js so the menu adds no query.
         $selfRegisterItem->addCounter(new MenuCounter('selfRegisterPending', 'bg-warning text-dark d-none', 0, gettext('Pending review')));
@@ -462,6 +462,8 @@ class Menu
 
         $depositsMenu->addSubMenu(new MenuItem(gettext('Dashboard'), 'finance/', $isFinanceEnabled, 'fa-gauge'));
         $depositsMenu->addSubMenu(new MenuItem(gettext('View All Deposits'), 'finance/deposit/search', $isFinanceEnabled, 'fa-list'));
+        $depositsMenu->addSubMenu(new MenuItem(gettext('Undeposited Payments'), 'finance/payment/undeposited', $isFinanceEnabled, 'fa-circle-question'));
+        $depositsMenu->addSubMenu(new MenuItem(gettext('Expenses'), 'finance/expenses', $isFinanceEnabled, 'fa-receipt'));
         $depositsMenu->addSubMenu(new MenuItem(gettext('Pledge Dashboard'), 'finance/pledge/dashboard', $isFinanceEnabled, 'fa-handshake'));
         $depositsMenu->addSubMenu(new MenuItem(gettext('Financial Reports'), 'finance/reports', $isFinanceEnabled, 'fa-file-invoice-dollar'));
         $depositsMenu->addSubMenu(new MenuItem(gettext('Year-End Giving'), 'finance/reports/year-end', $isFinanceEnabled, 'fa-calendar-check'));

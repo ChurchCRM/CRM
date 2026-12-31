@@ -89,6 +89,32 @@ try {
     Assert::same([], $printed([]));
     Assert::same([], $printed(['classification' => false]));
     Assert::same(['Classification: Member', 'Classification: Regular Attender'], $printed(['classification' => true]));
+
+    // Member flag (#4615): defaults to " *", configurable, blank hides it.
+    $names = static function (array $extra = []): array {
+        $result = [];
+        foreach ((new DirectoryReportService())->entries(['cartIds' => [41, 42, 43], 'show' => ['address' => true]] + $extra) as $entry) {
+            $result[] = $entry['name'];
+            foreach ($entry['lines'] as $line) {
+                $result[] = $line['text'];
+            }
+        }
+
+        return $result;
+    };
+
+    $defaultNames = $names();
+    Assert::true(in_array('Single, Solo *', $defaultNames, true));
+    Assert::true(in_array('Brianna', $defaultNames, true));
+    Assert::true(in_array('Salvador', $defaultNames, true));
+
+    $customNames = $names(['memberFlag' => ' (M)']);
+    Assert::true(in_array('Single, Solo (M)', $customNames, true));
+    Assert::true(in_array('Brianna', $customNames, true));
+
+    $hiddenNames = $names(['memberFlag' => '']);
+    Assert::true(in_array('Single, Solo', $hiddenNames, true));
+    Assert::true(in_array('Brianna', $hiddenNames, true));
 } finally {
     unset($_SESSION['AuthenticationProvider']);
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");

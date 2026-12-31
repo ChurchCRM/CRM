@@ -295,6 +295,79 @@ final class PledgeWriter
     }
 
     /**
+     * Puts payments that are on no deposit on an open deposit, all or none. Each payment
+     * keeps every other field and gets its own update entry in the finance audit log.
+     *
+     * @param list<string> $groupKeys
+     * @return int the payments added
+     *
+     * @throws \UnexpectedValueException when the list is empty, or names a pledge or an imported payment
+     * @throws \InvalidArgumentException when the deposit or a payment does not exist
+     * @throws \DomainException when the deposit is closed or a payment is already on a deposit
+     */
+    public function addToDeposit(int $depositId, array $groupKeys): int
+    {
+        $groupKeys = array_values(array_unique(array_map(strval(...), $groupKeys)));
+        sort($groupKeys);
+        if ($groupKeys === [] || in_array('', $groupKeys, true)) {
+            throw new \UnexpectedValueException(gettext('Choose at least one payment.'));
+        }
+        $con = $this->connection();
+
+        return TransactionConflict::retry($con, function () use ($depositId, $groupKeys, $con): int {
+            FinanceAuditService::lockActor($this->actorPersonId, $con);
+            $deposit = DepositQuery::create()->filterById($depositId)->lockForShare()->select(['Id', 'Closed'])->findOne($con);
+            if ($deposit === null) {
+                throw new \InvalidArgumentException(gettext('Deposit not found'));
+            }
+            if ((bool) $deposit['Closed']) {
+                throw new \DomainException(gettext('Cannot add a payment to a closed deposit'));
+            }
+
+            $byKey = [];
+            foreach (PledgeQuery::create()->filterByGroupKey($groupKeys)->orderById()->lockForUpdate()->find($con) as $row) {
+                $byKey[(string) $row->getGroupKey()][] = $row;
+            }
+            foreach ($groupKeys as $groupKey) {
+                $rows = $byKey[$groupKey] ?? [];
+                if ($rows === []) {
+                    throw new \InvalidArgumentException(gettext('Payment not found'));
+                }
+                if (array_any($rows, static fn (Pledge $row): bool => $row->getPledgeOrPayment() !== Pledge::TYPE_PAYMENT)) {
+                    throw new \UnexpectedValueException(gettext('A pledge cannot be added to a deposit.'));
+                }
+                if (array_any($rows, static fn (Pledge $row): bool => $row->getImportBatchId() !== null)) {
+                    throw new \UnexpectedValueException(gettext('Imported payments cannot be added to a deposit.'));
+                }
+                if (array_any($rows, static fn (Pledge $row): bool => (int) $row->getDepId() > 0)) {
+                    throw new \DomainException(gettext('This payment is already on a deposit.'));
+                }
+            }
+
+            foreach ($groupKeys as $groupKey) {
+                $before = array_map(FinanceAuditService::snapshotRow(...), $byKey[$groupKey]);
+                foreach ($byKey[$groupKey] as $row) {
+                    $row->setDepId($depositId)
+                        ->setDateLastEdited(date('Y-m-d'))
+                        ->setEditedBy($this->actorPersonId)
+                        ->save($con);
+                }
+                $this->audit->record(
+                    self::auditAction(Pledge::TYPE_PAYMENT, 'update'),
+                    FinanceAuditService::ENTITY_PLEDGE_GROUP,
+                    $groupKey,
+                    $before,
+                    array_map(FinanceAuditService::snapshotRow(...), $byKey[$groupKey]),
+                    $this->actorPersonId,
+                    $con
+                );
+            }
+
+            return count($groupKeys);
+        });
+    }
+
+    /**
      * Runs the hooks held back while the caller's transaction was open. Call it
      * only after that transaction commits.
      */
@@ -418,6 +491,9 @@ final class PledgeWriter
             if ($input->method === 'TRANSFER' && mb_strlen($input->transferReference ?? '') > 255) {
                 throw new \UnexpectedValueException(gettext('Transfer reference must be 255 characters or fewer.'));
             }
+            if ($input->method === Pledge::METHOD_GIFT_IN_KIND) {
+                self::validateGiftInKind($input);
+            }
             if (DateTimeUtils::parseIsoDate($input->date, 1) === '') {
                 throw new \UnexpectedValueException(gettext('Invalid Date'));
             }
@@ -440,6 +516,28 @@ final class PledgeWriter
                     throw new \UnexpectedValueException(gettext('The non-deductible amount must be between 0 and the fund amount.'));
                 }
             }
+        }
+    }
+
+    /**
+     * A gift in kind is one item: a payment to one fund that says what was given, with nothing
+     * given back, since its statement says the church provided no goods or services in return.
+     *
+     * @throws \UnexpectedValueException
+     */
+    private static function validateGiftInKind(PledgeGroupInput $input): void
+    {
+        if ($input->type !== Pledge::TYPE_PAYMENT) {
+            throw new \UnexpectedValueException(gettext('Only a payment can be a gift in kind.'));
+        }
+        if (count($input->funds) !== 1) {
+            throw new \UnexpectedValueException(gettext('A gift in kind goes to one fund only.'));
+        }
+        if (trim($input->funds[0]['comment']) === '') {
+            throw new \UnexpectedValueException(gettext('Describe what was given.'));
+        }
+        if (round($input->funds[0]['nonDeductible'], 2) !== 0.0) {
+            throw new \UnexpectedValueException(gettext('A gift in kind has no non-deductible amount.'));
         }
     }
 
@@ -598,10 +696,10 @@ final class PledgeWriter
             ->setComment($fund['comment'])
             ->setMethod($input->method)
             ->setSchedule($input->schedule)
-            ->setCheckNo($input->method === 'TRANSFER' ? null : $input->checkNo)
+            ->setCheckNo(in_array($input->method, ['TRANSFER', Pledge::METHOD_GIFT_IN_KIND], true) ? null : $input->checkNo)
             ->setTransferReference($input->method === 'TRANSFER' && $input->transferReference !== '' ? $input->transferReference : null)
             ->setScanString($input->scanString)
-            ->setAutId($input->method === 'TRANSFER' ? 0 : ($input->autId ?? 0))
+            ->setAutId(in_array($input->method, ['TRANSFER', Pledge::METHOD_GIFT_IN_KIND], true) ? 0 : ($input->autId ?? 0))
             ->setDepId($input->type === Pledge::TYPE_PLEDGE ? null : $input->depositId)
             ->setInstallmentAmount($input->firstInstallment === null || $fund['installmentAmount'] === null ? null : round($fund['installmentAmount'], 2))
             ->setFirstInstallment($input->firstInstallment)
@@ -688,6 +786,7 @@ final class PledgeWriter
     {
         $prefix = match ($input->method) {
             'TRANSFER'   => 'transfer',
+            Pledge::METHOD_GIFT_IN_KIND => 'inkind',
             'CHECK'      => $input->checkNo ?? 'check',
             'BANKDRAFT'  => $input->autId !== null ? (string) $input->autId : 'draft',
             'CREDITCARD' => $input->autId !== null ? (string) $input->autId : 'credit',
