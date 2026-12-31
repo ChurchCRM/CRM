@@ -751,7 +751,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         try {
             $availableSystem = LocaleService::getAvailableSystemLocales();
             $availableNormalized = array_unique(array_map(
-                static fn (string $l) => preg_replace('/(\.[^.]*)?(@.*)?$/', '', $l),
+                static fn (string $l): ?string => preg_replace('/(\.[^.]*)?(@.*)?$/', '', $l),
                 $availableSystem
             ));
         } catch (\Throwable) {

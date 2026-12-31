@@ -367,7 +367,8 @@ describe("Delegated Ministry Settings", () => {
                     cy.personaAPICall("office-staff", "POST", url, { value }, 403);
                 }
                 cy.personaAPICall("admin-finance-disabled", "POST", LEAD_URL, { value: originalSettings.get(LEAD_URL) }, mode === "both" ? 200 : 403);
-                cy.personaAPICall("church-admin", "GET", LEAD_URL);
+                cy.personaAPICall("church-admin", "GET", LEAD_URL, null, mode === "both" ? 200 : 403);
+                cy.personaAPICall("core-administrator", "GET", LEAD_URL);
             });
 
             it("lets a settings-only login open the menu and save without gaining other admin access", () => {

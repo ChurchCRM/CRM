@@ -123,7 +123,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
     });
 
     // Sunday School Dashboard
-    $group->get('/dashboard', function (Request $request, Response $response) {
+    $group->get('/dashboard', function (Request $request, Response $response): Response {
         $sundaySchoolService = new SundaySchoolService();
 
         try {
@@ -181,7 +181,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
     });
 
     // Sunday School Class View
-    $group->get('/class/{id:[0-9]+}', function (Request $request, Response $response, array $args) {
+    $group->get('/class/{id:[0-9]+}', function (Request $request, Response $response, array $args): Response {
         $sundaySchoolService = new SundaySchoolService();
 
         $iGroupId   = (int) $args['id'];
@@ -214,6 +214,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
                 'pro_Name'   => $propDef->getProName(),
                 'r2p_Value'  => $rec->getPropertyValue(),
                 'pro_Prompt' => (string) $propDef->getProPrompt(),
+                'active'     => $propDef->getProActive(),
                 'prt_Name'   => $propType ? $propType->getPrtName() : '',
                 'pro_prt_ID' => $propDef->getProPrtId(),
             ];
@@ -221,7 +222,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
         }
         usort($rsAssignedRows, fn (array $a, array $b): int => [$a['prt_Name'], $a['pro_Name']] <=> [$b['prt_Name'], $b['pro_Name']]);
 
-        $allGroupPropertyDefs = PropertyQuery::create()->filterByProClass('g')->orderByProName()->find();
+        $allGroupPropertyDefs = PropertyQuery::create()->filterByProClass('g')->filterByProActive(true)->orderByProName()->find();
 
         // Group-specific custom properties (groupprop_master)
         $groupSpecificProps = [];
@@ -338,7 +339,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
     });
 
     // Sunday School Reports
-    $group->get('/reports', function (Request $request, Response $response) {
+    $group->get('/reports', function (Request $request, Response $response): Response {
         $currentUser = AuthenticationManager::getCurrentUser();
 
         $groups = GroupQuery::create()

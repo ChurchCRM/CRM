@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 17:06+0000\n"
+"POT-Creation-Date: 2026-12-31 21:53+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,45 +17,6 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
-
-msgid "%1$s to %2$s"
-msgstr ""
-
-msgid "By Fund"
-msgstr ""
-
-msgid "Difference"
-msgstr ""
-
-msgid "Expense Reports"
-msgstr ""
-
-msgid "Gifts Received"
-msgstr ""
-
-msgid "Gifts received and money spent, by fund and category."
-msgstr ""
-
-msgid "Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date."
-msgstr ""
-
-msgid "Money In and Out"
-msgstr ""
-
-msgid "No gifts or paid expenses in these dates."
-msgstr ""
-
-msgid "Show Dates"
-msgstr ""
-
-msgid "Spent"
-msgstr ""
-
-msgid "Spent by Category"
-msgstr ""
-
-msgid "This is not a bank balance."
-msgstr ""
 
 #, php-format
 msgid "\"%s\" is not a kind of calendar this page knows about."
@@ -270,6 +231,10 @@ msgstr ""
 
 #, php-format
 msgid "%1$s stays a Sunday School class while its teachers are managed in Ministries → %2$s → %3$s. Unlink it from the team first."
+msgstr ""
+
+#, php-format
+msgid "%1$s to %2$s"
 msgstr ""
 
 #, php-format
@@ -3637,6 +3602,9 @@ msgstr ""
 msgid "By"
 msgstr ""
 
+msgid "By Fund"
+msgstr ""
+
 msgid "By default the wizard upgrades to the latest version. You may instead choose a specific version below."
 msgstr ""
 
@@ -3916,6 +3884,9 @@ msgid "Cannot edit a payment in a closed deposit"
 msgstr ""
 
 msgid "Cannot encode the private tax signature."
+msgstr ""
+
+msgid "Cannot manage other groups or events."
 msgstr ""
 
 msgid "Cannot move field in that direction"
@@ -5859,6 +5830,9 @@ msgstr ""
 msgid "Created a role"
 msgstr ""
 
+msgid "Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class."
+msgstr ""
+
 msgid "Creates and manages every group, group properties, and Sunday School."
 msgstr ""
 
@@ -6742,6 +6716,9 @@ msgstr ""
 msgid "Deposit ID"
 msgstr ""
 
+msgid "Deposit IDs"
+msgstr ""
+
 msgid "Deposit Posted Notification"
 msgstr ""
 
@@ -6828,6 +6805,9 @@ msgstr ""
 
 #. Context: countries
 msgid "Diego Garcia"
+msgstr ""
+
+msgid "Difference"
 msgstr ""
 
 msgid "Direction"
@@ -8499,6 +8479,9 @@ msgstr ""
 msgid "Expense Details"
 msgstr ""
 
+msgid "Expense Reports"
+msgstr ""
+
 msgid "Expense canceled"
 msgstr ""
 
@@ -9698,10 +9681,10 @@ msgid ""
 "- All input is validated and sanitized"
 msgstr ""
 
-msgid "For someone who leads a ministry. Manages the teams and schedules of the ministries they coordinate, and no others."
+msgid "For someone who coordinates the whole Sunday School program."
 msgstr ""
 
-msgid "For someone who runs Sunday School classes. Creates and edits classes, manages students and teachers, and takes class attendance. Cannot manage other groups or events."
+msgid "For someone who leads a ministry. Manages the teams and schedules of the ministries they coordinate, and no others."
 msgstr ""
 
 msgid "For the church office. Runs people, families, groups, Sunday School, events, and places, and sends email. Cannot delete people or see giving or notes."
@@ -10173,6 +10156,9 @@ msgstr ""
 msgid "Gifts"
 msgstr ""
 
+msgid "Gifts Received"
+msgstr ""
+
 msgid "Gifts already in ChurchCRM or repeated in the file"
 msgstr ""
 
@@ -10202,6 +10188,12 @@ msgid "Gifts of property"
 msgstr ""
 
 msgid "Gifts on This Receipt"
+msgstr ""
+
+msgid "Gifts received and money spent, by fund and category."
+msgstr ""
+
+msgid "Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date."
 msgstr ""
 
 msgid "Gifts recorded as yours."
@@ -10672,6 +10664,9 @@ msgstr ""
 
 #. Context: countries
 msgid "Guam"
+msgstr ""
+
+msgid "Guardian"
 msgstr ""
 
 msgid "Guardian(s) of"
@@ -13710,6 +13705,9 @@ msgstr ""
 msgid "Money"
 msgstr ""
 
+msgid "Money In and Out"
+msgstr ""
+
 #. Context: countries
 msgid "Mongolia (Монгол)"
 msgstr ""
@@ -14526,6 +14524,9 @@ msgid "No format"
 msgstr ""
 
 msgid "No funds have been added yet. Use the form above to add the first fund."
+msgstr ""
+
+msgid "No gifts or paid expenses in these dates."
 msgstr ""
 
 msgid "No gifts recorded toward this pledge yet."
@@ -17296,6 +17297,9 @@ msgstr ""
 msgid "Postcodes.io only (United Kingdom, no backup)"
 msgstr ""
 
+msgid "Pre-approved guardian (highlighted at kiosk check-out)"
+msgstr ""
+
 msgid "Pre-flight"
 msgstr ""
 
@@ -18959,6 +18963,9 @@ msgstr ""
 msgid "Running Pre-release"
 msgstr ""
 
+msgid "Russia"
+msgstr ""
+
 #. Context: countries
 msgid "Russia (Россия)"
 msgstr ""
@@ -20173,6 +20180,9 @@ msgstr ""
 msgid "Show \"Lost Password\" option on login screen (allows user self-reset)"
 msgstr ""
 
+msgid "Show Dates"
+msgstr ""
+
 msgid "Show Family Head of Household Names"
 msgstr ""
 
@@ -20751,6 +20761,12 @@ msgstr ""
 msgid "Specify the amount basis when editing a recurring pledge."
 msgstr ""
 
+msgid "Spent"
+msgstr ""
+
+msgid "Spent by Category"
+msgstr ""
+
 msgid "Spiritual Birthday"
 msgstr ""
 
@@ -21127,19 +21143,19 @@ msgstr ""
 msgid "Sunday School Classes"
 msgstr ""
 
+msgid "Sunday School Coordinator"
+msgstr ""
+
 msgid "Sunday School Dashboard"
 msgstr ""
 
 msgid "Sunday School Module"
 msgstr ""
 
-msgid "Sunday School Teacher"
-msgstr ""
-
 msgid "Sunday School is disabled"
 msgstr ""
 
-msgid "Sunday School: Manage"
+msgid "Sunday School: Manage All Classes"
 msgstr ""
 
 msgid "Sunday School: {{name}}"
@@ -23383,6 +23399,9 @@ msgid "This is how your church information will appear on reports and directorie
 msgstr ""
 
 msgid "This is my own device. Keep me signed in."
+msgstr ""
+
+msgid "This is not a bank balance."
 msgstr ""
 
 msgid "This is not a valid theme folder name."
