@@ -5,6 +5,7 @@ declare(strict_types=1);
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\CustomFieldUtils;
+use ChurchCRM\Utils\InputUtils;
 use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
@@ -62,3 +63,16 @@ foreach (['100.000.000,00', '-100.000.000,00'] as $tooLarge) {
     Assert::false(CustomFieldUtils::validate(MONEY, $tooLarge, 'c1', $errors));
     Assert::same("Each amount must be between $\u{00A0}-99,999,999.99 and $\u{00A0}99,999,999.99.", $errors['c1'], $tooLarge);
 }
+
+// ISO-8859-1 locales return raw 0xA0 for non-breaking space; normalize to UTF-8 for parsing and JSON config.
+Assert::same('1234.50', storeMoney("\xA0", ',', "1\u{00A0}234,50"));
+
+$GLOBALS['aLocaleInfo'] = ['thousands_sep' => "\xA0", 'mon_thousands_sep' => "\xA0", 'mon_decimal_point' => ',', 'mon_grouping' => [3]];
+$errors = [];
+$intInput = "1\u{00A0}234";
+Assert::true(CustomFieldUtils::validate(8, $intInput, 'c1', $errors));
+Assert::same('1234', $intInput);
+
+$wizardFormats = CustomFieldUtils::wizardFormats();
+Assert::same("\u{00A0}", $wizardFormats['thousandsSeparator']);
+Assert::type('string', InputUtils::jsonEncodeForScript($wizardFormats));
