@@ -53,20 +53,22 @@ require_once __DIR__ . '/../../Include/Header.php';
                 </a>
             </div>
         </div>
+        <div class="table-responsive">
         <table class="table table-hover table-vcenter card-table">
             <thead>
                 <tr>
                     <th><?= gettext('Name') ?></th>
-                    <th><?= gettext('Description') ?></th>
-                    <th><?= gettext('Prompt') ?></th>
+                    <th class="d-none d-md-table-cell"><?= gettext('Description') ?></th>
+                    <th class="d-none d-md-table-cell"><?= gettext('Prompt') ?></th>
+                    <th><?= gettext('Status') ?></th>
                     <th class="text-center w-1"><?= gettext('Count') ?></th>
-                    <th class="text-center w-1"><?= gettext('Actions') ?></th>
+                    <th class="text-center no-export w-1"><?= gettext('Actions') ?></th>
                 </tr>
             </thead>
             <tbody>
             <?php if (empty($groups)): ?>
                 <tr>
-                    <td colspan="5" class="text-center text-body-secondary py-5">
+                    <td colspan="6" class="text-center text-body-secondary py-5">
                         <i class="fa-solid fa-inbox fa-3x mb-3 d-block"></i>
                         <?= gettext('No properties defined yet') ?>
                         <br>
@@ -78,7 +80,7 @@ require_once __DIR__ . '/../../Include/Header.php';
             <?php else: ?>
                 <?php foreach ($groups as $group): ?>
                     <tr class="table-active">
-                        <td colspan="5">
+                        <td colspan="6">
                             <span class="fw-bold text-secondary">
                                 <i class="fa-solid fa-folder-open me-1"></i><?= InputUtils::escapeHTML($group['name']) ?>
                             </span>
@@ -88,8 +90,16 @@ require_once __DIR__ . '/../../Include/Header.php';
                     <?php foreach ($group['properties'] as $prop): ?>
                     <tr>
                         <td><strong><?= InputUtils::escapeHTML($prop['pro_Name']) ?></strong></td>
-                        <td class="text-body-secondary"><?= InputUtils::escapeHTML($prop['pro_Description']) ?></td>
-                        <td class="text-body-secondary"><?= InputUtils::escapeHTML($prop['pro_Prompt']) ?></td>
+                        <td class="d-none d-md-table-cell text-body-secondary"><?= InputUtils::escapeHTML($prop['pro_Description']) ?></td>
+                        <td class="d-none d-md-table-cell text-body-secondary"><?= InputUtils::escapeHTML($prop['pro_Prompt']) ?></td>
+                        <td>
+                            <span class="badge <?= $prop['active'] ? 'bg-success-lt text-success' : 'bg-secondary-lt text-secondary' ?>">
+                                <?= $prop['active'] ? gettext('Active') : gettext('Inactive') ?>
+                            </span>
+                            <?php if ($prop['protected']): ?>
+                                <span class="small text-body-secondary d-block"><?= gettext('In Use') ?></span>
+                            <?php endif; ?>
+                        </td>
                         <td class="text-center property-count">
                             <?php
                             $countHref = match ($sType) {
@@ -106,13 +116,23 @@ require_once __DIR__ . '/../../Include/Header.php';
                         </td>
                         <td class="text-center w-1">
                             <div class="dropdown">
-                                <button class="btn btn-sm btn-ghost-secondary" type="button" data-bs-toggle="dropdown" data-bs-display="static">
+                                <button class="btn btn-sm btn-ghost-secondary" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false" aria-label="<?= gettext('Actions') ?>">
                                     <i class="fa-solid fa-ellipsis-vertical"></i>
                                 </button>
                                 <div class="dropdown-menu dropdown-menu-end">
                                     <a class="dropdown-item" href="<?= $sRootPath ?>/admin/properties/<?= (int) $prop['pro_ID'] ?>/edit">
                                         <i class="fa-solid fa-pencil me-2"></i><?= gettext('Edit') ?>
                                     </a>
+                                    <?php if (!$prop['protected'] || !$prop['active']): ?>
+                                    <form method="post" action="<?= $sRootPath ?>/people/properties/<?= (int) $prop['pro_ID'] ?>/status">
+                                        <input type="hidden" name="csrf_token" value="<?= InputUtils::escapeAttribute($csrfToken) ?>">
+                                        <button type="submit" class="dropdown-item" name="active" value="<?= $prop['active'] ? '0' : '1' ?>">
+                                            <i class="fa-solid <?= $prop['active'] ? 'fa-toggle-off' : 'fa-toggle-on' ?> me-2"></i>
+                                            <?= $prop['active'] ? gettext('Set Inactive') : gettext('Set Active') ?>
+                                        </button>
+                                    </form>
+                                    <?php endif; ?>
+                                    <?php if (!$prop['protected']): ?>
                                     <div class="dropdown-divider"></div>
                                     <button class="dropdown-item text-danger delete-property-btn"
                                         data-property-id="<?= (int) $prop['pro_ID'] ?>"
@@ -120,6 +140,7 @@ require_once __DIR__ . '/../../Include/Header.php';
                                         data-csrf-token="<?= InputUtils::escapeAttribute($csrfToken) ?>">
                                         <i class="fa-solid fa-trash me-2"></i><?= gettext('Delete') ?>
                                     </button>
+                                    <?php endif; ?>
                                 </div>
                             </div>
                         </td>
@@ -129,6 +150,7 @@ require_once __DIR__ . '/../../Include/Header.php';
             <?php endif; ?>
             </tbody>
         </table>
+        </div>
     </div>
 </div>
 

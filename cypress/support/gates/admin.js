@@ -65,7 +65,30 @@ export const ADMIN_GATES = [
         audience: "admin",
         classification: "configuration",
         page: "/people/properties/p",
-        allow: ["church-admin"],
+        allow: ["church-admin", "core-administrator"],
+        deny: except(STAFF, "church-admin"),
+    },
+
+    // People settings (#14933). The seeded core administrator holds the Administrator role.
+    ...[
+        ["people-settings", "/admin/people", { method: "GET", url: "/admin/api/system/config/iPersonNameStyle" }],
+        ["people-settings-important-dates", "/admin/people/important-dates", { method: "GET", url: "/admin/api/important-date-types" }],
+        ["people-settings-family-properties", "/people/properties/f", null],
+    ].map(([id, page, api]) => ({
+        id,
+        audience: "admin",
+        classification: "configuration",
+        page,
+        ...(api ? { api } : {}),
+        allow: ["church-admin", "core-administrator"],
+        deny: except(STAFF, "church-admin"),
+    })),
+    {
+        id: "people-settings-group-properties",
+        audience: "admin",
+        classification: "configuration",
+        page: "/people/properties/g",
+        allow: ["church-admin", "core-administrator"],
         deny: except(STAFF, "church-admin"),
     },
 ];

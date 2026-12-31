@@ -25,6 +25,7 @@ $app->group('/properties', function (RouteCollectorProxy $group): void {
     $group->get('/types/{class:[pfg]}', 'listPropertyTypes')->add(AdminRoleAuthMiddleware::class);
     $group->get('/{type:[pf]}', 'listProperties')->add(PeopleSettingsRoleAuthMiddleware::class);
     $group->get('/{type:g}', 'listProperties')->add(AdminRoleAuthMiddleware::class);
+    $group->post('/{id:[0-9]+}/status', 'setPropertyStatus')->add(new CSRFMiddleware())->add(PeopleSettingsRoleAuthMiddleware::class);
     // Delete action as API
     $group->delete('/types/{id:[0-9]+}', 'deletePropertyType')
         ->add(new CSRFMiddleware('property_type_delete'))
@@ -84,6 +85,7 @@ function listProperties(Request $request, Response $response, array $args): Resp
         $counts[(int) $row['PropertyId']] = (int) $row['RecordCount'];
     }
 
+    $protectedIds = PropertyService::protectedIds();
     $groups = [];
     foreach ($properties as $prop) {
         $prt = $prop->getPropertyType();
@@ -97,6 +99,8 @@ function listProperties(Request $request, Response $response, array $args): Resp
             'pro_Name' => $prop->getProName(),
             'pro_Description' => $prop->getProDescription(),
             'pro_Prompt' => $prop->getProPrompt(),
+            'active' => $prop->getProActive(),
+            'protected' => in_array($prop->getProId(), $protectedIds, true),
             'count' => $counts[$prop->getProId()] ?? 0,
         ];
     }
@@ -169,23 +173,52 @@ function listPropertyTypes(Request $request, Response $response, array $args): R
 /**
  * @param array<string, mixed> $args
  */
+function setPropertyStatus(Request $request, Response $response, array $args): Response
+{
+    $currentUser = AuthenticationManager::getCurrentUser();
+    if (!PeopleSettingsAccess::canManage($currentUser)) {
+        return SlimUtils::renderErrorJSON($response, gettext('Access Denied'), [], 403);
+    }
+
+    $active = ((array) $request->getParsedBody())['active'] ?? null;
+    if (!in_array($active, ['0', '1'], true)) {
+        return $response->withStatus(400);
+    }
+
+    $existing = PropertyQuery::create()->findPk((int) $args['id']);
+    if ($existing === null) {
+        return SlimUtils::renderErrorJSON($response, gettext('Property not found'), [], 404);
+    }
+    // people.settings.manage opens person and family properties only (#14933); group properties stay with administrators.
+    if (!in_array((string) $existing->getProClass(), [PropertyService::CLASS_PERSON, PropertyService::CLASS_FAMILY], true) && !$currentUser->isAdmin()) {
+        return SlimUtils::renderErrorJSON($response, gettext('Access Denied'), [], 403);
+    }
+
+    try {
+        $property = PropertyService::setActive((int) $args['id'], $active === '1');
+    } catch (DomainException $error) {
+        return SlimUtils::renderErrorJSON($response, $error->getMessage(), [], 409);
+    }
+    if ($property === null) {
+        return SlimUtils::renderErrorJSON($response, gettext('Property not found'), [], 404);
+    }
+
+    return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/people/properties/' . $property->getProClass())->withStatus(303);
+}
+
+/**
+ * @param array<string, mixed> $args
+ */
 function deletePropertyType(Request $request, Response $response, array $args): Response
 {
-    AuthenticationManager::redirectHomeIfNotAdmin();
-
-    $id = (int) $args['id'];
-    $pt = PropertyTypeQuery::create()->findPk($id);
-    if ($pt === null) {
+    try {
+        $deleted = PropertyService::deleteType((int) $args['id']);
+    } catch (DomainException $error) {
+        return SlimUtils::renderErrorJSON($response, $error->getMessage(), [], 409);
+    }
+    if (!$deleted) {
         return SlimUtils::renderErrorJSON($response, gettext('Property type not found'), [], 404);
     }
-
-    // Cascade: delete record-property mappings, then properties, then the type (matches legacy)
-    $propertyIds = PropertyQuery::create()->filterByProPrtId($id)->select(['ProId'])->find()->toArray();
-    if (!empty($propertyIds)) {
-        RecordPropertyQuery::create()->filterByPropertyId($propertyIds)->delete();
-    }
-    PropertyQuery::create()->filterByProPrtId($id)->delete();
-    $pt->delete();
 
     return SlimUtils::renderJSON($response, ['success' => true]);
 }

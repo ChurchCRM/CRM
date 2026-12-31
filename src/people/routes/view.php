@@ -297,7 +297,7 @@ $app->get('/view/{personID:[0-9]+}', function (Request $request, Response $respo
 
     // ── Properties (ORM via PropertyService) ─
     $assignedPersonProperties = PropertyService::getAssigned($person);
-    $allPersonProperties      = PropertyService::getAll($person);
+    $allPersonProperties      = PropertyService::getActiveDefinitions($person);
 
     // ── Computed display values ──────────────────────────────────────────────
     $dBirthDate              = $person->getFormattedBirthDate();

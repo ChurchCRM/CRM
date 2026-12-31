@@ -36,6 +36,7 @@ $catalog = [
     ['groups.manage', null, 'ordinary'],
     ['groups.properties.manage', null, 'ordinary'],
     ['sundayschool.manage', null, 'ordinary'],
+    ['sundayschool.events.manage', 'bEnabledEvents', 'ordinary'],
     ['finance.deposits.manage', 'bEnabledFinance', 'sensitive'],
     ['finance.pledges.manage', 'bEnabledFinance', 'sensitive'],
     ['finance.reports.read', 'bEnabledFinance', 'sensitive'],
@@ -69,7 +70,7 @@ foreach ($catalog as [$key, $module, $sensitivity]) {
     Assert::same($key, $definition->key, $key);
     Assert::same($module, $definition->module, $key);
     Assert::same($sensitivity, $definition->sensitivity, $key);
-    Assert::same($key === 'system.backup' ? '7.10.0' : '7.9.0', $definition->since, $key);
+    Assert::same(in_array($key, ['system.backup', 'sundayschool.events.manage'], true) ? '7.10.0' : '7.9.0', $definition->since, $key);
     $keys[] = $key;
 }
 

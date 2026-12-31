@@ -4,12 +4,12 @@ require_once __DIR__ . '/../Include/LoadConfigs.php';
 
 use ChurchCRM\Slim\RouteCache;
 use ChurchCRM\Slim\MvcAppFactory;
-use ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupRoleAuthMiddleware;
+use ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware;
 
 $app = MvcAppFactory::create('/groups', [
     'dashboardUrl' => '/groups/dashboard',
     'dashboardText' => gettext('Back to Groups Dashboard'),
-    'roleMiddleware' => ManageGroupRoleAuthMiddleware::class,
+    'roleMiddleware' => ManageGroupOrSundaySchoolRoleAuthMiddleware::class,
 ]);
 
 // Register routes

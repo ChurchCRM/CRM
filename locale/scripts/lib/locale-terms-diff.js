@@ -98,8 +98,9 @@ function suspicions(term, allTerms) {
     if (/ {2,}/.test(term)) why.push('double space');
     if (!/\p{L}/u.test(term)) why.push('no letters (numbers or punctuation only)');
     if (/<\/?[a-z][^>]*>/i.test(term)) why.push('contains HTML tags');
-    if (/\$[A-Za-z_]|->|::|=>|\(\)|<\?|\bfunction\b|;\s*$/.test(term)
-        || (/^[A-Za-z_][\w.]*$/.test(term) && /[a-z][A-Z]|_|\.\w/.test(term))) {
+    const codeCandidate = term.replace(/%\d+\$[a-z]|%[a-z]|\{\{[^}]*\}\}/g, ' ');
+    if (/\$[A-Za-z_]|->|::|=>|\(\)|<\?|\bfunction\b|;\s*$/.test(codeCandidate)
+        || (/^[A-Za-z_][\w.]*$/.test(codeCandidate) && /[a-z][A-Z]|_|\.\w/.test(codeCandidate))) {
         why.push('looks like code or a variable name');
     }
     if ((term.match(/\{\{/g) || []).length !== (term.match(/\}\}/g) || []).length) why.push('unbalanced {{ }} placeholder');
