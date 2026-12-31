@@ -142,6 +142,22 @@ class User extends BaseUser
         return $this->can('groups.manage');
     }
 
+    public function canManageSundaySchool(): bool
+    {
+        return $this->isManageGroupsEnabled() || $this->can('sundayschool.manage');
+    }
+
+    /** Event and check-in access comes with the Sunday School Coordinator role or a custom role that includes it. */
+    public function canManageSundaySchoolEvents(): bool
+    {
+        return $this->can('sundayschool.events.manage');
+    }
+
+    public function canManageGroup(Group $group): bool
+    {
+        return $this->isManageGroupsEnabled() || ($group->isSundaySchool() && $this->canManageSundaySchool());
+    }
+
     public function isNotesEnabled(): bool
     {
         return $this->can('notes.read');
@@ -209,7 +225,7 @@ class User extends BaseUser
             return true;
         }
 
-        return self::isEventsEnabled() && $this->isVolunteerCoordinatorEnabled();
+        return self::isEventsEnabled() && ($this->isVolunteerCoordinatorEnabled() || $this->canManageSundaySchoolEvents());
     }
 
     /**

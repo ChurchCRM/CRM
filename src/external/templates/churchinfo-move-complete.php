@@ -15,7 +15,7 @@ $rows = [
 ];
 ?>
 <!doctype html>
-<html lang="<?= InputUtils::escapeAttribute(str_replace('_', '-', $locale->getLocale())) ?>" dir="<?= $locale->isRTL() ? 'rtl' : 'ltr' ?>" data-theme-mode="auto">
+<html lang="<?= InputUtils::escapeAttribute($locale->getLanguageTag()) ?>" dir="<?= $locale->isRTL() ? 'rtl' : 'ltr' ?>" data-theme-mode="auto">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

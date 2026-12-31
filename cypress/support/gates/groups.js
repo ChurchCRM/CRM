@@ -3,6 +3,7 @@ const deny = ["finance-only", "finance-no-fundraisers", "office-staff", "notes-o
 
 export const GROUPS_GATES = [
     { id: "groups-app", audience: "standard", classification: "groups", page: "/groups/dashboard", allow, deny },
+    { id: "groups-reports", audience: "standard", classification: "groups", page: "/groups/reports", allow, deny },
     {
         id: "kiosk-api",
         audience: "standard",

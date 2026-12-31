@@ -769,14 +769,14 @@ final class ImportBatchService
         // Sent or failed email history cascades when a person or family is
         // deleted, but queued/sending composer emails are live work and block removal.
         if ($familyIds !== []) {
-            $add('person', gettext('people in these families'), true, static fn () => self::outsideBatch(PersonQuery::create()->filterByFamId($familyIds), $id));
-            $add('gift', gettext('pledges for these families'), true, static fn () => self::outsideBatch($gifts('Pledge')->filterByFamId($familyIds), $id));
-            $add('gift', gettext('payments for these families'), true, static fn () => self::outsideBatch($gifts('Payment')->filterByFamId($familyIds), $id));
+            $add('person', gettext('people in these families'), true, static fn (): ModelCriteria => self::outsideBatch(PersonQuery::create()->filterByFamId($familyIds), $id));
+            $add('gift', gettext('pledges for these families'), true, static fn (): ModelCriteria => self::outsideBatch($gifts('Pledge')->filterByFamId($familyIds), $id));
+            $add('gift', gettext('payments for these families'), true, static fn (): ModelCriteria => self::outsideBatch($gifts('Payment')->filterByFamId($familyIds), $id));
             $add('email', gettext('queued emails for these families'), false, static fn () => EmailLogQuery::create()->filterByFamId($familyIds)->filterByStatus(['queued', 'sending']));
         }
 
         if ($personIds !== []) {
-            $add('membership', gettext('group memberships for these people'), true, static fn () => self::outsideBatch(Person2group2roleP2g2rQuery::create()->filterByPersonId($personIds), $id));
+            $add('membership', gettext('group memberships for these people'), true, static fn (): ModelCriteria => self::outsideBatch(Person2group2roleP2g2rQuery::create()->filterByPersonId($personIds), $id));
             $add(
                 'event',
                 gettext('events that list these people as a contact'),
@@ -787,7 +787,7 @@ final class ImportBatchService
         }
 
         if ($groupIds !== []) {
-            $add('membership', gettext('group memberships in these groups'), true, static fn () => self::outsideBatch(Person2group2roleP2g2rQuery::create()->filterByGroupId($groupIds), $id));
+            $add('membership', gettext('group memberships in these groups'), true, static fn (): ModelCriteria => self::outsideBatch(Person2group2roleP2g2rQuery::create()->filterByGroupId($groupIds), $id));
             $add('audience', gettext('event audiences for these groups'), false, static fn () => EventAudienceQuery::create()->filterByGroupId($groupIds));
             $add('eventType', gettext('event types linked to these groups'), false, static fn () => EventTypeQuery::create()->filterByGroupId($groupIds));
             $add('ministry', gettext('volunteer schedules for these groups'), false, static fn () => VolunteerScheduleQuery::create()->filterByGroupId($groupIds));
@@ -795,12 +795,12 @@ final class ImportBatchService
         }
 
         if ($roleListIds !== []) {
-            $add('group', gettext('groups that use these roles'), true, static fn () => self::outsideBatch(GroupQuery::create()->filterByRoleListId($roleListIds), $id));
+            $add('group', gettext('groups that use these roles'), true, static fn (): ModelCriteria => self::outsideBatch(GroupQuery::create()->filterByRoleListId($roleListIds), $id));
         }
 
         if ($fundIds !== []) {
-            $add('gift', gettext('pledges in these funds'), true, static fn () => self::outsideBatch($gifts('Pledge')->filterByFundId($fundIds), $id));
-            $add('gift', gettext('payments in these funds'), true, static fn () => self::outsideBatch($gifts('Payment')->filterByFundId($fundIds), $id));
+            $add('gift', gettext('pledges in these funds'), true, static fn (): ModelCriteria => self::outsideBatch($gifts('Pledge')->filterByFundId($fundIds), $id));
+            $add('gift', gettext('payments in these funds'), true, static fn (): ModelCriteria => self::outsideBatch($gifts('Payment')->filterByFundId($fundIds), $id));
             $add('fundraiser', gettext('fundraisers that use these funds (%s)'), false, static fn () => FundRaiserQuery::create()->filterByFundId($fundIds));
         }
 

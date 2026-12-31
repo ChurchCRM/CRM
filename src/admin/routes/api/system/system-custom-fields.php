@@ -80,6 +80,7 @@ function getPersonPropertyOptions(Request $request, Response $response, array $a
     try {
         $properties = PropertyQuery::create()
             ->filterByProClass('p')
+            ->filterByProActive(true)
             ->orderByProName()
             ->find();
 

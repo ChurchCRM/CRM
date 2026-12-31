@@ -109,12 +109,6 @@ function catalogTerms(poText) {
     return terms;
 }
 
-/** suspicions()' code test, factored out so the guard can re-run it on a placeholder-free copy. */
-function codeLike(term) {
-    return /\$[A-Za-z_]|->|::|=>|\(\)|<\?|\bfunction\b|;\s*$/.test(term)
-        || (/^[A-Za-z_][\w.]*$/.test(term) && /[a-z][A-Z]|_|\.\w/.test(term));
-}
-
 /**
  * The guard itself. `added`/`removed` come from extractLiterals, `catalog` from catalogTerms
  * at the PR's base. Returns [{ term, why: [...], locations: [...] }] sorted by term.
@@ -126,10 +120,6 @@ function guardTerms({ added, removed, catalog }) {
     const flagged = [];
     for (const term of fresh) {
         const why = suspicions(term, catalogMap);
-        // suspicions() reads "%1$d" as a $variable; positional and simple placeholders are
-        // ordinary gettext, so drop the code flag when nothing code-like remains without them.
-        const codeAt = why.indexOf('looks like code or a variable name');
-        if (codeAt >= 0 && !codeLike(term.replace(/%\d+\$[a-z]|%[a-z]|\{\{[^}]*\}\}/g, ''))) why.splice(codeAt, 1);
         const n = normalize(term);
         if (n) {
             const twin = fresh.find(other => other !== term && normalize(other) === n);
@@ -201,4 +191,4 @@ if (require.main === module) {
     process.exit(flagged.length ? 1 : 0);
 }
 
-module.exports = { extractLiterals, literalsInLine, unescapeLiteral, catalogTerms, guardTerms, renderGuardReport, codeLike, MARKER };
+module.exports = { extractLiterals, literalsInLine, unescapeLiteral, catalogTerms, guardTerms, renderGuardReport, MARKER };

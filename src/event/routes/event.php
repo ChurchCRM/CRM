@@ -14,7 +14,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\PhpRenderer;
 
 // GET /event/cart-to-event — display the cart-to-event assignment page
-$app->get('/cart-to-event', function (Request $request, Response $response) {
+$app->get('/cart-to-event', function (Request $request, Response $response): Response {
     AuthenticationManager::redirectHomeIfFalse(
         AuthenticationManager::getCurrentUser()->isManageGroupsEnabled(),
         'ManageGroups'
