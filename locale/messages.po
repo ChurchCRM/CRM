@@ -4027,6 +4027,9 @@ msgstr ""
 msgid "Change finance settings"
 msgstr ""
 
+msgid "Change ministry settings"
+msgstr ""
+
 msgid "Change matched person for row {{row}}"
 msgstr ""
 
@@ -9660,6 +9663,9 @@ msgid ""
 msgstr ""
 
 msgid "For someone who leads a ministry. Manages the teams and schedules of the ministries they coordinate, and no others."
+msgstr ""
+
+msgid "For someone who leads a ministry. Manages the teams and schedules of their own ministries and changes Ministry Settings."
 msgstr ""
 
 msgid "For someone who runs Sunday School classes. Creates and edits classes, manages students and teachers, and takes class attendance. Cannot manage other groups or events."

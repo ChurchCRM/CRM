@@ -221,6 +221,10 @@ final class AuthorizationService
             return ['legacy-administrator'];
         }
 
+        if ($permission === 'ministries.settings.manage') {
+            return [];
+        }
+
         return $this->switchRoleKeys(
             $user,
             in_array($permission, ['events.create', 'calendars.manage'], true),

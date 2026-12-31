@@ -22,7 +22,7 @@ $app->post('/api/system/config/{configName:sAuthorizationMode}[/]', 'setConfigVa
     ->add(new CSRFMiddleware())
     ->add(AdminRoleAuthMiddleware::class);
 
-// AdminAppRoleAuthMiddleware gates the app, and lets finance settings holders reach their settings.
+// AdminAppRoleAuthMiddleware also allows delegated access to specific setting keys.
 $app->group('/api/system/config/{configName}', function (RouteCollectorProxy $group): void {
     $group->get('', 'getConfigValueByNameAPI');
     $group->post('', 'setConfigValueByNameAPI');
