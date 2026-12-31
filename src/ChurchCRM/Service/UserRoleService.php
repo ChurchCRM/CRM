@@ -939,6 +939,7 @@ final class UserRoleService
             'ministries.manage' => $volunteers,
             'places.manage' => gettext('Places'),
             'system.admin' => $administration,
+            'system.backup' => $administration,
             'roles.assign' => $administration,
         ];
     }
