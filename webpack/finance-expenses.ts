@@ -1,4 +1,5 @@
 import { confirmAction } from "./common/confirm-action";
+import { initPersonSelect } from "./common/person-select";
 import { shrinkToBox } from "./photo-utils";
 
 const category = document.querySelector<HTMLSelectElement>("#expense-categoryId");
@@ -11,6 +12,37 @@ if (category && fund) {
       fund.value = defaultFund;
     }
   });
+}
+
+/** Shows the fields of a bill or of a request, and submits only those. */
+function initRequestSwitch(): void {
+  const isRequest = document.querySelector<HTMLInputElement>("#expense-is-request");
+  const person = document.querySelector<HTMLSelectElement>("#expense-personId");
+  if (!isRequest || !person) return;
+  const picker = initPersonSelect(person);
+
+  const sync = () => {
+    const kind = isRequest.checked ? "request" : "bill";
+    for (const column of document.querySelectorAll<HTMLElement>("[data-expense-kinds]")) {
+      const used = column.dataset.expenseKinds?.split(" ").includes(kind) ?? false;
+      column.classList.toggle("d-none", !used);
+      const control = column.querySelector<HTMLInputElement>("[data-expense-required]");
+      if (!control) continue;
+      control.disabled = !used;
+      control.required = control.dataset.expenseRequired?.split(" ").includes(kind) ?? false;
+      column.querySelector("label")?.classList.toggle("required", control.required);
+    }
+    if (isRequest.checked) picker.enable();
+    else picker.disable();
+  };
+  isRequest.addEventListener("change", sync);
+  sync();
+}
+
+if (typeof window.CRM?.onLocalesReady === "function") {
+  window.CRM.onLocalesReady(initRequestSwitch);
+} else {
+  document.addEventListener("DOMContentLoaded", initRequestSwitch);
 }
 
 for (const button of document.querySelectorAll<HTMLButtonElement>("[data-delete-expense-category]")) {

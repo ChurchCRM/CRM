@@ -441,7 +441,8 @@
       "/mysql/upgrade/7.10.0-lifecycle-register.sql",
       "/mysql/upgrade/7.10.0-gift-in-kind.sql",
       "/mysql/upgrade/7.10.0-expenses.sql",
-      "/mysql/upgrade/7.10.0-expense-receipts.sql"
+      "/mysql/upgrade/7.10.0-expense-receipts.sql",
+      "/mysql/upgrade/7.10.0-expense-requests.sql"
     ],
     "dbVersion": "7.10.0"
   }

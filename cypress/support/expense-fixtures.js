@@ -7,12 +7,13 @@ function expenseQuery(sql, params) {
     });
 }
 
+/** Requests carry their marker in the description: they have no reference until they are paid. */
 export function clearTestExpenses(reference, categoryName = null) {
     return expenseQuery(
-        "DELETE audit FROM finance_audit_faud audit JOIN expense_exp expense ON audit.faud_EntityId = CAST(expense.exp_ID AS CHAR) WHERE audit.faud_EntityType = 'expense' AND expense.exp_Reference = ?",
+        "DELETE audit FROM finance_audit_faud audit JOIN expense_exp expense ON audit.faud_EntityId = CAST(expense.exp_ID AS CHAR) WHERE audit.faud_EntityType = 'expense' AND ? IN (expense.exp_Reference, expense.exp_Description)",
         [reference],
     )
-        .then(() => expenseQuery("DELETE FROM expense_exp WHERE exp_Reference = ?", [reference]))
+        .then(() => expenseQuery("DELETE FROM expense_exp WHERE ? IN (exp_Reference, exp_Description)", [reference]))
         .then(() => categoryName === null ? null : expenseQuery("DELETE FROM expense_category_ecat WHERE ecat_Name = ?", [categoryName]));
 }
 

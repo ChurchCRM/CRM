@@ -19,7 +19,8 @@ $financeBreadcrumbs = fn (string $page): array => PageHeader::breadcrumbs([
 
 $app->get('/finance', function (Request $request, Response $response): Response {
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
-    $recordLinks = AuthenticationManager::getCurrentUser()->isFinanceEnabled();
+    $user = AuthenticationManager::getCurrentUser();
+    $recordLinks = $user->isFinanceEnabled();
 
     return $renderer->render($response, 'finance.php', [
         'sRootPath'    => SystemURLs::getRootPath(),
@@ -40,6 +41,8 @@ $app->get('/finance', function (Request $request, Response $response): Response 
             [gettext('Zero Givers'), '/admin/finance/zero-givers', 'fa-user-check'],
             [gettext('QuickBooks Deposit Ticket Settings'), '/admin/finance/quickbooks', 'fa-receipt'],
             [gettext('Deposits & Payments'), '/admin/finance/options', 'fa-sliders'],
+            // Finance may not lift its own limits: this page is for administrators only.
+            ...($user->isAdmin() ? [[gettext('Expenses'), '/admin/finance/expenses', 'fa-money-bill-transfer']] : []),
         ],
     ]);
 });
@@ -67,6 +70,9 @@ $financeEditors = [
         'bUseDonationEnvelopes' => gettext('Enable use of donation envelopes'),
         'bPersonEnvelopeNumbers' => gettext('Assign envelope numbers to people'),
         'bFinanceShowGivenBy' => gettext('Show Given by in pledge and payment entry'),
+    ]],
+    'expenses' => ['financeExpenses', gettext('Expenses'), 'fa-solid fa-money-bill-transfer', [
+        'bExpenseAllowSelfApproval' => gettext('Allow approving your own request'),
     ]],
 ];
 $textareaKeys = ['sReminder1', 'sReminderNoPledge', 'sReminderNoPayments', 'sZeroGivers', 'sZeroGivers2', 'sZeroGivers3'];

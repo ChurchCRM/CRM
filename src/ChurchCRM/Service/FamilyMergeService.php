@@ -7,6 +7,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Exceptions\FamilyMergeBlockedException;
 use ChurchCRM\model\ChurchCRM\EmailLogQuery;
 use ChurchCRM\model\ChurchCRM\Family;
+use ChurchCRM\model\ChurchCRM\ExpenseQuery;
 use ChurchCRM\model\ChurchCRM\FamilyCustomQuery;
 use ChurchCRM\model\ChurchCRM\FamilyEmailMoveQuery;
 use ChurchCRM\model\ChurchCRM\FamilyImportantDateQuery;
@@ -461,6 +462,7 @@ final class FamilyMergeService
         $kinds = [
             gettext('Members') => count($duplicateMembers),
             gettext('Pledges and payments') => PledgeQuery::create()->filterByFamId($id)->count($con),
+            gettext('Expense requests') => ExpenseQuery::create()->filterByFamId($id)->count($con),
             gettext('Notes') => NoteQuery::create()->filterByFamId($id)->count($con),
             gettext('Important Dates') => FamilyImportantDateQuery::create()->filterByFamilyId($id)->count($con),
             gettext('Properties') => count($this->familyProperties($id, $con)),
@@ -628,6 +630,7 @@ final class FamilyMergeService
             'DateLastEdited' => (new \DateTimeImmutable())->format('Y-m-d'),
             'EditedBy' => $actorId,
         ], $con);
+        ExpenseQuery::create()->filterByFamId($duplicateId)->update(['FamId' => $winnerId], $con);
         NoteQuery::create()->filterByFamId($duplicateId)->update(['FamId' => $winnerId], $con);
         FamilyImportantDateQuery::create()->filterByFamilyId($duplicateId)->update(['FamilyId' => $winnerId], $con);
         // eml_fam_ID cascades on delete: re-pointing keeps the history.
@@ -698,6 +701,9 @@ final class FamilyMergeService
         }
         if (PledgeQuery::create()->filterByFamId($duplicateId)->exists($con)) {
             $left[] = gettext('Pledges and payments');
+        }
+        if (ExpenseQuery::create()->filterByFamId($duplicateId)->exists($con)) {
+            $left[] = gettext('Expense requests');
         }
         if (NoteQuery::create()->filterByFamId($duplicateId)->exists($con)) {
             $left[] = gettext('Notes');
@@ -902,6 +908,7 @@ final class FamilyMergeService
     {
         return in_array($label, [
             gettext('Pledges and payments'),
+            gettext('Expense requests'),
             gettext('Notes'),
             gettext('Email History'),
         ], true);

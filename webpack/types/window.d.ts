@@ -59,6 +59,8 @@ interface TomSelectInstance {
   getValue(): string | string[];
   clear(silent?: boolean): void;
   clearOptions(): void;
+  enable(): void;
+  disable(): void;
   /** Moves keyboard focus into the control (#9709 uses it on `shown.bs.modal`). */
   focus(): void;
   destroy(): void;

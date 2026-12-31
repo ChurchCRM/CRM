@@ -2,15 +2,18 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Exceptions\ExpenseValidationException;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\Expense;
 use ChurchCRM\model\ChurchCRM\ExpenseCategoryQuery;
 use ChurchCRM\model\ChurchCRM\ExpenseQuery;
 use ChurchCRM\model\ChurchCRM\Map\ExpenseTableMap;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 
 final class ExpenseService
@@ -104,9 +107,44 @@ final class ExpenseService
         return ['expenses' => $expenses, 'total' => $total];
     }
 
+    /** @return array{review: int, pay: int} requests waiting for Finance to decide, and to pay */
+    public static function waitingCounts(): array
+    {
+        return [
+            'review' => ExpenseQuery::create()->filterByStatus(ExpenseStatus::FinanceReview->value)->count(),
+            'pay' => ExpenseQuery::create()->filterByStatus(ExpenseStatus::Approved->value)->count(),
+        ];
+    }
+
+    /** @return iterable<Expense> other live expenses with the same amount and date */
+    public function possibleDuplicates(Expense $expense): iterable
+    {
+        return ExpenseQuery::create()
+            ->filterByAmount($expense->getAmount())
+            ->filterByDate($expense->getDate('Y-m-d'))
+            ->filterById($expense->getId(), Criteria::NOT_EQUAL)
+            ->filterByStatus([ExpenseStatus::Declined->value, ExpenseStatus::Cancelled->value], Criteria::NOT_IN)
+            ->orderById()
+            ->limit(5)
+            ->find();
+    }
+
+    public static function isRequest(Expense $expense): bool
+    {
+        return $expense->getPersonId() !== null;
+    }
+
+    /** Nobody decides their own request unless the church allows it. */
+    public static function mayDecide(Expense $expense, int $actorId): bool
+    {
+        return $expense->getPersonId() !== $actorId || SystemConfig::getBooleanValue('bExpenseAllowSelfApproval');
+    }
+
+    /** The expense as its history stores it. How to pay the requester stays out. */
     public static function snapshot(Expense $expense): array
     {
         return [
+            'personId' => $expense->getPersonId(),
             'payee' => $expense->getPayee(),
             'date' => $expense->getDate('Y-m-d'),
             'amount' => $expense->getAmount(),
@@ -120,76 +158,72 @@ final class ExpenseService
         ];
     }
 
+    /**
+     * Records a bill, or a request when the data names a person. With an id, corrects a bill, the
+     * category and fund of a request in review, or a returned request, which is then sent again.
+     */
     public function save(?int $id, array $data, int $actorId, mixed $receipts = null): Expense
     {
-        return $this->write($id, $data, $actorId, false, $receipts);
+        return $this->write($id, $data, $actorId, null, $receipts);
     }
 
-    public function cancel(int $id, array $data, int $actorId): Expense
+    /** @param string $action one of ExpenseStatus::ACTIONS */
+    public function act(int $id, string $action, array $data, int $actorId): Expense
     {
-        return $this->write($id, $data, $actorId, true);
+        if (!in_array($action, ExpenseStatus::ACTIONS, true)) {
+            throw new ExpenseValidationException(['action' => gettext('Invalid request.')]);
+        }
+
+        return $this->write($id, $data, $actorId, $action);
     }
 
-    private function write(?int $id, array $data, int $actorId, bool $cancel, mixed $receipts = null): Expense
+    private function write(?int $id, array $data, int $actorId, ?string $action, mixed $receipts = null): Expense
     {
         $con = Propel::getWriteConnection(ExpenseTableMap::DATABASE_NAME);
-        return $con->transaction(function () use ($id, $data, $actorId, $cancel, $receipts, $con): Expense {
+        return $con->transaction(function () use ($id, $data, $actorId, $action, $receipts, $con): Expense {
+            $newRequest = $id === null && isset($data['personId']);
+            $requesterId = $newRequest ? self::id($data['personId'], 16777215) : null;
+            // The requester is locked with the acting person, in id order, so a deletion of either waits.
+            PersonDeletionService::lockPeople([$actorId, (int) $requesterId], $con);
             FinanceAuditService::lockActor($actorId, $con);
+
             if ($id === null) {
                 $expense = (new Expense())->setCreatedDate(DateTimeUtils::getNowDateTime())->setEnteredBy($actorId);
                 $before = null;
+                $status = null;
             } else {
+                // A copy the caller already read would hide the version another request just committed.
+                ExpenseTableMap::clearInstancePool();
                 $expense = ExpenseQuery::create()->filterById($id)->lockForUpdate()->findOne($con)
                     ?? throw new \OutOfBoundsException(gettext('Expense not found.'));
                 if (self::id($data['version'] ?? null) !== $expense->getVersion()) {
                     throw new \DomainException(gettext('This expense changed. Reload it and try again.'));
                 }
-                if (!ExpenseStatus::from($expense->getStatus())->canCancel()) {
-                    throw new \DomainException(gettext('This expense has already been canceled.'));
+                $status = ExpenseStatus::from($expense->getStatus());
+                if ($receipts !== null && !$status->acceptsReceipts(self::isRequest($expense))) {
+                    throw self::notAllowed($status);
                 }
                 $before = self::snapshot($expense);
                 $expense->setVersion($expense->getVersion() + 1);
             }
 
-            if ($cancel) {
-                $reason = self::text($data['reason'] ?? null);
-                if ($reason === '' || mb_strlen($reason) > 255) {
-                    throw new ExpenseValidationException(['reason' => gettext('Enter a cancellation reason of 1 to 255 characters.')]);
+            $detail = [];
+            if ($action !== null) {
+                $detail = $this->applyAction($expense, $status, $action, $data, $actorId, $con);
+            } elseif ($newRequest || ($status !== null && self::isRequest($expense))) {
+                $action = $status?->next('update', true) === null ? 'submit' : 'update';
+                $this->applyRequestFields($expense, $status, $data, $con);
+                if ($newRequest) {
+                    $this->setRequester($expense, $requesterId, $con);
                 }
-                $expense->setStatus(ExpenseStatus::Cancelled->value);
-                $action = 'expense.cancel';
             } else {
-                $values = self::validateFields($data);
-                $errors = [];
-                $category = ExpenseCategoryQuery::create()->filterById($values['categoryId'])->lockForShare()->findOne($con);
-                if ($category === null || !$category->getActive()) {
-                    $errors['categoryId'] = gettext('Choose an active expense category.');
-                }
-                if (DonationFundQuery::create()->filterById($values['fundId'])->lockForShare()->findOne($con) === null) {
-                    $errors['fundId'] = gettext('Choose a fund.');
-                }
-                if ($errors !== []) {
-                    throw new ExpenseValidationException($errors);
-                }
-                $expense->setPayee($values['payee'])
-                    ->setDate($values['date'])
-                    ->setPaidDate($values['date'])
-                    ->setAmount($values['amount'])
-                    ->setCategoryId($values['categoryId'])
-                    ->setFundId($values['fundId'])
-                    ->setDescription($values['description'])
-                    ->setMethod($values['method'] === '' ? null : $values['method'])
-                    ->setReference($values['reference'] === '' ? null : $values['reference']);
-                $action = $id === null ? 'expense.create' : 'expense.update';
+                $action = $status === null ? 'create' : 'update';
+                $this->applyBillFields($expense, $status, $data, $con);
             }
 
             $expense->save($con);
-            $after = self::snapshot($expense);
-            if ($cancel) {
-                $after['reason'] = $reason;
-            }
             (new FinanceAuditService())->record(
-                $action, FinanceAuditService::ENTITY_EXPENSE, (string) $expense->getId(), $before, $after, $actorId, $con
+                'expense.' . $action, FinanceAuditService::ENTITY_EXPENSE, (string) $expense->getId(), $before, self::snapshot($expense) + $detail, $actorId, $con
             );
             if ($receipts !== null) {
                 (new ExpenseReceiptService())->store($expense, $receipts, $actorId, $con);
@@ -199,7 +233,148 @@ final class ExpenseService
         });
     }
 
-    public static function validateFields(array $data): array
+    /** @return array<string, mixed> what the history adds to the new state */
+    private function applyAction(Expense $expense, ExpenseStatus $status, string $action, array $data, int $actorId, ConnectionInterface $con): array
+    {
+        $request = self::isRequest($expense);
+        $next = $status->next($action, $request) ?? throw self::notAllowed($status);
+        if ($status->next($action, $request, self::mayDecide($expense, $actorId)) === null) {
+            throw new \DomainException(gettext('This is your own request. Someone else in Finance must decide it.'));
+        }
+
+        $expense->setStatus($next->value);
+        if ($action === 'approve') {
+            $fundId = ($data['fundId'] ?? '') === '' ? $expense->getFundId() : self::id($data['fundId'], 127);
+            if ($fundId === null || !self::fundExists($fundId, $con)) {
+                throw new ExpenseValidationException(['fundId' => gettext('Choose a fund.')]);
+            }
+            $expense->setFundId($fundId);
+
+            return $expense->getPersonId() === $actorId ? ['selfApproved' => true] : [];
+        }
+        if ($action === 'pay') {
+            $payment = self::validatePayment($data['payment'] ?? null);
+            $expense->setPaidDate($payment['date'])
+                ->setMethod($payment['method'])
+                ->setReference($payment['reference'] === '' ? null : $payment['reference']);
+
+            return [];
+        }
+
+        $reason = self::text($data['reason'] ?? null);
+        if ($reason === '' || mb_strlen($reason) > 255) {
+            throw new ExpenseValidationException(['reason' => gettext('Enter a reason of 1 to 255 characters.')]);
+        }
+        if ($action === 'unpay') {
+            $expense->setPaidDate(null)->setMethod(null)->setReference(null);
+        }
+
+        return ['reason' => $reason];
+    }
+
+    private function setRequester(Expense $expense, ?int $requesterId, ConnectionInterface $con): void
+    {
+        $person = $requesterId === null ? null : PersonQuery::create()->findPk($requesterId, $con);
+        if ($person === null) {
+            throw new ExpenseValidationException(['personId' => gettext('Choose a person.')]);
+        }
+        $expense->setPersonId($requesterId)
+            ->setFamId((int) $person->getFamId() ?: null)
+            ->setPayee(mb_substr($person->getFullName(), 0, 100));
+    }
+
+    private function applyRequestFields(Expense $expense, ?ExpenseStatus $status, array $data, ConnectionInterface $con): void
+    {
+        if ($status?->next('update', true) !== null) {
+            // Only what Finance decides: the amount and the rest were sent by the requester.
+            $data = ['categoryId' => $data['categoryId'] ?? null, 'fundId' => $data['fundId'] ?? null, 'payTo' => $expense->getPayTo()]
+                + self::snapshot($expense);
+        } elseif ($status !== null && $status->next('submit', true) === null) {
+            throw self::notAllowed($status);
+        }
+        $values = self::validateFields($data, true);
+        $defaultFund = self::requireCategoryAndFund($values, $con);
+        $expense->setStatus(ExpenseStatus::FinanceReview->value)
+            ->setDate($values['date'])
+            ->setAmount($values['amount'])
+            ->setCategoryId($values['categoryId'])
+            ->setFundId($values['fundId'] ?? $defaultFund)
+            ->setDescription($values['description'])
+            ->setPayTo($values['payTo'] === '' ? null : $values['payTo']);
+    }
+
+    private function applyBillFields(Expense $expense, ?ExpenseStatus $status, array $data, ConnectionInterface $con): void
+    {
+        if ($status !== null && $status->next('update', false) === null) {
+            throw self::notAllowed($status);
+        }
+        $values = self::validateFields($data);
+        self::requireCategoryAndFund($values, $con);
+        $expense->setPayee($values['payee'])
+            ->setDate($values['date'])
+            ->setPaidDate($values['date'])
+            ->setAmount($values['amount'])
+            ->setCategoryId($values['categoryId'])
+            ->setFundId($values['fundId'])
+            ->setDescription($values['description'])
+            ->setMethod($values['method'] === '' ? null : $values['method'])
+            ->setReference($values['reference'] === '' ? null : $values['reference']);
+    }
+
+    /** @return ?int the category's default fund */
+    private static function requireCategoryAndFund(array $values, ConnectionInterface $con): ?int
+    {
+        $errors = [];
+        $category = ExpenseCategoryQuery::create()->filterById($values['categoryId'])->lockForShare()->findOne($con);
+        if ($category === null || !$category->getActive()) {
+            $errors['categoryId'] = gettext('Choose an active expense category.');
+        }
+        if ($values['fundId'] !== null && !self::fundExists($values['fundId'], $con)) {
+            $errors['fundId'] = gettext('Choose a fund.');
+        }
+        if ($errors !== []) {
+            throw new ExpenseValidationException($errors);
+        }
+
+        return $category->getFundId();
+    }
+
+    private static function fundExists(int $fundId, ConnectionInterface $con): bool
+    {
+        return DonationFundQuery::create()->filterById($fundId)->lockForShare()->findOne($con) !== null;
+    }
+
+    public static function notAllowed(ExpenseStatus $status): \DomainException
+    {
+        return new \DomainException(sprintf(gettext('This is not possible while the expense status is %s.'), $status->label()));
+    }
+
+    /** @return array{date: string, method: string, reference: string} */
+    public static function validatePayment(mixed $payment): array
+    {
+        $payment = is_array($payment) ? $payment : [];
+        $date = DateTimeUtils::parseIsoDate($payment['date'] ?? null);
+        $method = self::text($payment['method'] ?? null);
+        $reference = self::text($payment['reference'] ?? null);
+        $errors = [];
+        if ($date === '') {
+            $errors['date'] = gettext('Enter a valid date.');
+        }
+        if (!array_key_exists($method, self::methods())) {
+            $errors['method'] = gettext('Choose a payment method.');
+        }
+        if (mb_strlen($reference) > 100) {
+            $errors['reference'] = gettext('Enter a reference of up to 100 characters.');
+        }
+        if ($errors !== []) {
+            throw new ExpenseValidationException($errors);
+        }
+
+        return compact('date', 'method', 'reference');
+    }
+
+    /** @param bool $request a request has no payee, method or reference of its own, and may wait for its fund */
+    public static function validateFields(array $data, bool $request = false): array
     {
         $payee = self::text($data['payee'] ?? null);
         $date = DateTimeUtils::parseIsoDate($data['date'] ?? null);
@@ -207,10 +382,14 @@ final class ExpenseService
         $categoryId = self::id($data['categoryId'] ?? null);
         $fundId = self::id($data['fundId'] ?? null, 127);
         $description = self::text($data['description'] ?? null);
-        $method = self::text($data['method'] ?? null);
-        $reference = self::text($data['reference'] ?? null);
+        $method = $request ? '' : self::text($data['method'] ?? null);
+        $reference = $request ? '' : self::text($data['reference'] ?? null);
+        $payTo = $request ? self::text($data['payTo'] ?? null) : '';
         $errors = [];
-        if ($payee === '' || mb_strlen($payee) > 100) {
+        if ($request && isset($data['personId']) && self::id($data['personId']) === null) {
+            $errors['personId'] = gettext('Choose a person.');
+        }
+        if (!$request && ($payee === '' || mb_strlen($payee) > 100)) {
             $errors['payee'] = gettext('Enter a payee of 1 to 100 characters.');
         }
         if ($date === '') {
@@ -222,8 +401,11 @@ final class ExpenseService
         if ($categoryId === null) {
             $errors['categoryId'] = gettext('Choose an active expense category.');
         }
-        if ($fundId === null) {
+        if ($fundId === null && (!$request || ($data['fundId'] ?? '') !== '')) {
             $errors['fundId'] = gettext('Choose a fund.');
+        }
+        if ($request && $description === '') {
+            $errors['description'] = gettext('Enter what the expense was for.');
         }
         if (mb_strlen($description) > 255) {
             $errors['description'] = gettext('Enter a description of up to 255 characters.');
@@ -234,11 +416,14 @@ final class ExpenseService
         if (mb_strlen($reference) > 100) {
             $errors['reference'] = gettext('Enter a reference of up to 100 characters.');
         }
+        if (mb_strlen($payTo) > 255) {
+            $errors['payTo'] = gettext('Enter how to pay them in up to 255 characters.');
+        }
         if ($errors !== []) {
             throw new ExpenseValidationException($errors);
         }
 
-        return compact('payee', 'date', 'amount', 'categoryId', 'fundId', 'description', 'method', 'reference');
+        return compact('payee', 'date', 'amount', 'categoryId', 'fundId', 'description', 'method', 'reference', 'payTo');
     }
 
     private static function text(mixed $input): string

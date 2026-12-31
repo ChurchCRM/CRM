@@ -2329,11 +2329,16 @@ CREATE TABLE `expense_exp` (
   `exp_Version` int unsigned NOT NULL DEFAULT 1,
   `exp_CreatedDate` datetime NOT NULL,
   `exp_EnteredBy` mediumint(9) unsigned NOT NULL,
+  `exp_per_ID` mediumint(9) unsigned DEFAULT NULL,
+  `exp_fam_ID` mediumint(9) unsigned DEFAULT NULL,
+  `exp_PayTo` varchar(255) DEFAULT NULL,
   PRIMARY KEY (`exp_ID`),
   KEY `expense_status_idx` (`exp_Status`),
   KEY `expense_date_idx` (`exp_Date`),
   KEY `expense_category_idx` (`exp_ecat_ID`),
   KEY `expense_fund_idx` (`exp_fun_ID`),
+  KEY `expense_person_idx` (`exp_per_ID`),
+  KEY `expense_family_idx` (`exp_fam_ID`),
   CONSTRAINT `fk_expense_category` FOREIGN KEY (`exp_ecat_ID`) REFERENCES `expense_category_ecat` (`ecat_ID`) ON DELETE RESTRICT,
   CONSTRAINT `fk_expense_fund` FOREIGN KEY (`exp_fun_ID`) REFERENCES `donationfund_fun` (`fun_ID`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -621,6 +621,7 @@ final class PersonMergeService
             gettext('Event contacts') => $count(EventQuery::create()->filterByPrimaryContactPersonId($id)->_or()->filterBySecondaryContactPersonId($id)),
             gettext('Email History') => $count(EmailLogQuery::create()->filterByPerId($id)),
             gettext('Church register entries') => $count(LifecycleRecordQuery::create()->filterByPersonId($id)->_or()->filterByPartnerPersonId($id)->_or()->filterByOfficiantPersonId($id)),
+            self::expenseRequestsLabel() => $count(ExpenseQuery::create()->filterByPersonId($id)),
             self::financeChangesLabel() => $count(FinanceAuditQuery::create()->filterByActorPerId($id)),
             self::receiptActionsLabel() => CanadianDonationReceiptService::actorCount($id, $con),
             gettext('Properties') => $count(RecordPropertyQuery::create()->filterByRecordId($id)->usePropertyQuery()->filterByProClass('p')->endUse()),
@@ -830,6 +831,7 @@ final class PersonMergeService
         EventQuery::create()->filterByPrimaryContactPersonId($duplicateId)->update(['PrimaryContactPersonId' => $winnerId], $con);
         EventQuery::create()->filterBySecondaryContactPersonId($duplicateId)->update(['SecondaryContactPersonId' => $winnerId], $con);
         EmailLogQuery::create()->filterByPerId($duplicateId)->update(['PerId' => $winnerId], $con);
+        ExpenseQuery::create()->filterByPersonId($duplicateId)->update(['PersonId' => $winnerId], $con);
         DonatedItemQuery::create()->filterByDonorId($duplicateId)->update(['DonorId' => $winnerId], $con);
         DonatedItemQuery::create()->filterByBuyerId($duplicateId)->update(['BuyerId' => $winnerId], $con);
         MultibuyQuery::create()->filterByMbPerId($duplicateId)->update(['MbPerId' => $winnerId], $con);
@@ -1025,6 +1027,12 @@ final class PersonMergeService
         return gettext('Finance changes recorded by the duplicate');
     }
 
+    /** The preview's count of the duplicate's expense requests. Like finance history, it stays out of the merge note. */
+    private static function expenseRequestsLabel(): string
+    {
+        return gettext('Expense requests');
+    }
+
     /** The preview's count of receipt register actions by the duplicate. Like finance history, it stays out of the merge note. */
     private static function receiptActionsLabel(): string
     {
@@ -1036,7 +1044,7 @@ final class PersonMergeService
      */
     private function writeAuditNote(int $winnerId, Person $duplicate, array $moves, ?string $duplicateUserName, bool $loginRemoved, int $actorId, ConnectionInterface $con): void
     {
-        $moves = array_filter($moves, static fn (array $move): bool => !in_array($move['label'], [self::financeChangesLabel(), self::receiptActionsLabel()], true));
+        $moves = array_filter($moves, static fn (array $move): bool => !in_array($move['label'], [self::expenseRequestsLabel(), self::financeChangesLabel(), self::receiptActionsLabel()], true));
         $actor = PersonQuery::create()->findPk($actorId, $con);
         $lines = [sprintf(
             gettext('%1$s merged the duplicate record %2$s (#%3$d) into this person.'),

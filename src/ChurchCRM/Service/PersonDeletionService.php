@@ -5,6 +5,7 @@ namespace ChurchCRM\Service;
 use ChurchCRM\Exceptions\PersonDeletionBlockedException;
 use ChurchCRM\model\ChurchCRM\EventAttendQuery;
 use ChurchCRM\model\ChurchCRM\DonatedItemQuery;
+use ChurchCRM\model\ChurchCRM\ExpenseQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\FinanceAuditQuery;
 use ChurchCRM\model\ChurchCRM\LifecycleRecordQuery;
@@ -64,7 +65,9 @@ final class PersonDeletionService
         $editedFinancialRecords = PledgeQuery::create()->filterByEditedBy($personId)->exists($connection)
             || FinanceAuditQuery::create()->filterByActorPerId($personId)->select(['Id'])->lockForShare()->findOne($connection) !== null
             || CanadianDonationReceiptService::hasActed($personId, $connection);
-        if ($hasFamilyGiving || $editedFinancialRecords) {
+        // Finance may have entered the request, so the requester need not be in the finance history.
+        $requestedExpenses = ExpenseQuery::create()->filterByPersonId($personId)->select(['Id'])->lockForShare()->findOne($connection) !== null;
+        if ($hasFamilyGiving || $editedFinancialRecords || $requestedExpenses) {
             $categories[] = gettext('financial history');
         }
 

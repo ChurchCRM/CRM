@@ -2020,6 +2020,9 @@ msgstr ""
 msgid "All Event Types"
 msgstr ""
 
+msgid "All Expenses"
+msgstr ""
+
 msgid "All Families"
 msgstr ""
 
@@ -2175,6 +2178,9 @@ msgid "Allow Pre-release Upgrades"
 msgstr ""
 
 msgid "Allow Self-Signed Certificates"
+msgstr ""
+
+msgid "Allow approving your own request"
 msgstr ""
 
 msgid "Allow changes during Login as Person"
@@ -2431,6 +2437,9 @@ msgstr ""
 msgid "Another database rebuild is already running. Try again shortly."
 msgstr ""
 
+msgid "Another expense has the same amount and date. Check that this is not a duplicate."
+msgstr ""
+
 msgid "Another import is running. Please try again."
 msgstr ""
 
@@ -2539,6 +2548,9 @@ msgid "Approved Community Plugins"
 msgstr ""
 
 msgid "Approved plugins you have installed, and how many others"
+msgstr ""
+
+msgid "Approved their own request"
 msgstr ""
 
 msgid "Approved, but no invitation was sent"
@@ -4324,6 +4336,9 @@ msgstr ""
 msgid "Choose a person"
 msgstr ""
 
+msgid "Choose a person."
+msgstr ""
+
 msgid "Choose a photo or take a selfie"
 msgstr ""
 
@@ -5451,6 +5466,9 @@ msgstr ""
 msgid "Core Plugins"
 msgstr ""
 
+msgid "Correct and Send Again"
+msgstr ""
+
 #. Context: countries
 msgid "Costa Rica"
 msgstr ""
@@ -6195,6 +6213,9 @@ msgid "Decimal comma (1.234,56)"
 msgstr ""
 
 msgid "Decimal point (1,234.56)"
+msgstr ""
+
+msgid "Decline"
 msgstr ""
 
 msgid "Declined"
@@ -7661,9 +7682,6 @@ msgstr ""
 msgid "Enter Winners"
 msgstr ""
 
-msgid "Enter a cancellation reason of 1 to 255 characters."
-msgstr ""
-
 msgid "Enter a category name of 1 to 50 characters."
 msgstr ""
 
@@ -7695,6 +7713,9 @@ msgid "Enter a preset name of up to 100 characters."
 msgstr ""
 
 msgid "Enter a reason for reopening this deposit."
+msgstr ""
+
+msgid "Enter a reason of 1 to 255 characters."
 msgstr ""
 
 msgid "Enter a reference of up to 100 characters."
@@ -7768,6 +7789,9 @@ msgid "Enter fullscreen"
 msgstr ""
 
 msgid "Enter group name"
+msgstr ""
+
+msgid "Enter how to pay them in up to 255 characters."
 msgstr ""
 
 msgid "Enter new user password. Administratively set passwords are not subject to length or complexity requirements"
@@ -7858,6 +7882,9 @@ msgid "Enter valid installment amounts with at most two decimal places."
 msgstr ""
 
 msgid "Enter valid report dates."
+msgstr ""
+
+msgid "Enter what the expense was for."
 msgstr ""
 
 msgid "Enter whole numbers within the displayed limits."
@@ -8356,6 +8383,9 @@ msgid "Expense not found."
 msgstr ""
 
 msgid "Expense recorded"
+msgstr ""
+
+msgid "Expense requests"
 msgstr ""
 
 msgid "Expenses"
@@ -10841,6 +10871,9 @@ msgstr ""
 msgid "How to Fix"
 msgstr ""
 
+msgid "How to Pay Them"
+msgstr ""
+
 msgid "How to find the log"
 msgstr ""
 
@@ -12220,6 +12253,9 @@ msgid "Let members sign in to the Member Portal with their own email address. It
 msgstr ""
 
 msgid "Let members sign in with their email"
+msgstr ""
+
+msgid "Let someone in Finance approve, send back or decline their own expense request. The expense history says when a person approved their own request."
 msgstr ""
 
 msgid "Let the church office know whether everything above is still right."
@@ -14569,6 +14605,9 @@ msgstr ""
 msgid "No release notes available."
 msgstr ""
 
+msgid "No requests are waiting here."
+msgstr ""
+
 msgid "No results found"
 msgstr ""
 
@@ -16123,6 +16162,9 @@ msgstr ""
 msgid "Pastor"
 msgstr ""
 
+msgid "Pay"
+msgstr ""
+
 msgid "Payee"
 msgstr ""
 
@@ -16148,6 +16190,12 @@ msgid "Payment Total"
 msgstr ""
 
 msgid "Payment dates reflect gift-received dates, including documented mailed-check postmark treatment."
+msgstr ""
+
+msgid "Payment recorded"
+msgstr ""
+
+msgid "Payment undone"
 msgstr ""
 
 msgid "Payments"
@@ -17639,6 +17687,9 @@ msgstr ""
 msgid "Record Expense"
 msgstr ""
 
+msgid "Record Payment"
+msgstr ""
+
 msgid "Record a decline"
 msgstr ""
 
@@ -18210,16 +18261,41 @@ msgstr ""
 msgid "Reports and reminders use the full commitment shown above. The remaining balance is not an overdue installment calculation."
 msgstr ""
 
+msgid "Request"
+msgstr ""
+
 msgid "Request Family Info Verification"
 msgstr ""
 
 msgid "Request Password Reset"
 msgstr ""
 
+msgid "Request approved"
+msgstr ""
+
+msgid "Request declined"
+msgstr ""
+
 msgid "Request failed ({{status}})"
 msgstr ""
 
+msgid "Request sent back"
+msgstr ""
+
+msgid "Request sent to Finance"
+msgstr ""
+
+msgid "Requested By"
+msgstr ""
+
+#, php-format
+msgid "Requested by %s"
+msgstr ""
+
 msgid "Requested:"
+msgstr ""
+
+msgid "Requests to review or pay"
 msgstr ""
 
 msgid "Require 2FA"
@@ -19518,6 +19594,9 @@ msgstr ""
 msgid "Send Again"
 msgstr ""
 
+msgid "Send Back"
+msgstr ""
+
 msgid "Send Email"
 msgstr ""
 
@@ -19640,6 +19719,9 @@ msgstr ""
 
 #, php-format
 msgid "Sent %1$d of %2$d — %3$d families could not be reached."
+msgstr ""
+
+msgid "Sent Back"
 msgstr ""
 
 msgid "Sent by"
@@ -22930,9 +23012,6 @@ msgstr ""
 msgid "This expense changed. Reload it and try again."
 msgstr ""
 
-msgid "This expense has already been canceled."
-msgstr ""
-
 #, php-format
 msgid "This export is larger than the server upload limit of %s. Raise the limit, or export and restore one gift year at a time."
 msgstr ""
@@ -23068,6 +23147,10 @@ msgstr ""
 msgid "This is not an official receipt for income tax purposes. Official donation receipts are issued separately."
 msgstr ""
 
+#, php-format
+msgid "This is not possible while the expense status is %s."
+msgstr ""
+
 msgid "This is the account you will sign in with. You will be the Owner, who can do everything in ChurchCRM."
 msgstr ""
 
@@ -23096,6 +23179,9 @@ msgid "This is your church account. Everything you can do for yourself and your 
 msgstr ""
 
 msgid "This is your church account. Everything you can do for yourself lives here."
+msgstr ""
+
+msgid "This is your own request. Someone else in Finance must decide it."
 msgstr ""
 
 msgid "This kiosk has registered but needs to be accepted by an administrator before it can be used."
@@ -23201,6 +23287,9 @@ msgid "This passkey will no longer sign the person in. They can sign in by email
 msgstr ""
 
 msgid "This password looks strong."
+msgstr ""
+
+msgid "This pays someone back"
 msgstr ""
 
 msgid "This permission cannot be given on the person page."
@@ -23570,6 +23659,12 @@ msgstr ""
 msgid "To Group"
 msgstr ""
 
+msgid "To Pay"
+msgstr ""
+
+msgid "To Review"
+msgstr ""
+
 #. plugin:custom-links:section:1:content
 msgid ""
 "To add a new link:\n"
@@ -23579,6 +23674,9 @@ msgid ""
 "4. Click 'Add Link'\n"
 "\n"
 "The link will immediately appear in the Links menu."
+msgstr ""
+
+msgid "To change anything else, send the request back first."
 msgstr ""
 
 msgid "To change this email, please contact the church office."
@@ -24116,6 +24214,9 @@ msgid "Undesignated"
 msgstr ""
 
 msgid "Undo"
+msgstr ""
+
+msgid "Undo Payment"
 msgstr ""
 
 msgid "Undo failed. Please try again."
@@ -25176,6 +25277,9 @@ msgid "WNW"
 msgstr ""
 
 msgid "WSW"
+msgstr ""
+
+msgid "Waiting for Finance"
 msgstr ""
 
 msgid "Waiting for a reply"

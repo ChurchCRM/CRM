@@ -490,6 +490,9 @@ class Family extends BaseFamily implements PhotoInterface
             ? $this->toArray()
             : null;
 
+        // A request belongs to its requester, who is kept; it only stops naming a family that is gone.
+        ExpenseQuery::create()->filterByFamId($this->getId())->update(['FamId' => null], $con);
+
         // The API removes the photo only after the delete transaction commits.
         return parent::preDelete($con);
     }

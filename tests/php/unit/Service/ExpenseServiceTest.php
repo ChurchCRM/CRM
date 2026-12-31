@@ -40,3 +40,24 @@ $error = Assert::exception(
     ExpenseValidationException::class
 );
 Assert::same(['payee', 'date', 'amount', 'categoryId', 'fundId', 'method'], array_keys($error->errors));
+
+// A request needs a person and what it was for; its fund can wait, and a payment is recorded later.
+$error = Assert::exception(
+    static fn () => ExpenseService::validateFields(['personId' => '', 'date' => '2026-06-15', 'amount' => '5', 'categoryId' => 1, 'fundId' => 'x', 'payTo' => str_repeat('a', 256)], true),
+    ExpenseValidationException::class
+);
+Assert::same(['personId', 'fundId', 'description', 'payTo'], array_keys($error->errors));
+$request = ExpenseService::validateFields([
+    'personId' => 5, 'date' => '2026-06-15', 'amount' => '5', 'categoryId' => 1, 'fundId' => '', 'description' => 'Snacks', 'method' => 'CASH', 'reference' => '12',
+], true);
+Assert::null($request['fundId']);
+Assert::same(['', ''], [$request['method'], $request['reference']]);
+
+foreach ([null, 'CASH', ['date' => '2026-02-30', 'method' => 'BARTER', 'reference' => '']] as $payment) {
+    $error = Assert::exception(static fn () => ExpenseService::validatePayment($payment), ExpenseValidationException::class);
+    Assert::same(['date', 'method'], array_keys($error->errors));
+}
+Assert::same(
+    ['date' => '2026-06-20', 'method' => 'CHECK', 'reference' => '204'],
+    ExpenseService::validatePayment(['date' => '2026-06-20', 'method' => 'CHECK', 'reference' => ' 204 '])
+);

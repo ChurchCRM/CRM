@@ -1,0 +1,54 @@
+<?php
+
+declare(strict_types=1);
+
+use ChurchCRM\Service\ExpenseStatus;
+use Tester\Assert;
+
+require dirname(__DIR__, 2) . '/bootstrap.php';
+
+// Status => action => the status it leads to. Every pair left out is refused.
+$bill = [
+    'paid' => ['update' => 'paid', 'cancel' => 'cancelled'],
+];
+$request = [
+    'finance_review' => ['update' => 'finance_review', 'approve' => 'approved', 'return' => 'returned', 'decline' => 'declined', 'cancel' => 'cancelled'],
+    'returned' => ['submit' => 'finance_review', 'cancel' => 'cancelled'],
+    'approved' => ['pay' => 'paid', 'return' => 'returned', 'cancel' => 'cancelled'],
+    'paid' => ['unpay' => 'approved', 'cancel' => 'cancelled'],
+];
+$ownRequest = [
+    'finance_review' => ['update' => 'finance_review', 'cancel' => 'cancelled'],
+    'returned' => ['submit' => 'finance_review', 'cancel' => 'cancelled'],
+    'approved' => ['pay' => 'paid', 'cancel' => 'cancelled'],
+    'paid' => ['unpay' => 'approved', 'cancel' => 'cancelled'],
+];
+
+foreach ([
+    'Finance, a bill' => [$bill, false, true],
+    "Finance, someone else's request or their own with the setting on" => [$request, true, true],
+    'Finance, their own request' => [$ownRequest, true, false],
+] as $role => [$table, $isRequest, $mayDecide]) {
+    foreach (ExpenseStatus::cases() as $status) {
+        // A bill is only ever paid or canceled.
+        if (!$isRequest && !in_array($status, [ExpenseStatus::Paid, ExpenseStatus::Cancelled], true)) {
+            continue;
+        }
+        foreach ([...ExpenseStatus::ACTIONS, 'update', 'submit', 'delete'] as $action) {
+            Assert::same(
+                $table[$status->value][$action] ?? null,
+                $status->next($action, $isRequest, $mayDecide)?->value,
+                "$role: $action while {$status->value}"
+            );
+        }
+    }
+}
+
+// An approval covers the receipts it was given for, so a request's change only while it is sent back.
+foreach (ExpenseStatus::cases() as $status) {
+    Assert::same($status === ExpenseStatus::Returned, $status->acceptsReceipts(true), "request receipts while {$status->value}");
+}
+Assert::true(ExpenseStatus::Paid->acceptsReceipts(false));
+Assert::false(ExpenseStatus::Cancelled->acceptsReceipts(false));
+
+Assert::count(count(ExpenseStatus::cases()), array_unique(array_map(static fn (ExpenseStatus $status): string => $status->label(), ExpenseStatus::cases())));
