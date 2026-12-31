@@ -68,7 +68,11 @@ const postCartProperty = async (path: string, body: Record<string, unknown>, fal
   try {
     response = await fetch(buildAPIUrl(path), {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        "X-CSRF-Token": document.getElementById("cart-dropdown-menu")?.dataset.csrfToken ?? "",
+      },
       body: JSON.stringify(body),
     });
   } catch {

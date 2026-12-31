@@ -2,6 +2,7 @@
 
 use ChurchCRM\dto\Cart;
 use ChurchCRM\Service\PropertyService;
+use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\EditRecordsRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\EmailRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
@@ -430,7 +431,7 @@ $app->group('/cart', function (RouteCollectorProxy $group): void {
                 return SlimUtils::renderErrorJSON($response, gettext('The property could not be unassigned.'), [], 500, $e, $request);
             }
         });
-    })->add(EditRecordsRoleAuthMiddleware::class);
+    })->add(new CSRFMiddleware())->add(EditRecordsRoleAuthMiddleware::class);
 });
 
 /**

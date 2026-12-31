@@ -57,6 +57,10 @@ describe("Cart person properties", () => {
         cy.then(() => {
             cy.request("DELETE", "/api/cart/");
             cy.request("POST", "/api/cart/", { Persons: created });
+            // A browser session without the CSRF token is refused; the dialog below sends it.
+            cy.request({ method: "POST", url: "/api/cart/remove-property", body: { propertyId: 31 }, failOnStatusCode: false })
+                .its("status")
+                .should("eq", 403);
         });
 
         cy.intercept("POST", "**/api/cart/assign-property").as("assignProperty");
