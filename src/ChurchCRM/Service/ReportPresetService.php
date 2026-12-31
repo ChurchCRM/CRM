@@ -113,7 +113,7 @@ class ReportPresetService
             throw new InvalidArgumentException(gettext('There are no report options to save.'));
         }
         if ($report === 'voting-members') {
-            VotingMembersService::criteria(array_filter($options, static fn ($value): bool => $value !== ''));
+            VotingMembersService::criteria(array_filter($options, static fn (string|array $value): bool => $value !== ''));
         }
 
         return $options;

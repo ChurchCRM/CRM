@@ -34,11 +34,7 @@ $localeInfo = Bootstrapper::getCurrentLocale(); // always returns a LocaleInfo o
     window.CRM.applyPageConfig(<?= InputUtils::jsonEncodeForScript([
         'root' => SystemURLs::getRootPath(),
         'churchWebSite' => SystemConfig::getValue('sChurchWebSite'),
-        'lang' => $localeInfo->getLanguageCode(),
-        'isRTL' => $localeInfo->isRTL(),
-        'systemLocale' => $localeInfo->getSystemLocale(),
-        'locale' => $localeInfo->getLocale(),
-        'shortLocale' => $localeInfo->getShortLocale(),
+        ...$localeInfo->getClientConfig(),
         'localeConfig' => $localeInfo->getLocaleConfigArray(),
     ]) ?>);
   </script>
