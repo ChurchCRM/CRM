@@ -1071,7 +1071,7 @@ class VolunteerScheduleService
             // then skips, so the volunteer can never answer.
             $end = $this->resolveOccurrenceWindow($occurrence)['end'];
             if ($end === null || $end >= DateTimeUtils::getToday()) {
-                (new VolunteerAssignmentService())->reaskForChangedOccurrence($occurrence);
+                (new VolunteerAssignmentService())->reaskForChangedOccurrence($occurrence, $con);
             }
         }
 
