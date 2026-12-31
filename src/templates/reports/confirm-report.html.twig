@@ -121,6 +121,7 @@
   </div>
 {% else %}
   {{ letterhead_html }}
+  <p>{{ gettext('No active families matched the selected criteria.') }}</p>
 {% endfor %}
 </body>
 </html>

@@ -9,6 +9,7 @@ use ChurchCRM\Utils\InputUtils;
  * @var string $from
  * @var string $to
  * @var bool $withImported
+ * @var int|null $targetDepositId
  * @var array{payments: list<array<string, mixed>>, count: int, total: string, importedHidden: int} $listing
  * @var \Propel\Runtime\Collection\ObjectCollection $openDeposits
  */
@@ -21,9 +22,14 @@ $depositTypes = [
     'BankDraft'  => gettext('Bank Draft'),
 ];
 $hasTickable = array_any($listing['payments'], static fn (array $payment): bool => !$payment['imported']);
+$pageUrl = $sRootPath . '/finance/payment/undeposited';
+$clearUrl = $targetDepositId === null ? $pageUrl : $pageUrl . '?depositId=' . $targetDepositId;
 ?>
 
-<form method="get" class="card mb-3" id="undepositedFilters" action="<?= InputUtils::escapeAttribute($sRootPath . '/finance/payment/undeposited') ?>">
+<form method="get" class="card mb-3" id="undepositedFilters" action="<?= InputUtils::escapeAttribute($pageUrl) ?>">
+    <?php if ($targetDepositId !== null) : ?>
+        <input type="hidden" name="depositId" value="<?= $targetDepositId ?>">
+    <?php endif; ?>
     <div class="card-body">
         <div class="row g-3 align-items-end">
             <div class="col-6 col-md-3">
@@ -42,7 +48,7 @@ $hasTickable = array_any($listing['payments'], static fn (array $payment): bool 
             </div>
             <div class="col-12 col-md-3 d-flex gap-2 justify-content-md-end">
                 <button type="submit" class="btn btn-primary" id="undepositedApply"><i class="fa-solid fa-filter me-1"></i><?= gettext('Apply') ?></button>
-                <a href="<?= InputUtils::escapeAttribute($sRootPath . '/finance/payment/undeposited') ?>" class="btn btn-outline-secondary"><?= gettext('Clear') ?></a>
+                <a href="<?= InputUtils::escapeAttribute($clearUrl) ?>" class="btn btn-outline-secondary"><?= gettext('Clear') ?></a>
             </div>
         </div>
         <?php if (!$withImported && $listing['importedHidden'] > 0) : ?>
@@ -79,7 +85,7 @@ $hasTickable = array_any($listing['payments'], static fn (array $payment): bool 
                             $depositDate = (string) $deposit->getDate('Y-m-d');
                             $depositType = $depositTypes[$deposit->getType()] ?? (string) $deposit->getType();
                             ?>
-                            <option value="<?= $depositId ?>" data-date="<?= InputUtils::escapeAttribute($depositDate) ?>" data-type="<?= InputUtils::escapeAttribute($depositType) ?>">
+                            <option value="<?= $depositId ?>" data-date="<?= InputUtils::escapeAttribute($depositDate) ?>" data-type="<?= InputUtils::escapeAttribute($depositType) ?>"<?= $depositId === $targetDepositId ? ' selected' : '' ?>>
                                 <?= InputUtils::escapeHTML(sprintf(gettext('Deposit #%d'), $depositId) . ' (' . $depositDate . ' - ' . $depositType . ')') ?>
                             </option>
                         <?php endforeach; ?>

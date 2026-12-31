@@ -428,7 +428,7 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
             $data = $financialService->getPledgesByGroupKey($groupKey);
 
             return SlimUtils::renderJSON($response, $data);
-        } catch (\InvalidArgumentException $e) {
+        } catch (\InvalidArgumentException) {
             return SlimUtils::renderErrorJSON($response, gettext('Pledge group not found'), [], 404);
         } catch (\Throwable $e) {
             return SlimUtils::renderErrorJSON($response, gettext('Failed to retrieve pledge'), [], 500, $e, $request);
@@ -614,7 +614,7 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
 
             $financialService = new FinancialService();
             $groupPayment = $financialService->updatePledgeOrPayment($payment, $groupKey);
-        } catch (\InvalidArgumentException $e) {
+        } catch (\InvalidArgumentException) {
             return SlimUtils::renderErrorJSON($response, gettext('Pledge group not found'), [], 404);
         } catch (\JsonException $e) {
             return SlimUtils::renderErrorJSON($response, gettext('Invalid payment data'), [], 400, $e, $request);
@@ -710,7 +710,7 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
             GivingAttributionService::forCurrentUser()->reattribute((string) $args['groupKey'], $personId, $familyId);
 
             return SlimUtils::renderJSON($response, (new FinancialService())->getPledgesByGroupKey((string) $args['groupKey']));
-        } catch (\InvalidArgumentException $e) {
+        } catch (\InvalidArgumentException) {
             return SlimUtils::renderErrorJSON($response, gettext('Pledge group not found'), [], 404);
         } catch (\UnexpectedValueException $e) {
             return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400);
@@ -749,7 +749,7 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
             $financialService->deletePledgeGroup($groupKey);
 
             return SlimUtils::renderSuccessJSON($response);
-        } catch (\InvalidArgumentException $e) {
+        } catch (\InvalidArgumentException) {
             return SlimUtils::renderErrorJSON($response, gettext('Pledge group not found'), [], 404);
         } catch (\DomainException $e) {
             return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 409);

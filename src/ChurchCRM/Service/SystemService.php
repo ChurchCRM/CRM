@@ -212,7 +212,7 @@ class SystemService
                 $config->setName(self::TIMER_JOBS_LAST_RUN_CONFIG);
                 $config->setValue($nowString);
                 $config->save();
-            } catch (PropelException $e) {
+            } catch (PropelException) {
                 // Another request inserted the marker between our read and our
                 // write; it is running the jobs, so we stand down.
                 LoggerUtils::getAppLogger()->debug('Another request claimed the timer-job run first');
