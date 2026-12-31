@@ -15,6 +15,7 @@ use ChurchCRM\Service\GivingAttributionService;
 use ChurchCRM\Service\GivingStatementService;
 use ChurchCRM\Service\PersonMergeService;
 use ChurchCRM\Utils\SQLUtils;
+use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionManagerSingle;
 use Propel\Runtime\Propel;
 use Tester\Assert;
@@ -167,9 +168,12 @@ try {
     Assert::same(['grp-fam' => 1, 'grp-nofam-pay' => 1, 'grp-nofam-pledge' => 1, 'grp-split' => 2], array_replace(['grp-fam' => 0, 'grp-nofam-pay' => 0, 'grp-nofam-pledge' => 0, 'grp-split' => 0], $auditedGroups));
 
     // Audit note on winner records the moved count without exposing monetary amounts.
-    $mergeNote = NoteQuery::create()->filterByPerId(20)->filterByType(PersonMergeService::NOTE_TYPE)->findOne();
+    $mergeNote = NoteQuery::create()->filterByPerId(20)->filterByType(PersonMergeService::NOTE_TYPE)->filterByPrivate(0)->findOne();
     Assert::notNull($mergeNote);
-    Assert::contains('Pledges and payments credited to this person: 5', (string) $mergeNote->getText());
+    Assert::notContains('Pledges and payments credited to this person', (string) $mergeNote->getText());
+    $privateNote = NoteQuery::create()->filterByPerId(20)->filterByType(PersonMergeService::NOTE_TYPE)->filterByPrivate(0, Criteria::NOT_EQUAL)->findOne();
+    Assert::notNull($privateNote);
+    Assert::contains('Pledges and payments credited to this person: 5', (string) $privateNote->getText());
     Assert::notContains('120.00', (string) $mergeNote->getText());
     Assert::notContains('500.00', (string) $mergeNote->getText());
 
