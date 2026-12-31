@@ -493,7 +493,7 @@ class DemoDataService
                             $person->setFlags(1); // Per Person::hideAge(): flag value 1 = hide age
                         }
                         if (!empty($m['createdAt'])) {
-                            try { $person->setDateEntered(new DateTime($m['createdAt'])); } catch (Exception $e) {}
+                            try { $person->setDateEntered(new DateTime($m['createdAt'])); } catch (Exception) {}
                         }
                         if ($familySelfRegistered) {
                             $person->setEnteredBy(Person::SELF_REGISTER);
@@ -519,7 +519,7 @@ class DemoDataService
                                 $note->setType($pn['type'] ?? null);
                                 $note->setText($pn['text'] ?? null);
                                 if (!empty($pn['date'])) {
-                                    try { $note->setDateEntered(new DateTime($pn['date'])); } catch (Exception $e) {}
+                                    try { $note->setDateEntered(new DateTime($pn['date'])); } catch (Exception) {}
                                 }
                                 $note->setPrivate(!empty($pn['private']) ? 1 : 0);
                                 $note->save();
@@ -544,7 +544,7 @@ class DemoDataService
                         $note->setType($fn['type'] ?? null);
                         $note->setText($fn['text'] ?? null);
                         if (!empty($fn['date'])) {
-                            try { $note->setDateEntered(new DateTime($fn['date'])); } catch (Exception $e) {}
+                            try { $note->setDateEntered(new DateTime($fn['date'])); } catch (Exception) {}
                         }
                         $note->setPrivate(!empty($fn['private']) ? 1 : 0);
                         $note->save();
@@ -614,7 +614,7 @@ class DemoDataService
                     $person->setFlags(1); // Per Person::hideAge(): flag value 1 = hide age
                 }
                 if (!empty($m['createdAt'])) {
-                    try { $person->setDateEntered(new DateTime($m['createdAt'])); } catch (Exception $e) {}
+                    try { $person->setDateEntered(new DateTime($m['createdAt'])); } catch (Exception) {}
                 }
                 if (!empty($m['selfRegistered'])) {
                     $person->setEnteredBy(Person::SELF_REGISTER);
@@ -635,7 +635,7 @@ class DemoDataService
                         $note->setType($pn['type'] ?? null);
                         $note->setText($pn['text'] ?? null);
                         if (!empty($pn['date'])) {
-                            try { $note->setDateEntered(new DateTime($pn['date'])); } catch (Exception $e) {}
+                            try { $note->setDateEntered(new DateTime($pn['date'])); } catch (Exception) {}
                         }
                         $note->setPrivate(!empty($pn['private']) ? 1 : 0);
                         $note->save();
@@ -665,7 +665,7 @@ class DemoDataService
                 if ($email !== '') {
                     $emailMap[$email] = (int)$pid;
                 }
-            } catch (Exception $e) {
+            } catch (Exception) {
                 // ignore
             }
         }

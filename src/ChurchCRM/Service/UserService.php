@@ -37,7 +37,7 @@ class UserService
     public const MAX_USERNAME_LENGTH = 50;
 
     /** Each permission switch and the built-in role that mirrors it. */
-    private const SWITCH_ROLE_KEYS = [
+    private const array SWITCH_ROLE_KEYS = [
         'admin' => 'legacy-administrator',
         'addRecords' => 'people.add',
         'editRecords' => 'people.edit',

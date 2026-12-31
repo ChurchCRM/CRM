@@ -979,7 +979,7 @@ class PluginManager
         try {
             $localeInfo = \ChurchCRM\Bootstrapper::getCurrentLocale();
             $currentLocale = $localeInfo->getLocale() ?: 'en_US';
-        } catch (\Throwable $e) {
+        } catch (\Throwable) {
             $currentLocale = 'en_US';
         }
 

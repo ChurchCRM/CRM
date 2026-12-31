@@ -111,16 +111,13 @@ describe("Owner", () => {
             expect(ok).to.equal(true);
             return body.messages;
         });
-        const expectTold = (subject, before) =>
-            cy.getSystemConfig("sChurchEmail").then((churchEmail) =>
-                mailIds().then((messages) => {
-                    const addresses = messages
-                        .filter(({ ID, Subject }) => Subject === subject && !before.includes(ID))
-                        .flatMap(({ To }) => To.map(({ Address }) => Address.toLowerCase()));
-                    expect(addresses).to.include.members(["cory.coreadmin@example.com", churchEmail.toLowerCase()]);
-                    expect(addresses).to.have.length(new Set(addresses).size);
-                }),
-            );
+        const expectTold = (subject, before) => cy.getSystemConfig("sChurchEmail").then((churchEmail) => mailIds().then((messages) => {
+            const addresses = messages
+                .filter(({ ID, Subject }) => Subject === subject && !before.includes(ID))
+                .flatMap(({ To }) => To.map(({ Address }) => Address.toLowerCase()));
+            expect(addresses).to.include.members(["cory.coreadmin@example.com", churchEmail.toLowerCase()]);
+            expect(addresses).to.have.length(new Set(addresses).size);
+        }));
         setOwner(CORY);
         mailIds().then((messages) => {
             const before = messages.map(({ ID }) => ID);

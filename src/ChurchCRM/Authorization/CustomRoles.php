@@ -11,8 +11,8 @@ use Propel\Runtime\Connection\ConnectionInterface;
 /** Roles a church defines itself. Their grants live in the database; built-in roles' grants live in code. */
 final class CustomRoles
 {
-    public const KIND = 'custom';
-    public const KEY_PREFIX = 'custom-';
+    public const string KIND = 'custom';
+    public const string KEY_PREFIX = 'custom-';
 
     /** @var array<string, array{id: int, name: string, grants: list<array{permission: string, scope: string}>}>|null */
     private static ?array $roles = null;
