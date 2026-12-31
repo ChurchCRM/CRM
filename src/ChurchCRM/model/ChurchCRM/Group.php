@@ -192,7 +192,12 @@ class Group extends BaseGroup
             $defaultRole = 2;
         }
         // List IDs 0-9 are reserved for permanent lists such as the grades (6).
-        $newListID = max(10, ListOptionQuery::create()->addAsColumn('newListId', 'MAX(' . ListOptionTableMap::COL_LST_ID . ')')->find($con)->getColumnValues('newListId')[0] + 1);
+        // Select only the aggregate so MySQL's ONLY_FULL_GROUP_BY accepts the query.
+        $maxListId = ListOptionQuery::create()
+            ->withColumn('MAX(' . ListOptionTableMap::COL_LST_ID . ')', 'newListId')
+            ->select(['newListId'])
+            ->findOne($con);
+        $newListID = max(10, (int) $maxListId + 1);
         $this->setRoleListId($newListID);
         $this->setDefaultRole($defaultRole);
         parent::preInsert($con);
