@@ -167,6 +167,17 @@ try {
     Assert::same([1], $owners());
     Assert::same(['1'], array_map('strval', $db->query("SELECT COUNT(*) FROM user_role_uro JOIN role_rol ON rol_ID = uro_rol_ID WHERE uro_usr_ID = 2 AND rol_Key = 'administrator'")->fetchAll(PDO::FETCH_COLUMN)));
     Assert::same(['owner.changed'], $db->query("SELECT rau_Action FROM role_audit_rau WHERE rau_ID > $lastAudit")->fetchAll(PDO::FETCH_COLUMN));
+
+    // A mode save that rolls back leaves the request on the committed mode, so a legacy administrator keeps access.
+    SystemConfig::setValue('sAuthorizationMode', 'both');
+    $rolledBack = Propel::getWriteConnection('default');
+    $rolledBack->beginTransaction();
+    SystemConfig::setValue('sAuthorizationMode', 'roles-only');
+    Assert::same('roles-only', SystemConfig::getValue('sAuthorizationMode'));
+    $rolledBack->rollBack();
+    SystemConfig::reloadCommitted('sAuthorizationMode');
+    Assert::same('both', SystemConfig::getValue('sAuthorizationMode'), 'the in-memory mode follows the rolled-back value');
+    Assert::true((new AuthorizationService())->legacyFallbackEnabled(), 'legacy access is kept');
 } finally {
     Propel::getServiceContainer()->closeConnections();
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");
