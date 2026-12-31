@@ -8,6 +8,7 @@ const payee = "=Example Venue";
 describe("Recording and finding expenses", () => {
     let categoryId;
 
+    beforeEach(() => clearTestExpenses(reference, category));
     after(() => clearTestExpenses(reference, category));
 
     it("hides the menu link and refuses every expenses page without Finance", () => {
@@ -61,7 +62,7 @@ describe("Recording and finding expenses", () => {
         cy.contains("button", "Apply Filters").click();
         cy.get("#expense-total").should("contain.text", "14.50");
         cy.get("#expense-list tbody tr").should("have.length", 1).and("contain.text", payee);
-        cy.contains("a", "Export CSV").invoke("attr", "href").then((href) => {
+        cy.contains("a", "Export CSV").invoke("prop", "href").then((href) => {
             cy.request(href).then(({ headers, body }) => {
                 expect(headers["content-type"]).to.include("text/csv");
                 const rows = body.trim().split(/\r?\n/);

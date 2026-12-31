@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\GroupPropMaster;
 use ChurchCRM\model\ChurchCRM\GroupPropMasterQuery;
@@ -57,6 +58,10 @@ $app->get('/{groupID:[0-9]+}/properties/form', function (Request $request, Respo
         return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/groups/dashboard');
     }
 
+    if (!AuthenticationManager::getCurrentUser()->canManageGroup($thisGroup)) {
+        return \ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
+    }
+
     if (!$thisGroup->getHasSpecialProps()) {
         return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/groups/view/' . $iGroupID);
     }
@@ -78,6 +83,10 @@ $app->post('/{groupID:[0-9]+}/properties/form', function (Request $request, Resp
 
     if ($thisGroup === null) {
         return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/groups/dashboard');
+    }
+
+    if (!AuthenticationManager::getCurrentUser()->canManageGroup($thisGroup)) {
+        return \ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
     }
 
     if (!$thisGroup->getHasSpecialProps()) {
@@ -124,7 +133,9 @@ $app->post('/{groupID:[0-9]+}/properties/form', function (Request $request, Resp
             }
             $aDescFields[$iPropID] = InputUtils::sanitizeText($body[$iPropID . 'desc'] ?? '');
 
-            if (isset($body[$iPropID . 'special'])) {
+            // Only a type 9 (Person from Group) field takes a submitted Special value. For a
+            // type 12 field Special is its allocated list ID, which the form never submits.
+            if (isset($body[$iPropID . 'special']) && (int) $aTypeFields[$iPropID] === 9) {
                 $aSpecialFields[$iPropID] = InputUtils::filterInt($body[$iPropID . 'special']);
                 if ($aSpecialFields[$iPropID] === 0) {
                     $aSpecialErrors[$iPropID] = true;
