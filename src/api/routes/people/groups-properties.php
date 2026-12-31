@@ -2,9 +2,8 @@
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\model\ChurchCRM\PropertyQuery;
-use ChurchCRM\model\ChurchCRM\RecordProperty;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
-use ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupRoleAuthMiddleware;
+use ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Api\GroupMiddleware;
 use ChurchCRM\Slim\Middleware\Api\PropertyMiddleware;
 use ChurchCRM\Slim\Middleware\InputSanitizationMiddleware;
@@ -27,7 +26,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
     $group->delete('/{groupID}/properties/{propertyId}', 'unassignPropertyFromGroup')
         ->add($groupMiddleware)
         ->add($groupPropertyMiddleware);
-})->add(ManageGroupRoleAuthMiddleware::class);
+})->add(ManageGroupOrSundaySchoolRoleAuthMiddleware::class);
 
 /**
  * @OA\Get(
@@ -43,6 +42,7 @@ function getAllGroupPropertyDefinitions(Request $request, Response $response, ar
 {
     $properties = PropertyQuery::create()
         ->filterByProClass('g')
+        ->filterByProActive(true)
         ->find();
 
     return SlimUtils::renderJSON($response, $properties->toArray());
@@ -89,7 +89,7 @@ function getGroupAssignedProperties(Request $request, Response $response, array 
             'name'        => gettext($def->getProName()),
             'value'       => $assignment->getPropertyValue(),
             'prompt'      => $def->getProPrompt(),
-            'allowEdit'   => $canManage && !empty(trim((string) $def->getProPrompt())),
+            'allowEdit'   => $canManage && $def->getProActive() && !empty(trim((string) $def->getProPrompt())),
             'allowDelete' => $canManage,
         ];
     }
@@ -115,36 +115,7 @@ function getGroupAssignedProperties(Request $request, Response $response, array 
  */
 function assignPropertyToGroup(Request $request, Response $response, array $args): Response
 {
-    $group    = $request->getAttribute('group');
-    $property = $request->getAttribute('property');
-
-    $existing = RecordPropertyQuery::create()
-        ->filterByRecordId($group->getId())
-        ->filterByPropertyId($property->getProId())
-        ->findOne();
-
-    $value = '';
-    if (!empty($property->getProPrompt())) {
-        $data  = $request->getParsedBody();
-        // Value is sanitized upstream by InputSanitizationMiddleware(['value' => 'text']).
-        $value = empty($data['value']) ? 'N/A' : (string) $data['value'];
-    }
-
-    if ($existing !== null) {
-        if (empty($property->getProPrompt()) || $existing->getPropertyValue() === $value) {
-            return SlimUtils::renderJSON($response, ['success' => true, 'msg' => gettext('The property is already assigned.')]);
-        }
-        $existing->setPropertyValue($value);
-        $existing->save();
-    } else {
-        $record = new RecordProperty();
-        $record->setPropertyId($property->getProId());
-        $record->setRecordId($group->getId());
-        $record->setPropertyValue($value);
-        $record->save();
-    }
-
-    return SlimUtils::renderJSON($response, ['success' => true, 'msg' => gettext('The property is successfully assigned.')]);
+    return addProperty($request, $response, 'g', $request->getAttribute('group')->getId(), $request->getAttribute('property'));
 }
 
 /**

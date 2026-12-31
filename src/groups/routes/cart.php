@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\Cart;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\FlashService;
@@ -18,7 +19,7 @@ use Slim\Views\PhpRenderer;
 // /groups/* routes in src/groups/index.php via MvcAppFactory::create().
 // It enforces isManageGroupsEnabled() and returns HTTP 403 before any
 // closure runs when the user lacks the permission.
-$app->get('/cart/add', function (Request $request, Response $response) {
+$app->get('/cart/add', function (Request $request, Response $response): Response {
     // Collect cart people.
     $aPeopleInCart = [];
     $cartCount     = 0;
@@ -27,7 +28,11 @@ $app->get('/cart/add', function (Request $request, Response $response) {
         $cartCount = count($aPeopleInCart);
     }
 
-    $aGroups  = GroupQuery::create()->orderByName()->find();
+    $groupQuery = GroupQuery::create()->orderByName();
+    if (!AuthenticationManager::getCurrentUser()->isManageGroupsEnabled()) {
+        $groupQuery->filterByType(4);
+    }
+    $aGroups  = $groupQuery->find();
 
     // Read and clear any flash message set by a prior POST redirect
     // (e.g. empty-cart warning, group-not-found error).
@@ -76,6 +81,9 @@ $app->post('/cart/add', function (Request $request, Response $response) {
         // Validate group exists before emptying the cart.
         $group = GroupQuery::create()->findPk($iGroupID);
         if ($group !== null) {
+            if (!AuthenticationManager::getCurrentUser()->canManageGroup($group)) {
+                return \ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
+            }
             $iGroupRole = isset($body['GroupRole']) ? (int) $body['GroupRole'] : 0;
             $iCount     = Cart::countPeople();
 
