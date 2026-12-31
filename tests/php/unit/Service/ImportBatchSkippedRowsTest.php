@@ -139,6 +139,20 @@ Assert::same(ImportBatchService::MAX_MEDIUMTEXT_REPORT_BYTES, $reportLimit->invo
 $tableMap = new ChurchCRM\model\ChurchCRM\Map\ImportBatchTableMap();
 $tableMap->initialize();
 Assert::same(16777215, $tableMap->getColumn('report')->getSize());
+Assert::false(method_exists($tableMap->getColumn('report'), 'isLazyLoad'));
+Propel\Runtime\Propel::getServiceContainer()->initDatabaseMaps([
+    'default' => [ChurchCRM\model\ChurchCRM\Map\ImportBatchTableMap::class],
+]);
+$select = new Propel\Runtime\ActiveQuery\Criteria();
+ChurchCRM\model\ChurchCRM\Map\ImportBatchTableMap::addSelectColumns($select);
+Assert::false(in_array(ChurchCRM\model\ChurchCRM\Map\ImportBatchTableMap::COL_REPORT, $select->getSelectColumns(), true));
+$getReport = new ReflectionMethod(ChurchCRM\model\ChurchCRM\ImportBatch::class, 'getReport');
+Assert::same('con', $getReport->getParameters()[0]->getName());
+$batch = new ChurchCRM\model\ChurchCRM\ImportBatch();
+$batch->setReport('{"rows":1}');
+Assert::same('{"rows":1}', $batch->getReport());
+$reportLoaded = new ReflectionProperty(ChurchCRM\model\ChurchCRM\ImportBatch::class, 'report_is_loaded');
+Assert::true($reportLoaded->getValue($batch));
 
 $wide = [
     'rows' => 10,

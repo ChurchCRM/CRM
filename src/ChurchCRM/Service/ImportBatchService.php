@@ -272,7 +272,7 @@ final class ImportBatchService
 
         $records = self::records($id, $connection);
         $summary = self::summary($id, $records, $connection);
-        $report = json_decode($batch->getReport() ?? '[]', true, flags: JSON_THROW_ON_ERROR);
+        $report = json_decode($batch->getReport($connection) ?? '[]', true, flags: JSON_THROW_ON_ERROR);
         $expected = ($report['expected'] ?? []) + json_decode($batch->getRecordCounts() ?? '[]', true, flags: JSON_THROW_ON_ERROR);
         $labels = self::labels();
 
@@ -362,7 +362,7 @@ final class ImportBatchService
         if ($batch === null) {
             return null;
         }
-        $report = json_decode($batch->getReport() ?? '[]', true, flags: JSON_THROW_ON_ERROR);
+        $report = json_decode($batch->getReport($connection) ?? '[]', true, flags: JSON_THROW_ON_ERROR);
         if (!is_array($report)) {
             return null;
         }
