@@ -423,7 +423,7 @@ class Family extends BaseFamily implements PhotoInterface
             FamilyTableMap::COL_FAM_ADDRESS1, FamilyTableMap::COL_FAM_ADDRESS2, FamilyTableMap::COL_FAM_CITY, FamilyTableMap::COL_FAM_STATE, FamilyTableMap::COL_FAM_ZIP,
             FamilyTableMap::COL_FAM_SECONDADDRESS1, FamilyTableMap::COL_FAM_SECONDADDRESS2, FamilyTableMap::COL_FAM_SECONDCITY, FamilyTableMap::COL_FAM_SECONDSTATE, FamilyTableMap::COL_FAM_SECONDZIP,
         ];
-        if (array_filter($contactColumns, fn (string $column): bool => $this->isColumnModified($column)) !== []) {
+        if (array_filter($contactColumns, $this->isColumnModified(...)) !== []) {
             $stored = DirectoryListingService::storedFamilyRow((int) $this->getId(), $con);
             if ($stored !== null) {
                 DirectoryListingService::keepMemberCopiesHidden((int) $this->getId(), $stored, DirectoryListingService::contactRow($this), $con);
@@ -638,7 +638,7 @@ class Family extends BaseFamily implements PhotoInterface
     public function getEmailRecipient(): ?Person
     {
         foreach ([$this->getHeadPeople(), $this->getSpousePeople()] as $people) {
-            $candidates = array_values(array_filter($people, fn (Person $person): bool => $this->canReceiveFamilyEmail($person)));
+            $candidates = array_values(array_filter($people, $this->canReceiveFamilyEmail(...)));
             if ($candidates !== []) {
                 usort($candidates, fn (Person $a, Person $b): int => self::ageSortKey($a) <=> self::ageSortKey($b));
 
@@ -660,7 +660,7 @@ class Family extends BaseFamily implements PhotoInterface
     {
         return array_values(array_filter(
             array_merge($this->getHeadPeople(), $this->getSpousePeople()),
-            fn (Person $person): bool => $this->canReceiveFamilyEmail($person)
+            $this->canReceiveFamilyEmail(...)
         ));
     }
 
