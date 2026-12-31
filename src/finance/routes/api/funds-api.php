@@ -220,7 +220,7 @@ $app->group('/api/funds', function (RouteCollectorProxy $group) use ($fundToArra
             $fund = $service->updateFund($id, $data);
 
             return SlimUtils::renderJSON($response, ['fund' => $fundToArray($fund)]);
-        } catch (DonationFundNotFoundException $e) {
+        } catch (DonationFundNotFoundException) {
             return SlimUtils::renderErrorJSON($response, gettext('Donation fund not found'), [], 404);
         } catch (\InvalidArgumentException $e) {
             return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400);
@@ -248,7 +248,7 @@ $app->group('/api/funds', function (RouteCollectorProxy $group) use ($fundToArra
         try {
             (new DonationFundService())->deleteFund((int) $args['id']);
             return SlimUtils::renderSuccessJSON($response);
-        } catch (DonationFundNotFoundException $e) {
+        } catch (DonationFundNotFoundException) {
             return SlimUtils::renderErrorJSON($response, gettext('Donation fund not found'), [], 404);
         } catch (\DomainException $e) {
             return SlimUtils::renderErrorJSON(
@@ -298,7 +298,7 @@ $app->group('/api/funds', function (RouteCollectorProxy $group) use ($fundToArra
 
             (new DonationFundService())->reorderFund($id, $direction);
             return SlimUtils::renderSuccessJSON($response);
-        } catch (DonationFundNotFoundException $e) {
+        } catch (DonationFundNotFoundException) {
             return SlimUtils::renderErrorJSON($response, gettext('Donation fund not found'), [], 404);
         } catch (\InvalidArgumentException $e) {
             return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400);
