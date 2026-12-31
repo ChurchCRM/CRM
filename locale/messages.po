@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 20:21+0000\n"
+"POT-Creation-Date: 2026-12-31 21:33+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -6708,6 +6708,9 @@ msgid "Deposit Details"
 msgstr ""
 
 msgid "Deposit ID"
+msgstr ""
+
+msgid "Deposit IDs"
 msgstr ""
 
 msgid "Deposit Posted Notification"
@@ -18952,6 +18955,9 @@ msgid "Run background jobs now"
 msgstr ""
 
 msgid "Running Pre-release"
+msgstr ""
+
+msgid "Russia"
 msgstr ""
 
 #. Context: countries
