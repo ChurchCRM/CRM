@@ -8,11 +8,9 @@ use ChurchCRM\Authentication\Requests\AuthenticationRequest;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\User;
-use ChurchCRM\Service\CustomFieldService;
 use ChurchCRM\Service\ImportBatchService;
 use ChurchCRM\Utils\SQLUtils;
-use Propel\Runtime\Connection\ConnectionFactory;
-use Propel\Runtime\Connection\ConnectionInterface;
+use Propel\Generator\Model\Datatype\ColumnType;
 use Propel\Runtime\Connection\ConnectionManagerSingle;
 use Propel\Runtime\Propel;
 use Tester\Assert;
@@ -71,7 +69,7 @@ try {
     $db->exec("INSERT INTO person_custom_master (custom_Order, custom_Field, custom_Name, custom_FieldSec, type_ID) VALUES (1, 'c1', 'Shirt', 1, 3)");
     $db->exec('ALTER TABLE person_custom ADD c1 TEXT DEFAULT NULL');
     // The generated custom table map lists only the key.
-    $container->getDatabaseMap('default')->getTable('person_custom')->addColumn('c1', 'C1', 'LONGVARCHAR');
+    $container->getDatabaseMap('default')->getTable('person_custom')->addColumn('c1', 'C1', ColumnType::LONGVARCHAR);
     $db->exec("INSERT INTO import_batch (id, source_file, created_at) VALUES (7, 'people.csv', NOW())");
     $db->exec("INSERT INTO person_per (per_ID, per_FirstName, per_LastName, per_Email, per_City, per_DateEntered, per_guid) VALUES
         (61, 'Pat', 'Existing', 'old@example.org', 'Oldtown', NOW(), UUID()), (62, 'Sam', 'Existing', 'sam@example.org', 'Oldtown', NOW(), UUID())");
