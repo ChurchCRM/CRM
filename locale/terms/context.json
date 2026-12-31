@@ -1,150 +1,347 @@
 {
-  "Already a member": [
-    "webpack/csv-import.js:478"
+  "%1$d gift in kind, valued at %2$s by its giver, is listed without a value and not in the total.": [
+    "src/finance/views/reports/giving-statements.php:192"
   ],
-  "Ask someone with access to Events to open these records.": [
-    "src/ChurchCRM/Service/ImportBatchService.php:612",
-    "src/ChurchCRM/Service/ImportBatchService.php:613"
+  "%1$d gift in kind, valued at %2$s by its giver, is not in the total.": [
+    "src/finance/views/reports/year-end.php:126"
   ],
-  "Ask someone with access to Fundraisers to open these records.": [
-    "src/ChurchCRM/Service/ImportBatchService.php:618"
+  "%1$d payment (%2$s) is not on any deposit.": [
+    "src/finance/views/deposits/search.php:232"
   ],
-  "Ask someone with access to these ministries to open these records.": [
-    "src/ChurchCRM/Service/ImportBatchService.php:620"
+  "%1$s marked %2$s, the Owner, as deceased. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": [
+    "src/ChurchCRM/Emails/users/OwnerStatusEmail.php:26"
   ],
-  "Ask someone with Add Event permission to open these records.": [
-    "src/ChurchCRM/Service/ImportBatchService.php:614"
+  "%1$s marked %2$s, the Owner, inactive. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": [
+    "src/ChurchCRM/Emails/users/OwnerStatusEmail.php:27"
   ],
-  "Ask someone with Finance permission to open these records.": [
-    "src/ChurchCRM/Service/ImportBatchService.php:608"
+  "%d fund": [
+    "src/ChurchCRM/Service/UndepositedPaymentService.php:161"
   ],
-  "Ask someone with Manage Groups permission to open these records.": [
-    "src/ChurchCRM/Service/ImportBatchService.php:615"
+  "%s (giver's estimate)": [
+    "src/ChurchCRM/Service/GivingStatementService.php:706",
+    "src/ChurchCRM/Service/GivingStatementService.php:1604",
+    "src/ChurchCRM/Service/PledgeReminderService.php:214"
   ],
-  "Assigned by %1$s on %2$s": [
-    "src/admin/views/user-view.php:139"
+  "%s (includes the giver's estimates)": [
+    "src/ChurchCRM/Service/PledgeReminderService.php:218"
   ],
-  "Assigned by %s": [
-    "src/admin/views/user-view.php:138"
+  "A gift in kind goes to one fund only.": [
+    "src/ChurchCRM/Service/PledgeWriter.php:534",
+    "webpack/finance-pledge-editor.js:336"
   ],
-  "Assignment details unavailable": [
-    "src/admin/views/user-view.php:137"
+  "A gift in kind has no non-deductible amount.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:219",
+    "src/ChurchCRM/Service/PledgeWriter.php:540"
   ],
-  "Before You Can Remove This Batch": [
-    "src/admin/views/import-batches.php:181"
+  "A gift of property is listed without a value and is not counted in the total. The church provided no goods or services in return.": [
+    "src/Include/themes/default/templates/giving/index.html.twig:106"
   ],
-  "Change matched person for row {{row}}": [
-    "webpack/csv-import.js:487"
+  "Add Existing Payments": [
+    "src/finance/views/deposits/editor.php:159"
   ],
-  "ChurchCRM Owner Account Security Alert": [
-    "src/ChurchCRM/Emails/users/OwnerSecurityEmail.php:16",
-    "src/ChurchCRM/Service/EmailLogService.php:372"
+  "Add Payments: {{total}}": [
+    "webpack/finance-undeposited-payments.js:68"
   ],
-  "Contribution statements are issued to the head of household. Please contact the church office if you need one.": [
-    "src/Include/themes/default/templates/giving/index.html.twig:124"
+  "Add the selected payments to deposit #{{deposit}} ({{date}}, {{type}})?": [
+    "webpack/finance-undeposited-payments.js:138"
   ],
-  "deposits that hold payments from this import": [
-    "src/ChurchCRM/Service/ImportBatchService.php:709"
+  "Add to Deposit": [
+    "src/finance/views/payments/undeposited.php:79",
+    "webpack/finance-undeposited-payments.js:149"
   ],
-  "fundraisers that use these funds": [
-    "src/ChurchCRM/Service/ImportBatchService.php:585"
+  "Allergies": [
+    "src/mysql/install/Install.sql:761"
   ],
-  "Geocoding service": [
-    "src/admin/routes/people.php:71"
+  "Appended after names of people classified as Member. Leave blank to hide.": [
+    "src/people/views/reports/directory.php:136"
   ],
-  "Group name has unreadable characters. Save the CSV as UTF-8 and upload again.": [
-    "src/ChurchCRM/Service/GroupImportService.php:87"
+  "Asked to serve: %s": [
+    "src/ChurchCRM/Portal/PortalServingFeed.php:88"
   ],
-  "Group name is blank. Enter a group name in the CSV and upload again.": [
-    "src/ChurchCRM/Service/GroupImportService.php:86"
+  "Automatic cloud backups are on, and none has succeeded yet.": [
+    "src/ChurchCRM/Service/AdminService.php:66"
   ],
-  "Group name is longer than 50 characters. Shorten it in the CSV and upload again.": [
-    "src/ChurchCRM/Service/GroupImportService.php:88"
+  "Automatic cloud backups are on. The last successful backup was %s.": [
+    "src/ChurchCRM/Service/AdminService.php:67"
   ],
-  "If you did not make this change, contact your ChurchCRM support team immediately.": [
-    "src/ChurchCRM/Emails/users/OwnerSecurityEmail.php:26"
+  "Back up and restore the database": [
+    "src/ChurchCRM/Authorization/PermissionRegistry.php:91"
   ],
-  "Import batches to remove first": [
-    "src/admin/views/import-batches.php:186"
+  "Blended Family": [
+    "src/mysql/install/Install.sql:765"
   ],
-  "More than one existing group uses this name. Rename the duplicate group in ChurchCRM or fix the CSV and upload again.": [
-    "src/ChurchCRM/Service/GroupImportService.php:89"
+  "Cancelled: %s": [
+    "src/ChurchCRM/Portal/PortalServingFeed.php:82"
   ],
-  "Move the payments out of these deposits before removing the batch.": [
-    "src/ChurchCRM/Service/ImportBatchService.php:715"
+  "Cash, check, credit card, bank draft, bank transfer, and gift in kind are recorded. Other values, such as Online, leave the method blank. A gift in kind needs a note that says what was given.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:37"
   ],
-  "Nominatim (worldwide)": [
-    "src/admin/routes/people.php:115"
+  "Choose a deposit": [
+    "src/finance/views/payments/undeposited.php:81"
   ],
-  "Nominatim works worldwide. US Census (United States) and Postcodes.io (United Kingdom) cover one country each, so Nominatim backs them up. Choose None to turn geocoding off. Street addresses are sent to these services.": [
-    "src/ChurchCRM/dto/SystemConfig.php:192"
+  "Choose at least one payment.": [
+    "src/ChurchCRM/Service/PledgeWriter.php:313",
+    "src/api/routes/finance/finance-deposits.php:496"
   ],
-  "None (geocoding off)": [
-    "src/admin/routes/people.php:114"
+  "Clear flag": [
+    "webpack/finance-pledge-detail.js:70"
   ],
-  "On the Docker install, put each theme folder in /var/lib/churchcrm/themes/ (the churchcrm-data volume) and restart the web service, so backups and container replacement keep it.": [
-    "src/admin/views/member-portal.php:301"
+  "Clear problem flag": [
+    "src/finance/views/pledges/detail.php:71"
   ],
-  "Please upgrade ChurchCRM to match your database version to continue.": [
-    "src/external/templates/system-db-update.php:52"
+  "Clear the problem flag?": [
+    "webpack/finance-pledge-detail.js:22"
   ],
-  "Postcodes.io (United Kingdom), Nominatim as backup": [
+  "Cloud backup is overdue": [
+    "src/ChurchCRM/Service/AdminService.php:64"
+  ],
+  "Describe what was given.": [
+    "src/ChurchCRM/Service/FinanceImportCsv.php:216",
+    "src/ChurchCRM/Service/PledgeWriter.php:537",
+    "webpack/finance-pledge-editor.js:370"
+  ],
+  "Edits people and families, their properties, why they came, and the church register.": [
+    "src/ChurchCRM/Service/UserRoleService.php:343"
+  ],
+  "Enter what you checked before clearing the problem flag.": [
+    "src/ChurchCRM/Service/PledgeWriter.php:432",
+    "webpack/finance-pledge-detail.js:27"
+  ],
+  "Every payment in this range is on a deposit.": [
+    "src/finance/views/payments/undeposited.php:102"
+  ],
+  "Filter by Group(s)": [
+    "src/people/views/people-verify-view.php:106"
+  ],
+  "Flagged as a problem.": [
+    "src/finance/views/payments/undeposited.php:133",
+    "src/finance/views/pledges/detail.php:68",
+    "src/finance/views/pledges/editor.php:90"
+  ],
+  "Flagged funds: %s": [
+    "src/ChurchCRM/view/FinanceHistoryPresenter.php:60"
+  ],
+  "For someone who runs Sunday School classes. Creates and edits classes, manages students and teachers, and takes class attendance. Cannot manage other groups or events.": [
+    "src/ChurchCRM/Service/UserRoleService.php:341"
+  ],
+  "Foster Family": [
+    "src/mysql/install/Install.sql:763"
+  ],
+  "Gift in kind": [
+    "src/ChurchCRM/Portal/PortalGivingHistoryService.php:212",
+    "src/ChurchCRM/Service/PledgeReminderService.php:264",
+    "src/ChurchCRM/view/FinanceHistoryPresenter.php:239"
+  ],
+  "Gift in kind: {{description}}": [
+    "webpack/people/family-giving-table.js:101"
+  ],
+  "Gift in kind: %s": [
+    "src/finance/views/pledges/detail.php:54"
+  ],
+  "Gift of property: official receipts for gifts in kind are not supported yet.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:1712"
+  ],
+  "Gifts in kind, not in the total": [
+    "src/finance/views/deposits/editor.php:222",
+    "src/templates/reports/advanced-deposit.html.twig:51",
+    "src/templates/reports/deposit.html.twig:90"
+  ],
+  "Gifts of property": [
+    "src/templates/reports/tax-report.html.twig:129"
+  ],
+  "Hosts a Home Group": [
+    "src/mysql/install/Install.sql:762"
+  ],
+  "Imported giving history is hidden (%d payment). Imported payments are never on a deposit.": [
+    "src/finance/views/payments/undeposited.php:58"
+  ],
+  "Imported payments cannot be added to a deposit.": [
+    "src/ChurchCRM/Service/PledgeWriter.php:340"
+  ],
+  "Leave empty to include all active families.": [
+    "src/people/views/people-verify-view.php:114"
+  ],
+  "Manage Sunday School events and check-in": [
+    "src/ChurchCRM/Authorization/PermissionRegistry.php:75"
+  ],
+  "Member Flag": [
+    "src/people/views/reports/directory.php:134"
+  ],
+  "My serving": [
+    "src/Include/themes/default/templates/calendar/index.html.twig:156"
+  ],
+  "Needs Transportation": [
+    "src/mysql/install/Install.sql:764"
+  ],
+  "No active families matched the selected criteria.": [
+    "src/templates/reports/confirm-report.html.twig:124"
+  ],
+  "No deposit is open.": [
+    "src/finance/views/payments/undeposited.php:95"
+  ],
+  "No value, not counted in the total": [
+    "src/Include/themes/default/templates/giving/index.html.twig:84"
+  ],
+  "Not authorized to create this event": [
+    "src/api/routes/calendar/events.php:832",
+    "src/api/routes/calendar/events.php:1438"
+  ],
+  "Not authorized to manage attendance for this event": [
+    "src/api/routes/calendar/events.php:395"
+  ],
+  "Only a payment can be a gift in kind.": [
+    "src/ChurchCRM/Service/PledgeWriter.php:531"
+  ],
+  "Only people in cart (%d)": [
+    "src/people/views/people-verify-view.php:127"
+  ],
+  "Open and print the church register": [
+    "src/ChurchCRM/Authorization/PermissionRegistry.php:98"
+  ],
+  "Payment not found": [
+    "src/ChurchCRM/Service/PledgeWriter.php:334",
+    "src/api/routes/finance/finance-payments.php:673"
+  ],
+  "Payments added to deposit #{{deposit}}: {{total}}": [
+    "webpack/finance-undeposited-payments.js:123"
+  ],
+  "Payments Not on a Deposit": [
+    "src/finance/routes/pledges.php:349",
+    "src/finance/routes/pledges.php:354"
+  ],
+  "Payments that are not on any deposit, from any year.": [
+    "src/finance/routes/pledges.php:350"
+  ],
+  "Payments: {{total}}": [
+    "webpack/finance-undeposited-payments.js:145"
+  ],
+  "Please accept or decline on My schedule: %s": [
+    "src/ChurchCRM/Portal/PortalServingFeed.php:91"
+  ],
+  "plus %1$d gift in kind (estimate %2$s)": [
+    "src/finance/views/receipts/_gift-list.php:14"
+  ],
+  "Postcodes.io only (United Kingdom, no backup)": [
     "src/admin/routes/people.php:122"
   ],
-  "Review each matched person, group, and role. Change a person to override an automatic match before importing.": [
-    "src/admin/views/csv-import.php:398"
+  "Problem flag cleared": [
+    "src/ChurchCRM/view/FinanceHistoryPresenter.php:144",
+    "webpack/finance-pledge-detail.js:12"
   ],
-  "Roster Rows": [
-    "src/admin/views/csv-import.php:397"
+  "Record church register entries": [
+    "src/ChurchCRM/Authorization/PermissionRegistry.php:97"
   ],
-  "Row {{row}} ({{group}}): {{message}}": [
-    "webpack/csv-import.js:454"
+  "Record New Payment": [
+    "src/finance/views/deposits/editor.php:156"
   ],
-  "Row {{row}}: {{message}}": [
-    "webpack/csv-import.js:455"
+  "Safeguarding Training Completed": [
+    "src/mysql/install/Install.sql:760"
   ],
-  "Scope: All gifts credited to the selected donor across all families (individual donor statement).": [
-    "src/ChurchCRM/Service/GivingStatementService.php:174",
-    "src/finance/views/reports/giving-statements.php:388"
+  "See every payment not on a deposit": [
+    "src/finance/views/reports/_payments-to-confirm.php:37",
+    "src/finance/views/reports/giving-statements.php:456"
   ],
-  "Scope: All matching families and donors.": [
-    "src/ChurchCRM/Service/GivingStatementService.php:180",
-    "src/finance/views/reports/giving-statements.php:387"
+  "Serving: %s": [
+    "src/ChurchCRM/Portal/PortalServingFeed.php:95"
   ],
-  "Scope: Matching gifts in the selected families (household statements).": [
-    "src/ChurchCRM/Service/GivingStatementService.php:177",
-    "src/finance/views/reports/giving-statements.php:389"
+  "Show imported history": [
+    "src/finance/views/payments/undeposited.php:46"
   ],
-  "Scope: Selected donor's credited gifts plus all matching gifts in the selected families (combined OR filter).": [
-    "src/ChurchCRM/Service/GivingStatementService.php:171",
-    "src/finance/views/reports/giving-statements.php:390"
+  "Sunday School Teacher": [
+    "src/ChurchCRM/Service/UserRoleService.php:341"
   ],
-  "Skipped (teacher managed in Ministries)": [
-    "webpack/csv-import.js:479"
+  "Sunday School: Manage": [
+    "src/ChurchCRM/Service/UserRoleService.php:341"
   ],
-  "Still waiting? Ask your host to check the ChurchCRM log and the database permissions.": [
-    "src/ChurchCRM/Bootstrapper.php:188"
+  "The church provided no goods or services in return.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:989"
   ],
-  "The record details could not be loaded.": [
-    "src/ChurchCRM/Service/ImportBatchService.php:568"
+  "The ChurchCRM Owner was marked deceased": [
+    "src/ChurchCRM/Emails/users/OwnerStatusEmail.php:17"
   ],
-  "These emails are waiting to be sent or are being sent. Remove the batch after they have gone out. Emails that were already sent do not block removal.": [
-    "src/ChurchCRM/Service/ImportBatchService.php:693"
+  "The ChurchCRM Owner was marked inactive": [
+    "src/ChurchCRM/Emails/users/OwnerStatusEmail.php:18"
   ],
-  "These records still use data from this import. Open each one to remove or reassign it.": [
-    "src/admin/views/import-batches.php:184"
+  "The dates you serve or are asked to serve. Anyone you give this calendar address to sees them too.": [
+    "src/Include/themes/default/templates/calendar/index.html.twig:159"
   ],
-  "Two-factor authentication was reset for your ChurchCRM account.": [
-    "src/api/routes/users/user-current.php:256"
+  "The flag will no longer keep this payment off the giving statement, the CSV and the Member Portal.": [
+    "webpack/finance-pledge-detail.js:64"
   ],
-  "Two-factor authentication was turned off for your ChurchCRM account.": [
-    "src/admin/routes/api/user-admin.php:106",
-    "src/api/routes/users/user-current.php:199"
+  "The giver's estimate": [
+    "webpack/people/family-giving-table.js:88"
   ],
-  "Two-factor authentication was turned on for your ChurchCRM account.": [
-    "src/api/routes/users/user-current.php:257"
+  "The note must be %d characters or fewer.": [
+    "src/ChurchCRM/Service/PledgeWriter.php:435"
   ],
-  "US Census (United States), Nominatim as backup": [
+  "The payments were not added to the deposit.": [
+    "src/api/routes/finance/finance-deposits.php:507",
+    "webpack/finance-undeposited-payments.js:114"
+  ],
+  "The person record was saved. Please review your custom field changes and try again.": [
+    "src/ChurchCRM/Service/PersonService.php:807"
+  ],
+  "The person record was saved. Your changes to these custom fields still need to be saved (%s).": [
+    "src/ChurchCRM/Service/PersonService.php:811"
+  ],
+  "This needs the cURL PHP extension. Ask your web host to enable it.": [
+    "src/ChurchCRM/Utils/PhpCurl.php:16"
+  ],
+  "This payment is already on a deposit.": [
+    "src/ChurchCRM/Service/PledgeWriter.php:343"
+  ],
+  "This payment is left off every giving statement, the statement CSV and the Member Portal. Clear the flag once you have checked the payment.": [
+    "src/finance/views/pledges/detail.php:69"
+  ],
+  "This payment is left off every giving statement, the statement CSV and the Member Portal. Saving keeps the flag. Clear it on the payment page.": [
+    "src/finance/views/pledges/editor.php:91"
+  ],
+  "This payment is not flagged as a problem.": [
+    "src/ChurchCRM/Service/PledgeWriter.php:456"
+  ],
+  "Total: {{amount}}": [
+    "webpack/finance-undeposited-payments.js:146"
+  ],
+  "Undeposited Payments": [
+    "src/ChurchCRM/Config/Menu/Menu.php:465"
+  ],
+  "US Census only (United States, no backup)": [
     "src/admin/routes/people.php:121"
+  ],
+  "User must have AddEvent permission": [
+    "src/ChurchCRM/Slim/Middleware/Request/Auth/AddEventsOrSundaySchoolRoleAuthMiddleware.php:24"
+  ],
+  "User must have ManageGroups permission": [
+    "src/ChurchCRM/Slim/Middleware/Request/Auth/ManageGroupOrSundaySchoolRoleAuthMiddleware.php:69",
+    "src/api/routes/people/people-groups.php:911",
+    "src/api/routes/people/people-groups.php:945"
+  ],
+  "User must have permission to open the church register": [
+    "src/ChurchCRM/Slim/Middleware/Request/Auth/ChurchRegisterReadRoleAuthMiddleware.php:16"
+  ],
+  "User must have permission to record church register entries": [
+    "src/ChurchCRM/Slim/Middleware/Request/Auth/ChurchRegisterWriteRoleAuthMiddleware.php:16"
+  ],
+  "Value (the giver's estimate)": [
+    "src/finance/views/deposits/editor.php:234",
+    "src/finance/views/pledges/detail.php:174",
+    "src/finance/views/pledges/editor.php:249"
+  ],
+  "What did you check?": [
+    "webpack/finance-pledge-detail.js:66"
+  ],
+  "What was checked: %s": [
+    "src/ChurchCRM/view/FinanceHistoryPresenter.php:63"
+  ],
+  "What was given": [
+    "src/finance/views/deposits/editor.php:232",
+    "src/finance/views/pledges/editor.php:253",
+    "src/templates/reports/advanced-deposit.html.twig:58"
+  ],
+  "Your own dates": [
+    "src/Include/themes/default/templates/calendar/index.html.twig:152"
+  ],
+  "Your serving dates cannot be added to this calendar.": [
+    "src/ChurchCRM/Portal/PortalCalendarSubscription.php:139"
   ]
 }

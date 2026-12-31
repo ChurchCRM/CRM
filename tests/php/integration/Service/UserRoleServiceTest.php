@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use ChurchCRM\Authorization\AuthorizationService;
+use ChurchCRM\Authorization\CustomRoles;
 use ChurchCRM\Authorization\PermissionRegistry;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
@@ -228,11 +229,16 @@ try {
     // A role the church defines: what it grants follows its areas, whatever the editor holds.
     $db->exec("INSERT INTO user_role_uro (uro_usr_ID, uro_rol_ID, uro_AssignedAt) SELECT 3, rol_ID, NOW() FROM role_rol WHERE rol_Key = 'administrator'");
     $editor = new RoleEditorService();
-    $key = $editor->save($user(1), null, ' Office ', ['groups.manage', 'places-manager', 'administrator']);
-    Assert::same(['groups.manage', 'places-manager'], (new UserRoleService())->areasOf($key), 'administrator access is never part of a custom role');
+    $key = $editor->save($user(1), null, ' Office ', ['groups.manage', 'places-manager', 'people.edit', 'administrator']);
+    $roleId = CustomRoles::all()[$key]['id'];
+    $db->exec("DELETE FROM role_grant_rgr WHERE rgr_rol_ID = $roleId AND rgr_Permission IN ('people.register.read', 'people.register.update')");
+    CustomRoles::forget();
+    Assert::same(['people.edit', 'groups.manage', 'places-manager'], (new UserRoleService())->areasOf($key), 'a stored People: Edit area remains selected and still excludes administrator access');
     (new UserRoleService())->saveRoles($user(1), $user(2), [$key], null, $con);
     $can = static fn (string $permission): bool => (new AuthorizationService())->can($user(2), $permission, false);
     Assert::true($can('groups.manage'));
+    Assert::true($can('people.register.read'));
+    Assert::true($can('people.register.update'));
     Assert::false($can('people.create'));
     Assert::false($user(2)->canExportPeopleLists(), 'once on roles, only export.people opens it');
     $refused = static fn (callable $change, string $message) => Assert::exception($change, RuntimeException::class, $message);
@@ -245,6 +251,8 @@ try {
 
     $editor->save($user(3), $key, 'Office', ['places-manager', 'finance']);
     Assert::false($can('groups.manage'), 'an edit changes what a holder can do');
+    Assert::false($can('people.register.read'));
+    Assert::false($can('people.register.update'));
     Assert::true($can('finance.reports.read'), 'an administrator adds access they do not hold');
     Assert::true($can('places.manage'));
     (new UserRoleService())->saveRoles($user(1), $user(3), ['administrator', $key], null, $con);

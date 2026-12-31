@@ -28,6 +28,7 @@ use ChurchCRM\Volunteer\Service\VolunteerCalendarService;
 use ChurchCRM\Slim\Middleware\EventsMiddleware;
 use ChurchCRM\Slim\Middleware\InputSanitizationMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\AddEventsOrMinistryRoleAuthMiddleware;
+use ChurchCRM\Slim\Middleware\Request\Auth\AddEventsOrSundaySchoolRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\AddEventsRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -53,7 +54,7 @@ $app->group('/events', function (RouteCollectorProxy $group): void {
     $group->get('/{id}/audience', 'getEventAudience')->add(new EventsMiddleware());
     $group->get('/{id}/roster', 'getEventRoster')->add(new EventsMiddleware());
 
-    $group->post('/quick-create', 'quickCreateEvent')->add(new InputSanitizationMiddleware(['date' => 'date?']))->add(new AddEventsRoleAuthMiddleware());
+    $group->post('/quick-create', 'quickCreateEvent')->add(new InputSanitizationMiddleware(['date' => 'date?']))->add(new AddEventsOrSundaySchoolRoleAuthMiddleware());
     $group->post('/generate-recurring', 'generateRecurringEvents')->add(new AddEventsRoleAuthMiddleware());
     $group->post('/', 'newEvent')->add(new InputSanitizationMiddleware(['Title' => 'text', 'Room' => 'text', 'Desc' => 'html', 'Text' => 'html']))->add(new AddEventsOrMinistryRoleAuthMiddleware());
     $group->post('', 'newEvent')->add(new InputSanitizationMiddleware(['Title' => 'text', 'Room' => 'text', 'Desc' => 'html', 'Text' => 'html']))->add(new AddEventsOrMinistryRoleAuthMiddleware());
@@ -71,14 +72,14 @@ $app->group('/events', function (RouteCollectorProxy $group): void {
     $group->post('/bulk-delete', 'bulkDeleteEvents')->add(new AddEventsRoleAuthMiddleware());
     $group->post('/{id}', 'updateEvent')->add(new InputSanitizationMiddleware(['Title' => 'text', 'Room' => 'text', 'Desc' => 'html', 'Text' => 'html']))->add(new AddEventsOrMinistryRoleAuthMiddleware())->add(new EventsMiddleware());
     $group->post('/{id}/time', 'setEventTime')->add(new AddEventsOrMinistryRoleAuthMiddleware())->add(new EventsMiddleware());
-    $group->post('/{id}/checkin', 'checkinPerson')->add(new AddEventsRoleAuthMiddleware())->add(new EventsMiddleware());
-    $group->post('/{id}/checkout', 'checkoutPerson')->add(new AddEventsRoleAuthMiddleware())->add(new EventsMiddleware());
-    $group->post('/{id}/checkin-all', 'checkinAll')->add(new AddEventsRoleAuthMiddleware())->add(new EventsMiddleware());
-    $group->post('/{id}/checkout-all', 'checkoutAll')->add(new AddEventsRoleAuthMiddleware())->add(new EventsMiddleware());
-    $group->post('/{id}/checkin-people', 'checkinPeople')->add(new AddEventsRoleAuthMiddleware())->add(new EventsMiddleware());
+    $group->post('/{id}/checkin', 'checkinPerson')->add(new AddEventsOrSundaySchoolRoleAuthMiddleware())->add(new EventsMiddleware());
+    $group->post('/{id}/checkout', 'checkoutPerson')->add(new AddEventsOrSundaySchoolRoleAuthMiddleware())->add(new EventsMiddleware());
+    $group->post('/{id}/checkin-all', 'checkinAll')->add(new AddEventsOrSundaySchoolRoleAuthMiddleware())->add(new EventsMiddleware());
+    $group->post('/{id}/checkout-all', 'checkoutAll')->add(new AddEventsOrSundaySchoolRoleAuthMiddleware())->add(new EventsMiddleware());
+    $group->post('/{id}/checkin-people', 'checkinPeople')->add(new AddEventsOrSundaySchoolRoleAuthMiddleware())->add(new EventsMiddleware());
 
     $group->delete('/{id}', 'deleteEvent')->add(new AddEventsOrMinistryRoleAuthMiddleware())->add(new EventsMiddleware());
-    $group->delete('/{id}/attendance/{personId}', 'deleteAttendance')->add(new AddEventsRoleAuthMiddleware())->add(new EventsMiddleware());
+    $group->delete('/{id}/attendance/{personId}', 'deleteAttendance')->add(new AddEventsOrSundaySchoolRoleAuthMiddleware())->add(new EventsMiddleware());
 
     $group->post('/{id}/status', 'setEventStatus')->add(new AddEventsOrMinistryRoleAuthMiddleware())->add(new EventsMiddleware());
 
@@ -100,21 +101,7 @@ $app->group('/events', function (RouteCollectorProxy $group): void {
  *         description="List of events",
  *         @OA\JsonContent(
  *             type="object",
- *             @OA\Property(property="Events", type="array",
- *                 @OA\Items(type="object",
- *                     @OA\Property(property="Id", type="integer", example=1),
- *                     @OA\Property(property="Title", type="string", example="Sunday Service"),
- *                     @OA\Property(property="Desc", type="string", nullable=true),
- *                     @OA\Property(property="Start", type="string", format="date-time"),
- *                     @OA\Property(property="End", type="string", format="date-time"),
- *                     @OA\Property(property="Groups", type="array",
- *                         @OA\Items(type="object",
- *                             @OA\Property(property="Id", type="integer"),
- *                             @OA\Property(property="Name", type="string")
- *                         )
- *                     )
- *                 )
- *             )
+ *             @OA\Property(property="Events", type="array", @OA\Items(ref="#/components/schemas/Event"))
  *         )
  *     ),
  *     @OA\Response(response=401, description="Unauthorized"),
@@ -211,19 +198,7 @@ function getEventPlaces(Request $request, Response $response, array $args): Resp
  *     tags={"Calendar"},
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer", example=1)),
- *     @OA\Response(response=200, description="Event object", @OA\JsonContent(type="object",
- *         @OA\Property(property="Id", type="integer"),
- *         @OA\Property(property="Title", type="string"),
- *         @OA\Property(property="Start", type="string", format="date-time"),
- *         @OA\Property(property="End", type="string", format="date-time"),
- *         @OA\Property(property="LocationId", type="integer", description="Place from /api/locations, or 0 for none"),
- *         @OA\Property(property="Room", type="string", nullable=true, description="Room inside the place"),
- *         @OA\Property(property="URL", type="string", nullable=true, description="The event's link, such as a livestream"),
- *         @OA\Property(property="PlaceName", type="string", description="Place name, or empty"),
- *         @OA\Property(property="PlaceLabel", type="string", description="Place name and room, or empty"),
- *         @OA\Property(property="MinistryId", type="integer", nullable=true, description="Owning volunteer ministry (Volunteer v2), or null"),
- *         @OA\Property(property="MinistryName", type="string", nullable=true, description="Name of the owning volunteer ministry, or null")
- *     )),
+ *     @OA\Response(response=200, description="Event object", @OA\JsonContent(ref="#/components/schemas/Event")),
  *     @OA\Response(response=401, description="Unauthorized"),
  *     @OA\Response(response=404, description="Event not found")
  * )
@@ -349,6 +324,54 @@ function eventWriteAllowed(User $user, ?int $eventMinistryId): bool
     return eventVolunteerAuthz()->canWriteEvent($user, $eventMinistryId);
 }
 
+/**
+ * Whether a proposed event payload (LinkedGroupId + EventType) describes a Sunday School class event.
+ *
+ * @param array<string, mixed> $input
+ * @param list<int>            $currentGroupIds
+ */
+function isSundaySchoolEventPayload(array $input, ?\ChurchCRM\model\ChurchCRM\EventType $type, array $currentGroupIds = []): bool
+{
+    $groupIds = array_key_exists('LinkedGroupId', $input)
+        ? ((int) $input['LinkedGroupId'] > 0 ? [(int) $input['LinkedGroupId']] : [])
+        : $currentGroupIds;
+
+    if ($groupIds !== []) {
+        foreach ($groupIds as $groupId) {
+            $group = GroupQuery::create()->findPk((int) $groupId);
+            if ($group === null || !$group->isSundaySchool()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    return $type !== null && $type->isSundaySchool();
+}
+
+/**
+ * Guard for attendance check-in/out endpoints: allows global event managers or,
+ * for Sunday School class events, logins with sundayschool.manage.
+ */
+function eventCheckinGuard(Response $response, Event $event): ?Response
+{
+    $user = AuthenticationManager::getCurrentUser();
+    if ($user->canManageEvents()) {
+        return null;
+    }
+    if ($user->canManageSundaySchoolEvents() && $event->isSundaySchoolClassEvent()) {
+        return null;
+    }
+
+    return SlimUtils::renderErrorJSON(
+        $response,
+        gettext('Not authorized to manage attendance for this event'),
+        [],
+        403
+    );
+}
+
 /** Per-request memo, for the same reason as `eventVolunteerAuthz()`. */
 function eventVolunteerCalendars(): VolunteerCalendarService
 {
@@ -382,7 +405,8 @@ function eventCalendarPinGuard(
     ?int $currentMinistryId,
     ?int $ministryId,
     array $currentCalendarIds,
-    iterable $calendars
+    iterable $calendars,
+    bool $allowSundaySchoolChurchCalendars = false
 ): ?Response {
     $user = AuthenticationManager::getCurrentUser();
     $rule = eventVolunteerCalendars();
@@ -395,7 +419,7 @@ function eventCalendarPinGuard(
         if (in_array($calendarId, $currentCalendarIds, true) && $ministryId === $currentMinistryId) {
             continue;
         }
-        if (!$rule->mayPin($user, $ministryId, $calendar)) {
+        if (!$rule->mayPin($user, $ministryId, $calendar) && !($allowSundaySchoolChurchCalendars && $calendar->getMinistryId() === null)) {
             return SlimUtils::renderErrorJSON(
                 $response,
                 sprintf(
@@ -415,7 +439,7 @@ function eventCalendarPinGuard(
     }
 
     foreach (CalendarQuery::create()->filterById($removedIds, Criteria::IN)->find() as $calendar) {
-        if (!$rule->mayPin($user, $currentMinistryId, $calendar) && !$rule->mayPin($user, $ministryId, $calendar)) {
+        if (!$rule->mayPin($user, $currentMinistryId, $calendar) && !$rule->mayPin($user, $ministryId, $calendar) && !($allowSundaySchoolChurchCalendars && $calendar->getMinistryId() === null)) {
             return SlimUtils::renderErrorJSON(
                 $response,
                 sprintf(
@@ -440,7 +464,8 @@ function eventWriteGuard(Request $request, Response $response, Event $event): ?R
 {
     $ministryId = $event->getMinistryId() === null ? null : (int) $event->getMinistryId();
 
-    if (eventWriteAllowed(AuthenticationManager::getCurrentUser(), $ministryId)) {
+    $user = AuthenticationManager::getCurrentUser();
+    if (eventWriteAllowed($user, $ministryId) || ($user->canManageSundaySchoolEvents() && $event->isSundaySchoolClassEvent())) {
         return null;
     }
 
@@ -523,7 +548,7 @@ function resolveEventMinistryId(Response $response, array $input, ?int $currentM
  * @param array<int, int> $currentGroupIds the groups now linked (empty for a new event)
  * @param array<string, mixed> $input
  */
-function eventAudienceGuard(Response $response, array $input, array $currentGroupIds, ?int $ministryId): ?Response
+function eventAudienceGuard(Response $response, array $input, array $currentGroupIds, ?int $ministryId, bool $allowSundaySchoolClasses = false): ?Response
 {
     if (!array_key_exists('LinkedGroupId', $input)) {
         return null;
@@ -541,7 +566,9 @@ function eventAudienceGuard(Response $response, array $input, array $currentGrou
         array_diff($currentGroupIds, $requestedIds)
     ));
     foreach ($changed as $groupId) {
-        if (!eventVolunteerAuthz()->canLinkEventAudience($user, $ministryId, (int) $groupId)) {
+        $group = $allowSundaySchoolClasses ? GroupQuery::create()->findPk((int) $groupId) : null;
+        $ssAllowed = $group !== null && $group->isSundaySchool() && $user->canManageSundaySchoolEvents();
+        if (!$ssAllowed && !eventVolunteerAuthz()->canLinkEventAudience($user, $ministryId, (int) $groupId)) {
             return SlimUtils::renderErrorJSON(
                 $response,
                 gettext("Not authorized to change this event's audience group"),
@@ -759,24 +786,27 @@ function newEvent(Request $request, Response $response, array $args): Response
     // hold the global AddEvent right or because they coordinate a ministry. A coordinator may
     // only create events that carry one of THEIR ministries, so the ownership decision is made
     // — and refused — before any row is written.
-    $ministryId = resolveEventMinistryId($response, $input, null);
-    if ($ministryId instanceof Response) {
-        return $ministryId;
-    }
-    if (!eventWriteAllowed(AuthenticationManager::getCurrentUser(), $ministryId)) {
-        return SlimUtils::renderErrorJSON(
-            $response,
-            gettext('Not authorized to create an event without a volunteer ministry you manage'),
-            [],
-            403
-        );
-    }
-
     //fetch all related event objects before committing this event.
     $type = EventTypeQuery::create()
         ->findOneById($input['Type']);
     if (empty($type)) {
         return SlimUtils::renderErrorJSON($response, gettext('Invalid event type ID'), [], 400);
+    }
+
+    $ministryId = resolveEventMinistryId($response, $input, null);
+    if ($ministryId instanceof Response) {
+        return $ministryId;
+    }
+    $currentUser = AuthenticationManager::getCurrentUser();
+    $isSundaySchoolEvent = isSundaySchoolEventPayload($input, $type);
+    $ssWriteAllowed = $ministryId === null && $isSundaySchoolEvent && $currentUser->canManageSundaySchoolEvents();
+    if (!eventWriteAllowed($currentUser, $ministryId) && !$ssWriteAllowed) {
+        return SlimUtils::renderErrorJSON(
+            $response,
+            gettext('Not authorized to create this event'),
+            [],
+            403
+        );
     }
 
     $calendars = CalendarQuery::create()
@@ -787,13 +817,14 @@ function newEvent(Request $request, Response $response, array $args): Response
     }
 
     // A coordinator without Add Events may pin to their ministry's own calendar and to the
-    // church calendars opened to that ministry (D25).
-    $pinRefusal = eventCalendarPinGuard($response, null, $ministryId, [], $calendars);
+    // church calendars opened to that ministry (D25); a Sunday School teacher may pin a
+    // class event to non-ministry church calendars.
+    $pinRefusal = eventCalendarPinGuard($response, null, $ministryId, [], $calendars, $ssWriteAllowed);
     if ($pinRefusal !== null) {
         return $pinRefusal;
     }
 
-    $audienceRefusal = eventAudienceGuard($response, $input, [], $ministryId);
+    $audienceRefusal = eventAudienceGuard($response, $input, [], $ministryId, $ssWriteAllowed);
     if ($audienceRefusal !== null) {
         return $audienceRefusal;
     }
@@ -1029,16 +1060,33 @@ function updateEvent(Request $request, Response $response, array $args): Respons
         return SlimUtils::renderErrorJSON($response, gettext('invalid calendar pinning'), [], 400);
     }
 
-    $pinRefusal = eventCalendarPinGuard($response, $currentMinistryId, $ministryId, $currentCalendarIds, $PinnedCalendars);
-    if ($pinRefusal !== null) {
-        return $pinRefusal;
-    }
-
     $currentGroupIds = [];
     foreach (EventAudienceQuery::create()->filterByEventId((int) $id)->orderByGroupId()->find() as $audience) {
         $currentGroupIds[] = (int) $audience->getGroupId();
     }
-    $audienceRefusal = eventAudienceGuard($response, $input, $currentGroupIds, $ministryId);
+
+    $currentUser = AuthenticationManager::getCurrentUser();
+    $resolvedType = (int) $Event->getType() > 0 ? EventTypeQuery::create()->findPk((int) $Event->getType()) : null;
+    // A ministry-owned class event stays editable by a teacher while its ministry is unchanged;
+    // resolveEventMinistryId() above already refuses any change to the ministry.
+    $ssWriteAllowed = ($ministryId === null || $ministryId === $currentMinistryId)
+        && $currentUser->canManageSundaySchoolEvents()
+        && isSundaySchoolEventPayload($input, $resolvedType, $currentGroupIds);
+    if (!eventWriteAllowed($currentUser, $ministryId) && !$ssWriteAllowed) {
+        return SlimUtils::renderErrorJSON(
+            $response,
+            gettext('Not authorized to modify this event'),
+            [],
+            403
+        );
+    }
+
+    $pinRefusal = eventCalendarPinGuard($response, $currentMinistryId, $ministryId, $currentCalendarIds, $PinnedCalendars, $ssWriteAllowed);
+    if ($pinRefusal !== null) {
+        return $pinRefusal;
+    }
+
+    $audienceRefusal = eventAudienceGuard($response, $input, $currentGroupIds, $ministryId, $ssWriteAllowed);
     if ($audienceRefusal !== null) {
         return $audienceRefusal;
     }
@@ -1353,6 +1401,18 @@ function quickCreateEvent(Request $request, Response $response, array $args): Re
         return SlimUtils::renderErrorJSON($response, gettext('Event type ID or group ID is required'), [], 400);
     }
 
+    $currentUser = AuthenticationManager::getCurrentUser();
+    if (!$currentUser->canManageEvents()) {
+        $targetGroup = $groupId > 0 ? GroupQuery::create()->findPk($groupId) : null;
+        $allowedSs = $currentUser->canManageSundaySchoolEvents()
+            && $targetGroup !== null
+            && $targetGroup->isSundaySchool()
+            && ($eventType === null || (int) $eventType->getGroupId() === 0 || $eventType->isSundaySchool());
+        if (!$allowedSs) {
+            return SlimUtils::renderErrorJSON($response, gettext('Not authorized to create this event'), [], 403);
+        }
+    }
+
     // Check for existing event of this type/group on this date
     $existingQuery = EventQuery::create()
         ->filterByStart($date . ' 00:00:00', Criteria::GREATER_EQUAL)
@@ -1370,6 +1430,10 @@ function quickCreateEvent(Request $request, Response $response, array $args): Re
     $existing = $existingQuery->findOne();
 
     if ($existing !== null) {
+        if (!AuthenticationManager::getCurrentUser()->canManageEvents()
+            && !$existing->isSundaySchoolClassEvent()) {
+            return SlimUtils::renderErrorJSON($response, gettext('Not authorized to modify this event'), [], 403);
+        }
         // Ensure the existing event is linked to the group
         if ($groupId > 0) {
             $hasGroup = $existing->getGroups()->toKeyIndex('Id');
@@ -1566,7 +1630,7 @@ function getEventRoster(Request $request, Response $response, array $args): Resp
         ->addJoinCondition('EventAttend', 'event_attend.event_id = ?', $event->getId())
         ->addAsColumn('CheckinDate', 'event_attend.checkin_date')
         ->addAsColumn('CheckoutDate', 'event_attend.checkout_date')
-        ->addAsColumn('AttendStatus', '(CASE WHEN event_attend.event_id IS NOT NULL AND event_attend.checkout_date IS NULL AND event_attend.checkin_date IS NOT NULL THEN \'checked_in\' WHEN event_attend.checkout_date IS NOT NULL THEN \'checked_out\' ELSE \'not_checked_in\' END)')
+        ->addAsColumn('AttendStatus', "(CASE WHEN event_attend.event_id IS NOT NULL AND event_attend.checkout_date IS NULL AND event_attend.checkin_date IS NOT NULL THEN 'checked_in' WHEN event_attend.checkout_date IS NOT NULL THEN 'checked_out' ELSE 'not_checked_in' END)")
         ->filterByLiving()
         ->orderByLastName()
         ->orderByFirstName()
@@ -1636,6 +1700,12 @@ function getEventRoster(Request $request, Response $response, array $args): Resp
  */
 function checkinPerson(Request $request, Response $response, array $args): Response
 {
+    /** @var Event $event */
+    $event = $request->getAttribute('event');
+    $guard = eventCheckinGuard($response, $event);
+    if ($guard !== null) {
+        return $guard;
+    }
     $input = $request->getParsedBody();
     $personId = InputUtils::filterInt($input['personId'] ?? 0);
     if ($personId <= 0 || !PersonQuery::create()->filterById($personId)->exists()) {
@@ -1679,6 +1749,12 @@ function checkinPerson(Request $request, Response $response, array $args): Respo
  */
 function checkoutPerson(Request $request, Response $response, array $args): Response
 {
+    /** @var Event $event */
+    $event = $request->getAttribute('event');
+    $guard = eventCheckinGuard($response, $event);
+    if ($guard !== null) {
+        return $guard;
+    }
     $input = $request->getParsedBody();
     $personId = InputUtils::filterInt($input['personId'] ?? 0);
     if ($personId <= 0) {
@@ -1724,6 +1800,10 @@ function checkinAll(Request $request, Response $response, array $args): Response
 {
     /** @var Event $event */
     $event = $request->getAttribute('event');
+    $guard = eventCheckinGuard($response, $event);
+    if ($guard !== null) {
+        return $guard;
+    }
     if ((int) $event->getInActive() === 1) {
         return SlimUtils::renderErrorJSON($response, gettext('Cannot check in to an inactive event. Activate the event first.'), [], 409);
     }
@@ -1792,6 +1872,10 @@ function checkoutAll(Request $request, Response $response, array $args): Respons
 {
     /** @var Event $event */
     $event = $request->getAttribute('event');
+    $guard = eventCheckinGuard($response, $event);
+    if ($guard !== null) {
+        return $guard;
+    }
     $attendees = $event->getEventAttends();
 
     $checkedOutCount = 0;
@@ -1836,6 +1920,12 @@ function checkoutAll(Request $request, Response $response, array $args): Respons
  */
 function checkinPeople(Request $request, Response $response, array $args): Response
 {
+    /** @var Event $event */
+    $event = $request->getAttribute('event');
+    $guard = eventCheckinGuard($response, $event);
+    if ($guard !== null) {
+        return $guard;
+    }
     $input = $request->getParsedBody();
     $personIds = $input['personIds'] ?? [];
 
@@ -1893,6 +1983,10 @@ function deleteAttendance(Request $request, Response $response, array $args): Re
 
     /** @var Event $event */
     $event = $request->getAttribute('event');
+    $guard = eventCheckinGuard($response, $event);
+    if ($guard !== null) {
+        return $guard;
+    }
 
     $attendance = EventAttendQuery::create()
         ->filterByEvent($event)

@@ -1,7 +1,6 @@
 <?php
 
 use ChurchCRM\dto\SystemURLs;
-use ChurchCRM\Utils\InputUtils;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 

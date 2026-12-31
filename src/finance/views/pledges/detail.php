@@ -1,7 +1,10 @@
 <?php
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\Service\FinancialService;
+use ChurchCRM\Service\PledgeWriter;
+use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -23,6 +26,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
  *     depositId:       int|null,
  *     pledgeOrPayment: string ('Pledge'|'Payment'),
  *     schedule:        string|null,
+ *     problem:         bool (a fund row is flagged as a problem),
  *     total:           float,
  *     funds:           array of {fundId, fundName, amount, nonDeductible, comment}
  *   }
@@ -42,12 +46,34 @@ $methodLabels = [
     'CREDITCARD' => gettext('Credit Card'),
     'BANKDRAFT'  => gettext('Bank Draft'),
     'TRANSFER'   => gettext('Bank Transfer'),
+    'NONCASH'    => gettext('Gift in kind'),
 ];
 $methodLabel = $methodLabels[$pledge['method']] ?? InputUtils::escapeHTML($pledge['method']);
+$isGiftInKind = $pledge['method'] === Pledge::METHOD_GIFT_IN_KIND;
+if ($isGiftInKind) {
+    $methodLabel = InputUtils::escapeHTML(sprintf(gettext('Gift in kind: %s'), trim((string) ($pledge['funds'][0]['comment'] ?? ''))));
+}
 
 ?>
 
 <div class="container-xl">
+
+    <?php if (!$isPledge && $pledge['problem']): ?>
+    <div class="alert alert-warning" role="alert" id="paymentProblemAlert">
+        <div class="d-flex align-items-start">
+            <div class="me-3">
+                <i class="fa-solid fa-triangle-exclamation fa-2x"></i>
+            </div>
+            <div class="flex-grow-1">
+                <h4 class="alert-heading mb-2"><?= gettext('Flagged as a problem.') ?></h4>
+                <p class="mb-3"><?= gettext('This payment is left off every giving statement, the statement CSV and the Member Portal. Clear the flag once you have checked the payment.') ?></p>
+                <button type="button" class="btn btn-warning" id="clearProblemBtn">
+                    <i class="fa-solid fa-flag-checkered me-1"></i><?= gettext('Clear problem flag') ?>
+                </button>
+            </div>
+        </div>
+    </div>
+    <?php endif; ?>
 
     <!-- Header Card -->
     <div class="card mb-3">
@@ -107,7 +133,7 @@ $methodLabel = $methodLabels[$pledge['method']] ?? InputUtils::escapeHTML($pledg
                 <?php if (!$isPledge): ?>
                 <div class="col-sm-6 col-lg-3">
                     <div class="text-muted small mb-1"><?= gettext('Payment Method') ?></div>
-                    <div class="fw-bold"><?= $methodLabel ?></div>
+                    <div class="fw-bold text-break" id="pledge-method"><?= $methodLabel ?></div>
                 </div>
 
                 <?php if (!empty($pledge['checkNo'])): ?>
@@ -145,7 +171,7 @@ $methodLabel = $methodLabels[$pledge['method']] ?? InputUtils::escapeHTML($pledg
                 <?php endif; ?>
 
                 <div class="col-sm-6 col-lg-3">
-                    <div class="text-muted small mb-1"><?= gettext('Total Amount') ?></div>
+                    <div class="text-muted small mb-1"><?= $isGiftInKind ? gettext("Value (the giver's estimate)") : gettext('Total Amount') ?></div>
                     <div class="fw-bold fs-3 text-success">
                         <?= InputUtils::escapeHTML($pledge['total_formatted']) ?>
                     </div>
@@ -262,7 +288,7 @@ $methodLabel = $methodLabels[$pledge['method']] ?? InputUtils::escapeHTML($pledg
 
 </div>
 
-<script nonce="<?= SystemURLs::getCSPNonce() ?>">window.CRM.pledgeDetail = <?= InputUtils::jsonEncodeForScript(['isPledge' => $isPledge]) ?>;</script>
+<script nonce="<?= SystemURLs::getCSPNonce() ?>">window.CRM.pledgeDetail = <?= InputUtils::jsonEncodeForScript(['isPledge' => $isPledge, 'groupKey' => $pledge['groupKey'], 'csrfToken' => CSRFUtils::generateToken(), 'maxNoteLength' => PledgeWriter::MAX_PROBLEM_NOTE]) ?>;</script>
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/finance-pledge-detail.min.js') ?>" nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
 
 <?php require SystemURLs::getDocumentRoot() . '/Include/Footer.php'; ?>

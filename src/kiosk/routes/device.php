@@ -80,7 +80,7 @@ function isKioskGuardianOf(int $childId, int $guardianId): bool
  * errors. Results are sorted alphabetically (LastName, then FirstName).
  * Returns [] when the person has no family.
  *
- * @return list<array{Id:int, FirstName:string, LastName:string, hasPhoto:bool}>
+ * @return list<array{Id:int, FirstName:string, LastName:string, hasPhoto:bool, isGuardian:bool}>
  */
 function getAdultFamilyMembers(Person $person): array
 {
@@ -139,16 +139,32 @@ function getAdultFamilyMembers(Person $person): array
 
         $photo = $member->getPhoto();
         $members[] = [
-            'Id'        => (int) $member->getId(), // explicit int cast — ensures strict in_array() works
-            'FirstName' => $member->getFirstName(),
-            'LastName'  => $member->getLastName(),
-            'hasPhoto'  => $photo->hasUploadedPhoto(),
+            'Id'         => (int) $member->getId(), // explicit int cast — ensures strict in_array() works
+            'FirstName'  => $member->getFirstName(),
+            'LastName'   => $member->getLastName(),
+            'hasPhoto'   => $photo->hasUploadedPhoto(),
+            'isGuardian' => false,
         ];
     }
 
-    // Sort alphabetically so the picker is predictable regardless of DB order.
+    // per_IsGuardian is lazyLoad="true" so historical upgrade scripts do not select it before
+    // 7.10.0-guardian-flag.sql runs; load all eligible adults in one bulk query to avoid N+1.
+    if ($members !== []) {
+        $guardianById = [];
+        $memberIds = array_column($members, 'Id');
+        foreach (PersonQuery::create()->filterById($memberIds)->select(['Id', 'IsGuardian'])->find() as $row) {
+            $guardianById[(int) $row['Id']] = (bool) $row['IsGuardian'];
+        }
+        foreach ($members as &$memberRow) {
+            $memberRow['isGuardian'] = $guardianById[$memberRow['Id']] ?? false;
+        }
+        unset($memberRow);
+    }
+
+    // Show pre-approved guardians first, then sort alphabetically so the picker is predictable.
     usort($members, fn (array $a, array $b): int =>
-        strcmp($a['LastName'], $b['LastName']) ?: strcmp($a['FirstName'], $b['FirstName'])
+        ($b['isGuardian'] <=> $a['isGuardian'])
+        ?: (strcmp($a['LastName'], $b['LastName']) ?: strcmp($a['FirstName'], $b['FirstName']))
     );
 
     return $members;
@@ -359,7 +375,6 @@ $app->group('/device', function (RouteCollectorProxy $group) use ($getKioskFromC
         // Use configured timezone for "today" calculations
         $today = DateTimeUtils::getToday();
         $currentMonth = (int) $today->format('n');
-        $currentDay = (int) $today->format('j');
         $currentYear = (int) $today->format('Y');
         $peopleData = [];
 
@@ -370,7 +385,7 @@ $app->group('/device', function (RouteCollectorProxy $group) use ($getKioskFromC
          * @param int|null  $statusOverride  Pass an int to override the Propel virtual column (e.g. for guests).
          * @param bool      $isGuest         Whether this person is a walk-in guest.
          */
-        $buildPersonEntry = function ($person, ?int $statusOverride = null, bool $isGuest = false) use ($today, $currentMonth, $currentDay, $currentYear): array {
+        $buildPersonEntry = function ($person, ?int $statusOverride = null, bool $isGuest = false) use ($today, $currentMonth, $currentYear): array {
             $photo = $person->getPhoto();
 
             $birthMonth = (int) $person->getBirthMonth();

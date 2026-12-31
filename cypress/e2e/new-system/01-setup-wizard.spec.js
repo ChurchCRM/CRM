@@ -974,6 +974,33 @@ describe('01 - Setup Wizard', () => {
             cy.get('#iDoNotEmailPropertyId option:selected').should('have.text', 'Do Not Email');
         });
 
+
+        it('should seed the starter person and family properties (#12676)', () => {
+            cy.visit('/login');
+            cy.get('input[name=User]').type(ownerCredentials.email);
+            cy.get('input[name=Password]').type(ownerCredentials.password + '{enter}');
+            cy.expectStaffSignedIn({ timeout: 15000 });
+
+            const prompts = (list) => Object.fromEntries(list.map((p) => [p.ProName, p.ProPrompt]));
+
+            cy.request('/api/people/properties/person').then(({ body }) => {
+                expect(prompts(body)).to.deep.include({
+                    'Disabled': 'What is the nature of the disability?',
+                    'Safeguarding Training Completed': 'When was the training completed?',
+                    'Allergies': 'Which allergies?',
+                });
+            });
+
+            cy.request('/api/people/properties/family').then(({ body }) => {
+                expect(prompts(body)).to.deep.equal({
+                    'Single Parent': '',
+                    'Hosts a Home Group': 'Which group?',
+                    'Foster Family': '',
+                    'Needs Transportation': 'Pickup notes?',
+                    'Blended Family': '',
+                });
+            });
+        });
     });
 
     describe('Access', () => {

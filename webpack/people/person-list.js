@@ -39,8 +39,8 @@ window.initializePeopleListFromServer = (serverVars) => {
 
   // Properties
   if (Array.isArray(PropertyList)) {
-    for (let i = 0; i < PropertyList.length; i++) {
-      $("<option>").val(i).text(PropertyList[i]).appendTo(".filter-Properties");
+    for (const item of PropertyList) {
+      $("<option>").val(item.id).text(item.name).appendTo(".filter-Properties");
     }
   }
 

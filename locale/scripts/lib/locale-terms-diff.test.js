@@ -46,6 +46,16 @@ test('detects a reworded term that would orphan translations', () => {
     assert.match(renderReport(d), /Needs a look \(1\)/);
 });
 
+test('reports positional placeholders without mistaking them for variables', () => {
+    const clean = '%1$d payment (%2$s) is not on any deposit.';
+    const code = '%1$d payments in $deposit';
+    const report = renderReport(diffTerms(po(), po(clean, code)));
+    assert.doesNotMatch(suspicions(clean, new Map()).join('; '), /looks like code/);
+    assert.doesNotMatch(suspicions('Payment (%1$s)', new Map()).join('; '), /looks like code/);
+    assert.match(suspicions(code, new Map()).join('; '), /looks like code/);
+    assert.match(report, /Needs a look \(1\)/);
+});
+
 test('body escapes table cells and stays under the limit', () => {
     const many = Array.from({ length: 2000 }, (_, i) => `Term number ${i} with | pipe and <tag> text that is fairly long`);
     const d = diffTerms(po(), po(...many));

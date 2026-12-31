@@ -101,6 +101,29 @@ describe("Administrator works through the email log", () => {
         cy.location("search").should("include", "status=queued").and("include", "kind=birthday").and("include", "sentBy=3");
     });
 
+    it("opens the linked entry from ?id=, as the import blocker links do (#14726)", () => {
+        cy.makePrivateAdminAPICall("GET", `/api/email/log?q=${encodeURIComponent(`${tag} queued`)}`, null, 200).then(({ body }) => {
+            const entry = body.rows.find((row) => row.subject === `${tag} queued`);
+            expect(entry, "queued entry").to.exist;
+            cy.visit(`/admin/email/log?id=${entry.id}`);
+            cy.get("#email-history-modal").should("be.visible");
+            cy.get("#email-history-modal-title").should("have.text", `${tag} queued`);
+            cy.get("#email-history-modal [data-field='status']").should("contain.text", "Queued");
+            // The table keeps the linked entry in the address, so a reload opens it again.
+            cy.wait("@log");
+            cy.location("search").should("include", `id=${entry.id}`);
+            cy.reload();
+            cy.get("#email-history-modal").should("be.visible");
+            cy.get("#email-history-modal-title").should("have.text", `${tag} queued`);
+        });
+
+        // Without a numeric id the page opens as usual, with no modal.
+        cy.visit("/admin/email/log?id=abc");
+        cy.wait("@log");
+        cy.get("#email-log-table tbody tr").should("have.length.at.least", 1);
+        cy.get("#email-history-modal").should("not.be.visible");
+    });
+
     it("Delete Queue deletes the queued messages after a confirmation that names the count", () => {
         const subject = `Delete crm-10356-${Date.now()}`;
         cy.request("POST", "/api/email/send", { personIds: [2], subject, body: "Never sent" })
@@ -126,6 +149,34 @@ describe("Administrator works through the email log", () => {
         cy.get("#email-queued-count").should("not.exist");
         cy.get("#email-log-card .dt-search input").type(subject);
         cy.get("#email-log-table tbody .dt-empty").should("be.visible");
+    });
+
+    it("lets system.admin delete the email queue from /admin/email without opening the all-sender log (#14325)", () => {
+        const subject = `AdminSettingsQueue-${Date.now()}`;
+        cy.request("POST", "/api/email/send", {
+            personIds: [2],
+            subject,
+            body: "Queued from /admin/email test.",
+        })
+            .its("body.counts.queued")
+            .should("eq", 1);
+
+        cy.visit("/admin/email");
+        cy.get("#email-log-table").should("not.exist");
+        cy.get("#email-delete-queue")
+            .should("be.visible")
+            .invoke("attr", "data-queued-count")
+            .then((count) => {
+                cy.intercept("DELETE", "**/admin/api/email/queue").as("deleteQueueFromSettings");
+                cy.get("#email-delete-queue").click();
+                cy.get(".bootbox.modal")
+                    .should("be.visible")
+                    .and("contain.text", `Delete every queued message? They will not be sent. Queued messages: ${count}`);
+                cy.get(".bootbox.modal .bootbox-accept").click();
+                cy.wait("@deleteQueueFromSettings").its("response.body.deleted").should("eq", Number(count));
+            });
+
+        cy.get("#email-delete-queue").should("not.exist");
     });
 });
 
@@ -198,5 +249,7 @@ describe("A role with only Email: Log", () => {
         cy.get("#email-log-table tbody tr").should("have.length", 1);
         cy.get(".breadcrumb").should("contain", "Email Log").and("not.contain", "Admin");
         cy.get('.page-header a[href$="/admin/email"], .page-header a[href$="/admin/email/debug"]').should("not.exist");
+        cy.visit("/admin/system/access/history");
+        cy.location("pathname").should("match", /\/v2\/access-denied$/);
     });
 });

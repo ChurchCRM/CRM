@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-import { finishRolesUpgrade, restoreRolesUpgrade, saveEditorRoles } from "../../support/user-access";
+import { finishRolesUpgrade, restoreRolesUpgrade, saveEditorRoles, setLegacySwitches } from "../../support/user-access";
 
 // noperm.user (901) holds nothing, so each block gives it exactly one kind of access.
 const STAFF = "zero-permission-staff";
@@ -90,9 +90,18 @@ const giveCustomRole = (area) => {
 describe("Who can export people", () => {
     after(removeRole);
 
-    it("lets a login not yet moved to roles keep its list exports, and no bulk export", () => {
+    it("lets a login still on its permission switches keep its list exports, and no bulk export", () => {
         removeRole();
+        setLegacySwitches(STAFF_ID, { addRecords: true });
         checkLists(true);
+        checkBulkExport(false);
+    });
+
+    it("takes list exports from a login whose last role is removed", () => {
+        giveCustomRole("people.export");
+        checkLists(true);
+        saveEditorRoles(STAFF_ID, []);
+        checkLists(false);
         checkBulkExport(false);
     });
 
@@ -115,6 +124,8 @@ describe("Who can export people", () => {
         giveCustomRole("people.export");
         checkLists(true);
         checkBulkExport(true);
+        cy.visit("/admin/system/access/history");
+        cy.location("pathname").should("match", /\/v2\/access-denied$/);
     });
 
     it("keeps group rosters exportable by group managers", () => {
@@ -138,16 +149,41 @@ describe("Who can export people", () => {
     });
 
     describe("on roles only", () => {
-        let before;
+        let switches;
 
-        beforeEach(() => finishRolesUpgrade().then((state) => (before = state)));
-        afterEach(() => cy.then(() => before && restoreRolesUpgrade(before)));
+        beforeEach(() => finishRolesUpgrade().then((state) => (switches = state)));
+        afterEach(() => cy.then(() => switches && restoreRolesUpgrade(switches)));
 
         it("stops exports for a login without a role", () => {
             saveEditorRoles(STAFF_ID, []);
             cy.personaAPICall("core-administrator", "POST", "/admin/api/system/config/sAuthorizationMode", { value: "roles-only" });
             checkLists(false);
             checkBulkExport(false);
+        });
+
+        describe("with Finance off", () => {
+            const FINANCE = "/admin/api/system/config/bEnabledFinance";
+            let finance;
+
+            // Before finishRolesUpgrade, which turns off the switches of the administrator who saves the editor.
+            before(removeRole);
+            beforeEach(() =>
+                cy
+                    .personaAPICall("core-administrator", "GET", FINANCE, null)
+                    .its("body.value")
+                    .then((value) => (finance = String(value))),
+            );
+            afterEach(() => cy.then(() => finance && cy.personaAPICall("core-administrator", "POST", FINANCE, { value: finance })));
+
+            it("names a login whose list export would stop before switching", () => {
+                setLegacySwitches(STAFF_ID, { finance: true });
+                cy.personaAPICall("core-administrator", "POST", FINANCE, { value: "0" });
+                checkLists(true);
+                cy.personaAPICall("core-administrator", "POST", "/admin/api/system/config/sAuthorizationMode", { value: "roles-only" }, 400)
+                    .its("body.message")
+                    .should("contain", "Logins that would lose access")
+                    .and("contain", "noperm.user");
+            });
         });
     });
 });

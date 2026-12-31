@@ -86,6 +86,32 @@
     </tbody>
   </table>
 
+  {% if gifts_in_kind|default([]) %}
+    <h2 style="margin-top: 4mm;">{{ gettext('Gifts in kind, not in the total') }}</h2>
+    <table class="gifts">
+      <thead>
+        <tr>
+          <th>{{ gettext('Date') }}</th>
+          <th>{{ gettext('Fund') }}</th>
+          <th>{{ gettext('Family') }}</th>
+          <th>{{ gettext('What was given') }}</th>
+          <th class="right">{{ gettext("Value (the giver's estimate)") }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for gift in gifts_in_kind %}
+          <tr>
+            <td>{{ gift.date }}</td>
+            <td>{{ gift.fund }}</td>
+            <td>{{ gift.from }}</td>
+            <td>{{ gift.description }}</td>
+            <td class="right">{{ gift.estimate }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+
   {% if comment %}<div class="comment"><strong>{{ gettext('Deposit Comment') }}:</strong> {{ comment }}</div>{% endif %}
 
   <table style="width: 100%; margin-top: 4mm;">

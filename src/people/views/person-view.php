@@ -476,6 +476,10 @@ if ($person->isMale()) {
             (e.g. the admin's own "Church Admin" placeholder person has neither).
         -->
 
+<?php $assignedActivePersonPropertyCount = count(array_filter(
+    $assignedPersonProperties->getArrayCopy(),
+    static fn ($assignment): bool => $assignment->getProperty()->getProActive()
+)); ?>
 <?php if ($bOkToEdit && count($allPersonProperties) !== 0) : ?>
 <div class="modal fade" id="add-person-property-modal" data-edit-title="<?= InputUtils::escapeAttribute(gettext('Edit Property')) ?>" data-save-label="<?= InputUtils::escapeAttribute(gettext('Save')) ?>" tabindex="-1" aria-labelledby="add-person-property-title" aria-hidden="true">
     <div class="modal-dialog">
@@ -500,7 +504,7 @@ if ($person->isMale()) {
                                         $attributes = "value=\"{$pro_ID}\"";
                                         $pro_Prompt = $prop->getProPrompt() ?? '';
                                         if (!empty($pro_Prompt)) {
-                                            $attributes .= " data-pro_Prompt=\"" . InputUtils::escapeAttribute($pro_Prompt) . "\"";
+                                            $attributes .= ' data-pro_Prompt="' . InputUtils::escapeAttribute($pro_Prompt) . '"';
                                         }
                                         echo "<option {$attributes}>" . InputUtils::escapeHTML(gettext($prop->getProName())) . "</option>";
                                     } ?>
@@ -524,6 +528,8 @@ if ($person->isMale()) {
         <?php endif; ?>
 
         <?php $importantDatesOwner = 'person'; $importantDatesOwnerId = (int) $person->getId(); include __DIR__ . '/partials/important-dates-card.php'; ?>
+
+        <?php $registerPersonId = (int) $person->getId(); include __DIR__ . '/partials/register-card.php'; ?>
 
         <!-- Tabbed Content -->
         <div class="card">
@@ -599,7 +605,7 @@ if ($person->isMale()) {
         <div class="mb-4">
             <div class="d-flex align-items-center mb-2">
                 <h4 class="m-0"><i class="fa-solid fa-hashtag me-1"></i> <?= gettext('Properties') ?></h4>
-                <?php if ($bOkToEdit && count($allPersonProperties) > count($assignedPersonProperties)) : ?>
+                <?php if ($bOkToEdit && count($allPersonProperties) > $assignedActivePersonPropertyCount) : ?>
                 <button type="button" class="btn btn-sm btn-outline-primary ms-auto d-print-none" id="add-person-property-btn" data-bs-toggle="modal" data-bs-target="#add-person-property-modal"><i class="fa-solid fa-plus me-1"></i><?= gettext('Add Property') ?></button>
                 <?php endif; ?>
             </div>
@@ -612,9 +618,12 @@ if ($person->isMale()) {
                             $prop     = $rp->getProperty();
                             $propType = $prop->getPropertyType();
                             $value    = $rp->getPropertyValue(); ?>
-                            <div class="list-group-item px-0 d-flex align-items-center">
+                            <div class="list-group-item px-0 d-flex align-items-center<?= $prop->getProActive() ? '' : ' d-print-none' ?>">
                                 <div class="me-auto">
                                     <strong><?= InputUtils::escapeHTML(gettext($prop->getProName())) ?></strong>
+                                    <?php if (!$prop->getProActive()): ?>
+                                        <span class="badge bg-secondary-lt text-secondary ms-1"><?= gettext('Inactive') ?></span>
+                                    <?php endif; ?>
                                     <?php if ($propType) { ?>
                                         <span class="badge bg-secondary-lt text-secondary ms-1"><?= InputUtils::escapeHTML($propType->getPrtName()) ?></span>
                                     <?php } ?>
@@ -622,7 +631,7 @@ if ($person->isMale()) {
                                         <small class="text-body-secondary d-block"><?= InputUtils::escapeHTML($value) ?></small>
                                     <?php } ?>
                                 </div>
-                                <?php if ($bOkToEdit && !empty($prop->getProPrompt())) { ?>
+                                <?php if ($bOkToEdit && $prop->getProActive() && !empty($prop->getProPrompt())) { ?>
                                     <button type="button" class="btn btn-sm btn-ghost-secondary edit-property-btn" data-property_id="<?= (int) $rp->getPropertyId() ?>" data-property_name="<?= InputUtils::escapeAttribute(gettext($prop->getProName())) ?>" data-prompt="<?= InputUtils::escapeAttribute($prop->getProPrompt()) ?>" data-value="<?= InputUtils::escapeAttribute((string) $value) ?>" title="<?= gettext('Edit') ?>">
                                         <i class="fa-solid fa-pen"></i>
                                     </button>

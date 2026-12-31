@@ -5,11 +5,14 @@ namespace ChurchCRM\Service;
 use ChurchCRM\Exceptions\DonationFundNotFoundException;
 use ChurchCRM\model\ChurchCRM\DonationFund;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
+use ChurchCRM\model\ChurchCRM\ExpenseCategoryQuery;
+use ChurchCRM\model\ChurchCRM\ExpenseQuery;
 use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
+use ChurchCRM\model\ChurchCRM\Map\DonationFundTableMap;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
-use ChurchCRM\Service\AuthService;
 use ChurchCRM\Utils\InputUtils;
 use Propel\Runtime\Collection\ObjectCollection;
+use Propel\Runtime\Propel;
 
 class DonationFundService
 {
@@ -163,36 +166,47 @@ class DonationFundService
      *
      * @param int $id Fund ID
      * @throws \InvalidArgumentException if fund not found
-     * @throws \DomainException if fund has associated pledges or fundraisers
+     * @throws \DomainException if the fund is in use
      */
     public function deleteFund(int $id): void
     {
-        $fund = DonationFundQuery::create()->findOneById($id);
-        if ($fund === null) {
-            throw new DonationFundNotFoundException("Donation fund with ID {$id} not found.");
-        }
+        $con = Propel::getWriteConnection(DonationFundTableMap::DATABASE_NAME);
+        $con->transaction(function () use ($id, $con): void {
+            $fund = DonationFundQuery::create()->filterById($id)->lockForUpdate()->findOne($con);
+            if ($fund === null) {
+                throw new DonationFundNotFoundException("Donation fund with ID {$id} not found.");
+            }
 
-        $pledgeCount = PledgeQuery::create()->filterByFundId($id)->count();
-        if ($pledgeCount > 0) {
-            throw new \DomainException(gettext('Cannot delete donation fund: it is still referenced by one or more pledges.'));
-        }
+            $pledgeCount = PledgeQuery::create()->filterByFundId($id)->count($con);
+            if ($pledgeCount > 0) {
+                throw new \DomainException(gettext('Cannot delete donation fund: it is still referenced by one or more pledges.'));
+            }
 
-        if (FundRaiserQuery::create()->filterByFundId($id)->exists()) {
-            throw new \DomainException(sprintf(gettext('Still in use: %s.'), gettext('Fundraisers')));
-        }
+            if (FundRaiserQuery::create()->filterByFundId($id)->exists($con)) {
+                throw new \DomainException(sprintf(gettext('Still in use: %s.'), gettext('Fundraisers')));
+            }
 
-        $fund->delete();
+            if (ExpenseQuery::create()->filterByFundId($id)->exists($con)) {
+                throw new \DomainException(sprintf(gettext('Still in use: %s.'), gettext('Expenses')));
+            }
 
-        // Renumber the remaining funds to keep order contiguous
-        $remainingFunds = DonationFundQuery::create()
-            ->orderByOrder()
-            ->find();
+            if (ExpenseCategoryQuery::create()->filterByFundId($id)->exists($con)) {
+                throw new \DomainException(sprintf(gettext('Still in use: %s.'), gettext('Expense Categories')));
+            }
 
-        $currentOrder = 1;
-        foreach ($remainingFunds as $remainingFund) {
-            $remainingFund->setOrder($currentOrder++);
-            $remainingFund->save();
-        }
+            $fund->delete($con);
+
+            // Renumber the remaining funds to keep order contiguous
+            $remainingFunds = DonationFundQuery::create()
+                ->orderByOrder()
+                ->find($con);
+
+            $currentOrder = 1;
+            foreach ($remainingFunds as $remainingFund) {
+                $remainingFund->setOrder($currentOrder++);
+                $remainingFund->save($con);
+            }
+        });
     }
 
     /**
