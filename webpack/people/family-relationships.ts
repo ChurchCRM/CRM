@@ -90,7 +90,13 @@ function initAddForm(familyId: number, fallbackError: string): void {
     error.classList.toggle("d-none", message === "");
   };
 
-  document.getElementById("add-related-family-modal")?.addEventListener("shown.bs.modal", () => picker.focus());
+  document.getElementById("add-related-family-modal")?.addEventListener("shown.bs.modal", () => {
+    const nextOfKin = document.getElementById("related-family-next-of-kin") as HTMLInputElement | null;
+    if (nextOfKin) {
+      nextOfKin.checked = false;
+    }
+    picker.focus();
+  });
 
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
@@ -100,7 +106,13 @@ function initAddForm(familyId: number, fallbackError: string): void {
     }
     showError("");
     save.disabled = true;
-    const failure = await send(`family/${familyId}/relationships`, "POST", { relatedFamilyId, type: type.value });
+    const nextOfKin =
+      (document.getElementById("related-family-next-of-kin") as HTMLInputElement | null)?.checked === true;
+    const failure = await send(`family/${familyId}/relationships`, "POST", {
+      relatedFamilyId,
+      type: type.value,
+      nextOfKin,
+    });
     if (failure === null) {
       window.location.reload();
       return;
@@ -108,6 +120,24 @@ function initAddForm(familyId: number, fallbackError: string): void {
     save.disabled = false;
     showError(failure || fallbackError);
   });
+}
+
+function initNextOfKinButtons(card: HTMLElement, familyId: number, fallbackError: string): void {
+  for (const button of card.querySelectorAll<HTMLButtonElement>(".next-of-kin-toggle")) {
+    button.addEventListener("click", async () => {
+      const nextOfKin = button.dataset.nextOfKin !== "1";
+      button.disabled = true;
+      const failure = await send(`family/${familyId}/relationships/${button.dataset.relationshipId}`, "PATCH", {
+        nextOfKin,
+      });
+      if (failure === null) {
+        window.location.reload();
+        return;
+      }
+      button.disabled = false;
+      notifyError(escapeHtml(failure || fallbackError));
+    });
+  }
 }
 
 function initRemoveButtons(card: HTMLElement, familyId: number, fallbackError: string): void {
@@ -138,5 +168,6 @@ export function initFamilyRelationships(): void {
   const familyId = Number(card.dataset.familyId);
   const fallbackError = card.dataset.errorMessage ?? "";
   initAddForm(familyId, fallbackError);
+  initNextOfKinButtons(card, familyId, fallbackError);
   initRemoveButtons(card, familyId, fallbackError);
 }

@@ -4,6 +4,7 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\Photo;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\FamilyRelationshipService;
 use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\CustomFieldUtils;
@@ -302,7 +303,13 @@ if ($person->isMale()) {
 <div class="row">
     <div class="col-12">
         <!-- Family Members Card -->
-        <?php if ($fam_ID !== '' && $person->getFamily() !== null) { ?>
+        <?php if ($fam_ID !== '' && $person->getFamily() !== null) {
+            $nextOfKin = array_values(array_filter(
+                (new FamilyRelationshipService())->getRelatedFamilies((int) $person->getFamId()),
+                static fn (array $row): bool => $row['nextOfKin']
+            ));
+            include __DIR__ . '/partials/next-of-kin.php';
+        ?>
         <div class="card mb-3">
             <div class="card-header d-flex align-items-center">
                 <h3 class="card-title m-0"><i class="fa-solid fa-people-roof me-1"></i><?= InputUtils::escapeHTML($fam_Name) ?> <?= gettext('Family') ?></h3>

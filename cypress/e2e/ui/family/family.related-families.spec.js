@@ -39,6 +39,7 @@ describe("Secretary links a married son's household to his parents' family", () 
         cy.get("#save-related-family-btn").should("be.enabled").click();
         cy.wait("@link").its("response.statusCode").should("eq", 201);
 
+        cy.get("#next-of-kin").should("not.exist");
         cy.get(`#related-families-list [data-related-family-id="${son.id}"]`)
             .should("contain", son.name)
             .and("contain", "Child Family")
@@ -74,5 +75,49 @@ describe("Secretary links a married son's household to his parents' family", () 
         cy.wait("@link").its("response.statusCode").should("eq", 409);
         cy.get("#related-family-error").should("be.visible").and("contain", "already related");
         cy.get(`#related-families-list [data-related-family-id="${son.id}"]`).should("contain", "Sibling Family");
+    });
+
+    it("marks the son's household as next of kin and shows it on Sherri Gordon's record", () => {
+        cy.request(`/api/family/${parents.id}/relationships`).then(({ body }) => {
+            body.relationships.forEach((row) => {
+                cy.request("DELETE", `/api/family/${parents.id}/relationships/${row.id}`);
+            });
+        });
+        cy.intercept("POST", `**/api/family/${parents.id}/relationships`).as("link");
+        cy.visit(`/people/family/${parents.id}`);
+        cy.get("#add-related-family-btn").click();
+        pickFamily(son);
+        cy.get("#related-family-type").select("child");
+        cy.get("#related-family-next-of-kin").check();
+        cy.get("#save-related-family-btn").should("be.enabled").click();
+        cy.wait("@link").its("response.statusCode").should("eq", 201);
+
+        cy.get("#next-of-kin").should("be.visible").and("contain", son.name).and("contain", "Child Family");
+        cy.get(`#related-families-list [data-related-family-id="${son.id}"]`).find("[data-next-of-kin='1']").should("contain", "Next of Kin");
+
+        cy.visit("/people/view/50");
+        cy.get("#next-of-kin").should("be.visible").and("contain", son.name).and("contain", "Child Family");
+
+        cy.visit(`/people/family/${son.id}`);
+        cy.get("#next-of-kin").should("not.exist");
+        cy.intercept("PATCH", `**/api/family/${son.id}/relationships/*`).as("mark");
+        cy.get(`#related-families-list [data-related-family-id="${parents.id}"]`).find("[data-next-of-kin='0']").click();
+        cy.wait("@mark").its("response.statusCode").should("eq", 200);
+        cy.get("#next-of-kin").should("be.visible").and("contain", parents.name).and("contain", "Parent Family");
+
+        cy.visit(`/people/family/${parents.id}`);
+        cy.get("#next-of-kin").should("contain", son.name);
+        cy.intercept("PATCH", `**/api/family/${parents.id}/relationships/*`).as("clear");
+        cy.get(`#related-families-list [data-related-family-id="${son.id}"]`).find("[data-next-of-kin='1']").click();
+        cy.wait("@clear").its("response.statusCode").should("eq", 200);
+        cy.get("#next-of-kin").should("not.exist");
+
+        cy.visit(`/people/family/${son.id}`);
+        cy.get("#next-of-kin").should("contain", parents.name);
+        cy.intercept("DELETE", `**/api/family/${son.id}/relationships/*`).as("unlink");
+        cy.get(`#related-families-list [data-related-family-id="${parents.id}"]`).find(".remove-related-family-btn").click();
+        cy.get(".bootbox-confirm").should("be.visible").find(".bootbox-accept").click();
+        cy.wait("@unlink").its("response.statusCode").should("eq", 204);
+        cy.get("#related-families-empty").should("be.visible");
     });
 });

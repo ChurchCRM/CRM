@@ -959,6 +959,8 @@
         <column name="famrel_fam_ID" phpName="FamilyId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
         <column name="famrel_related_fam_ID" phpName="RelatedFamilyId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
         <column name="famrel_type" phpName="Type" type="VARCHAR" size="20" required="true"/>
+        <column name="famrel_NextOfKin" phpName="NextOfKin" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="True when the related family is next of kin for famrel_fam_ID"/>
+        <column name="famrel_ReverseNextOfKin" phpName="ReverseNextOfKin" type="BOOLEAN" size="1" sqlType="tinyint(1) unsigned" required="true" defaultValue="0" description="True when famrel_fam_ID is next of kin for the related family"/>
         <foreign-key foreignTable="family_fam" name="fk_famrel_family" phpName="Family" refPhpName="FamilyRelationship" onDelete="cascade">
             <reference local="famrel_fam_ID" foreign="fam_ID"/>
         </foreign-key>

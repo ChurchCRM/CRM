@@ -345,10 +345,10 @@ describe("API: Family merge carries related-family links", () => {
             .then((person) => {
                 families.shared = Number(person.FamId);
             })
-            .then(() => cy.makePrivateAdminAPICall("POST", `/api/family/${families.duplicate}/relationships`, { relatedFamilyId: families.third, type: "parent" }, 201))
+            .then(() => cy.makePrivateAdminAPICall("POST", `/api/family/${families.duplicate}/relationships`, { relatedFamilyId: families.third, type: "parent", nextOfKin: true }, 201))
             .then(() => cy.makePrivateAdminAPICall("POST", `/api/family/${families.winner}/relationships`, { relatedFamilyId: families.duplicate, type: "sibling" }, 201))
             .then(() => cy.makePrivateAdminAPICall("POST", `/api/family/${families.winner}/relationships`, { relatedFamilyId: families.shared, type: "extended" }, 201))
-            .then(() => cy.makePrivateAdminAPICall("POST", `/api/family/${families.duplicate}/relationships`, { relatedFamilyId: families.shared, type: "other" }, 201));
+            .then(() => cy.makePrivateAdminAPICall("POST", `/api/family/${families.duplicate}/relationships`, { relatedFamilyId: families.shared, type: "other", nextOfKin: true }, 201));
     });
 
     after(() => {
@@ -371,8 +371,10 @@ describe("API: Family merge carries related-family links", () => {
 
             expect(thirdRel, "carried third family link").to.exist;
             expect(thirdRel.type).to.eq("parent");
+            expect(thirdRel.nextOfKin, "next of kin carried with the link").to.eq(true);
             expect(sharedRel, "existing winner link preserved").to.exist;
             expect(sharedRel.type).to.eq("extended");
+            expect(sharedRel.nextOfKin, "next of kin from the duplicate kept on the existing link").to.eq(true);
             expect(selfOrDup, "no self or duplicate link").to.be.undefined;
         });
     });

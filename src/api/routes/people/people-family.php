@@ -138,7 +138,8 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
      *             @OA\Property(property="type", type="string"),
      *             @OA\Property(property="typeLabel", type="string"),
      *             @OA\Property(property="active", type="boolean"),
-     *             @OA\Property(property="uri", type="string")
+     *             @OA\Property(property="uri", type="string"),
+     *             @OA\Property(property="nextOfKin", type="boolean", description="True when this family has marked the related family as next of kin")
      *         )))
      *     ),
      *     @OA\Response(response=403, description="Access denied"),
@@ -243,7 +244,8 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
      *         @OA\JsonContent(
      *             required={"relatedFamilyId", "type"},
      *             @OA\Property(property="relatedFamilyId", type="integer"),
-     *             @OA\Property(property="type", type="string", enum={"parent", "child", "sibling", "extended", "previous_household", "new_household", "other"}, description="The related family as seen from this family")
+     *             @OA\Property(property="type", type="string", enum={"parent", "child", "sibling", "extended", "previous_household", "new_household", "other"}, description="The related family as seen from this family"),
+     *             @OA\Property(property="nextOfKin", type="boolean", description="Mark the related family as next of kin for this family. Omitted means false.")
      *         )
      *     ),
      *     @OA\Response(response=201, description="Link created",
@@ -259,12 +261,20 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
         /** @var Family $family */
         $family = $request->getAttribute('family');
         $body = (array) $request->getParsedBody();
+        $nextOfKin = false;
+        if (array_key_exists('nextOfKin', $body)) {
+            $nextOfKin = FamilyRelationshipService::flagValue($body['nextOfKin']);
+            if ($nextOfKin === null) {
+                return SlimUtils::renderErrorJSON($response, gettext('Next of kin must be true or false'), [], 400);
+            }
+        }
 
         try {
             $relationship = (new FamilyRelationshipService())->link(
                 $family,
                 (int) ($body['relatedFamilyId'] ?? 0),
-                (string) ($body['type'] ?? '')
+                (string) ($body['type'] ?? ''),
+                $nextOfKin
             );
         } catch (\InvalidArgumentException $e) {
             return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400);
@@ -299,6 +309,47 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
         }
 
         return $response->withStatus(204);
+    })->add(EditRecordsRoleAuthMiddleware::class);
+
+    /**
+     * @OA\Patch(
+     *     path="/family/{familyId}/relationships/{relationshipId}",
+     *     summary="Mark or clear this family's next of kin on an existing link (EditRecords role required)",
+     *     tags={"Families"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\Parameter(name="familyId", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Parameter(name="relationshipId", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\RequestBody(required=true,
+     *         @OA\JsonContent(
+     *             required={"nextOfKin"},
+     *             @OA\Property(property="nextOfKin", type="boolean", description="True marks the other family as next of kin for this family only")
+     *         )
+     *     ),
+     *     @OA\Response(response=200, description="Next of kin updated",
+     *         @OA\JsonContent(@OA\Property(property="nextOfKin", type="boolean"))
+     *     ),
+     *     @OA\Response(response=400, description="nextOfKin was missing or not a boolean"),
+     *     @OA\Response(response=403, description="EditRecords role required"),
+     *     @OA\Response(response=404, description="Family not found, or no such link on this family")
+     * )
+     */
+    $group->patch('/relationships/{relationshipId:[0-9]+}', function (Request $request, Response $response, array $args): Response {
+        /** @var Family $family */
+        $family = $request->getAttribute('family');
+        $body = (array) $request->getParsedBody();
+        if (!array_key_exists('nextOfKin', $body)) {
+            return SlimUtils::renderErrorJSON($response, gettext('Next of kin must be true or false'), [], 400);
+        }
+        $nextOfKin = FamilyRelationshipService::flagValue($body['nextOfKin']);
+        if ($nextOfKin === null) {
+            return SlimUtils::renderErrorJSON($response, gettext('Next of kin must be true or false'), [], 400);
+        }
+
+        if (!(new FamilyRelationshipService())->setNextOfKin((int) $family->getId(), (int) $args['relationshipId'], $nextOfKin)) {
+            throw new HttpNotFoundException($request, gettext('Relationship not found'));
+        }
+
+        return SlimUtils::renderJSON($response, ['nextOfKin' => $nextOfKin]);
     })->add(EditRecordsRoleAuthMiddleware::class);
 
     /**
