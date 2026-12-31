@@ -44,6 +44,14 @@ foreach ([
     }
 }
 
+// The requester's own cancel ends once the money is paid. Finance cannot use it, and a bill has none.
+foreach (ExpenseStatus::cases() as $status) {
+    $open = in_array($status, [ExpenseStatus::FinanceReview, ExpenseStatus::Returned, ExpenseStatus::Approved], true);
+    Assert::same($open ? ExpenseStatus::Cancelled : null, $status->next('withdraw', true, false), "withdraw while {$status->value}");
+    Assert::null($status->next('withdraw', false));
+}
+Assert::notContains('withdraw', ExpenseStatus::ACTIONS);
+
 // An approval covers the receipts it was given for, so a request's change only while it is sent back.
 foreach (ExpenseStatus::cases() as $status) {
     Assert::same($status === ExpenseStatus::Returned, $status->acceptsReceipts(true), "request receipts while {$status->value}");

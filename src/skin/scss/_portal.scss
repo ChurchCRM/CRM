@@ -1862,6 +1862,70 @@ textarea.portal-input {
     }
 }
 
+// Expenses -------------------------------------------------------------------
+
+.portal-expense-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.portal-expense {
+    padding-block: 0.75rem;
+    border-block-end: 1px solid var(--portal-border);
+    overflow-wrap: anywhere;
+
+    &:last-child {
+        border-block-end: 0;
+    }
+
+    > a:not(.portal-button) {
+        display: inline-block;
+        min-block-size: 44px;
+    }
+}
+
+.portal-expense-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+
+    > a {
+        display: inline-flex;
+        align-items: center;
+        min-inline-size: 0;
+        min-block-size: 44px;
+        overflow-wrap: anywhere;
+    }
+
+    > strong,
+    > label {
+        flex-shrink: 0;
+    }
+}
+
+.portal-expense-status {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-block: 0.5rem;
+}
+
+.portal-expense-reason {
+    margin-block: 0.5rem;
+    overflow-wrap: anywhere;
+}
+
+.portal-expense-receipt {
+    display: block;
+    max-inline-size: 100%;
+    max-block-size: 24rem;
+    margin-block-end: 0.5rem;
+    border-radius: var(--portal-radius);
+}
+
 // Giving ---------------------------------------------------------------------
 
 .portal-giving-heading {

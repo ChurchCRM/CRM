@@ -6,7 +6,7 @@ import { absoluteUrl, stripBasePath } from "../../support/urls";
 // member's pledges, and pledges never change, even where Login as Person may change
 // other things.
 const MEMBER = 2; // Mathew Campbell, Campbell family
-const SETTINGS = ["bAllowLoginAsPerson", "bLoginAsPersonCanWrite", "bMemberSignIn", "bPortalShowGiving", "bEnabledFinance"];
+const SETTINGS = ["bAllowLoginAsPerson", "bLoginAsPersonCanWrite", "bMemberSignIn", "bPortalShowGiving", "bPortalShowExpenses", "bEnabledFinance"];
 
 const admin = (method, url, body = null, status = 200) => cy.makePrivateAdminAPICall(method, url, body, status);
 const setSetting = (name, value) => admin("POST", `admin/api/system/config/${name}`, { value });
@@ -124,6 +124,41 @@ describe("Login as Person: giving", () => {
         cy.get('[data-cy="giving-hidden"]').should("be.visible");
         householdStatementStatus().should("eq", 404);
 
+        portalToken().then((token) => {
+            cy.request({ method: "POST", url: "/portal/login-as-person/stop", form: true, body: { csrf_token: token }, followRedirect: false });
+        });
+    });
+
+    it("shows expenses read-only to an administrator with Finance, and hides them without it", () => {
+        setSetting("bAllowLoginAsPerson", "1");
+        setSetting("bLoginAsPersonCanWrite", "1");
+        setSetting("bMemberSignIn", "1");
+        setSetting("bPortalShowExpenses", "1");
+        setSetting("bEnabledFinance", "1");
+        signInAsAdmin();
+        startLoginAsPerson();
+
+        cy.visit("/portal/expenses");
+        cy.get("#login-as-person-banner").should("be.visible");
+        cy.get("#portal-expenses").should("be.visible");
+        cy.get("#portal-expense-new").should("not.exist");
+        cy.request({ url: "/portal/expenses/new", followRedirect: false }).its("status").should("eq", 303);
+        cy.request("/api/portal/expenses").its("status").should("eq", 200);
+        portalToken().then((token) => {
+            for (const url of ["/api/portal/expenses", "/api/portal/expenses/1/resubmit", "/api/portal/expenses/1/cancel"]) {
+                cy.request({ method: "POST", url, headers: { "X-CSRF-Token": token }, body: { version: 1 }, failOnStatusCode: false }).then(({ status, body }) => {
+                    expect(status, url).to.eq(409);
+                    expect(body.reason).to.eq("login_as_person");
+                });
+            }
+        });
+
+        setSetting("bEnabledFinance", "0");
+        cy.visit("/portal/");
+        cy.get("#portal-nav").should("not.contain", "My Expenses");
+        cy.request({ url: "/portal/expenses", failOnStatusCode: false }).its("status").should("eq", 404);
+        cy.request({ url: "/api/portal/expenses", failOnStatusCode: false }).its("status").should("eq", 404);
+        setSetting("bEnabledFinance", "1");
         portalToken().then((token) => {
             cy.request({ method: "POST", url: "/portal/login-as-person/stop", form: true, body: { csrf_token: token }, followRedirect: false });
         });

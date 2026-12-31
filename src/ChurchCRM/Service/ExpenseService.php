@@ -8,6 +8,7 @@ use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\Expense;
 use ChurchCRM\model\ChurchCRM\ExpenseCategoryQuery;
 use ChurchCRM\model\ChurchCRM\ExpenseQuery;
+use ChurchCRM\model\ChurchCRM\FinanceAuditQuery;
 use ChurchCRM\model\ChurchCRM\Map\ExpenseTableMap;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -47,6 +48,55 @@ final class ExpenseService
     {
         return ExpenseQuery::create()->findPk($id)
             ?? throw new \OutOfBoundsException(gettext('Expense not found.'));
+    }
+
+    /** A person's own request. Anyone else's, a spouse's included, does not exist for them. */
+    public function findOwn(int $id, int $personId): Expense
+    {
+        return ExpenseQuery::create()->filterById($id)->filterByPersonId($personId)->findOne()
+            ?? throw new \OutOfBoundsException(gettext('Expense not found.'));
+    }
+
+    /** @return Expense[] a person's own requests, newest first */
+    public function own(int $personId): array
+    {
+        return iterator_to_array(
+            ExpenseQuery::create()->joinWith('ExpenseCategory')->filterByPersonId($personId)->orderById(Criteria::DESC)->find(),
+            false
+        );
+    }
+
+    /** How the person last asked to be paid. */
+    public function lastPayTo(int $personId): string
+    {
+        return (string) ExpenseQuery::create()->filterByPersonId($personId)->filterByPayTo(null, Criteria::ISNOTNULL)
+            ->orderById(Criteria::DESC)->findOne()?->getPayTo();
+    }
+
+    /**
+     * Why each expense is in the status it is in, when the person who put it there gave a reason.
+     *
+     * @param int[] $ids
+     *
+     * @return array<int, string> by expense id
+     */
+    public function reasons(array $ids): array
+    {
+        $entries = $ids === [] ? [] : FinanceAuditQuery::create()
+            ->filterByEntityType(FinanceAuditService::ENTITY_EXPENSE)
+            ->filterByEntityId(array_map(strval(...), $ids), Criteria::IN)
+            ->orderById()
+            ->find();
+        $reasons = [];
+        foreach ($entries as $entry) {
+            $after = json_decode((string) $entry->getAfter(), true) ?: [];
+            $before = json_decode((string) $entry->getBefore(), true) ?: [];
+            if (isset($after['status']) && $after['status'] !== ($before['status'] ?? null)) {
+                $reasons[(int) $entry->getEntityId()] = $after['reason'] ?? '';
+            }
+        }
+
+        return array_filter($reasons, static fn (string $reason): bool => $reason !== '');
     }
 
     public function history(int $id): array
@@ -167,6 +217,26 @@ final class ExpenseService
         return $this->write($id, $data, $actorId, null, $receipts);
     }
 
+    /**
+     * Sends a person's own request, or with an id changes a returned one and sends it again.
+     * Finance chooses the fund, so theirs is not read, and a receipt is required.
+     *
+     * @param mixed $receipts uploads to add
+     * @param int[] $removeReceiptIds
+     */
+    public function submitOwn(?int $id, array $data, int $personId, mixed $receipts, array $removeReceiptIds = []): Expense
+    {
+        $data = array_intersect_key($data, array_flip(['version', 'date', 'amount', 'categoryId', 'description', 'payTo']));
+
+        return $this->write($id, $data + ['personId' => $personId], $personId, null, $receipts ?? [], true, $removeReceiptIds);
+    }
+
+    /** The requester cancels their own request, which needs no reason. */
+    public function withdraw(int $id, array $data, int $personId): Expense
+    {
+        return $this->write($id, $data, $personId, 'withdraw', null, true);
+    }
+
     /** @param string $action one of ExpenseStatus::ACTIONS */
     public function act(int $id, string $action, array $data, int $actorId): Expense
     {
@@ -177,10 +247,14 @@ final class ExpenseService
         return $this->write($id, $data, $actorId, $action);
     }
 
-    private function write(?int $id, array $data, int $actorId, ?string $action, mixed $receipts = null): Expense
+    /**
+     * @param bool $own the acting person works on their own request, and any other expense is not found
+     * @param int[] $removeReceiptIds
+     */
+    private function write(?int $id, array $data, int $actorId, ?string $action, mixed $receipts = null, bool $own = false, array $removeReceiptIds = []): Expense
     {
         $con = Propel::getWriteConnection(ExpenseTableMap::DATABASE_NAME);
-        return $con->transaction(function () use ($id, $data, $actorId, $action, $receipts, $con): Expense {
+        return $con->transaction(function () use ($id, $data, $actorId, $action, $receipts, $own, $removeReceiptIds, $con): Expense {
             $newRequest = $id === null && isset($data['personId']);
             $requesterId = $newRequest ? self::id($data['personId'], 16777215) : null;
             // The requester is locked with the acting person, in id order, so a deletion of either waits.
@@ -196,6 +270,9 @@ final class ExpenseService
                 ExpenseTableMap::clearInstancePool();
                 $expense = ExpenseQuery::create()->filterById($id)->lockForUpdate()->findOne($con)
                     ?? throw new \OutOfBoundsException(gettext('Expense not found.'));
+                if ($own && $expense->getPersonId() !== $actorId) {
+                    throw new \OutOfBoundsException(gettext('Expense not found.'));
+                }
                 if (self::id($data['version'] ?? null) !== $expense->getVersion()) {
                     throw new \DomainException(gettext('This expense changed. Reload it and try again.'));
                 }
@@ -223,10 +300,17 @@ final class ExpenseService
 
             $expense->save($con);
             (new FinanceAuditService())->record(
-                'expense.' . $action, FinanceAuditService::ENTITY_EXPENSE, (string) $expense->getId(), $before, self::snapshot($expense) + $detail, $actorId, $con
+                'expense.' . ($action === 'withdraw' ? 'cancel' : $action), FinanceAuditService::ENTITY_EXPENSE, (string) $expense->getId(), $before, self::snapshot($expense) + $detail, $actorId, $con
             );
             if ($receipts !== null) {
-                (new ExpenseReceiptService())->store($expense, $receipts, $actorId, $con);
+                $receiptService = new ExpenseReceiptService();
+                foreach ($removeReceiptIds as $receiptId) {
+                    $receiptService->discard($expense, $receiptId, $actorId, $con);
+                }
+                $receiptService->store($expense, $receipts, $actorId, $con);
+                if ($own) {
+                    $receiptService->requireOne($expense, $con);
+                }
             }
 
             return $expense;
@@ -258,6 +342,10 @@ final class ExpenseService
                 ->setMethod($payment['method'])
                 ->setReference($payment['reference'] === '' ? null : $payment['reference']);
 
+            return [];
+        }
+
+        if ($action === 'withdraw') {
             return [];
         }
 

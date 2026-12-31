@@ -203,6 +203,7 @@ class   SystemConfig
             'bEnableNonDeductible'                 => new ConfigItem('bEnableNonDeductible', 'boolean', '0', gettext('Allow recording of non-tax-deductible payments in the finance module')),
             'bFinanceShowGivenBy'                  => new ConfigItem('bFinanceShowGivenBy', 'boolean', '1', gettext('Show Given by when entering a pledge or payment, to credit it to one member of a family or to a person with no family.')),
             'bExpenseAllowSelfApproval'            => new ConfigItem('bExpenseAllowSelfApproval', 'boolean', '0', gettext('Let someone in Finance approve, send back or decline their own expense request. The expense history says when a person approved their own request.')),
+            'bPortalShowExpenses'                  => new ConfigItem('bPortalShowExpenses', 'boolean', '0', gettext('Let members ask to be paid back for church expenses, send their receipts and follow their requests. Needs the Finance module.')),
             'bEnableSelfRegistration'              => new ConfigItem('bEnableSelfRegistration', 'boolean', '0', gettext('Allow visitors to create their own family record via the self-registration page')),
             'sPhoneFormat'                         => new ConfigItem('sPhoneFormat', 'text', '(999) 999-9999'),
             'sPhoneFormatWithExt'                  => new ConfigItem('sPhoneFormatWithExt', 'text', '(999) 999-9999 x99999'),

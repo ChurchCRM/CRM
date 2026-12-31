@@ -10,6 +10,7 @@ use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\FinanceRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\CurrencyFormatter;
+use ChurchCRM\Utils\ReceiptResponse;
 use OpenApi\Annotations as OA;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -277,15 +278,8 @@ $app->group('/expenses/{id:[0-9]+}/receipts', function (RouteCollectorProxy $gro
         return financeReceiptResult($response, static function () use ($response, $args): Response {
             $service = new ExpenseReceiptService();
             $receipt = $service->find((int) $args['id'], (int) $args['receiptId']);
-            $response->getBody()->write($service->content($receipt));
-            // Browsers will not run their PDF viewer in a sandboxed response, so a PDF is downloaded.
-            $disposition = $receipt->getType() === 'application/pdf' ? 'attachment' : 'inline';
-            $filename = 'receipt-' . $receipt->getId() . '.' . ExpenseReceiptService::EXTENSIONS[$receipt->getType()];
 
-            return $response->withHeader('Content-Type', $receipt->getType())
-                ->withHeader('Content-Disposition', $disposition . '; filename="' . $filename . '"; filename*=UTF-8\'\'' . rawurlencode($receipt->getName()))
-                ->withHeader('X-Content-Type-Options', 'nosniff')
-                ->withHeader('Content-Security-Policy', 'sandbox');
+            return ReceiptResponse::create($response, $receipt, $service->content($receipt));
         });
     });
 

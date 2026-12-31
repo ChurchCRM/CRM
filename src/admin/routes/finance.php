@@ -72,6 +72,7 @@ $financeEditors = [
         'bFinanceShowGivenBy' => gettext('Show Given by in pledge and payment entry'),
     ]],
     'expenses' => ['financeExpenses', gettext('Expenses'), 'fa-solid fa-money-bill-transfer', [
+        'bPortalShowExpenses' => gettext('Show My Expenses in the Member Portal'),
         'bExpenseAllowSelfApproval' => gettext('Allow approving your own request'),
     ]],
 ];

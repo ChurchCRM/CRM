@@ -1,0 +1,10 @@
+{# Where one `expense` stands: its status, the reason when there is one, and how it was paid. #}
+<p class="portal-expense-status" data-expense-status="{{ expense.status }}">
+    <span class="portal-email-kind">{{ expense.statusLabel }}</span>
+    {% if expense.status == 'paid' and expense.paidDateText %}
+    <span>{{ expense.paidDateText }}{% if expense.method %} · {{ expense.method }}{% endif %}</span>
+    {% endif %}
+</p>
+{% if expense.reason %}
+<p class="portal-expense-reason">{{ gettext('Reason: %s')|format(expense.reason) }}</p>
+{% endif %}

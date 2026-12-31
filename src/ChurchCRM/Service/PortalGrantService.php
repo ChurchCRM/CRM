@@ -419,6 +419,10 @@ final class PortalGrantService
                     'label' => sprintf(gettext('Off for everyone: "%s" is switched off'), gettext('Show giving')),
                     'url' => '/admin/member-portal#portal-permissions',
                 ],
+                'bPortalShowExpenses' => [
+                    'label' => sprintf(gettext('Off for everyone: "%s" is switched off'), gettext('Show My Expenses in the Member Portal')),
+                    'url' => '/admin/finance/expenses',
+                ],
                 default => null,
             };
         }

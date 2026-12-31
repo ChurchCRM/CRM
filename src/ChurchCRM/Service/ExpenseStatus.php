@@ -18,7 +18,8 @@ enum ExpenseStatus: string
 
     /**
      * The status an action leads to, or null when it is not allowed. 'update' changes fields and
-     * keeps the status; 'submit' sends a returned request again.
+     * keeps the status; 'submit' sends a returned request again; 'withdraw' is the requester's own
+     * cancel, which ends once the money is paid.
      *
      * @param bool $request   a request from a person, not a bill the church paid
      * @param bool $mayDecide false when the acting person is the requester and may not decide their own
@@ -37,6 +38,7 @@ enum ExpenseStatus: string
             'decline' => $request && $this === self::FinanceReview ? self::Declined : null,
             'pay' => $request && $this === self::Approved ? self::Paid : null,
             'unpay' => $request && $this === self::Paid ? self::Approved : null,
+            'withdraw' => $request && in_array($this, [self::FinanceReview, self::Returned, self::Approved], true) ? self::Cancelled : null,
             'cancel' => $this->canCancel() ? self::Cancelled : null,
             default => null,
         };
@@ -51,6 +53,16 @@ enum ExpenseStatus: string
     public function acceptsReceipts(bool $request): bool
     {
         return $request ? $this === self::Returned : $this !== self::Cancelled;
+    }
+
+    /** The status in the requester's words, for the Member Portal. */
+    public function memberLabel(): string
+    {
+        return match ($this) {
+            self::Returned => gettext('Needs your changes'),
+            self::Approved => gettext('Approved, payment on its way'),
+            default => $this->label(),
+        };
     }
 
     public function label(): string

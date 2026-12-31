@@ -1,0 +1,88 @@
+{% extends "layout.html.twig" %}
+
+{#
+  One of the member's own requests. `expense` is the shape index.html.twig lists plus payTo,
+  version, canCancel, receipts (id, name, type) and history (dateText, label, reason).
+#}
+
+{% block content %}
+<section class="portal-card" id="portal-expense">
+    <h1 class="portal-page-title">{{ gettext('Request #%s')|format(expense.id) }}</h1>
+    {% include 'expenses/partials/status.html.twig' %}
+    <dl class="portal-detail-list">
+        <dt>{{ gettext('Amount') }}</dt>
+        <dd>{{ expense.amount_formatted }}</dd>
+        <dt>{{ gettext('Date on the receipt') }}</dt>
+        <dd>{{ expense.dateText }}</dd>
+        <dt>{{ gettext('Area') }}</dt>
+        <dd>{{ expense.category }}</dd>
+        <dt>{{ gettext('What was it for?') }}</dt>
+        <dd>{{ expense.description }}</dd>
+        <dt>{{ gettext('How should we pay you?') }}</dt>
+        <dd>{{ expense.payTo ?: '—' }}</dd>
+    </dl>
+    {% if not readOnly and (expense.canChange or expense.canCancel) %}
+    <div class="portal-action-row">
+        {% if expense.canChange %}
+        <a class="portal-button" id="portal-expense-change" href="{{ url('/portal/expenses/' ~ expense.id ~ '/edit') }}">{{ gettext('Change and Send Again') }}</a>
+        {% endif %}
+        {% if expense.canCancel %}
+        <button type="button" class="portal-button portal-button-quiet portal-button-danger" id="portal-expense-cancel">{{ gettext('Cancel Request') }}</button>
+        {% endif %}
+    </div>
+    {% endif %}
+</section>
+
+<section class="portal-card" id="portal-expense-receipts">
+    <h2 class="portal-card-title">{{ gettext('Receipts') }}</h2>
+    {% if expense.receipts is empty %}
+    <p class="portal-card-text">{{ gettext('No receipt') }}</p>
+    {% else %}
+    <ul class="portal-expense-list">
+        {% for receipt in expense.receipts %}
+        {% set receiptUrl = url('/api/portal/expenses/' ~ expense.id ~ '/receipts/' ~ receipt.id) %}
+        <li class="portal-expense">
+            <a href="{{ receiptUrl }}" target="_blank" rel="noopener">
+                {% if receipt.type != 'application/pdf' %}
+                <img class="portal-expense-receipt" src="{{ receiptUrl }}" alt="" loading="lazy">
+                {% endif %}
+                <span>{{ receipt.name }}</span>
+            </a>
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</section>
+
+<section class="portal-card" id="portal-expense-history">
+    <h2 class="portal-card-title">{{ gettext('History') }}</h2>
+    <ul class="portal-expense-list">
+        {% for step in expense.history %}
+        <li class="portal-expense">
+            <strong>{{ step.label }}</strong>
+            <p class="portal-card-text">{{ step.dateText }}</p>
+            {% if step.reason %}<p class="portal-expense-reason">{{ step.reason }}</p>{% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+
+{% if expense.canCancel and not readOnly %}
+<dialog class="portal-dialog" id="portal-expense-cancel-dialog" aria-labelledby="portal-expense-cancel-title">
+    <form id="portal-expense-cancel-form" method="post" action="{{ url('/api/portal/expenses/' ~ expense.id ~ '/cancel') }}" data-version="{{ expense.version }}">
+        {{ csrf_field() }}
+        <h2 class="portal-card-title" id="portal-expense-cancel-title">{{ gettext('Cancel this request?') }}</h2>
+        <p class="portal-card-text">{{ gettext('You will not be paid back for it. This cannot be undone.') }}</p>
+        <p class="portal-field-error" id="portal-expense-cancel-error" role="alert"></p>
+        <div class="portal-form-actions">
+            <button type="submit" class="portal-button portal-button-danger">{{ gettext('Cancel Request') }}</button>
+            <button type="button" class="portal-button portal-button-quiet" id="portal-expense-keep">{{ gettext('Keep Request') }}</button>
+        </div>
+    </form>
+</dialog>
+{% endif %}
+{% endblock %}
+
+{% block scripts_extra %}
+<script src="{{ asset('/skin/v2/portal-expenses.min.js') }}"></script>
+{% endblock %}

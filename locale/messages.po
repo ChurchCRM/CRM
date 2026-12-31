@@ -1615,6 +1615,9 @@ msgstr ""
 msgid "Add a passkey only on your own phone or computer, never on a shared or public one."
 msgstr ""
 
+msgid "Add a photo or PDF of the receipt."
+msgstr ""
+
 msgid "Add a pledge"
 msgstr ""
 
@@ -1640,6 +1643,9 @@ msgid "Add and edit events"
 msgstr ""
 
 msgid "Add another fund"
+msgstr ""
+
+msgid "Add another receipt"
 msgstr ""
 
 msgid "Add any additional notes about this deposit"
@@ -2369,6 +2375,9 @@ msgstr ""
 msgid "An event type that no longer exists"
 msgstr ""
 
+msgid "An expense can have up to 5 receipts."
+msgstr ""
+
 msgid "An expense category with this name already exists."
 msgstr ""
 
@@ -2556,6 +2565,9 @@ msgstr ""
 msgid "Approved, but no invitation was sent"
 msgstr ""
 
+msgid "Approved, payment on its way"
+msgstr ""
+
 msgid "Apr"
 msgstr ""
 
@@ -2632,6 +2644,9 @@ msgstr ""
 msgid "Are you sure you want to unassign this property?"
 msgstr ""
 
+msgid "Area"
+msgstr ""
+
 msgid "Areas"
 msgstr ""
 
@@ -2692,6 +2707,9 @@ msgid "Ask someone with access to these ministries to open these records."
 msgstr ""
 
 msgid "Ask them"
+msgstr ""
+
+msgid "Ask to be paid back"
 msgstr ""
 
 msgid "Ask us for help getting your files on Discord."
@@ -3699,6 +3717,9 @@ msgstr ""
 msgid "Cancel Receipt"
 msgstr ""
 
+msgid "Cancel Request"
+msgstr ""
+
 msgid "Cancel assignment"
 msgstr ""
 
@@ -3709,6 +3730,9 @@ msgid "Cancel this assignment"
 msgstr ""
 
 msgid "Cancel this occurrence"
+msgstr ""
+
+msgid "Cancel this request?"
 msgstr ""
 
 msgid "Canceled"
@@ -3931,6 +3955,9 @@ msgstr ""
 msgid "Change Photo"
 msgstr ""
 
+msgid "Change Request"
+msgstr ""
+
 msgid "Change Role"
 msgstr ""
 
@@ -3941,6 +3968,9 @@ msgid "Change Settings"
 msgstr ""
 
 msgid "Change Your Locale"
+msgstr ""
+
+msgid "Change and Send Again"
 msgstr ""
 
 msgid "Change family details"
@@ -4377,6 +4407,9 @@ msgid "Choose an active expense category."
 msgstr ""
 
 msgid "Choose an administrator who can sign in."
+msgstr ""
+
+msgid "Choose an area"
 msgstr ""
 
 msgid "Choose an event type"
@@ -6084,6 +6117,9 @@ msgstr ""
 msgid "Date of Death"
 msgstr ""
 
+msgid "Date on the receipt"
+msgstr ""
+
 msgid "Date received"
 msgstr ""
 
@@ -6695,6 +6731,9 @@ msgid "Devices and passkeys"
 msgstr ""
 
 msgid "Did Not Attend"
+msgstr ""
+
+msgid "Did you buy something for the church? Send the receipt and ask to be paid back."
 msgstr ""
 
 #. Context: countries
@@ -8391,6 +8430,9 @@ msgstr ""
 msgid "Expenses"
 msgstr ""
 
+msgid "Expenses cannot be changed while you are signed in as another person."
+msgstr ""
+
 msgid "Export"
 msgstr ""
 
@@ -9544,6 +9586,9 @@ msgid "For a different church system, ask us for help getting your files."
 msgstr ""
 
 msgid "For administrators from before roles. Everything they could do then, including giving and private notes."
+msgstr ""
+
+msgid "For example, a check by mail. Only you and Finance see this."
 msgstr ""
 
 msgid "For name and contact matches, Use existing record keeps the person’s details unchanged. New people with the same Family ID join that person’s family when there is one clear match."
@@ -10856,6 +10901,12 @@ msgstr ""
 msgid "How often"
 msgstr ""
 
+msgid "How should we pay you?"
+msgstr ""
+
+msgid "How should we pay you? (optional)"
+msgstr ""
+
 msgid "How the Finance Import Works"
 msgstr ""
 
@@ -11847,6 +11898,9 @@ msgstr ""
 msgid "Keep Both"
 msgstr ""
 
+msgid "Keep Request"
+msgstr ""
+
 msgid "Keep a separate copy of your attendance history. This screen cannot import it."
 msgstr ""
 
@@ -12241,6 +12295,9 @@ msgid "Let families register themselves online"
 msgstr ""
 
 msgid "Let members add passkeys and sign in to the Member Portal with them."
+msgstr ""
+
+msgid "Let members ask to be paid back for church expenses, send their receipts and follow their requests. Needs the Finance module."
 msgstr ""
 
 msgid "Let members change their own and their family members' birthdays in the Member Portal."
@@ -13727,6 +13784,9 @@ msgstr ""
 msgid "My Address"
 msgstr ""
 
+msgid "My Expenses"
+msgstr ""
+
 msgid "My Family"
 msgstr ""
 
@@ -13860,6 +13920,9 @@ msgstr ""
 msgid "Needs filling"
 msgstr ""
 
+msgid "Needs your changes"
+msgstr ""
+
 msgid "Needs {{more}} more"
 msgstr ""
 
@@ -13942,6 +14005,9 @@ msgid "New Record Defaults"
 msgstr ""
 
 msgid "New Release"
+msgstr ""
+
+msgid "New Request"
 msgstr ""
 
 msgid "New Role"
@@ -14570,6 +14636,9 @@ msgid "No property types found"
 msgstr ""
 
 msgid "No qualifications yet."
+msgstr ""
+
+msgid "No receipt"
 msgstr ""
 
 msgid "No receipt can be generated for this family yet"
@@ -17538,6 +17607,9 @@ msgstr ""
 msgid "Reason: %s"
 msgstr ""
 
+msgid "Receipt"
+msgstr ""
+
 msgid "Receipt Closing"
 msgstr ""
 
@@ -17621,6 +17693,9 @@ msgid "Receipt archive folder"
 msgstr ""
 
 msgid "Receipt not found."
+msgstr ""
+
+msgid "Receipts"
 msgstr ""
 
 msgid "Receipts cannot be issued yet"
@@ -18011,6 +18086,10 @@ msgstr ""
 msgid "Remove"
 msgstr ""
 
+#, php-format
+msgid "Remove %s"
+msgstr ""
+
 msgid "Remove 2FA requirement"
 msgstr ""
 
@@ -18264,6 +18343,10 @@ msgstr ""
 msgid "Request"
 msgstr ""
 
+#, php-format
+msgid "Request #%s"
+msgstr ""
+
 msgid "Request Family Info Verification"
 msgstr ""
 
@@ -18271,6 +18354,9 @@ msgid "Request Password Reset"
 msgstr ""
 
 msgid "Request approved"
+msgstr ""
+
+msgid "Request canceled"
 msgstr ""
 
 msgid "Request declined"
@@ -19609,10 +19695,16 @@ msgstr ""
 msgid "Send Newsletter"
 msgstr ""
 
+msgid "Send Request"
+msgstr ""
+
 msgid "Send Reset Email"
 msgstr ""
 
 msgid "Send Test Email"
+msgstr ""
+
+msgid "Send a receipt for something they bought for the church, and follow or cancel the request."
 msgstr ""
 
 msgid "Send a test email"
@@ -19980,6 +20072,9 @@ msgid "Show Given by in pledge and payment entry"
 msgstr ""
 
 msgid "Show Given by when entering a pledge or payment, to credit it to one member of a family or to a person with no family."
+msgstr ""
+
+msgid "Show My Expenses in the Member Portal"
 msgstr ""
 
 msgid "Show a breakdown of bill denominations on the deposit slip report"
@@ -21897,6 +21992,9 @@ msgid "The file contains no records."
 msgstr ""
 
 msgid "The file was refused"
+msgstr ""
+
+msgid "The files are too large to send together. Leave one out, or choose smaller files."
 msgstr ""
 
 msgid "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again."
@@ -24359,6 +24457,10 @@ msgstr ""
 msgid "Unverified plugin"
 msgstr ""
 
+#, php-format
+msgid "Up to %1$d JPEG, PNG, WebP or PDF files, each up to %2$s."
+msgstr ""
+
 msgid "Up to Date"
 msgstr ""
 
@@ -25538,6 +25640,9 @@ msgstr ""
 msgid "What to do"
 msgstr ""
 
+msgid "What was it for?"
+msgstr ""
+
 msgid "What we are building comes first. Ideas that still need a vote are under that."
 msgstr ""
 
@@ -26079,6 +26184,9 @@ msgid "You will be back on the list for this one."
 msgstr ""
 
 msgid "You will be logged out and redirected to the login page."
+msgstr ""
+
+msgid "You will not be paid back for it. This cannot be undone."
 msgstr ""
 
 msgid "You will sign in again with your own account and enter your church information."
@@ -27239,6 +27347,15 @@ msgstr ""
 msgid "{{name}} assigned and recorded as accepted"
 msgstr ""
 
+msgid "{{name}} could not be opened as a picture."
+msgstr ""
+
+msgid "{{name}} does not fit in one upload. Save, then add it to the expense."
+msgstr ""
+
+msgid "{{name}} does not fit with the other files. Leave one out, or choose a smaller file."
+msgstr ""
+
 msgid "{{name}} does not name the event it follows, so it has nothing to staff."
 msgstr ""
 
@@ -27252,6 +27369,9 @@ msgid "{{name}} has no upcoming meetings on the calendar, so this schedule has n
 msgstr ""
 
 msgid "{{name}} is already serving as {{position}} on this occurrence. You can still assign them."
+msgstr ""
+
+msgid "{{name}} is larger than the limit of {{limit}}."
 msgstr ""
 
 msgid "{{name}} is no longer qualified, so this place is left open on new occurrences."
