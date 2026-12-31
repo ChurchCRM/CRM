@@ -8,6 +8,8 @@ use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\SQLUtils;
 use Monolog\Handler\NullHandler;
 use Monolog\Logger;
+use Propel\Runtime\Connection\ConnectionManagerSingle;
+use Propel\Runtime\Propel;
 use Tester\Assert;
 
 require dirname(__DIR__) . '/bootstrap.php';
@@ -44,6 +46,14 @@ try {
     foreach ($contents as $index => $content) {
         $insert->execute(["receipt $index; -- it's #1 é.pdf", 'application/pdf', strlen($content), $content]);
     }
+
+    // The backup takes its lock through Propel.
+    $container = Propel::getServiceContainer();
+    $container->setAdapterClass('default', 'mysql');
+    $manager = new ConnectionManagerSingle('default');
+    $manager->setConfiguration(['dsn' => $dsn . ';dbname=' . $source, 'user' => $user, 'password' => $password]);
+    $container->setConnectionManager($manager);
+    $container->setDefaultDatasource('default');
 
     BackupJob::dumpDatabase($dsn . ';dbname=' . $source, $user, $password, $dump);
     $restored = $connect($clean);
