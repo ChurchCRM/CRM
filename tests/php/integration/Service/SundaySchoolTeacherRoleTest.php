@@ -153,6 +153,7 @@ try {
     require APP_ROOT . '/api/routes/calendar/events.php';
     require APP_ROOT . '/api/routes/people/groups-properties.php';
     require APP_ROOT . '/api/routes/people/groups-form-props.php';
+    require APP_ROOT . '/api/routes/calendar/calendar.php';
 
     // Group pages, behind the same module gate src/groups/index.php registers.
     $pages = AppFactory::create();
@@ -472,6 +473,68 @@ try {
     $del = $req('DELETE', '/groups/' . $ssClassId . '/formprops/1', ['field' => 'c1']);
     Assert::same(200, $del->getStatusCode(), 'teacher deletes a class field');
     Assert::same($groupTypes, (int) $db->query('SELECT COUNT(*) FROM list_lst WHERE lst_ID = 3')->fetchColumn(), 'group types survive the class field delete');
+
+    // --- 7. Calendar picker offers the church calendars a teacher may pin class events to ---
+    $actAs(1);
+    $ssType = new EventType();
+    $ssType->setName('Sunday School Lesson');
+    $ssType->setActive(true);
+    $ssType->setGroupId($ssClassId);
+    $ssType->save();
+    $ssTypeId = (int) $ssType->getId();
+
+    $db->exec("INSERT INTO calendars (name) VALUES ('Church Calendar')");
+    $churchCalendarId = (int) $db->lastInsertId();
+    $db->exec("INSERT INTO calendars (name, ministry_id) VALUES ('Children Ministry Calendar', $ministryId)");
+    $ministryCalendarId = (int) $db->lastInsertId();
+
+    $pinnable = static function (string $query) use ($req): array {
+        $res = $req('GET', '/calendars/pinnable' . $query);
+        Assert::same(200, $res->getStatusCode(), 'calendar picker responds');
+        return json_decode((string) $res->getBody(), true, flags: JSON_THROW_ON_ERROR)['calendarIds'];
+    };
+
+    foreach (['roles-only', 'both'] as $mode) {
+        SystemConfig::setValue('sAuthorizationMode', $mode);
+        $actAs(2);
+        $ids = $pinnable("?linkedGroupId=$ssClassId&eventTypeId=$churchEventTypeId");
+        Assert::contains($churchCalendarId, $ids, "mode=$mode: teacher is offered church calendars for a class event");
+        Assert::false(in_array($ministryCalendarId, $ids, true), "mode=$mode: teacher is not offered a ministry calendar");
+        Assert::contains($churchCalendarId, $pinnable("?linkedGroupId=0&eventTypeId=$ssTypeId"), "mode=$mode: Sunday School event type offers church calendars");
+        Assert::same([], $pinnable("?linkedGroupId=$otherGroupId&eventTypeId=$ssTypeId"), "mode=$mode: no extra calendars for another group");
+        Assert::same([], $pinnable("?linkedGroupId=0&eventTypeId=$churchEventTypeId"), "mode=$mode: no extra calendars for a general event");
+        Assert::same([], $pinnable(''), "mode=$mode: picker without event context is unchanged");
+        Assert::contains($churchCalendarId, $pinnable("?ministryId=$ministryId&eventId=$ministryEventId&linkedGroupId=$ssClassId&eventTypeId=$churchEventTypeId"), "mode=$mode: existing ministry-owned class event offers church calendars");
+        Assert::same([], $pinnable("?ministryId=$ministryId&linkedGroupId=$ssClassId&eventTypeId=$churchEventTypeId"), "mode=$mode: new event in an unmanaged ministry offers no church calendars");
+
+        $actAs(5);
+        Assert::same([], $pinnable("?linkedGroupId=$ssClassId&eventTypeId=$ssTypeId"), "mode=$mode: no-role user gets no extra calendars");
+        $actAs(1);
+        $ownerIds = $pinnable("?linkedGroupId=$ssClassId&eventTypeId=$ssTypeId");
+        Assert::contains($churchCalendarId, $ownerIds);
+        Assert::contains($ministryCalendarId, $ownerIds);
+    }
+    SystemConfig::setValue('sAuthorizationMode', 'roles-only');
+
+    $actAs(2);
+    $pinned = $req('POST', '/events/', [
+        'Title' => 'Grade 3 Pinned Class',
+        'Type' => $churchEventTypeId,
+        'Start' => '2027-01-10 09:00:00',
+        'End' => '2027-01-10 10:00:00',
+        'PinnedCalendars' => [$churchCalendarId],
+        'LinkedGroupId' => $ssClassId,
+    ]);
+    Assert::same(200, $pinned->getStatusCode(), 'teacher can pin a class event to the church calendar the picker offered');
+    $refusedPin = $req('POST', '/events/', [
+        'Title' => 'Grade 3 Ministry Pin',
+        'Type' => $churchEventTypeId,
+        'Start' => '2027-01-10 09:00:00',
+        'End' => '2027-01-10 10:00:00',
+        'PinnedCalendars' => [$ministryCalendarId],
+        'LinkedGroupId' => $ssClassId,
+    ]);
+    Assert::same(403, $refusedPin->getStatusCode(), 'teacher still cannot pin to a ministry calendar');
 
 } finally {
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");
