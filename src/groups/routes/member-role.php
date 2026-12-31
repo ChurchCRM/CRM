@@ -36,7 +36,7 @@ $app->get('/{groupID:[0-9]+}/members/{personID:[0-9]+}/role', function (Request 
     }
 
     if (!AuthenticationManager::getCurrentUser()->canManageGroup($group)) {
-        return denyGroupPageAccess($response);
+        return \ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
     }
 
     $params  = $request->getQueryParams();
@@ -82,7 +82,7 @@ $app->post('/{groupID:[0-9]+}/members/{personID:[0-9]+}/role', function (Request
     }
 
     if (!AuthenticationManager::getCurrentUser()->canManageGroup($group)) {
-        return denyGroupPageAccess($response);
+        return \ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
     }
 
     $body    = (array) $request->getParsedBody();

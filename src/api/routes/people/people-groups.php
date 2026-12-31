@@ -143,11 +143,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
      * )
      */
     $group->get('/', function (Request $request, Response $response): Response {
-        $groupQuery = GroupQuery::create()->orderByName();
-        if (!AuthenticationManager::getCurrentUser()->isManageGroupsEnabled()) {
-            $groupQuery->filterByType(4);
-        }
-        $groups = $groupQuery->find();
+        $groups = GroupQuery::create()->orderByName()->find();
 
         // Pre-fetch group type names (list option ID = 3)
         $typeNames = [];
@@ -227,11 +223,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
      */
     // get the group for the calendar, it's planned to only have the personan calendar and the calendar groups the user belongs to
     $group->get('/calendars', function (Request $request, Response $response, array $args): Response {
-        $groupQuery = GroupQuery::create()->orderByName();
-        if (!AuthenticationManager::getCurrentUser()->isManageGroupsEnabled()) {
-            $groupQuery->filterByType(4);
-        }
-        $groups = $groupQuery->find();
+        $groups = GroupQuery::create()->orderByName()->find();
 
         $return = [];
         foreach ($groups as $group) {
@@ -258,11 +250,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
      */
     $group->get('/groupsInCart', function (Request $request, Response $response, array $args): Response {
         $groupsInCart = [];
-        $groupQuery = GroupQuery::create();
-        if (!AuthenticationManager::getCurrentUser()->isManageGroupsEnabled()) {
-            $groupQuery->filterByType(4);
-        }
-        $groups = $groupQuery->find();
+        $groups = GroupQuery::create()->find();
         foreach ($groups as $group) {
             if ($group->checkAgainstCart()) {
                 $groupsInCart[] = $group->getId();

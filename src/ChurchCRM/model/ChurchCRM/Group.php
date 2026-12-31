@@ -85,11 +85,6 @@ class Group extends BaseGroup
     }
 
     /**
-     * The Group Member Roles Editor (#13818) may change a group's default role and nothing
-     * else: an existing group whose only modified column is grp_DefaultRole, saved by an
-     * administrator or a login with groups.roles.manage. Every other change keeps the gate above.
-     */
-    /**
      * A login with sundayschool.manage (without groups.manage) may create, edit and delete
      * Sunday School classes, and may never touch another group or change a group's type
      * between Sunday School and another type.
@@ -123,6 +118,11 @@ class Group extends BaseGroup
         return true;
     }
 
+    /**
+     * The Group Member Roles Editor (#13818) may change a group's default role and nothing
+     * else: an existing group whose only modified column is grp_DefaultRole, saved by an
+     * administrator or a login with groups.roles.manage. Every other change keeps the gate above.
+     */
     private function isDefaultRoleOnlyChangeByGroupRolesEditor(): bool
     {
         if ($this->isNew() || $this->getModifiedColumns() !== [GroupTableMap::COL_GRP_DEFAULTROLE]) {

@@ -59,7 +59,7 @@ $app->get('/{groupID:[0-9]+}/properties/form', function (Request $request, Respo
     }
 
     if (!AuthenticationManager::getCurrentUser()->canManageGroup($thisGroup)) {
-        return denyGroupPageAccess($response);
+        return \ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
     }
 
     if (!$thisGroup->getHasSpecialProps()) {
@@ -86,7 +86,7 @@ $app->post('/{groupID:[0-9]+}/properties/form', function (Request $request, Resp
     }
 
     if (!AuthenticationManager::getCurrentUser()->canManageGroup($thisGroup)) {
-        return denyGroupPageAccess($response);
+        return \ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
     }
 
     if (!$thisGroup->getHasSpecialProps()) {

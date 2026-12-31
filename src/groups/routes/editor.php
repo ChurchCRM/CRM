@@ -31,7 +31,7 @@ $app->get('/editor/{groupID:[0-9]+}', function (Request $request, Response $resp
     }
 
     if (!AuthenticationManager::getCurrentUser()->canManageGroup($thisGroup)) {
-        return denyGroupPageAccess($response);
+        return \ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
     }
 
     // Volunteer v2 (D19): a ministry's volunteer pool group is renamed and retyped from

@@ -55,6 +55,14 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
 
     // Class list: teachers, then students with family contacts, for each class. One click, no form.
     $group->get('/reports/class-list', function (Request $request, Response $response) use ($classIds): Response {
+        $viewer = AuthenticationManager::getCurrentUser();
+        if (!$viewer->isManageGroupsEnabled()) {
+            foreach (GroupQuery::create()->filterById($classIds($request))->find() as $requestedGroup) {
+                if (!$viewer->canManageGroup($requestedGroup)) {
+                    return \ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
+                }
+            }
+        }
         $pdf = (new MpdfRenderer())->renderToString('class-list', fn (): array => [
             'classes' => ClassListService::classes($classIds($request)),
             'fiscal_year' => FinancialService::formatFiscalYear(FiscalYearUtils::getCurrentFiscalYearId()),
@@ -182,7 +190,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
         $thisGroup = GroupQuery::create()->findPk($iGroupId);
         if ($thisGroup !== null) {
             if (!$currentUser->canManageGroup($thisGroup)) {
-                return denyGroupPageAccess($response);
+                return \ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
             }
             $iGroupName = $thisGroup->getName();
         }

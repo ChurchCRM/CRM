@@ -46,7 +46,7 @@ $app->get('/{groupID:[0-9]+}/members/{personID:[0-9]+}/properties', function (Re
     }
 
     if (!AuthenticationManager::getCurrentUser()->canManageGroup($thisGroup)) {
-        return denyGroupPageAccess($response);
+        return \ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
     }
 
     // Ensure groupprop_X table exists and person has a row.
@@ -94,7 +94,7 @@ $app->post('/{groupID:[0-9]+}/members/{personID:[0-9]+}/properties', function (R
     }
 
     if (!AuthenticationManager::getCurrentUser()->canManageGroup($thisGroup)) {
-        return denyGroupPageAccess($response);
+        return \ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
     }
 
     $body = (array) $request->getParsedBody();

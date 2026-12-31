@@ -1,8 +1,8 @@
 <?php
 
-namespace ChurchCRMSlimMiddlewareRequestAuth;
+namespace ChurchCRM\Slim\Middleware\Request\Auth;
 
-use ChurchCRMmodelChurchCRMUser;
+use ChurchCRM\model\ChurchCRM\User;
 
 /**
  * Coarse gate for event check-in/out and quick-create routes that serve both global event

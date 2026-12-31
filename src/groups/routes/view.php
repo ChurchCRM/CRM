@@ -50,7 +50,7 @@ function viewGroup(Request $request, Response $response, array $args): Response
     }
 
     if (!AuthenticationManager::getCurrentUser()->canManageGroup($thisGroup)) {
-        return denyGroupPageAccess($response);
+        return \ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
     }
 
     // ------------------------------------------------------------------ //

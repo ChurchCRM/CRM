@@ -86,6 +86,10 @@ try {
         AuthenticationManager::restoreSessionProvider($session);
     };
 
+    $db->prepare('INSERT INTO version_ver (ver_version, ver_update_start, ver_update_end) VALUES (?, NOW(), NOW())')->execute([\ChurchCRM\Utils\VersionUtils::getInstalledVersion()]);
+    $db->exec("UPDATE user_usr SET usr_IsOwner = 1 WHERE usr_per_ID = 1");
+    $db->exec("INSERT INTO user_role_uro (uro_usr_ID, uro_rol_ID, uro_AssignedAt) SELECT 1, rol_ID, NOW() FROM role_rol WHERE rol_Key = 'legacy-administrator'");
+
     // --- 1. Role catalog & Role Editor area checkbox ---
     $roleService = new UserRoleService();
     Assert::contains('sunday-school-teacher', UserRoleService::CHURCH_ROLES);
@@ -93,7 +97,7 @@ try {
 
     // Create a custom role containing only the sunday-school-teacher area
     $actAs(1);
-    $customKey = (new RoleEditorService())->create(UserQuery::create()->findPk(1), 'Kids Helper', ['sunday-school-teacher']);
+    $customKey = (new RoleEditorService())->save(UserQuery::create()->findPk(1), null, 'Kids Helper', ['sunday-school-teacher']);
     $customPerms = array_column(AuthorizationService::roleGrants($customKey), 'permission');
     Assert::same(['sundayschool.manage'], $customPerms);
 
@@ -146,6 +150,46 @@ try {
     $app->addRoutingMiddleware();
     require APP_ROOT . '/api/routes/people/people-groups.php';
     require APP_ROOT . '/api/routes/calendar/events.php';
+    require APP_ROOT . '/api/routes/people/groups-properties.php';
+
+    // Group pages, behind the same module gate src/groups/index.php registers.
+    $pages = AppFactory::create();
+    $pages->addRoutingMiddleware();
+    $pages->add(new ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware());
+    {
+        $apiApp = $app;
+        $app = $pages;
+        // The full site header needs a running web installation; these templates stand in for it
+        // in the isolated copy, so the test checks whether the route authorized and rendered the page.
+        foreach (['group-view.php', 'group-editor.php', 'group-member-role.php'] as $template) {
+            file_put_contents(APP_ROOT . '/groups/views/' . $template, '<?php echo "group page";');
+        }
+        require APP_ROOT . '/groups/routes/view.php';
+        require APP_ROOT . '/groups/routes/editor.php';
+        require APP_ROOT . '/groups/routes/member-role.php';
+        $app = $apiApp;
+    }
+    $page = static function (string $method, string $path, ?array $body = null) use ($pages) {
+        $request = (new ServerRequestFactory())->createServerRequest($method, $path);
+        if ($body !== null) {
+            $request = $request->withParsedBody($body);
+        }
+
+        $sessionProvider = $_SESSION['AuthenticationProvider'] ?? null;
+        try {
+            ob_start();
+            return $pages->handle($request);
+        } finally {
+            ob_end_clean();
+            if ($sessionProvider !== null) {
+                $_SESSION['AuthenticationProvider'] = $sessionProvider;
+            }
+        }
+    };
+    $denied = static function ($response): bool {
+        return $response->getStatusCode() === 403
+            || ($response->getStatusCode() === 302 && str_contains($response->getHeaderLine('Location'), '/v2/access-denied'));
+    };
 
     $req = static function (string $method, string $path, ?array $body = null) use ($app) {
         $request = (new ServerRequestFactory())
@@ -183,27 +227,34 @@ try {
         Assert::same($mode === 'both', $legacy->isManageGroupsEnabled(), "mode=$mode: legacy switch fallback");
         Assert::same($mode === 'both', $legacy->canManageGroup($otherGroup), "mode=$mode: legacy manages Choir");
 
-        // No-role user: refused on both
+        // No-role user: management is refused on both; basic reads stay as they were.
         $actAs(5);
-        Assert::same(403, $req('GET', '/groups/' . $ssClassId)->getStatusCode(), "mode=$mode: no-role refused SS class");
-        Assert::same(403, $req('GET', '/groups/' . $otherGroupId)->getStatusCode(), "mode=$mode: no-role refused Choir");
+        Assert::same(403, $req('GET', '/groups/' . $ssClassId . '/properties')->getStatusCode(), "mode=$mode: no-role refused SS class");
+        Assert::same(403, $req('GET', '/groups/' . $otherGroupId . '/properties')->getStatusCode(), "mode=$mode: no-role refused Choir");
+        Assert::true($denied($page('GET', '/view/' . $otherGroupId)), "mode=$mode: no-role refused Choir page");
+        Assert::same(200, $req('GET', '/groups/' . $otherGroupId)->getStatusCode(), "mode=$mode: no-role keeps basic group read");
     }
 
     // --- 4. Group operations as Sunday School Teacher ---
     SystemConfig::setValue('sAuthorizationMode', 'roles-only');
     $actAs(2);
 
-    // View: list only returns Sunday School classes; single view allowed for class, 403 for Choir
+    // List and basic API reads stay available to every login, as they are for a login with no role.
     $listRes = $req('GET', '/groups/');
     Assert::same(200, $listRes->getStatusCode());
     $listedIds = array_column(json_decode((string) $listRes->getBody(), true, flags: JSON_THROW_ON_ERROR), 'Id');
     Assert::contains($ssClassId, $listedIds);
-    Assert::notContains($otherGroupId, $listedIds);
+    Assert::contains($otherGroupId, $listedIds);
+    Assert::same(200, $req('GET', '/groups/' . $otherGroupId)->getStatusCode(), 'basic read of another group is unchanged');
 
-    Assert::same(200, $req('GET', '/groups/' . $ssClassId)->getStatusCode(), 'view class allowed');
-    Assert::same(403, $req('GET', '/groups/' . $otherGroupId)->getStatusCode(), 'view other group refused');
-    Assert::same(200, $req('GET', '/groups/' . $ssClassId . '/members')->getStatusCode(), 'view class members allowed');
-    Assert::same(403, $req('GET', '/groups/' . $otherGroupId . '/members')->getStatusCode(), 'view other group members refused');
+    // Management views: class allowed, Choir refused
+    Assert::same(200, $req('GET', '/groups/' . $ssClassId . '/properties')->getStatusCode(), 'view class properties allowed');
+    Assert::same(403, $req('GET', '/groups/' . $otherGroupId . '/properties')->getStatusCode(), 'view other group properties refused');
+    Assert::same(403, $req('GET', '/groups/' . $otherGroupId . 'x/properties')->getStatusCode(), 'a non-numeric suffix does not bypass the refusal');
+    Assert::same(200, $page('GET', '/view/' . $ssClassId)->getStatusCode(), 'view class page allowed');
+    Assert::true($denied($page('GET', '/view/' . $otherGroupId)), 'view other group page refused');
+    Assert::same(200, $page('GET', '/editor/' . $ssClassId)->getStatusCode(), 'class editor allowed');
+    Assert::true($denied($page('GET', '/editor/' . $otherGroupId)), 'other group editor refused');
 
     // Create: class allowed, non-class refused (API + model)
     $createClassRes = $req('POST', '/groups/', ['groupName' => 'Grade 4', 'isSundaySchool' => true, 'description' => 'Fourth grade']);

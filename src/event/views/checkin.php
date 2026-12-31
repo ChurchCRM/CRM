@@ -8,7 +8,11 @@ use ChurchCRM\Utils\InputUtils;
 $sRootPath ??= SystemURLs::getRootPath();
 $currentUser = AuthenticationManager::getCurrentUser();
 $canWriteEvents = $currentUser->canWriteEvents();
-$canEditThisEvent = $event !== null && ($currentUser->canManageEvents() || ($currentUser->canManageSundaySchool() && $event->isSundaySchoolClassEvent()));
+$canEditThisEvent = $event !== null && (
+    $currentUser->canManageEvents()
+    || ($currentUser->canManageSundaySchool() && $event->isSundaySchoolClassEvent())
+    || ($currentUser->canWriteEvents() && $currentUser->isVolunteerCoordinatorEnabled())
+);
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>

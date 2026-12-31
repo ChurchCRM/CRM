@@ -31,6 +31,14 @@ class ManageGroupOrSundaySchoolRoleAuthMiddleware extends BaseAuthRoleMiddleware
         }
     }
 
+    /** Per-group refusal that mirrors BaseAuthRoleMiddleware::redirectToAccessDenied('ManageGroups'). */
+    public static function denyPage(ResponseInterface $response): ResponseInterface
+    {
+        return $response
+            ->withStatus(302)
+            ->withHeader('Location', \ChurchCRM\dto\SystemURLs::getRootPath() . '/v2/access-denied?role=ManageGroups');
+    }
+
     public function hasRole(): bool
     {
         if ($this->user->isManageGroupsEnabled()) {
@@ -44,7 +52,8 @@ class ManageGroupOrSundaySchoolRoleAuthMiddleware extends BaseAuthRoleMiddleware
         $route = $this->currentRequest?->getAttribute(RouteContext::ROUTE);
         if ($route instanceof RouteInterface) {
             $rawId = $route->getArgument('groupID') ?? $route->getArgument('groupId');
-            if ($rawId !== null && ctype_digit((string) $rawId)) {
+            if ($rawId !== null) {
+                // Handlers cast the route id to int, so check the same group they load.
                 $group = GroupQuery::create()->findPk((int) $rawId);
                 if ($group !== null && !$group->isSundaySchool()) {
                     return false;

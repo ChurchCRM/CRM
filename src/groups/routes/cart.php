@@ -82,7 +82,7 @@ $app->post('/cart/add', function (Request $request, Response $response) {
         $group = GroupQuery::create()->findPk($iGroupID);
         if ($group !== null) {
             if (!AuthenticationManager::getCurrentUser()->canManageGroup($group)) {
-                return denyGroupPageAccess($response);
+                return \ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
             }
             $iGroupRole = isset($body['GroupRole']) ? (int) $body['GroupRole'] : 0;
             $iCount     = Cart::countPeople();

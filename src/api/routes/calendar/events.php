@@ -356,7 +356,7 @@ function eventWriteAllowed(User $user, ?int $eventMinistryId): bool
  * @param array<string, mixed> $input
  * @param list<int>            $currentGroupIds
  */
-function isSundaySchoolEventPayload(array $input, ?EventType $type, array $currentGroupIds = []): bool
+function isSundaySchoolEventPayload(array $input, ?\ChurchCRM\model\ChurchCRM\EventType $type, array $currentGroupIds = []): bool
 {
     $groupIds = array_key_exists('LinkedGroupId', $input)
         ? ((int) $input['LinkedGroupId'] > 0 ? [(int) $input['LinkedGroupId']] : [])
@@ -1454,6 +1454,10 @@ function quickCreateEvent(Request $request, Response $response, array $args): Re
     $existing = $existingQuery->findOne();
 
     if ($existing !== null) {
+        if (!AuthenticationManager::getCurrentUser()->canManageEvents()
+            && !$existing->isSundaySchoolClassEvent()) {
+            return SlimUtils::renderErrorJSON($response, gettext('Not authorized to modify this event'), [], 403);
+        }
         // Ensure the existing event is linked to the group
         if ($groupId > 0) {
             $hasGroup = $existing->getGroups()->toKeyIndex('Id');
