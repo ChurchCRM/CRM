@@ -65,24 +65,22 @@ window.moveEventModal = {
     }).fail(revertFunc);
   },
   // Format a FullCalendar event Date for display in the church's wall-clock.
-  // FullCalendar uses "marker" Dates: a JS Date whose UTC components encode
-  // the wall-clock time in the calendar's configured timezone (so a 10 PM
-  // Detroit event has start.getUTCHours() === 22, regardless of browser tz).
-  // Read those UTC components verbatim with `timeZone: "UTC"` so the modal
-  // mirrors the time the calendar grid displays. Using `timeZone: sTimeZone`
-  // would re-apply the offset and shift the display by the church's UTC
-  // offset (e.g. 10 PM → 6 PM on EDT calendars).
+  // With a named time zone, FullCalendar returns Dates that are real instants,
+  // so format them in the church's zone to match the calendar grid. An empty
+  // sTimeZone falls back to the browser's zone, as the calendar itself does.
+  // The church's sDateTimeFormat decides between a 12 and 24 hour clock
+  // (it arrives in moment syntax, where "H" is the 24 hour token).
   formatChurchDate: (date, dateString, allDay) => {
     if (allDay && dateString) return new Date(dateString).toLocaleDateString(undefined, { timeZone: "UTC" });
     if (!(date instanceof Date)) return dateString;
     return new Intl.DateTimeFormat(undefined, {
-      timeZone: "UTC",
+      timeZone: window.CRM.calendarJSArgs.sTimeZone || undefined,
       year: "numeric",
       month: "numeric",
       day: "numeric",
       hour: "numeric",
       minute: "2-digit",
-      hour12: true,
+      hourCycle: window.CRM.systemConfigs?.sDateTimeFormat?.includes("H") ? "h23" : "h12",
     }).format(date);
   },
   handleEventDrop: (info) => {
