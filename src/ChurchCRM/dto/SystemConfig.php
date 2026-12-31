@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\dto;
 
+use ChurchCRM\Service\LocaleService;
 use ChurchCRM\data\Countries;
 use ChurchCRM\model\ChurchCRM\Config;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
@@ -28,8 +29,7 @@ class   SystemConfig
 
     private static function getSupportedLocales(): array
     {
-        $localesFile = file_get_contents(SystemURLs::getDocumentRoot() . '/locale/locales.json');
-        $locales = json_decode($localesFile, true, 512);
+        $locales = LocaleService::getSupportedLocales();
         $languagesChoices = [];
         foreach ($locales as $key => $value) {
             $languagesChoices[] = gettext($key) . ':' . $value['locale'];

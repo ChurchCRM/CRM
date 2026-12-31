@@ -8,6 +8,7 @@ import { copyText } from "./common/copy-to-clipboard";
 import { applyFcLocale } from "./common/fc-locale";
 import { calendarPrintSettings, strictMonthOptions } from "./common/fc-strict-month";
 import { calendarView, resolveFcTheme } from "./common/fc-theme";
+import { appLocale } from "./utils/app-locale";
 import { escapeHtml } from "./utils/escape-html";
 
 // Source toggle handlers live outside initializeCalendar, so keep their print-state callbacks here.
@@ -73,9 +74,9 @@ window.moveEventModal = {
   // would re-apply the offset and shift the display by the church's UTC
   // offset (e.g. 10 PM → 6 PM on EDT calendars).
   formatChurchDate: (date, dateString, allDay) => {
-    if (allDay && dateString) return new Date(dateString).toLocaleDateString(undefined, { timeZone: "UTC" });
+    if (allDay && dateString) return new Date(dateString).toLocaleDateString(appLocale(), { timeZone: "UTC" });
     if (!(date instanceof Date)) return dateString;
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(appLocale(), {
       timeZone: "UTC",
       year: "numeric",
       month: "numeric",

@@ -3,6 +3,7 @@
 namespace ChurchCRM\dto;
 
 use ChurchCRM\model\ChurchCRM\UserSetting;
+use ChurchCRM\Service\LocaleService;
 
 class LocaleInfo
 {
@@ -29,30 +30,26 @@ class LocaleInfo
      */
     public function __construct($locale, $userLocale)
     {
-        $this->systemLocale = $locale;
-        $this->locale = $locale;
         if ($userLocale instanceof UserSetting) {
             $userLocale = $userLocale->getValue();
         }
-        if (is_string($userLocale) && $userLocale !== '') {
-            $this->locale = $userLocale;
+
+        $catalog = [];
+        foreach (LocaleService::getSupportedLocales() as $name => $config) {
+            $catalog[$config['locale']] = ['name' => $name] + $config;
         }
-        
-        // Load locales.json - throw exception if missing (broken installation)
-        $localesPath = SystemURLs::getDocumentRoot() . '/locale/locales.json';
-        $localesFile = file_get_contents($localesPath);
-        $locales = json_decode($localesFile, true, 512);
-        
-        foreach ($locales as $key => $value) {
-            if ($value['locale'] == $this->locale) {
-                $this->name = $key;
-                $this->language = $value['languageCode'];
-                $this->country = $value['countryCode'];
-                $this->dataTables = $value['dataTables'] ?? null;
-                $this->localeCode = $value['localeCode'];
-                $this->localeConfig = $value;
-            }
-        }
+
+        $this->systemLocale = isset($catalog[(string) $locale]) ? (string) $locale : LocaleService::DEFAULT_LOCALE;
+        $this->locale = isset($catalog[(string) $userLocale]) ? (string) $userLocale : $this->systemLocale;
+
+        $config = $catalog[$this->locale];
+        $this->name = $config['name'];
+        unset($config['name']);
+        $this->language = $config['languageCode'];
+        $this->country = $config['countryCode'];
+        $this->dataTables = $config['dataTables'] ?? null;
+        $this->localeCode = $config['localeCode'];
+        $this->localeConfig = $config;
     }
 
     /**
@@ -127,51 +124,31 @@ class LocaleInfo
         return $this->language;
     }
 
-    public function getCountryCode()
-    {
-        return $this->country;
-    }
-
     public function getDataTables()
     {
         return $this->dataTables;
     }
 
-    public function getThousandSeparator(): string
+    /** BCP 47 tag (`en-US`), for `Intl`-style APIs, mPDF and the `lang` attribute. */
+    public function getLanguageTag(): string
     {
-        $sep = ',';
-        if ($this->language == 'it_IT') {
-            $sep = '.';
-        }
-
-        return $sep;
-    }
-
-    public function getLocaleArray(): array
-    {
-        $utfList = ['.utf8', '.UTF8', '.utf-8', '.UTF-8'];
-        $localArray = [];
-        $localArray[] = $this->getLanguageCode();
-        foreach ($utfList as $item) {
-            $localArray[] = $this->getLanguageCode() . $item;
-        }
-
-        return $localArray;
+        return str_replace('_', '-', $this->locale);
     }
 
     /**
-     * @return array<string, string>
+     * The locale keys every page shell hands to `window.CRM`.
+     *
+     * @return array<string, mixed>
      */
-    public function getLocaleInfo(): array
+    public function getClientConfig(): array
     {
-        $localeInfo = localeconv();
-        // patch some missing data for Italian.  This shouldn't be necessary!
-        if ($this->language == 'it_IT') {
-            $localeInfo['thousands_sep'] = '.';
-            $localeInfo['frac_digits'] = '2';
-        }
-
-        return $localeInfo;
+        return [
+            'lang' => $this->getLanguageCode(),
+            'isRTL' => $this->isRTL(),
+            'systemLocale' => $this->getSystemLocale(),
+            'locale' => $this->getLocale(),
+            'shortLocale' => $this->getShortLocale(),
+        ];
     }
 
     /**

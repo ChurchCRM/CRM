@@ -17,6 +17,7 @@
 
 import DOMPurify from "dompurify";
 import { initializeQuillEditor } from "./quill-editor.js";
+import { appLocale } from "./utils/app-locale";
 import { escapeAttribute, escapeHtml } from "./utils/escape-html";
 
 const t = (key) => (window.i18next ? window.i18next.t(key) : key);
@@ -143,13 +144,13 @@ function formatDateForDisplay(value, allDay) {
     mi ? parseInt(mi, 10) : 0,
   );
   if (allDay || hh === undefined) {
-    return localDate.toLocaleDateString(undefined, {
+    return localDate.toLocaleDateString(appLocale(), {
       year: "numeric",
       month: "long",
       day: "numeric",
     });
   }
-  return localDate.toLocaleString(undefined, {
+  return localDate.toLocaleString(appLocale(), {
     year: "numeric",
     month: "long",
     day: "numeric",
