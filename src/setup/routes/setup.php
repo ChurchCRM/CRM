@@ -180,7 +180,7 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             ]);
         }
 
-        $databaseBlock = DatabaseVersionService::getBlockMessage($connection['version'], true);
+        $databaseBlock = DatabaseVersionService::getBlockMessage($connection['version']);
         if ($databaseBlock !== null) {
             TelemetryService::captureInstallFailure('database_below_minimum', $connection['version']);
 
@@ -192,7 +192,7 @@ $app->group('/', function (RouteCollectorProxy $group): void {
             ]);
         }
 
-        $databaseWarning = DatabaseVersionService::getSecurityRiskMessage($connection['version'], true);
+        $databaseWarning = DatabaseVersionService::getSecurityRiskMessage($connection['version']);
 
         $template = file_get_contents($docRoot . '/Include/Config.php.example');
         $template = strtr($template, [
