@@ -101,6 +101,9 @@ function listFamilies(Request $request, Response $response, array $args): Respon
         if ($property !== null) {
             $filterPropertyId = $property->getProId();
             $filterPropertyName = $property->getProName();
+            if (!$property->getProActive()) {
+                $filterPropertyName .= ' (' . gettext('Inactive') . ')';
+            }
         }
     }
 
@@ -208,7 +211,7 @@ function viewFamilyWizard(Request $request, Response $response, array $args): Re
             [gettext('Add New Family')],
         ]),
         'familyProperties' => $user->isEditRecordsEnabled()
-            ? PropertyQuery::create()->filterByProClass(PropertyService::CLASS_FAMILY)->orderByProName()->find()
+            ? PropertyQuery::create()->filterByProClass(PropertyService::CLASS_FAMILY)->filterByProActive(true)->orderByProName()->find()
             : [],
         'customFields' => (new CustomFieldService())->getVisibleFamilyFields(),
         'canAddNotes' => $user->canWriteNotes(),
@@ -276,7 +279,6 @@ function viewFamily(Request $request, Response $response, array $args): Response
 
     $timelineService = new TimelineService();
 
-    $allFamilyProperties = PropertyQuery::create()->findByProClass('f');
 
     $allFamilyCustomFields = FamilyCustomMasterQuery::create()->find();
 
@@ -311,7 +313,6 @@ function viewFamily(Request $request, Response $response, array $args): Response
         ]),
         'family' => $family,
         'familyTimeline' => $timelineService->getForFamily($family->getId()),
-        'allFamilyProperties' => $allFamilyProperties,
         'familyCustom' => $familyCustom,
         'currentFY'           => FinancialService::formatFiscalYear(FiscalYearUtils::getCurrentFiscalYearId()),
         'currentFYId'          => FiscalYearUtils::getCurrentFiscalYearId(),

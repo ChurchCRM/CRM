@@ -120,7 +120,7 @@
         "datatables.net-select-bs5": "^4.1.1",
         "dompurify": "^3.5.2",
         "fullcalendar": "^7.2.0",
-        "heic2any": "^0.0.4",
+        "heic-to": "^1.6.7",
         "i18next": "^27.2.17",
         "inputmask": "^5.0.9",
         "jquery": "^3.8.0",
