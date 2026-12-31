@@ -1036,7 +1036,7 @@ class VolunteerScheduleService
      *
      * @return int occurrences moved
      */
-    public function followEventDates(?int $eventId = null, ?ConnectionInterface $con = null): int
+    public function followEventDates(?int $eventId = null, ?ConnectionInterface $con = null, bool $timeChanged = false): int
     {
         $query = VolunteerOccurrenceQuery::create()
             ->filterByOccurrenceDate(DateTimeUtils::getTodayDate(), Criteria::GREATER_EQUAL)
@@ -1049,20 +1049,30 @@ class VolunteerScheduleService
         foreach ($query->find($con) as $occurrence) {
             $from = $occurrence->getOccurrenceDate('Y-m-d');
             $to = $occurrence->getEvent($con)?->getStart('Y-m-d');
-            if ($to === null || $to === $from) {
+            if ($to === null || ($to === $from && !$timeChanged)) {
                 continue;
             }
 
-            $occurrence->setOccurrenceDate($to);
-            $occurrence->save($con);
-            $moved++;
+            if ($to !== $from) {
+                $occurrence->setOccurrenceDate($to);
+                $occurrence->save($con);
+                $moved++;
 
-            $this->logger->info('Volunteer occurrence moved with its event', [
-                'occurrenceId' => $occurrence->getId(),
-                'eventId' => $occurrence->getEventId(),
-                'from' => $from,
-                'to' => $to,
-            ]);
+                $this->logger->info('Volunteer occurrence moved with its event', [
+                    'occurrenceId' => $occurrence->getId(),
+                    'eventId' => $occurrence->getEventId(),
+                    'from' => $from,
+                    'to' => $to,
+                ]);
+            }
+
+            // I6: once the shift has ended, the only legal write is completion.
+            // Re-asking would clear a recorded yes and queue a message the drain
+            // then skips, so the volunteer can never answer.
+            $end = $this->resolveOccurrenceWindow($occurrence)['end'];
+            if ($end === null || $end >= DateTimeUtils::getToday()) {
+                (new VolunteerAssignmentService())->reaskForChangedOccurrence($occurrence);
+            }
         }
 
         return $moved;

@@ -101,7 +101,7 @@ describe("Church secretary records a wedding in the register and prints the year
     });
 });
 
-describe("Church register without Edit Records", () => {
+describe("Church register without the register permissions", () => {
     beforeEach(() => {
         cy.clearCookies();
         cy.visit("session/begin");
@@ -112,7 +112,9 @@ describe("Church register without Edit Records", () => {
 
     it("refuses the register page and offers no way to add an entry", () => {
         cy.visit("people/register");
-        cy.url().should("match", /\/v2\/access-denied\?role=EditRecords$/);
+        cy.url().should("match", /\/v2\/access-denied\?role=people\.register\.read$/);
+        cy.contains("Open and print the church register").should("be.visible");
+        cy.get("a[href$='people/register']").should("not.exist");
         cy.visit("people/view/1");
         cy.get("#register-card").should("exist");
         cy.get("#register-add").should("not.exist");
