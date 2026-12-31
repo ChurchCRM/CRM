@@ -37,7 +37,7 @@ use Throwable;
 final class UserRoleService
 {
     /** Role kinds a login can hold. */
-    private const ASSIGNABLE_KINDS = ['builtin', CustomRoles::KIND];
+    private const array ASSIGNABLE_KINDS = ['builtin', CustomRoles::KIND];
 
     /** The built-in roles a login can be given. Any other access comes from a role the church makes. */
     public const array CHURCH_ROLES = ['administrator', 'office-staff', 'pastor', 'finance-manager', 'ministries.manage-mine'];

@@ -21,7 +21,7 @@ use OpenApi\Undefined;
 final class OpenApiPaths
 {
     /** Path fragment inside src/ => Slim base path for that app. */
-    private const MOUNTS = [
+    private const array MOUNTS = [
         '/api/routes/' => '/api',
         '/admin/routes/api/' => '/admin',
         '/finance/routes/api/' => '/finance',
@@ -29,7 +29,7 @@ final class OpenApiPaths
         '/plugins/routes/api/' => '/plugins',
     ];
 
-    private const METHODS = [
+    private const array METHODS = [
         'get' => 'GET',
         'post' => 'POST',
         'put' => 'PUT',
