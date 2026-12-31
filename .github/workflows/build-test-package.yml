@@ -472,6 +472,27 @@ jobs:
         with:
           category: /language:javascript-typescript
 
+  # Static analysis, configured in phpstan.neon. PHPStan is a dev dependency, so
+  # it cannot run in the build job, which installs only what the release ships.
+  phpstan:
+    name: PHPStan
+    needs: changes
+    if: ${{ needs.changes.outputs.class != 'none' }}
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    steps:
+    - name: Checkout
+      uses: $/.github/actions/checkout-with-retry
+
+    - uses: ./.github/actions/composer-install
+      with:
+        no-dev: 'false'
+
+    - name: Run PHPStan
+      run: npm run test:phpstan
+
   # The required check: the ruleset names it exactly, so it is a job of this
   # file with no name. Not always(): a superseded run ends without taking
   # another slot. A draft's skipped Cypress groups are excused (DRAFT_PR).
