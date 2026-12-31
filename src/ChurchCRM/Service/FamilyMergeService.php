@@ -612,6 +612,7 @@ final class FamilyMergeService
         }
         PersonQuery::create()->filterByFamId($duplicateId)->update([
             'FamId' => $winnerId,
+            'IsGuardian' => false,
             'DateLastEdited' => (new \DateTimeImmutable())->format('Y-m-d H:i:s'),
             'EditedBy' => $actorId,
         ], $con);

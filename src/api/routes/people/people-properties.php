@@ -2,11 +2,13 @@
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\Map\RecordPropertyTableMap;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\model\ChurchCRM\RecordProperty;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
+use ChurchCRM\Service\PropertyService;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 use ChurchCRM\Slim\Middleware\Request\Auth\EditRecordsRoleAuthMiddleware;
@@ -59,6 +61,7 @@ function getAllPersonProperties(Request $request, Response $response, array $arg
 {
     $properties = PropertyQuery::create()
         ->filterByProClass('p')
+        ->filterByProActive(true)
         ->find();
 
     return SlimUtils::renderJSON($response, $properties->toArray());
@@ -120,6 +123,7 @@ function getAllFamilyProperties(Request $request, Response $response, array $arg
 {
     $properties = PropertyQuery::create()
         ->filterByProClass('f')
+        ->filterByProActive(true)
         ->find();
 
     return SlimUtils::renderJSON($response, $properties->toArray());
@@ -193,7 +197,7 @@ function getProperties(Response $response, string $type, int $id): Response
             $tempProp['name'] = gettext($rawProp->getProName());
             $tempProp['value'] = $property->getPropertyValue();
             if (AuthenticationManager::getCurrentUser()->isEditRecordsEnabled()) {
-                $tempProp['allowEdit'] = !empty(trim($rawProp->getProPrompt()));
+                $tempProp['allowEdit'] = $rawProp->getProActive() && !empty(trim((string) $rawProp->getProPrompt()));
                 $tempProp['allowDelete'] = true;
             } else {
                 $tempProp['allowEdit'] = false;
@@ -253,7 +257,7 @@ function lockPropertyParent(string $class, int $id, ConnectionInterface $connect
     return match ($class) {
         'p' => PersonQuery::create()->filterById($id)->lockForUpdate()->findOne($connection) !== null,
         'f' => FamilyQuery::create()->filterById($id)->lockForUpdate()->findOne($connection) !== null,
-        default => true,
+        'g' => GroupQuery::create()->filterById($id)->lockForUpdate()->findOne($connection) !== null,
     };
 }
 
@@ -269,9 +273,12 @@ function addProperty(Request $request, Response $response, string $targetClass, 
     }
 
     $connection = Propel::getWriteConnection(RecordPropertyTableMap::DATABASE_NAME);
-    $msg = $connection->transaction(function () use ($request, $targetClass, $id, $property, $propertyValue, $connection): string {
+    $msg = $connection->transaction(function () use ($request, $targetClass, $id, $property, $propertyValue, $connection): ?string {
         if (!lockPropertyParent($targetClass, (int) $id, $connection)) {
             throw new HttpNotFoundException($request, gettext('The record could not be found.'));
+        }
+        if (!PropertyService::lockActive($property->getProId(), $connection)) {
+            return null;
         }
 
         $personProperty = RecordPropertyQuery::create()
@@ -300,6 +307,10 @@ function addProperty(Request $request, Response $response, string $targetClass, 
 
         return gettext('The property is successfully assigned.');
     });
+
+    if ($msg === null) {
+        return SlimUtils::renderErrorJSON($response, gettext('The property could not be assigned.'), [], 409);
+    }
 
     return SlimUtils::renderJSON($response, ['success' => true, 'msg' => $msg]);
 }
