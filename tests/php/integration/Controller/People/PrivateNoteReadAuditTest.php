@@ -43,6 +43,8 @@ try {
 
     $db->exec("INSERT INTO person_per (per_ID, per_FirstName, per_LastName, per_DateEntered) VALUES (2, 'Ann', 'Author', NOW())");
     $db->exec("INSERT INTO user_usr (usr_per_ID, usr_UserName, usr_Notes) VALUES (2, 'ann.author', 1)");
+    $db->exec("INSERT INTO person_per (per_ID, per_FirstName, per_LastName, per_DateEntered) VALUES (3, 'Al', 'Admin', NOW())");
+    $db->exec("INSERT INTO user_usr (usr_per_ID, usr_UserName, usr_Notes, usr_Admin) VALUES (3, 'al.admin', 1, 1)");
     $makeNote = static function (int $authorId, bool $private, string $text): Note {
         $note = (new Note())->setPerId(1)->setType('note')->setText($text)->setPrivate((int) $private);
         $note->setEntered($authorId);
@@ -79,6 +81,26 @@ try {
     Assert::same('notes.private.read', $audit->getAction());
     Assert::same(['noteId' => $other->getId()], json_decode($audit->getDetail(), true, flags: JSON_THROW_ON_ERROR));
     Assert::type(DateTimeInterface::class, $audit->getTime());
+
+    // Old-style Admin (usr_Admin = 1), not the Owner: reading own private or public note logs nothing,
+    // reading another author's private note logs one notes.private.read row.
+    $adminOwn = $makeNote(3, true, 'Admin private note');
+    $adminSession = (new ReflectionClass(LocalAuthentication::class))->newInstanceWithoutConstructor();
+    $adminSession->__unserialize(['currentUserId' => 3, 'authenticated' => true]);
+    AuthenticationManager::restoreSessionProvider($adminSession);
+
+    Assert::same($adminOwn->getText(), $read($adminOwn)['text']);
+    Assert::same($public->getText(), $read($public)['text']);
+    Assert::same(1, RoleAuditQuery::create()->count());
+
+    Assert::same($other->getText(), $read($other)['text']);
+    $adminAudits = RoleAuditQuery::create()->orderById()->find();
+    Assert::count(2, $adminAudits);
+    $adminAudit = $adminAudits[1];
+    Assert::same(3, $adminAudit->getActorUserId());
+    Assert::same('notes.private.read', $adminAudit->getAction());
+    Assert::same(['noteId' => $other->getId()], json_decode($adminAudit->getDetail(), true, flags: JSON_THROW_ON_ERROR));
+    Assert::type(DateTimeInterface::class, $adminAudit->getTime());
 } finally {
     Propel::getServiceContainer()->closeConnections();
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");

@@ -45,7 +45,7 @@ class ThemeManager
      */
     public static function isValidThemeName(string $name): bool
     {
-        if ($name === '' || $name === '.' || $name === '..') {
+        if (in_array($name, ['', '.', '..'], true)) {
             return false;
         }
 

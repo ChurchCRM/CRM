@@ -626,6 +626,37 @@ describe("Member Portal calendar subscription", () => {
             });
         });
 
+        it("subscribes to an entire all-day event using an exclusive end date", () => {
+            const day = dayInWindow(2);
+            const singleDayEnd = `${day.slice(0, -2)}16`;
+            const multiDayEnd = `${day.slice(0, -2)}18`;
+            const cases = [
+                { title: "One-day camp", end: day, feedEnd: singleDayEnd },
+                { title: "Three-day camp", end: multiDayEnd, feedEnd: multiDayEnd },
+            ];
+            for (const { title, end } of cases) {
+                createdEventTitles.push(title);
+                cy.makePrivateAdminAPICall("POST", "/api/events", {
+                    Title: title, Type: 1, Start: day, End: end, PinnedCalendars: [CHURCH_CALENDAR_ID],
+                });
+            }
+            setVisibleCalendars([{ type: "calendar", id: CHURCH_CALENDAR_ID }]);
+            loginAsMember();
+            withCsrfToken((token) => {
+                subscribeWithAddress([`calendar:${CHURCH_CALENDAR_ID}`], token).then((feedUrl) => {
+                    fetchFeed(feedUrl).then((response) => {
+                        expect(response.status).to.eq(200);
+                        const events = unfold(response.body).split("BEGIN:VEVENT");
+                        for (const { title, feedEnd } of cases) {
+                            const event = events.find((entry) => entry.includes(`SUMMARY:${title}\r\n`));
+                            expect(event, title).to.include(`DTSTART;VALUE=DATE:${day.replaceAll("-", "")}\r\n`);
+                            expect(event, title).to.include(`DTEND;VALUE=DATE:${feedEnd.replaceAll("-", "")}\r\n`);
+                        }
+                    });
+                });
+            });
+        });
+
         it("gives a whole-day VEVENT to a birthday, with no time and no age", () => {
             setVisibleCalendars([{ type: "system", id: BIRTHDAYS_CALENDAR_ID }]);
             loginAsMember();

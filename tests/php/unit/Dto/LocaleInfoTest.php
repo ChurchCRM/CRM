@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use ChurchCRM\dto\LocaleInfo;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\LocaleService;
 use Tester\Assert;
 use Tester\Environment;
 
@@ -13,11 +14,25 @@ SystemURLs::init('', [], APP_ROOT);
 
 $hasEnglish = setlocale(LC_ALL, 'en_US.UTF-8', 'en_US.utf8', 'en_GB.UTF-8', 'en_GB.utf8') !== false;
 
-putenv('LANGUAGE');
-Assert::same('C', (new LocaleInfo('C', null))->activate(), 'an installed OS locale is returned as set');
-Assert::same('C', getenv('LANGUAGE'));
+$unknown = new LocaleInfo('xx_NOWHERE', 'zz_NOWHERE');
+Assert::same('en_US', $unknown->getLocale(), 'an unknown locale is US English');
+Assert::same('en_US', $unknown->getSystemLocale());
+Assert::same('en-US', $unknown->getLanguageTag());
+Assert::same('US', $unknown->getLocaleConfigArray()['countryCode']);
+Assert::same('en_US', (new LocaleInfo('', null))->getLocale(), 'an unset locale is US English');
+Assert::same('de_DE', (new LocaleInfo('de_DE', 'zz_NOWHERE'))->getLocale(), 'an unknown user locale keeps the church one');
 
-$locale = 'xx_NOWHERE';
+$locale = null;
+foreach (LocaleService::getSupportedLocales() as $supported) {
+    $code = $supported['locale'];
+    if (setlocale(LC_ALL, $code . '.UTF-8', $code . '.utf8', $code) === false) {
+        $locale = $code;
+        break;
+    }
+}
+if ($locale === null) {
+    Environment::skip('Every supported locale is installed, so a missing OS locale cannot be tested.');
+}
 setlocale(LC_ALL, 'C');
 
 Assert::false((new LocaleInfo($locale, null))->activate(), 'a missing OS locale is reported');

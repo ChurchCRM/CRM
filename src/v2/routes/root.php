@@ -37,6 +37,8 @@ function viewAccessDenied(Request $request, Response $response, array $args): Re
         'Manage places' => PermissionRegistry::get('places.manage')->description(),
         'ManageFundraisers' => PermissionRegistry::get('fundraisers.manage')->description(),
         'groups.roles.manage' => PermissionRegistry::get('groups.roles.manage')->description(),
+        'people.register.update' => PermissionRegistry::get('people.register.update')->description(),
+        'people.register.read' => PermissionRegistry::get('people.register.read')->description(),
         'ViewEvents' => PermissionRegistry::get('events.read')->description(),
         'Staff' => gettext('User must be a staff user'),
         'PersonView' => gettext('View Person'),
@@ -96,7 +98,7 @@ function viewReleases(Request $request, Response $response, array $args): Respon
 
     return $renderer->render($response, 'releases.php', [
         'sRootPath' => SystemURLs::getRootPath(),
-        'sPageTitle' => gettext('What\'s New'),
+        'sPageTitle' => gettext("What's New"),
         'aBreadcrumbs' => PageHeader::breadcrumbs([[gettext('Releases')]]),
         'preview' => $preview,
     ]);

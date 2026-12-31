@@ -3,7 +3,6 @@
 namespace ChurchCRM\Portal;
 
 use ChurchCRM\Bootstrapper;
-use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\PersonSignin;
 use ChurchCRM\model\ChurchCRM\PersonSigninQuery;
 use ChurchCRM\Portal\Auth\PortalPrincipal;

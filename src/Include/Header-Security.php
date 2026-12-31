@@ -37,15 +37,14 @@ $posthogAssetsDomain = $telemetryEnabled
 
 $csp = [
     "default-src 'self'",
-    // unsafe-eval: heic2any's libheif worker builds functions at run time to convert iPhone photos.
-    "script-src 'self' 'nonce-" . SystemURLs::getCSPNonce() . "' 'unsafe-eval' browser-update.org https://www.googletagmanager.com"
+    "script-src 'self' 'nonce-" . SystemURLs::getCSPNonce() . "' browser-update.org https://www.googletagmanager.com"
         . ($telemetryEnabled ? ' ' . $posthogAssetsDomain : ''),
     "object-src 'none'",
     "style-src 'self' 'unsafe-inline' fonts.googleapis.com",
     "img-src 'self' data: blob: https://secure.gravatar.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org " . MapTiles::getOrigin(MapTiles::getUrl()),
     "media-src 'self'",
     "frame-src 'self'",
-    // heic2any converts iPhone photos in a worker it starts from a blob: URL.
+    // heic-to converts iPhone photos in a worker it starts from a blob: URL.
     "worker-src 'self' blob:",
     "font-src 'self' data: fonts.gstatic.com",
     "connect-src 'self' blob: https://www.google-analytics.com"

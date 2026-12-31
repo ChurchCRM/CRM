@@ -2,7 +2,6 @@
 
 namespace ChurchCRM\SystemCalendars;
 
-use ChurchCRM\model\ChurchCRM\Event;
 use Propel\Runtime\Collection\ObjectCollection;
 
 interface SystemCalendar

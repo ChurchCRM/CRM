@@ -1,0 +1,16 @@
+[
+  { "externalId": "P-00003", "property": "Safeguarding Training Completed", "value": "March 2025" },
+  { "externalId": "P-00007", "property": "Safeguarding Training Completed", "value": "September 2025" },
+  { "externalId": "P-00012", "property": "Safeguarding Training Completed", "value": "January 2026" },
+  { "externalId": "P-00026", "property": "Safeguarding Training Completed", "value": "January 2026" },
+  { "externalId": "P-00014", "property": "Allergies", "value": "Peanuts" },
+  { "externalId": "P-00028", "property": "Allergies", "value": "Dairy" },
+  { "externalId": "P-00037", "property": "Allergies", "value": "Bee stings" },
+  { "externalId": "P-00023", "property": "Disabled", "value": "Uses a wheelchair" },
+  { "externalId": "F-00004", "property": "Single Parent", "value": "" },
+  { "externalId": "F-00012", "property": "Hosts a Home Group", "value": "Tuesday evenings" },
+  { "externalId": "F-00013", "property": "Hosts a Home Group", "value": "Young adults" },
+  { "externalId": "F-00008", "property": "Foster Family", "value": "" },
+  { "externalId": "F-00006", "property": "Needs Transportation", "value": "Ride to the 10:30 service" },
+  { "externalId": "F-00009", "property": "Blended Family", "value": "" }
+]

@@ -99,6 +99,35 @@ describe("Family Reg", () => {
         cy.url().should("contain", "portal/register");
     });
 
+    it("tells a guest when to retry after ten family registration posts", () => {
+        cy.expireSignInThrottle("public-register.ip");
+        Cypress._.times(10, () => {
+            cy.request({
+                method: "POST",
+                url: "/api/public/register/family",
+                body: {},
+                failOnStatusCode: false,
+            }).its("status").should("eq", 400);
+        });
+
+        cy.intercept("POST", "**/api/public/register/family").as("limitedRegistration");
+        cy.visit("/portal/register");
+        cy.get("#familyName").type("Guest");
+        cy.get("#familyAddress1").clear().type("1 Main Street");
+        cy.get("#familyCity").clear().type("Springfield");
+        cy.get("#familyZip").type("99777");
+        cy.get("#family-info-next").click();
+        cy.get("#member-first-name-1").type("Alex");
+        cy.get("#member-last-name-1").clear().type("Guest");
+        cy.get("#members-next").click();
+        cy.get("#submit-registration").click();
+
+        cy.wait("@limitedRegistration").its("response.statusCode").should("eq", 429);
+        cy.get('[role="dialog"]').should("be.visible")
+            .and("contain.text", "Too many registrations. Please try again in a few minutes.");
+        cy.get("#submit-registration").should("be.enabled");
+    });
+
     it("Phone No Format Checkbox", () => {
         cy.visit("portal/register");
 
