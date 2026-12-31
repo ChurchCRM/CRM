@@ -13,7 +13,7 @@ describe("Admin inspects API key last-used time and revokes a key", () => {
         cy.request({ method: "POST", url: "/api/public/user/login", body: { userName: username, password }, withCredentials: false }).then(({ body }) => {
             userKey = body.apiKey;
         });
-        cy.setupPersonaSession("admin");
+        cy.setupPersonaSession("church-admin");
     });
 
     it("shows last-used time to admins and revokes the key without changing the user password", () => {

@@ -5,7 +5,7 @@
 SET @_sql = IF(
     (SELECT COUNT(*) FROM information_schema.COLUMNS
      WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'user_usr' AND COLUMN_NAME = 'usr_apiKeyExpiresAt') = 0,
-    'ALTER TABLE `user_usr` ADD COLUMN `usr_apiKeyExpiresAt` TIMESTAMP NULL DEFAULT NULL AFTER `usr_apiKeyPrefix`',
+    'ALTER TABLE `user_usr` ADD COLUMN `usr_apiKeyExpiresAt` DATETIME NULL DEFAULT NULL AFTER `usr_apiKeyPrefix`',
     'DO 0'
 );
 PREPARE _ak FROM @_sql;
