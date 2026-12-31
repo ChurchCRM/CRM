@@ -114,7 +114,7 @@ An install and an upgrade both start with: Ministry Supplies, Food and Hospitali
 - **Shrunk on the phone.** The page reduces a photo to 1600 px and saves it as JPEG before sending (`shrinkToBox()` in `webpack/photo-uploader.js` already does the resize; move it to `photo-utils.ts`). This matters: stock PHP accepts only 2 MB per file, and phone photos are larger. Re-encoding also drops the photo's location data.
 - **Limits:** 5 files per expense. Each file up to 5 MB or the server's own limit (`SystemService::getMaxUploadFileSize()`), whichever is lower; the page shows the number. 5 MB stays under a 16 MB `max_allowed_packet` after the backup's hex encoding doubles it.
 - **Types:** JPEG, PNG, WebP and PDF, decided by `finfo` on the bytes, never by the name or the browser's claim.
-- **Served** through PHP after the same check as the expense, with the stored type, `X-Content-Type-Options: nosniff`, `Cache-Control: private, no-store` and `Content-Security-Policy: sandbox`. Somebody else's receipt is a 404.
+- **Served** through PHP after the same check as the expense, with the stored type, `X-Content-Type-Options: nosniff`, `Cache-Control: private, no-store` and `Content-Security-Policy: sandbox`. A PDF is sent as a download, because browsers do not run their PDF viewer in a sandboxed response. Somebody else's receipt is a 404.
 - **Required** on a member's request. Optional for Finance, who may have only paper.
 - A receipt cannot be changed after the request is sent, except while it is `returned`.
 

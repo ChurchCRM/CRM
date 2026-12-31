@@ -9,6 +9,7 @@ import Uppy from "@uppy/core";
 import Dashboard from "@uppy/dashboard";
 import ImageEditor from "@uppy/image-editor";
 import Webcam from "@uppy/webcam";
+import { shrinkToBox } from "./photo-utils";
 import { escapeHtml } from "./utils/escape-html";
 
 /**
@@ -32,47 +33,6 @@ import { escapeHtml } from "./utils/escape-html";
  * @property {Function} show - Open the upload modal
  * @property {Function} hide - Close the upload modal
  */
-
-/**
- * Scale an image down to fit within maxWidth x maxHeight, never up. Images already
- * inside the box are returned untouched. JPEG stays JPEG; everything else becomes PNG
- * so transparency survives.
- *
- * @param {Blob} blob - The picked or cropped image
- * @param {number} maxWidth
- * @param {number} maxHeight
- * @returns {Promise<Blob>}
- */
-function shrinkToBox(blob, maxWidth, maxHeight) {
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(blob);
-    const img = new Image();
-    img.onload = () => {
-      URL.revokeObjectURL(url);
-      const scale = Math.min(1, maxWidth / img.naturalWidth, maxHeight / img.naturalHeight);
-      if (scale === 1) {
-        resolve(blob);
-        return;
-      }
-      const canvas = document.createElement("canvas");
-      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
-      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
-      const context = canvas.getContext("2d");
-      context.imageSmoothingQuality = "high";
-      context.drawImage(img, 0, 0, canvas.width, canvas.height);
-      canvas.toBlob(
-        (shrunk) => (shrunk ? resolve(shrunk) : reject(new Error("Could not resize the image"))),
-        blob.type === "image/jpeg" ? "image/jpeg" : "image/png",
-        0.9,
-      );
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      reject(new Error("This browser cannot open that image. Choose a JPEG or PNG."));
-    };
-    img.src = url;
-  });
-}
 
 const HEIC_PATTERN = /\.(heic|heif)$/i;
 
