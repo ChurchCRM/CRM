@@ -207,10 +207,10 @@ include SystemURLs::getDocumentRoot() . '/Include/partials/dashboard-switch.php'
                 <i class="fa-solid fa-address-book me-1"></i><?= gettext('Group Directory') ?>
             </a>
             <?php } ?>
-            <a href="<?= $sRootPath ?>/api/groups/sundayschool/export/classlist" class="btn btn-outline-info">
+            <a href="<?= $sRootPath ?>/api/groups/sundayschool/export/classlist" data-export-start class="btn btn-outline-info">
                 <i class="fa-solid fa-file-csv me-1"></i><?= gettext('Class List Export') ?>
             </a>
-            <a href="<?= $sRootPath ?>/api/groups/sundayschool/export/email" class="btn btn-outline-info">
+            <a href="<?= $sRootPath ?>/api/groups/sundayschool/export/email" data-export-start class="btn btn-outline-info">
                 <i class="fa-solid fa-table me-1"></i><?= gettext('Email Export') ?>
             </a>
         </div>

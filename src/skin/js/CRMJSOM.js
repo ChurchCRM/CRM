@@ -37,6 +37,15 @@ window.CRM.VerifyThenLoadAPIContent = async (url, { preview = false } = {}) => {
       showError(typeof json?.message === "string" ? json.message : fallbackError);
       return;
     }
+    if (json?.status === "preparing") {
+      window.CRM.notify?.(
+        window.CRM.escapeHtml(
+          typeof json.message === "string" ? json.message : i18next.t("Preparing your export. You can keep working."),
+        ),
+        { type: "info", delay: 4000 },
+      );
+      return;
+    }
 
     const encodedFilename = disposition.match(/;\s*filename\*=UTF-8''([^;]+)/i)?.[1];
     const plainFilename = disposition.match(/;\s*filename=(?:"([^"]+)"|([^;]+))/i);

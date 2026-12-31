@@ -172,7 +172,7 @@ describe('02 - Demo Data Import', () => {
         });
 
         it('prints a directory with addresses from the expanded congregation', () => {
-            cy.request({
+            cy.downloadExport({
                 method: 'POST',
                 url: '/people/reports/directory',
                 encoding: 'binary',

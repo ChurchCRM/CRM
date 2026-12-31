@@ -1,14 +1,13 @@
 <?php
 
-use ChurchCRM\Utils\PdfResponse;
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\Cart;
-use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\Export\ExportJobService;
+use ChurchCRM\Service\Export\ExportKind;
 use ChurchCRM\model\ChurchCRM\GroupPropMasterQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\Service\GroupReportService;
-use ChurchCRM\Service\MpdfRenderer;
-use ChurchCRM\Service\PhotoBookService;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -86,19 +85,19 @@ $app->post('/reports/group-directory', function (Request $request, Response $res
             $propertyIds[] = $match[1];
         }
     }
-    $onlyPersonIds = !empty($body['OnlyCart']) ? array_map(intval(...), array_filter(explode(',', Cart::getCartIdString()))) : null;
-
-    $report = (new GroupReportService())->build($groupId, $roleId, $fields, $propertyIds, $onlyPersonIds);
-    if ($report === null) {
+    if (GroupQuery::create()->findPk($groupId) === null) {
         return $response
             ->withHeader('Location', SystemURLs::getRootPath() . '/groups/reports')
             ->withStatus(302);
     }
 
-    $pdf = (new MpdfRenderer())->renderToString('group-directory', $report);
-
-    $fileLabel = trim('GroupDirectory ' . $report['group_name'] . ' ' . date(SystemConfig::getValue('sDateFilenameFormat')));
-    return PdfResponse::create($response, $pdf, $fileLabel);
+    return (new ExportJobService())->accept($request, $response, AuthenticationManager::getCurrentUser(), ExportKind::GROUPS_DIRECTORY, gettext('Group Directory'), [
+        'groupId' => $groupId,
+        'roleId' => $roleId,
+        'fields' => $fields,
+        'propertyIds' => $propertyIds,
+        'cartIds' => !empty($body['OnlyCart']) ? array_values(array_map(intval(...), array_filter(explode(',', Cart::getCartIdString())))) : null,
+    ]);
 });
 
 // Photo book: the members of each named group with their photos, or every Sunday School class when none is named.
@@ -108,10 +107,7 @@ $app->get('/reports/photo-book', function (Request $request, Response $response)
         $groupIds = array_map(intval(...), GroupQuery::create()->filterByType(4)->orderByName()->find()->getPrimaryKeys(false));
     }
 
-    $pdf = (new MpdfRenderer())->renderToString('photo-book', fn (): array => [
-        'sections' => PhotoBookService::sections($groupIds),
+    return (new ExportJobService())->accept($request, $response, AuthenticationManager::getCurrentUser(), ExportKind::GROUPS_PHOTO_BOOK, gettext('Photo Book'), [
+        'groupIds' => $groupIds,
     ]);
-    $groupName = count($groupIds) === 1 ? (string) GroupQuery::create()->findOneById($groupIds[0])?->getName() : '';
-    $fileLabel = trim('PhotoBook ' . $groupName . ' ' . date(SystemConfig::getValue('sDateFilenameFormat')));
-    return PdfResponse::create($response, $pdf, $fileLabel);
 });

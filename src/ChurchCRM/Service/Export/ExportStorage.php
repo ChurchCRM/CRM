@@ -1,0 +1,164 @@
+<?php
+
+namespace ChurchCRM\Service\Export;
+
+use ChurchCRM\dto\SystemURLs;
+use RuntimeException;
+
+/**
+ * Export files stay outside the web root, mode 0700/0600, under an unguessable name.
+ * A path inside the document root, or one this process cannot keep private, falls back
+ * to the same kind of private temp directory PDF rendering uses.
+ */
+final class ExportStorage
+{
+    public function write(string $bytes): string
+    {
+        $directory = $this->directory();
+        $name = bin2hex(random_bytes(16));
+        $path = $directory . DIRECTORY_SEPARATOR . $name;
+        if (file_put_contents($path, $bytes) === false) {
+            throw new RuntimeException('Cannot store the export.');
+        }
+        @chmod($path, 0600);
+
+        return $name;
+    }
+
+    public function read(string $name): string
+    {
+        $bytes = file_get_contents($this->resolve($name));
+        if ($bytes === false) {
+            throw new RuntimeException('Cannot read the export.');
+        }
+
+        return $bytes;
+    }
+
+    public function delete(?string $name): void
+    {
+        if ($name === null || $name === '') {
+            return;
+        }
+        try {
+            $path = $this->resolve($name);
+        } catch (RuntimeException) {
+            return;
+        }
+        if (is_file($path) && !is_link($path)) {
+            @unlink($path);
+        }
+    }
+
+    /**
+     * @param list<string> $referenced storage names still on a row
+     */
+    public function deleteUnreferenced(array $referenced): void
+    {
+        $directory = $this->existingDirectory();
+        if ($directory === null) {
+            return;
+        }
+        $keep = array_fill_keys($referenced, true);
+        foreach (scandir($directory) ?: [] as $entry) {
+            if ($entry === '.' || $entry === '..' || isset($keep[$entry]) || !preg_match('/^[a-f0-9]{32}$/', $entry)) {
+                continue;
+            }
+            $this->delete($entry);
+        }
+    }
+
+    private function directory(): string
+    {
+        $documentRoot = realpath((string) SystemURLs::getDocumentRoot());
+        if ($documentRoot !== false) {
+            $candidate = dirname($documentRoot) . DIRECTORY_SEPARATOR . 'churchcrm-exports-' . substr(hash('sha256', $documentRoot), 0, 16);
+            if (!$this->isInside($candidate, $documentRoot) && $this->prepare($candidate)) {
+                return $candidate;
+            }
+        }
+
+        $temp = realpath(sys_get_temp_dir());
+        if ($temp === false) {
+            throw new RuntimeException('Cannot create private export storage.');
+        }
+        $account = function_exists('posix_geteuid') ? (string) posix_geteuid() : get_current_user();
+        $fallback = $temp . DIRECTORY_SEPARATOR . 'churchcrm-exports-' . substr(hash('sha256', ($documentRoot ?: 'unknown') . "\0" . $account), 0, 16);
+        if (!$this->prepare($fallback)) {
+            throw new RuntimeException('Cannot create private export storage.');
+        }
+
+        return $fallback;
+    }
+
+    private function existingDirectory(): ?string
+    {
+        $documentRoot = realpath((string) SystemURLs::getDocumentRoot());
+        $candidates = [];
+        if ($documentRoot !== false) {
+            $candidates[] = dirname($documentRoot) . DIRECTORY_SEPARATOR . 'churchcrm-exports-' . substr(hash('sha256', $documentRoot), 0, 16);
+        }
+        $temp = realpath(sys_get_temp_dir());
+        if ($temp !== false) {
+            $account = function_exists('posix_geteuid') ? (string) posix_geteuid() : get_current_user();
+            $candidates[] = $temp . DIRECTORY_SEPARATOR . 'churchcrm-exports-' . substr(hash('sha256', ($documentRoot ?: 'unknown') . "\0" . $account), 0, 16);
+        }
+        foreach ($candidates as $candidate) {
+            if (is_dir($candidate) && !is_link($candidate)) {
+                return $candidate;
+            }
+        }
+
+        return null;
+    }
+
+    private function prepare(string $directory): bool
+    {
+        if (is_link($directory)) {
+            return false;
+        }
+        if (!is_dir($directory) && !@mkdir($directory, 0700) && !is_dir($directory)) {
+            return false;
+        }
+        clearstatcache(true, $directory);
+        if (!is_dir($directory) || is_link($directory) || !is_writable($directory)) {
+            return false;
+        }
+        if (DIRECTORY_SEPARATOR === '/' && (fileperms($directory) & 0077) !== 0) {
+            @chmod($directory, 0700);
+            clearstatcache(true, $directory);
+            if ((fileperms($directory) & 0077) !== 0) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function isInside(string $directory, string $documentRoot): bool
+    {
+        $root = rtrim($documentRoot, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR;
+        $dir = rtrim($directory, DIRECTORY_SEPARATOR);
+
+        return $dir === rtrim($documentRoot, DIRECTORY_SEPARATOR) || str_starts_with($dir . DIRECTORY_SEPARATOR, $root);
+    }
+
+    private function resolve(string $name): string
+    {
+        if (!preg_match('/^[a-f0-9]{32}$/', $name)) {
+            throw new RuntimeException('Export file is missing.');
+        }
+        $directory = $this->directory();
+        $path = $directory . DIRECTORY_SEPARATOR . $name;
+        if (is_link($path) || !is_file($path)) {
+            throw new RuntimeException('Export file is missing.');
+        }
+        $real = realpath($path);
+        $root = realpath($directory);
+        if ($real === false || $root === false || !str_starts_with($real, $root . DIRECTORY_SEPARATOR)) {
+            throw new RuntimeException('Export file is missing.');
+        }
+
+        return $real;
+    }
+}

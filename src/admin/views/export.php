@@ -91,27 +91,17 @@ document.getElementById('exportChMeetingsBtn').addEventListener('click', functio
     btn.disabled = true;
     btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-2"></i><?= gettext('Exporting...') ?>';
 
-    fetch(window.CRM.root + '/admin/api/database/people/export/chmeetings')
+    fetch(window.CRM.root + '/admin/api/database/people/export/chmeetings', { headers: { Accept: 'application/json' } })
         .then(function (res) {
             if (!res.ok) {
                 throw new Error(res.statusText);
             }
-            return res.blob();
+            return res.json();
         })
-        .then(function (blob) {
-            const url = window.URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'ChMeetings-' + new Date().toISOString().split('T')[0] + '.csv';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            window.URL.revokeObjectURL(url);
-
+        .then(function (body) {
             btn.disabled = false;
             btn.innerHTML = originalHtml;
-
-            window.CRM.notify(i18next.t('ChMeetings export completed successfully'), { type: 'success', delay: 3000 });
+            window.CRM.notify(window.CRM.escapeHtml(body.message || i18next.t('Preparing your export. You can keep working.')), { type: 'info', delay: 4000 });
         })
         .catch(function (err) {
             console.error('ChMeetings export failed:', err);

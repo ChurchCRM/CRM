@@ -13,7 +13,7 @@ const namesIn = (csv) =>
         .map((line) => line.split(",")[1].replace(/"/g, ""));
 
 const labelNames = (query) =>
-    cy.request(`/people/labels?${query}&${LABEL_OPTIONS}`).then((response) => namesIn(response.body));
+    cy.downloadExport(`/people/labels?${query}&${LABEL_OPTIONS}`).then((response) => namesIn(response.body));
 
 // The dialog opens the labels in a new tab, so request exactly what the form would send.
 const submitLabelsDialog = (groupbymode) => {

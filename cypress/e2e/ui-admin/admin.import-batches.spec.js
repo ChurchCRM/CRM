@@ -50,7 +50,7 @@ describe("Admin import batches", () => {
         cy.visit("/admin/export/csv");
         return cy.get("form").filter((_, form) => !!form.querySelector('[name="Format"]')).then(($form) => {
             $form.find('input[type="checkbox"]').not('[name^="Skip"]').prop("checked", true);
-            return cy.request({
+            return cy.downloadExport({
                 method: "POST",
                 url: "/admin/export/csv",
                 headers: { "content-type": "application/x-www-form-urlencoded" },

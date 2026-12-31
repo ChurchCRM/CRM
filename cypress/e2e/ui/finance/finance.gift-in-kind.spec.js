@@ -153,7 +153,7 @@ describe("Treasurer records a gift in kind", () => {
     });
 
     it("marks the giver's estimate on the pledge reminder letter and its payment total", () => {
-        cy.request({
+        cy.downloadExport({
             method: "POST",
             url: "/finance/reports/pledge-reminders/download",
             form: true,

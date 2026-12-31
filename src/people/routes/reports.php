@@ -12,13 +12,13 @@ use ChurchCRM\Service\CustomFieldService;
 use ChurchCRM\Service\DirectoryListingService;
 use ChurchCRM\Service\DirectoryReportPreferences;
 use ChurchCRM\Service\DirectoryReportService;
+use ChurchCRM\Service\Export\ExportJobService;
+use ChurchCRM\Service\Export\ExportKind;
 use ChurchCRM\Service\FamilyStatusReportService;
 use ChurchCRM\Service\PeopleReportService;
 use ChurchCRM\Slim\Middleware\Request\Auth\EditRecordsRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\StaffRoleAuthMiddleware;
-use ChurchCRM\Utils\CsvExporter;
 use ChurchCRM\Utils\InputUtils;
-use ChurchCRM\Utils\PdfResponse;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -302,24 +302,25 @@ function postPeopleDirectory(Request $request, Response $response): Response
         }
     }
 
-    $pdf = (new DirectoryReportService())->pdf($options, [
-        'paper' => in_array($paper, ['letter', 'a4'], true) ? $paper : 'legal',
-        'booklet' => $text('sDirLayout') === 'booklet',
-        'columns' => InputUtils::filterInt($post['NumCols'] ?? '1') ?: 1,
-        'fontSize' => InputUtils::filterInt($post['FSize'] ?? '8') ?: 8,
-        'titlePage' => $flag('bDirUseTitlePage'),
-        'title' => [
-            'name' => $text('sChurchName'),
-            'address' => $text('sChurchAddress'),
-            'city' => $text('sChurchCity'),
-            'state' => $text('sChurchState'),
-            'zip' => $text('sChurchZip'),
-            'phone' => $text('sChurchPhone'),
-            'disclaimer' => $text('sDirectoryDisclaimer', 2000),
+    return (new ExportJobService())->accept($request, $response, AuthenticationManager::getCurrentUser(), ExportKind::PEOPLE_DIRECTORY, gettext('Directory'), [
+        'options' => $options,
+        'layout' => [
+            'paper' => in_array($paper, ['letter', 'a4'], true) ? $paper : 'legal',
+            'booklet' => $text('sDirLayout') === 'booklet',
+            'columns' => InputUtils::filterInt($post['NumCols'] ?? '1') ?: 1,
+            'fontSize' => InputUtils::filterInt($post['FSize'] ?? '8') ?: 8,
+            'titlePage' => $flag('bDirUseTitlePage'),
+            'title' => [
+                'name' => $text('sChurchName'),
+                'address' => $text('sChurchAddress'),
+                'city' => $text('sChurchCity'),
+                'state' => $text('sChurchState'),
+                'zip' => $text('sChurchZip'),
+                'phone' => $text('sChurchPhone'),
+                'disclaimer' => $text('sDirectoryDisclaimer', 2000),
+            ],
         ],
     ]);
-
-    return PdfResponse::create($response, $pdf, 'Directory-' . date(SystemConfig::getValue('sDateFilenameFormat')));
 }
 
 function peopleDirectoryBadRequest(Response $response): Response
@@ -390,24 +391,10 @@ function getPeopleReportCsv(Request $request, Response $response, array $args): 
         throw new HttpForbiddenException($request, gettext('Access Denied'));
     }
 
-    $rows = $missing === [] ? $service->run($slug, $values) : [];
-
-    $exporter = new CsvExporter();
-    $exporter->insertHeaders(array_values($report['columns']));
-    foreach ($rows as $row) {
-        $line = [];
-        foreach (array_keys($report['columns']) as $column) {
-            $line[] = (string) ($row[$column] ?? '');
-        }
-        $exporter->insertRow($line);
-    }
-
-    $response->getBody()->write($exporter->getContent());
-
-    return $response
-        ->withHeader('Content-Type', 'text/csv; charset=UTF-8')
-        ->withHeader('Content-Disposition', 'attachment; filename="people-report-' . $slug . '.csv"')
-        ->withHeader('Cache-Control', 'no-store');
+    return (new ExportJobService())->accept($request, $response, AuthenticationManager::getCurrentUser(), ExportKind::PEOPLE_REPORT_CSV, (string) $report['name'], [
+        'slug' => $slug,
+        'query' => $request->getQueryParams(),
+    ]);
 }
 
 /**

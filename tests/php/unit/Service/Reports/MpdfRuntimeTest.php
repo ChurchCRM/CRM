@@ -81,3 +81,31 @@ try {
     }
     rmdir($customRoot);
 }
+
+$startMarker = 'EXPORTSTARTMARKER';
+$endMarker = 'EXPORTENDMARKER';
+// Comments count toward the backtrack limit and are not laid out, so the over-limit document stays fast.
+$block = '<!--' . str_repeat('x', 4000) . '--><p></p>';
+$body = '<p>' . $startMarker . '</p>';
+while (strlen($body) < 1000000) {
+    $body .= $block;
+}
+$body .= '<p>' . $endMarker . '</p>';
+$huge = '<html><head><style>p{margin:0;padding:0;font-size:1pt;line-height:1pt}</style></head><body>' . $body . '</body></html>';
+Assert::true(strlen($huge) > 1000000);
+$document = MpdfRenderer::createDocument(['mode' => 'utf-8']);
+$document->SetCompression(false);
+$write = new ReflectionMethod(MpdfRenderer::class, 'writeHtml');
+$write->invoke(new MpdfRenderer(), $document, $huge);
+$pdf = $document->Output('', 'S');
+Assert::same('%PDF-', substr($pdf, 0, 5));
+$visible = static function (string $marker) use ($pdf): bool {
+    if (str_contains($pdf, $marker)) {
+        return true;
+    }
+    // Core fonts store the letters as written. A Unicode font stores them as UTF-16BE bytes inside the content stream.
+    return str_contains($pdf, mb_convert_encoding($marker, 'UTF-16BE', 'UTF-8'));
+};
+Assert::true($visible($startMarker));
+Assert::true($visible($endMarker));
+unset($document, $pdf, $huge, $body);

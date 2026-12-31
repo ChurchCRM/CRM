@@ -43,7 +43,7 @@ describe("Treasurer: review a deposit and prepare it for the bank", () => {
             expect(response.headers["cache-control"]).to.include("no-store");
             expect(response.body).to.include("42.00").and.include("8.00");
         });
-        cy.request({ url: `/finance/reports/deposits/download?deposit=${depositId}`, encoding: "binary" }).then((response) => {
+        cy.downloadExport({ url: `/finance/reports/deposits/download?deposit=${depositId}`, encoding: "binary" }).then((response) => {
             expect(response.headers["content-type"]).to.include("application/pdf");
             expect(response.headers["cache-control"]).to.include("no-store");
             return pdfText(response.body).then((lines) => expect(lines.join(" ")).to.include("50.00"));
@@ -92,7 +92,7 @@ describe("Treasurer: review a deposit and prepare it for the bank", () => {
         cy.setupPersonaSession("finance-only");
         ["deposit", "fund", "family"].forEach((sort) => {
             ["detail", "medium", "summary"].forEach((detail) => {
-                cy.request({ url: `/finance/reports/deposits/download?deposit=${depositId}&sort=${sort}&detail_level=${detail}`, encoding: "binary" })
+                cy.downloadExport({ url: `/finance/reports/deposits/download?deposit=${depositId}&sort=${sort}&detail_level=${detail}`, encoding: "binary" })
                     .then((response) => {
                         expect(response.headers["content-type"]).to.include("application/pdf");
                         expect(response.body.slice(0, 5)).to.eq("%PDF-");

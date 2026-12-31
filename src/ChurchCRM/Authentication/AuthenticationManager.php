@@ -4,6 +4,7 @@ namespace ChurchCRM\Authentication;
 
 use ChurchCRM\Authentication\AuthenticationProviders\APITokenAuthentication;
 use ChurchCRM\Authentication\AuthenticationProviders\IAuthenticationProvider;
+use ChurchCRM\Authentication\AuthenticationProviders\JobUserAuthentication;
 use ChurchCRM\Authentication\AuthenticationProviders\LocalAuthentication;
 use ChurchCRM\Authentication\AuthenticationProviders\PortalMemberAuthentication;
 use ChurchCRM\Authentication\Requests\APITokenAuthenticationRequest;
@@ -34,7 +35,7 @@ class AuthenticationManager
     // never written to the session, so an API call can neither create a login session
     // nor replace the browser session that may arrive with it. A portal member acting
     // on the volunteer API is held the same way.
-    private static APITokenAuthentication|PortalMemberAuthentication|null $requestProvider = null;
+    private static APITokenAuthentication|PortalMemberAuthentication|JobUserAuthentication|null $requestProvider = null;
 
     public static function clearRequestProvider(): void
     {
@@ -49,6 +50,22 @@ class AuthenticationManager
     public static function actAsPortalMember(PortalMemberUser $member): void
     {
         self::$requestProvider = new PortalMemberAuthentication($member);
+    }
+
+    /**
+     * Runs $work as $user for this call only. A cron or timer job has no browser session,
+     * and the session is already closed by the time an export runs, so permission and
+     * custom-field visibility follow the person who started the export.
+     */
+    public static function runAs(User $user, callable $work): mixed
+    {
+        $previous = self::$requestProvider;
+        self::$requestProvider = new JobUserAuthentication($user);
+        try {
+            return $work();
+        } finally {
+            self::$requestProvider = $previous;
+        }
     }
 
     public static function getAuthenticationProvider(): IAuthenticationProvider

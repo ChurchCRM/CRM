@@ -153,7 +153,7 @@ describe("School grades", () => {
         cy.visit("/people/reports/people-by-grade?gradeTo=6");
         cy.get("#gradeFrom").should("have.class", "is-invalid").select("5");
         cy.get("#gradeFrom").should("not.have.class", "is-invalid");
-        cy.request(`/people/reports/people-by-grade/csv?gradeFrom=12`).then((response) => {
+        cy.downloadExport(`/people/reports/people-by-grade/csv?gradeFrom=12`).then((response) => {
             const lines = response.body.trim().split(/\r?\n/);
             expect(lines[0]).to.eq("Grade,Name");
             expect(response.body).to.include("Sev Gradeling");

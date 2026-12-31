@@ -11,12 +11,7 @@
 describe("Admin API Database Endpoints", () => {
     describe("GET /admin/api/database/people/export/chmeetings", () => {
         it("downloads a ChMeetings-format CSV", () => {
-            cy.makePrivateAdminAPICall(
-                "GET",
-                "/admin/api/database/people/export/chmeetings",
-                null,
-                200,
-            ).then((resp) => {
+            cy.readEnv("admin.api.key").then((key) => cy.downloadKeyedExport(key, "/admin/api/database/people/export/chmeetings")).then((resp) => {
                 expect(resp.headers["content-type"]).to.include("text/csv");
                 expect(resp.headers["content-disposition"]).to.match(
                     /attachment; filename="ChMeetings-.*\.csv"/,

@@ -1,14 +1,11 @@
 /// <reference types="cypress" />
 
+const adminExport = (url) => cy.readEnv("admin.api.key").then((key) => cy.downloadKeyedExport(key, url));
+
 describe("API Private Groups Email Export", () => {
     describe("Admin Access", () => {
         it("GET /api/groups/sundayschool/export/email returns CSV attachment", () => {
-            cy.makePrivateAdminAPICall(
-                "GET",
-                "/api/groups/sundayschool/export/email",
-                null,
-                200
-            ).then((resp) => {
+            adminExport("/api/groups/sundayschool/export/email").then((resp) => {
                 // Verify CSV content-type header
                 expect(resp.headers["content-type"]).to.match(/text\/?csv/);
 
@@ -30,12 +27,7 @@ describe("API Private Groups Email Export", () => {
         });
 
         it("CSV body contains data rows with valid structure", () => {
-            cy.makePrivateAdminAPICall(
-                "GET",
-                "/api/groups/sundayschool/export/email",
-                null,
-                200
-            ).then((resp) => {
+            adminExport("/api/groups/sundayschool/export/email").then((resp) => {
                 // Parse CSV properly — handle quoted fields that may contain commas/newlines
                 const parseCsvRow = (row) => {
                     const cols = [];
@@ -89,12 +81,7 @@ describe("API Private Groups Email Export", () => {
 describe("API Private Groups Sunday School Export", () => {
     describe("Admin Access", () => {
         it("GET /api/groups/sundayschool/export/classlist returns CSV attachment", () => {
-            cy.makePrivateAdminAPICall(
-                "GET",
-                "/api/groups/sundayschool/export/classlist",
-                null,
-                200
-            ).then((resp) => {
+            adminExport("/api/groups/sundayschool/export/classlist").then((resp) => {
                 // Verify CSV content-type header
                 expect(resp.headers["content-type"]).to.match(/text\/?csv/);
 
@@ -119,12 +106,7 @@ describe("API Private Groups Sunday School Export", () => {
         });
 
         it("CSV body contains rows with 15 columns", () => {
-            cy.makePrivateAdminAPICall(
-                "GET",
-                "/api/groups/sundayschool/export/classlist",
-                null,
-                200
-            ).then((resp) => {
+            adminExport("/api/groups/sundayschool/export/classlist").then((resp) => {
                 // Parse CSV properly — handle quoted fields that may contain commas
                 const parseCsvRow = (row) => {
                     const cols = [];

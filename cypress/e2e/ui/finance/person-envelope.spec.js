@@ -163,7 +163,7 @@ describe("Treasurer uses a person's envelope number", () => {
         personField().should("have.value", String(PERSON_ENVELOPE));
 
         const linesOf = (query) =>
-            cy.request({ url: `finance/reports/envelope-numbers${query}`, encoding: "binary" }).then((response) => {
+            cy.downloadExport({ url: `finance/reports/envelope-numbers${query}`, encoding: "binary" }).then((response) => {
                 expect(response.headers["content-type"]).to.include("application/pdf");
                 return pdfText(response.body);
             });

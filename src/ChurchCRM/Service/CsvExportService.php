@@ -245,6 +245,30 @@ class CsvExportService
      *
      * @throws \InvalidArgumentException when a date filter is not a valid date or the cart source is empty
      */
+    /**
+     * The message a caller shows before queueing, or null when the input can be exported.
+     * The cart and the dates are checked here so a background job is not the thing that rejects them.
+     *
+     * @param array<string, mixed> $input
+     */
+    public static function rejectionMessage(array $input): ?string
+    {
+        $source = strtolower((string) ($input['Source'] ?? ''));
+        if ($source === 'cart' && Cart::getCartIdString() === '') {
+            return gettext('Your cart is empty. Add people to your cart first.');
+        }
+        foreach (['MembershipDate', 'BirthDate', 'AnniversaryDate', 'EnterDate'] as $field) {
+            foreach (['1', '2'] as $end) {
+                $raw = trim((string) ($input[$field . $end] ?? ''));
+                if ($raw !== '' && DateTimeUtils::normalizeDate($raw) === '') {
+                    return gettext('Not a valid date') . ': ' . $raw;
+                }
+            }
+        }
+
+        return null;
+    }
+
     public function export(array $input): array
     {
         $headers = [];
@@ -286,10 +310,17 @@ class CsvExportService
         $sPerTable = 'person_per';
         $whereParams = [];
 
-        // If our source is the cart contents, we don't need to build a WHERE filter string.
-        // Cart IDs come from the session (trusted), so no parameterisation needed here.
+        // Cart IDs come from the session, or from the ids saved with a background export.
         if ($sSource === 'cart') {
-            $cartIdString = Cart::getCartIdString();
+            if (isset($input['cartIds']) && is_array($input['cartIds'])) {
+                $cartIds = array_values(array_filter(
+                    array_map(static fn (mixed $id): int => (int) $id, $input['cartIds']),
+                    static fn (int $id): bool => $id > 0
+                ));
+                $cartIdString = implode(',', $cartIds);
+            } else {
+                $cartIdString = Cart::getCartIdString();
+            }
             if ($cartIdString === '') {
                 throw new \InvalidArgumentException(gettext('Your cart is empty. Add people to your cart first.'));
             }

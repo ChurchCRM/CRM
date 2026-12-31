@@ -13,6 +13,8 @@ use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
 use ChurchCRM\Service\ClassificationService;
 use ChurchCRM\Service\ConfirmReportEmailResult;
 use ChurchCRM\Service\ConfirmReportService;
+use ChurchCRM\Service\Export\ExportJobService;
+use ChurchCRM\Service\Export\ExportKind;
 use ChurchCRM\Service\GradeService;
 use ChurchCRM\Service\PersonService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
@@ -111,17 +113,23 @@ function generateVerifyReport(Request $request, Response $response, array $args)
         ? array_values(array_map('intval', array_filter(explode(',', Cart::getCartIdString()))))
         : null;
 
+    if ($familyId !== null) {
+        try {
+            $result = (new ConfirmReportService())->generateDownloadPDF($familyId, $groupIds, $cartIds);
 
-    try {
-        $service = new ConfirmReportService();
-        $result = $service->generateDownloadPDF($familyId, $groupIds, $cartIds);
+            return PdfResponse::create($response, $result['bytes'], $result['label']);
+        } catch (\Throwable $e) {
+            LoggerUtils::getAppLogger()->error('generateVerifyReport error', ['exception' => $e::class]);
+            $response->getBody()->write('An error occurred while generating the PDF. Please check the application logs.');
 
-        return PdfResponse::create($response, $result['bytes'], $result['label']);
-    } catch (\Throwable $e) {
-        LoggerUtils::getAppLogger()->error('generateVerifyReport error', ['exception' => $e]);
-        $response->getBody()->write('An error occurred while generating the PDF. Please check the application logs.');
-        return $response->withStatus(500)->withHeader('Content-Type', 'text/plain');
+            return $response->withStatus(500)->withHeader('Content-Type', 'text/plain');
+        }
     }
+
+    return (new ExportJobService())->accept($request, $response, AuthenticationManager::getCurrentUser(), ExportKind::PEOPLE_CONFIRMATION, gettext('Confirmation Letter'), [
+        'groupIds' => $groupIds ?? [],
+        'cartIds' => $cartIds ?? [],
+    ]);
 }
 
 /**

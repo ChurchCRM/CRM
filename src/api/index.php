@@ -82,6 +82,7 @@ require __DIR__ . '/routes/system/community-feedback.php';
 require __DIR__ . '/routes/system/header-badges.php';
 require __DIR__ . '/routes/system/update-notice.php';
 require __DIR__ . '/routes/system/report-presets.php';
+require __DIR__ . '/routes/system/exports.php';
 require __DIR__ . '/routes/ministries/ministries-scopes.php';
 require __DIR__ . '/routes/ministries/ministries-setup.php';
 require __DIR__ . '/routes/ministries/ministries-schedule.php';
