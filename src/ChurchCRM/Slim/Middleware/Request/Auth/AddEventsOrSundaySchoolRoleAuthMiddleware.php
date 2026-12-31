@@ -16,7 +16,7 @@ class AddEventsOrSundaySchoolRoleAuthMiddleware extends BaseAuthRoleMiddleware
     public function hasRole(): bool
     {
         return $this->user->canManageEvents()
-            || (User::isEventsEnabled() && $this->user->canManageSundaySchool());
+            || (User::isEventsEnabled() && $this->user->canManageSundaySchoolEvents());
     }
 
     public function noRoleMessage(): string

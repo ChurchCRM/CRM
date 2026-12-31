@@ -99,7 +99,8 @@ try {
     $actAs(1);
     $customKey = (new RoleEditorService())->save(UserQuery::create()->findPk(1), null, 'Kids Helper', ['sunday-school-teacher']);
     $customPerms = array_column(AuthorizationService::roleGrants($customKey), 'permission');
-    Assert::same(['sundayschool.manage'], $customPerms);
+    sort($customPerms);
+    Assert::same(['sundayschool.events.manage', 'sundayschool.manage'], $customPerms);
 
     // --- 2. Seed a Sunday School class, a regular group, and events as Owner ---
     $ssClass = new Group();

@@ -386,7 +386,7 @@ function eventCheckinGuard(Response $response, Event $event): ?Response
     if ($user->canManageEvents()) {
         return null;
     }
-    if ($user->canManageSundaySchool() && $event->isSundaySchoolClassEvent()) {
+    if ($user->canManageSundaySchoolEvents() && $event->isSundaySchoolClassEvent()) {
         return null;
     }
 
@@ -491,7 +491,7 @@ function eventWriteGuard(Request $request, Response $response, Event $event): ?R
     $ministryId = $event->getMinistryId() === null ? null : (int) $event->getMinistryId();
 
     $user = AuthenticationManager::getCurrentUser();
-    if (eventWriteAllowed($user, $ministryId) || ($user->canManageSundaySchool() && $event->isSundaySchoolClassEvent())) {
+    if (eventWriteAllowed($user, $ministryId) || ($user->canManageSundaySchoolEvents() && $event->isSundaySchoolClassEvent())) {
         return null;
     }
 
@@ -593,7 +593,7 @@ function eventAudienceGuard(Response $response, array $input, array $currentGrou
     ));
     foreach ($changed as $groupId) {
         $group = $allowSundaySchoolClasses ? GroupQuery::create()->findPk((int) $groupId) : null;
-        $ssAllowed = $group !== null && $group->isSundaySchool() && $user->canManageSundaySchool();
+        $ssAllowed = $group !== null && $group->isSundaySchool() && $user->canManageSundaySchoolEvents();
         if (!$ssAllowed && !eventVolunteerAuthz()->canLinkEventAudience($user, $ministryId, (int) $groupId)) {
             return SlimUtils::renderErrorJSON(
                 $response,
@@ -825,7 +825,7 @@ function newEvent(Request $request, Response $response, array $args): Response
     }
     $currentUser = AuthenticationManager::getCurrentUser();
     $isSundaySchoolEvent = isSundaySchoolEventPayload($input, $type);
-    $ssWriteAllowed = $ministryId === null && $isSundaySchoolEvent && $currentUser->canManageSundaySchool();
+    $ssWriteAllowed = $ministryId === null && $isSundaySchoolEvent && $currentUser->canManageSundaySchoolEvents();
     if (!eventWriteAllowed($currentUser, $ministryId) && !$ssWriteAllowed) {
         return SlimUtils::renderErrorJSON(
             $response,
@@ -1094,7 +1094,7 @@ function updateEvent(Request $request, Response $response, array $args): Respons
     $currentUser = AuthenticationManager::getCurrentUser();
     $resolvedType = (int) $Event->getType() > 0 ? EventTypeQuery::create()->findPk((int) $Event->getType()) : null;
     $ssWriteAllowed = $ministryId === null
-        && $currentUser->canManageSundaySchool()
+        && $currentUser->canManageSundaySchoolEvents()
         && isSundaySchoolEventPayload($input, $resolvedType, $currentGroupIds);
     if (!eventWriteAllowed($currentUser, $ministryId) && !$ssWriteAllowed) {
         return SlimUtils::renderErrorJSON(
@@ -1428,7 +1428,7 @@ function quickCreateEvent(Request $request, Response $response, array $args): Re
     $currentUser = AuthenticationManager::getCurrentUser();
     if (!$currentUser->canManageEvents()) {
         $targetGroup = $groupId > 0 ? GroupQuery::create()->findPk($groupId) : null;
-        $allowedSs = $currentUser->canManageSundaySchool()
+        $allowedSs = $currentUser->canManageSundaySchoolEvents()
             && $targetGroup !== null
             && $targetGroup->isSundaySchool()
             && ($eventType === null || (int) $eventType->getGroupId() === 0 || $eventType->isSundaySchool());

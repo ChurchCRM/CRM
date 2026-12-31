@@ -925,6 +925,7 @@ final class UserRoleService
             'groups.properties.manage' => $groups,
             'groups.member-properties.update' => $groups,
             'sundayschool.manage' => $groups,
+            'sundayschool.events.manage' => $groups,
             'groups.roles.manage' => $groups,
             'finance.deposits.manage' => $finance,
             'finance.pledges.manage' => $finance,

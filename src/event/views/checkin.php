@@ -10,7 +10,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
 $canWriteEvents = $currentUser->canWriteEvents();
 $canEditThisEvent = $event !== null && (
     $currentUser->canManageEvents()
-    || ($currentUser->canManageSundaySchool() && $event->isSundaySchoolClassEvent())
+    || ($currentUser->canManageSundaySchoolEvents() && $event->isSundaySchoolClassEvent())
     || ($currentUser->canWriteEvents() && $currentUser->isVolunteerCoordinatorEnabled())
 );
 

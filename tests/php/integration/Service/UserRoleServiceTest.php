@@ -233,7 +233,7 @@ try {
     $roleId = CustomRoles::all()[$key]['id'];
     $db->exec("DELETE FROM role_grant_rgr WHERE rgr_rol_ID = $roleId AND rgr_Permission IN ('people.register.read', 'people.register.update')");
     CustomRoles::forget();
-    Assert::same(['sunday-school-teacher', 'people.edit', 'groups.manage', 'places-manager'], (new UserRoleService())->areasOf($key), 'a stored People: Edit area remains selected and still excludes administrator access');
+    Assert::same(['people.edit', 'groups.manage', 'places-manager'], (new UserRoleService())->areasOf($key), 'a stored People: Edit area remains selected and still excludes administrator access');
     (new UserRoleService())->saveRoles($user(1), $user(2), [$key], null, $con);
     $can = static fn (string $permission): bool => (new AuthorizationService())->can($user(2), $permission, false);
     Assert::true($can('groups.manage'));

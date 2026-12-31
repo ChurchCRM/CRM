@@ -39,7 +39,7 @@ $app->get('/editor[/{id}]', function (Request $request, Response $response, arra
         }
         $currentUser = AuthenticationManager::getCurrentUser();
         $canEditEvent = $currentUser->canManageEvents()
-            || ($currentUser->canManageSundaySchool() && $event->isSundaySchoolClassEvent())
+            || ($currentUser->canManageSundaySchoolEvents() && $event->isSundaySchoolClassEvent())
             || ($event->getMinistryId() !== null && (new VolunteerAuthorizationService())->canManageMinistry($currentUser, (int) $event->getMinistryId()));
         if (!$canEditEvent) {
             return $response
