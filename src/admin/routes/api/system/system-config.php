@@ -9,6 +9,7 @@ use Propel\Runtime\Propel;
 use ChurchCRM\Service\GradePromotionService;
 use ChurchCRM\Service\MemberSignInSettingsService;
 use ChurchCRM\Service\MpdfRenderer;
+use ChurchCRM\Service\PropertyService;
 use ChurchCRM\Service\UserService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\AdminRoleAuthMiddleware;
@@ -206,6 +207,9 @@ function setConfigValueByNameAPI(Request $request, Response $response, array $ar
     } catch (\Throwable $e) {
         if ($envelopeConnection !== null && $envelopeConnection->inTransaction()) {
             $envelopeConnection->rollBack();
+        }
+        if ($e instanceof DomainException && in_array($configName, PropertyService::PROPERTY_SETTINGS, true)) {
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 422);
         }
         throw $e;
     }

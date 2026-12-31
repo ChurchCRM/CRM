@@ -14,7 +14,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\PhpRenderer;
 
 // GET /event/checkin — display the check-in page
-$app->get('/checkin[/{eventId}]', function (Request $request, Response $response, array $args) {
+$app->get('/checkin[/{eventId}]', function (Request $request, Response $response, array $args): Response {
     $params = $request->getQueryParams();
 
     $eventId = (int) ($args['eventId'] ?? 0);

@@ -73,9 +73,10 @@ test('flags code-like and over-long new terms, passes clean ones', () => {
 });
 
 test('positional placeholders are not code', () => {
-    const flagged = guard({ '%1$d gift totaling %2$s': [], '%s donated %s': [] }, {}, ['Save']);
+    const flagged = guard({ '%1$d gift totaling %2$s': [], '%s donated %s': [], '%1$d gifts in $fund': [] }, {}, ['Save']);
     assert.equal(whys(flagged, '%1$d gift totaling %2$s'), '');
     assert.equal(whys(flagged, '%s donated %s'), '');
+    assert.match(whys(flagged, '%1$d gifts in $fund'), /code/);
 });
 
 test('terms already in the catalog are not the guard’s business', () => {

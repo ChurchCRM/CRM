@@ -3,6 +3,30 @@
 import { resetUserFixture, resetUserState, resetTokenState, seedResetToken, blockedResetUser, cleanupResetFixture, resetCsrfFixture, personEmail, setUserName, setPersonEmail, otherUserId } from "../../../support/password-reset-fixtures";
 import { absoluteUrl } from "../../../support/urls";
 
+describe("Localized password reset", () => {
+    let savedLanguage;
+
+    before(() => {
+        cy.getSystemConfig("sLanguage").then((value) => {
+            savedLanguage = value;
+        });
+        cy.setSystemConfig("sLanguage", "pt_BR");
+    });
+
+    after(() => {
+        cy.restoreSystemConfig("sLanguage", savedLanguage);
+    });
+
+    it("uses Brazilian Portuguese for both the form and client-side validation", () => {
+        cy.clearCookies();
+        cy.visit("/session/forgot-password/reset-request");
+        cy.get("#username").should("have.attr", "placeholder", "Digite seu nome de usuário");
+        cy.waitForLocales();
+        cy.get("#resetPassword").click();
+        cy.waitForNotification("Digite seu nome de usuário");
+    });
+});
+
 describe("Session Password Reset", () => {
     describe("Password Reset Form", () => {
         beforeEach(() => {

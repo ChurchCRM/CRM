@@ -58,7 +58,7 @@ function personEditorStoredForm(?Person $person): array
             'noFormatHomePhone' => false, 'noFormatWorkPhone' => false, 'noFormatCellPhone' => false,
             'email' => '', 'workEmail' => '',
             'birthMonth' => 0, 'birthDay' => 0, 'birthYear' => null, 'hideAge' => false,
-            'familyId' => 0, 'familyRoleId' => 0, 'classificationId' => 0, 'gradeId' => null,
+            'familyId' => 0, 'familyRoleId' => 0, 'classificationId' => 0, 'gradeId' => null, 'isGuardian' => false, 'isGuardianOriginal' => false,
             'membershipDate' => '', 'friendDate' => date('Y-m-d'), 'isDeceased' => false, 'dateDeceased' => '',
             'facebook' => '', 'twitter' => '', 'linkedIn' => '', 'externalId' => '',
             'envelope' => '',
@@ -99,6 +99,8 @@ function personEditorStoredForm(?Person $person): array
         'familyRoleId' => (int) $person->getFmrId(),
         'classificationId' => (int) $person->getClsId(),
         'gradeId' => GradeService::resolve($person->getGradeId()),
+        'isGuardian' => (bool) $person->getIsGuardian(),
+        'isGuardianOriginal' => (bool) $person->getIsGuardian(),
         'membershipDate' => $storedDate($person->getMembershipDate()),
         'friendDate' => $storedDate($person->getFriendDate()),
         'isDeceased' => $dateDeceased !== '',
@@ -161,6 +163,10 @@ function personEditorPostedForm(array $body, ?Person $person, array &$errors): a
         'familyRoleId' => InputUtils::filterInt($body['FamilyRole'] ?? 0),
         'classificationId' => InputUtils::filterInt($body['Classification'] ?? 0),
         'gradeId' => GradeService::resolve($body['Grade'] ?? null),
+        'isGuardian' => isset($body['IsGuardian']),
+        'isGuardianOriginal' => array_key_exists('IsGuardianOriginal', $body)
+            ? ($body['IsGuardianOriginal'] === '1')
+            : (bool) ($person?->getIsGuardian() ?? false),
         'membershipDate' => trim((string) ($body['MembershipDate'] ?? '')),
         'friendDate' => trim((string) ($body['FriendDate'] ?? '')),
         'isDeceased' => isset($body['IsDeceased']),

@@ -1,3 +1,4 @@
+import { appLocale } from "../../utils/app-locale";
 /**
  * The small UI primitives the Volunteer v2 screens share (#9868).
  *
@@ -334,18 +335,7 @@ export function tText(key: string, vars?: Record<string, unknown>): string {
   return i18next.t(key, { ...(vars ?? {}), interpolation: { escapeValue: false } });
 }
 
-/** ChurchCRM's configured locale (`en_US`) as a BCP 47 tag (`en-US`); the browser's when unset or unknown. */
-export function appLocale(): string | undefined {
-  const tag = window.CRM?.locale?.replace("_", "-");
-  if (!tag) {
-    return undefined;
-  }
-  try {
-    return Intl.DateTimeFormat.supportedLocalesOf(tag).length > 0 ? tag : undefined;
-  } catch {
-    return undefined;
-  }
-}
+export { appLocale };
 
 const WALL_CLOCK = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2}))?/;
 const CLOCK_TIME = /(?:^|[T ])(\d{2}):(\d{2})/;
