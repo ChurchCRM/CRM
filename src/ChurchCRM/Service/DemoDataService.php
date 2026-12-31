@@ -18,6 +18,9 @@ use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\PropertyQuery;
+use ChurchCRM\model\ChurchCRM\RecordProperty;
+use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
 use ChurchCRM\model\ChurchCRM\FundRaiser;
 use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
 use ChurchCRM\model\ChurchCRM\Group;
@@ -186,6 +189,7 @@ class DemoDataService
             $today = new DateTimeImmutable('today');
             $emailMap = $this->importCongregation($today, $reloadingDemo, $isFreshInstall);
             $this->personEmailToId = $emailMap;
+            $this->importProperties();
 
             $this->importImportantDates($dateFixtures, $connection);
             $this->importGroups($emailMap, $today);
@@ -671,6 +675,29 @@ class DemoDataService
         }
         
         return $emailMap;
+    }
+
+    /**
+     * Assign the starter properties to demo records. A property the church
+     * removed or renamed is skipped.
+     */
+    private function importProperties(): void
+    {
+        foreach ($this->loadJsonFile('properties.json') ?? [] as $row) {
+            $record = $this->congregationRecords[$row['externalId']] ?? null;
+            $property = $record === null ? null : PropertyQuery::create()
+                ->filterByProClass($record instanceof Family ? PropertyService::CLASS_FAMILY : PropertyService::CLASS_PERSON)
+                ->findOneByProName($row['property']);
+            if ($property === null || RecordPropertyQuery::create()->filterByPropertyId($property->getProId())->filterByRecordId($record->getId())->count() > 0) {
+                continue;
+            }
+
+            (new RecordProperty())
+                ->setPropertyId($property->getProId())
+                ->setRecordId($record->getId())
+                ->setPropertyValue($row['value'])
+                ->save();
+        }
     }
 
     private static function congregationKey(?string ...$parts): string

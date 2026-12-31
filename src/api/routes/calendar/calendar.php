@@ -391,6 +391,9 @@ function DeleteAccessToken(Request $request, Response $response, array $args): R
  *     tags={"Calendar"},
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\Parameter(name="ministryId", in="query", required=false, description="The event's volunteer ministry; omit it for an event with none", @OA\Schema(type="integer", example=3)),
+ *     @OA\Parameter(name="linkedGroupId", in="query", required=false, description="The audience group selected in the event editor; sent with the event type so a Sunday School teacher also gets church calendars for a class event", @OA\Schema(type="integer")),
+ *     @OA\Parameter(name="eventTypeId", in="query", required=false, description="The event type selected in the event editor", @OA\Schema(type="integer")),
+ *     @OA\Parameter(name="eventId", in="query", required=false, description="The existing event being edited; omit it for a new event", @OA\Schema(type="integer")),
  *     @OA\Response(response=200, description="The calendar ids",
  *         @OA\JsonContent(
  *             @OA\Property(property="ministryId", type="integer", nullable=true, example=3),
@@ -402,14 +405,45 @@ function DeleteAccessToken(Request $request, Response $response, array $args): R
  */
 function getPinnableCalendars(Request $request, Response $response, array $args): Response
 {
-    $ministryId = InputUtils::filterInt($request->getQueryParams()['ministryId'] ?? null);
+    $query = $request->getQueryParams();
+    $int = static fn (string $key): int => is_scalar($query[$key] ?? null) ? InputUtils::filterInt($query[$key]) : 0;
+    $ministryId = InputUtils::filterInt($query['ministryId'] ?? null);
     $ministryId = $ministryId > 0 ? $ministryId : null;
+    $user = AuthenticationManager::getCurrentUser();
+
+    // The event editor names the event's audience and type. Offer a Sunday School teacher the
+    // church calendars that the event write check (eventCalendarPinGuard) lets them pin to.
+    $sundaySchool = false;
+    if (array_key_exists('linkedGroupId', $query) && $user->canManageSundaySchoolEvents()) {
+        $linkedGroupId = $int('linkedGroupId');
+        if ($linkedGroupId > 0) {
+            $group = \ChurchCRM\model\ChurchCRM\GroupQuery::create()->findPk($linkedGroupId);
+            $sundaySchool = $group !== null && $group->isSundaySchool();
+        } else {
+            $typeId = $int('eventTypeId');
+            $type = $typeId > 0 ? \ChurchCRM\model\ChurchCRM\EventTypeQuery::create()->findPk($typeId) : null;
+            $sundaySchool = $type !== null && $type->isSundaySchool();
+        }
+
+        $eventId = $int('eventId');
+        if ($sundaySchool && $eventId > 0) {
+            $event = EventQuery::create()->findPk($eventId);
+            $currentMinistryId = $event === null || $event->getMinistryId() === null ? null : (int) $event->getMinistryId();
+            $sundaySchool = $event !== null && $ministryId === $currentMinistryId
+                && ($event->isSundaySchoolClassEvent() || $user->canManageEvents()
+                    || (new \ChurchCRM\Volunteer\Service\VolunteerAuthorizationService())->canManageMinistry($user, (int) $currentMinistryId));
+        } elseif ($sundaySchool && $ministryId !== null) {
+            $authz = new \ChurchCRM\Volunteer\Service\VolunteerAuthorizationService();
+            $sundaySchool = $authz->canManageMinistry($user, $ministryId);
+        }
+    }
 
     return SlimUtils::renderJSON($response, [
         'ministryId' => $ministryId,
         'calendarIds' => (new VolunteerCalendarService())->pinnableCalendarIds(
-            AuthenticationManager::getCurrentUser(),
-            $ministryId
+            $user,
+            $ministryId,
+            $sundaySchool
         ),
     ]);
 }

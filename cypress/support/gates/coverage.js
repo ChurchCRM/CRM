@@ -33,6 +33,8 @@ export const COVERAGE = {
     "src/fundraiser/index.php": { rows: ["fundraiser-app"] },
 
     "src/groups/index.php": { rows: ["groups-app"] },
+    "src/groups/routes/dashboard.php": { rows: ["groups-app"] },
+    "src/groups/routes/reports.php": { rows: ["groups-reports"] },
     "src/kiosk/routes/admin.php": { rows: ["kiosk-api"] },
     "src/kiosk/routes/api/kiosks.php": { rows: ["kiosk-api"] },
     "src/api/routes/people/groups-properties.php": { spec: "cypress/e2e/api/private/standard/private.groups.properties.spec.js" },
