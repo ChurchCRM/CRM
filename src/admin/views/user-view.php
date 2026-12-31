@@ -89,6 +89,11 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <?= gettext('Disable 2FA') ?>
         </button>
     <?php endif; ?>
+    <?php if ($canEdit && $user->getApiKeyPrefix() !== null && $user->getApiKeyPrefix() !== ''): ?>
+        <button type="button" class="btn btn-outline-danger js-revoke-api-key" data-user_id="<?= $viewedUserId ?>" data-user_name="<?= InputUtils::escapeAttribute($user->getFullName()) ?>">
+            <i class="fa-solid fa-ban me-2" aria-hidden="true"></i><?= gettext('Revoke API Key') ?>
+        </button>
+    <?php endif; ?>
     <?php if ($canDelete): ?>
         <button type="button" class="btn btn-outline-danger js-delete-user" data-user_id="<?= $viewedUserId ?>" data-user_name="<?= InputUtils::escapeAttribute($user->getFullName()) ?>">
             <i class="fa-solid fa-trash me-2" aria-hidden="true"></i><?= gettext('Delete User') ?>
@@ -180,4 +185,5 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 <?php endif; ?>
 
 <script src="<?= SystemURLs::assetVersioned('/skin/js/users.js') ?>"></script>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/admin-user-api-key.min.js') ?>"></script>
 <?php require SystemURLs::getDocumentRoot() . '/Include/Footer.php'; ?>

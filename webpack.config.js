@@ -112,6 +112,8 @@ module.exports = {
     'admin-dashboard': './webpack/admin-dashboard',
     'admin-settings': './webpack/admin-settings',
     'user-editor': './webpack/user-editor.ts',
+    'account-api-key': './webpack/account-api-key.ts',
+    'admin-user-api-key': './webpack/admin-user-api-key.ts',
     'admin-setup': './webpack/admin-setup',
     'demo-import': './webpack/demo-import',
     'first-run': './webpack/first-run',

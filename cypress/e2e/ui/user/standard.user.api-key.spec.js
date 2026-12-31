@@ -52,4 +52,30 @@ describe("Staff member views and regenerates their API key", () => {
                 cy.document().then((doc) => expect(doc.documentElement.outerHTML).not.to.contain(newKey));
             });
     });
+
+    it("can regenerate with an optional expiry date, see last-used time, and revoke without changing password", () => {
+        openApiTab();
+        cy.get("#apiKeyExpiresAt").clear().type("2099-12-31");
+        cy.get("#regenApiKey").click();
+        cy.get("#apiKey", { timeout: 20000 })
+            .should(($input) => expect($input.val()).not.to.match(/…$/))
+            .invoke("val")
+            .then((expiringKey) => {
+                cy.get("#apiKeyExpiryStatus").should("not.contain", "Never");
+                inOwnCookieJar(() => statusWithKey(expiringKey).should("eq", 200));
+
+                openApiTab();
+                cy.get("#apiKeyLastUsed").should("not.have.text", "Never");
+
+                cy.get("#revokeApiKey").click();
+                cy.get(".bootbox .btn-danger").click();
+                cy.get("#apiKey", { timeout: 20000 }).should("have.value", "No API key");
+                cy.get("#revokeApiKey").should("be.disabled");
+
+                inOwnCookieJar(() => statusWithKey(expiringKey).should("eq", 401));
+                cy.request({ method: "POST", url: "/api/public/user/login", body: { userName: username, password }, withCredentials: false })
+                    .its("status")
+                    .should("eq", 200);
+            });
+    });
 });

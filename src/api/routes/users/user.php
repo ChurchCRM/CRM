@@ -8,12 +8,14 @@ use ChurchCRM\model\ChurchCRM\UserConfigDefaultQuery;
 use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Slim\Middleware\Api\UserMiddleware;
 use ChurchCRM\Slim\SlimUtils;
+use ChurchCRM\Utils\DateTimeUtils;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Routing\RouteCollectorProxy;
 
 $app->group('/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): void {
     $group->post('/apikey/regen', 'genAPIKey');
+    $group->post('/apikey/revoke', 'revokeAPIKey');
     $group->post('/config/{key}', 'updateUserConfig');
 })->add(UserMiddleware::class);
 
@@ -24,9 +26,16 @@ $app->group('/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): void
  *     tags={"Users"},
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\Parameter(name="userId", in="path", required=true, @OA\Schema(type="integer")),
- *     @OA\Response(response=200, description="New API key",
- *         @OA\JsonContent(@OA\Property(property="apiKey", type="string"))
+ *     @OA\RequestBody(required=false,
+ *         @OA\JsonContent(@OA\Property(property="expiresAt", type="string", format="date", nullable=true, description="Optional ISO date (YYYY-MM-DD) when the key expires"))
  *     ),
+ *     @OA\Response(response=200, description="New API key",
+ *         @OA\JsonContent(
+ *             @OA\Property(property="apiKey", type="string"),
+ *             @OA\Property(property="expiresAt", type="string", format="date", nullable=true)
+ *         )
+ *     ),
+ *     @OA\Response(response=400, description="Invalid or past expiry date"),
  *     @OA\Response(response=403, description="Only the Owner can change the Owner's login")
  * )
  */
@@ -37,11 +46,61 @@ function genAPIKey(Request $request, Response $response, array $args): Response
     if ($ownerReason !== null) {
         return SlimUtils::renderErrorJSON($response, $ownerReason, [], 403);
     }
-    $key = $user->issueApiKey();
+
+    $expiresAt = null;
+    $input = $request->getParsedBody();
+    if (is_array($input) && array_key_exists('expiresAt', $input) && $input['expiresAt'] !== null && $input['expiresAt'] !== '') {
+        if (!is_string($input['expiresAt'])) {
+            return SlimUtils::renderErrorJSON($response, gettext('Invalid expiry date'), [], 400);
+        }
+        $isoDate = DateTimeUtils::parseIsoDate($input['expiresAt']);
+        if ($isoDate === '') {
+            return SlimUtils::renderErrorJSON($response, gettext('Invalid expiry date'), [], 400);
+        }
+        if ($isoDate < DateTimeUtils::getTodayDate()) {
+            return SlimUtils::renderErrorJSON($response, gettext('Expiry date must be today or in the future'), [], 400);
+        }
+        $expiresAt = new \DateTimeImmutable($isoDate . ' 23:59:59', DateTimeUtils::getConfiguredTimezone());
+    }
+
+    $key = $user->issueApiKey($expiresAt);
     $user->save();
     $user->createTimeLineNote('api-key-regen');
 
-    return SlimUtils::renderJSON($response, ['apiKey' => $key]);
+    return SlimUtils::renderJSON($response, [
+        'apiKey' => $key,
+        'expiresAt' => $user->getApiKeyExpiresAt('Y-m-d'),
+    ]);
+}
+
+/**
+ * @OA\Post(
+ *     path="/user/{userId}/apikey/revoke",
+ *     summary="Revoke the API key for a user without changing their password",
+ *     tags={"Users"},
+ *     security={{"ApiKeyAuth":{}}},
+ *     @OA\Parameter(name="userId", in="path", required=true, @OA\Schema(type="integer")),
+ *     @OA\Response(response=200, description="API key revoked"),
+ *     @OA\Response(response=403, description="Only the Owner can change the Owner's login")
+ * )
+ */
+function revokeAPIKey(Request $request, Response $response, array $args): Response
+{
+    /** @var User $user */
+    $user = $request->getAttribute('user');
+    $ownerReason = OwnerService::protectedReason($user, AuthenticationManager::getCurrentUser());
+    if ($ownerReason !== null) {
+        return SlimUtils::renderErrorJSON($response, $ownerReason, [], 403);
+    }
+
+    $hadKey = $user->getApiKey() !== null;
+    $user->revokeApiKey();
+    $user->save();
+    if ($hadKey) {
+        $user->createTimeLineNote('api-key-revoked');
+    }
+
+    return SlimUtils::renderSuccessJSON($response);
 }
 
 /**

@@ -21,7 +21,7 @@ const login = () =>
 
 const storedKeyRow = () =>
     cy
-        .dbQuery("SELECT usr_apiKey AS stored, usr_apiKeyPrefix AS prefix FROM user_usr WHERE usr_UserName = ?", [username])
+        .dbQuery("SELECT usr_apiKey AS stored, usr_apiKeyPrefix AS prefix, usr_apiKeyExpiresAt AS expiresAt, usr_apiKeyLastUsedAt AS lastUsedAt FROM user_usr WHERE usr_UserName = ?", [username])
         .then(({ rows, error }) => {
             expect(error).to.eq(null);
             expect(rows).to.have.length(1);
@@ -87,6 +87,61 @@ describe("API keys: stored hashed, shown once", () => {
                         dumpValues.forEach((value) => statusWithKey(value).should("eq", 401));
                     },
                 );
+            });
+        });
+    });
+
+    it("enforces optional expiry and records last-used time on authenticated requests", () => {
+        const futureDate = "2099-12-31";
+        login().then((seedKey) => {
+            cy.makePrivateAPICall(seedKey, "POST", "/api/user/915/apikey/regen", { expiresAt: futureDate }, 200).then(({ body }) => {
+                const key = body.apiKey;
+                expect(body.expiresAt).to.eq(futureDate);
+
+                storedKeyRow().then(({ expiresAt, lastUsedAt }) => {
+                    expect(expiresAt).to.not.eq(null);
+                    expect(lastUsedAt).to.eq(null);
+                });
+
+                statusWithKey(key).should("eq", 200);
+                storedKeyRow().then(({ lastUsedAt }) => {
+                    expect(lastUsedAt).to.not.eq(null);
+                });
+
+                cy.dbQuery("UPDATE user_usr SET usr_apiKeyExpiresAt = '2000-01-01 00:00:00', usr_apiKeyLastUsedAt = NULL WHERE usr_UserName = ?", [username]).then(({ error }) => {
+                    expect(error).to.eq(null);
+                });
+                statusWithKey(key).should("eq", 401);
+                storedKeyRow().then(({ lastUsedAt }) => {
+                    expect(lastUsedAt).to.eq(null);
+                });
+            });
+        });
+    });
+
+    it("rejects past or invalid expiry dates on regenerate", () => {
+        login().then((key) => {
+            cy.makePrivateAPICall(key, "POST", "/api/user/915/apikey/regen", { expiresAt: "2000-01-01" }, 400);
+            cy.makePrivateAPICall(key, "POST", "/api/user/915/apikey/regen", { expiresAt: "not-a-date" }, 400);
+            statusWithKey(key).should("eq", 200);
+        });
+    });
+
+    it("revokes an API key without changing the account password", () => {
+        login().then((key) => {
+            cy.makePrivateAPICall(key, "POST", "/api/user/915/apikey/revoke", null, 200);
+            statusWithKey(key).should("eq", 401);
+
+            storedKeyRow().then(({ stored, prefix, expiresAt, lastUsedAt }) => {
+                expect(stored).to.eq(null);
+                expect(prefix).to.eq(null);
+                expect(expiresAt).to.eq(null);
+                expect(lastUsedAt).to.eq(null);
+            });
+
+            login().then((freshKey) => {
+                expect(freshKey).to.be.a("string").and.have.length.greaterThan(8);
+                statusWithKey(freshKey).should("eq", 200);
             });
         });
     });

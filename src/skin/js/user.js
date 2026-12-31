@@ -36,22 +36,6 @@ function savedAndReload() {
   setTimeout(() => window.location.reload(), 800);
 }
 
-// ── API Key Regeneration ──────────────────────────────────────────
-$("#regenApiKey").on("click", () => {
-  $.ajax({
-    type: "POST",
-    url: window.CRM.root + "/api/user/" + window.CRM.viewUserId + "/apikey/regen",
-  })
-    .done((data) => {
-      $("#apiKey").val(data.apiKey);
-      window.CRM.notify(i18next.t("API key regenerated"), {
-        type: "success",
-        delay: 3000,
-      });
-    })
-    .fail(notifyError);
-});
-
 // ── Theme Mode (Light / Dark / Auto) ────────────────────────────
 $('input[name="themeMode"]').on("change", function () {
   const value = $(this).val();
