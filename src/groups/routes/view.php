@@ -90,6 +90,7 @@ function viewGroup(Request $request, Response $response, array $args): Response
             'pro_Name'   => $propDef->getProName(),
             'r2p_Value'  => $rec->getPropertyValue(),
             'pro_Prompt' => (string) $propDef->getProPrompt(),
+            'active'     => $propDef->getProActive(),
             'prt_Name'   => $propType ? $propType->getPrtName() : '',
             'pro_prt_ID' => $propDef->getProPrtId(),
         ];
@@ -100,6 +101,7 @@ function viewGroup(Request $request, Response $response, array $args): Response
     // All group property definitions (for the "Assign" dropdown)
     $allGroupPropertyDefs = PropertyQuery::create()
         ->filterByProClass('g')
+        ->filterByProActive(true)
         ->orderByProName()
         ->find();
 

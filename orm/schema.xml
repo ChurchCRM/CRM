@@ -1119,6 +1119,7 @@
         <column name="pro_Name" phpName="ProName" type="VARCHAR" size="200" required="true" defaultValue="0"/>
         <column name="pro_Description" phpName="ProDescription" type="LONGVARCHAR" required="true"/>
         <column name="pro_Prompt" phpName="ProPrompt" type="VARCHAR" size="255"/>
+        <column name="pro_Active" phpName="ProActive" type="BOOLEAN" required="true" defaultValue="true"/>
         <index name="property_type_idx"><index-column name="pro_prt_ID"/></index>
         <foreign-key foreignTable="propertytype_prt" onDelete="restrict">
             <reference local="pro_prt_ID" foreign="prt_ID"/>

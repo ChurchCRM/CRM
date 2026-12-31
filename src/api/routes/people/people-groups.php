@@ -817,17 +817,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
                     }
                 }
 
-                $props = '';
-                if ($roleName === 'Student') {
-                    $assignedProperties = $member->getProperties();
-                    if (!empty($assignedProperties)) {
-                        $propNames = [];
-                        foreach ($assignedProperties as $property) {
-                            $propNames[] = gettext($property->getProperty()->getProName());
-                        }
-                        $props = implode(', ', $propNames);
-                    }
-                }
+                $props = $roleName === 'Student' ? implode(', ', $member->getPropertiesString()) : '';
 
                 $birthDate = '';
                 $birthYear = $member->getVisibleBirthYear($viewer);

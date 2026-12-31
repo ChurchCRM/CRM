@@ -201,6 +201,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
                 'pro_Name'   => $propDef->getProName(),
                 'r2p_Value'  => $rec->getPropertyValue(),
                 'pro_Prompt' => (string) $propDef->getProPrompt(),
+                'active'     => $propDef->getProActive(),
                 'prt_Name'   => $propType ? $propType->getPrtName() : '',
                 'pro_prt_ID' => $propDef->getProPrtId(),
             ];
@@ -208,7 +209,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
         }
         usort($rsAssignedRows, fn (array $a, array $b): int => [$a['prt_Name'], $a['pro_Name']] <=> [$b['prt_Name'], $b['pro_Name']]);
 
-        $allGroupPropertyDefs = PropertyQuery::create()->filterByProClass('g')->orderByProName()->find();
+        $allGroupPropertyDefs = PropertyQuery::create()->filterByProClass('g')->filterByProActive(true)->orderByProName()->find();
 
         // Group-specific custom properties (groupprop_master)
         $groupSpecificProps = [];
