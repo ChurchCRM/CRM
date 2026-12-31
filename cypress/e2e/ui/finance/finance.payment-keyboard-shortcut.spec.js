@@ -552,6 +552,7 @@ describe("Payment editor Ctrl+Enter shortcut (#8942)", { defaultCommandTimeout: 
             cy.get("#FamilyName-ts-control").type(String(envelope) + "{enter}", { delay: 0 });
             cy.wait("@confirmationSearch");
             cy.get("#FamilyID").should("have.value", String(familyId));
+            cy.get(".ts-dropdown:visible").should("not.exist");
 
             cy.get("#Method").select("CASH");
             cy.get(".fund-select").first().select(1);
