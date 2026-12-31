@@ -26,10 +26,13 @@ class CsvExporter
     private readonly Writer $writer;
     /**
      * @param string $charset Character set for encoding (default: UTF-8)
+     * @param bool $translateValues Whether to run data row values through gettext() (default: true)
      * @throws Exception
      */
-    public function __construct(private readonly string $charset = 'UTF-8')
-    {
+    public function __construct(
+        private readonly string $charset = 'UTF-8',
+        private readonly bool $translateValues = true,
+    ) {
         // Create a writer using a temporary file with seek support
         $tempFile = tmpfile();
         if ($tempFile === false) {
@@ -49,20 +52,22 @@ class CsvExporter
      * @param string $value Value to translate
      * @return string Translated value
      */
-    private function translateSpecialCharset(string $value): string
+    private function translateSpecialCharset(string $value, bool $translate = true): string
     {
         if (empty($value)) {
             return '';
         }
 
+        $translated = $translate ? gettext($value) : $value;
+
         if ($this->charset === 'UTF-8') {
-            return gettext($value);
+            return $translated;
         }
 
         $resultString = iconv(
             'UTF-8',
             $this->charset,
-            gettext($value)
+            $translated
         );
 
         if ($resultString === false) {
@@ -105,7 +110,7 @@ class CsvExporter
      * @param mixed $value Value to process
      * @return string Processed value
      */
-    private function processValue($value): string
+    private function processValue($value, bool $translate = true): string
     {
         $stringValue = (string) $value;
 
@@ -114,7 +119,7 @@ class CsvExporter
         }
 
         // Step 1: Translate charset for export compatibility
-        $stringValue = $this->translateSpecialCharset($stringValue);
+        $stringValue = $this->translateSpecialCharset($stringValue, $translate);
 
         // Step 2: Escape formula injection
         return self::escapeFormulaInjection($stringValue);
@@ -128,7 +133,7 @@ class CsvExporter
      */
     public function insertHeaders(array $headers): self
     {
-        $processed = array_map($this->processValue(...), $headers);
+        $processed = array_map(fn ($value): string => $this->processValue($value, true), $headers);
         $this->writer->insertOne($processed);
         return $this;
     }
@@ -141,7 +146,7 @@ class CsvExporter
      */
     public function insertRow(array $row): self
     {
-        $processed = array_map($this->processValue(...), $row);
+        $processed = array_map(fn ($value): string => $this->processValue($value, $this->translateValues), $row);
         $this->writer->insertOne($processed);
         return $this;
     }
