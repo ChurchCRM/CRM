@@ -430,9 +430,8 @@ class DateTimeUtils
 
         if (checkdate($iMonth, $iDay, $iYear)) {
             return $sScanString;
-        } else {
-            return false;
         }
+        return false;
     }
 
     /**
