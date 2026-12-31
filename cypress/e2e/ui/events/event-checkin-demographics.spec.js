@@ -2,37 +2,45 @@
 
 describe("Event check-in attendance demographics (#5619)", () => {
     const runId = Date.now();
-    const familyName = `DemogFam${runId}`;
-    const groupName = `DemogGrp${runId}`;
-    const eventTitle = `DemogEvt${runId}`;
 
-    let familyId = null;
-    let groupId = null;
-    let eventId = null;
+    const eventIds = [];
+    const groupIds = [];
+    const familyIds = [];
     const memberIds = {};
+    const allMemberIds = [];
 
     const api = (method, url, body, status = 200) =>
         cy.makePrivateAdminAPICall(method, url, body, status);
 
     after(() => {
         cy.setupAdminSession();
-        if (eventId) {
-            api("DELETE", `/api/events/${eventId}`, null, [200, 404]);
-        }
-        if (groupId) {
-            api("DELETE", `/api/groups/${groupId}`, null, [200, 404]);
-        }
-        if (familyId) {
-            cy.cleanupFamilies([familyId]);
+        eventIds.forEach((eid) => {
+            allMemberIds.forEach((pid) => {
+                api("POST", `/api/events/${eid}/checkout`, { personId: pid }, [200, 400, 404]);
+            });
+            api("DELETE", `/api/events/${eid}`, null, [200, 404]);
+        });
+        groupIds.forEach((gid) => {
+            api("DELETE", `/api/groups/${gid}`, null, [200, 404]);
+        });
+        if (familyIds.length > 0) {
+            cy.cleanupFamilies(familyIds);
         }
     });
 
     it("counts checked-in attendees across the five demographic buckets and updates live", () => {
+        const suffix = `${runId}-${Cypress.currentRetry || 0}`;
+        const curFamilyName = `DemogFam${suffix}`;
+        const curGroupName = `DemogGrp${suffix}`;
+        const curEventTitle = `DemogEvt${suffix}`;
+        let groupId = null;
+        let eventId = null;
         cy.adminRequestLogin();
+        cy.intercept("GET", "**/api/events/*/roster").as("roster");
 
         // Create a mixed family: Man, Woman, Boy, Girl, Unassigned
         cy.visit("/people/family/new");
-        cy.get("#FamilyName").type(familyName);
+        cy.get("#FamilyName").type(curFamilyName);
         const seed = [
             ["Man", "1", "Head of Household"],
             ["Woman", "2", "Spouse"],
@@ -46,35 +54,38 @@ describe("Event check-in attendance demographics (#5619)", () => {
                 cy.get("#addFamilyMemberRow").click();
             }
             cy.get(`#FirstName${row}`).type(firstName);
-            cy.get(`#LastName${row}`).type(familyName);
+            cy.get(`#LastName${row}`).type(curFamilyName);
             cy.get(`#Gender${row}`).select(gender);
             cy.get(`#Role${row}`).select(role);
         });
         cy.get('button[name="FamilySubmit"]').click();
         cy.location("pathname").should("match", /\/people\/family\/\d+$/);
         cy.location("pathname").then((pathname) => {
-            familyId = Number(pathname.split("/").pop());
+            familyIds.push(Number(pathname.split("/").pop()));
         });
 
         cy.then(() => {
-            api("GET", `/api/persons/search/${familyName}`).then(({ body }) => {
+            api("GET", `/api/persons/search/${curFamilyName}`).then(({ body }) => {
                 for (const p of body) {
                     const first = p.text.split(" ")[0];
-                    memberIds[first] = Number(p.objid);
+                    const pid = Number(p.objid);
+                    memberIds[first] = pid;
+                    allMemberIds.push(pid);
                 }
                 expect(Object.keys(memberIds)).to.have.length(5);
             });
         });
 
         cy.then(() => {
-            api("POST", "/api/groups/", { groupName, description: "" }).then(({ body }) => {
+            api("POST", "/api/groups/", { groupName: curGroupName, description: "" }).then(({ body }) => {
                 groupId = Number(body.Id);
+                groupIds.push(groupId);
                 Object.values(memberIds).forEach((pid) => {
                     api("POST", `/api/groups/${groupId}/addperson/${pid}`, {});
                 });
                 api("POST", "/api/events", {
                     Type: 1,
-                    Title: eventTitle,
+                    Title: curEventTitle,
                     Desc: "",
                     Text: "",
                     Start: "2091-07-01 09:00:00",
@@ -83,6 +94,7 @@ describe("Event check-in attendance demographics (#5619)", () => {
                     PinnedCalendars: [],
                 }).then((ev) => {
                     eventId = Number(ev.body.eventId);
+                    eventIds.push(eventId);
                 });
             });
         });
@@ -90,6 +102,7 @@ describe("Event check-in attendance demographics (#5619)", () => {
         // Waiting members are not counted
         cy.then(() => {
             cy.visit(`/event/checkin/${eventId}`);
+            cy.wait("@roster");
             cy.get('#rosterDemographics [data-demographic="men"]').should("contain.text", "Men: 0");
             cy.get('#rosterDemographics [data-demographic="women"]').should("contain.text", "Women: 0");
             cy.get('#rosterDemographics [data-demographic="boys"]').should("contain.text", "Boys: 0");
@@ -112,6 +125,7 @@ describe("Event check-in attendance demographics (#5619)", () => {
                 });
             });
             cy.visit(`/event/checkin/${eventId}`);
+            cy.wait("@roster");
             cy.get('#rosterDemographics [data-demographic="men"]').should("contain.text", "Men: 1");
             cy.get('#rosterDemographics [data-demographic="women"]').should("contain.text", "Women: 1");
             cy.get('#rosterDemographics [data-demographic="boys"]').should("contain.text", "Boys: 1");
@@ -123,6 +137,7 @@ describe("Event check-in attendance demographics (#5619)", () => {
         cy.then(() => {
             api("POST", `/api/events/${eventId}/checkout`, { personId: memberIds.Boy });
             cy.visit(`/event/checkin/${eventId}`);
+            cy.wait("@roster");
             cy.get('#rosterDemographics [data-demographic="boys"]').should("contain.text", "Boys: 0");
             cy.get('#rosterDemographics [data-demographic="men"]').should("contain.text", "Men: 1");
         });
