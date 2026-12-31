@@ -152,6 +152,25 @@ class LocaleInfo
     }
 
     /**
+     * Convert ISO-8859-1 bytes returned by localeconv() on non-UTF-8 OS locales
+     * (for example, 0xA0 non-breaking space in fr_FR) into valid UTF-8 so JSON
+     * serialization and input validation stay consistent.
+     *
+     * @param array<string, mixed> $localeInfo
+     * @return array<string, mixed>
+     */
+    public static function normalizeLocaleStrings(array $localeInfo): array
+    {
+        foreach ($localeInfo as $key => $value) {
+            if (is_string($value) && $value !== '' && !mb_check_encoding($value, 'UTF-8')) {
+                $localeInfo[$key] = mb_convert_encoding($value, 'UTF-8', 'ISO-8859-1');
+            }
+        }
+
+        return $localeInfo;
+    }
+
+    /**
      * Get the full locale configuration array for JavaScript
      * @return array<string, mixed>
      */
