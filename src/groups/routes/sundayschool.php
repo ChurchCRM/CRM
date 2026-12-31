@@ -55,6 +55,14 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
 
     // Class list: teachers, then students with family contacts, for each class. One click, no form.
     $group->get('/reports/class-list', function (Request $request, Response $response) use ($classIds): Response {
+        $viewer = AuthenticationManager::getCurrentUser();
+        if (!$viewer->isManageGroupsEnabled()) {
+            foreach (GroupQuery::create()->filterById($classIds($request))->find() as $requestedGroup) {
+                if (!$viewer->canManageGroup($requestedGroup)) {
+                    return \ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
+                }
+            }
+        }
         $pdf = (new MpdfRenderer())->renderToString('class-list', fn (): array => [
             'classes' => ClassListService::classes($classIds($request)),
             'fiscal_year' => FinancialService::formatFiscalYear(FiscalYearUtils::getCurrentFiscalYearId()),
@@ -165,7 +173,8 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
             'families'           => $studentStats['familyCount'],
             'maleKids'           => $studentStats['maleKids'],
             'femaleKids'         => $studentStats['femaleKids'],
-            'canManageGroups'    => AuthenticationManager::getCurrentUser()->isManageGroupsEnabled(),
+            'canManageGroups'    => AuthenticationManager::getCurrentUser()->canManageSundaySchool(),
+            'canManageAllGroups' => AuthenticationManager::getCurrentUser()->isManageGroupsEnabled(),
         ];
 
         return $renderer->render($response, 'sundayschool/dashboard.php', $pageArgs);
@@ -178,14 +187,18 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
         $iGroupId   = (int) $args['id'];
         $iGroupName = 'Unknown';
 
+        $currentUser      = AuthenticationManager::getCurrentUser();
         $thisGroup = GroupQuery::create()->findPk($iGroupId);
         if ($thisGroup !== null) {
+            if (!$currentUser->canManageGroup($thisGroup)) {
+                return \ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
+            }
             $iGroupName = $thisGroup->getName();
         }
 
         // ---- Group metadata (properties, status, description) ---- //
-        $currentUser      = AuthenticationManager::getCurrentUser();
-        $bCanManageGroups = $currentUser->isManageGroupsEnabled();
+        $bCanManageGroups = $currentUser->canManageSundaySchool();
+        $bCanManageAllGroups = $currentUser->isManageGroupsEnabled();
 
         // Assigned properties (record2property_r2p, class = 'g')
         $rsAssignedRows        = [];
@@ -303,6 +316,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
             'iGroupName'             => $iGroupName,
             'thisGroup'              => $thisGroup,
             'bCanManageGroups'       => $bCanManageGroups,
+            'bCanManageAllGroups'    => $bCanManageAllGroups,
             'rsAssignedRows'         => $rsAssignedRows,
             'rsAssignedPropertyIds'  => $rsAssignedPropertyIds,
             'allGroupPropertyDefs'   => $allGroupPropertyDefs,

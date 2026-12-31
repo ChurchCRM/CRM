@@ -49,6 +49,10 @@ function viewGroup(Request $request, Response $response, array $args): Response
         return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/groups/view/not-found?id=' . $iGroupID);
     }
 
+    if (!AuthenticationManager::getCurrentUser()->canManageGroup($thisGroup)) {
+        return \ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
+    }
+
     // ------------------------------------------------------------------ //
     // Group type name
     // ------------------------------------------------------------------ //
