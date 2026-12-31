@@ -153,7 +153,7 @@ class User extends BaseUser
         return $this->isManageGroupsEnabled() || $this->can('sundayschool.manage');
     }
 
-    /** Event and check-in access comes with the Sunday School Teacher role or a custom role that includes it. */
+    /** Event and check-in access comes with the Sunday School Coordinator role or a custom role that includes it. */
     public function canManageSundaySchoolEvents(): bool
     {
         return $this->can('sundayschool.events.manage');
