@@ -34,6 +34,7 @@ describe("Event offering amount (#261)", () => {
         cy.then(() => {
             cy.visit(`/event/editor/${eventId}`);
             cy.contains("button", "Show more options").click();
+            cy.get("#eventOfferingAmountInput").closest(".input-group").find(".input-group-text").should("contain.text", "$");
             cy.get("#eventOfferingAmountInput").clear().type("125.5");
             cy.get("#event-editor-save").click();
             cy.location("pathname").should("include", "/event/dashboard");

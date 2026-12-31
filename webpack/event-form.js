@@ -300,6 +300,25 @@ function loadEventPlaces(event) {
     .catch(() => {});
 }
 
+function renderOfferingField(offeringState) {
+  if (!offeringState?.show) {
+    return "";
+  }
+  const symbol = window.CRM?.currency?.symbol || "";
+  const position = window.CRM?.currency?.position === "after" ? "after" : "before";
+  const addon = symbol ? `<span class="input-group-text">${escapeHtml(symbol)}</span>` : "";
+  const input = `<input id="eventOfferingAmountInput" type="number" step="0.01" min="0" class="form-control"
+              value="${escapeAttribute(offeringState.initial)}" placeholder="0.00">`;
+  const control = addon
+    ? `<div class="input-group">${position === "before" ? `${addon}${input}` : `${input}${addon}`}</div>`
+    : input;
+  return `<div class="mb-3">
+            <label class="form-label" for="eventOfferingAmountInput">${t("Offering amount")}</label>
+            ${control}
+            <small class="form-text text-secondary">${t("Optional offering collected at this event. Does not create a deposit or payment.")}</small>
+          </div>`;
+}
+
 function renderAdvancedSection(event, groups, offeringState) {
   const inactive = Number(event.InActive || 0) === 1;
   const linkedGroupId = Number(event.LinkedGroupId || 0);
@@ -391,16 +410,7 @@ function renderAdvancedSection(event, groups, offeringState) {
             <small class="form-text text-secondary">${t("Lets that ministry's coordinators schedule volunteers for this event — and edit the event itself.")}</small>
           </div>
 
-          ${
-            offeringState?.show
-              ? `<div class="mb-3">
-            <label class="form-label" for="eventOfferingAmountInput">${t("Offering amount")}</label>
-            <input id="eventOfferingAmountInput" type="number" step="0.01" min="0" class="form-control"
-              value="${escapeAttribute(offeringState.initial)}" placeholder="0.00">
-            <small class="form-text text-secondary">${t("Optional offering collected at this event. Does not create a deposit or payment.")}</small>
-          </div>`
-              : ""
-          }
+          ${renderOfferingField(offeringState)}
 
           ${countsMarkup}
         </div>
