@@ -30,7 +30,7 @@ $installed = $tablesOf(file_get_contents(APP_ROOT . '/mysql/install/Install.sql'
 $current = VersionUtils::getInstalledVersion();
 
 Assert::same([], RestoreRequiredTables::missing($current, $installed, $installed));
-Assert::same([], RestoreRequiredTables::missing($current, array_map('strtoupper', $installed), $installed), 'Names compare without case');
+Assert::same([], RestoreRequiredTables::missing($current, array_map(strtoupper(...), $installed), $installed), 'Names compare without case');
 $partial = array_values(array_diff($installed, ['family_fam', 'pledge_plg']));
 Assert::same(['family_fam', 'pledge_plg'], RestoreRequiredTables::missing($current, $partial, $installed));
 Assert::same(['family_fam'], RestoreRequiredTables::missing($current, $partial, array_diff($installed, ['pledge_plg'])), 'A table the replaced database lacked is not required');
@@ -109,6 +109,6 @@ try {
 } finally {
     Propel::getServiceContainer()->closeConnections();
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");
-    array_map('unlink', glob("$dir/*"));
+    array_map(unlink(...), glob("$dir/*"));
     rmdir($dir);
 }
