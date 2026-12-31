@@ -8923,5 +8923,25 @@
   "Your serving dates cannot be added to this calendar.": "Tanggal pelayanan Anda tidak dapat ditambahkan ke kalender ini.",
   "plus %1$d gift in kind (estimate %2$s)": {
     "other": "ditambah %1$d pemberian dalam bentuk barang (perkiraan %2$s)"
-  }
+  },
+  "%1$s marked %2$s, the Owner, as deceased. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s menandai %2$s, Pemilik, sebagai telah meninggal. %2$s tidak dapat masuk lagi, jadi administrator mana pun sekarang dapat memilih Pemilik baru tanpa kata sandi. Jika Anda tidak mengharapkannya, bicarakan dengan %1$s sekarang.",
+  "%1$s marked %2$s, the Owner, inactive. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s menandai %2$s, Pemilik, sebagai tidak aktif. %2$s tidak dapat masuk lagi, jadi administrator mana pun sekarang dapat memilih Pemilik baru tanpa kata sandi. Jika Anda tidak mengharapkannya, bicarakan dengan %1$s sekarang.",
+  "%1$s to %2$s": "%1$s sampai %2$s",
+  "By Fund": "Berdasarkan Dana",
+  "Difference": "Selisih",
+  "Expense Reports": "Laporan Pengeluaran",
+  "For someone who coordinates the whole Sunday School program. Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class. Cannot manage other groups or events.": "Untuk seseorang yang mengoordinasikan seluruh program Sekolah Minggu. Membuat dan menyunting setiap kelas, mengelola siswa dan guru dari semua kelas, dan mencatat kehadiran di kelas mana pun. Tidak dapat mengelola grup atau acara lain.",
+  "Gifts Received": "Pemberian yang Diterima",
+  "Gifts received and money spent, by fund and category.": "Pemberian yang diterima dan uang yang dibelanjakan, berdasarkan dana dan kategori.",
+  "Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date.": "Pemberian yang diterima adalah pembayaran berdasarkan tanggal pembayaran. Pemberian dalam bentuk barang dan pembayaran yang ditandai sebagai bermasalah tidak dihitung. Yang dibelanjakan adalah pengeluaran yang telah dibayar berdasarkan tanggal pengeluaran.",
+  "Guardian": "Wali",
+  "Money In and Out": "Uang Masuk dan Keluar",
+  "No gifts or paid expenses in these dates.": "Tidak ada pemberian atau pengeluaran yang dibayar pada tanggal-tanggal ini.",
+  "Pre-approved guardian (highlighted at kiosk check-out)": "Wali yang telah disetujui sebelumnya (disorot saat check-out kios)",
+  "Show Dates": "Tampilkan Tanggal",
+  "Spent": "Dibelanjakan",
+  "Spent by Category": "Dibelanjakan berdasarkan Kategori",
+  "Sunday School Coordinator": "Koordinator Sekolah Minggu",
+  "Sunday School: Manage All Classes": "Sekolah Minggu: Kelola Semua Kelas",
+  "This is not a bank balance.": "Ini bukan saldo bank."
 }

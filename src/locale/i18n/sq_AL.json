@@ -8992,5 +8992,25 @@
   "plus %1$d gift in kind (estimate %2$s)": {
     "one": "plus %1$d dhuratë në natyrë (vlerësimi %2$s)",
     "other": "plus %1$d dhuratë në natyrë (vlerësimi %2$s)"
-  }
+  },
+  "%1$s marked %2$s, the Owner, as deceased. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s e shënoi %2$s, Pronarin, si të ndjerë. %2$s nuk mund të hyjë më, kështu që çdo administrator tani mund të zgjedhë një Pronar të ri pa fjalëkalim. Nëse nuk e prisnit këtë, flisni me %1$s tani.",
+  "%1$s marked %2$s, the Owner, inactive. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s e shënoi %2$s, Pronarin, si joaktiv. %2$s nuk mund të hyjë më, kështu që çdo administrator tani mund të zgjedhë një Pronar të ri pa fjalëkalim. Nëse nuk e prisnit këtë, flisni me %1$s tani.",
+  "%1$s to %2$s": "%1$s deri në %2$s",
+  "By Fund": "Sipas fondit",
+  "Difference": "Diferenca",
+  "Expense Reports": "Raportet e shpenzimeve",
+  "For someone who coordinates the whole Sunday School program. Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class. Cannot manage other groups or events.": "Për dikë që koordinon të gjithë programin e Shkollës së Dielës. Krijon dhe redakton çdo klasë, menaxhon nxënësit dhe mësuesit e të gjitha klasave dhe merr prezencën në çdo klasë. Nuk mund të menaxhojë grupe ose ngjarje të tjera.",
+  "Gifts Received": "Dhuratat e marra",
+  "Gifts received and money spent, by fund and category.": "Dhuratat e marra dhe paratë e shpenzuara, sipas fondit dhe kategorisë.",
+  "Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date.": "Dhuratat e marra janë pagesa sipas datës së pagesës. Dhuratat në natyrë dhe pagesat e shënuara si problem nuk numërohen. E shpenzuara janë shpenzime të paguara sipas datës së shpenzimit.",
+  "Guardian": "Kujdestar",
+  "Money In and Out": "Hyrjet dhe daljet e parave",
+  "No gifts or paid expenses in these dates.": "Nuk ka dhurata ose shpenzime të paguara në këto data.",
+  "Pre-approved guardian (highlighted at kiosk check-out)": "Kujdestar i miratuar paraprakisht (i theksuar gjatë largimit në kioskë)",
+  "Show Dates": "Shfaq datat",
+  "Spent": "E shpenzuar",
+  "Spent by Category": "E shpenzuar sipas kategorisë",
+  "Sunday School Coordinator": "Koordinator i Shkollës së Dielës",
+  "Sunday School: Manage All Classes": "Shkolla e Dielës: Menaxho të gjitha klasat",
+  "This is not a bank balance.": "Ky nuk është një bilanc bankar."
 }

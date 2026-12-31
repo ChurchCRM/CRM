@@ -8992,5 +8992,25 @@
   "plus %1$d gift in kind (estimate %2$s)": {
     "one": "കൂടാതെ %1$d വസ്തു ദാനം (കണക്കാക്കൽ %2$s)",
     "other": "കൂടാതെ %1$d വസ്തു ദാനം (കണക്കാക്കൽ %2$s)"
-  }
+  },
+  "%1$s marked %2$s, the Owner, as deceased. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s, ഉടമയായ %2$s-നെ മരിച്ചതായി അടയാളപ്പെടുത്തി. %2$s-ന് ഇനി സൈൻ ഇൻ ചെയ്യാൻ കഴിയില്ല, അതിനാൽ ഏതൊരു അഡ്മിനിസ്ട്രേറ്റർക്കും ഇപ്പോൾ പാസ്‌വേഡ് ഇല്ലാതെ പുതിയ ഉടമയെ തിരഞ്ഞെടുക്കാം. നിങ്ങൾ ഇത് പ്രതീക്ഷിച്ചില്ലെങ്കിൽ, ഇപ്പോൾ %1$s-നോട് സംസാരിക്കുക.",
+  "%1$s marked %2$s, the Owner, inactive. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s, ഉടമയായ %2$s-നെ നിഷ്‌ക്രിയമായി അടയാളപ്പെടുത്തി. %2$s-ന് ഇനി സൈൻ ഇൻ ചെയ്യാൻ കഴിയില്ല, അതിനാൽ ഏതൊരു അഡ്മിനിസ്ട്രേറ്റർക്കും ഇപ്പോൾ പാസ്‌വേഡ് ഇല്ലാതെ പുതിയ ഉടമയെ തിരഞ്ഞെടുക്കാം. നിങ്ങൾ ഇത് പ്രതീക്ഷിച്ചില്ലെങ്കിൽ, ഇപ്പോൾ %1$s-നോട് സംസാരിക്കുക.",
+  "%1$s to %2$s": "%1$s മുതൽ %2$s വരെ",
+  "By Fund": "ഫണ്ട് അനുസരിച്ച്",
+  "Difference": "വ്യത്യാസം",
+  "Expense Reports": "ചെലവ് റിപ്പോർട്ടുകൾ",
+  "For someone who coordinates the whole Sunday School program. Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class. Cannot manage other groups or events.": "മുഴുവൻ സൺഡേ സ്കൂൾ പരിപാടിയും ഏകോപിപ്പിക്കുന്ന ഒരാൾക്ക് വേണ്ടിയുള്ളതാണ്. എല്ലാ ക്ലാസ്സുകളും സൃഷ്ടിക്കുകയും എഡിറ്റ് ചെയ്യുകയും ചെയ്യുന്നു, എല്ലാ ക്ലാസ്സുകളിലെയും വിദ്യാർത്ഥികളെയും അദ്ധ്യാപകരെയും മാനേജ് ചെയ്യുന്നു, ഏത് ക്ലാസ്സിലും ഹാജർ എടുക്കുന്നു. മറ്റ് ഗ്രൂപ്പുകളോ പരിപാടികളോ മാനേജ് ചെയ്യാൻ കഴിയില്ല.",
+  "Gifts Received": "ലഭിച്ച സംഭാവനകൾ",
+  "Gifts received and money spent, by fund and category.": "ഫണ്ടും വിഭാഗവും അനുസരിച്ച് ലഭിച്ച സംഭാവനകളും ചെലവഴിച്ച പണവും.",
+  "Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date.": "ലഭിച്ച സംഭാവനകൾ പേമെന്റ് തീയതി പ്രകാരമുള്ള പേമെന്റുകളാണ്. വസ്തു ദാനങ്ങളും പ്രശ്നമെന്ന് അടയാളപ്പെടുത്തിയ പേമെന്റുകളും കണക്കാക്കില്ല. ചെലവഴിച്ചത് ചെലവ് തീയതി പ്രകാരമുള്ള അടച്ച ചെലവുകളാണ്.",
+  "Guardian": "രക്ഷകൻ",
+  "Money In and Out": "പണം വരവും ചെലവും",
+  "No gifts or paid expenses in these dates.": "ഈ തീയതികളിൽ സംഭാവനകളോ അടച്ച ചെലവുകളോ ഇല്ല.",
+  "Pre-approved guardian (highlighted at kiosk check-out)": "മുൻകൂട്ടി അംഗീകരിച്ച രക്ഷകൻ (കിയോസ്ക് ചെക്ക്-ഔട്ടിൽ ഹൈലൈറ്റ് ചെയ്തിരിക്കുന്നു)",
+  "Show Dates": "തീയതികൾ കാണിക്കുക",
+  "Spent": "ചെലവഴിച്ചത്",
+  "Spent by Category": "വിഭാഗം അനുസരിച്ച് ചെലവഴിച്ചത്",
+  "Sunday School Coordinator": "സൺഡേ സ്കൂൾ കോർഡിനേറ്റർ",
+  "Sunday School: Manage All Classes": "സൺഡേ സ്കൂൾ: എല്ലാ ക്ലാസ്സുകളും മാനേജ് ചെയ്യുക",
+  "This is not a bank balance.": "ഇത് ഒരു ബാങ്ക് ബാലൻസ് അല്ല."
 }

@@ -8992,5 +8992,25 @@
   "plus %1$d gift in kind (estimate %2$s)": {
     "one": "అదనంగా %1$d వస్తు దానం (అంచనా %2$s)",
     "other": "అదనంగా %1$d వస్తు దానం (అంచనా %2$s)"
-  }
+  },
+  "%1$s marked %2$s, the Owner, as deceased. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s, యజమాని అయిన %2$sను మరణించినట్లు గుర్తించారు. %2$s ఇక సైన్ ఇన్ చేయలేరు, కాబట్టి ఏ నిర్వాహకుడైనా ఇప్పుడు పాస్‌వర్డ్ లేకుండా కొత్త యజమానిని ఎంచుకోవచ్చు. మీరు దీన్ని ఊహించకపోతే, ఇప్పుడే %1$sతో మాట్లాడండి.",
+  "%1$s marked %2$s, the Owner, inactive. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s, యజమాని అయిన %2$sను క్రియారహితంగా గుర్తించారు. %2$s ఇక సైన్ ఇన్ చేయలేరు, కాబట్టి ఏ నిర్వాహకుడైనా ఇప్పుడు పాస్‌వర్డ్ లేకుండా కొత్త యజమానిని ఎంచుకోవచ్చు. మీరు దీన్ని ఊహించకపోతే, ఇప్పుడే %1$sతో మాట్లాడండి.",
+  "%1$s to %2$s": "%1$s నుండి %2$s వరకు",
+  "By Fund": "నిధి వారీగా",
+  "Difference": "తేడా",
+  "Expense Reports": "ఖర్చు నివేదికలు",
+  "For someone who coordinates the whole Sunday School program. Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class. Cannot manage other groups or events.": "మొత్తం సండే స్కూల్ కార్యక్రమాన్ని సమన్వయం చేసే వ్యక్తి కోసం. ప్రతి తరగతిని సృష్టిస్తుంది మరియు సవరిస్తుంది, అన్ని తరగతుల విద్యార్థులను మరియు ఉపాధ్యాయులను నిర్వహిస్తుంది, ఏ తరగతిలోనైనా హాజరు నమోదు చేస్తుంది. ఇతర సమూహాలను లేదా కార్యక్రమాలను నిర్వహించలేరు.",
+  "Gifts Received": "అందిన కానుకలు",
+  "Gifts received and money spent, by fund and category.": "నిధి మరియు వర్గం వారీగా, అందిన కానుకలు మరియు ఖర్చు చేసిన డబ్బు.",
+  "Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date.": "అందిన కానుకలు చెల్లింపు తేదీ ప్రకారం చెల్లింపులు. వస్తు దానాలు మరియు సమస్యగా గుర్తించిన చెల్లింపులు లెక్కించబడవు. ఖర్చు చేసినది ఖర్చు తేదీ ప్రకారం చెల్లించిన ఖర్చులు.",
+  "Guardian": "సంరక్షకుడు",
+  "Money In and Out": "డబ్బు ఆదాయం మరియు ఖర్చు",
+  "No gifts or paid expenses in these dates.": "ఈ తేదీల్లో కానుకలు లేదా చెల్లించిన ఖర్చులు లేవు.",
+  "Pre-approved guardian (highlighted at kiosk check-out)": "ముందస్తుగా ఆమోదించిన సంరక్షకుడు (కియోస్క్ చెక్-అవుట్ వద్ద హైలైట్ చేయబడతారు)",
+  "Show Dates": "తేదీలను చూపించు",
+  "Spent": "ఖర్చు చేసినది",
+  "Spent by Category": "వర్గం వారీగా ఖర్చు చేసినది",
+  "Sunday School Coordinator": "సండే స్కూల్ సమన్వయకర్త",
+  "Sunday School: Manage All Classes": "సండే స్కూల్: అన్ని తరగతులను నిర్వహించు",
+  "This is not a bank balance.": "ఇది బ్యాంక్ బ్యాలెన్స్ కాదు."
 }

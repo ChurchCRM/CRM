@@ -9061,5 +9061,25 @@
     "few": "plus %1$d donații în natură (estimare %2$s)",
     "one": "plus %1$d donație în natură (estimare %2$s)",
     "other": "plus %1$d de donații în natură (estimare %2$s)"
-  }
+  },
+  "%1$s marked %2$s, the Owner, as deceased. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s l-a marcat pe %2$s, Proprietarul, ca decedat. %2$s nu se mai poate autentifica, așa că orice administrator poate acum alege un nou Proprietar fără parolă. Dacă nu te așteptai la asta, vorbește acum cu %1$s.",
+  "%1$s marked %2$s, the Owner, inactive. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s l-a marcat pe %2$s, Proprietarul, ca inactiv. %2$s nu se mai poate autentifica, așa că orice administrator poate acum alege un nou Proprietar fără parolă. Dacă nu te așteptai la asta, vorbește acum cu %1$s.",
+  "%1$s to %2$s": "%1$s până la %2$s",
+  "By Fund": "Pe fond",
+  "Difference": "Diferență",
+  "Expense Reports": "Rapoarte de cheltuieli",
+  "For someone who coordinates the whole Sunday School program. Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class. Cannot manage other groups or events.": "Pentru o persoană care coordonează întregul program al Școlii duminicale. Creează și editează fiecare clasă, gestionează elevii și profesorii din toate clasele și face prezența în orice clasă. Nu poate gestiona alte grupuri sau evenimente.",
+  "Gifts Received": "Daruri primite",
+  "Gifts received and money spent, by fund and category.": "Daruri primite și bani cheltuiți, pe fond și categorie.",
+  "Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date.": "Darurile primite sunt plăți după data plății. Donațiile în natură și plățile marcate ca problemă nu sunt numărate. Cheltuit reprezintă cheltuielile plătite după data cheltuielii.",
+  "Guardian": "Tutore",
+  "Money In and Out": "Bani intrați și ieșiți",
+  "No gifts or paid expenses in these dates.": "Niciun dar sau cheltuială plătită în aceste date.",
+  "Pre-approved guardian (highlighted at kiosk check-out)": "Tutore pre-aprobat (evidențiat la chioșc la ieșire)",
+  "Show Dates": "Afișați datele",
+  "Spent": "Cheltuit",
+  "Spent by Category": "Cheltuit pe categorie",
+  "Sunday School Coordinator": "Coordonator al Școlii duminicale",
+  "Sunday School: Manage All Classes": "Școală duminicală: gestionarea tuturor claselor",
+  "This is not a bank balance.": "Acesta nu este un sold bancar."
 }

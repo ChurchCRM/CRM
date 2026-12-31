@@ -8992,5 +8992,25 @@
   "plus %1$d gift in kind (estimate %2$s)": {
     "one": "plus %1$d don en nature (estimation %2$s)",
     "other": "plus %1$d dons en nature (estimation %2$s)"
-  }
+  },
+  "%1$s marked %2$s, the Owner, as deceased. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s a marqué %2$s, le Propriétaire, comme décédé. %2$s ne peut plus se connecter, donc tout administrateur peut désormais choisir un nouveau Propriétaire sans mot de passe. Si vous ne vous y attendiez pas, parlez à %1$s dès maintenant.",
+  "%1$s marked %2$s, the Owner, inactive. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s a marqué %2$s, le Propriétaire, comme inactif. %2$s ne peut plus se connecter, donc tout administrateur peut désormais choisir un nouveau Propriétaire sans mot de passe. Si vous ne vous y attendiez pas, parlez à %1$s dès maintenant.",
+  "%1$s to %2$s": "%1$s à %2$s",
+  "By Fund": "Par fonds",
+  "Difference": "Différence",
+  "Expense Reports": "Rapports de dépenses",
+  "For someone who coordinates the whole Sunday School program. Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class. Cannot manage other groups or events.": "Pour une personne qui coordonne l'ensemble du programme de l'école du dimanche. Crée et modifie toutes les classes, gère les étudiants et les enseignants de toutes les classes et prend les présences dans n'importe quelle classe. Ne peut pas gérer d'autres groupes ou événements.",
+  "Gifts Received": "Dons reçus",
+  "Gifts received and money spent, by fund and category.": "Dons reçus et argent dépensé, par fonds et par catégorie.",
+  "Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date.": "Les dons reçus sont les paiements selon la date de paiement. Les dons en nature et les paiements signalés comme un problème ne sont pas comptés. Le montant dépensé correspond aux dépenses payées selon la date de dépense.",
+  "Guardian": "Tuteur",
+  "Money In and Out": "Entrées et sorties d'argent",
+  "No gifts or paid expenses in these dates.": "Aucun don ni dépense payée à ces dates.",
+  "Pre-approved guardian (highlighted at kiosk check-out)": "Tuteur pré-approuvé (mis en évidence à la sortie du kiosque)",
+  "Show Dates": "Afficher les dates",
+  "Spent": "Dépensé",
+  "Spent by Category": "Dépensé par catégorie",
+  "Sunday School Coordinator": "Coordinateur de l'école du dimanche",
+  "Sunday School: Manage All Classes": "École du dimanche : gérer toutes les classes",
+  "This is not a bank balance.": "Ce n'est pas un solde bancaire."
 }

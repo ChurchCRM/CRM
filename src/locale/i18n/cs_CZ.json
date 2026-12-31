@@ -9061,5 +9061,25 @@
     "few": "plus %1$d věcné dary (odhad %2$s)",
     "one": "plus %1$d věcný dar (odhad %2$s)",
     "other": "plus %1$d věcných darů (odhad %2$s)"
-  }
+  },
+  "%1$s marked %2$s, the Owner, as deceased. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s označil(a) uživatele %2$s, Vlastníka, jako zesnulého. %2$s se již nemůže přihlásit, takže kterýkoli správce nyní může bez hesla zvolit nového Vlastníka. Pokud jste to nečekali, obraťte se nyní na %1$s.",
+  "%1$s marked %2$s, the Owner, inactive. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s označil(a) uživatele %2$s, Vlastníka, jako neaktivního. %2$s se již nemůže přihlásit, takže kterýkoli správce nyní může bez hesla zvolit nového Vlastníka. Pokud jste to nečekali, obraťte se nyní na %1$s.",
+  "%1$s to %2$s": "%1$s až %2$s",
+  "By Fund": "Podle fondu",
+  "Difference": "Rozdíl",
+  "Expense Reports": "Zprávy o výdajích",
+  "For someone who coordinates the whole Sunday School program. Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class. Cannot manage other groups or events.": "Pro někoho, kdo koordinuje celý program nedělní školy. Vytváří a upravuje každou třídu, spravuje žáky a učitele všech tříd a zaznamenává docházku v každé třídě. Nemůže spravovat jiné skupiny ani události.",
+  "Gifts Received": "Přijaté dary",
+  "Gifts received and money spent, by fund and category.": "Přijaté dary a utracené peníze, podle fondu a kategorie.",
+  "Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date.": "Přijaté dary jsou platby podle data platby. Věcné dary a platby označené jako problém se nezapočítávají. Utracené jsou zaplacené výdaje podle data výdaje.",
+  "Guardian": "Opatrovník",
+  "Money In and Out": "Příjmy a výdaje",
+  "No gifts or paid expenses in these dates.": "V těchto datech nejsou žádné dary ani zaplacené výdaje.",
+  "Pre-approved guardian (highlighted at kiosk check-out)": "Předem schválený opatrovník (zvýrazněný při odhlášení v kiosku)",
+  "Show Dates": "Zobrazit data",
+  "Spent": "Utraceno",
+  "Spent by Category": "Utraceno podle kategorie",
+  "Sunday School Coordinator": "Koordinátor nedělní školy",
+  "Sunday School: Manage All Classes": "Nedělní škola: spravovat všechny třídy",
+  "This is not a bank balance.": "Toto není zůstatek na bankovním účtu."
 }

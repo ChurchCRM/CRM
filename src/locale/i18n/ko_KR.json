@@ -8923,5 +8923,25 @@
   "Your serving dates cannot be added to this calendar.": "봉사 날짜를 이 캘린더에 추가할 수 없습니다.",
   "plus %1$d gift in kind (estimate %2$s)": {
     "other": "현물 기부 %1$d건 추가(추정 %2$s)"
-  }
+  },
+  "%1$s marked %2$s, the Owner, as deceased. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s 님이 소유자인 %2$s 님을 사망한 것으로 표시했습니다. %2$s 님은 더 이상 로그인할 수 없으므로, 이제 모든 관리자가 비밀번호 없이 새 소유자를 선택할 수 있습니다. 예상하지 못한 일이라면 지금 %1$s 님과 이야기하십시오.",
+  "%1$s marked %2$s, the Owner, inactive. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s 님이 소유자인 %2$s 님을 비활성으로 표시했습니다. %2$s 님은 더 이상 로그인할 수 없으므로, 이제 모든 관리자가 비밀번호 없이 새 소유자를 선택할 수 있습니다. 예상하지 못한 일이라면 지금 %1$s 님과 이야기하십시오.",
+  "%1$s to %2$s": "%1$s부터 %2$s까지",
+  "By Fund": "기금별",
+  "Difference": "차액",
+  "Expense Reports": "지출 보고서",
+  "For someone who coordinates the whole Sunday School program. Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class. Cannot manage other groups or events.": "주일학교 전체 프로그램을 조정하는 사람을 위한 역할입니다. 모든 반을 만들고 편집하며, 모든 반의 학생과 교사를 관리하고, 어느 반에서든 출석을 기록할 수 있습니다. 다른 그룹이나 행사는 관리할 수 없습니다.",
+  "Gifts Received": "받은 헌금",
+  "Gifts received and money spent, by fund and category.": "기금별 및 카테고리별로 받은 헌금과 지출한 금액입니다.",
+  "Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date.": "받은 헌금은 결제일 기준 결제입니다. 현물 기부와 문제로 표시된 결제는 포함되지 않습니다. 지출은 지출일 기준 지불된 지출입니다.",
+  "Guardian": "보호자",
+  "Money In and Out": "수입과 지출",
+  "No gifts or paid expenses in these dates.": "이 날짜들에는 헌금이나 지불된 지출이 없습니다.",
+  "Pre-approved guardian (highlighted at kiosk check-out)": "사전 승인된 보호자 (키오스크 체크아웃 시 강조 표시됨)",
+  "Show Dates": "날짜 표시",
+  "Spent": "지출됨",
+  "Spent by Category": "카테고리별 지출",
+  "Sunday School Coordinator": "주일학교 코디네이터",
+  "Sunday School: Manage All Classes": "주일학교: 모든 반 관리",
+  "This is not a bank balance.": "이것은 은행 잔액이 아닙니다."
 }
