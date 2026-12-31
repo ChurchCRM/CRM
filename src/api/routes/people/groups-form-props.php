@@ -1,8 +1,10 @@
 <?php
 
+use ChurchCRM\model\ChurchCRM\FamilyCustomMasterQuery;
 use ChurchCRM\model\ChurchCRM\GroupPropMasterQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
+use ChurchCRM\model\ChurchCRM\PersonCustomMasterQuery;
 use ChurchCRM\Service\CustomFieldService;
 use ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
@@ -148,9 +150,24 @@ function deleteGroupFormProp(Request $request, Response $response, array $args):
     // After the drop, so a failed drop keeps the options.
     if ((int) $prop->getTypeId() === 12) {
         $listId = (int) $prop->getSpecial();
-        ListOptionQuery::create()
-            ->filterById($listId)
-            ->delete();
+        // Only remove a list this field owns: never a reserved list (1-9, such as the group
+        // types in list 3), a group's role list, or a list another custom field still uses.
+        $usedByOtherGroupField = false;
+        foreach (GroupPropMasterQuery::create()->filterByTypeId(12)->filterBySpecial($listId)->find() as $other) {
+            if ((int) $other->getGrpId() !== $iGroupID || (int) $other->getPropId() !== $iPropID) {
+                $usedByOtherGroupField = true;
+                break;
+            }
+        }
+        $sharedElsewhere = $usedByOtherGroupField
+            || PersonCustomMasterQuery::create()->filterByTypeId(12)->filterBySpecial($listId)->count() > 0
+            || FamilyCustomMasterQuery::create()->filterByTypeId(12)->filterByCustomSpecial($listId)->count() > 0
+            || GroupQuery::create()->filterByRoleListId($listId)->count() > 0;
+        if ($listId > 9 && !$sharedElsewhere) {
+            ListOptionQuery::create()
+                ->filterById($listId)
+                ->delete();
+        }
     }
 
     GroupPropMasterQuery::create()

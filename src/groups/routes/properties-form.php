@@ -133,7 +133,9 @@ $app->post('/{groupID:[0-9]+}/properties/form', function (Request $request, Resp
             }
             $aDescFields[$iPropID] = InputUtils::sanitizeText($body[$iPropID . 'desc'] ?? '');
 
-            if (isset($body[$iPropID . 'special'])) {
+            // Only a type 9 (Person from Group) field takes a submitted Special value. For a
+            // type 12 field Special is its allocated list ID, which the form never submits.
+            if (isset($body[$iPropID . 'special']) && (int) $aTypeFields[$iPropID] === 9) {
                 $aSpecialFields[$iPropID] = InputUtils::filterInt($body[$iPropID . 'special']);
                 if ($aSpecialFields[$iPropID] === 0) {
                     $aSpecialErrors[$iPropID] = true;

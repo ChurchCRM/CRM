@@ -152,6 +152,7 @@ try {
     require APP_ROOT . '/api/routes/people/people-groups.php';
     require APP_ROOT . '/api/routes/calendar/events.php';
     require APP_ROOT . '/api/routes/people/groups-properties.php';
+    require APP_ROOT . '/api/routes/people/groups-form-props.php';
 
     // Group pages, behind the same module gate src/groups/index.php registers.
     $pages = AppFactory::create();
@@ -168,6 +169,9 @@ try {
         require APP_ROOT . '/groups/routes/view.php';
         require APP_ROOT . '/groups/routes/editor.php';
         require APP_ROOT . '/groups/routes/member-role.php';
+        require APP_ROOT . '/groups/routes/properties-form.php';
+        require APP_ROOT . '/groups/routes/sundayschool.php';
+        require APP_ROOT . '/groups/routes/reports.php';
         $app = $apiApp;
     }
     $page = static function (string $method, string $path, ?array $body = null) use ($pages) {
@@ -382,6 +386,93 @@ try {
     Assert::same(403, $req('DELETE', '/events/' . $otherGroupEventId)->getStatusCode(), 'delete other group event refused');
     Assert::same(200, $req('DELETE', '/events/' . $classEventId)->getStatusCode(), 'delete class event allowed');
     Assert::same(200, $req('DELETE', '/events/' . $quickEventId)->getStatusCode(), 'delete quick-created class event allowed');
+    // --- 6. Review fixes: church-wide email export, report links, ministry-owned class events, class field lists ---
+    // league/csv marks Writer::createFromStream() deprecated; that notice is not what this test checks.
+    set_error_handler(static fn (int $severity): bool => $severity === E_DEPRECATED || $severity === E_USER_DEPRECATED, E_DEPRECATED | E_USER_DEPRECATED);
+    $actAs(2);
+    Assert::same(403, $req('GET', '/groups/sundayschool/export/email')->getStatusCode(), 'teacher cannot export the church-wide email list');
+    $actAs(3);
+    Assert::same(200, $req('GET', '/groups/sundayschool/export/email')->getStatusCode(), 'Office Staff keeps the email export');
+    $actAs(4);
+    SystemConfig::setValue('sAuthorizationMode', 'both');
+    Assert::same(200, $req('GET', '/groups/sundayschool/export/email')->getStatusCode(), 'legacy Manage Groups keeps the email export in Both mode');
+    SystemConfig::setValue('sAuthorizationMode', 'roles-only');
+
+    // Report links on the Sunday School pages follow the Manage Groups gate of their routes.
+    $renderPage = static function (string $path) use ($pages): string {
+        $sessionProvider = $_SESSION['AuthenticationProvider'] ?? null;
+        try {
+            ob_start();
+            $response = $pages->handle((new ServerRequestFactory())->createServerRequest('GET', $path));
+            return $response->getStatusCode() . ' ' . $response->getHeaderLine('Location') . "
+" . (string) $response->getBody() . (string) ob_get_clean();
+        } finally {
+            if (ob_get_level() > 0) {
+                ob_end_clean();
+            }
+            if ($sessionProvider !== null) {
+                $_SESSION['AuthenticationProvider'] = $sessionProvider;
+            }
+        }
+    };
+    $actAs(2);
+    Assert::true($denied($page('GET', '/reports/photo-book')), 'teacher is refused the photo book route');
+    $teacherDashboard = $renderPage('/sundayschool/dashboard');
+    Assert::contains('Quick Actions', $teacherDashboard, 'teacher dashboard renders');
+    Assert::notContains('reports/photo-book', $teacherDashboard, 'teacher dashboard hides Photo Book');
+    Assert::notContains('export/email', $teacherDashboard, 'teacher dashboard hides Email Export');
+    Assert::notContains('href="' . SystemURLs::getRootPath() . '/groups/reports"', $teacherDashboard, 'teacher dashboard hides Group Directory');
+    $teacherClass = $renderPage('/sundayschool/class/' . $ssClassId);
+    Assert::contains('reportClassList', $teacherClass, 'teacher class view renders and keeps Class List');
+    Assert::notContains('reportPhotoBook', $teacherClass, 'teacher class view hides Photo Book');
+    Assert::notContains('action="' . SystemURLs::getRootPath() . '/groups/reports"', $teacherClass, 'teacher class view hides Group Directory');
+    $actAs(3);
+    $officeDashboard = $renderPage('/sundayschool/dashboard');
+    Assert::contains('reports/photo-book', $officeDashboard, 'Office Staff dashboard keeps Photo Book');
+    Assert::contains('export/email', $officeDashboard, 'Office Staff dashboard keeps Email Export');
+    Assert::contains('/groups/reports"', $officeDashboard, 'Office Staff dashboard keeps Group Directory');
+    $officeClass = $renderPage('/sundayschool/class/' . $ssClassId);
+    Assert::contains('reportPhotoBook', $officeClass, 'Office Staff class view keeps Photo Book');
+
+    // A ministry-owned class event: a teacher may save it while the ministry stays the same.
+    $db->exec("INSERT INTO volunteer_ministry_vmin (vmin_Name, vmin_CreatedDate) VALUES ('Children', NOW())");
+    $ministryId = (int) $db->lastInsertId();
+    $actAs(1);
+    $ministryEvent = $req('POST', '/events/', [
+        'Title' => 'Grade 3 Ministry Class',
+        'Type' => $churchEventTypeId,
+        'Start' => '2027-01-03 09:00:00',
+        'End' => '2027-01-03 10:00:00',
+        'PinnedCalendars' => [],
+        'LinkedGroupId' => $ssClassId,
+    ]);
+    Assert::same(200, $ministryEvent->getStatusCode());
+    $ministryEventId = (int) json_decode((string) $ministryEvent->getBody(), true, flags: JSON_THROW_ON_ERROR)['eventId'];
+    $db->exec("UPDATE events_event SET event_ministry_id = $ministryId WHERE event_id = $ministryEventId");
+    $actAs(2);
+    Assert::same(200, $req('POST', '/events/' . $ministryEventId, ['Title' => 'Grade 3 Ministry Class Updated'])->getStatusCode(), 'teacher saves a ministry-owned class event without changing the ministry');
+    Assert::same(200, $req('POST', '/events/' . $ministryEventId, ['Title' => 'Grade 3 Ministry Class Again', 'MinistryId' => $ministryId])->getStatusCode(), 'teacher saves a ministry-owned class event sending the unchanged ministry');
+    Assert::same('Grade 3 Ministry Class Again', (string) $db->query("SELECT event_title FROM events_event WHERE event_id = $ministryEventId")->fetchColumn());
+    Assert::same($ministryId, (int) $db->query("SELECT event_ministry_id FROM events_event WHERE event_id = $ministryEventId")->fetchColumn(), 'the ministry stays on the event');
+    Assert::same(403, $req('POST', '/events/' . $ministryEventId, ['Title' => 'Cleared', 'MinistryId' => 0])->getStatusCode(), 'teacher cannot clear the ministry');
+
+    // Class field lists: a submitted Special value cannot repoint a type 12 field at a shared list.
+    $db->exec("UPDATE group_grp SET grp_hasSpecialProps = 1 WHERE grp_ID = $ssClassId");
+    $db->exec("CREATE TABLE IF NOT EXISTS groupprop_$ssClassId (per_ID mediumint(8) unsigned NOT NULL, c1 mediumint(8) unsigned DEFAULT NULL, c2 varchar(50) DEFAULT NULL, PRIMARY KEY (per_ID)) ENGINE=InnoDB");
+    $db->exec("INSERT INTO list_lst (lst_ID, lst_OptionID, lst_OptionSequence, lst_OptionName) VALUES (9100, 1, 1, 'Bus'), (9100, 2, 2, 'Walk')");
+    $db->exec("INSERT INTO groupprop_master (grp_ID, prop_ID, prop_Field, prop_Name, type_ID, prop_Special) VALUES ($ssClassId, 1, 'c1', 'Travel', 12, 9100), ($ssClassId, 2, 'c2', 'Leader', 9, $ssClassId)");
+    $specialOf = static fn (int $propId): int => (int) $db->query("SELECT prop_Special FROM groupprop_master WHERE grp_ID = $ssClassId AND prop_ID = $propId")->fetchColumn();
+    $page('POST', '/' . $ssClassId . '/properties/form', ['SaveChanges' => '1', '1name' => 'Travel', '1desc' => '', '1special' => '3', '2name' => 'Leader', '2desc' => '', '2special' => (string) $otherGroupId]);
+    Assert::same(9100, $specialOf(1), 'type 12 field keeps its allocated list ID');
+    Assert::same($otherGroupId, $specialOf(2), 'type 9 field still takes the submitted group');
+
+    // Deleting that field after pointing it at the group-type list must not remove the group types.
+    $db->exec("UPDATE groupprop_master SET prop_Special = 3 WHERE grp_ID = $ssClassId AND prop_ID = 1");
+    $groupTypes = (int) $db->query('SELECT COUNT(*) FROM list_lst WHERE lst_ID = 3')->fetchColumn();
+    $del = $req('DELETE', '/groups/' . $ssClassId . '/formprops/1', ['field' => 'c1']);
+    Assert::same(200, $del->getStatusCode(), 'teacher deletes a class field');
+    Assert::same($groupTypes, (int) $db->query('SELECT COUNT(*) FROM list_lst WHERE lst_ID = 3')->fetchColumn(), 'group types survive the class field delete');
+
 } finally {
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");
 }

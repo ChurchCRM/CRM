@@ -1093,7 +1093,9 @@ function updateEvent(Request $request, Response $response, array $args): Respons
 
     $currentUser = AuthenticationManager::getCurrentUser();
     $resolvedType = (int) $Event->getType() > 0 ? EventTypeQuery::create()->findPk((int) $Event->getType()) : null;
-    $ssWriteAllowed = $ministryId === null
+    // A ministry-owned class event stays editable by a teacher while its ministry is unchanged;
+    // resolveEventMinistryId() above already refuses any change to the ministry.
+    $ssWriteAllowed = ($ministryId === null || $ministryId === $currentMinistryId)
         && $currentUser->canManageSundaySchoolEvents()
         && isSundaySchoolEventPayload($input, $resolvedType, $currentGroupIds);
     if (!eventWriteAllowed($currentUser, $ministryId) && !$ssWriteAllowed) {

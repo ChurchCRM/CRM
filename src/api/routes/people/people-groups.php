@@ -26,6 +26,7 @@ use ChurchCRM\Slim\Middleware\Api\PersonMiddleware;
 use ChurchCRM\Slim\Middleware\InputSanitizationMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\EmailRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware;
+use ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Setting\SundaySchoolEnabledMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\CsvExporter;
@@ -744,7 +745,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
         $response->getBody()->write($exporter->getContent());
 
         return $response;
-    })->add(ManageGroupOrSundaySchoolRoleAuthMiddleware::class);
+    })->add(ManageGroupRoleAuthMiddleware::class);
 
     /**
      * @OA\Get(
