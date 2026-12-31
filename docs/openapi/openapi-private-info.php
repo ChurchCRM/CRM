@@ -146,4 +146,94 @@
  *         @OA\Property(property="Country", type="string")
  *     )
  * )
+ *
+ * @OA\Schema(
+ *     schema="Group",
+ *     type="object",
+ *     description="A group record as returned by Group::toArray(). List endpoints (GET /groups/) also include computed fields (groupType, viewUri, memberCount, roles, ministryId, ministryName).",
+ *     @OA\Property(property="Id", type="integer", example=3),
+ *     @OA\Property(property="Type", type="integer", description="Group type option ID from list_lst (lst_ID = 3)"),
+ *     @OA\Property(property="RoleListId", type="integer", description="Role list ID (lst_ID)"),
+ *     @OA\Property(property="DefaultRole", type="integer", description="Default role option ID"),
+ *     @OA\Property(property="Name", type="string", example="Youth Group"),
+ *     @OA\Property(property="Description", type="string", nullable=true),
+ *     @OA\Property(property="HasSpecialProps", type="boolean", nullable=true),
+ *     @OA\Property(property="Active", type="boolean"),
+ *     @OA\Property(property="IncludeInEmailExport", type="boolean"),
+ *     @OA\Property(property="MinistryId", type="integer", nullable=true, description="Owning volunteer ministry ID (NULL for ordinary groups)"),
+ *     @OA\Property(property="groupType", type="string", nullable=true, description="Resolved group type name (included on list responses)"),
+ *     @OA\Property(property="viewUri", type="string", nullable=true, description="Application URL for the group (included on list responses)"),
+ *     @OA\Property(property="memberCount", type="integer", nullable=true, description="Number of members (included on list responses)"),
+ *     @OA\Property(property="roles", type="array", nullable=true, @OA\Items(type="string"), description="Role names for the group (included on list responses)"),
+ *     @OA\Property(property="ministryId", type="integer", nullable=true, description="Owning volunteer ministry ID (included on list responses)"),
+ *     @OA\Property(property="ministryName", type="string", nullable=true, description="Owning volunteer ministry name (included on list responses)")
+ * )
+ *
+ * @OA\Schema(
+ *     schema="Event",
+ *     type="object",
+ *     description="A calendar event record as returned by Event::toArray()/toJSON().",
+ *     @OA\Property(property="Id", type="integer", example=1),
+ *     @OA\Property(property="Type", type="integer", nullable=true, description="Event type ID"),
+ *     @OA\Property(property="Title", type="string", example="Sunday Service"),
+ *     @OA\Property(property="Desc", type="string", nullable=true),
+ *     @OA\Property(property="Text", type="string", nullable=true),
+ *     @OA\Property(property="Start", type="string", format="date-time"),
+ *     @OA\Property(property="End", type="string", format="date-time"),
+ *     @OA\Property(property="InActive", type="integer", description="0 = active, 1 = inactive"),
+ *     @OA\Property(property="LocationId", type="integer", nullable=true, description="Place from /api/locations, or 0 for none"),
+ *     @OA\Property(property="Room", type="string", nullable=true, description="Room inside the place"),
+ *     @OA\Property(property="PrimaryContactPersonId", type="integer", nullable=true),
+ *     @OA\Property(property="SecondaryContactPersonId", type="integer", nullable=true),
+ *     @OA\Property(property="MinistryId", type="integer", nullable=true, description="Owning volunteer ministry, or null"),
+ *     @OA\Property(property="URL", type="string", nullable=true, description="Event link, such as a livestream"),
+ *     @OA\Property(property="PlaceName", type="string", nullable=true, description="Place name, or empty (included on single-event GET)"),
+ *     @OA\Property(property="PlaceLabel", type="string", nullable=true, description="Place name and room, or empty (included on single-event GET)"),
+ *     @OA\Property(property="MinistryName", type="string", nullable=true, description="Owning volunteer ministry name, or null (included on single-event GET)"),
+ *     @OA\Property(property="LinkedGroupId", type="integer", nullable=true, description="First linked group ID, or 0 (included on single-event GET)"),
+ *     @OA\Property(
+ *         property="Groups",
+ *         type="array",
+ *         nullable=true,
+ *         description="Linked groups (included on list GET /events)",
+ *         @OA\Items(
+ *             type="object",
+ *             @OA\Property(property="Id", type="integer"),
+ *             @OA\Property(property="Name", type="string")
+ *         )
+ *     )
+ * )
+ *
+ * @OA\Schema(
+ *     schema="Deposit",
+ *     type="object",
+ *     description="A finance deposit record as returned by Deposit::toArray().",
+ *     @OA\Property(property="Id", type="integer", example=1),
+ *     @OA\Property(property="Date", type="string", format="date", nullable=true),
+ *     @OA\Property(property="Comment", type="string", nullable=true),
+ *     @OA\Property(property="Enteredby", type="integer", nullable=true, description="Person ID of the user who created the deposit"),
+ *     @OA\Property(property="Closed", type="boolean"),
+ *     @OA\Property(property="Type", type="string", enum={"Bank","CreditCard","BankDraft"}, example="Bank")
+ * )
+ *
+ * @OA\Schema(
+ *     schema="Payment",
+ *     type="object",
+ *     description="A pledge or payment row as returned by FinancialService::getPayments() and DepositService::getDepositItemsByType().",
+ *     @OA\Property(property="FormattedFY", type="string", example="2026/2027"),
+ *     @OA\Property(property="GroupKey", type="string"),
+ *     @OA\Property(property="Amount", type="number", format="float", example=100.00),
+ *     @OA\Property(property="Amount_formatted", type="string", example="$100.00"),
+ *     @OA\Property(property="Nondeductible", type="number", format="float", example=0.00),
+ *     @OA\Property(property="Nondeductible_formatted", type="string", example="$0.00"),
+ *     @OA\Property(property="Schedule", type="string", nullable=true, enum={"Weekly","Monthly","Quarterly","Once","Other"}),
+ *     @OA\Property(property="Method", type="string", nullable=true, enum={"CREDITCARD","CHECK","CASH","BANKDRAFT","TRANSFER","NONCASH"}),
+ *     @OA\Property(property="TransferReference", type="string", nullable=true),
+ *     @OA\Property(property="Comment", type="string", nullable=true),
+ *     @OA\Property(property="PledgeOrPayment", type="string", enum={"Pledge","Payment"}),
+ *     @OA\Property(property="Date", type="string", format="date", nullable=true),
+ *     @OA\Property(property="DateLastEdited", type="string", format="date"),
+ *     @OA\Property(property="EditedBy", type="string"),
+ *     @OA\Property(property="Fund", type="string")
+ * )
  */

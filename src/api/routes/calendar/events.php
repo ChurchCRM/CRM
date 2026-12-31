@@ -100,21 +100,7 @@ $app->group('/events', function (RouteCollectorProxy $group): void {
  *         description="List of events",
  *         @OA\JsonContent(
  *             type="object",
- *             @OA\Property(property="Events", type="array",
- *                 @OA\Items(type="object",
- *                     @OA\Property(property="Id", type="integer", example=1),
- *                     @OA\Property(property="Title", type="string", example="Sunday Service"),
- *                     @OA\Property(property="Desc", type="string", nullable=true),
- *                     @OA\Property(property="Start", type="string", format="date-time"),
- *                     @OA\Property(property="End", type="string", format="date-time"),
- *                     @OA\Property(property="Groups", type="array",
- *                         @OA\Items(type="object",
- *                             @OA\Property(property="Id", type="integer"),
- *                             @OA\Property(property="Name", type="string")
- *                         )
- *                     )
- *                 )
- *             )
+ *             @OA\Property(property="Events", type="array", @OA\Items(ref="#/components/schemas/Event"))
  *         )
  *     ),
  *     @OA\Response(response=401, description="Unauthorized"),
@@ -211,19 +197,7 @@ function getEventPlaces(Request $request, Response $response, array $args): Resp
  *     tags={"Calendar"},
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer", example=1)),
- *     @OA\Response(response=200, description="Event object", @OA\JsonContent(type="object",
- *         @OA\Property(property="Id", type="integer"),
- *         @OA\Property(property="Title", type="string"),
- *         @OA\Property(property="Start", type="string", format="date-time"),
- *         @OA\Property(property="End", type="string", format="date-time"),
- *         @OA\Property(property="LocationId", type="integer", description="Place from /api/locations, or 0 for none"),
- *         @OA\Property(property="Room", type="string", nullable=true, description="Room inside the place"),
- *         @OA\Property(property="URL", type="string", nullable=true, description="The event's link, such as a livestream"),
- *         @OA\Property(property="PlaceName", type="string", description="Place name, or empty"),
- *         @OA\Property(property="PlaceLabel", type="string", description="Place name and room, or empty"),
- *         @OA\Property(property="MinistryId", type="integer", nullable=true, description="Owning volunteer ministry (Volunteer v2), or null"),
- *         @OA\Property(property="MinistryName", type="string", nullable=true, description="Name of the owning volunteer ministry, or null")
- *     )),
+ *     @OA\Response(response=200, description="Event object", @OA\JsonContent(ref="#/components/schemas/Event")),
  *     @OA\Response(response=401, description="Unauthorized"),
  *     @OA\Response(response=404, description="Event not found")
  * )
