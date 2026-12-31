@@ -456,7 +456,7 @@ class Bootstrapper
 
     public static function churchLocale(): string
     {
-        return (string) SystemConfig::getValue('sLanguage') ?: 'en_US';
+        return (string) SystemConfig::getValue('sLanguage') ?: LocaleService::DEFAULT_LOCALE;
     }
 
     /** Builds text that belongs to the church, such as a PDF or an office email, in its language. */
@@ -487,7 +487,7 @@ class Bootstrapper
             $localeInfo->activate();
 
             // Get numeric and monetary locale settings
-            $aLocaleInfo = $localeInfo->getLocaleInfo();
+            $aLocaleInfo = localeconv();
 
             // This is needed to avoid some bugs in various libraries like fpdf
             // http://www.velanhotels.com/fpdf/FAQ.htm#6
