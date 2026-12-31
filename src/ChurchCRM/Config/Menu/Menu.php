@@ -46,7 +46,7 @@ class Menu
         $menus = [
             'Dashboard'    => new MenuItem(gettext('Dashboard'), DashboardLandingService::ENTRY_PATH, true, 'fa-gauge'),
             'Calendar'     => self::getCalendarMenu($canViewEvents),
-            'People'       => self::getPeopleMenu($isAdmin, $currentUser->isAddRecordsEnabled(), $currentUser->canExportPeople()),
+            'People'       => self::getPeopleMenu($isAdmin, $currentUser->isAddRecordsEnabled(), $currentUser->canExportPeople(), $currentUser->canManagePeopleSettings()),
             'Groups'       => self::getGroupMenu($isAdmin, $isManageGroups, $currentUser->canManageGroupRoles()),
             'SundaySchool' => self::getSundaySchoolMenu($isManageGroups),
             'Communication' => self::getCommunicationMenu($currentUser->isEmailEnabled(), $isAdmin, $currentUser->canReadCommunicationLog()),
@@ -105,7 +105,7 @@ class Menu
         return $calendarMenu;
     }
 
-    private static function getPeopleMenu(bool $isAdmin, bool $isAddRecordsEnabled, bool $canExportPeople): MenuItem
+    private static function getPeopleMenu(bool $isAdmin, bool $isAddRecordsEnabled, bool $canExportPeople, bool $canManagePeopleSettings): MenuItem
     {
         $peopleMenu = new MenuItem(gettext('People'), '', true, 'fa-people-group');
         $peopleMenu->addSubMenu(new MenuItem(gettext('Dashboard'), 'people/dashboard', true, 'fa-gauge'));
@@ -125,16 +125,17 @@ class Menu
             $peopleMenu->addSubMenu(new MenuItem(gettext('CSV Export'), 'admin/export/csv', true, 'fa-file-export'));
         }
 
-        if ($isAdmin) {
+        // People Settings and its lists open to people.settings.manage (#14933); the Member Portal and Grades stay with administrators.
+        if ($isAdmin || $canManagePeopleSettings) {
             $adminMenu = new MenuItem(gettext('Admin'), '', true, 'fa-screwdriver-wrench');
-            $adminMenu->addSubMenu(new MenuItem(gettext('People Settings'), 'admin/people', $isAdmin, 'fa-sliders'));
+            $adminMenu->addSubMenu(new MenuItem(gettext('People Settings'), 'admin/people', true, 'fa-sliders'));
             $adminMenu->addSubMenu(new MenuItem(gettext('Member Portal'), 'admin/member-portal', $isAdmin, 'fa-house-user'));
-            $adminMenu->addSubMenu(new MenuItem(gettext('Family Roles'), 'admin/system/options?mode=famroles', $isAdmin, 'fa-people-roof'));
-            $adminMenu->addSubMenu(new MenuItem(gettext('Family Properties'), 'people/properties/f', $isAdmin, 'fa-people-roof'));
-            $adminMenu->addSubMenu(new MenuItem(gettext('Family Custom Fields'), 'admin/people/family-custom-fields', $isAdmin, 'fa-sliders'));
-            $adminMenu->addSubMenu(new MenuItem(gettext('Person Classifications'), 'admin/system/options?mode=classes', $isAdmin, 'fa-tags'));
-            $adminMenu->addSubMenu(new MenuItem(gettext('Person Properties'), 'people/properties/p', $isAdmin, 'fa-person-half-dress'));
-            $adminMenu->addSubMenu(new MenuItem(gettext('Person Custom Fields'), 'admin/people/custom-fields', $isAdmin, 'fa-sliders'));
+            $adminMenu->addSubMenu(new MenuItem(gettext('Family Roles'), 'admin/system/options?mode=famroles', true, 'fa-people-roof'));
+            $adminMenu->addSubMenu(new MenuItem(gettext('Family Properties'), 'people/properties/f', true, 'fa-people-roof'));
+            $adminMenu->addSubMenu(new MenuItem(gettext('Family Custom Fields'), 'admin/people/family-custom-fields', true, 'fa-sliders'));
+            $adminMenu->addSubMenu(new MenuItem(gettext('Person Classifications'), 'admin/system/options?mode=classes', true, 'fa-tags'));
+            $adminMenu->addSubMenu(new MenuItem(gettext('Person Properties'), 'people/properties/p', true, 'fa-person-half-dress'));
+            $adminMenu->addSubMenu(new MenuItem(gettext('Person Custom Fields'), 'admin/people/custom-fields', true, 'fa-sliders'));
             $adminMenu->addSubMenu(new MenuItem(gettext('Grades'), 'admin/system/options?mode=grades', $isAdmin, 'fa-graduation-cap'));
 
             $peopleMenu->addSubMenu($adminMenu);

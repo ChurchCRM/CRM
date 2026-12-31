@@ -112,6 +112,12 @@ class User extends BaseUser
         return $this->can('groups.roles.manage');
     }
 
+    /** People Settings and the people lists it links to (#14933). */
+    public function canManagePeopleSettings(): bool
+    {
+        return $this->can('people.settings.manage');
+    }
+
     public function canRecordRegisterEntries(): bool
     {
         return $this->can('people.register.update');

@@ -1,5 +1,7 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Authorization\PeopleSettingsAccess;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Property;
 use ChurchCRM\model\ChurchCRM\PropertyQuery;
@@ -49,6 +51,13 @@ function adminPropertyEditor(Request $request, Response $response, array $args):
     $recordType = array_search($class, PROPERTY_EDITOR_CLASSES, true);
     if ($recordType === false) {
         throw new HttpNotFoundException($request, gettext('Property not found'));
+    }
+    // people.settings.manage opens person and family properties only (#14933); group properties stay with administrators.
+    if ($class === PropertyService::CLASS_GROUP && !AuthenticationManager::getCurrentUser()->isAdmin()) {
+        return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/v2/access-denied?role=Admin');
+    }
+    if (!PeopleSettingsAccess::canManage(AuthenticationManager::getCurrentUser())) {
+        return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/v2/access-denied?role=' . PeopleSettingsAccess::PERMISSION);
     }
 
     $propertyTypeId = (int) $property->getProPrtId();

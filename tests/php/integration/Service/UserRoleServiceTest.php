@@ -224,6 +224,13 @@ try {
         Assert::contains('groups.roles.manage', $keys([$role]), $role);
     }
     Assert::false(in_array('groups.roles.manage', $keys(['groups.manage']), true), 'Groups: Manage keeps exactly what it had');
+    // #14933: People Settings is its own access area, given to the office, the pastor and administrators.
+    foreach (['office-staff', 'pastor', 'administrator', 'legacy-administrator', 'people.settings'] as $role) {
+        Assert::contains('people.settings.manage', $keys([$role]), $role);
+    }
+    foreach (['people.edit', 'people.add', 'groups.manage', 'finance.settings'] as $role) {
+        Assert::false(in_array('people.settings.manage', $keys([$role]), true), $role);
+    }
     Assert::false(in_array('notes.private.read', $keys(['notes']), true));
 
     // A role the church defines: what it grants follows its areas, whatever the editor holds.

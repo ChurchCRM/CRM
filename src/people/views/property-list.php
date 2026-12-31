@@ -30,15 +30,19 @@ require_once __DIR__ . '/../../Include/Header.php';
                     <a href="<?= $sRootPath ?>/people/properties/f" class="btn btn-outline-secondary <?= $sType === 'f' ? 'active' : '' ?>">
                         <i class="fa-solid fa-people-roof me-1"></i><?= gettext('Family') ?>
                     </a>
+                    <?php if ($isAdmin): ?>
                     <a href="<?= $sRootPath ?>/people/properties/g" class="btn btn-outline-secondary <?= $sType === 'g' ? 'active' : '' ?>">
                         <i class="fa-solid fa-user-group me-1"></i><?= gettext('Group') ?>
                     </a>
+                    <?php endif; ?>
                 </div>
             </div>
             <div class="card-options d-flex flex-wrap gap-2">
+                <?php if ($isAdmin): ?>
                 <a href="<?= $sRootPath ?>/people/properties/types/<?= $sType ?>" class="btn btn-sm btn-outline-secondary">
                     <i class="fa-solid fa-tags me-1"></i><?= gettext('Manage') ?> <?= InputUtils::escapeHTML($sTypeName) ?> <?= gettext('Property Types') ?>
                 </a>
+                <?php endif; ?>
                 <?php if (count($propertyTypes) > 0): ?>
                 <button type="button" id="add-many-properties" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#add-many-properties-modal">
                     <i class="fa-solid fa-list me-1"></i><?= gettext('Add Many') ?>

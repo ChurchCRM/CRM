@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Authorization\PeopleSettingsAccess;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\DashboardLandingService;
 use ChurchCRM\Service\PropertyService;
@@ -9,29 +10,40 @@ use ChurchCRM\model\ChurchCRM\PropertyTypeQuery;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\AdminRoleAuthMiddleware;
+use ChurchCRM\Slim\Middleware\Request\Auth\PeopleSettingsRoleAuthMiddleware;
+use ChurchCRM\Utils\RedirectUtils;
 use ChurchCRM\Slim\SlimUtils;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Routing\RouteCollectorProxy;
 use Slim\Views\PhpRenderer;
 
-// Property lists (assignment list + type admin list)
+// Property lists (assignment list + type admin list). Person and family property lists open to
+// people.settings.manage (#14933); group properties and property types stay with administrators.
 $app->group('/properties', function (RouteCollectorProxy $group): void {
-    $group->get('/types', 'listPropertyTypes');
-    $group->get('/types/{class:[pfg]}', 'listPropertyTypes');
-    $group->get('/{type:[pfg]}', 'listProperties');
+    $group->get('/types', 'listPropertyTypes')->add(AdminRoleAuthMiddleware::class);
+    $group->get('/types/{class:[pfg]}', 'listPropertyTypes')->add(AdminRoleAuthMiddleware::class);
+    $group->get('/{type:[pf]}', 'listProperties')->add(PeopleSettingsRoleAuthMiddleware::class);
+    $group->get('/{type:g}', 'listProperties')->add(AdminRoleAuthMiddleware::class);
     // Delete action as API
-    $group->delete('/types/{id:[0-9]+}', 'deletePropertyType')->add(new CSRFMiddleware('property_type_delete'));
-})->add(AdminRoleAuthMiddleware::class);
+    $group->delete('/types/{id:[0-9]+}', 'deletePropertyType')
+        ->add(new CSRFMiddleware('property_type_delete'))
+        ->add(AdminRoleAuthMiddleware::class);
+});
 
 /**
  * @param array<string, mixed> $args
  */
 function listProperties(Request $request, Response $response, array $args): Response
 {
-    AuthenticationManager::redirectHomeIfNotAdmin();
-
     $sType = $args['type'] ?? 'p';
+    $currentUser = AuthenticationManager::getCurrentUser();
+    if ($sType === 'g') {
+        AuthenticationManager::redirectHomeIfNotAdmin();
+    } elseif (!PeopleSettingsAccess::canManage($currentUser)) {
+        RedirectUtils::securityRedirect(PeopleSettingsAccess::PERMISSION);
+    }
+
     switch ($sType) {
         case 'p':
             $sTypeName = gettext('Person');
@@ -93,6 +105,7 @@ function listProperties(Request $request, Response $response, array $args): Resp
     $pageArgs = [
         'sRootPath' => SystemURLs::getRootPath(),
         'sType' => $sType,
+        'isAdmin' => $currentUser->isAdmin(),
         'sTypeName' => $sTypeName,
         'sRecordType' => $sRecordType,
         'sTypeIcon' => $sTypeIcon,

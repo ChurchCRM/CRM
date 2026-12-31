@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Authorization\PeopleSettingsAccess;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOption;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
@@ -19,16 +20,22 @@ use Slim\Routing\RouteCollectorProxy;
 
 /**
  * The option list writes serve every list, and administrators keep all of them. A login that is
- * not an administrator reaches them only with groups.roles.manage, and only for a group's role list.
+ * not an administrator reaches a group's role list with groups.roles.manage, and the people lists
+ * (classifications, family roles, person and family custom drop-downs) with people.settings.manage.
  */
 $requireOptionListWrite = function (Request $request, int $listId): void {
     $user = AuthenticationManager::getCurrentUser();
     if ($user->isAdmin()) {
         return;
     }
-    if (!$user->canManageGroupRoles() || GroupQuery::create()->findOneByRoleListId($listId) === null) {
-        throw new HttpForbiddenException($request, gettext('Access Denied'));
+    if ($user->canManageGroupRoles() && GroupQuery::create()->findOneByRoleListId($listId) !== null) {
+        return;
     }
+    if ($user->canManagePeopleSettings() && PeopleSettingsAccess::isPeopleList($listId)) {
+        return;
+    }
+
+    throw new HttpForbiddenException($request, gettext('Access Denied'));
 };
 
 /** The Teacher role of a linked Sunday School class is managed by its volunteer team (D23). */
@@ -317,9 +324,11 @@ $app->group('/api/options', function (RouteCollectorProxy $group) use ($requireO
 
     // Toggle a classification in/out of a comma-separated ID setting (classifications list only — listId 1)
     $toggleClassificationFlag = fn (string $toggleMethod, string $responseKey, string $wrongListMessage): \Closure =>
-        function (Request $request, Response $response, array $args) use ($toggleMethod, $responseKey, $wrongListMessage): Response {
+        function (Request $request, Response $response, array $args) use ($toggleMethod, $responseKey, $wrongListMessage, $requireOptionListWrite): Response {
             $listId = (int) $args['listId'];
             $optionId = (int) $args['optionId'];
+
+            $requireOptionListWrite($request, $listId);
 
             if ($listId !== 1) {
                 throw new HttpBadRequestException($request, $wrongListMessage);

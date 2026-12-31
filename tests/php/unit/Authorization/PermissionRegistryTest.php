@@ -57,6 +57,7 @@ $catalog = [
     ['communication.log.read', null, 'sensitive'],
     ['notes.private.read', null, 'sensitive'],
     ['groups.roles.manage', null, 'ordinary'],
+    ['people.settings.manage', null, 'ordinary'],
     ['people.register.update', null, 'ordinary'],
     ['people.register.read', null, 'sensitive'],
 ];
@@ -134,6 +135,12 @@ Assert::same(
 Assert::contains('finance.settings.manage', $held('finance-manager'));
 Assert::notContains('finance.settings.manage', $held('finance'));
 Assert::contains('export.people', $held('office-staff'));
+// #14933: the office changes People Settings without full admin; nothing else gains it.
+Assert::contains('people.settings.manage', $held('office-staff'));
+Assert::contains('people.settings.manage', $held('administrator'));
+Assert::same(['people.settings.manage'], $held('people.settings'));
+Assert::notContains('people.settings.manage', $held('people.edit'));
+Assert::notContains('people.settings.manage', $held('finance-manager'));
 Assert::contains('export.people', $held('pastor'));
 Assert::notContains('notes.read', $held('office-staff'));
 Assert::same(['notes.read'], $held('notes.view'));
