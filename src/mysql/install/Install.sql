@@ -743,6 +743,7 @@ CREATE TABLE `property_pro` (
   `pro_Name` varchar(200) NOT NULL default '0',
   `pro_Description` text NOT NULL,
   `pro_Prompt` varchar(255) default NULL,
+  `pro_Active` tinyint(1) NOT NULL DEFAULT 1,
   PRIMARY KEY  (`pro_ID`),
   KEY `property_type_idx` (`pro_prt_ID`)
 ) ENGINE=InnoDB CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci  AUTO_INCREMENT=11 ;

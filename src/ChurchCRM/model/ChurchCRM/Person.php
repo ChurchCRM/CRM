@@ -1038,8 +1038,6 @@ class Person extends BasePerson implements PhotoInterface
           ->find();
     }
 
-    //  return array of person properties
-    // created for the person-list.php datatable
     /**
      * @return string[]
      */
@@ -1047,8 +1045,8 @@ class Person extends BasePerson implements PhotoInterface
     {
         $personProperties = PropertyQuery::create()
           ->filterByProClass('p')
-          ->leftJoinRecordProperty()
-          ->where('r2p_record_ID=' . $this->getId())
+          ->filterByProActive(true)
+          ->useRecordPropertyQuery()->filterByRecordId($this->getId())->endUse()
           ->find();
 
         $PropertiesList = [];
