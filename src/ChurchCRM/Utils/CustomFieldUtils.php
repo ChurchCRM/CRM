@@ -370,7 +370,7 @@ class CustomFieldUtils
                 $data = trim((string) $data);
                 if ($data !== '') {
                     // Whole numbers only; the locale's thousands separator may only sit between groups of three digits.
-                    $separator = self::normalizeLocaleSeparator((string) ($aLocaleInfo['thousands_sep'] ?? ''));
+                    $separator = (string) ($aLocaleInfo['thousands_sep'] ?? '');
                     $grouped = $separator !== '' ? '|\d{1,3}(?:' . preg_quote($separator, '/') . '\d{3})+' : '';
                     $digits = $separator !== '' ? str_replace($separator, '', $data) : $data;
                     if (!preg_match('/^-?(?:\d+' . $grouped . ')$/u', $data)) {
@@ -388,12 +388,7 @@ class CustomFieldUtils
             case 10:
                 $data = trim((string) $data);
                 if ($data !== '') {
-                    $amount = self::parseMoney(
-                        $data,
-                        self::normalizeLocaleSeparator((string) ($aLocaleInfo['mon_thousands_sep'] ?? '')),
-                        self::normalizeLocaleSeparator((string) ($aLocaleInfo['mon_decimal_point'] ?? '.')),
-                        $aLocaleInfo['mon_grouping'] ?? []
-                    );
+                    $amount = self::parseMoney($data, $aLocaleInfo['mon_thousands_sep'] ?? '', $aLocaleInfo['mon_decimal_point'] ?? '.', $aLocaleInfo['mon_grouping'] ?? []);
                     if ($amount === null) {
                         $aErrors[$col_Name] = gettext('Invalid Number');
                         $bErrorFlag = true;
@@ -468,34 +463,10 @@ class CustomFieldUtils
             'currencyThousandsSeparator' => (string) SystemConfig::getValue('sThousandsSeparator'),
             'currencyDecimalSeparator' => (string) SystemConfig::getValue('sDecimalSeparator'),
             // Save parses money with localeconv (parseMoney()), not the currency display separators.
-            'thousandsSeparator' => self::normalizeLocaleSeparator((string) ($moneyLocale['mon_thousands_sep'] ?? '')),
-            'decimalPoint' => self::normalizeLocaleSeparator((string) ($moneyLocale['mon_decimal_point'] ?? '.')),
+            'thousandsSeparator' => (string) ($moneyLocale['mon_thousands_sep'] ?? ''),
+            'decimalPoint' => (string) ($moneyLocale['mon_decimal_point'] ?? '.'),
             'moneyGrouping' => $moneyLocale['mon_grouping'] ?? [],
         ];
-    }
-
-    /**
-     * Normalize a localeconv() separator to UTF-8.
-     *
-     * Hosts that only install an ISO-8859-1 locale return raw single bytes such
-     * as 0xA0 (non-breaking space), which causes json_encode() with
-     * JSON_THROW_ON_ERROR and UTF-8 regexes to fail.
-     */
-    private static function normalizeLocaleSeparator(string $value): string
-    {
-        if ($value === '' || preg_match('//u', $value) === 1) {
-            return $value;
-        }
-
-        if (function_exists('mb_convert_encoding')) {
-            return mb_convert_encoding($value, 'UTF-8', 'ISO-8859-1');
-        }
-
-        return preg_replace_callback(
-            '/[\x80-\xFF]/',
-            static fn (array $m): string => chr(0xC0 | (ord($m[0]) >> 6)) . chr(0x80 | (ord($m[0]) & 0x3F)),
-            $value
-        ) ?? $value;
     }
 
     /**
