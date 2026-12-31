@@ -32,6 +32,7 @@ use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Volunteer\VolunteerException;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 use Psr\Log\LoggerInterface;
 
@@ -155,31 +156,66 @@ class VolunteerAssignmentService
      * The occurrence's day or time changed: each live volunteer is asked again. The answer
      * goes back to "Needs an answer" and the assignment message is queued with the new
      * day and time.
+     *
+     * The live rows are locked and re-read before they are written (#14865), the way
+     * respond() does: a coordinator who cancels an assignment while the event moves
+     * either waits for this transaction or is seen by it, and the cancellation is never
+     * overwritten with a stale "pending". Event::save() calls this inside its own
+     * transaction; Propel nests transactions by count, without savepoints, so the
+     * re-ask commits or rolls back with the event save.
      */
-    public function reaskForChangedOccurrence(VolunteerOccurrence $occurrence): int
+    public function reaskForChangedOccurrence(VolunteerOccurrence $occurrence, ?ConnectionInterface $con = null): int
     {
-        $assignments = VolunteerAssignmentQuery::create()
-            ->filterByOccurrenceId((int) $occurrence->getId())
-            ->filterByStatus(self::LIVE_STATUSES, Criteria::IN)
-            ->find();
+        $connection = $con ?? Propel::getWriteConnection(VolunteerAssignmentTableMap::DATABASE_NAME);
+        $connection->beginTransaction();
 
-        foreach ($assignments as $assignment) {
-            if ($assignment->getStatus() !== VolunteerAssignment::STATUS_PENDING) {
-                $assignment->setStatus(VolunteerAssignment::STATUS_PENDING);
-                $assignment->setRespondedDate(null);
-                $assignment->save();
+        try {
+            // Plain rows, not objects: a pooled object would keep the status it was
+            // loaded with, while the locking read returns the committed one.
+            $locked = VolunteerAssignmentQuery::create()
+                ->filterByOccurrenceId((int) $occurrence->getId())
+                ->filterByStatus(self::LIVE_STATUSES, Criteria::IN)
+                ->select(['Id', 'Status'])
+                ->lockForUpdate()
+                ->find($connection);
+
+            $asked = 0;
+            foreach ($locked as $row) {
+                $assignment = VolunteerAssignmentQuery::create()->findPk((int) $row['Id'], $connection);
+                if ($assignment === null) {
+                    continue;
+                }
+                if ($assignment->getStatus() !== $row['Status']) {
+                    $assignment->reload(false, $connection);
+                }
+                if (!in_array($assignment->getStatus(), self::LIVE_STATUSES, true)) {
+                    continue;
+                }
+
+                if ($assignment->getStatus() !== VolunteerAssignment::STATUS_PENDING) {
+                    $assignment->setStatus(VolunteerAssignment::STATUS_PENDING);
+                    $assignment->setRespondedDate(null);
+                    $assignment->save($connection);
+                }
+                $this->notifications->requeueForMovedOccurrence($assignment);
+                $asked++;
             }
-            $this->notifications->requeueForMovedOccurrence($assignment);
+
+            $connection->commit();
+        } catch (\Throwable $e) {
+            $connection->rollBack();
+
+            throw $e;
         }
 
-        if (count($assignments) > 0) {
+        if ($asked > 0) {
             $this->logger->info('Volunteers asked again after an occurrence moved', [
                 'occurrenceId' => $occurrence->getId(),
-                'count' => count($assignments),
+                'count' => $asked,
             ]);
         }
 
-        return count($assignments);
+        return $asked;
     }
 
     // ── Assign ─────────────────────────────────────────────────────────────
