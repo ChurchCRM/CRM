@@ -110,11 +110,23 @@ describe("Event check-in attendance demographics (#5619)", () => {
             cy.get('#rosterDemographics [data-demographic="unassigned"]').should("contain.text", "Unassigned: 0");
         });
 
-        // Check in all 5 via API and verify roster payload + UI
+        // Check in Boy via the roster UI and verify live badge update before reload
         cy.then(() => {
-            Object.values(memberIds).forEach((pid) => {
-                api("POST", `/api/events/${eventId}/checkin`, { personId: pid });
-            });
+            cy.intercept("POST", `**/api/events/${eventId}/checkin`).as("checkin");
+            cy.intercept("POST", `**/api/events/${eventId}/checkout`).as("checkout");
+            cy.get(`.roster-action-btn[data-action="checkin"][data-person-id="${memberIds.Boy}"]`).click();
+            cy.wait("@checkin");
+            cy.get('#rosterDemographics [data-demographic="boys"]').should("contain.text", "Boys: 1");
+            cy.get('#rosterDemographics [data-demographic="men"]').should("contain.text", "Men: 0");
+        });
+
+        // Check in the remaining 4 via API and verify roster payload + persisted UI
+        cy.then(() => {
+            Object.entries(memberIds)
+                .filter(([first]) => first !== "Boy")
+                .forEach(([, pid]) => {
+                    api("POST", `/api/events/${eventId}/checkin`, { personId: pid });
+                });
             api("GET", `/api/events/${eventId}/roster`).then(({ body }) => {
                 expect(body.stats.demographics).to.deep.eq({
                     men: 1,
@@ -133,9 +145,12 @@ describe("Event check-in attendance demographics (#5619)", () => {
             cy.get('#rosterDemographics [data-demographic="unassigned"]').should("contain.text", "Unassigned: 1");
         });
 
-        // Check out one member (Boy) and verify bucket decrements
+        // Check out Boy via the roster UI, verify live badge decrement before reload, then verify persistence
         cy.then(() => {
-            api("POST", `/api/events/${eventId}/checkout`, { personId: memberIds.Boy });
+            cy.get(`.roster-action-btn[data-action="checkout"][data-person-id="${memberIds.Boy}"]`).click();
+            cy.wait("@checkout");
+            cy.get('#rosterDemographics [data-demographic="boys"]').should("contain.text", "Boys: 0");
+            cy.get('#rosterDemographics [data-demographic="men"]').should("contain.text", "Men: 1");
             cy.visit(`/event/checkin/${eventId}`);
             cy.wait("@roster");
             cy.get('#rosterDemographics [data-demographic="boys"]').should("contain.text", "Boys: 0");
