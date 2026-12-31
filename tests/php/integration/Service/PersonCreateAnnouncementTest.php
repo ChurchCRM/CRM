@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use ChurchCRM\Bootstrapper;
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\UserQuery;
@@ -55,8 +56,8 @@ try {
     $admin->exec("DROP TABLE `$name`.person_custom");
     $announced = [];
     $people = PersonQuery::create()->count();
-    Assert::exception(static fn () => (new PersonCreateService())->create($single, $staff), Throwable::class);
-    Assert::exception(static fn () => (new FamilyCreateService())->create($family, $staff), Throwable::class);
+    Assert::exception(static fn (): Person => (new PersonCreateService())->create($single, $staff), Throwable::class);
+    Assert::exception(static fn (): Family => (new FamilyCreateService())->create($family, $staff), Throwable::class);
     Assert::same($people, PersonQuery::create()->count());
     Assert::same([], $announced, 'no hook for a rolled-back person');
     Assert::same($before + 1, $emailAttempts(), 'no email for a rolled-back person');
