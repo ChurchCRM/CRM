@@ -54,9 +54,8 @@ describe("Event offering amount (#261)", () => {
             api("GET", "/api/events").then(({ body }) => {
                 const list = body.Events || body;
                 const row = Array.isArray(list) ? list.find((e) => Number(e.Id) === eventId) : undefined;
-                if (row) {
-                    expect(row).to.not.have.property("OfferingAmount");
-                }
+                expect(row, "created event is listed").to.exist;
+                expect(row).to.not.have.property("OfferingAmount");
             });
         });
 
