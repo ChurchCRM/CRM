@@ -704,7 +704,8 @@ class FamilyService
                     ->setBirthMonth((int) $member['birthMonth'])
                     ->setBirthYear(self::fourDigitYear($member['birthYear']))
                     ->setClsId((int) $member['classificationId'])
-                    ->setGradeId($member['gradeId']);
+                    ->setGradeId($member['gradeId'])
+                    ->setIsGuardian(!empty($member['isGuardian']));
                 $person->save();
                 $person->reload();
                 (new PersonCustom())->setPerId($person->getId())->save();
@@ -718,6 +719,11 @@ class FamilyService
                 }
                 $person = $existing[(int) $member['personId']];
                 $wasActiveMember = $familyStatus->isActiveMember($person);
+                $isGuardian = !empty($member['isGuardian']);
+                $isGuardianOriginal = array_key_exists('isGuardianOriginal', $member) && $member['isGuardianOriginal'] !== null
+                    ? (bool) $member['isGuardianOriginal']
+                    : (bool) $person->getIsGuardian();
+                $guardianChanged = $isGuardian !== $isGuardianOriginal;
                 $person
                     ->setFirstName($member['firstName'])
                     ->setMiddleName($member['middleName'])
@@ -733,6 +739,31 @@ class FamilyService
                     ->setDateLastEdited(date('YmdHis'))
                     ->setEditedBy($editor->getId());
                 $person->save();
+                if ($guardianChanged) {
+                    $guardianCon = Propel::getWriteConnection(FamilyTableMap::DATABASE_NAME);
+                    $guardianCon->beginTransaction();
+                    try {
+                        PersonDeletionService::lockFamily($familyId, $guardianCon);
+                        $locked = PersonQuery::create()
+                            ->filterById($person->getId())
+                            ->lockForUpdate()
+                            ->select(['Id', 'FamId'])
+                            ->findOne($guardianCon);
+                        if ($locked !== null && (int) $locked['FamId'] === $familyId) {
+                            PersonQuery::create()
+                                ->filterById($person->getId())
+                                ->filterByFamId($familyId)
+                                ->update(['IsGuardian' => $isGuardian], $guardianCon);
+                            $person->setIsGuardian($isGuardian);
+                        }
+                        $guardianCon->commit();
+                    } catch (\Throwable $e) {
+                        if ($guardianCon->inTransaction()) {
+                            $guardianCon->rollBack();
+                        }
+                        throw $e;
+                    }
+                }
                 $changedMembers[] = [$person, $wasActiveMember];
             }
 
