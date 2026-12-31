@@ -356,9 +356,8 @@ class SystemService
         // return the smallest of them, this defines the real limit
         if ($humanFormat) {
             return SystemService::humanFilesize(min($max_upload, $max_post, $memory_limit));
-        } else {
-            return min($max_upload, $max_post, $memory_limit);
         }
+        return min($max_upload, $max_post, $memory_limit);
     }
 
     public static function getMemoryLimitMb(): float
@@ -385,9 +384,8 @@ class SystemService
         if ($unit) {
             // Find the position of the unit in the ordered string which is the power of magnitude to multiply a kilobyte by.
             return round($size * 1024 ** stripos('bkmgtpezy', $unit[0]));
-        } else {
-            return round($size);
         }
+        return round($size);
     }
 
     public static function humanFilesize(float $bytes, $decimals = 2): string

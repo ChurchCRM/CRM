@@ -65,7 +65,8 @@ class NewPersonOrFamilyEmail extends BaseEmail
     {
         if ($this->relatedObject instanceof Person) {
             return gettext('New Person Added');
-        } elseif ($this->relatedObject instanceof Family) {
+        }
+        if ($this->relatedObject instanceof Family) {
             return gettext('New Family Added');
         }
 
@@ -107,7 +108,8 @@ class NewPersonOrFamilyEmail extends BaseEmail
     {
         if ($this->relatedObject instanceof Family) {
             return SystemURLs::getURL() . '/people/family/' . $this->relatedObject->getId();
-        } elseif ($this->relatedObject instanceof Person) {
+        }
+        if ($this->relatedObject instanceof Person) {
             return SystemURLs::getURL() . '/people/view/' . $this->relatedObject->getId();
         }
 
@@ -118,7 +120,8 @@ class NewPersonOrFamilyEmail extends BaseEmail
     {
         if ($this->relatedObject instanceof Family) {
             return gettext('View Family Page');
-        } elseif ($this->relatedObject instanceof Person) {
+        }
+        if ($this->relatedObject instanceof Person) {
             return gettext('View Person Page');
         }
 

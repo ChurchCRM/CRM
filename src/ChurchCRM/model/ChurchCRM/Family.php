@@ -806,16 +806,16 @@ class Family extends BaseFamily implements PhotoInterface
         }
         if (count($HoH) === 1) {
             return $this->getName() . ': ' . $HoH[0]->getFirstName() . ' - ' . $this->getAddress();
-        } elseif (count($HoH) > 1) {
+        }
+        if (count($HoH) > 1) {
             $HoHs = [];
             foreach ($HoH as $person) {
                 $HoHs[] = $person->getFirstName();
             }
 
             return $this->getName() . ': ' . join(',', $HoHs) . ' - ' . $this->getAddress();
-        } else {
-            return $this->getName() . ' ' . $this->getAddress();
         }
+        return $this->getName() . ' ' . $this->getAddress();
     }
 
     /**
@@ -988,17 +988,16 @@ class Family extends BaseFamily implements PhotoInterface
 
         if ($adultsCount === 1) {
             return $adults[0]->getFullName();
-        } elseif ($adultsCount === 2) {
+        }
+        if ($adultsCount === 2) {
             $firstLastName = $adults[0]->getLastName();
             $secondLastName = $adults[1]->getLastName();
             if ($firstLastName == $secondLastName) {
                 return $adults[0]->getFirstName() . ' & ' . $adults[1]->getFirstName() . ' ' . $firstLastName;
-            } else {
-                return $adults[0]->getFullName() . ' & ' . $adults[1]->getFullName();
             }
-        } else {
-            return $this->getName() . ' Family';
+            return $adults[0]->getFullName() . ' & ' . $adults[1]->getFullName();
         }
+        return $this->getName() . ' Family';
     }
 
     public function getFirstNameSalutation(): string

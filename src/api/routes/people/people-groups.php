@@ -1341,7 +1341,8 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
                 $groupRole->save();
 
                 return SlimUtils::renderJSON($response, $groupRole->toArray());
-            } elseif (isset($input['groupRoleOrder'])) {
+            }
+            if (isset($input['groupRoleOrder'])) {
                 $groupRole = ListOptionQuery::create()->filterById($group->getRoleListId())->filterByOptionId($roleID)->findOne();
                 if ($groupRole === null) {
                     throw new HttpNotFoundException($request, gettext('Group role not found'));
@@ -1484,10 +1485,9 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
             if ($input['GroupSpecificPropertyStatus']) {
                 $groupService->enableGroupSpecificProperties($groupID);
                 return SlimUtils::renderJSON($response, ['status' => 'group specific properties enabled']);
-            } else {
-                $groupService->disableGroupSpecificProperties($groupID);
-                return SlimUtils::renderJSON($response, ['status' => 'group specific properties disabled']);
             }
+            $groupService->disableGroupSpecificProperties($groupID);
+            return SlimUtils::renderJSON($response, ['status' => 'group specific properties disabled']);
         } catch (\Throwable $e) {
             $status = $e->getCode() >= 400 && $e->getCode() < 600 ? $e->getCode() : 500;
             return SlimUtils::renderErrorJSON($response, gettext('Failed to update properties. Please try again.'), [], $status, $e, $request);
@@ -1513,9 +1513,8 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
             $group->setActive(filter_var($flag, FILTER_VALIDATE_BOOLEAN));
             $group->save();
             return SlimUtils::renderSuccessJSON($response);
-        } else {
-            throw new \Exception(gettext('Invalid status value'));
         }
+        throw new \Exception(gettext('Invalid status value'));
     })->add(GroupMiddleware::class);
 
     /**
@@ -1537,8 +1536,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
             $group->setIncludeInEmailExport(filter_var($flag, FILTER_VALIDATE_BOOLEAN));
             $group->save();
             return SlimUtils::renderSuccessJSON($response);
-        } else {
-            throw new \Exception(gettext('invalid export value'));
         }
+        throw new \Exception(gettext('invalid export value'));
     })->add(GroupMiddleware::class);
 })->add(ManageGroupOrSundaySchoolRoleAuthMiddleware::class);
