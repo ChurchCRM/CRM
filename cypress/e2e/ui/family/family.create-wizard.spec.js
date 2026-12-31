@@ -547,6 +547,7 @@ describe("Add Family wizard", () => {
                 }, 201);
             });
 
+            cy.setupAdminSession();
             cy.visit("/people/family/wizard");
             cy.get("#wizard-family-name").type(`WizardLocked${suffix}`);
             cy.get("#wizard-next").click();
