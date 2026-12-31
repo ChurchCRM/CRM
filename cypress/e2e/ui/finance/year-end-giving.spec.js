@@ -135,19 +135,28 @@ describe("Year-End Giving counts payments saved with no deposit", () => {
 
 describe("Year-End Giving links to the open deposits it counts", () => {
     let depositId;
+    let groupKey;
 
     before(() => {
         cy.makePrivateAdminAPICall("POST", "/api/deposits", { depositType: "Bank", depositComment: "Year-end open deposit", depositDate: "1993-03-07" }, 200).then(({ body }) => {
             depositId = body.Id;
+            cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", {
+                type: "Payment", iMethod: "CASH", Date: "1993-03-07", FamilyID: "1", FYID: 29, DepositID: depositId,
+                FundSplit: JSON.stringify([{ FundID: "1", Amount: 25, NonDeductible: 0, Comment: "" }]),
+            }, 200).then(({ body: payment }) => {
+                groupKey = payment.groupKey;
+            });
         });
     });
     after(() => {
+        cy.then(() => groupKey && cy.makePrivateAdminAPICall("DELETE", `/api/payments/${groupKey}`, null, [200, 404]));
         cy.then(() => depositId && cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${depositId}`, null, [200, 404]));
     });
     beforeEach(() => cy.setupAdminSession());
 
     it("the Close All Deposits View link opens Deposit Search on just those deposits", () => {
         cy.visit(`${yearEndPath}?year=1993`);
+        cy.get("#year option:selected").should("have.value", "1993");
         cy.get("#yearDeposits").should("contain", "open deposits").contains("a.btn", "View").click();
         cy.location("pathname").should("include", "/finance/deposit/search");
         cy.get(`tr[data-deposit-id="${depositId}"]`).should("exist");
