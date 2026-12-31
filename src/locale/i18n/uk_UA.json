@@ -9130,5 +9130,25 @@
     "many": "плюс %1$d негрошової пожертви (оцінка %2$s)",
     "one": "плюс %1$d негрошова пожертва (оцінка %2$s)",
     "other": "плюс %1$d негрошових пожертв (оцінка %2$s)"
-  }
+  },
+  "%1$s marked %2$s, the Owner, as deceased. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s позначив(ла) %2$s, Власника, як померлого. %2$s більше не може входити, тому будь-який адміністратор тепер може вибрати нового Власника без пароля. Якщо ви цього не очікували, поговоріть зараз із %1$s.",
+  "%1$s marked %2$s, the Owner, inactive. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s позначив(ла) %2$s, Власника, як неактивного. %2$s більше не може входити, тому будь-який адміністратор тепер може вибрати нового Власника без пароля. Якщо ви цього не очікували, поговоріть зараз із %1$s.",
+  "%1$s to %2$s": "%1$s до %2$s",
+  "By Fund": "За фондом",
+  "Difference": "Різниця",
+  "Expense Reports": "Звіти про витрати",
+  "For someone who coordinates the whole Sunday School program. Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class. Cannot manage other groups or events.": "Для того, хто координує всю програму недільної школи. Створює та редагує кожен клас, керує учнями й вчителями всіх класів і відмічає відвідуваність у будь-якому класі. Не може керувати іншими групами чи подіями.",
+  "Gifts Received": "Отримані пожертви",
+  "Gifts received and money spent, by fund and category.": "Отримані пожертви та витрачені гроші, за фондом і категорією.",
+  "Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date.": "Отримані пожертви — це платежі за датою оплати. Негрошові пожертви та платежі, позначені як проблемні, не враховуються. Витрачене — це оплачені витрати за датою витрати.",
+  "Guardian": "Опікун",
+  "Money In and Out": "Надходження та витрати",
+  "No gifts or paid expenses in these dates.": "У ці дати немає пожертв чи оплачених витрат.",
+  "Pre-approved guardian (highlighted at kiosk check-out)": "Попередньо затверджений опікун (виділений при знятті відмітки в кіоску)",
+  "Show Dates": "Показати дати",
+  "Spent": "Витрачено",
+  "Spent by Category": "Витрачено за категорією",
+  "Sunday School Coordinator": "Координатор недільної школи",
+  "Sunday School: Manage All Classes": "Недільна школа: керувати всіма класами",
+  "This is not a bank balance.": "Це не банківський баланс."
 }

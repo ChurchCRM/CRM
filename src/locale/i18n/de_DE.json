@@ -8992,5 +8992,25 @@
   "plus %1$d gift in kind (estimate %2$s)": {
     "one": "plus %1$d Sachspende (Schätzung %2$s)",
     "other": "plus %1$d Sachspenden (Schätzung %2$s)"
-  }
+  },
+  "%1$s marked %2$s, the Owner, as deceased. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s hat %2$s, den Eigentümer, als verstorben markiert. %2$s kann sich nicht mehr anmelden, sodass jeder Administrator nun ohne Passwort einen neuen Eigentümer wählen kann. Wenn Sie das nicht erwartet haben, sprechen Sie jetzt mit %1$s.",
+  "%1$s marked %2$s, the Owner, inactive. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s hat %2$s, den Eigentümer, als inaktiv markiert. %2$s kann sich nicht mehr anmelden, sodass jeder Administrator nun ohne Passwort einen neuen Eigentümer wählen kann. Wenn Sie das nicht erwartet haben, sprechen Sie jetzt mit %1$s.",
+  "%1$s to %2$s": "%1$s bis %2$s",
+  "By Fund": "Nach Fonds",
+  "Difference": "Differenz",
+  "Expense Reports": "Ausgabenberichte",
+  "For someone who coordinates the whole Sunday School program. Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class. Cannot manage other groups or events.": "Für eine Person, die das gesamte Sonntagsschulprogramm koordiniert. Erstellt und bearbeitet jede Klasse, verwaltet die Schüler und Lehrer aller Klassen und erfasst die Anwesenheit in jeder Klasse. Kann keine anderen Gruppen oder Veranstaltungen verwalten.",
+  "Gifts Received": "Erhaltene Gaben",
+  "Gifts received and money spent, by fund and category.": "Erhaltene Gaben und ausgegebenes Geld, nach Fonds und Kategorie.",
+  "Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date.": "Erhaltene Gaben sind Zahlungen nach Zahlungsdatum. Sachspenden und als Problem markierte Zahlungen werden nicht gezählt. Ausgegeben sind bezahlte Ausgaben nach Ausgabedatum.",
+  "Guardian": "Erziehungsberechtigter",
+  "Money In and Out": "Geldeingänge und -ausgänge",
+  "No gifts or paid expenses in these dates.": "Keine Gaben oder bezahlten Ausgaben in diesem Zeitraum.",
+  "Pre-approved guardian (highlighted at kiosk check-out)": "Vorab genehmigter Erziehungsberechtigter (beim Auschecken am Kiosk hervorgehoben)",
+  "Show Dates": "Daten anzeigen",
+  "Spent": "Ausgegeben",
+  "Spent by Category": "Ausgegeben nach Kategorie",
+  "Sunday School Coordinator": "Sonntagsschulkoordinator",
+  "Sunday School: Manage All Classes": "Sonntagsschule: Alle Klassen verwalten",
+  "This is not a bank balance.": "Dies ist kein Bankkontostand."
 }

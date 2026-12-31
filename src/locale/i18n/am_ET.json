@@ -8992,5 +8992,25 @@
   "plus %1$d gift in kind (estimate %2$s)": {
     "one": "በተጨማሪም %1$d የነገረ ስጦታ (ግምት %2$s)",
     "other": "በተጨማሪም %1$d የነገረ ስጦታ (ግምት %2$s)"
-  }
+  },
+  "%1$s marked %2$s, the Owner, as deceased. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s %2$sን፣ ባለቤቱን፣ እንደሞተ ምልክት አድርጓል። %2$s ከአሁን በኋላ መግባት አይችልም፣ ስለዚህ ማንኛውም አስተዳዳሪ ያለ የይለፍ ቃል አዲስ ባለቤት መምረጥ ይችላል። ይህን ካልጠበቁ አሁን ከ%1$s ጋር ይነጋገሩ።",
+  "%1$s marked %2$s, the Owner, inactive. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s %2$sን፣ ባለቤቱን፣ እንደማይሰራ ምልክት አድርጓል። %2$s ከአሁን በኋላ መግባት አይችልም፣ ስለዚህ ማንኛውም አስተዳዳሪ ያለ የይለፍ ቃል አዲስ ባለቤት መምረጥ ይችላል። ይህን ካልጠበቁ አሁን ከ%1$s ጋር ይነጋገሩ።",
+  "%1$s to %2$s": "%1$s እስከ %2$s",
+  "By Fund": "በፈንድ",
+  "Difference": "ልዩነት",
+  "Expense Reports": "የወጪ ሪፖርቶች",
+  "For someone who coordinates the whole Sunday School program. Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class. Cannot manage other groups or events.": "መላውን የሰንበት ትምህርት ቤት ፕሮግራም ለሚያስተባብር ሰው። እያንዳንዱን ክፍል ይፈጥራል እና ያርትባል፣ የሁሉም ክፍሎች ተማሪዎችን እና አስተማሪዎችን ያስተዳድራል፣ እና በማንኛውም ክፍል ውስጥ መገኘትን ይመዘግባል። ሌሎች ቡድኖችን ወይም ክስተቶችን ማስተዳደር አይችልም።",
+  "Gifts Received": "የተቀበሉ ስጦታዎች",
+  "Gifts received and money spent, by fund and category.": "የተቀበሉ ስጦታዎች እና የተወጣ ገንዘብ፣ በፈንድ እና በምድብ።",
+  "Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date.": "የተቀበሉ ስጦታዎች በክፍያ ቀን መሠረት ክፍያዎች ናቸው። የነገረ ስጦታዎች እና ችግር አለባቸው ተብለው የተመረጡ ክፍያዎች አይቆጠሩም። የተወጣው በወጪ ቀን መሠረት የተከፈሉ ወጪዎች ነው።",
+  "Guardian": "አሳዳጊ",
+  "Money In and Out": "ገንዘብ ገቢ እና ወጪ",
+  "No gifts or paid expenses in these dates.": "በእነዚህ ቀኖች ውስጥ ስጦታዎች ወይም የተከፈሉ ወጪዎች የሉም።",
+  "Pre-approved guardian (highlighted at kiosk check-out)": "አስቀድሞ የጸደቀ አሳዳጊ (በኪዮስክ መውጫ ላይ የጎላ)",
+  "Show Dates": "ቀኖችን አሳይ",
+  "Spent": "የተወጣ",
+  "Spent by Category": "በምድብ የተወጣ",
+  "Sunday School Coordinator": "የሰንበት ትምህርት ቤት አስተባባሪ",
+  "Sunday School: Manage All Classes": "ሰንበት ትምህርት ቤት፡ ሁሉንም ክፍሎች አስተዳድር",
+  "This is not a bank balance.": "ይህ የባንክ ቀሪ ሂሳብ አይደለም።"
 }

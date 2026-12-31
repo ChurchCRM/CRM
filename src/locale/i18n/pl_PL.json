@@ -9061,5 +9061,25 @@
     "few": "plus %1$d dary rzeczowe (oszacowanie %2$s)",
     "one": "plus %1$d dar rzeczowy (oszacowanie %2$s)",
     "other": "plus %1$d darów rzeczowych (oszacowanie %2$s)"
-  }
+  },
+  "%1$s marked %2$s, the Owner, as deceased. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s oznaczył(a) %2$s, Właściciela, jako zmarłego. %2$s nie może się już zalogować, więc każdy administrator może teraz wybrać nowego Właściciela bez hasła. Jeśli się tego nie spodziewasz, porozmawiaj teraz z %1$s.",
+  "%1$s marked %2$s, the Owner, inactive. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s oznaczył(a) %2$s, Właściciela, jako nieaktywnego. %2$s nie może się już zalogować, więc każdy administrator może teraz wybrać nowego Właściciela bez hasła. Jeśli się tego nie spodziewasz, porozmawiaj teraz z %1$s.",
+  "%1$s to %2$s": "%1$s do %2$s",
+  "By Fund": "Według celu",
+  "Difference": "Różnica",
+  "Expense Reports": "Raporty wydatków",
+  "For someone who coordinates the whole Sunday School program. Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class. Cannot manage other groups or events.": "Dla osoby, która koordynuje cały program Szkoły Niedzielnej. Tworzy i edytuje wszystkie klasy, zarządza uczniami i nauczycielami wszystkich klas oraz sprawdza frekwencję w każdej klasie. Nie może zarządzać innymi grupami ani wydarzeniami.",
+  "Gifts Received": "Otrzymane dary",
+  "Gifts received and money spent, by fund and category.": "Otrzymane dary i wydane pieniądze, według celu i kategorii.",
+  "Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date.": "Otrzymane dary to płatności według daty płatności. Dary rzeczowe i płatności oznaczone jako problem nie są wliczane. Wydane to opłacone wydatki według daty wydatku.",
+  "Guardian": "Opiekun",
+  "Money In and Out": "Wpływy i wydatki",
+  "No gifts or paid expenses in these dates.": "Brak darów ani opłaconych wydatków w tych datach.",
+  "Pre-approved guardian (highlighted at kiosk check-out)": "Wstępnie zatwierdzony opiekun (wyróżniony przy wymeldowaniu w kiosku)",
+  "Show Dates": "Pokaż daty",
+  "Spent": "Wydano",
+  "Spent by Category": "Wydano według kategorii",
+  "Sunday School Coordinator": "Koordynator Szkoły Niedzielnej",
+  "Sunday School: Manage All Classes": "Szkoła Niedzielna: zarządzaj wszystkimi klasami",
+  "This is not a bank balance.": "To nie jest saldo bankowe."
 }

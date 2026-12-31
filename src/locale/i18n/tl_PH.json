@@ -8992,5 +8992,25 @@
   "plus %1$d gift in kind (estimate %2$s)": {
     "one": "kasama ang %1$d regalong hindi pera (taya %2$s)",
     "other": "kasama ang %1$d regalong hindi pera (taya %2$s)"
-  }
+  },
+  "%1$s marked %2$s, the Owner, as deceased. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "Minarkahan ni %1$s si %2$s, ang May-ari, bilang pumanaw na. Hindi na makakapasok si %2$s, kaya maaaring pumili ang sinumang administrator ng bagong May-ari nang walang password. Kung hindi mo ito inaasahan, kausapin si %1$s ngayon.",
+  "%1$s marked %2$s, the Owner, inactive. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "Minarkahan ni %1$s si %2$s, ang May-ari, bilang hindi aktibo. Hindi na makakapasok si %2$s, kaya maaaring pumili ang sinumang administrator ng bagong May-ari nang walang password. Kung hindi mo ito inaasahan, kausapin si %1$s ngayon.",
+  "%1$s to %2$s": "%1$s hanggang %2$s",
+  "By Fund": "Ayon sa Pondo",
+  "Difference": "Pagkakaiba",
+  "Expense Reports": "Mga Ulat ng Gastos",
+  "For someone who coordinates the whole Sunday School program. Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class. Cannot manage other groups or events.": "Para sa isang taong nag-uugnay ng buong programa ng Paaralan ng Linggo. Lumilikha at nag-e-edit ng bawat klase, namamahala ng mga estudyante at guro ng lahat ng klase, at kumukuha ng presensya sa anumang klase. Hindi maaaring mamahala ng ibang mga grupo o kaganapan.",
+  "Gifts Received": "Mga Kaloob na Natanggap",
+  "Gifts received and money spent, by fund and category.": "Mga kaloob na natanggap at perang nagastos, ayon sa pondo at kategorya.",
+  "Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date.": "Ang mga kaloob na natanggap ay mga pagbabayad ayon sa petsa ng pagbabayad. Ang mga regalong hindi pera at mga pagbabayad na minarkahang may problema ay hindi binibilang. Ang nagastos ay mga nabayarang gastos ayon sa petsa ng gastos.",
+  "Guardian": "Tagapag-alaga",
+  "Money In and Out": "Pera Papasok at Palabas",
+  "No gifts or paid expenses in these dates.": "Walang mga kaloob o nabayarang gastos sa mga petsang ito.",
+  "Pre-approved guardian (highlighted at kiosk check-out)": "Paunang naaprubahang tagapag-alaga (naka-highlight sa kiosk check-out)",
+  "Show Dates": "Ipakita ang mga Petsa",
+  "Spent": "Nagastos",
+  "Spent by Category": "Nagastos ayon sa Kategorya",
+  "Sunday School Coordinator": "Koordineytor ng Paaralan ng Linggo",
+  "Sunday School: Manage All Classes": "Paaralan ng Linggo: Pamahalaan ang Lahat ng Klase",
+  "This is not a bank balance.": "Hindi ito balanse sa bangko."
 }

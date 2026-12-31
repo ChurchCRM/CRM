@@ -8992,5 +8992,25 @@
   "plus %1$d gift in kind (estimate %2$s)": {
     "one": "மேலும் %1$d பொருள் நன்கொடை (மதிப்பீடு %2$s)",
     "other": "மேலும் %1$d பொருள் நன்கொடை (மதிப்பீடு %2$s)"
-  }
+  },
+  "%1$s marked %2$s, the Owner, as deceased. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s, உரிமையாளரான %2$s ஐ இறந்தவராகக் குறித்தார். %2$s இனி உள்நுழைய முடியாது, எனவே எந்த நிர்வாகியும் இப்போது கடவுச்சொல் இல்லாமல் புதிய உரிமையாளரைத் தேர்ந்தெடுக்கலாம். நீங்கள் இதை எதிர்பார்க்கவில்லை என்றால், இப்போது %1$s உடன் பேசுங்கள்.",
+  "%1$s marked %2$s, the Owner, inactive. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s, உரிமையாளரான %2$s ஐ செயலற்றவராகக் குறித்தார். %2$s இனி உள்நுழைய முடியாது, எனவே எந்த நிர்வாகியும் இப்போது கடவுச்சொல் இல்லாமல் புதிய உரிமையாளரைத் தேர்ந்தெடுக்கலாம். நீங்கள் இதை எதிர்பார்க்கவில்லை என்றால், இப்போது %1$s உடன் பேசுங்கள்.",
+  "%1$s to %2$s": "%1$s முதல் %2$s வரை",
+  "By Fund": "நிதி வாரியாக",
+  "Difference": "வித்தியாசம்",
+  "Expense Reports": "செலவு அறிக்கைகள்",
+  "For someone who coordinates the whole Sunday School program. Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class. Cannot manage other groups or events.": "முழு ஞாயிறு பள்ளி திட்டத்தையும் ஒருங்கிணைக்கும் ஒருவருக்கானது. ஒவ்வொரு வகுப்பையும் உருவாக்கி திருத்துகிறார், அனைத்து வகுப்புகளின் மாணவர்களையும் ஆசிரியர்களையும் நிர்வகிக்கிறார், எந்த வகுப்பிலும் வருகையை எடுக்கிறார். மற்ற குழுக்கள் அல்லது நிகழ்வுகளை நிர்வகிக்க முடியாது.",
+  "Gifts Received": "பெறப்பட்ட காணிக்கைகள்",
+  "Gifts received and money spent, by fund and category.": "நிதி மற்றும் வகை வாரியாக, பெறப்பட்ட காணிக்கைகள் மற்றும் செலவிடப்பட்ட பணம்.",
+  "Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date.": "பெறப்பட்ட காணிக்கைகள் பணம் செலுத்திய தேதியின்படியான கொடுப்பனவுகள் ஆகும். பொருள் நன்கொடைகளும் சிக்கல் எனக் குறிக்கப்பட்ட கொடுப்பனவுகளும் கணக்கிடப்படாது. செலவிடப்பட்டது என்பது செலவு தேதியின்படி செலுத்தப்பட்ட செலவுகள் ஆகும்.",
+  "Guardian": "பாதுகாவலர்",
+  "Money In and Out": "பண வரவு மற்றும் செலவு",
+  "No gifts or paid expenses in these dates.": "இந்த தேதிகளில் காணிக்கைகளோ செலுத்தப்பட்ட செலவுகளோ இல்லை.",
+  "Pre-approved guardian (highlighted at kiosk check-out)": "முன் அங்கீகரிக்கப்பட்ட பாதுகாவலர் (கியோஸ்க் செக்-அவுட்டில் முன்னிலைப்படுத்தப்படும்)",
+  "Show Dates": "தேதிகளைக் காட்டு",
+  "Spent": "செலவிடப்பட்டது",
+  "Spent by Category": "வகை வாரியாக செலவிடப்பட்டது",
+  "Sunday School Coordinator": "ஞாயிறு பள்ளி ஒருங்கிணைப்பாளர்",
+  "Sunday School: Manage All Classes": "ஞாயிறு பள்ளி: அனைத்து வகுப்புகளையும் நிர்வகி",
+  "This is not a bank balance.": "இது வங்கி இருப்பு அல்ல."
 }

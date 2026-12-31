@@ -8923,5 +8923,25 @@
   "Your serving dates cannot be added to this calendar.": "あなたの奉仕日をこのカレンダーに追加できません。",
   "plus %1$d gift in kind (estimate %2$s)": {
     "other": "さらに %1$d 件の現物寄付（見積もり %2$s）"
-  }
+  },
+  "%1$s marked %2$s, the Owner, as deceased. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s さんが、所有者である %2$s さんを亡くなったとマークしました。%2$s さんはもうサインインできないため、管理者は誰でもパスワードなしで新しい所有者を選べるようになりました。心当たりがない場合は、今すぐ %1$s さんに連絡してください。",
+  "%1$s marked %2$s, the Owner, inactive. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s さんが、所有者である %2$s さんを非アクティブとマークしました。%2$s さんはもうサインインできないため、管理者は誰でもパスワードなしで新しい所有者を選べるようになりました。心当たりがない場合は、今すぐ %1$s さんに連絡してください。",
+  "%1$s to %2$s": "%1$s から %2$s",
+  "By Fund": "基金別",
+  "Difference": "差額",
+  "Expense Reports": "経費レポート",
+  "For someone who coordinates the whole Sunday School program. Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class. Cannot manage other groups or events.": "日曜学校全体のプログラムを調整する人のための役割です。すべてのクラスを作成・編集し、すべてのクラスの生徒と教師を管理し、どのクラスでも出席を記録できます。他のグループやイベントは管理できません。",
+  "Gifts Received": "受け取った献金",
+  "Gifts received and money spent, by fund and category.": "受け取った献金と支出した金額（基金別・カテゴリ別）。",
+  "Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date.": "受け取った献金は、支払日による支払いです。現物寄付と問題ありとマークされた支払いはカウントされません。支出は、経費の日付による支払い済みの経費です。",
+  "Guardian": "保護者",
+  "Money In and Out": "お金の出入り",
+  "No gifts or paid expenses in these dates.": "これらの日付には献金も支払い済みの経費もありません。",
+  "Pre-approved guardian (highlighted at kiosk check-out)": "事前承認済みの保護者（キオスクのチェックアウト時に強調表示）",
+  "Show Dates": "日付を表示",
+  "Spent": "支出済み",
+  "Spent by Category": "カテゴリ別の支出",
+  "Sunday School Coordinator": "日曜学校コーディネーター",
+  "Sunday School: Manage All Classes": "日曜学校：すべてのクラスを管理",
+  "This is not a bank balance.": "これは銀行残高ではありません。"
 }

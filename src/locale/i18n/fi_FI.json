@@ -8992,5 +8992,25 @@
   "plus %1$d gift in kind (estimate %2$s)": {
     "one": "plus %1$d tavaralahja (arvio %2$s)",
     "other": "plus %1$d tavaralahjaa (arvio %2$s)"
-  }
+  },
+  "%1$s marked %2$s, the Owner, as deceased. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s merkitsi %2$s, Omistajan, kuolleeksi. %2$s ei voi enää kirjautua sisään, joten kuka tahansa ylläpitäjä voi nyt valita uuden Omistajan ilman salasanaa. Jos et odottanut tätä, puhu %1$s kanssa nyt.",
+  "%1$s marked %2$s, the Owner, inactive. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s merkitsi %2$s, Omistajan, epäaktiiviseksi. %2$s ei voi enää kirjautua sisään, joten kuka tahansa ylläpitäjä voi nyt valita uuden Omistajan ilman salasanaa. Jos et odottanut tätä, puhu %1$s kanssa nyt.",
+  "%1$s to %2$s": "%1$s – %2$s",
+  "By Fund": "Rahastoittain",
+  "Difference": "Erotus",
+  "Expense Reports": "Kuluraportit",
+  "For someone who coordinates the whole Sunday School program. Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class. Cannot manage other groups or events.": "Henkilölle, joka koordinoi koko pyhäkouluohjelmaa. Luo ja muokkaa jokaista luokkaa, hallitsee kaikkien luokkien oppilaita ja opettajia ja kirjaa läsnäolon missä tahansa luokassa. Ei voi hallita muita ryhmiä tai tapahtumia.",
+  "Gifts Received": "Saadut lahjoitukset",
+  "Gifts received and money spent, by fund and category.": "Saadut lahjoitukset ja käytetty raha, rahastoittain ja luokittain.",
+  "Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date.": "Saadut lahjoitukset ovat maksuja maksupäivän mukaan. Tavaralahjoja ja ongelmaksi merkittyjä maksuja ei lasketa. Käytetty on maksetut kulut kulupäivän mukaan.",
+  "Guardian": "Huoltaja",
+  "Money In and Out": "Raha sisään ja ulos",
+  "No gifts or paid expenses in these dates.": "Ei lahjoituksia tai maksettuja kuluja näinä päivinä.",
+  "Pre-approved guardian (highlighted at kiosk check-out)": "Ennalta hyväksytty huoltaja (korostettu kioskin uloskirjauksessa)",
+  "Show Dates": "Näytä päivämäärät",
+  "Spent": "Käytetty",
+  "Spent by Category": "Käytetty luokittain",
+  "Sunday School Coordinator": "Pyhäkoulun koordinaattori",
+  "Sunday School: Manage All Classes": "Pyhäkoulu: Hallitse kaikkia luokkia",
+  "This is not a bank balance.": "Tämä ei ole pankkisaldo."
 }

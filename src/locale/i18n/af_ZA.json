@@ -8992,5 +8992,25 @@
   "plus %1$d gift in kind (estimate %2$s)": {
     "one": "plus %1$d geskenk in natura (skatting %2$s)",
     "other": "plus %1$d geskenke in natura (skatting %2$s)"
-  }
+  },
+  "%1$s marked %2$s, the Owner, as deceased. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s het %2$s, die Eienaar, as oorlede gemerk. %2$s kan nie meer aanmeld nie, so enige beheerder kan nou 'n nuwe Eienaar sonder 'n wagwoord kies. As jy dit nie verwag het nie, praat nou met %1$s.",
+  "%1$s marked %2$s, the Owner, inactive. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s het %2$s, die Eienaar, as onaktief gemerk. %2$s kan nie meer aanmeld nie, so enige beheerder kan nou 'n nuwe Eienaar sonder 'n wagwoord kies. As jy dit nie verwag het nie, praat nou met %1$s.",
+  "%1$s to %2$s": "%1$s tot %2$s",
+  "By Fund": "Per fonds",
+  "Difference": "Verskil",
+  "Expense Reports": "Uitgaweverslae",
+  "For someone who coordinates the whole Sunday School program. Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class. Cannot manage other groups or events.": "Vir iemand wat die hele Sondagskoolprogram koördineer. Skep en wysig elke klas, bestuur die leerders en onderwysers van alle klasse, en neem bywoning in enige klas. Kan nie ander groepe of gebeurtenisse bestuur nie.",
+  "Gifts Received": "Gawes ontvang",
+  "Gifts received and money spent, by fund and category.": "Gawes ontvang en geld bestee, per fonds en kategorie.",
+  "Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date.": "Gawes ontvang is betalings volgens betalingsdatum. Geskenke in natura en betalings wat as 'n probleem gemerk is, word nie getel nie. Bestee is betaalde uitgawes volgens uitgawedatum.",
+  "Guardian": "Voog",
+  "Money In and Out": "Geld in en uit",
+  "No gifts or paid expenses in these dates.": "Geen gawes of betaalde uitgawes in hierdie datums nie.",
+  "Pre-approved guardian (highlighted at kiosk check-out)": "Vooraf goedgekeurde voog (gemerk by kiosk-uitteken)",
+  "Show Dates": "Wys datums",
+  "Spent": "Bestee",
+  "Spent by Category": "Bestee per kategorie",
+  "Sunday School Coordinator": "Sondagskoolkoördineerder",
+  "Sunday School: Manage All Classes": "Sondagskool: Bestuur alle klasse",
+  "This is not a bank balance.": "Dit is nie 'n banksaldo nie."
 }

@@ -8992,5 +8992,25 @@
   "plus %1$d gift in kind (estimate %2$s)": {
     "one": "artı %1$d ayni bağış (tahmin %2$s)",
     "other": "artı %1$d ayni bağış (tahmin %2$s)"
-  }
+  },
+  "%1$s marked %2$s, the Owner, as deceased. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s, Sahip olan %2$s kişisini vefat etmiş olarak işaretledi. %2$s artık oturum açamaz, bu nedenle herhangi bir yönetici artık parola olmadan yeni bir Sahip seçebilir. Bunu beklemiyorsanız, şimdi %1$s ile konuşun.",
+  "%1$s marked %2$s, the Owner, inactive. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s, Sahip olan %2$s kişisini pasif olarak işaretledi. %2$s artık oturum açamaz, bu nedenle herhangi bir yönetici artık parola olmadan yeni bir Sahip seçebilir. Bunu beklemiyorsanız, şimdi %1$s ile konuşun.",
+  "%1$s to %2$s": "%1$s ile %2$s",
+  "By Fund": "Fona Göre",
+  "Difference": "Fark",
+  "Expense Reports": "Gider Raporları",
+  "For someone who coordinates the whole Sunday School program. Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class. Cannot manage other groups or events.": "Tüm Pazar Okulu programını koordine eden biri için. Her sınıfı oluşturur ve düzenler, tüm sınıfların öğrencilerini ve öğretmenlerini yönetir ve herhangi bir sınıfta yoklama alır. Diğer grupları veya etkinlikleri yönetemez.",
+  "Gifts Received": "Alınan Bağışlar",
+  "Gifts received and money spent, by fund and category.": "Fona ve kategoriye göre alınan bağışlar ve harcanan para.",
+  "Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date.": "Alınan bağışlar, ödeme tarihine göre ödemelerdir. Ayni bağışlar ve sorun olarak işaretlenen ödemeler sayılmaz. Harcanan, gider tarihine göre ödenmiş giderlerdir.",
+  "Guardian": "Vasi",
+  "Money In and Out": "Giren ve Çıkan Para",
+  "No gifts or paid expenses in these dates.": "Bu tarihlerde bağış veya ödenmiş gider yok.",
+  "Pre-approved guardian (highlighted at kiosk check-out)": "Önceden onaylanmış vasi (kiosk çıkışında vurgulanır)",
+  "Show Dates": "Tarihleri Göster",
+  "Spent": "Harcanan",
+  "Spent by Category": "Kategoriye Göre Harcanan",
+  "Sunday School Coordinator": "Pazar Okulu Koordinatörü",
+  "Sunday School: Manage All Classes": "Pazar Okulu: Tüm Sınıfları Yönet",
+  "This is not a bank balance.": "Bu bir banka bakiyesi değildir."
 }

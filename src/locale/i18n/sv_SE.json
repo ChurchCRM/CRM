@@ -8992,5 +8992,25 @@
   "plus %1$d gift in kind (estimate %2$s)": {
     "one": "plus %1$d naturagåva (uppskattning %2$s)",
     "other": "plus %1$d naturagåvor (uppskattning %2$s)"
-  }
+  },
+  "%1$s marked %2$s, the Owner, as deceased. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s markerade %2$s, Ägaren, som avliden. %2$s kan inte längre logga in, så vilken administratör som helst kan nu välja en ny Ägare utan lösenord. Om du inte väntade dig detta, prata med %1$s nu.",
+  "%1$s marked %2$s, the Owner, inactive. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s markerade %2$s, Ägaren, som inaktiv. %2$s kan inte längre logga in, så vilken administratör som helst kan nu välja en ny Ägare utan lösenord. Om du inte väntade dig detta, prata med %1$s nu.",
+  "%1$s to %2$s": "%1$s till %2$s",
+  "By Fund": "Per fond",
+  "Difference": "Skillnad",
+  "Expense Reports": "Utgiftsrapporter",
+  "For someone who coordinates the whole Sunday School program. Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class. Cannot manage other groups or events.": "För någon som samordnar hela söndagsskoleprogrammet. Skapar och redigerar varje klass, hanterar elever och lärare i alla klasser och tar närvaro i vilken klass som helst. Kan inte hantera andra grupper eller evenemang.",
+  "Gifts Received": "Mottagna gåvor",
+  "Gifts received and money spent, by fund and category.": "Mottagna gåvor och spenderade pengar, per fond och kategori.",
+  "Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date.": "Mottagna gåvor är betalningar efter betalningsdatum. Naturagåvor och betalningar som flaggats som ett problem räknas inte. Spenderat är betalda utgifter efter utgiftsdatum.",
+  "Guardian": "Vårdnadshavare",
+  "Money In and Out": "Pengar in och ut",
+  "No gifts or paid expenses in these dates.": "Inga gåvor eller betalda utgifter under dessa datum.",
+  "Pre-approved guardian (highlighted at kiosk check-out)": "Förhandsgodkänd vårdnadshavare (markerad vid kioskens utcheckning)",
+  "Show Dates": "Visa datum",
+  "Spent": "Spenderat",
+  "Spent by Category": "Spenderat per kategori",
+  "Sunday School Coordinator": "Söndagsskolesamordnare",
+  "Sunday School: Manage All Classes": "Söndagsskola: Hantera alla klasser",
+  "This is not a bank balance.": "Detta är inte ett banksaldo."
 }

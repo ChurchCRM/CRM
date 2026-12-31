@@ -9061,5 +9061,25 @@
     "few": "plus %1$d dara u naravi (procjena %2$s)",
     "one": "plus %1$d dar u naravi (procjena %2$s)",
     "other": "plus %1$d darova u naravi (procjena %2$s)"
-  }
+  },
+  "%1$s marked %2$s, the Owner, as deceased. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s je označio korisnika %2$s, Vlasnika, kao preminulog. %2$s se više ne može prijaviti, pa svaki administrator sada može bez lozinke odabrati novog Vlasnika. Ako to niste očekivali, razgovarajte sada s korisnikom %1$s.",
+  "%1$s marked %2$s, the Owner, inactive. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s je označio korisnika %2$s, Vlasnika, kao neaktivnog. %2$s se više ne može prijaviti, pa svaki administrator sada može bez lozinke odabrati novog Vlasnika. Ako to niste očekivali, razgovarajte sada s korisnikom %1$s.",
+  "%1$s to %2$s": "%1$s do %2$s",
+  "By Fund": "Prema fondu",
+  "Difference": "Razlika",
+  "Expense Reports": "Izvještaji o troškovima",
+  "For someone who coordinates the whole Sunday School program. Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class. Cannot manage other groups or events.": "Za nekoga tko koordinira cijeli program nedjeljne škole. Stvara i uređuje svaki razred, upravlja učenicima i učiteljima svih razreda te vodi prisutnost u svakom razredu. Ne može upravljati drugim skupinama ni događajima.",
+  "Gifts Received": "Primljeni darovi",
+  "Gifts received and money spent, by fund and category.": "Primljeni darovi i potrošeni novac, prema fondu i kategoriji.",
+  "Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date.": "Primljeni darovi su plaćanja prema datumu plaćanja. Darovi u naravi i plaćanja označena kao problem ne ubrajaju se. Potrošeno su plaćeni troškovi prema datumu troška.",
+  "Guardian": "Skrbnik",
+  "Money In and Out": "Priljevi i odljevi",
+  "No gifts or paid expenses in these dates.": "Nema darova ni plaćenih troškova u ovim datumima.",
+  "Pre-approved guardian (highlighted at kiosk check-out)": "Unaprijed odobreni skrbnik (istaknut pri odjavi na kiosku)",
+  "Show Dates": "Prikaži datume",
+  "Spent": "Potrošeno",
+  "Spent by Category": "Potrošeno prema kategoriji",
+  "Sunday School Coordinator": "Koordinator nedjeljne škole",
+  "Sunday School: Manage All Classes": "Nedjeljna škola: upravljaj svim razredima",
+  "This is not a bank balance.": "Ovo nije stanje bankovnog računa."
 }

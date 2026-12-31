@@ -8923,5 +8923,25 @@
   "Your serving dates cannot be added to this calendar.": "您的服事日期无法添加到此日历。",
   "plus %1$d gift in kind (estimate %2$s)": {
     "other": "另加 %1$d 项实物捐赠（估计 %2$s）"
-  }
+  },
+  "%1$s marked %2$s, the Owner, as deceased. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s 将所有者 %2$s 标记为已故。%2$s 已无法登录，因此任何管理员现在都可以无需密码选择新的所有者。如果您没有预料到此事，请立即与 %1$s 联系。",
+  "%1$s marked %2$s, the Owner, inactive. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s 将所有者 %2$s 标记为不活跃。%2$s 已无法登录，因此任何管理员现在都可以无需密码选择新的所有者。如果您没有预料到此事，请立即与 %1$s 联系。",
+  "%1$s to %2$s": "%1$s 至 %2$s",
+  "By Fund": "按基金",
+  "Difference": "差额",
+  "Expense Reports": "支出报告",
+  "For someone who coordinates the whole Sunday School program. Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class. Cannot manage other groups or events.": "适用于协调整个主日学校项目的人。创建和编辑每一个班级，管理所有班级的学生和教师，并可在任何班级记录出席。不能管理其他小组或活动。",
+  "Gifts Received": "收到的捐赠",
+  "Gifts received and money spent, by fund and category.": "按基金和类别统计收到的捐赠和支出的金额。",
+  "Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date.": "收到的捐赠是按付款日期计算的付款。实物捐赠以及被标记为有问题的付款不计入在内。已支出金额是按支出日期计算的已支付支出。",
+  "Guardian": "监护人",
+  "Money In and Out": "资金收支",
+  "No gifts or paid expenses in these dates.": "在这些日期内没有捐赠或已付支出。",
+  "Pre-approved guardian (highlighted at kiosk check-out)": "预先批准的监护人（在信息亭签出时突出显示）",
+  "Show Dates": "显示日期",
+  "Spent": "已支出",
+  "Spent by Category": "按类别统计的支出",
+  "Sunday School Coordinator": "主日学校协调员",
+  "Sunday School: Manage All Classes": "主日学校：管理所有班级",
+  "This is not a bank balance.": "这不是银行余额。"
 }

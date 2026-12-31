@@ -8992,5 +8992,25 @@
   "plus %1$d gift in kind (estimate %2$s)": {
     "one": "plusz %1$d természetbeni adomány (becslés: %2$s)",
     "other": "plusz %1$d természetbeni adomány (becslés: %2$s)"
-  }
+  },
+  "%1$s marked %2$s, the Owner, as deceased. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s elhunytként jelölte meg %2$s-t, a Tulajdonost. %2$s már nem tud bejelentkezni, így most bármely adminisztrátor jelszó nélkül választhat új Tulajdonost. Ha nem számított erre, beszéljen most %1$s-val.",
+  "%1$s marked %2$s, the Owner, inactive. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s inaktívként jelölte meg %2$s-t, a Tulajdonost. %2$s már nem tud bejelentkezni, így most bármely adminisztrátor jelszó nélkül választhat új Tulajdonost. Ha nem számított erre, beszéljen most %1$s-val.",
+  "%1$s to %2$s": "%1$s-tól %2$s-ig",
+  "By Fund": "Alap szerint",
+  "Difference": "Különbség",
+  "Expense Reports": "Kiadási jelentések",
+  "For someone who coordinates the whole Sunday School program. Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class. Cannot manage other groups or events.": "Annak, aki az egész vasárnapi iskolai programot koordinálja. Létrehozza és szerkeszti az összes osztályt, kezeli az összes osztály diákjait és tanárait, és bármely osztályban rögzítheti a jelenlétet. Más csoportokat vagy eseményeket nem kezelhet.",
+  "Gifts Received": "Beérkezett adományok",
+  "Gifts received and money spent, by fund and category.": "Beérkezett adományok és elköltött pénz, alap és kategória szerint.",
+  "Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date.": "A beérkezett adományok a fizetés dátuma szerinti fizetések. A természetbeni adományok és a problémásként megjelölt fizetések nem számítanak bele. Az elköltött összeg a kiadás dátuma szerinti kifizetett kiadások.",
+  "Guardian": "Gondviselő",
+  "Money In and Out": "Bejövő és kimenő pénz",
+  "No gifts or paid expenses in these dates.": "Ezeken a dátumokon nincsenek adományok vagy kifizetett kiadások.",
+  "Pre-approved guardian (highlighted at kiosk check-out)": "Előre jóváhagyott gondviselő (a kioszk kijelentkeztetésnél kiemelve)",
+  "Show Dates": "Dátumok megjelenítése",
+  "Spent": "Elköltve",
+  "Spent by Category": "Kategória szerint elköltve",
+  "Sunday School Coordinator": "Vasárnapi iskolai koordinátor",
+  "Sunday School: Manage All Classes": "Vasárnapi iskola: Az összes osztály kezelése",
+  "This is not a bank balance.": "Ez nem banki egyenleg."
 }

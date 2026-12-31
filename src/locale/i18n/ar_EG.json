@@ -9268,5 +9268,25 @@
     "other": "بالإضافة إلى %1$d تبرع عيني (التقدير %2$s)",
     "two": "بالإضافة إلى %1$d تبرعين عينيين (التقدير %2$s)",
     "zero": "بالإضافة إلى %1$d تبرع عيني (التقدير %2$s)"
-  }
+  },
+  "%1$s marked %2$s, the Owner, as deceased. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "قام %1$s بوضع علامة على %2$s، المالك، بأنه متوفى. لم يعد بإمكان %2$s تسجيل الدخول، لذا يمكن لأي مسؤول الآن اختيار مالك جديد بدون كلمة مرور. إذا لم تكن تتوقع ذلك، تحدث مع %1$s الآن.",
+  "%1$s marked %2$s, the Owner, inactive. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "قام %1$s بوضع علامة على %2$s، المالك، بأنه غير نشط. لم يعد بإمكان %2$s تسجيل الدخول، لذا يمكن لأي مسؤول الآن اختيار مالك جديد بدون كلمة مرور. إذا لم تكن تتوقع ذلك، تحدث مع %1$s الآن.",
+  "%1$s to %2$s": "%1$s إلى %2$s",
+  "By Fund": "حسب الصندوق",
+  "Difference": "الفرق",
+  "Expense Reports": "تقارير المصروفات",
+  "For someone who coordinates the whole Sunday School program. Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class. Cannot manage other groups or events.": "لمن ينسق برنامج التربية الكنسية بأكمله. ينشئ كل فصل ويحرره، ويدير طلاب ومعلمي جميع الفصول، ويسجل الحضور في أي فصل. لا يمكنه إدارة مجموعات أو أحداث أخرى.",
+  "Gifts Received": "العطايا المستلمة",
+  "Gifts received and money spent, by fund and category.": "العطايا المستلمة والأموال المنفقة، حسب الصندوق والفئة.",
+  "Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date.": "العطايا المستلمة هي مدفوعات حسب تاريخ الدفع. لا تُحتسب العطايا العينية والمدفوعات المعلّمة كمُشكلة. المنفق هو المصروفات المدفوعة حسب تاريخ المصروف.",
+  "Guardian": "ولي الأمر",
+  "Money In and Out": "الأموال الداخلة والخارجة",
+  "No gifts or paid expenses in these dates.": "لا توجد عطايا أو مصروفات مدفوعة في هذه التواريخ.",
+  "Pre-approved guardian (highlighted at kiosk check-out)": "ولي أمر معتمد مسبقًا (يُبرز عند تسجيل الخروج من الكشك)",
+  "Show Dates": "عرض التواريخ",
+  "Spent": "المنفق",
+  "Spent by Category": "المنفق حسب الفئة",
+  "Sunday School Coordinator": "منسق التربية الكنسية",
+  "Sunday School: Manage All Classes": "التربية الكنسية: إدارة جميع الفصول",
+  "This is not a bank balance.": "هذا ليس رصيدًا بنكيًا."
 }

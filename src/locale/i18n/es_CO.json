@@ -9061,5 +9061,25 @@
     "many": "más %1$d donaciones en especie (estimación %2$s)",
     "one": "más %1$d donación en especie (estimación %2$s)",
     "other": "más %1$d donaciones en especie (estimación %2$s)"
-  }
+  },
+  "%1$s marked %2$s, the Owner, as deceased. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s marcó a %2$s, el Propietario, como fallecido. %2$s ya no puede iniciar sesión, por lo que cualquier administrador puede ahora elegir un nuevo Propietario sin contraseña. Si no lo esperaba, hable con %1$s ahora.",
+  "%1$s marked %2$s, the Owner, inactive. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now.": "%1$s marcó a %2$s, el Propietario, como inactivo. %2$s ya no puede iniciar sesión, por lo que cualquier administrador puede ahora elegir un nuevo Propietario sin contraseña. Si no lo esperaba, hable con %1$s ahora.",
+  "%1$s to %2$s": "%1$s a %2$s",
+  "By Fund": "Por fondo",
+  "Difference": "Diferencia",
+  "Expense Reports": "Reportes de gastos",
+  "For someone who coordinates the whole Sunday School program. Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class. Cannot manage other groups or events.": "Para alguien que coordina todo el programa de la Escuela Dominical. Crea y edita todas las clases, gestiona los estudiantes y maestros de todas las clases y registra la asistencia en cualquier clase. No puede gestionar otros grupos ni eventos.",
+  "Gifts Received": "Donaciones recibidas",
+  "Gifts received and money spent, by fund and category.": "Donaciones recibidas y dinero gastado, por fondo y categoría.",
+  "Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date.": "Las donaciones recibidas son pagos según la fecha de pago. Las donaciones en especie y los pagos marcados como problema no se cuentan. Lo gastado son los gastos pagados según la fecha del gasto.",
+  "Guardian": "Tutor",
+  "Money In and Out": "Entradas y salidas de dinero",
+  "No gifts or paid expenses in these dates.": "No hay donaciones ni gastos pagados en estas fechas.",
+  "Pre-approved guardian (highlighted at kiosk check-out)": "Tutor preaprobado (resaltado en la salida del quiosco)",
+  "Show Dates": "Mostrar fechas",
+  "Spent": "Gastado",
+  "Spent by Category": "Gastado por categoría",
+  "Sunday School Coordinator": "Coordinador de la Escuela Dominical",
+  "Sunday School: Manage All Classes": "Escuela Dominical: Gestionar todas las clases",
+  "This is not a bank balance.": "Esto no es un saldo bancario."
 }
