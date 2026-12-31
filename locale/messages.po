@@ -18,6 +18,45 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
+msgid "%1$s to %2$s"
+msgstr ""
+
+msgid "By Fund"
+msgstr ""
+
+msgid "Difference"
+msgstr ""
+
+msgid "Expense Reports"
+msgstr ""
+
+msgid "Gifts Received"
+msgstr ""
+
+msgid "Gifts received and money spent, by fund and category."
+msgstr ""
+
+msgid "Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date."
+msgstr ""
+
+msgid "Money In and Out"
+msgstr ""
+
+msgid "No gifts or paid expenses in these dates."
+msgstr ""
+
+msgid "Show Dates"
+msgstr ""
+
+msgid "Spent"
+msgstr ""
+
+msgid "Spent by Category"
+msgstr ""
+
+msgid "This is not a bank balance."
+msgstr ""
+
 #, php-format
 msgid "\"%s\" is not a kind of calendar this page knows about."
 msgstr ""
