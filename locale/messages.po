@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 21:53+0000\n"
+"POT-Creation-Date: 2026-12-31 22:23+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -7972,9 +7972,6 @@ msgstr ""
 msgid "Enter the start date as YYYY-MM-DD."
 msgstr ""
 
-msgid "Enter the username you sign in with. A reset link will go to the email address on your account."
-msgstr ""
-
 msgid "Enter the web address, starting with http:// or https://."
 msgstr ""
 
@@ -8033,6 +8030,9 @@ msgid "Enter your username and password as usual"
 msgstr ""
 
 msgid "Enter your username or email"
+msgstr ""
+
+msgid "Enter your username or email address. A reset link will go to the email address on your account. If you share that email address with someone else, enter your username instead."
 msgstr ""
 
 msgid "Enter your username or email and your password to continue."
@@ -20159,6 +20159,9 @@ msgid "Shared addresses to fix: {{total}}"
 msgstr ""
 
 msgid "Shared by"
+msgstr ""
+
+msgid "Shared email address? Enter your username so the reset link goes to your account."
 msgstr ""
 
 msgid "Shared emails that stop people from signing in"
