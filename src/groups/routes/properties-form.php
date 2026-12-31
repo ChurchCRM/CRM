@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\GroupPropMaster;
 use ChurchCRM\model\ChurchCRM\GroupPropMasterQuery;
@@ -57,6 +58,10 @@ $app->get('/{groupID:[0-9]+}/properties/form', function (Request $request, Respo
         return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/groups/dashboard');
     }
 
+    if (!AuthenticationManager::getCurrentUser()->canManageGroup($thisGroup)) {
+        return denyGroupPageAccess($response);
+    }
+
     if (!$thisGroup->getHasSpecialProps()) {
         return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/groups/view/' . $iGroupID);
     }
@@ -78,6 +83,10 @@ $app->post('/{groupID:[0-9]+}/properties/form', function (Request $request, Resp
 
     if ($thisGroup === null) {
         return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/groups/dashboard');
+    }
+
+    if (!AuthenticationManager::getCurrentUser()->canManageGroup($thisGroup)) {
+        return denyGroupPageAccess($response);
     }
 
     if (!$thisGroup->getHasSpecialProps()) {

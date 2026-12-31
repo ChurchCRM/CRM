@@ -4,7 +4,7 @@ use ChurchCRM\model\ChurchCRM\GroupPropMasterQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\Service\CustomFieldService;
-use ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupRoleAuthMiddleware;
+use ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -16,7 +16,7 @@ use Slim\Routing\RouteCollectorProxy;
 $app->group('/groups/{groupId:[0-9]+}/formprops', function (RouteCollectorProxy $group): void {
     $group->put('/{propId:[0-9]+}/order', 'reorderGroupFormProp');
     $group->delete('/{propId:[0-9]+}', 'deleteGroupFormProp');
-})->add(ManageGroupRoleAuthMiddleware::class);
+})->add(ManageGroupOrSundaySchoolRoleAuthMiddleware::class);
 
 /**
  * @OA\Put(

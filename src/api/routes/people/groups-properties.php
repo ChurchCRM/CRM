@@ -4,7 +4,7 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\model\ChurchCRM\RecordProperty;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
-use ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupRoleAuthMiddleware;
+use ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Api\GroupMiddleware;
 use ChurchCRM\Slim\Middleware\Api\PropertyMiddleware;
 use ChurchCRM\Slim\Middleware\InputSanitizationMiddleware;
@@ -27,7 +27,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
     $group->delete('/{groupID}/properties/{propertyId}', 'unassignPropertyFromGroup')
         ->add($groupMiddleware)
         ->add($groupPropertyMiddleware);
-})->add(ManageGroupRoleAuthMiddleware::class);
+})->add(ManageGroupOrSundaySchoolRoleAuthMiddleware::class);
 
 /**
  * @OA\Get(

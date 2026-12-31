@@ -25,7 +25,7 @@ use ChurchCRM\Slim\Middleware\Api\GroupMiddleware;
 use ChurchCRM\Slim\Middleware\Api\PersonMiddleware;
 use ChurchCRM\Slim\Middleware\InputSanitizationMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\EmailRoleAuthMiddleware;
-use ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupRoleAuthMiddleware;
+use ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Setting\SundaySchoolEnabledMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\CsvExporter;
@@ -143,7 +143,11 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
      * )
      */
     $group->get('/', function (Request $request, Response $response): Response {
-        $groups = GroupQuery::create()->orderByName()->find();
+        $groupQuery = GroupQuery::create()->orderByName();
+        if (!AuthenticationManager::getCurrentUser()->isManageGroupsEnabled()) {
+            $groupQuery->filterByType(4);
+        }
+        $groups = $groupQuery->find();
 
         // Pre-fetch group type names (list option ID = 3)
         $typeNames = [];
@@ -223,9 +227,11 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
      */
     // get the group for the calendar, it's planned to only have the personan calendar and the calendar groups the user belongs to
     $group->get('/calendars', function (Request $request, Response $response, array $args): Response {
-        $groups = GroupQuery::create()
-            ->orderByName()
-            ->find();
+        $groupQuery = GroupQuery::create()->orderByName();
+        if (!AuthenticationManager::getCurrentUser()->isManageGroupsEnabled()) {
+            $groupQuery->filterByType(4);
+        }
+        $groups = $groupQuery->find();
 
         $return = [];
         foreach ($groups as $group) {
@@ -252,7 +258,11 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
      */
     $group->get('/groupsInCart', function (Request $request, Response $response, array $args): Response {
         $groupsInCart = [];
-        $groups = GroupQuery::create()->find();
+        $groupQuery = GroupQuery::create();
+        if (!AuthenticationManager::getCurrentUser()->isManageGroupsEnabled()) {
+            $groupQuery->filterByType(4);
+        }
+        $groups = $groupQuery->find();
         foreach ($groups as $group) {
             if ($group->checkAgainstCart()) {
                 $groupsInCart[] = $group->getId();
@@ -746,7 +756,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
         $response->getBody()->write($exporter->getContent());
 
         return $response;
-    })->add(ManageGroupRoleAuthMiddleware::class);
+    })->add(ManageGroupOrSundaySchoolRoleAuthMiddleware::class);
 
     /**
      * @OA\Get(
@@ -872,7 +882,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
         $response->getBody()->write($exporter->getContent());
 
         return $response;
-    })->add(new SundaySchoolEnabledMiddleware())->add(ManageGroupRoleAuthMiddleware::class);
+    })->add(new SundaySchoolEnabledMiddleware())->add(ManageGroupOrSundaySchoolRoleAuthMiddleware::class);
 });
 
 $app->group('/groups', function (RouteCollectorProxy $group): void {
@@ -908,6 +918,9 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
         if (isset($groupSettings['groupType'])) {
             $group->setType($groupSettings['groupType']);
         }
+        if (!AuthenticationManager::getCurrentUser()->canManageGroup($group)) {
+            return SlimUtils::renderErrorJSON($response, gettext('User must have ManageGroups permission'), [], 403);
+        }
         $group->save();
         return SlimUtils::renderJSON($response, $group->toArray());
     })->add(new InputSanitizationMiddleware(['groupName' => 'text', 'description' => 'text']));
@@ -939,6 +952,9 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
             return $managed;
         }
         if (isset($input['groupType']) && (int) $input['groupType'] !== (int) $group->getType()) {
+            if (!AuthenticationManager::getCurrentUser()->isManageGroupsEnabled()) {
+                return SlimUtils::renderErrorJSON($response, gettext('User must have ManageGroups permission'), [], 403);
+            }
             $linked = _renderTeacherRoleConflict($response, VolunteerClassLinkService::findClassTypeLock((int) $group->getId()));
             if ($linked !== null) {
                 return $linked;
@@ -1520,4 +1536,4 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
             throw new \Exception(gettext('invalid export value'));
         }
     })->add(GroupMiddleware::class);
-})->add(ManageGroupRoleAuthMiddleware::class);
+})->add(ManageGroupOrSundaySchoolRoleAuthMiddleware::class);

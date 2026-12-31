@@ -72,6 +72,10 @@ class Group extends BaseGroup
             return;
         }
 
+        if ($this->isWritableBySundaySchoolTeacher()) {
+            return;
+        }
+
         if (VolunteerPoolWriter::mayWriteMinistryGroup($this->getMinistryId() === null ? null : (int) $this->getMinistryId())) {
             return;
         }
@@ -85,6 +89,40 @@ class Group extends BaseGroup
      * else: an existing group whose only modified column is grp_DefaultRole, saved by an
      * administrator or a login with groups.roles.manage. Every other change keeps the gate above.
      */
+    /**
+     * A login with sundayschool.manage (without groups.manage) may create, edit and delete
+     * Sunday School classes, and may never touch another group or change a group's type
+     * between Sunday School and another type.
+     */
+    private function isWritableBySundaySchoolTeacher(): bool
+    {
+        if (!$this->isSundaySchool()) {
+            return false;
+        }
+
+        try {
+            $user = AuthenticationManager::getCurrentUser();
+        } catch (\Throwable) {
+            return false;
+        }
+
+        if (!$user->canManageSundaySchool()) {
+            return false;
+        }
+
+        if (!$this->isNew() && $this->isColumnModified(GroupTableMap::COL_GRP_TYPE)) {
+            $storedType = GroupQuery::create()
+                ->filterById((int) $this->getId())
+                ->select(['Type'])
+                ->findOne();
+            if ((int) $storedType !== $this->typeSundaySchool) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     private function isDefaultRoleOnlyChangeByGroupRolesEditor(): bool
     {
         if ($this->isNew() || $this->getModifiedColumns() !== [GroupTableMap::COL_GRP_DEFAULTROLE]) {

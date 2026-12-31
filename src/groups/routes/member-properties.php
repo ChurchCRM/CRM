@@ -45,6 +45,10 @@ $app->get('/{groupID:[0-9]+}/members/{personID:[0-9]+}/properties', function (Re
         return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/groups/dashboard');
     }
 
+    if (!AuthenticationManager::getCurrentUser()->canManageGroup($thisGroup)) {
+        return denyGroupPageAccess($response);
+    }
+
     // Ensure groupprop_X table exists and person has a row.
     ensurePropTableAndRow($iGroupID, $iPersonID, $logger);
 
@@ -87,6 +91,10 @@ $app->post('/{groupID:[0-9]+}/members/{personID:[0-9]+}/properties', function (R
 
     if ($thisGroup === null || $thisPerson === null) {
         return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/groups/dashboard');
+    }
+
+    if (!AuthenticationManager::getCurrentUser()->canManageGroup($thisGroup)) {
+        return denyGroupPageAccess($response);
     }
 
     $body = (array) $request->getParsedBody();

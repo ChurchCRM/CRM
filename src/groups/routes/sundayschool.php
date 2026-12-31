@@ -165,7 +165,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
             'families'           => $studentStats['familyCount'],
             'maleKids'           => $studentStats['maleKids'],
             'femaleKids'         => $studentStats['femaleKids'],
-            'canManageGroups'    => AuthenticationManager::getCurrentUser()->isManageGroupsEnabled(),
+            'canManageGroups'    => AuthenticationManager::getCurrentUser()->canManageSundaySchool(),
         ];
 
         return $renderer->render($response, 'sundayschool/dashboard.php', $pageArgs);
@@ -178,14 +178,17 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
         $iGroupId   = (int) $args['id'];
         $iGroupName = 'Unknown';
 
+        $currentUser      = AuthenticationManager::getCurrentUser();
         $thisGroup = GroupQuery::create()->findPk($iGroupId);
         if ($thisGroup !== null) {
+            if (!$currentUser->canManageGroup($thisGroup)) {
+                return denyGroupPageAccess($response);
+            }
             $iGroupName = $thisGroup->getName();
         }
 
         // ---- Group metadata (properties, status, description) ---- //
-        $currentUser      = AuthenticationManager::getCurrentUser();
-        $bCanManageGroups = $currentUser->isManageGroupsEnabled();
+        $bCanManageGroups = $currentUser->canManageSundaySchool();
 
         // Assigned properties (record2property_r2p, class = 'g')
         $rsAssignedRows        = [];
