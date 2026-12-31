@@ -37,7 +37,7 @@ $app->group('/expenses', function (RouteCollectorProxy $group): void {
     });
 
     $group->get('/export', function (Request $request, Response $response): Response {
-        $export = new CsvExporter();
+        $export = new CsvExporter(translateValues: false);
         $export->insertHeaders([
             gettext('ID'), gettext('Date'), gettext('Payee'), gettext('Category'), gettext('Fund'),
             gettext('Amount'), gettext('Status'), gettext('Description'), gettext('Method'), gettext('Reference'),
