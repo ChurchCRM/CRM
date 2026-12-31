@@ -93,4 +93,17 @@ describe("Money In and Out", () => {
         cy.get("#expense-list tbody tr").should("have.length", 3);
         cy.get("#expense-total").should("contain.text", "62.50");
     });
+
+    it("renders the CSV and the printout in the church locale, not the staff member's", () => {
+        cy.getSystemConfig("sLanguage").then((saved) => {
+            cy.setSystemConfig("sLanguage", "fr_FR");
+            cy.makePrivateAdminAPICall("POST", "/api/user/904/setting/ui.locale", { value: "en_US" }, 200);
+            cy.setupFinanceOnlySession();
+            cy.request(`${report}/export?from=${from}&to=${to}`).its("body").should("include", "Dons reçus");
+            cy.visit(`${report}?from=${from}&to=${to}`);
+            cy.contains("#money-funds th", "Dons reçus").should("exist");
+            cy.makePrivateAdminAPICall("POST", "/api/user/904/setting/ui.locale", { value: "" }, 200);
+            cy.restoreSystemConfig("sLanguage", saved);
+        });
+    });
 });

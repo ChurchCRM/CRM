@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\Bootstrapper;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\ExpenseCategoryQuery;
 use ChurchCRM\model\ChurchCRM\ExpenseQuery;
@@ -54,6 +55,11 @@ final class ExpenseReportService
      * }
      */
     public function moneyInOut(string $from, string $to): array
+    {
+        return Bootstrapper::inChurchLocale(fn (): array => $this->buildMoneyInOut($from, $to));
+    }
+
+    private function buildMoneyInOut(string $from, string $to): array
     {
         $gifts = PledgeQuery::create()
             ->filterByPledgeOrPayment('Payment')
