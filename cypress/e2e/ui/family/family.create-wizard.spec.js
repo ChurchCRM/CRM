@@ -532,6 +532,30 @@ describe("Add Family wizard", () => {
                     cy.contains("1234567.89").should("exist");
                 });
         });
+
+        context("under fr_FR locale", () => {
+            let originalLanguage;
+
+            beforeEach(() => {
+                cy.getSystemConfig("sLanguage").then((value) => { originalLanguage = value; });
+                cy.setSystemConfig("sLanguage", "fr_FR");
+                cy.adminRequestLogin();
+            });
+
+            afterEach(() => {
+                if (originalLanguage !== undefined) {
+                    cy.restoreSystemConfig("sLanguage", originalLanguage);
+                }
+            });
+
+            it("renders the family and person wizards with valid UTF-8 locale separators", () => {
+                cy.visit("/people/family/wizard");
+                cy.window().its("CRM.familyWizard.thousandsSeparator").should("be.a", "string");
+
+                cy.visit("/people/person/wizard");
+                cy.window().its("CRM.personWizard.thousandsSeparator").should("be.a", "string");
+            });
+        });
     });
 
     context("without the Add Records permission", () => {
