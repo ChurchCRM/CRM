@@ -92,7 +92,7 @@ function getAdultFamilyMembers(Person $person): array
     // Pre-compute role-based adult IDs (Head/Spouse) once; used as a fallback
     // for members whose birth date is unset or incomplete.
     $roleBasedAdultIds = array_map(
-        fn ($p): int => (int) $p->getId(),
+        fn (Person $p): int => (int) $p->getId(),
         $family->getAdults()
     );
 
