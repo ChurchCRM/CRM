@@ -7,6 +7,7 @@ use ChurchCRM\model\ChurchCRM\EventAttendQuery;
 use ChurchCRM\model\ChurchCRM\EventQuery;
 use ChurchCRM\model\ChurchCRM\EventTypeQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\Service\PropertyService;
 use ChurchCRM\view\PageHeader;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -53,6 +54,12 @@ $app->get('/checkin[/{eventId}]', function (Request $request, Response $response
                 ->filterByEventId($eventId)
                 ->find();
 
+            $attendeePersonIds = [];
+            foreach ($eventAttendees as $att) {
+                $attendeePersonIds[] = (int) $att->getPersonId();
+            }
+            $allergiesByPerson = PropertyService::getAllergiesForPersons($attendeePersonIds);
+
             foreach ($eventAttendees as $att) {
                 $person = PersonQuery::create()->findOneById($att->getPersonId());
                 if ($person === null) {
@@ -82,6 +89,7 @@ $app->get('/checkin[/{eventId}]', function (Request $request, Response $response
                     'checkoutBy'     => $checkoutByName,
                     'isCheckedOut'   => $att->getCheckoutDate() !== null,
                     'inCart'         => Cart::hasPerson($att->getPersonId()),
+                    'allergy'        => $allergiesByPerson[(int) $att->getPersonId()] ?? null,
                 ];
             }
         }

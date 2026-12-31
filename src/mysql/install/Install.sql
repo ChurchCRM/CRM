@@ -245,6 +245,7 @@ INSERT INTO `calendars` (`calendar_id`,`name`,`accesstoken`,`foregroundColor`,`b
 -- shared with members until an administrator says so.
 INSERT INTO `config_cfg` (`cfg_name`,`cfg_value`) VALUES
  ('aPortalCalendars','[{"type":"calendar","id":1}]'),
+ ('iAllergiesPropertyId','6'),
  ('iDoNotEmailPropertyId','4'),
  ('sAuthorizationMode','roles-only');
 

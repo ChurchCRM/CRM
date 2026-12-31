@@ -11,6 +11,7 @@ use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Portal\Auth\EmailChangeChannel;
 use ChurchCRM\Portal\Auth\SignInEmailPolicy;
 use ChurchCRM\Service\KioskGuestService;
+use ChurchCRM\Service\PropertyService;
 use ChurchCRM\Service\RateLimiter;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -368,8 +369,18 @@ $app->group('/device', function (RouteCollectorProxy $group) use ($getKioskFromC
         [, $assignment, $event] = $result;
 
         $members = $assignment->getActiveGroupMembers();
+        $guests = $assignment->getEventGuests();
         $groups = $event->getGroups();
         $groupName = $groups->count() > 0 ? $groups->getFirst()->getName() : '';
+
+        $allPersonIds = [];
+        foreach ($members as $person) {
+            $allPersonIds[] = (int) $person->getId();
+        }
+        foreach ($guests as $guest) {
+            $allPersonIds[] = (int) $guest->getId();
+        }
+        $allergiesByPerson = PropertyService::getAllergiesForPersons($allPersonIds);
 
         // Build response array using Person object methods
         // Use configured timezone for "today" calculations
@@ -385,7 +396,7 @@ $app->group('/device', function (RouteCollectorProxy $group) use ($getKioskFromC
          * @param int|null  $statusOverride  Pass an int to override the Propel virtual column (e.g. for guests).
          * @param bool      $isGuest         Whether this person is a walk-in guest.
          */
-        $buildPersonEntry = function ($person, ?int $statusOverride = null, bool $isGuest = false) use ($today, $currentMonth, $currentYear): array {
+        $buildPersonEntry = function ($person, ?int $statusOverride = null, bool $isGuest = false) use ($today, $currentMonth, $currentYear, $allergiesByPerson): array {
             $photo = $person->getPhoto();
 
             $birthMonth = (int) $person->getBirthMonth();
@@ -439,6 +450,7 @@ $app->group('/device', function (RouteCollectorProxy $group) use ($getKioskFromC
                 'status'          => $status,
                 'familyId'        => $familyId,
                 'isGuest'         => $isGuest,
+                'allergy'         => $allergiesByPerson[(int) $person->getId()] ?? null,
             ];
         };
 
@@ -448,7 +460,6 @@ $app->group('/device', function (RouteCollectorProxy $group) use ($getKioskFromC
         }
 
         // Append walk-in guests (checked in to this event but not in the group)
-        $guests = $assignment->getEventGuests();
         Person::loadPhotoGuids($guests);
         foreach ($guests as $guest) {
             $peopleData[] = $buildPersonEntry($guest, 1, true);

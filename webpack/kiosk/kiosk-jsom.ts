@@ -249,6 +249,17 @@ function renderClassMember(classMember: ClassMember): void {
       );
     }
 
+    if (classMember.allergy?.hasAllergy) {
+      const note = (classMember.allergy.note || "").trim();
+      const label = note ? `${i18next.t("Allergies")}: ${note}` : i18next.t("Allergies");
+      const allergyBadge = $("<span>", {
+        class: "badge bg-red-lt text-red allergy-badge",
+      })
+        .append($("<i>", { class: "fa-solid fa-triangle-exclamation me-1" }))
+        .append(document.createTextNode(label));
+      infoDiv.append($("<div>", { class: "kiosk-member-allergy mt-1" }).append(allergyBadge));
+    }
+
     // Checked-in-by line (initially empty; populated when checked in)
     infoDiv.append($("<div>", { class: "kiosk-member-checkin-by" }));
 
@@ -498,6 +509,7 @@ function updateActiveClassMembers(): void {
           familyId: d.familyId,
           checkedInBy: d.checkedInBy ?? null,
           isGuest: d.isGuest ?? false,
+          allergy: d.allergy ?? null,
         };
 
         renderClassMember(memberData);

@@ -23,6 +23,7 @@ use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
 use ChurchCRM\Service\EventService;
 use ChurchCRM\Service\LocationService;
+use ChurchCRM\Service\PropertyService;
 use ChurchCRM\Volunteer\Service\VolunteerAuthorizationService;
 use ChurchCRM\Volunteer\Service\VolunteerCalendarService;
 use ChurchCRM\Slim\Middleware\EventsMiddleware;
@@ -1643,6 +1644,12 @@ function getEventRoster(Request $request, Response $response, array $args): Resp
     $checkedOutCount = 0;
     Person::loadPhotoGuids($members);
 
+    $memberIds = [];
+    foreach ($members as $person) {
+        $memberIds[] = (int) $person->getId();
+    }
+    $allergiesByPerson = PropertyService::getAllergiesForPersons($memberIds);
+
     foreach ($members as $person) {
         $photo = $person->getPhoto();
         $status = $person->getVirtualColumn('AttendStatus');
@@ -1661,6 +1668,7 @@ function getEventRoster(Request $request, Response $response, array $args): Resp
             'hasPhoto' => $photo->hasUploadedPhoto(),
             'status' => $status,
             'checkinTime' => $person->getVirtualColumn('CheckinDate'),
+            'allergy' => $allergiesByPerson[(int) $person->getId()] ?? null,
         ];
     }
 
