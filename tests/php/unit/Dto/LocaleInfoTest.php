@@ -58,3 +58,9 @@ writeMessagesCatalog($dir, $locale, ['Hello' => 'Ola']);
 bindtextdomain('messages', $dir);
 bind_textdomain_codeset('messages', 'UTF-8');
 Assert::same('Ola', dgettext('messages', 'Hello'), 'the catalog of the selected locale is read');
+
+$localeInfo = (new LocaleInfo('POSIX', null))->getLocaleInfo();
+foreach (['thousands_sep', 'mon_thousands_sep', 'mon_decimal_point'] as $key) {
+    Assert::true(mb_check_encoding($localeInfo[$key], 'UTF-8'), "{$key} is valid UTF-8");
+}
+Assert::type('string', json_encode($localeInfo, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
