@@ -93,7 +93,7 @@ try {
     $con->rollBack();
     foreach (['groups.manage', 'legacy-administrator'] as $piece) {
         Assert::exception(
-            static fn () => $con->transaction(fn () => (new UserRoleService())->saveRoles($user(1), $user(2), [$piece], null, $con)),
+            static fn () => $con->transaction(fn (): array => (new UserRoleService())->saveRoles($user(1), $user(2), [$piece], null, $con)),
             RuntimeException::class,
             '%a%: This cannot be given on its own. Make a role that includes it.',
         );
@@ -267,7 +267,7 @@ try {
     );
 
     // A disabled role is kept but gives nothing, cannot be given, and leaves the old permission of the same name alone.
-    $roles = static fn (int $id, array $keys) => (new UserRoleService())->saveRoles($user(1), $user($id), $keys, null, $con);
+    $roles = static fn (int $id, array $keys): array => (new UserRoleService())->saveRoles($user(1), $user($id), $keys, null, $con);
     $db->exec('UPDATE user_usr SET usr_Notes = 0, usr_Finance = 0, usr_ManageMyMinistries = 0, usr_AddRecords = 0 WHERE usr_per_ID IN (2, 3)');
     $roles(2, ['pastor', 'office-staff']);
     $editor->setDisabled($user(1), 'pastor', true);
@@ -324,7 +324,7 @@ try {
     Assert::true((bool) $target->getAdmin());
     $db->exec('UPDATE user_usr SET usr_Admin = 0 WHERE usr_per_ID = 3');
     Assert::exception(
-        static fn () => $con->transaction(fn () => (new UserRoleService())->saveRoles($user(1), $target, [], ['legacy-administrator'], $con)),
+        static fn () => $con->transaction(fn (): array => (new UserRoleService())->saveRoles($user(1), $target, [], ['legacy-administrator'], $con)),
         RuntimeException::class,
         "Can't remove administrator access from the only administrator who can sign in",
     );
@@ -365,7 +365,7 @@ try {
     $db->exec('UPDATE user_usr SET usr_Admin = 0 WHERE usr_per_ID = 3');
     $db->exec('DELETE FROM user_role_uro WHERE uro_usr_ID = 3');
     Assert::exception(
-        static fn () => $con->transaction(fn () => $users->createFromEditor(new UserRoleService(), $user(3), 4, 'nia.new', [], static fn () => null, $con)),
+        static fn () => $con->transaction(fn () => $users->createFromEditor(new UserRoleService(), $user(3), 4, 'nia.new', [], static fn (): null => null, $con)),
         RuntimeException::class,
         'User must be an Admin',
     );

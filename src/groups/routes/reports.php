@@ -17,7 +17,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\PhpRenderer;
 
 // Step 1 — Show group/role selector
-$app->get('/reports', function (Request $request, Response $response) {
+$app->get('/reports', function (Request $request, Response $response): Response {
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
     $groups = GroupQuery::create()->orderByName()->find();
