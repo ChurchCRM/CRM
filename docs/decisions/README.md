@@ -12,11 +12,11 @@ Where each RFC stands. The RFC's `Status:` line holds the detail; change it and 
 | RFC | Title | Status | Discussion |
 |---|---|---|---|
 | [0002](0002-rbac-redesign.md) | ChurchCRM authorization, identity and sensitive-record access | Building | [#10643](https://github.com/ChurchCRM/CRM/discussions/10643) |
+| [0014](0014-expense-management.md) | Expense management as a core finance feature | Building | [#11656](https://github.com/ChurchCRM/CRM/discussions/11656) |
 | [0001](0001-issue-quality-and-contributor-readiness.md) | Issue Quality, Epic Sizing, PR Scope, and Good First Issue Readiness | Accepted | — |
 | [0003](0003-rfc-community-prioritization.md) | Community feedback with GitHub Discussions | Accepted | — |
 | [0005](0005-online-payments.md) | Online payments and payment gateways | Accepted | [#10641](https://github.com/ChurchCRM/CRM/discussions/10641), [#10642](https://github.com/ChurchCRM/CRM/discussions/10642) |
 | [0008](0008-email-newsletters.md) | Email newsletters on Mailchimp and other providers | Accepted with changes | [#11652](https://github.com/ChurchCRM/CRM/discussions/11652) |
-| [0014](0014-expense-management.md) | Expense management as a core finance feature | Accepted with changes | [#11656](https://github.com/ChurchCRM/CRM/discussions/11656) |
 | [0024](0024-member-mobile-app.md) | Member mobile app | Accepted | [#13037](https://github.com/ChurchCRM/CRM/discussions/13037) |
 | [0022](0022-docker-hardened-php.md) | Evaluate Docker Hardened Images for production PHP | Proposed | — |
 | [0023](0023-mcp-server.md) | An MCP server for ChurchCRM | Proposed | — |
