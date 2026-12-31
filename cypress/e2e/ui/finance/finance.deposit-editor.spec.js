@@ -110,7 +110,8 @@ describe("Deposit editor: what a treasurer does", { defaultCommandTimeout: 30000
             cy.get("#Comment", { timeout: 10000 }).should("have.value", comment);
             cy.get("#Closed").should("be.checked");
             cy.contains(".badge", "Closed");
-            cy.contains("a.btn", "Add Payment").should("not.exist");
+            cy.get("#DepositSlipEditor").contains("a", "Record New Payment").should("not.exist");
+            cy.get("#DepositSlipEditor").contains("a", "Add Existing Payments").should("not.exist");
             cy.get("#paymentsTable tbody .row-select").should("not.exist");
 
             cy.wait('@saveDeposit');
@@ -265,7 +266,7 @@ describe("Deposit editor: what a treasurer does", { defaultCommandTimeout: 30000
         createDeposit(`Add payment ${Date.now()}`).then((id) => {
             cy.visit(`/finance/deposit/${id}`);
             cy.wait("@loadPayments");
-            cy.contains("a.btn", "Add Payment").click();
+            cy.get("#DepositSlipEditor").contains("a", "Record New Payment").click();
             cy.url().should("contain", "/finance/payment/new");
             cy.get("#FamilyName-ts-control").should("exist");
             cy.get(".fund-select").first().select(1);
