@@ -70,6 +70,20 @@ foreach ([
 ] as $path) {
     Assert::same([], $permission('/admin' . $path, '/admin', 'POST'), $path);
 }
+// The church address is read-only for people.settings.manage, so "Copy from Church Info" works.
+foreach (['sChurchCountry', 'sChurchState', 'sChurchCity', 'sChurchZip'] as $key) {
+    foreach (['', '/'] as $slash) {
+        $path = '/admin/api/system/config/' . $key . $slash;
+        Assert::same($people, $permission($path, '/admin'), $path);
+        Assert::same($people, $permission($path, '/admin', 'GET'), $path);
+        foreach (['POST', 'PUT', 'PATCH', 'DELETE', 'post'] as $method) {
+            Assert::same([], $permission($path, '/admin', $method), $method . ' ' . $path);
+        }
+    }
+    Assert::false(in_array($key, PeopleSettingsAccess::configKeys(), true), $key . ' cannot be changed');
+}
+Assert::same([], $permission('/admin/api/system/config/sChurchName', '/admin', 'GET'));
+
 Assert::same([], array_intersect(PeopleSettingsAccess::configKeys(), AdminAppRoleAuthMiddleware::FINANCE_SETTINGS), 'people and finance settings do not overlap');
 Assert::same([], array_intersect(PeopleSettingsAccess::configKeys(), PeopleSettingsAccess::SECTIONS[PeopleSettingsAccess::ADMIN_ONLY_SECTION]), 'grade promotion stays with administrators');
 

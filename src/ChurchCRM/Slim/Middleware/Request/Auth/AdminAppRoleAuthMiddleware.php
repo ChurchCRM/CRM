@@ -115,7 +115,14 @@ class AdminAppRoleAuthMiddleware extends AdminRoleAuthMiddleware
             return ['groups.roles.manage', PeopleSettingsAccess::PERMISSION];
         }
         if (preg_match('#^/api/system/config/([A-Za-z0-9]+)/?\z#', $path, $match) === 1) {
-            return in_array($match[1], PeopleSettingsAccess::configKeys(), true) ? [PeopleSettingsAccess::PERMISSION] : [];
+            if (in_array($match[1], PeopleSettingsAccess::configKeys(), true)) {
+                return [PeopleSettingsAccess::PERMISSION];
+            }
+            if (strtoupper($method) === 'GET' && in_array($match[1], PeopleSettingsAccess::CHURCH_ADDRESS_READ_KEYS, true)) {
+                return [PeopleSettingsAccess::PERMISSION];
+            }
+
+            return [];
         }
         foreach (self::PEOPLE_SETTINGS_PATTERNS as $pattern) {
             if (preg_match($pattern, $path) === 1) {

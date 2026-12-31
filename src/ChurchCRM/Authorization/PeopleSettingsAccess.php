@@ -51,6 +51,9 @@ final class PeopleSettingsAccess
         ],
     ];
 
+    /** Church address values the "Copy from Church Info" button reads. Only administrators change them. */
+    public const array CHURCH_ADDRESS_READ_KEYS = ['sChurchCountry', 'sChurchState', 'sChurchCity', 'sChurchZip'];
+
     private const int CUSTOM_LIST_TYPE_ID = 12;
 
     /**

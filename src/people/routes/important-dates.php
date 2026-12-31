@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Authorization\PeopleSettingsAccess;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ImportantDateType;
 use ChurchCRM\model\ChurchCRM\ImportantDateTypeQuery;
@@ -27,6 +28,7 @@ $app->get('/important-dates', function (Request $request, Response $response): R
     }
 
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
+    $canManagePeopleSettings = PeopleSettingsAccess::canManage(AuthenticationManager::getCurrentUser());
 
     return $renderer->render($response, 'important-dates.php', [
         'sRootPath'          => SystemURLs::getRootPath(),
@@ -37,14 +39,14 @@ $app->get('/important-dates', function (Request $request, Response $response): R
             [gettext('Important Dates')],
         ]),
         'sPageHeaderButtons' => PageHeader::buttons([
-            ['label' => gettext('Manage Date Types'), 'url' => '/admin/people/important-dates', 'icon' => 'fa-sliders'],
+            ['label' => gettext('Manage Date Types'), 'url' => '/admin/people/important-dates', 'icon' => 'fa-sliders', 'adminOnly' => !$canManagePeopleSettings],
         ]),
         'windows'            => $windows,
         'days'               => $days,
         'types'              => $types,
         'typeId'             => $typeId,
         'hasAnyType'         => ImportantDateTypeQuery::create()->exists(),
-        'isAdmin'            => AuthenticationManager::getCurrentUser()->isAdmin(),
+        'canManagePeopleSettings' => $canManagePeopleSettings,
         'rows'               => (new ImportantDateService())->upcoming($days, $typeId > 0 ? [$typeId] : []),
     ]);
 });
