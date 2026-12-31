@@ -21,7 +21,7 @@ Telemetry exists to find and fix problems for every church. It describes the sof
 - Fixed codes, versions, ranges, country, language, time zone name, release file paths, class names with file and line.
 - Never a name, email, address, phone, note, amount, record ID, user permission, file name a church chose, search text, URL, host name or IP address.
 - Counts of people, families or accounts are ranges.
-- A page path is sent only as cleaned by `TelemetryService::cleanNotFoundPath()`: plain lowercase page names stay, numbers become `{id}`, anything else `{other}`, and no query string, host or fragment is kept.
+- A page path is sent only as cleaned by `TelemetryService::cleanNotFoundPath()`: only the app's own route folders stay (for example `people` or `admin`), numbers become `{id}`, anything else (names, phone numbers, record names) becomes `{other}`, and no query string, host or fragment is kept.
 - Free text is never sent. A new property takes its value from a fixed list, or from a check that rejects anything else.
 - The name of an unapproved community plugin is sent as `plugin`.
 - All days and times are UTC (`gmdate()`).
