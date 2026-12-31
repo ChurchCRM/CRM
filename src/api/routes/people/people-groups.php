@@ -140,7 +140,9 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
      *     summary="List all groups",
      *     tags={"Groups"},
      *     security={{"ApiKeyAuth":{}}},
-     *     @OA\Response(response=200, description="Array of all groups")
+     *     @OA\Response(response=200, description="Array of all groups",
+     *         @OA\JsonContent(type="array", @OA\Items(ref="#/components/schemas/Group"))
+     *     )
      * )
      */
     $group->get('/', function (Request $request, Response $response): Response {
@@ -267,7 +269,9 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
      *     tags={"Groups"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Parameter(name="groupID", in="path", required=true, @OA\Schema(type="integer")),
-     *     @OA\Response(response=200, description="Group object"),
+     *     @OA\Response(response=200, description="Group object",
+     *         @OA\JsonContent(ref="#/components/schemas/Group")
+     *     ),
      *     @OA\Response(response=404, description="Group not found")
      * )
      */
@@ -890,7 +894,9 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
      *             @OA\Property(property="groupType", type="integer")
      *         )
      *     ),
-     *     @OA\Response(response=200, description="Newly created group object"),
+     *     @OA\Response(response=200, description="Newly created group object",
+     *         @OA\JsonContent(ref="#/components/schemas/Group")
+     *     ),
      *     @OA\Response(response=403, description="ManageGroupRole role required")
      * )
      */
@@ -928,7 +934,9 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
      *             @OA\Property(property="description", type="string")
      *         )
      *     ),
-     *     @OA\Response(response=200, description="Updated group object"),
+     *     @OA\Response(response=200, description="Updated group object",
+     *         @OA\JsonContent(ref="#/components/schemas/Group")
+     *     ),
      *     @OA\Response(response=403, description="ManageGroupRole role required"),
      *     @OA\Response(response=409, description="The group is a volunteer ministry's pool and is managed from that ministry (Volunteer v2, D19), or is a Sunday School class linked to a volunteer team and would stop being one (D23)")
      * )
