@@ -65,7 +65,7 @@
     "src/ChurchCRM/Service/AdminService.php:67"
   ],
   "Back up and restore the database": [
-    "src/ChurchCRM/Authorization/PermissionRegistry.php:92"
+    "src/ChurchCRM/Authorization/PermissionRegistry.php:91"
   ],
   "Blended Family": [
     "src/mysql/install/Install.sql:765"
@@ -75,9 +75,6 @@
   ],
   "Cash, check, credit card, bank draft, bank transfer, and gift in kind are recorded. Other values, such as Online, leave the method blank. A gift in kind needs a note that says what was given.": [
     "src/ChurchCRM/Service/FinanceImportCsv.php:37"
-  ],
-  "Change ministry settings": [
-    "src/ChurchCRM/Authorization/PermissionRegistry.php:83"
   ],
   "Choose a deposit": [
     "src/finance/views/payments/undeposited.php:81"
@@ -104,7 +101,7 @@
     "webpack/finance-pledge-editor.js:370"
   ],
   "Edits people and families, their properties, why they came, and the church register.": [
-    "src/ChurchCRM/Service/UserRoleService.php:347"
+    "src/ChurchCRM/Service/UserRoleService.php:343"
   ],
   "Enter what you checked before clearing the problem flag.": [
     "src/ChurchCRM/Service/PledgeWriter.php:432",
@@ -124,11 +121,8 @@
   "Flagged funds: %s": [
     "src/ChurchCRM/view/FinanceHistoryPresenter.php:60"
   ],
-  "For someone who leads a ministry. Manages the teams and schedules of their own ministries and changes Ministry Settings.": [
-    "src/ChurchCRM/Service/UserRoleService.php:343"
-  ],
   "For someone who runs Sunday School classes. Creates and edits classes, manages students and teachers, and takes class attendance. Cannot manage other groups or events.": [
-    "src/ChurchCRM/Service/UserRoleService.php:345"
+    "src/ChurchCRM/Service/UserRoleService.php:341"
   ],
   "Foster Family": [
     "src/mysql/install/Install.sql:763"
@@ -202,7 +196,7 @@
     "src/people/views/people-verify-view.php:127"
   ],
   "Open and print the church register": [
-    "src/ChurchCRM/Authorization/PermissionRegistry.php:99"
+    "src/ChurchCRM/Authorization/PermissionRegistry.php:98"
   ],
   "Payment not found": [
     "src/ChurchCRM/Service/PledgeWriter.php:334",
@@ -235,7 +229,7 @@
     "webpack/finance-pledge-detail.js:12"
   ],
   "Record church register entries": [
-    "src/ChurchCRM/Authorization/PermissionRegistry.php:98"
+    "src/ChurchCRM/Authorization/PermissionRegistry.php:97"
   ],
   "Record New Payment": [
     "src/finance/views/deposits/editor.php:156"
@@ -254,10 +248,10 @@
     "src/finance/views/payments/undeposited.php:46"
   ],
   "Sunday School Teacher": [
-    "src/ChurchCRM/Service/UserRoleService.php:345"
+    "src/ChurchCRM/Service/UserRoleService.php:341"
   ],
   "Sunday School: Manage": [
-    "src/ChurchCRM/Service/UserRoleService.php:345"
+    "src/ChurchCRM/Service/UserRoleService.php:341"
   ],
   "The church provided no goods or services in return.": [
     "src/ChurchCRM/Service/GivingStatementService.php:989"
@@ -309,7 +303,7 @@
     "webpack/finance-undeposited-payments.js:146"
   ],
   "Undeposited Payments": [
-    "src/ChurchCRM/Config/Menu/Menu.php:460"
+    "src/ChurchCRM/Config/Menu/Menu.php:465"
   ],
   "US Census only (United States, no backup)": [
     "src/admin/routes/people.php:121"

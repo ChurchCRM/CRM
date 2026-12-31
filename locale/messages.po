@@ -18,6 +18,45 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
+msgid "%1$s to %2$s"
+msgstr ""
+
+msgid "By Fund"
+msgstr ""
+
+msgid "Difference"
+msgstr ""
+
+msgid "Expense Reports"
+msgstr ""
+
+msgid "Gifts Received"
+msgstr ""
+
+msgid "Gifts received and money spent, by fund and category."
+msgstr ""
+
+msgid "Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date."
+msgstr ""
+
+msgid "Money In and Out"
+msgstr ""
+
+msgid "No gifts or paid expenses in these dates."
+msgstr ""
+
+msgid "Show Dates"
+msgstr ""
+
+msgid "Spent"
+msgstr ""
+
+msgid "Spent by Category"
+msgstr ""
+
+msgid "This is not a bank balance."
+msgstr ""
+
 #, php-format
 msgid "\"%s\" is not a kind of calendar this page knows about."
 msgstr ""
@@ -4025,9 +4064,6 @@ msgid "Change family details"
 msgstr ""
 
 msgid "Change finance settings"
-msgstr ""
-
-msgid "Change ministry settings"
 msgstr ""
 
 msgid "Change matched person for row {{row}}"
@@ -9663,9 +9699,6 @@ msgid ""
 msgstr ""
 
 msgid "For someone who leads a ministry. Manages the teams and schedules of the ministries they coordinate, and no others."
-msgstr ""
-
-msgid "For someone who leads a ministry. Manages the teams and schedules of their own ministries and changes Ministry Settings."
 msgstr ""
 
 msgid "For someone who runs Sunday School classes. Creates and edits classes, manages students and teachers, and takes class attendance. Cannot manage other groups or events."
