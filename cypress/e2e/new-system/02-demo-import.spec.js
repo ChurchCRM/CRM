@@ -24,6 +24,17 @@ describe('02 - Demo Data Import', () => {
 
     let importedPeople;
 
+    const setConfig = (name, value) => cy.request('POST', `/admin/api/system/config/${name}`, { value });
+
+    const enableDemoMemberSignIn = () => {
+        // Member sign-in can only be turned on while email works.
+        setConfig('sSMTPHost', 'localhost');
+        setConfig('bEnabledEmail', '1');
+        setConfig('bMemberSignIn', '1');
+        setConfig('bEnabledEmail', '0');
+        setConfig('sSMTPHost', '');
+    };
+
     const isoDay = (offsetDays) => {
         const day = new Date();
         day.setDate(day.getDate() + offsetDays);
@@ -62,6 +73,10 @@ describe('02 - Demo Data Import', () => {
     describe('Import Demo Data via Admin UI', () => {
         beforeEach(() => {
             loginAsAdmin();
+        });
+
+        afterEach(() => {
+            cy.task('demoImport:restoreFinance');
         });
 
         it('should navigate to admin dashboard', () => {
@@ -103,13 +118,14 @@ describe('02 - Demo Data Import', () => {
             cy.get('#demoImportCancelBtn').should('be.visible');
         });
 
-        it('lands on the Setup Dashboard and explores the demo data from it', () => {
+        it('keeps member sign-in off when an administrator retries the demo giving import', () => {
             cy.location('pathname').should('match', /\/admin\/setup$/);
             cy.get('[data-notification-id="demo-mode"]').should('not.exist');
 
-            cy.intercept('POST', '**/admin/api/demo/load', (req) => {
+            cy.task('demoImport:hideFinance');
+            cy.intercept({ method: 'POST', url: '**/admin/api/demo/load', times: 1 }, (req) => {
                 req.continue((res) => res.setDelay(3000));
-            }).as('loadDemo');
+            }).as('initialDemoImport');
             cy.get('#importDemoDataSetup').click();
             cy.get('#demoImportModal', { timeout: 5000 }).should('be.visible');
             cy.get('#demoImportConfirmBtn').click();
@@ -121,26 +137,45 @@ describe('02 - Demo Data Import', () => {
                     expect(minutes * 60 + seconds).to.be.greaterThan(first);
                 });
             });
-            cy.wait('@loadDemo', { responseTimeout: 300000 }).then(({ response }) => {
+            cy.wait('@initialDemoImport', { responseTimeout: 300000 }).then(({ response }) => {
                 expect(response.statusCode).to.eq(200);
                 expect(response.body.success).to.eq(true);
+                expect(response.body.givingFailed).to.eq(true);
                 expect(response.body.imported.families).to.be.at.least(300);
                 expect(response.body.imported.people).to.be.at.least(700);
                 importedPeople = response.body.imported.people;
             });
-            cy.location('pathname', { timeout: 300000 }).should('match', /\/people\/dashboard$/);
-            cy.visit('/admin/setup');
+            cy.task('demoImport:restoreFinance');
+            cy.get('#demoGivingFailed').should('be.visible');
             cy.get('#keepExploring').should('be.visible');
             cy.get('#tryMemberPortal').should('be.visible').click();
             cy.location('pathname').should('match', /\/portal\/login$/);
             cy.get('#portalDemoSignInForm button').should('have.length', 2);
             cy.contains('#portalDemoSignInForm button', 'Sign in as Nancy Hernandez').should('be.visible');
             cy.contains('#portalDemoSignInForm button', 'Sign in as Richard Scott').should('be.visible');
+
+            setConfig('bMemberSignIn', '0');
+            cy.visit('/admin/setup');
+            cy.intercept('POST', '**/admin/api/demo/load').as('retryDemoGiving');
+            cy.get('#retryDemoGiving').click();
+            cy.wait('@retryDemoGiving', { responseTimeout: 300000 }).then(({ request, response }) => {
+                expect(request.body.force).to.eq(false);
+                expect(response.statusCode).to.eq(200);
+                expect(response.body).to.include({ success: true, givingFailed: false });
+                expect(response.body.imported.payments).to.be.greaterThan(0);
+                expect(response.body.imported.people).to.eq(0);
+            });
+            cy.request('/admin/api/system/config/bMemberSignIn').its('body.value').should('eq', '0');
+            cy.request('/portal/login').its('body').should('not.contain', 'portalDemoSignInForm');
             cy.visit('/admin/setup');
             cy.get('#retryDemoGiving').should('not.exist');
-            cy.visit('/people/dashboard');
+            cy.get('#tryMemberPortal').should('not.exist');
+            cy.get('#keepExploring').click();
+            cy.location('pathname').should('match', /\/people\/dashboard$/);
             cy.get('#notificationCenterMenu').click();
             cy.get('[data-notification-id="demo-mode"]').should('be.visible').find('.js-start-fresh').should('be.visible');
+
+            enableDemoMemberSignIn();
         });
     });
 
@@ -958,7 +993,7 @@ describe('02 - Demo Data Import', () => {
                     depositClosed: deposit.Closed,
                 }).its('body.Comment').should('eq', 'Sunday offering (count verified)');
             });
-            cy.request('POST', '/admin/api/system/config/bMemberSignIn', { value: '0' });
+            setConfig('bMemberSignIn', '0');
             cy.request({
                 method: 'POST',
                 url: '/admin/api/demo/load',
@@ -1015,13 +1050,7 @@ describe('02 - Demo Data Import', () => {
                     .to.have.length(1);
             });
 
-            // Member sign-in can only be turned on while email works.
-            const setConfig = (name, value) => cy.request('POST', `/admin/api/system/config/${name}`, { value });
-            setConfig('sSMTPHost', 'localhost');
-            setConfig('bEnabledEmail', '1');
-            setConfig('bMemberSignIn', '1');
-            setConfig('bEnabledEmail', '0');
-            setConfig('sSMTPHost', '');
+            enableDemoMemberSignIn();
 
             cy.clearCookies();
             signInAsDemoMember('demo.volunteer.email');
