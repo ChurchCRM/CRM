@@ -147,7 +147,7 @@ describe("Event check-in attendance demographics (#5619)", () => {
 
         // Check out Boy via the roster UI, verify live badge decrement before reload, then verify persistence
         cy.then(() => {
-            cy.get(`.roster-action-btn[data-action="checkout"][data-person-id="${memberIds.Boy}"]`).click();
+            cy.get(`#checkedInList .roster-action-btn[data-action="checkout"][data-person-id="${memberIds.Boy}"]`).click();
             cy.wait("@checkout");
             cy.get('#rosterDemographics [data-demographic="boys"]').should("contain.text", "Boys: 0");
             cy.get('#rosterDemographics [data-demographic="men"]').should("contain.text", "Men: 1");
