@@ -13,6 +13,7 @@ use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerMinistry;
 use ChurchCRM\model\ChurchCRM\VolunteerTeam;
 use ChurchCRM\Service\FamilyCreateService;
+use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\SQLUtils;
 use ChurchCRM\Volunteer\Service\VolunteerClassLinkService;
 use Propel\Runtime\Connection\ConnectionManagerSingle;
@@ -65,6 +66,9 @@ try {
     $ministry = new VolunteerMinistry();
     $ministry->setName('Youth Ministry');
     $ministry->setActive(true);
+    $ministry->setSundaySchool(true);
+    $ministry->setCreatedDate(DateTimeUtils::getNowDateTime());
+    $ministry->setCreatedByPersonId((int) $adminUser->getId());
     $ministry->save();
 
     $team = new VolunteerTeam();
