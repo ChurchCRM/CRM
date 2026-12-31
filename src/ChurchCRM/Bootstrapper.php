@@ -487,7 +487,7 @@ class Bootstrapper
             $localeInfo->activate();
 
             // Get numeric and monetary locale settings
-            $aLocaleInfo = localeconv();
+            $aLocaleInfo = LocaleInfo::normalizeLocaleStrings(localeconv());
 
             // This is needed to avoid some bugs in various libraries like fpdf
             // http://www.velanhotels.com/fpdf/FAQ.htm#6
