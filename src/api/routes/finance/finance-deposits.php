@@ -470,7 +470,7 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
      *     @OA\Response(response=200, description="Payment items associated with the deposit",
-     *         @OA\JsonContent(type="array", @OA\Items(ref="#/components/schemas/Payment"))
+     *         @OA\JsonContent(type="array", @OA\Items(ref="#/components/schemas/DepositPaymentItem"))
      *     ),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Finance role required")
