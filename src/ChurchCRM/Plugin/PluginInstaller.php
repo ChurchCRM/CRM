@@ -91,7 +91,7 @@ class PluginInstaller
      * Blocks direct HTTP execution of PHP files while still allowing the
      * app's PSR-4 autoloader to `require` them normally.
      */
-    private const COMMUNITY_HTACCESS = <<<'HTACCESS'
+    private const string COMMUNITY_HTACCESS = <<<'HTACCESS'
 # Defense in depth (GHSA-37mf-vq43-5qp9):
 # Community plugin PHP code is loaded by the app's PSR-4 autoloader.
 # It must never be executed via a direct HTTP request.

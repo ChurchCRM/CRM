@@ -69,7 +69,7 @@ $directoryFieldsDisabled = $directoryListing['listed'] ? '' : ' disabled';
                     <div class="form-text" id="person-directory-wedding-hint"><?= gettext('Either spouse disabling the Wedding date hides it.') ?></div>
                     <?php endif; ?>
                 </fieldset>
-                <div class="form-text mt-3"><?= gettext('The change is noted on the person\'s timeline.') ?></div>
+                <div class="form-text mt-3"><?= gettext("The change is noted on the person's timeline.") ?></div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-link link-secondary" data-bs-dismiss="modal"><?= gettext('Cancel') ?></button>

@@ -17,7 +17,6 @@ use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\MiscUtils;
 use ChurchCRM\Utils\VersionUtils;
 use ChurchCRM\Utils\SQLImportException;
-use ChurchCRM\Service\TelemetryService;
 use Propel\Runtime\Propel;
 
 class UpgradeService

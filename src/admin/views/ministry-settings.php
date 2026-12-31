@@ -104,8 +104,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <p class="text-body-secondary mb-3" id="ministry-topup-hint">
               <?= InputUtils::escapeHTML(sprintf(
                   ngettext(
-                      'Once a day every active schedule gets occurrences for the events it follows, up to %d week ahead, and each position\'s default volunteer is assigned on the new ones while they stay qualified.',
-                      'Once a day every active schedule gets occurrences for the events it follows, up to %d weeks ahead, and each position\'s default volunteer is assigned on the new ones while they stay qualified.',
+                      "Once a day every active schedule gets occurrences for the events it follows, up to %d week ahead, and each position's default volunteer is assigned on the new ones while they stay qualified.",
+                      "Once a day every active schedule gets occurrences for the events it follows, up to %d weeks ahead, and each position's default volunteer is assigned on the new ones while they stay qualified.",
                       $iHorizonWeeks
                   ),
                   $iHorizonWeeks
@@ -199,7 +199,7 @@ $(document).ready(function () {
                 name: 'iVolunteerDefaultEventTypeId',
                 type: 'choice',
                 label: <?= InputUtils::jsonEncodeForScript(gettext('Default event type for ministry events')) ?>,
-                tooltip: <?= InputUtils::jsonEncodeForScript(gettext('The type a new event on a ministry\'s Calendar tab starts with. It can still be changed for each event, for example for a class that needs headcount categories.')) ?>,
+                tooltip: <?= InputUtils::jsonEncodeForScript(gettext("The type a new event on a ministry's Calendar tab starts with. It can still be changed for each event, for example for a class that needs headcount categories.")) ?>,
                 choices: <?= InputUtils::jsonEncodeForScript($aEventTypeChoices) ?>
             }
         ],

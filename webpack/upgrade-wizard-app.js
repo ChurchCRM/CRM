@@ -12,9 +12,10 @@
 
 import Stepper from "bs-stepper";
 import "bs-stepper/dist/css/bs-stepper.min.css";
+import DOMPurify from "dompurify";
 import { marked } from "marked";
 import { downloadBackupFile } from "./backup-download";
-import { escapeHtml } from "./utils/escape-html";
+import { escapeAttribute, escapeHtml } from "./utils/escape-html";
 
 // Configure marked: strip raw HTML to prevent XSS from release notes
 marked.use({
@@ -25,10 +26,14 @@ marked.use({
     },
     link({ href, text }) {
       const safeHref = href && /^https?:\/\//i.test(href) ? href : "#";
-      return `<a href="${safeHref}" target="_blank" rel="noopener noreferrer">${text}</a>`;
+      return `<a href="${escapeAttribute(safeHref)}" target="_blank" rel="noopener noreferrer">${text}</a>`;
     },
   },
 });
+
+function renderMarkdown(markdown) {
+  return DOMPurify.sanitize(marked.parse(markdown || ""), { ADD_ATTR: ["target"] });
+}
 
 let upgradeStepper;
 
@@ -286,7 +291,7 @@ function sanitizeChangelogUrl(url) {
 function buildVersionBlock(version, type, notes, changelogUrl) {
   const anchor = `v${version.replace(/\./g, "-")}`;
   const typeHtml = type ? ` ${badgeForType(type)}` : "";
-  const notesHtml = marked.parse(notes || "");
+  const notesHtml = renderMarkdown(notes);
   // Use sanitizeChangelogUrl so the same http(s)-only guard applies everywhere.
   const safeUrl = sanitizeChangelogUrl(changelogUrl);
   const changelogLink = safeUrl
@@ -434,7 +439,7 @@ function renderWhatsNew(data) {
     $("#whatsNewContent").prepend(upToDateBanner);
 
     if (latestNotes) {
-      $("#whatsNewNotes").html(`<div class="release-notes p-3 border rounded">${marked.parse(latestNotes)}</div>`);
+      $("#whatsNewNotes").html(`<div class="release-notes p-3 border rounded">${renderMarkdown(latestNotes)}</div>`);
     } else {
       $("#whatsNewNotes").html(
         `<p class="text-secondary">${i18next.t("No release notes available for this version.")}</p>`,
@@ -648,7 +653,7 @@ function performDownload() {
 
       $("#updateFileName").text(data.fileName);
       $("#updateFullPath").text(data.fullPath);
-      $("#releaseNotes").html(marked.parse(data.releaseNotes || ""));
+      $("#releaseNotes").html(renderMarkdown(data.releaseNotes));
       $("#updateSHA256").text(data.sha256);
       $("#updateDetails").removeClass("d-none");
       $("#applyButtonContainer").removeClass("d-none");

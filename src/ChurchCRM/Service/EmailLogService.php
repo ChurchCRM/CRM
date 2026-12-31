@@ -441,7 +441,7 @@ class EmailLogService
     {
         $limit = max(1, min(self::MAX_PAGE_SIZE, $limit));
         $page = max(1, $page);
-        $total = (int) (clone $query)->count();
+        $total = (clone $query)->count();
         $rows = [];
         foreach ($query->orderByDateSent(Criteria::DESC)->orderById(Criteria::DESC)->offset(($page - 1) * $limit)->limit($limit)->find() as $row) {
             $rows[] = $forMember ? $this->toMemberArray($row) : $this->toArray($row);

@@ -7,7 +7,6 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\EmailLogQuery;
-use ChurchCRM\Service\EmailLogService;
 use ChurchCRM\model\ChurchCRM\EventAttendQuery;
 use ChurchCRM\model\ChurchCRM\EventAudienceQuery;
 use ChurchCRM\model\ChurchCRM\EventQuery;
@@ -28,9 +27,7 @@ use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserQuery;
-use ChurchCRM\model\ChurchCRM\VolunteerSchedule;
 use ChurchCRM\model\ChurchCRM\VolunteerScheduleQuery;
-use ChurchCRM\model\ChurchCRM\VolunteerTeam;
 use ChurchCRM\model\ChurchCRM\VolunteerTeamQuery;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -831,7 +828,10 @@ final class ImportBatchService
             return $found;
         };
 
-        $people = $families = $groups = $events = [];
+        $people = [];
+        $families = [];
+        $groups = [];
+        $events = [];
         if ($type === 'membership' || $type === 'email') {
             $people = $byId(PersonQuery::create(), array_map(
                 static fn ($row) => $type === 'email' ? $row->getPerId() : $row->getPersonId(),

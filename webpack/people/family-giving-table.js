@@ -81,15 +81,29 @@ export function initFamilyGivingTable() {
           type: "num",
           data: "Amount",
           className: "text-end",
-          render: (data, type) => {
+          render: (data, type, row) => {
             if (type === "display") {
-              return window.CRM.currency.format(data);
+              const amount = window.CRM.currency.format(data);
+              return row.Method === "NONCASH"
+                ? `${amount}<div class="small text-body-secondary">${window.CRM.escapeHtml(i18next.t("The giver's estimate"))}</div>`
+                : amount;
             }
             return parseFloat(data || 0);
           },
         },
         { title: i18next.t("Fiscal Year"), data: "FormattedFY" },
-        { title: i18next.t("Method"), data: "Method" },
+        {
+          title: i18next.t("Method"),
+          data: "Method",
+          // Comment arrives HTML-escaped from the API.
+          render: (data, type, row) =>
+            data === "NONCASH"
+              ? i18next.t("Gift in kind: {{description}}", {
+                  description: row.Comment || "",
+                  interpolation: { escapeValue: false },
+                })
+              : window.CRM.escapeHtml(data ?? ""),
+        },
         { title: i18next.t("Comment"), data: "Comment" },
         {
           width: "40px",
