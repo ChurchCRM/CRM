@@ -143,7 +143,7 @@ What a custom role is built from. All but **People: Export**, **Email: Log**, **
 | Area | Grants (scope `all` unless stated) |
 |---|---|
 | People: Add | `people.create`, `families.create`, `cart.to-family` |
-| People: Edit | `people.update`, `families.update`, `people.properties.assign`, `whycame.update`, `people.verify`, `groups.member-properties.update` |
+| People: Edit | `people.update`, `families.update`, `people.properties.assign`, `whycame.update`, `people.verify`, `groups.member-properties.update`, `people.register.update`, `people.register.read` |
 | People: Delete | `people.delete`, `families.delete` |
 | People: Export | `export.people` |
 | Notes: Read | `notes.read` |
@@ -238,7 +238,7 @@ New code calls a `User` predicate or `can()`. It never reads a `usr_*` permissio
 | `role_rol` | `rol_ID`, `rol_Key` (unique), `rol_Name`, `rol_Kind` (`builtin`, `custom`), `rol_Version`, `rol_CopiedFrom`, `rol_Disabled` | Built-in rows seeded idempotently by key |
 | `role_grant_rgr` | `rgr_ID`, `rgr_rol_ID` FK, `rgr_Permission`, `rgr_Scope` | Unique (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) |
 | `user_role_uro` | `uro_usr_ID` FK, `uro_rol_ID` FK, `uro_AssignedBy_usr_ID`, `uro_ApprovedBy_usr_ID`, `uro_AssignedAt` | `uro_ApprovedBy_usr_ID` is unused (A11). Primary key (`uro_usr_ID`, `uro_rol_ID`); cascades on user delete |
-| `role_audit_rau` | `rau_ID`, `rau_Actor_usr_ID`, `rau_Subject_usr_ID`, `rau_Action`, `rau_Detail` JSON, `rau_Time` | `role.assigned`, `role.revoked`, `legacy.revoked`, `role.created`, `role.updated`, `role.deleted`, `role.disabled`, `role.enabled`, `owner.changed`, `notes.private.read`. An Owner read of another author's private note has `{"noteId": …}` as its detail. A reader treats a `rau_Detail` that is not JSON as the plain value it holds |
+| `role_audit_rau` | `rau_ID`, `rau_Actor_usr_ID`, `rau_Subject_usr_ID`, `rau_Action`, `rau_Detail` JSON, `rau_Time` | `role.assigned`, `role.revoked`, `legacy.revoked`, `role.created`, `role.updated`, `role.deleted`, `role.disabled`, `role.enabled`, `owner.changed`, `notes.private.read`. A read of another author's private note has `{"noteId": …}` as its detail. A reader treats a `rau_Detail` that is not JSON as the plain value it holds |
 | `user_usr.usr_IsOwner` | boolean, at most one true | Enforced in `OwnerService` and by the setup wizard |
 
 All access goes through Propel models and the service; no page writes these tables directly (same rule and lint pattern as custom fields).

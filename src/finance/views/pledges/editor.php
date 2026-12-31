@@ -158,6 +158,7 @@ $giverLocked = !$showGivenBy && $givenByPersonId !== null;
                         <option value="CREDITCARD" <?= $pledgeMethod === 'CREDITCARD' ? 'selected' : '' ?>><?= gettext('Credit Card') ?></option>
                         <option value="TRANSFER" <?= $pledgeMethod === 'TRANSFER' ? 'selected' : '' ?>><?= gettext('Bank Transfer') ?></option>
                         <option value="BANKDRAFT"  <?= $pledgeMethod === 'BANKDRAFT'  ? 'selected' : '' ?>><?= gettext('Bank Draft') ?></option>
+                        <option value="NONCASH"    <?= $pledgeMethod === 'NONCASH'    ? 'selected' : '' ?>><?= gettext('Gift in kind') ?></option>
                     </select>
                 </div>
 
@@ -245,11 +246,11 @@ $giverLocked = !$showGivenBy && $givenByPersonId !== null;
                     <thead>
                         <tr>
                             <th><?= gettext('Fund') ?> <span class="text-danger">*</span></th>
-                            <th><span id="allocationAmountLabel"><?= $isPledge ? gettext('Commitment amount') : gettext('Amount ($)') ?></span> <span class="text-danger">*</span></th>
+                            <th><span id="allocationAmountLabel" data-gift-in-kind="<?= InputUtils::escapeAttribute(gettext("Value (the giver's estimate)")) ?>" data-money="<?= InputUtils::escapeAttribute($isPledge ? gettext('Commitment amount') : gettext('Amount ($)')) ?>"><?= $isPledge ? gettext('Commitment amount') : gettext('Amount ($)') ?></span> <span class="text-danger">*</span></th>
                             <?php if ($enableNonDeductible): ?>
                             <th><?= gettext('Non-Deductible ($)') ?></th>
                             <?php endif; ?>
-                            <th><?= gettext('Comment') ?></th>
+                            <th><span id="allocationCommentLabel" data-gift-in-kind="<?= InputUtils::escapeAttribute(gettext('What was given')) ?>" data-money="<?= InputUtils::escapeAttribute(gettext('Comment')) ?>"><?= gettext('Comment') ?></span> <span class="text-danger d-none" id="allocationCommentRequired">*</span></th>
                             <th class="w-1"></th>
                         </tr>
                     </thead>

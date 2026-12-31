@@ -123,8 +123,12 @@ $healthStatus = $integrityPassed && !$hasOrphanedFiles && !$adminService->hasCri
                 <?php 
                 $warningLinks = [];
                 foreach ($systemWarnings as $warning) {
-                    $warningLinks[] = '<a href="' . InputUtils::escapeAttribute($warning['link']) . '" class="alert-link">' . InputUtils::escapeHTML($warning['title']) . '</a>'
+                    $item = '<a href="' . InputUtils::escapeAttribute($warning['link']) . '" class="alert-link">' . InputUtils::escapeHTML($warning['title']) . '</a>'
                         . ($warning['severity'] === 'warning' ? ': ' . InputUtils::escapeHTML($warning['desc']) : '');
+                    if (is_string($warning['id'] ?? null) && $warning['id'] !== '') {
+                        $item = '<span id="' . InputUtils::escapeAttribute($warning['id']) . '">' . $item . '</span>';
+                    }
+                    $warningLinks[] = $item;
                 }
                 echo implode(' · ', $warningLinks);
                 ?>

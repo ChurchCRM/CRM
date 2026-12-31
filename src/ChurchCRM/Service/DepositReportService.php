@@ -30,7 +30,8 @@ class DepositReportService
     }
 
     /**
-     * Null when the deposit does not exist or holds no payments.
+     * Null when the deposit does not exist or holds no payments. Gifts in kind are listed apart
+     * and stay out of every total: the bank never receives them.
      */
     public static function report(int $depositId): ?array
     {
@@ -62,6 +63,7 @@ class DepositReportService
         $byMethod = ['CHECK' => 0, 'CASH' => 0, 'TRANSFER' => 0];
         $groups = ['CHECK' => [], 'CASH' => []];
         $byFund = [];
+        $giftsInKind = [];
         foreach ($pledges as $pledge) {
             $cents = (int) round(((float) $pledge->getAmount()) * 100);
             $method = (string) $pledge->getMethod();
@@ -69,6 +71,16 @@ class DepositReportService
             $fundName = $fund !== null ? (string) $fund->getName() : gettext('Undesignated');
             $fundId = (int) $pledge->getFundId();
             $family = $pledge->getFamily();
+            if ($pledge->isGiftInKind()) {
+                $giftsInKind[] = [
+                    'date' => DateTimeUtils::formatDate($pledge->getDate('Y-m-d')),
+                    'fund' => $fundName,
+                    'from' => $family !== null ? $family->getName() : gettext('Anonymous'),
+                    'description' => trim((string) $pledge->getComment()),
+                    'estimate' => self::money($cents, $decimals),
+                ];
+                continue;
+            }
 
             $totalCents += $cents;
             $byFund[$fundId]['name'] = $fundName;
@@ -109,6 +121,7 @@ class DepositReportService
             'date' => DateTimeUtils::formatDate($date),
             'comment' => (string) $deposit->getComment(),
             'payments' => $payments,
+            'gifts_in_kind' => $giftsInKind,
             'total' => self::money($totalCents, $decimals),
             'checks_count' => count($groups['CHECK']),
             'checks_total' => self::money($byMethod['CHECK'], $decimals),

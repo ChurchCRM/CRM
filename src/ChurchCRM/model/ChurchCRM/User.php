@@ -107,6 +107,16 @@ class User extends BaseUser
         return $this->can('groups.roles.manage');
     }
 
+    public function canRecordRegisterEntries(): bool
+    {
+        return $this->can('people.register.update');
+    }
+
+    public function canReadChurchRegister(): bool
+    {
+        return $this->can('people.register.read');
+    }
+
     public function isAddRecordsEnabled(): bool
     {
         return $this->can('people.create');

@@ -103,6 +103,7 @@ $editor = (new User())->setPersonId(101)->setIsOwner(false)->setFinance(true);
 $editor->setNew(false);
 $placesManager = (new User())->setPersonId(104)->setIsOwner(false)->setAddRecords(true);
 $placesManager->setNew(false);
+$legacyEditor = (new User())->setPersonId(111)->setIsOwner(false)->setEditRecords(true);
 $legacy = (new User())->setPersonId(105)->setAdmin(true);
 $legacySwitches = (new User())->setPersonId(106)
     ->setAddRecords(true)->setEditRecords(true)->setDeleteRecords(true)->setManageGroups(true)
@@ -122,6 +123,10 @@ Assert::true($editor->isFinanceEnabled());
 Assert::false($editor->isAdmin());
 Assert::true($placesManager->isManagePlacesEnabled());
 Assert::true($placesManager->isAddRecordsEnabled());
+Assert::true($legacyEditor->canRecordRegisterEntries());
+Assert::true($legacyEditor->canReadChurchRegister());
+Assert::false($placesManager->canRecordRegisterEntries());
+Assert::false($placesManager->canReadChurchRegister());
 Assert::true($legacySwitches->isEnabledSecurity('bPluginExample'));
 foreach (PermissionRegistry::keys() as $permission) {
     Assert::true($authorization->can($legacy, $permission), $permission);
@@ -147,7 +152,35 @@ $pluginCoveredByRole->setNew(false);
 $pluginCoveredByRole->addUserConfig(permissionRow('bPluginExample', true));
 Assert::false($authorization->reliesOnLegacyPermissions($pluginCoveredByRole));
 
+// List export stays with logins still on their switches, and leaves a login with no role and no switch.
+$roleless = (new User())->setPersonId(111)->setIsOwner(false);
+$roleless->setNew(false);
+$roleless->initUserConfigs();
+$financeSwitchOnly = (new User())->setPersonId(112)->setIsOwner(false)->setFinance(true);
+$financeSwitchOnly->setNew(false);
+$financeSwitchOnly->initUserConfigs();
+foreach ([$legacySwitches, $editor, $placesManager, $pluginOnly, $financeSwitchOnly] as $switchHolder) {
+    Assert::true($authorization->canExportPeopleLists($switchHolder));
+    Assert::true($authorization->exportsPeopleListsOnlyBySwitches($switchHolder));
+}
+Assert::false($authorization->canExportPeopleLists($roleless));
+$editRoleOnly = (new User())->setPersonId(101)->setIsOwner(false);
+$editRoleOnly->setNew(false);
+$editRoleOnly->initUserConfigs();
+Assert::false($authorization->canExportPeopleLists($editRoleOnly));
+Assert::true($authorization->canExportPeopleLists($legacy));
+Assert::false($authorization->exportsPeopleListsOnlyBySwitches($coreAdmin));
+Assert::true($authorization->canExportPeopleLists($owner));
+Assert::false($authorization->exportsPeopleListsOnlyBySwitches($owner));
+// Roles Only would take list export from a roleless login whose only switch is for a module that is off.
+applyModules(['bEnabledFinance' => false, 'bEnabledEvents' => true, 'bEnabledFundraiser' => true]);
+Assert::false($authorization->reliesOnLegacyPermissions($financeSwitchOnly));
+Assert::true($authorization->exportsPeopleListsOnlyBySwitches($financeSwitchOnly));
+applyModules(['bEnabledFinance' => true, 'bEnabledEvents' => true, 'bEnabledFundraiser' => true]);
+
 applyModules(['sAuthorizationMode' => 'roles-only', 'bEnabledFinance' => true, 'bEnabledEvents' => true, 'bEnabledFundraiser' => true]);
+Assert::false($authorization->canExportPeopleLists($legacySwitches));
+Assert::false($authorization->exportsPeopleListsOnlyBySwitches($legacySwitches));
 Assert::true($coreAdmin->isAdmin());
 Assert::false($coreAdmin->isFinanceEnabled());
 Assert::false($coreAdmin->canReadNotes());
@@ -157,6 +190,11 @@ Assert::true($coreAdmin->isEditRecordsEnabled());
 Assert::true($coreAdmin->isDeleteRecordsEnabled());
 Assert::true($editor->isEditRecordsEnabled());
 Assert::false($editor->isFinanceEnabled());
+Assert::true($editor->canRecordRegisterEntries());
+Assert::true($editor->canReadChurchRegister());
+Assert::true($coreAdmin->canReadChurchRegister());
+Assert::false($legacyEditor->canRecordRegisterEntries());
+Assert::false($legacyEditor->canReadChurchRegister());
 Assert::true($placesManager->isManagePlacesEnabled());
 Assert::false($placesManager->isAddRecordsEnabled());
 Assert::false($legacySwitches->isEnabledSecurity('bPluginExample'));

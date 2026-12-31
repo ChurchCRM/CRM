@@ -54,6 +54,8 @@ describe("Self Registrations review page", () => {
 
     const row = (text) => cy.get("#selfRegistrations tbody tr", { timeout: 10000 }).contains("tr", text);
 
+    beforeEach(() => cy.expireSignInThrottle("public-register.ip"));
+
     // The cleanup helpers clear any history the guard would refuse (#10485)
     // and check each record is gone.
     after(() => {

@@ -67,6 +67,19 @@ final class CustomRoles
             $roles[$keys[(int) $grant['RoleId']]]['grants'][] = ['permission' => $grant['Permission'], 'scope' => $grant['Scope']];
         }
 
+        // Earlier 7.10 snapshots stored People: Edit before it had explicit register grants.
+        $registerPermissions = ['people.register.update', 'people.register.read'];
+        foreach ($roles as $key => $role) {
+            $grants = array_column($role['grants'], 'scope', 'permission');
+            if (($grants['people.update'] ?? null) === BuiltinRoles::SCOPE_ALL
+                && array_intersect($registerPermissions, array_keys($grants)) === []
+            ) {
+                foreach ($registerPermissions as $permission) {
+                    $roles[$key]['grants'][] = ['permission' => $permission, 'scope' => BuiltinRoles::SCOPE_ALL];
+                }
+            }
+        }
+
         return $roles;
     }
 }

@@ -143,7 +143,7 @@ class UserService
     }
 
     /**
-     * User names of the logins that would lose a permission in Roles Only mode.
+     * User names of the logins that would lose a permission or people-list export in Roles Only mode.
      *
      * @return array<int, string> user name by user id
      */
@@ -152,7 +152,9 @@ class UserService
         $authorization = new AuthorizationService();
         $userNames = [];
         foreach (UserQuery::create()->orderByUserName()->find() as $user) {
-            if ($user->canSignIn() && $authorization->reliesOnLegacyPermissions($user)) {
+            if ($user->canSignIn()
+                && ($authorization->reliesOnLegacyPermissions($user) || $authorization->exportsPeopleListsOnlyBySwitches($user))
+            ) {
                 $userNames[(int) $user->getId()] = $user->getUserName();
             }
         }
