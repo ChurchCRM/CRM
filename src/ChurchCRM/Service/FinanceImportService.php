@@ -30,7 +30,9 @@ final class FinanceImportService
 
     public function matchFamilies(array $records, array $families): array
     {
-        $byExternalId = $byEnvelope = $byName = [];
+        $byExternalId = [];
+        $byEnvelope = [];
+        $byName = [];
         foreach ($families as $family) {
             $externalId = (string) $family['ExternalId'];
             if ($externalId !== '') {
@@ -144,7 +146,8 @@ final class FinanceImportService
     {
         $familyIds = array_values(array_unique(array_filter($matches)));
         $fundIds = array_values(array_unique(array_filter(array_column($funds, 'id'))));
-        $seen = $seenChecks = [];
+        $seen = [];
+        $seenChecks = [];
         if ($familyIds !== [] && $fundIds !== []) {
             $query = PledgeQuery::create()
                 ->filterByFamId($familyIds)

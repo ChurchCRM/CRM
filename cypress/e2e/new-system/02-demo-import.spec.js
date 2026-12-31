@@ -171,6 +171,19 @@ describe('02 - Demo Data Import', () => {
             });
         });
 
+        it('assigns the starter properties to demo people and families', () => {
+            const listsSomeone = (kind, name, url) => {
+                cy.request(`/api/people/properties/${kind}`).then(({ body }) => {
+                    const { ProId } = body.find((property) => property.ProName === name);
+                    cy.request(`${url}?Property=${ProId}`).its('body').then((html) => {
+                        expect(Cypress.$(html).find('tbody tr').length).to.be.greaterThan(0);
+                    });
+                });
+            };
+            listsSomeone('person', 'Allergies', '/people/list');
+            listsSomeone('family', 'Single Parent', '/people/family');
+        });
+
         it('prints a directory with addresses from the expanded congregation', () => {
             cy.request({
                 method: 'POST',

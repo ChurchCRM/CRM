@@ -1,9 +1,9 @@
 /// <reference types="cypress" />
 
-// Seed users: noperm.user (901) has every permission flag off; tony.wade (3, the
+// Seed users: noperm.user (901) has no role and every permission flag off, so no list export; tony.wade (3, the
 // standard user) has Delete Records; Darren Campbell (4) signs in to the portal as a member.
 // Seed July birthdays give the Birthdays report rows.
-const LABELS = "/people/labels?report=birthdays&month=7&labeltype=5160&labelfont=Helvetica&labelfontsize=10&startrow=1&startcol=1&filetype=CSV";
+const LABELS = "/people/labels?report=birthdays&month=7&labeltype=5160&labelfont=Helvetica&labelfontsize=10&startrow=1&startcol=1&filetype=PDF";
 
 const noPermSession = () => cy.setupLoginSession("people-reports-noperm", "noperm.user", "changeme");
 
@@ -31,11 +31,7 @@ describe("People Reports for staff users (#10570)", () => {
             cy.visit("/people/reports/birthdays?month=7");
             cy.get("#reportResults tbody tr[data-person-id]").should("have.length.greaterThan", 0);
             cy.get("#addAllToCart").should("exist");
-            cy.get("#downloadCsv")
-                .invoke("prop", "href")
-                .then((href) => cy.request(href))
-                .its("headers.content-type")
-                .should("include", "text/csv");
+            cy.get("#downloadCsv").should("not.exist");
         });
 
         it("offers no edit or delete", () => {

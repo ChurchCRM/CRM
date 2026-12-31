@@ -118,12 +118,13 @@ $app->get('/people', function (Request $request, Response $response): Response {
                 $country = Countries::toISO(AddressDefaults::country());
                 $saved = trim(SystemConfig::getValue(GeocoderChain::CONFIG_KEY));
                 $national = [
-                    ['US', CensusGeocoder::NAME, gettext('US Census (United States), Nominatim as backup')],
-                    ['GB', PostcodesIoProvider::NAME, gettext('Postcodes.io (United Kingdom), Nominatim as backup')],
+                    ['US', CensusGeocoder::NAME, gettext('US Census (United States), Nominatim as backup'), gettext('US Census only (United States, no backup)')],
+                    ['GB', PostcodesIoProvider::NAME, gettext('Postcodes.io (United Kingdom), Nominatim as backup'), gettext('Postcodes.io only (United Kingdom, no backup)')],
                 ];
-                foreach ($national as [$iso, $provider, $label]) {
+                foreach ($national as [$iso, $provider, $label, $onlyLabel]) {
                     if (in_array($country, ['', $iso], true) || str_starts_with($saved, $provider)) {
                         $setting['choices'][] = ['value' => $provider . ', Nominatim', 'label' => $label];
+                        $setting['choices'][] = ['value' => $provider, 'label' => $onlyLabel];
                     }
                 }
             }

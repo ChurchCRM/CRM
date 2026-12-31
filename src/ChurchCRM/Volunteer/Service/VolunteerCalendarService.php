@@ -101,11 +101,12 @@ class VolunteerCalendarService
      *
      * @return int[]
      */
-    public function pinnableCalendarIds(User $user, ?int $eventMinistryId): array
+    public function pinnableCalendarIds(User $user, ?int $eventMinistryId, bool $allowSundaySchoolChurchCalendars = false): array
     {
         $ids = [];
+        $sundaySchoolPins = $allowSundaySchoolChurchCalendars && $user->canManageSundaySchoolEvents();
         foreach (CalendarQuery::create()->orderById()->find() as $calendar) {
-            if ($this->mayPin($user, $eventMinistryId, $calendar)) {
+            if ($this->mayPin($user, $eventMinistryId, $calendar) || ($sundaySchoolPins && $calendar->getMinistryId() === null)) {
                 $ids[] = (int) $calendar->getId();
             }
         }

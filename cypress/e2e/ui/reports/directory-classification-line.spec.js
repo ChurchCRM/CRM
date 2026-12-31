@@ -64,14 +64,14 @@ describe("Directory report - Classification line (#7286)", () => {
 
     it("prints each member's classification when ticked", () => {
         printDirectory([["bDirClassification", "1"]]).then((lines) => {
-            expect(lineAfter(lines, AVERY)).to.eq("Classification: Member");
-            expect(lineAfter(lines, BLAIR)).to.eq("Classification: Member");
+            expect(lineAfter(lines, `${AVERY} *`)).to.eq("Classification: Member");
+            expect(lineAfter(lines, `${BLAIR} *`)).to.eq("Classification: Member");
         });
     });
 
     it("prints no classification when unticked", () => {
         printDirectory().then((lines) => {
-            expect(lines).to.include(AVERY);
+            expect(lines).to.include(`${AVERY} *`);
             expect(lines.join("\n")).to.not.contain("Classification:");
         });
     });

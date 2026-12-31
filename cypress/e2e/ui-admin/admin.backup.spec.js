@@ -1,3 +1,5 @@
+import { giveAdminWithoutBackup, removeAdminWithoutBackup } from '../../support/backup-permission-fixtures';
+
 describe('Admin Backup Database', () => {
     beforeEach(() => {
         cy.setupAdminSession();
@@ -33,5 +35,56 @@ describe('Admin Backup Database', () => {
             cy.get('#downloadbutton').should('be.visible');
             cy.get('#uploadLimitWarning').should(exceeds ? 'be.visible' : 'not.be.visible');
         });
+    });
+});
+
+describe('Backup and restore need their own permission', () => {
+    const STAFF = 'zero-permission-staff';
+    const STAFF_ID = 901;
+    const PLUGIN = '/plugins/api/plugins/external-backup';
+    const pageRefused = (url) =>
+        cy.request({ url, followRedirect: false, failOnStatusCode: false }).then(({ status, headers }) => {
+            expect(status, url).to.eq(302);
+            expect(headers.location, url).to.contain('/v2/access-denied');
+        });
+    const apiRefused = (url) =>
+        cy.request({ method: 'POST', url, failOnStatusCode: false }).then(({ status, body }) => {
+            expect(status, url).to.eq(403);
+            expect(body.message, url).to.eq('User must be an Admin');
+        });
+
+    before(() => {
+        giveAdminWithoutBackup(STAFF_ID);
+        cy.setupAdminSession();
+        cy.request({ method: 'POST', url: `${PLUGIN}/enable`, headers: { 'Content-Type': 'application/json' } });
+    });
+    after(() => {
+        removeAdminWithoutBackup();
+        cy.setupAdminSession();
+        cy.request({ method: 'POST', url: `${PLUGIN}/disable`, headers: { 'Content-Type': 'application/json' }, failOnStatusCode: false });
+    });
+
+    it('refuses the backup and restore pages and API to an administrator without it', () => {
+        cy.setupPersonaSession(STAFF);
+        pageRefused('/admin/system/backup');
+        pageRefused('/admin/system/restore');
+        pageRefused('/admin/system/restore?context=churchinfo');
+        for (const path of ['backup', 'backupRemote', 'restore', 'restore/churchinfo', 'download/ChurchCRM.sql.gz']) {
+            apiRefused(`/admin/api/database/${path}`);
+        }
+        apiRefused('/plugins/external-backup/api/backup');
+    });
+
+    it('shows that administrator no backup or restore links', () => {
+        cy.setupPersonaSession(STAFF);
+        cy.visit('/admin/');
+        cy.contains('System Logs').should('be.visible');
+        cy.get('a[href$="/admin/system/backup"], a[href*="/admin/system/restore"]').should('not.exist');
+        cy.visit('/admin/import');
+        cy.get('#importBackup').should('not.exist');
+        cy.visit('/admin/export');
+        cy.get('a[href$="/admin/system/backup"]').should('not.exist');
+        cy.visit('/admin/setup');
+        cy.get('#stepBackup').should('not.exist');
     });
 });

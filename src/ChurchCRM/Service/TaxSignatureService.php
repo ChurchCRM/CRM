@@ -21,7 +21,7 @@ class TaxSignatureService
     public const CONTAINER_DIRECTORY = '/var/lib/churchcrm/TaxSignatures';
 
     /** Written into the storage folder on demand so it is never served directly. */
-    private const GUARD_HTACCESS = <<<'HTACCESS'
+    private const string GUARD_HTACCESS = <<<'HTACCESS'
 # Deny direct HTTP access to the private giving-statement signature.
 # It is served only through the authenticated admin route:
 #   GET /admin/api/system/tax-signature/image

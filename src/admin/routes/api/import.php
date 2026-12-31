@@ -1,7 +1,6 @@
 <?php
 
 use ChurchCRM\Authentication\AuthenticationManager;
-use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\EventQuery;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyCustomMasterQuery;
@@ -27,6 +26,7 @@ use ChurchCRM\Service\GroupRosterImportService;
 use ChurchCRM\Service\ImportBatchService;
 use ChurchCRM\Service\ImportPersonMatcher;
 use ChurchCRM\Service\ImportSourceProfiles;
+use ChurchCRM\Service\PropertyService;
 use ChurchCRM\Service\PeopleGroupImportService;
 use ChurchCRM\Service\SystemService;
 use ChurchCRM\Service\TelemetryService;
@@ -269,7 +269,7 @@ function buildCsvImportFieldCatalog(): array
         ];
     }
 
-    foreach (PropertyQuery::create()->filterByProClass('p')->orderByProName()->find() as $prop) {
+    foreach (PropertyQuery::create()->filterByProClass('p')->filterByProActive(true)->orderByProName()->find() as $prop) {
         $fields[] = [
             'key'      => CSV_PERSON_PROP_PREFIX . $prop->getProId(),
             'label'    => $prop->getProName(),
@@ -278,7 +278,7 @@ function buildCsvImportFieldCatalog(): array
         ];
     }
 
-    foreach (PropertyQuery::create()->filterByProClass('f')->orderByProName()->find() as $prop) {
+    foreach (PropertyQuery::create()->filterByProClass('f')->filterByProActive(true)->orderByProName()->find() as $prop) {
         $fields[] = [
             'key'      => CSV_FAMILY_PROP_PREFIX . $prop->getProId(),
             'label'    => $prop->getProName(),
@@ -391,6 +391,10 @@ function writeProperties(ConnectionInterface $con, int $recordId, array $assignm
                 continue;
             }
             $valueToStore = InputUtils::sanitizeText($raw);
+        }
+
+        if (!PropertyService::lockActive($proId, $con)) {
+            continue;
         }
 
         $existing = RecordPropertyQuery::create()
@@ -1608,12 +1612,12 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         // whether a property is treated as boolean (no prompt) or free-text
         // (prompted) on write. See writeProperties().
         $personPropPrompts = [];
-        foreach (PropertyQuery::create()->filterByProClass('p')->find() as $prop) {
+        foreach (PropertyQuery::create()->filterByProClass('p')->filterByProActive(true)->find() as $prop) {
             $personPropPrompts[(int) $prop->getProId()] = (string) $prop->getProPrompt();
         }
         $familyPropPrompts = [];
         $familyPropNames = [];
-        foreach (PropertyQuery::create()->filterByProClass('f')->find() as $prop) {
+        foreach (PropertyQuery::create()->filterByProClass('f')->filterByProActive(true)->find() as $prop) {
             $familyPropPrompts[(int) $prop->getProId()] = (string) $prop->getProPrompt();
             $familyPropNames[(int) $prop->getProId()] = $prop->getProName();
         }
