@@ -341,7 +341,7 @@ final class ImportBatchService
             'differences' => $differences,
             'skipped' => self::explain($report['skipped'] ?? []),
             'notes' => self::explain($report['notes'] ?? []),
-            'skippedCsv' => self::skippedCsv($report) !== null,
+            'skippedCsv' => self::skippedCsv($report, self::currentUserMaySeeFinance()) !== null,
             'updatedPeople' => self::updatedPeople((array) ($report['updatedPeople'] ?? []), $connection),
             'updatedPeopleTotal' => (int) ($report['notes']['updated'] ?? count((array) ($report['updatedPeople'] ?? []))),
             'unusedValues' => array_values(array_filter((array) ($report['unusedValues'] ?? []), is_array(...))),
@@ -363,7 +363,15 @@ final class ImportBatchService
             return null;
         }
         $report = json_decode($batch->getReport() ?? '[]', true, flags: JSON_THROW_ON_ERROR);
-        $csv = is_array($report) ? self::skippedCsv($report) : null;
+        if (!is_array($report)) {
+            return null;
+        }
+        $allowFinance = self::currentUserMaySeeFinance();
+        // Finance imports store giving totals. An administrator without Finance permission cannot download that batch.
+        if (isset($report['cents']) && !$allowFinance) {
+            return null;
+        }
+        $csv = self::skippedCsv($report, $allowFinance);
         if ($csv === null) {
             return null;
         }
@@ -377,13 +385,16 @@ final class ImportBatchService
      * The original header and cells of rows that were not imported, in row order.
      * Header text is kept so the file maps again. Formula triggers are escaped the way other CSV downloads are.
      *
-     * @param array{skippedRows?: array{header?: list<mixed>, rows?: array<int|string, mixed>}} $report
+     * @param array{skippedRows?: array{header?: list<mixed>, rows?: array<int|string, mixed>, financeColumns?: list<mixed>}} $report
      */
-    public static function skippedCsv(array $report): ?string
+    public static function skippedCsv(array $report, bool $includeFinanceColumns = false): ?string
     {
         $stored = $report['skippedRows'] ?? null;
         if (!is_array($stored) || !is_array($stored['header'] ?? null) || !is_array($stored['rows'] ?? null)) {
             return null;
+        }
+        if (!$includeFinanceColumns) {
+            $stored = self::withoutFinanceColumns($stored);
         }
         $header = [];
         $seenHeaders = [];
@@ -425,6 +436,78 @@ final class ImportBatchService
         }
 
         return $written ? $writer->toString() : null;
+    }
+
+    /**
+     * @param list<mixed> $header
+     * @param array<string, string> $mapping CSV header => CRM field
+     * @return list<int>
+     */
+    public static function financeColumnIndexes(array $header, array $mapping = []): array
+    {
+        $indexes = [];
+        foreach (array_values($header) as $index => $column) {
+            if (!is_scalar($column)) {
+                continue;
+            }
+            $name = (string) $column;
+            if (($mapping[$name] ?? '') === 'Envelope' || self::headerIsEnvelope($name)) {
+                $indexes[] = $index;
+            }
+        }
+
+        return $indexes;
+    }
+
+    /**
+     * @param array{header?: mixed, rows?: mixed, financeColumns?: mixed} $stored
+     * @return array{header: list<mixed>, rows: array<int|string, mixed>}
+     */
+    public static function withoutFinanceColumns(array $stored): array
+    {
+        $header = is_array($stored['header'] ?? null) ? array_values($stored['header']) : [];
+        $drop = [];
+        foreach (is_array($stored['financeColumns'] ?? null) ? $stored['financeColumns'] : [] as $index) {
+            if (is_int($index) || (is_string($index) && ctype_digit($index))) {
+                $drop[(int) $index] = true;
+            }
+        }
+        foreach ($header as $index => $column) {
+            if (is_scalar($column) && self::headerIsEnvelope((string) $column)) {
+                $drop[$index] = true;
+            }
+        }
+        $keptHeader = [];
+        foreach ($header as $index => $column) {
+            if (!isset($drop[$index])) {
+                $keptHeader[] = $column;
+            }
+        }
+        $rows = [];
+        foreach (is_array($stored['rows'] ?? null) ? $stored['rows'] : [] as $line => $cells) {
+            if (!is_array($cells)) {
+                continue;
+            }
+            $kept = [];
+            foreach (array_values($cells) as $index => $cell) {
+                if (!isset($drop[$index])) {
+                    $kept[] = $cell;
+                }
+            }
+            $rows[$line] = $kept;
+        }
+
+        return ['header' => $keptHeader, 'rows' => $rows];
+    }
+
+    private static function headerIsEnvelope(string $header): bool
+    {
+        return in_array(strtolower(trim($header)), ['envelope', 'envelope_number', 'envelope number'], true);
+    }
+
+    private static function currentUserMaySeeFinance(): bool
+    {
+        return AuthenticationManager::getCurrentUser()->isFinanceEnabled();
     }
 
     public function remove(int $id, string $confirmation): void

@@ -688,6 +688,21 @@ function csvMappedCells(array $row, array $mapping): iterable
     }
 }
 
+/**
+ * @param array{header: list<mixed>, rows: array<int, list<string>>} $stored
+ * @param array<string, string> $mapping
+ * @return array{header: list<mixed>, rows: array<int, list<string>>, financeColumns?: list<int>}
+ */
+function csvSkippedRowsForReport(array $stored, array $mapping): array
+{
+    $stored['financeColumns'] = ImportBatchService::financeColumnIndexes($stored['header'], $mapping);
+    if (!AuthenticationManager::getCurrentUser()->isFinanceEnabled()) {
+        return ImportBatchService::withoutFinanceColumns($stored);
+    }
+
+    return $stored;
+}
+
 /** @return list<string> one cell per header, in header order */
 function csvRecordCells(array $header, array $row): array
 {
@@ -1421,7 +1436,10 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             // A roster matches people who are already saved, so importing a skipped row again does not add a person.
             $skippedStore = csvRowsByLine($csv, array_merge($unmatchedLines, $unresolvedLines, $teacherLines));
             if ($skippedStore !== null) {
-                $report['skippedRows'] = $skippedStore;
+                $skippedRows = csvSkippedRowsForReport($skippedStore, $mapping);
+                if ($skippedRows['header'] !== []) {
+                    $report['skippedRows'] = $skippedRows;
+                }
             }
             $storedReport = csvStoredReport(ImportBatchService::finish($batchId, $con, $report));
             $con->commit();
@@ -1435,7 +1453,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     'unresolvedGroup' => $unresolvedLines,
                     'teacher' => $teacherLines,
                 ])),
-                'skippedCsv' => ImportBatchService::skippedCsv($storedReport) !== null,
+                'skippedCsv' => ImportBatchService::skippedCsv($storedReport, AuthenticationManager::getCurrentUser()->isFinanceEnabled()) !== null,
             ] + $summary);
         } catch (DomainException | VolunteerException $e) {
             if ($transaction) {
@@ -2225,11 +2243,14 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 'unusedValuesTotal' => $unused->total,
             ];
             if ($skippedCsvRows !== []) {
-                $report['skippedRows'] = ['header' => array_values($header), 'rows' => $skippedCsvRows];
+                $skippedRows = csvSkippedRowsForReport(['header' => array_values($header), 'rows' => $skippedCsvRows], $mapping);
+                if ($skippedRows['header'] !== []) {
+                    $report['skippedRows'] = $skippedRows;
+                }
             }
             $storedReport = csvStoredReport(ImportBatchService::finish($batchId, $con, $report));
             $skippedReasons = csvSkipDetails(csvStoredSkipReasons($storedReport, $skipRows));
-            $skippedCsv = ImportBatchService::skippedCsv($storedReport) !== null;
+            $skippedCsv = ImportBatchService::skippedCsv($storedReport, AuthenticationManager::getCurrentUser()->isFinanceEnabled()) !== null;
             $con->commit();
             unset($_SESSION['csv_import_tokens'][$token], $_SESSION['csv_group_previews'][$token]);
             @unlink($tmpPath);

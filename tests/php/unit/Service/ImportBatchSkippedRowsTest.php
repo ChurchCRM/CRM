@@ -169,3 +169,45 @@ Assert::false($reportTooLong->invoke(null, new RuntimeException('connection lost
 Assert::true(method_exists(ChurchCRM\model\ChurchCRM\ImportBatchQuery::class, 'doUpdate'));
 Assert::true(method_exists(Propel\Runtime\Map\ColumnMap::class, 'getSize'));
 Assert::false(method_exists(Propel\Runtime\Map\ColumnMap::class, 'getType'));
+
+$envelopeReport = [
+    'skippedRows' => [
+        'header' => ['FirstName', 'Envelope', 'LastName'],
+        'rows' => [2 => ['Pat', '42', 'Lee']],
+        'financeColumns' => [1],
+    ],
+];
+$hidden = ImportBatchService::skippedCsv($envelopeReport, false);
+$hiddenReader = Reader::fromString($hidden);
+$hiddenReader->setHeaderOffset(0);
+$hiddenReader->setEscape('');
+Assert::same(['FirstName', 'LastName'], $hiddenReader->getHeader());
+Assert::same(['Pat', 'Lee'], array_values($hiddenReader->nth(0)));
+
+$shown = ImportBatchService::skippedCsv($envelopeReport, true);
+$shownReader = Reader::fromString($shown);
+$shownReader->setHeaderOffset(0);
+$shownReader->setEscape('');
+Assert::same(['FirstName', 'Envelope', 'LastName'], $shownReader->getHeader());
+Assert::same(['Pat', '42', 'Lee'], array_values($shownReader->nth(0)));
+
+$legacy = [
+    'skippedRows' => [
+        'header' => ['FirstName', 'Envelope Number', 'LastName'],
+        'rows' => [3 => ['Pat', '42', 'Lee']],
+    ],
+];
+$legacyHidden = ImportBatchService::skippedCsv($legacy, false);
+$legacyReader = Reader::fromString($legacyHidden);
+$legacyReader->setHeaderOffset(0);
+$legacyReader->setEscape('');
+Assert::same(['FirstName', 'LastName'], $legacyReader->getHeader());
+Assert::same(['Pat', 'Lee'], array_values($legacyReader->nth(0)));
+Assert::false(str_contains($legacyHidden, '42'));
+
+$legacyShown = ImportBatchService::skippedCsv($legacy, true);
+$legacyShownReader = Reader::fromString($legacyShown);
+$legacyShownReader->setHeaderOffset(0);
+$legacyShownReader->setEscape('');
+Assert::same(['FirstName', 'Envelope Number', 'LastName'], $legacyShownReader->getHeader());
+Assert::same(['Pat', '42', 'Lee'], array_values($legacyShownReader->nth(0)));
