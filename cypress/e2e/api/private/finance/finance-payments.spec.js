@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { flagFundRow } from "../../../../support/problem-payment-fixtures";
+
 // finance-payments.spec.js
 {
 describe("API Finance Payments - Type Mismatch Fix", () => {
@@ -740,6 +742,80 @@ describe("Pledge and payment GroupKeys (#10725)", () => {
                 });
             });
         });
+    });
+});
+
+describe("Clearing a payment's problem flag (#14800)", () => {
+    const date = "2024-06-10";
+    const keys = [];
+    let depositId;
+    let flaggedKey;
+    let flaggedFund;
+
+    const clearUrl = (key) => `/api/payments/${encodeURIComponent(key)}/problem/clear`;
+    const pay = (checkNo, split, extra = {}) =>
+        cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", {
+            type: "Payment", iMethod: "CHECK", iCheckNo: checkNo, FamilyID: "1", Date: date, FYID: 29,
+            FundSplit: JSON.stringify(split.map(([FundID, Amount]) => ({ FundID, Amount, NonDeductible: 0, Comment: "" }))),
+            ...extra,
+        }, 200).then(({ body }) => {
+            keys.push(body.groupKey);
+            return body.groupKey;
+        });
+
+    before(() => {
+        const run = `${Date.now()}`.slice(-6);
+        cy.makePrivateAdminAPICall("POST", "/api/deposits", { depositType: "Bank", depositComment: `Problem clear ${run}`, depositDate: date }, 200).then(({ body }) => {
+            depositId = body.Id;
+            pay(`61${run}`, [["1", 60], ["2", 40]], { DepositID: depositId }).then((key) => {
+                flaggedKey = key;
+                flagFundRow(key, 2);
+            });
+        });
+        cy.then(() => {
+            cy.makePrivateAdminAPICall("GET", `/api/payments/pledges/${encodeURIComponent(flaggedKey)}`, null, 200).then(({ body }) => {
+                expect(body.problem).to.equal(true);
+                expect(body.funds.map((fund) => fund.problem)).to.deep.equal([false, true]);
+                flaggedFund = body.funds[1].fundName;
+            });
+            cy.makePrivateAdminAPICall("POST", `/api/deposits/${depositId}`, {
+                depositType: "Bank", depositComment: "Problem clear", depositDate: date, depositClosed: true,
+            }, 200);
+        });
+    });
+
+    after(() => {
+        cy.then(() => depositId && cy.reopenDeposit(depositId, [200, 409]));
+        cy.then(() => keys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404])));
+        cy.then(() => depositId && cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${depositId}`, null, [200, 404]));
+    });
+
+    it("refuses a missing, blank or overlong note, an unknown payment and a payment that is not flagged", () => {
+        cy.makePrivateAdminAPICall("POST", clearUrl(flaggedKey), {}, 400).its("body.message").should("equal", "Enter what you checked before clearing the problem flag.");
+        cy.makePrivateAdminAPICall("POST", clearUrl(flaggedKey), { note: " \u00a0 " }, 400);
+        cy.makePrivateAdminAPICall("POST", clearUrl(flaggedKey), { note: "a".repeat(201) }, 400).its("body.message").should("equal", "The note must be 200 characters or fewer.");
+        cy.makePrivateAdminAPICall("POST", clearUrl("no-such-payment"), { note: "Checked" }, 404);
+        pay(`62${Date.now()}`.slice(0, 8), [["1", 15]]).then((key) => {
+            cy.makePrivateAdminAPICall("POST", clearUrl(key), { note: "Checked" }, 409).its("body.message").should("equal", "This payment is not flagged as a problem.");
+        });
+        cy.makePrivateAdminAPICall("GET", `/api/payments/pledges/${encodeURIComponent(flaggedKey)}`, null, 200).its("body.problem").should("equal", true);
+    });
+
+    it("clears every fund row of a payment on a closed deposit and records who cleared it and why", () => {
+        cy.makePrivateAdminAPICall("POST", clearUrl(flaggedKey), { note: "Matched the bank statement" }, 200).then(({ body }) => {
+            expect(body.problem).to.equal(false);
+            expect(body.funds.map((fund) => fund.problem)).to.deep.equal([false, false]);
+            expect(body.total).to.be.closeTo(100, 0.01);
+            expect(body.depositId).to.equal(depositId);
+        });
+        cy.makePrivateAdminAPICall("GET", `/api/payments/pledges/${encodeURIComponent(flaggedKey)}/history`, null, 200).then(({ body: { history } }) => {
+            const clears = history.filter((entry) => entry.action === "payment.problem-clear");
+            expect(clears).to.have.length(1);
+            expect(clears[0].actor.id).to.equal(1);
+            expect(clears[0].before).to.deep.equal({ problem: true, flaggedFunds: [flaggedFund] });
+            expect(clears[0].after).to.deep.equal({ problem: false, note: "Matched the bank statement" });
+        });
+        cy.makePrivateAdminAPICall("POST", clearUrl(flaggedKey), { note: "Again" }, 409);
     });
 });
 }

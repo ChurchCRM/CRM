@@ -11,7 +11,7 @@ use ChurchCRM\Utils\InputUtils;
  * @var int $registerPersonId
  */
 ?>
-<?php $canEditRegister = AuthenticationManager::getCurrentUser()->isEditRecordsEnabled(); ?>
+<?php $canEditRegister = AuthenticationManager::getCurrentUser()->canRecordRegisterEntries(); ?>
 <div class="card mb-3" id="register-card"
      data-can-edit="<?= $canEditRegister ? '1' : '0' ?>"
      data-person-id="<?= (int) $registerPersonId ?>"

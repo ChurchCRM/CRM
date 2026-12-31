@@ -159,7 +159,7 @@ describe("API Public Registration", () => {
 {
 describe("API Public Registration limits", () => {
     const BUCKET = "public-register.ip";
-    const LIMIT = 20;
+    const LIMIT = 10;
     const MAX_PEOPLE = 20;
     const created = { persons: [], families: [] };
     const unique = (prefix) => `${prefix}${Date.now()}${Math.floor(Math.random() * 1000)}`;
@@ -235,8 +235,8 @@ describe("API Public Registration limits", () => {
         const name = unique("Throttled");
         register("family", family(name, [member(0)])).then((resp) => {
             expect(resp.status).to.eq(429);
-            expect(Number(resp.headers["retry-after"])).to.be.greaterThan(0);
-            expect(resp.body.message).to.be.a("string").and.not.be.empty;
+            expect(Number(resp.headers["retry-after"])).to.be.within(1, 3600);
+            expect(resp.body.message).to.eq("Too many registrations. Please try again in a few minutes.");
         });
         register("person", { firstName: "Late", lastName: name, gender: 1 }).its("status").should("eq", 429);
         pendingFamilies().then((families) => {

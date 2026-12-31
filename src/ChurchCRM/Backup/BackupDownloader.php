@@ -19,7 +19,7 @@ class BackupDownloader
         $basename = basename($filename);
         $allowed = $_SESSION['backup_job_files'] ?? [];
         if (!is_array($allowed) || !in_array($basename, $allowed, true)) {
-            $message = 'Requested download is not from this session\'s backup job: ' . $basename;
+            $message = "Requested download is not from this session's backup job: " . $basename;
             LoggerUtils::getAppLogger()->error('Backup download is not from this session', ['file' => $basename]);
             throw new \Exception($message, 403);
         }

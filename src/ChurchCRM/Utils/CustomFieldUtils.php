@@ -106,12 +106,11 @@ class CustomFieldUtils
 
             case 3:
             case 4:
+            case 5:
             case 6:
             case 8:
             case 10:
-                return $data;
-
-            case 5:
+            case 11:
                 return $data;
 
             case 7:
@@ -134,9 +133,6 @@ class CustomFieldUtils
                 }
 
                 return $personNameCache[$personId];
-
-            case 11:
-                return $data;
 
             case 12:
                 $optionId = (int) $data;

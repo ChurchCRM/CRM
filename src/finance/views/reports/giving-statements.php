@@ -187,7 +187,12 @@ $chosen = array_map(strval(...), $canadianPage !== null ? $canadianPage['selecti
             <div class="col-12 col-md-4">
                 <div class="text-secondary"><?= gettext('PDF / Email Total') ?></div>
                 <div class="h2 mb-0" id="previewTotal"><?= InputUtils::escapeHTML($summary['total']) ?></div>
-                <?php if (($summary['anonymous']['allocations'] ?? 0) > 0) : ?>
+                <?php if (($summary['giftsInKind']['gifts'] ?? 0) > 0) : ?>
+                <div class="small text-secondary" id="previewGiftsInKind">
+                    <?= InputUtils::escapeHTML(sprintf(ngettext('%1$d gift in kind, valued at %2$s by its giver, is listed without a value and not in the total.', '%1$d gifts in kind, valued at %2$s by their givers, are listed without a value and not in the total.', (int) $summary['giftsInKind']['gifts']), (int) $summary['giftsInKind']['gifts'], $summary['giftsInKind']['estimate'])) ?>
+                </div>
+                <?php endif; ?>
+                <?php if (($summary['anonymous']['allocations'] ?? 0) > 0 || ($summary['giftsInKind']['gifts'] ?? 0) > 0) : ?>
                 <div class="small text-secondary" id="previewCsvReconcile">
                     <?= sprintf(gettext('CSV Total: %s (%d gifts, %d allocations)'), InputUtils::escapeHTML($summary['csvTotal']), (int) $summary['csvGifts'], (int) $summary['csvAllocations']) ?>
                 </div>
@@ -447,7 +452,9 @@ require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
                     data-label-method="<?= InputUtils::escapeAttribute(gettext('Method')) ?>"
                     data-label-fund="<?= InputUtils::escapeAttribute(gettext('Fund')) ?>"
                     data-label-amount="<?= InputUtils::escapeAttribute(gettext('Amount')) ?>"
-                    data-label-review="<?= InputUtils::escapeAttribute(gettext('Review')) ?>">
+                    data-label-review="<?= InputUtils::escapeAttribute(gettext('Review')) ?>"
+                    data-label-undeposited="<?= InputUtils::escapeAttribute(gettext('See every payment not on a deposit')) ?>"
+                    data-undeposited-url="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/finance/payment/undeposited') ?>">
                     <div class="card-header"><h3 class="card-title"><i class="fa-solid fa-clipboard-check me-2"></i><?= gettext('Payments to Confirm') ?></h3></div>
                     <div class="list-group list-group-flush" id="modalConfirmList"></div>
                 </div>

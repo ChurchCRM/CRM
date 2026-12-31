@@ -5,7 +5,6 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\Base\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\EventAudienceQuery;
 use ChurchCRM\model\ChurchCRM\EventTypeQuery;
-use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Group;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\Map\GroupTableMap;
@@ -793,8 +792,12 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
                 $family = $member->getFamily();
 
                 $address = '';
-                $dadName = $dadCell = $dadEmail = '';
-                $momName = $momCell = $momEmail = '';
+                $dadName = '';
+                $dadCell = '';
+                $dadEmail = '';
+                $momName = '';
+                $momCell = '';
+                $momEmail = '';
 
                 if ($family !== null) {
                     $address = $family->getAddress();
@@ -1155,7 +1158,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
             ->filterByOptionId($roleID)
             ->count() > 0;
         if (!$isGroupRole) {
-            return SlimUtils::renderErrorJSON($response, gettext('That role is not one of this group\'s roles.'), [], 400);
+            return SlimUtils::renderErrorJSON($response, gettext("That role is not one of this group's roles."), [], 400);
         }
         $locked = _renderTeacherRoleConflict(
             $response,
@@ -1240,7 +1243,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
             if (!$isGroupRole) {
                 $con->rollBack();
 
-                return SlimUtils::renderErrorJSON($response, gettext('That role is not one of this group\'s roles.'), [], 400);
+                return SlimUtils::renderErrorJSON($response, gettext("That role is not one of this group's roles."), [], 400);
             }
             $memberships = Person2group2roleP2g2rQuery::create()
                 ->filterByGroupId($groupId)

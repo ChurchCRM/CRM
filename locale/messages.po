@@ -220,6 +220,10 @@ msgid "%1$s — still needed: %2$d"
 msgstr ""
 
 #, php-format
+msgid "%1$s → %2$s"
+msgstr ""
+
+#, php-format
 msgid "%1$s, who leads %2$s, added %3$s to the %4$s volunteer pool."
 msgstr ""
 
@@ -1452,6 +1456,9 @@ msgstr ""
 msgid "Add Everyone in Cart to {{ministry}}"
 msgstr ""
 
+msgid "Add Expense Category"
+msgstr ""
+
 msgid "Add Family Member"
 msgstr ""
 
@@ -1995,6 +2002,9 @@ msgstr ""
 msgid "All CRM members with email are subscribed to this list!"
 msgstr ""
 
+msgid "All Categories"
+msgstr ""
+
 msgid "All Checks Passed"
 msgstr ""
 
@@ -2353,6 +2363,9 @@ msgstr ""
 msgid "An event type that no longer exists"
 msgstr ""
 
+msgid "An expense category with this name already exists."
+msgstr ""
+
 msgid "An invalid configuration name has been requested"
 msgstr ""
 
@@ -2484,6 +2497,9 @@ msgid "Applies to"
 msgstr ""
 
 msgid "Apply"
+msgstr ""
+
+msgid "Apply Filters"
 msgstr ""
 
 msgid "Apply Report Dates To"
@@ -3665,6 +3681,9 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
+msgid "Cancel Expense"
+msgstr ""
+
 msgid "Cancel Receipt"
 msgstr ""
 
@@ -4115,6 +4134,9 @@ msgstr ""
 msgid "Check the Column Matches"
 msgstr ""
 
+msgid "Check the highlighted fields."
+msgstr ""
+
 msgid "Check the server logs for more details"
 msgstr ""
 
@@ -4281,10 +4303,16 @@ msgstr ""
 msgid "Choose a fund the church offers."
 msgstr ""
 
+msgid "Choose a fund."
+msgstr ""
+
 msgid "Choose a group..."
 msgstr ""
 
 msgid "Choose a password of at least 8 characters."
+msgstr ""
+
+msgid "Choose a payment method."
 msgstr ""
 
 msgid "Choose a permission"
@@ -4330,6 +4358,9 @@ msgstr ""
 msgid "Choose an action for row {{row}}"
 msgstr ""
 
+msgid "Choose an active expense category."
+msgstr ""
+
 msgid "Choose an administrator who can sign in."
 msgstr ""
 
@@ -4359,6 +4390,9 @@ msgid "Choose an existing person for each row you want to include. Leave a selec
 msgstr ""
 
 msgid "Choose an existing person property for Do Not Email."
+msgstr ""
+
+msgid "Choose an expense category"
 msgstr ""
 
 msgid "Choose at least one calendar to subscribe to."
@@ -5754,6 +5788,10 @@ msgstr ""
 msgid "Currency symbol to display next to monetary amounts (e.g. $, €, £, CHF, CAD $)."
 msgstr ""
 
+#, php-format
+msgid "Currency: %s. Use a decimal point for cents."
+msgstr ""
+
 msgid "Current"
 msgstr ""
 
@@ -6177,6 +6215,9 @@ msgstr ""
 msgid "Default Country"
 msgstr ""
 
+msgid "Default Fund"
+msgstr ""
+
 msgid "Default Image Style"
 msgstr ""
 
@@ -6393,6 +6434,9 @@ msgid "Delete the login for"
 msgstr ""
 
 msgid "Delete this event?"
+msgstr ""
+
+msgid "Delete this expense category?"
 msgstr ""
 
 msgid "Delete this family?"
@@ -7058,6 +7102,9 @@ msgstr ""
 msgid "Edit Event Type"
 msgstr ""
 
+msgid "Edit Expense"
+msgstr ""
+
 msgid "Edit Family"
 msgstr ""
 
@@ -7614,6 +7661,15 @@ msgstr ""
 msgid "Enter Winners"
 msgstr ""
 
+msgid "Enter a cancellation reason of 1 to 255 characters."
+msgstr ""
+
+msgid "Enter a category name of 1 to 50 characters."
+msgstr ""
+
+msgid "Enter a description of up to 255 characters."
+msgstr ""
+
 msgid "Enter a last name."
 msgstr ""
 
@@ -7629,6 +7685,9 @@ msgstr ""
 msgid "Enter a new password"
 msgstr ""
 
+msgid "Enter a payee of 1 to 100 characters."
+msgstr ""
+
 msgid "Enter a place name."
 msgstr ""
 
@@ -7636,6 +7695,9 @@ msgid "Enter a preset name of up to 100 characters."
 msgstr ""
 
 msgid "Enter a reason for reopening this deposit."
+msgstr ""
+
+msgid "Enter a reference of up to 100 characters."
 msgstr ""
 
 msgid "Enter a search term"
@@ -7657,6 +7719,9 @@ msgstr ""
 msgid "Enter a valid check number."
 msgstr ""
 
+msgid "Enter a valid date."
+msgstr ""
+
 msgid "Enter a valid email address using only ASCII characters before @."
 msgstr ""
 
@@ -7666,12 +7731,18 @@ msgstr ""
 msgid "Enter a valid review date between 1900 and 2200."
 msgstr ""
 
+msgid "Enter a whole number for the display order."
+msgstr ""
+
 #, php-format
 msgid "Enter a whole number from %1$d to %2$d."
 msgstr ""
 
 #, php-format
 msgid "Enter a year between %1$d and %2$d, or leave it blank"
+msgstr ""
+
+msgid "Enter an amount from 0.01 to 99,999,999.99 with up to two decimal places."
 msgstr ""
 
 msgid "Enter an amount per gift between 0.01 and 999,999.99."
@@ -8262,7 +8333,38 @@ msgstr ""
 msgid "Expected interval between runs (hours): %d."
 msgstr ""
 
+#, php-format
+msgid "Expense #%s"
+msgstr ""
+
+msgid "Expense Categories"
+msgstr ""
+
+msgid "Expense Details"
+msgstr ""
+
+msgid "Expense canceled"
+msgstr ""
+
+msgid "Expense category not found."
+msgstr ""
+
+msgid "Expense edited"
+msgstr ""
+
+msgid "Expense not found."
+msgstr ""
+
+msgid "Expense recorded"
+msgstr ""
+
+msgid "Expenses"
+msgstr ""
+
 msgid "Export"
+msgstr ""
+
+msgid "Export CSV"
 msgstr ""
 
 msgid "Export Register and Originals"
@@ -14165,6 +14267,9 @@ msgstr ""
 msgid "No events on the calendar use {{name}} as their class between {{from}} and {{to}}."
 msgstr ""
 
+msgid "No expenses match these filters."
+msgstr ""
+
 msgid "No families found."
 msgstr ""
 
@@ -16018,6 +16123,9 @@ msgstr ""
 msgid "Pastor"
 msgstr ""
 
+msgid "Payee"
+msgstr ""
+
 msgid "Payment"
 msgstr ""
 
@@ -17526,6 +17634,9 @@ msgid "Reconciled: %s"
 msgstr ""
 
 msgid "Record"
+msgstr ""
+
+msgid "Record Expense"
 msgstr ""
 
 msgid "Record a decline"
@@ -22750,6 +22861,9 @@ msgstr ""
 msgid "This cannot be undone."
 msgstr ""
 
+msgid "This category has expenses. Set it inactive to keep its history."
+msgstr ""
+
 msgid "This church uses roles only and cannot go back to the old permissions."
 msgstr ""
 
@@ -22811,6 +22925,12 @@ msgid "This event is inactive."
 msgstr ""
 
 msgid "This event type is used by"
+msgstr ""
+
+msgid "This expense changed. Reload it and try again."
+msgstr ""
+
+msgid "This expense has already been canceled."
 msgstr ""
 
 #, php-format
@@ -23571,6 +23691,9 @@ msgid "Too many recipients for email client ({{total}} > {{max}}). Use Copy Addr
 msgstr ""
 
 msgid "Too many registrations from this IP address"
+msgstr ""
+
+msgid "Too many registrations. Please try again in a few minutes."
 msgstr ""
 
 msgid "Too many sign-in emails today"

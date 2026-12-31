@@ -33,7 +33,7 @@ const PUBLIC_REGISTER_MAX_PEOPLE = 20;
  */
 function throttlePublicRegistration(Response $response): ?Response
 {
-    $limiter = new RateLimiter('public-register.ip', 20, 3600);
+    $limiter = new RateLimiter('public-register.ip', 10, 3600);
     $client = RateLimiter::clientIpKey();
     if ($limiter->attempt($client)) {
         return null;
@@ -41,7 +41,7 @@ function throttlePublicRegistration(Response $response): ?Response
 
     return SlimUtils::renderErrorJSON(
         $response->withHeader('Retry-After', (string) max(1, $limiter->availableIn($client))),
-        gettext('Too many registrations from this IP address'),
+        gettext('Too many registrations. Please try again in a few minutes.'),
         [],
         429
     );

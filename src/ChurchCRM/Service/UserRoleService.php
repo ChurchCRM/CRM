@@ -37,7 +37,7 @@ use Throwable;
 final class UserRoleService
 {
     /** Role kinds a login can hold. */
-    private const ASSIGNABLE_KINDS = ['builtin', CustomRoles::KIND];
+    private const array ASSIGNABLE_KINDS = ['builtin', CustomRoles::KIND];
 
     /** The built-in roles a login can be given. Any other access comes from a role the church makes. */
     public const array CHURCH_ROLES = ['administrator', 'office-staff', 'pastor', 'finance-manager', 'ministries.manage-mine'];
@@ -339,7 +339,7 @@ final class UserRoleService
             'finance-manager' => ['group' => $church, 'name' => gettext('Finance Manager'), 'description' => gettext('For the treasurer or bookkeeper. Records deposits and pledges, reads finance reports, runs fundraisers, and changes finance settings. Cannot see notes.')],
             'ministries.manage-mine' => ['group' => $church, 'name' => gettext('Ministry Coordinator'), 'description' => gettext('For someone who leads a ministry. Manages the teams and schedules of the ministries they coordinate, and no others.'), 'area' => [$volunteers, gettext('Ministries: Manage Mine')]],
             'people.add' => ['group' => $people, 'name' => gettext('People: Add'), 'description' => gettext('Adds people and families, and makes a family from the cart.')],
-            'people.edit' => ['group' => $people, 'name' => gettext('People: Edit'), 'description' => gettext('Edits people and families, their properties, and why they came.')],
+            'people.edit' => ['group' => $people, 'name' => gettext('People: Edit'), 'description' => gettext('Edits people and families, their properties, why they came, and the church register.')],
             'people.delete' => ['group' => $people, 'name' => gettext('People: Delete'), 'description' => gettext('Deletes people and families.')],
             'people.export' => ['group' => $people, 'name' => gettext('People: Export'), 'description' => gettext('Exports people and families to CSV.')],
             'notes.view' => ['group' => $people, 'name' => gettext('Notes: Read'), 'description' => gettext('Reads notes that are not private.')],
@@ -525,7 +525,8 @@ final class UserRoleService
         $adminIds = $this->lockedAdminIds;
         $owner = $this->lockedTarget['owner'] ?? $this->authorization->isOwner($target);
         $legacyCurrent = $this->lockedTarget['switches'] ?? $this->authorization->legacySwitchRoleKeys($target);
-        $this->lockedAdminIds = $this->lockedTarget = null;
+        $this->lockedAdminIds = null;
+        $this->lockedTarget = null;
 
         $catalog = $this->catalog();
         $roleKeys = $this->selection($roleKeys);
@@ -917,6 +918,8 @@ final class UserRoleService
             'notes.create' => $people,
             'notes.private.read' => $people,
             'export.people' => $people,
+            'people.register.update' => $people,
+            'people.register.read' => $people,
             'groups.manage' => $groups,
             'groups.properties.manage' => $groups,
             'groups.member-properties.update' => $groups,
@@ -936,6 +939,7 @@ final class UserRoleService
             'ministries.manage' => $volunteers,
             'places.manage' => gettext('Places'),
             'system.admin' => $administration,
+            'system.backup' => $administration,
             'roles.assign' => $administration,
         ];
     }

@@ -100,7 +100,7 @@ require __DIR__ . '/_flash.php';
                 <?= CSRFUtils::getTokenInputField('canadian_receipts') ?>
                 <div class="card-body">
                     <p><?= gettext('This receipt covers gifts that were not in ChurchCRM when it was imported. No other receipt can be issued for this family and year until you match them.') ?></p>
-                    <p class="text-secondary mb-0"><?= gettext('Choose the payments entered for these gifts, or confirm that none of this year\'s payments are on this receipt.') ?></p>
+                    <p class="text-secondary mb-0"><?= gettext("Choose the payments entered for these gifts, or confirm that none of this year's payments are on this receipt.") ?></p>
                 </div>
                 <div class="table-responsive">
                     <table class="table table-vcenter card-table" id="matchPayments">
@@ -128,7 +128,7 @@ require __DIR__ . '/_flash.php';
         <?php if ($state === CanadianDonationReceipt::STATE_ISSUED && $receipt->getKind() === CanadianDonationReceipt::KIND_ANNUAL && $family !== null) : ?>
         <div class="card mb-3">
             <div class="card-body">
-                <p><?= gettext('Lost, incorrect, or missing gifts? A replacement gets a new number and today\'s date, names this receipt, and cancels it.') ?></p>
+                <p><?= gettext("Lost, incorrect, or missing gifts? A replacement gets a new number and today's date, names this receipt, and cancels it.") ?></p>
                 <a class="btn btn-outline-primary" id="replaceReceipt" href="<?= InputUtils::escapeAttribute($base . '/' . $receipt->getId() . '/replace') ?>"><i class="fa-solid fa-arrows-rotate me-1"></i><?= gettext('Replace Receipt') ?></a>
             </div>
         </div>

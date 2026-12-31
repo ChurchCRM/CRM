@@ -65,7 +65,7 @@ class LocaleInfo
     public function activate(): string|false
     {
         putenv('LANGUAGE=' . $this->locale);
-        $set = setlocale(LC_ALL, $this->locale, $this->locale . '.UTF-8', $this->locale . '.utf8');
+        $set = setlocale(LC_ALL, $this->locale . '.UTF-8', $this->locale . '.utf8', $this->locale);
         if ($set === false) {
             setlocale(LC_MESSAGES, ...self::MESSAGES_FALLBACK);
         }

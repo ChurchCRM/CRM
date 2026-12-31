@@ -10,6 +10,8 @@ use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\Service\FinanceAuditService;
 use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Service\FamilyPledgeSummaryService;
+use ChurchCRM\Service\UndepositedPaymentService;
+use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\RedirectUtils;
 use ChurchCRM\view\FinanceHistoryPresenter;
@@ -328,6 +330,32 @@ $app->group('/payment', function (RouteCollectorProxy $group) use ($renderNewEdi
     // GET /finance/payment/new[?depositId=N][&familyId=N | &personId=N][&linkBack=...]: payment editor, create mode.
     $group->get('/new', function (Request $request, Response $response) use ($renderNewEditor): Response {
         return $renderNewEditor($request, $response, Pledge::TYPE_PAYMENT);
+    });
+
+    // GET /finance/payment/undeposited[?from=&to=&imported=1]: payments on no deposit, from any year.
+    $group->get('/undeposited', function (Request $request, Response $response): Response {
+        $queryParams = $request->getQueryParams();
+        $from = DateTimeUtils::parseIsoDate($queryParams['from'] ?? '');
+        $to = DateTimeUtils::parseIsoDate($queryParams['to'] ?? '');
+        $withImported = ($queryParams['imported'] ?? '') === '1';
+
+        $renderer = new PhpRenderer(__DIR__ . '/../views/');
+
+        return $renderer->render($response, 'payments/undeposited.php', [
+            'sRootPath'     => SystemURLs::getRootPath(),
+            'sPageTitle'    => gettext('Payments Not on a Deposit'),
+            'sPageSubtitle' => gettext('Payments that are not on any deposit, from any year.'),
+            'aBreadcrumbs'  => PageHeader::breadcrumbs([
+                [gettext('Finance'), '/finance/'],
+                [gettext('Deposits'), '/finance/deposit/search'],
+                [gettext('Payments Not on a Deposit')],
+            ]),
+            'from'          => $from,
+            'to'            => $to,
+            'withImported'  => $withImported,
+            'listing'       => (new UndepositedPaymentService())->list($from, $to, $withImported),
+            'openDeposits'  => DepositQuery::create()->filterByClosed(0)->orderByDate(Criteria::DESC)->find(),
+        ]);
     });
 
     // GET /finance/payment/{groupKey}: payment detail view.

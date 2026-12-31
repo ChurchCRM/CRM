@@ -500,7 +500,7 @@ if ($person->isMale()) {
                                         $attributes = "value=\"{$pro_ID}\"";
                                         $pro_Prompt = $prop->getProPrompt() ?? '';
                                         if (!empty($pro_Prompt)) {
-                                            $attributes .= " data-pro_Prompt=\"" . InputUtils::escapeAttribute($pro_Prompt) . "\"";
+                                            $attributes .= ' data-pro_Prompt="' . InputUtils::escapeAttribute($pro_Prompt) . '"';
                                         }
                                         echo "<option {$attributes}>" . InputUtils::escapeHTML(gettext($prop->getProName())) . "</option>";
                                     } ?>
