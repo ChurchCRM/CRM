@@ -76,12 +76,38 @@ test('summarizes results for the PR body without overstating them', () => {
     const failedOut = '  ✖  1 of 2 failed (50%)     00:31       12       10        2        -        -  ';
     assert.match(check.cypressLine({ status: 2, out: failedOut }, ['a.spec.js']), /\*\*failed\*\* \(10\/12 tests passed/);
 
-    const shot = (o) => JSON.stringify({ file: 'f.png', page: '/p', viewport: 'phone', scheme: 'dark', status: 200, hscroll: false, ...o });
+    const shot = (o) => JSON.stringify({ file: 'f.png', page: '/p', viewport: 'phone', scheme: 'dark', status: 200, hscroll: false, redirected: null, errors: [], ...o });
     const clean = check.screenshotLines({ status: 0, out: `${shot()}\n${shot()}` });
     assert.match(clean[0], /2 images/);
     assert.match(clean[1], /No horizontal scroll/);
     const flagged = check.screenshotLines({ status: 0, out: `${shot({ status: 500 })}\n${shot({ hscroll: true })}` });
     assert.ok(flagged.some((l) => /HTTP 500/.test(l)));
-    assert.ok(flagged.some((l) => /Horizontal scroll\*\*: \/p \(phone\)/.test(l)));
+    assert.ok(flagged.some((l) => /Horizontal scroll\*\*: \/p \(phone, dark\)/.test(l)));
     assert.match(check.screenshotLines({ status: 1, out: '' })[0], /\*\*failed\*\*/);
+});
+
+test('prints a PASS UI validation block only for a complete, clean run', () => {
+    const shot = (o) => JSON.stringify({ file: 'f.png', page: '/p', viewport: 'phone', scheme: 'dark', status: 200, hscroll: false, redirected: null, errors: [], ...o });
+    const run = (shots, status = 0) => check.uiValidation({ status, out: shots.join('\n') }, ['/p']);
+    const six = (o) => [...Array(5).fill(shot()), shot(o)];
+
+    const clean = run(six());
+    assert.equal(clean.passed, true);
+    assert.deepEqual(clean.lines, [
+        '## UI validation',
+        '- Verdict: PASS',
+        '- Pages checked: /p',
+        '- Widths: 1280, 820, 375',
+        '- Themes: light, dark',
+        '- Console errors: none',
+        '- Horizontal scroll: none',
+    ]);
+
+    assert.ok(run(six({ errors: ['boom'] })).lines.includes('- Console errors: 1: /p (phone, dark)'));
+    assert.ok(run(six({ hscroll: true })).lines.includes('- Horizontal scroll: 1: /p (phone, dark)'));
+    for (const bad of [{ errors: ['boom'] }, { hscroll: true }, { status: 500 }, { redirected: '/session/begin' }]) {
+        assert.equal(run(six(bad)).passed, false);
+    }
+    assert.equal(run(six().slice(1)).passed, false);
+    assert.ok(run([], 1).lines.includes('- Console errors: unavailable'));
 });

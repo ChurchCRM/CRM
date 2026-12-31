@@ -88,7 +88,7 @@ final readonly class VolunteerEmailContext
     /** The occurrence's start in church wall-clock, or '' when it has none. */
     public function getWhen(): string
     {
-        return $this->start === null ? '' : DateTimeUtils::formatDate($this->start, true);
+        return $this->start === null ? '' : DateTimeUtils::formatDate($this->start, $this->start->format('H:i:s') !== '00:00:00');
     }
 
     /** Has the occurrence already finished? Used by the drain, not by the templates. */

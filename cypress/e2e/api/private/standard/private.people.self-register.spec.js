@@ -75,6 +75,8 @@ describe("API Private Self-Register Review", () => {
             .makePrivateAdminAPICall("GET", "/api/persons/self-register/count", null, 200)
             .then((response) => response.body.count);
 
+    beforeEach(() => cy.expireSignInThrottle("public-register.ip"));
+
     after(() => {
         created.persons.forEach((id) => {
             cy.makePrivateAdminAPICall("DELETE", `/api/person/${id}`, null, [200, 404]);

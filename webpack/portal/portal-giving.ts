@@ -347,6 +347,7 @@ function methodLabel(method: string): string {
     CREDITCARD: t("Credit Card"),
     BANKDRAFT: t("Bank Draft"),
     TRANSFER: t("Bank Transfer"),
+    NONCASH: t("Gift in kind"),
   };
   return labels[method] ?? method;
 }
@@ -375,7 +376,8 @@ async function toggleGifts(cardElement: HTMLElement, button: HTMLButtonElement, 
     const fund = card.lines.length > 1 ? card.lines.find((line) => line.fundId === gift.fundId)?.fundName : "";
     when.textContent = [shortDate(gift.date), fund, methodLabel(gift.method)].filter(Boolean).join(" · ");
     const amount = document.createElement("span");
-    amount.textContent = money(gift.amount);
+    // A gift of property carries no value in My Giving, as on the statement.
+    amount.textContent = gift.method === "NONCASH" ? "" : money(gift.amount);
     item.append(when, amount);
     list.append(item);
   }

@@ -445,7 +445,7 @@ class VolunteerScheduleService
         $source = $this->describeEventSource($schedule);
         throw new \RuntimeException(match ($mode) {
             VolunteerSchedule::LINK_MODE_CLASS => sprintf(
-                gettext('%s has no upcoming meetings on the calendar. A schedule follows events that already exist: add the class\'s meetings first, with New recurring event on the ministry\'s Calendar tab.'),
+                gettext("%s has no upcoming meetings on the calendar. A schedule follows events that already exist: add the class's meetings first, with New recurring event on the ministry's Calendar tab."),
                 (string) $source['groupName']
             ),
             VolunteerSchedule::LINK_MODE_MINISTRY => sprintf(
@@ -515,7 +515,7 @@ class VolunteerScheduleService
 
         if (!array_key_exists('linkMode', $fields)) {
             if ($current === null) {
-                throw new \RuntimeException(gettext('Choose where the schedule\'s dates come from'));
+                throw new \RuntimeException(gettext("Choose where the schedule's dates come from"));
             }
 
             return $current;
@@ -1036,7 +1036,7 @@ class VolunteerScheduleService
      *
      * @return int occurrences moved
      */
-    public function followEventDates(?int $eventId = null, ?ConnectionInterface $con = null): int
+    public function followEventDates(?int $eventId = null, ?ConnectionInterface $con = null, bool $timeChanged = false): int
     {
         $query = VolunteerOccurrenceQuery::create()
             ->filterByOccurrenceDate(DateTimeUtils::getTodayDate(), Criteria::GREATER_EQUAL)
@@ -1049,20 +1049,30 @@ class VolunteerScheduleService
         foreach ($query->find($con) as $occurrence) {
             $from = $occurrence->getOccurrenceDate('Y-m-d');
             $to = $occurrence->getEvent($con)?->getStart('Y-m-d');
-            if ($to === null || $to === $from) {
+            if ($to === null || ($to === $from && !$timeChanged)) {
                 continue;
             }
 
-            $occurrence->setOccurrenceDate($to);
-            $occurrence->save($con);
-            $moved++;
+            if ($to !== $from) {
+                $occurrence->setOccurrenceDate($to);
+                $occurrence->save($con);
+                $moved++;
 
-            $this->logger->info('Volunteer occurrence moved with its event', [
-                'occurrenceId' => $occurrence->getId(),
-                'eventId' => $occurrence->getEventId(),
-                'from' => $from,
-                'to' => $to,
-            ]);
+                $this->logger->info('Volunteer occurrence moved with its event', [
+                    'occurrenceId' => $occurrence->getId(),
+                    'eventId' => $occurrence->getEventId(),
+                    'from' => $from,
+                    'to' => $to,
+                ]);
+            }
+
+            // I6: once the shift has ended, the only legal write is completion.
+            // Re-asking would clear a recorded yes and queue a message the drain
+            // then skips, so the volunteer can never answer.
+            $end = $this->resolveOccurrenceWindow($occurrence)['end'];
+            if ($end === null || $end >= DateTimeUtils::getToday()) {
+                (new VolunteerAssignmentService())->reaskForChangedOccurrence($occurrence);
+            }
         }
 
         return $moved;
@@ -1164,8 +1174,24 @@ class VolunteerScheduleService
      */
     public function shiftedWindow(Event $event, ?VolunteerSchedule $schedule): array
     {
-        $start = $this->shift($event->getStart(), $schedule === null ? 0 : (int) $schedule->getStartOffsetMinutes());
-        $end = $this->shift($event->getEnd(), $schedule === null ? 0 : (int) $schedule->getEndOffsetMinutes());
+        $eventStart = $event->getStart();
+        $eventEnd = $event->getEnd();
+        $isAllDay = $eventStart instanceof \DateTimeInterface
+            && $eventEnd instanceof \DateTimeInterface
+            && $eventStart->format('H:i:s') === '00:00:00'
+            && $eventEnd->format('H:i:s') === '00:00:00';
+        if ($isAllDay) {
+            $start = \DateTime::createFromInterface($eventStart);
+            $end = \DateTime::createFromInterface($eventEnd);
+            if ($end <= $start) {
+                $end = (clone $start)->modify('+1 day');
+            }
+            $end->modify('-1 second');
+
+            return ['start' => $start, 'end' => $end];
+        }
+        $start = $this->shift($eventStart, $schedule === null ? 0 : (int) $schedule->getStartOffsetMinutes());
+        $end = $this->shift($eventEnd, $schedule === null ? 0 : (int) $schedule->getEndOffsetMinutes());
 
         // Offsets that cross on a short event would end the shift before it starts.
         if ($start !== null && $end !== null && $end < $start) {
@@ -1565,7 +1591,7 @@ class VolunteerScheduleService
                 throw VolunteerException::invalid(gettext('A staffing need lists its default volunteers in "defaults": [{personId, accepted}]'));
             }
             if ($occurrence !== null && !empty($row['defaults'])) {
-                throw VolunteerException::invalid(gettext('A default volunteer belongs to the schedule\'s staffing needs, not to one occurrence'));
+                throw VolunteerException::invalid(gettext("A default volunteer belongs to the schedule's staffing needs, not to one occurrence"));
             }
 
             $defaults = null;
@@ -1644,7 +1670,7 @@ class VolunteerScheduleService
             $seen[$positionId] = true;
             $requirement = $this->templateRequirement($schedule, $positionId);
             if ($requirement === null) {
-                throw VolunteerException::invalid(gettext('A default volunteer can only be chosen for a position this schedule\'s staffing needs ask for'));
+                throw VolunteerException::invalid(gettext("A default volunteer can only be chosen for a position this schedule's staffing needs ask for"));
             }
             if (!array_key_exists('defaults', $entry)) {
                 continue;

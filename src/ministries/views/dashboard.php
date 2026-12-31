@@ -1,7 +1,6 @@
 <?php
 
 use ChurchCRM\dto\SystemURLs;
-use ChurchCRM\Utils\InputUtils;
 
 /**
  * S1 — the coordinator dashboard (#9711, design §5.2).

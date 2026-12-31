@@ -30,6 +30,7 @@ use ChurchCRM\Service\UserRoleService;
 use ChurchCRM\Service\UserService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\InputSanitizationMiddleware;
+use ChurchCRM\Slim\Middleware\Request\Auth\BackupRestoreRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\AnnualDate;
 use ChurchCRM\Utils\ChurchCRMReleaseManager;
@@ -66,7 +67,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         ];
         
         return $renderer->render($response, 'backup.php', $pageArgs);
-    });
+    })->add(new BackupRestoreRoleAuthMiddleware());
 
     // Users page
     $group->get('/users', function (Request $request, Response $response): Response {
@@ -242,7 +243,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         ];
         
         return $renderer->render($response, 'restore.php', $pageArgs);
-    });
+    })->add(new BackupRestoreRoleAuthMiddleware());
 
     $group->get('/reset', function (Request $request, Response $response): Response {
         $renderer = new PhpRenderer(__DIR__ . '/../views/');
@@ -270,7 +271,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         if (is_dir($logsDir)) {
             $files = scandir($logsDir, SCANDIR_SORT_DESCENDING);
             foreach ($files as $file) {
-                if ($file !== '.' && $file !== '..' && $file !== '.htaccess' && pathinfo($file, PATHINFO_EXTENSION) === 'log') {
+                if (!in_array($file, ['.', '..', '.htaccess'], true) && pathinfo($file, PATHINFO_EXTENSION) === 'log') {
                     $logFiles[] = [
                         'name' => $file,
                         'path' => $logsDir . '/' . $file,
