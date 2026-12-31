@@ -17,8 +17,11 @@ use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ImportBatch;
 use ChurchCRM\model\ChurchCRM\ImportBatchQuery;
+use ChurchCRM\model\ChurchCRM\ImportBatchRestore;
+use ChurchCRM\model\ChurchCRM\ImportBatchRestoreQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Map\ImportBatchTableMap;
+use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
@@ -29,6 +32,8 @@ use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerScheduleQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerTeamQuery;
+use ChurchCRM\Portal\Auth\EmailChangeChannel;
+use ChurchCRM\Portal\Auth\SignInEmailPolicy;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\LoggerUtils;
@@ -231,6 +236,7 @@ final class ImportBatchService
             }
 
             self::assertIndependent($records, $id, $connection);
+            self::restoreUpdatedPeople($id, $connection);
             $photos = [];
             $groupPropertyTables = [];
             $groupService = new GroupService();
@@ -271,6 +277,104 @@ final class ImportBatchService
         }
         foreach ($photos as $photo) {
             $photo?->delete();
+        }
+    }
+
+    /**
+     * A person's saved values an import can change: their record, custom fields and prompted property values.
+     *
+     * @return array{person: array<string, mixed>, custom: array<string, mixed>, properties: array<int, string>}
+     */
+    public static function personState(int $personId, ConnectionInterface $connection): array
+    {
+        $fetch = static function (string $sql) use ($connection, $personId): array {
+            $statement = $connection->prepare($sql);
+            $statement->execute([$personId]);
+
+            return $statement->fetchAll(\PDO::FETCH_ASSOC);
+        };
+        $person = $fetch('SELECT * FROM `person_per` WHERE `per_ID` = ?')[0] ?? [];
+        $custom = $fetch('SELECT * FROM `person_custom` WHERE `per_ID` = ?')[0] ?? [];
+        unset($custom['per_ID']);
+        $properties = [];
+        foreach ($fetch("SELECT r2p.`r2p_pro_ID`, r2p.`r2p_Value` FROM `record2property_r2p` r2p
+            INNER JOIN `property_pro` pro ON pro.`pro_ID` = r2p.`r2p_pro_ID` AND pro.`pro_Class` = 'p'
+            WHERE r2p.`r2p_record_ID` = ?") as $row) {
+            $properties[(int) $row['r2p_pro_ID']] = (string) $row['r2p_Value'];
+        }
+
+        return ['person' => $person, 'custom' => $custom, 'properties' => $properties];
+    }
+
+    /**
+     * Keeps what the import changed on an existing person, as [before, after] pairs, so removing the batch can restore it.
+     */
+    public static function recordUpdate(int $batchId, int $personId, array $before, ConnectionInterface $connection): void
+    {
+        $after = self::personState($personId, $connection);
+        $changes = ['person' => [], 'custom' => [], 'properties' => []];
+        foreach (['person', 'custom'] as $section) {
+            foreach ($before[$section] as $column => $value) {
+                $now = $after[$section][$column] ?? null;
+                if ($value !== $now) {
+                    $changes[$section][$column] = [$value, $now];
+                }
+            }
+        }
+        foreach ($before['properties'] as $proId => $value) {
+            $now = $after['properties'][$proId] ?? null;
+            if ($now !== null && $value !== $now) {
+                $changes['properties'][$proId] = [$value, $now];
+            }
+        }
+        if ($changes === ['person' => [], 'custom' => [], 'properties' => []]) {
+            return;
+        }
+        (new ImportBatchRestore())
+            ->setBatchId($batchId)
+            ->setPersonId($personId)
+            ->setSnapshot(json_encode($changes, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE))
+            ->save($connection);
+    }
+
+    /**
+     * Puts back each value the import changed, unless someone has edited it since.
+     */
+    private static function restoreUpdatedPeople(int $id, ConnectionInterface $connection): void
+    {
+        $snapshots = ImportBatchRestoreQuery::create()->filterByBatchId($id)->orderByPersonId()->find($connection);
+        foreach ($snapshots as $snapshot) {
+            $personId = (int) $snapshot->getPersonId();
+            $person = PersonQuery::create()->filterById($personId)->lockForUpdate()->findOne($connection);
+            if ($person === null) {
+                continue;
+            }
+            $changes = json_decode($snapshot->getSnapshot(), true, 512, JSON_THROW_ON_ERROR);
+            $current = self::personState($personId, $connection);
+            $oldEmail = (string) $person->getEmail();
+            $restored = false;
+            foreach ($changes['person'] as $column => [$old, $imported]) {
+                if (array_key_exists($column, $current['person']) && $current['person'][$column] === $imported) {
+                    $person->setByName($column, $old, PersonTableMap::TYPE_FIELDNAME);
+                    $restored = true;
+                }
+            }
+            if ($restored) {
+                $person->save($connection);
+                (new SignInEmailPolicy())->recordChange($person, $oldEmail, EmailChangeChannel::IMPORT, AuthenticationManager::getCurrentUser());
+            }
+            $custom = [];
+            foreach ($changes['custom'] as $column => [$old, $imported]) {
+                if (($current['custom'][$column] ?? null) === $imported) {
+                    $custom[$column] = $old;
+                }
+            }
+            (new CustomFieldService())->restorePersonColumns($personId, $custom, $connection);
+            foreach ($changes['properties'] as $proId => [$old, $imported]) {
+                if (($current['properties'][(int) $proId] ?? null) === $imported) {
+                    $connection->prepare('UPDATE `record2property_r2p` SET `r2p_Value` = ? WHERE `r2p_pro_ID` = ? AND `r2p_record_ID` = ?')->execute([$old, (int) $proId, $personId]);
+                }
+            }
         }
     }
 
