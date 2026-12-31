@@ -296,11 +296,7 @@ class PortalExtension extends AbstractExtension implements GlobalsInterface
         return InputUtils::jsonEncodeForScript([
             'root' => SystemURLs::getRootPath(),
             'churchWebSite' => ChurchMetaData::getChurchWebSite(),
-            'lang' => $localeInfo->getLanguageCode(),
-            'isRTL' => $localeInfo->isRTL(),
-            'systemLocale' => $localeInfo->getSystemLocale(),
-            'locale' => $localeInfo->getLocale(),
-            'shortLocale' => $localeInfo->getShortLocale(),
+            ...$localeInfo->getClientConfig(),
         ]);
     }
 

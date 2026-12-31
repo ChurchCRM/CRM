@@ -1,6 +1,7 @@
 import { buildAPIUrl } from "./api-utils";
 import { confirmAction } from "./common/confirm-action";
 import { notifyError, notifySuccess } from "./common/notify";
+import { appLocale } from "./utils/app-locale";
 
 /**
  * Important Dates card on the person and family views: every yearly date,
@@ -38,7 +39,7 @@ async function request(path, method = "GET", body = undefined) {
 }
 
 function monthNames() {
-  const format = new Intl.DateTimeFormat(window.CRM.shortLocale || undefined, { month: "long", timeZone: "UTC" });
+  const format = new Intl.DateTimeFormat(appLocale(), { month: "long", timeZone: "UTC" });
   return Array.from({ length: 12 }, (_, i) => format.format(new Date(Date.UTC(2000, i, 1))));
 }
 

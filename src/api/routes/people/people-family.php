@@ -662,9 +662,14 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
                     $members->delete($con);
                 } else {
                     // Unlink members from the family
+                    $unlinkedIds = [];
                     foreach ($members as $member) {
+                        $unlinkedIds[] = (int) $member->getId();
                         $member->setFamId(null);
                         $member->save($con);
+                    }
+                    if ($unlinkedIds !== []) {
+                        PersonQuery::create()->filterById($unlinkedIds)->update(['IsGuardian' => false], $con);
                     }
                 }
 
