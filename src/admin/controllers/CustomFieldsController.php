@@ -1,10 +1,10 @@
 <?php
 
+use ChurchCRM\Authorization\CustomFieldSecurity;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\FamilyCustomMaster;
 use ChurchCRM\model\ChurchCRM\FamilyCustomMasterQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
-use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\PersonCustomMasterQuery;
 use ChurchCRM\Service\CustomFieldDefinitionService;
 use ChurchCRM\Service\CustomFieldService;
@@ -23,8 +23,6 @@ use Slim\Views\PhpRenderer;
  */
 class CustomFieldsController
 {
-    private const int SECURITY_LIST_ID = 5;
-
     /**
      * @param array<string, mixed> $args
      */
@@ -104,7 +102,7 @@ class CustomFieldsController
     private static function readSecurityOption(Request $request, mixed $value): int
     {
         $option = self::readInteger($value);
-        if ($option <= 0) {
+        if (!CustomFieldSecurity::isKnownOption($option)) {
             throw new HttpBadRequestException($request);
         }
 
@@ -138,10 +136,7 @@ class CustomFieldsController
             ];
         }
 
-        $securityOptions = [];
-        foreach (ListOptionQuery::create()->filterById(self::SECURITY_LIST_ID)->orderByOptionSequence()->find() as $option) {
-            $securityOptions[(int) $option->getOptionId()] = (string) $option->getOptionName();
-        }
+        $securityOptions = CustomFieldSecurity::options();
 
         $groups = [];
         foreach (GroupQuery::create()->orderByName()->find() as $group) {

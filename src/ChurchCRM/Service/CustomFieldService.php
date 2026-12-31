@@ -3,6 +3,8 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Authorization\AuthorizationService;
+use ChurchCRM\Authorization\CustomFieldSecurity;
 use ChurchCRM\Exceptions\CreateRefusedException;
 use ChurchCRM\model\ChurchCRM\FamilyCustom;
 use ChurchCRM\model\ChurchCRM\FamilyCustomMaster;
@@ -10,7 +12,6 @@ use ChurchCRM\model\ChurchCRM\FamilyCustomMasterQuery;
 use ChurchCRM\model\ChurchCRM\FamilyCustomQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\GroupPropMasterQuery;
-use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Map\PersonCustomTableMap;
 use ChurchCRM\model\ChurchCRM\PersonCustom;
 use ChurchCRM\model\ChurchCRM\PersonCustomMaster;
@@ -32,8 +33,8 @@ use Propel\Runtime\Propel;
  * The one place that decides who may see and change a custom field, and the one place that
  * writes custom field values.
  *
- * A field's FieldSecurity is an option id of list 5 (`*_custom_master`); canView() maps it to
- * the permission a user needs. The `cN` value columns are added per install, so the generated
+ * A field's FieldSecurity is a stored option id (`*_custom_master`); CustomFieldSecurity maps it to
+ * the permission canView() asks of the user. The `cN` value columns are added per install, so the generated
  * Propel models do not know them: they are read with virtual columns and written here through
  * Propel Criteria with fixed table and column patterns, never SQL built from request input.
  */
@@ -54,9 +55,6 @@ class CustomFieldService
         12 => 'TINYINT(4)',
     ];
 
-    /** @var array<int, string>|null FieldSecurity option id => permission name */
-    private static ?array $securityNames = null;
-
     /** @var array<string, array{scope: string, name: string, column: string, fieldSecurity: int}> Malformed definitions skipped by the read paths, keyed by scope + column */
     private array $skippedFields = [];
 
@@ -70,8 +68,10 @@ class CustomFieldService
             return false;
         }
 
-        return AuthenticationManager::getCurrentUser()
-            ->isEnabledSecurity($this->getSecurityNames()[$fieldSecurityOptionId] ?? '');
+        return (new AuthorizationService())->can(
+            AuthenticationManager::getCurrentUser(),
+            CustomFieldSecurity::permissionFor($fieldSecurityOptionId),
+        );
     }
 
     /**
@@ -1001,20 +1001,5 @@ class CustomFieldService
             'Skipping a custom field whose stored column name is not usable; the field is not shown and its saved values are unchanged.',
             ['scope' => $scope, 'fieldName' => $name, 'column' => $column],
         );
-    }
-
-    /**
-     * @return array<int, string>
-     */
-    private function getSecurityNames(): array
-    {
-        if (self::$securityNames === null) {
-            self::$securityNames = [];
-            foreach (ListOptionQuery::create()->filterById(5)->find() as $option) {
-                self::$securityNames[$option->getOptionId()] = $option->getOptionName();
-            }
-        }
-
-        return self::$securityNames;
     }
 }
