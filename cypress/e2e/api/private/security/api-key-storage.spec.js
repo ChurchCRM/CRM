@@ -119,6 +119,20 @@ describe("API keys: stored hashed, shown once", () => {
         });
     });
 
+    it("prevents an expiring API key from extending its own lifetime", () => {
+        login().then((seedKey) => {
+            cy.makePrivateAPICall(seedKey, "POST", "/api/user/915/apikey/regen", { expiresAt: "2099-06-01" }, 200).then(({ body }) => {
+                const expiringKey = body.apiKey;
+                cy.makePrivateAPICall(expiringKey, "POST", "/api/user/915/apikey/regen", { expiresAt: "2099-12-31" }, 403);
+
+                cy.makePrivateAPICall(expiringKey, "POST", "/api/user/915/apikey/regen", {}, 200).then(({ body: rotated }) => {
+                    expect(rotated.expiresAt).to.eq("2099-06-01");
+                    statusWithKey(rotated.apiKey).should("eq", 200);
+                });
+            });
+        });
+    });
+
     it("rejects past or invalid expiry dates on regenerate", () => {
         login().then((key) => {
             cy.makePrivateAPICall(key, "POST", "/api/user/915/apikey/regen", { expiresAt: "2000-01-01" }, 400);

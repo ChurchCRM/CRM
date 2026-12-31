@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Authentication\AuthenticationProviders\APITokenAuthentication;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserConfig;
 use ChurchCRM\model\ChurchCRM\UserConfigQuery;
@@ -61,6 +62,18 @@ function genAPIKey(Request $request, Response $response, array $args): Response
             return SlimUtils::renderErrorJSON($response, gettext('Expiry date must be today or in the future'), [], 400);
         }
         $expiresAt = new \DateTimeImmutable($isoDate . ' 23:59:59', DateTimeUtils::getConfiguredTimezone());
+    }
+
+    $provider = AuthenticationManager::getAuthenticationProvider();
+    if ($provider instanceof APITokenAuthentication) {
+        $authExpiresAt = $provider->getCurrentUser()?->getApiKeyExpiresAt();
+        if ($authExpiresAt !== null) {
+            if ($expiresAt === null) {
+                $expiresAt = $authExpiresAt;
+            } elseif ($expiresAt > $authExpiresAt) {
+                return SlimUtils::renderErrorJSON($response, gettext('An expiring API key cannot extend its own expiry date.'), [], 403);
+            }
+        }
     }
 
     $key = $user->issueApiKey($expiresAt);
