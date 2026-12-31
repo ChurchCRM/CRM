@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\ImportSourceProfiles;
 use ChurchCRM\Utils\InputUtils;
@@ -10,6 +11,7 @@ $root = SystemURLs::getRootPath();
 ?>
 
 <div class="container-fluid" id="importSources">
+    <?php if (AuthenticationManager::getCurrentUser()->isBackupRestoreEnabled()): ?>
     <div class="card mb-3" id="importBackup">
         <div class="card-header">
             <h3 class="card-title"><i class="fa-solid fa-database me-2" aria-hidden="true"></i><?= gettext('From ChurchInfo or another ChurchCRM server') ?></h3>
@@ -28,6 +30,7 @@ $root = SystemURLs::getRootPath();
             </div>
         </div>
     </div>
+    <?php endif; ?>
 
     <section class="card mb-3" aria-labelledby="importPlan">
         <div class="card-header">

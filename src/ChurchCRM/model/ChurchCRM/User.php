@@ -87,6 +87,11 @@ class User extends BaseUser
         return $this->can('system.admin');
     }
 
+    public function isBackupRestoreEnabled(): bool
+    {
+        return $this->can('system.backup');
+    }
+
     public function canExportPeople(): bool
     {
         return $this->can('export.people');
@@ -105,6 +110,16 @@ class User extends BaseUser
     public function canManageGroupRoles(): bool
     {
         return $this->can('groups.roles.manage');
+    }
+
+    public function canRecordRegisterEntries(): bool
+    {
+        return $this->can('people.register.update');
+    }
+
+    public function canReadChurchRegister(): bool
+    {
+        return $this->can('people.register.read');
     }
 
     public function isAddRecordsEnabled(): bool
@@ -696,7 +711,7 @@ class User extends BaseUser
     public function getThemeMode(): string
     {
         $raw = $this->getSettingValue(UserSetting::UI_STYLE);
-        if ($raw === null || $raw === '' || $raw === 'auto') {
+        if (in_array($raw, [null, '', 'auto'], true)) {
             return 'auto';
         }
         if ($raw === 'dark') {

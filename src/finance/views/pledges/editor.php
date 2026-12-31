@@ -80,6 +80,20 @@ $giverLocked = !$showGivenBy && $givenByPersonId !== null;
         </div>
     </div>
 
+    <?php if (!$isPledge && $isEdit && !empty($pledge['problem'])): ?>
+    <div class="alert alert-warning" role="alert" id="paymentProblemAlert">
+        <div class="d-flex align-items-start">
+            <div class="me-3">
+                <i class="fa-solid fa-triangle-exclamation fa-2x"></i>
+            </div>
+            <div class="flex-grow-1">
+                <h4 class="alert-heading mb-2"><?= gettext('Flagged as a problem.') ?></h4>
+                <p class="mb-0"><?= gettext('This payment is left off every giving statement, the statement CSV and the Member Portal. Saving keeps the flag. Clear it on the payment page.') ?></p>
+            </div>
+        </div>
+    </div>
+    <?php endif; ?>
+
     <!-- Main Form Card -->
     <div class="card mb-3">
         <div class="card-header <?= $cardClass ?>">
@@ -144,6 +158,7 @@ $giverLocked = !$showGivenBy && $givenByPersonId !== null;
                         <option value="CREDITCARD" <?= $pledgeMethod === 'CREDITCARD' ? 'selected' : '' ?>><?= gettext('Credit Card') ?></option>
                         <option value="TRANSFER" <?= $pledgeMethod === 'TRANSFER' ? 'selected' : '' ?>><?= gettext('Bank Transfer') ?></option>
                         <option value="BANKDRAFT"  <?= $pledgeMethod === 'BANKDRAFT'  ? 'selected' : '' ?>><?= gettext('Bank Draft') ?></option>
+                        <option value="NONCASH"    <?= $pledgeMethod === 'NONCASH'    ? 'selected' : '' ?>><?= gettext('Gift in kind') ?></option>
                     </select>
                 </div>
 
@@ -231,11 +246,11 @@ $giverLocked = !$showGivenBy && $givenByPersonId !== null;
                     <thead>
                         <tr>
                             <th><?= gettext('Fund') ?> <span class="text-danger">*</span></th>
-                            <th><span id="allocationAmountLabel"><?= $isPledge ? gettext('Commitment amount') : gettext('Amount ($)') ?></span> <span class="text-danger">*</span></th>
+                            <th><span id="allocationAmountLabel" data-gift-in-kind="<?= InputUtils::escapeAttribute(gettext("Value (the giver's estimate)")) ?>" data-money="<?= InputUtils::escapeAttribute($isPledge ? gettext('Commitment amount') : gettext('Amount ($)')) ?>"><?= $isPledge ? gettext('Commitment amount') : gettext('Amount ($)') ?></span> <span class="text-danger">*</span></th>
                             <?php if ($enableNonDeductible): ?>
                             <th><?= gettext('Non-Deductible ($)') ?></th>
                             <?php endif; ?>
-                            <th><?= gettext('Comment') ?></th>
+                            <th><span id="allocationCommentLabel" data-gift-in-kind="<?= InputUtils::escapeAttribute(gettext('What was given')) ?>" data-money="<?= InputUtils::escapeAttribute(gettext('Comment')) ?>"><?= gettext('Comment') ?></span> <span class="text-danger d-none" id="allocationCommentRequired">*</span></th>
                             <th class="w-1"></th>
                         </tr>
                     </thead>

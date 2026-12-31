@@ -443,7 +443,7 @@ class AppIntegrityService
                 $rootPath = '';
                 try {
                     $rootPath = SystemURLs::getRootPath();
-                } catch (\Exception $e) {
+                } catch (\Exception) {
                     $rootPath = $GLOBALS['CHURCHCRM_SETUP_ROOT_PATH'] ?? '';
                 }
 
@@ -581,7 +581,7 @@ class AppIntegrityService
                         $thumbFiles = @scandir($fullPath);
                         if ($thumbFiles !== false) {
                             foreach ($thumbFiles as $thumbFile) {
-                                if ($thumbFile === '.' || $thumbFile === '..' || $thumbFile === '.gitkeep') {
+                                if (in_array($thumbFile, ['.', '..', '.gitkeep'], true)) {
                                     continue;
                                 }
                                 $thumbFullPath = $fullPath . '/' . $thumbFile;

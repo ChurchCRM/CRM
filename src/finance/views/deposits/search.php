@@ -19,6 +19,7 @@ use ChurchCRM\Utils\InputUtils;
  * @var array<int, array{id: int, label: string}> $availableYears  FY options (newest first)
  * @var int      $selectedFyid    Currently-selected FY ID (0 = All Time)
  * @var int      $currentFyid     Current fiscal-year ID
+ * @var array{count: int, total: string} $undeposited  Payments on no deposit, imported history left out
  */
 
 ob_start();
@@ -224,6 +225,17 @@ $filterSummary = $activeFilters === [] ? gettext('No additional filters applied.
       </div>
     </div>
   </form>
+
+  <?php if ($undeposited['count'] > 0) : ?>
+  <p class="mb-3" id="undepositedPaymentsNotice">
+    <i class="fa-solid fa-circle-question text-warning me-1"></i><?= InputUtils::escapeHTML(sprintf(
+        ngettext('%1$d payment (%2$s) is not on any deposit.', '%1$d payments (%2$s) are not on any deposit.', $undeposited['count']),
+        $undeposited['count'],
+        $undeposited['total']
+    )) ?>
+    <a href="<?= InputUtils::escapeAttribute($sRootPath . '/finance/payment/undeposited') ?>" class="ms-1"><?= gettext('Review') ?></a>
+  </p>
+  <?php endif; ?>
 
   <!-- Results Table -->
   <div class="card">

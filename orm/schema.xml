@@ -712,7 +712,7 @@
         <column name="plg_first_installment" phpName="FirstInstallment" type="DATE"/>
         <column name="plg_last_installment" phpName="LastInstallment" type="DATE"/>
         <column name="plg_schedule" phpName="Schedule" type="CHAR" sqlType="enum('Weekly','Monthly','Quarterly','Once','Other')"/>
-        <column name="plg_method" phpName="Method" type="CHAR" sqlType="enum('CREDITCARD','CHECK','CASH','BANKDRAFT','TRANSFER')"/>
+        <column name="plg_method" phpName="Method" type="CHAR" sqlType="enum('CREDITCARD','CHECK','CASH','BANKDRAFT','TRANSFER','NONCASH')"/>
         <column name="plg_comment" phpName="Comment" type="LONGVARCHAR"/>
         <column name="plg_DateLastEdited" phpName="DateLastEdited" type="DATE" required="true" defaultValue="2016-01-01"/>
         <column name="plg_EditedBy" phpName="EditedBy" type="SMALLINT" size="9" sqlType="mediumint(9)" required="true" defaultValue="0"/>
@@ -2662,4 +2662,61 @@
         </vendor>
     </table>
 
+    <table name="expense_category_ecat" idMethod="native" phpName="ExpenseCategory">
+        <column name="ecat_ID" phpName="Id" type="INTEGER" sqlType="int unsigned" required="true" primaryKey="true" autoIncrement="true"/>
+        <column name="ecat_Name" phpName="Name" type="VARCHAR" size="50" required="true"/>
+        <column name="ecat_Active" phpName="Active" type="BOOLEAN" required="true" defaultValue="true"/>
+        <column name="ecat_Order" phpName="Order" type="INTEGER" required="true" defaultValue="0"/>
+        <column name="ecat_fun_ID" phpName="FundId" type="TINYINT" size="3"/>
+        <unique name="expense_category_name_uidx">
+            <unique-column name="ecat_Name"/>
+        </unique>
+        <index name="expense_category_fund_idx">
+            <index-column name="ecat_fun_ID"/>
+        </index>
+        <foreign-key foreignTable="donationfund_fun" name="fk_expense_category_fund" onDelete="restrict">
+            <reference local="ecat_fun_ID" foreign="fun_ID"/>
+        </foreign-key>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="expense_exp" idMethod="native" phpName="Expense">
+        <column name="exp_ID" phpName="Id" type="INTEGER" sqlType="int unsigned" required="true" primaryKey="true" autoIncrement="true"/>
+        <column name="exp_Status" phpName="Status" type="VARCHAR" size="20" required="true" defaultValue="paid"/>
+        <column name="exp_Date" phpName="Date" type="DATE" required="true"/>
+        <column name="exp_Payee" phpName="Payee" type="VARCHAR" size="100" required="true"/>
+        <column name="exp_ecat_ID" phpName="CategoryId" type="INTEGER" sqlType="int unsigned" required="true"/>
+        <column name="exp_fun_ID" phpName="FundId" type="TINYINT" size="3"/>
+        <column name="exp_Amount" phpName="Amount" type="DECIMAL" size="10" scale="2" required="true"/>
+        <column name="exp_Description" phpName="Description" type="VARCHAR" size="255" required="true" defaultValue=""/>
+        <column name="exp_Method" phpName="Method" type="VARCHAR" size="20"/>
+        <column name="exp_Reference" phpName="Reference" type="VARCHAR" size="100"/>
+        <column name="exp_PaidDate" phpName="PaidDate" type="DATE"/>
+        <column name="exp_Version" phpName="Version" type="INTEGER" sqlType="int unsigned" required="true" defaultValue="1"/>
+        <column name="exp_CreatedDate" phpName="CreatedDate" type="TIMESTAMP" required="true"/>
+        <column name="exp_EnteredBy" phpName="EnteredBy" type="INTEGER" sqlType="mediumint(9) unsigned" required="true"/>
+        <index name="expense_status_idx">
+            <index-column name="exp_Status"/>
+        </index>
+        <index name="expense_date_idx">
+            <index-column name="exp_Date"/>
+        </index>
+        <index name="expense_category_idx">
+            <index-column name="exp_ecat_ID"/>
+        </index>
+        <index name="expense_fund_idx">
+            <index-column name="exp_fun_ID"/>
+        </index>
+        <foreign-key foreignTable="expense_category_ecat" name="fk_expense_category" onDelete="restrict">
+            <reference local="exp_ecat_ID" foreign="ecat_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="donationfund_fun" name="fk_expense_fund" onDelete="restrict">
+            <reference local="exp_fun_ID" foreign="fun_ID"/>
+        </foreign-key>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
 </database>

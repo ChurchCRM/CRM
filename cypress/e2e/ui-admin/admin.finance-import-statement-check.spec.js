@@ -83,5 +83,24 @@ describe("Admin checks an imported year before sending statements", () => {
         cy.visit(`/finance/reports/year-end?year=${year}`);
         cy.get("#yearConfirm").should("contain", "Imported, on no deposit: 2").and("not.contain", "to confirm");
         cy.get("#yearConfirm .avatar").should("have.class", "bg-blue-lt");
+
+        cy.visit(`/finance/payment/undeposited?from=${year}-01-01&to=${year}-12-31`);
+        cy.get("#undepositedImportedHidden").should("contain", "hidden (2 payments)");
+        cy.contains("#undepositedPayments tbody tr", familyName).should("not.exist");
+        cy.get("#undepositedImported").check();
+        cy.location("search").should("include", "imported=1");
+        cy.get("#undepositedImportedHidden").should("not.exist");
+        cy.get("#undepositedPayments_wrapper input[type=search]").type(familyName);
+        cy.get("#undepositedPayments tbody tr[data-imported]").should("have.length", 2).each(($row) => {
+            cy.wrap($row).should("contain", familyName).find('[data-badge="imported"]').should("contain", "Imported");
+            cy.wrap($row).find(".row-select").should("not.exist");
+        });
+        cy.get("#undepositedPayments tbody tr[data-imported]").first().invoke("attr", "data-group-key").then((groupKey) => {
+            cy.makePrivateAdminAPICall("POST", "/api/deposits", { depositType: "Bank", depositComment: familyName, depositDate: `${year}-12-31` }, 200).then(({ body }) => {
+                cy.makePrivateAdminAPICall("POST", `/api/deposits/${body.Id}/payments`, { groupKeys: [groupKey] }, 400)
+                    .its("body.message").should("eq", "Imported payments cannot be added to a deposit.");
+                cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${body.Id}`, null, 200);
+            });
+        });
     });
 });

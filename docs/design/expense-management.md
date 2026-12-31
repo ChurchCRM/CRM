@@ -104,7 +104,7 @@ An install and an upgrade both start with: Ministry Supplies, Food and Hospitali
 
 - **Fund:** `DonationFundService::deleteFund()` refuses a fund that an expense or a category uses.
 - **Person merge:** requester, approver and entered-by move to the kept record.
-- **Person delete:** refused while the person has an open request or a donated expense. Otherwise the link is cleared and `exp_Payee` keeps the name.
+- **Person delete:** keep expense requesters and people who recorded expense changes for financial history. The person deletion guard refuses deletion. Set the person inactive to preserve their history.
 - **Family:** a merge moves `exp_fam_ID`, as it does for gifts.
 
 ## 4. Receipts
