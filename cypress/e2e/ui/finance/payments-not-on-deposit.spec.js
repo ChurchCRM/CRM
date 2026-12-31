@@ -54,6 +54,7 @@ describe("Treasurer puts payments that are on no deposit onto a deposit", () => 
     it("lists every payment on no deposit from any year, once per payment, with the anonymous ones", () => {
         cy.visit(page);
         search(familyName);
+        cy.get("#undepositedDeposit").should("have.value", "");
         row("oldYear").should("contain", "2009-05-03").and("contain", familyName).and("contain", "Check Payment #").and("contain", "100.00");
         row("split").should("have.length", 1).and("contain", "60.00")
             .find("[data-bs-toggle=tooltip]").should("contain", "2 funds").and("have.attr", "data-bs-original-title").and("include", "General Fund");
@@ -68,15 +69,25 @@ describe("Treasurer puts payments that are on no deposit onto a deposit", () => 
         cy.get(`#undepositedPayments tr[data-group-key="${keys.oldYear}"]`).should("not.exist");
     });
 
-    it("adds two ticked payments to an open deposit, and they leave the list", () => {
+    it("adds existing payments to the open deposit selected by the Deposit Editor", () => {
         cy.intercept("POST", `**/api/deposits/${depositId}/payments`).as("add");
-        cy.visit(page);
+        cy.visit(`/finance/deposit/${depositId}`);
+        cy.get("#DepositSlipEditor").contains("a", "Add Existing Payments").click();
+        cy.location("pathname").should("match", /\/finance\/payment\/undeposited$/);
+        cy.get("#undepositedDeposit").should("have.value", String(depositId));
+
+        cy.get("#undepositedFrom").type("2026-01-01");
+        cy.get("#undepositedApply").click();
+        cy.location("search").should("include", "from=2026-01-01");
+        cy.get("#undepositedDeposit").should("have.value", String(depositId));
+        cy.get("#undepositedFilters").contains("a", "Clear").click();
+        cy.get("#undepositedFrom").should("have.value", "");
+
         search(familyName);
         cy.get("#undepositedBulk").should("not.be.visible");
         row("oldYear").find(".row-select").check();
         row("split").find(".row-select").check();
-        cy.get("#undepositedAdd").should("be.disabled").and("contain", "Add Payments: 2");
-        cy.get("#undepositedDeposit").select(String(depositId));
+        cy.get("#undepositedAdd").should("be.enabled").and("contain", "Add Payments: 2");
         cy.get("#undepositedAdd").click();
         cy.get(".bootbox-confirm").should("contain", `deposit #${depositId} (2026-12-28, Bank)`).and("contain", "Payments: 2").and("contain", "160.00");
         cy.get(".bootbox-confirm .bootbox-accept").click();
