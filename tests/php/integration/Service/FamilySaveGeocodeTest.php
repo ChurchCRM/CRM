@@ -129,7 +129,7 @@ try {
 
     // Saves a family, runs $meanwhile while its lookup is held, and returns the coordinates stored at the end.
     $save = static function (?string $meanwhile) use ($temp, $db, $portNumber, $waitFor): array {
-        array_map('unlink', array_filter([$temp . '/asked', $temp . '/release', $temp . '/done'], is_file(...)));
+        array_map(unlink(...), array_filter([$temp . '/asked', $temp . '/release', $temp . '/done'], is_file(...)));
         $curl = curl_init('http://127.0.0.1:' . $portNumber . '/');
         curl_setopt_array($curl, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30, CURLOPT_PROXY => '']);
         $body = (string) curl_exec($curl);
@@ -163,6 +163,6 @@ try {
         proc_close($server);
     }
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");
-    array_map('unlink', glob($temp . '/*') ?: []);
+    array_map(unlink(...), glob($temp . '/*') ?: []);
     rmdir($temp);
 }
