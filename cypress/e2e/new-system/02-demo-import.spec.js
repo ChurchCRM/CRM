@@ -202,7 +202,7 @@ describe('02 - Demo Data Import', () => {
             starters.forEach(([kind, property, name, answer]) => {
                 cy.request(`/api/people/properties/${kind}`).then(({ body }) => {
                     const { ProId } = body.find((definition) => definition.ProName === property);
-                    cy.request(`${listUrl[kind]}?Property=${ProId}`).its('body').then((html) => {
+                    cy.request(`${listUrl[kind]}?Property=${ProId}&familyActiveStatus=all`).its('body').then((html) => {
                         const link = Cypress.$(html).find('tbody a').filter((_, a) =>
                             linkPattern[kind].test(a.getAttribute('href')) && a.textContent.replace(/\s+/g, ' ').includes(name)
                         ).first();
