@@ -3,6 +3,8 @@
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\InputUtils;
 
+/** @var array<string, mixed> $query */
+
 $base = $sRootPath . '/finance/reports/deposits';
 $advanced = $criteria['classIds'] !== [] || $criteria['familyIds'] !== [] || $criteria['fundIds'] !== []
     || $criteria['methods'] !== [] || $criteria['sort'] !== 'deposit' || $criteria['detail'] !== 'detail';
