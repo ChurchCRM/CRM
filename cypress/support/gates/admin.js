@@ -61,6 +61,15 @@ export const ADMIN_GATES = [
         deny: except(STAFF, "church-admin"),
     },
     {
+        id: "email-settings",
+        audience: "admin",
+        classification: "configuration",
+        api: { method: "GET", url: "/admin/api/system/config/sSMTPHost" },
+        page: "/admin/email",
+        allow: ["church-admin", "core-administrator"],
+        deny: except(STAFF, "church-admin"),
+    },
+    {
         id: "people-property-lists",
         audience: "admin",
         classification: "configuration",

@@ -49,7 +49,7 @@ class Menu
             'People'       => self::getPeopleMenu($isAdmin, $currentUser->isAddRecordsEnabled(), $currentUser->canExportPeople()),
             'Groups'       => self::getGroupMenu($isAdmin, $isManageGroups, $currentUser->canManageGroupRoles()),
             'SundaySchool' => self::getSundaySchoolMenu($currentUser->canManageSundaySchool()),
-            'Communication' => self::getCommunicationMenu($currentUser->isEmailEnabled(), $isAdmin, $currentUser->canReadCommunicationLog()),
+            'Communication' => self::getCommunicationMenu($currentUser->isEmailEnabled(), $isAdmin, $currentUser->canReadCommunicationLog(), $currentUser->isManageEmailSettingsEnabled()),
             'Events'       => self::getEventsMenu($currentUser->isAddEventEnabled(), $canViewEvents, $currentUser->canWriteEvents(), $isAdmin),
             'Places'       => new MenuItem(gettext('Places'), 'locations/', $currentUser->isManagePlacesEnabled(), 'fa-location-dot'),
             // No "Volunteer" heading: the member surface lives only in the
@@ -239,9 +239,9 @@ class Menu
         return $sundaySchoolMenu;
     }
 
-    private static function getCommunicationMenu(bool $isEmailEnabled, bool $isAdmin, bool $canReadCommunicationLog): MenuItem
+    private static function getCommunicationMenu(bool $isEmailEnabled, bool $isAdmin, bool $canReadCommunicationLog, bool $canManageEmailSettings): MenuItem
     {
-        $commMenu = new MenuItem(gettext('Communication'), '', $isEmailEnabled || $canReadCommunicationLog, 'fa-comments');
+        $commMenu = new MenuItem(gettext('Communication'), '', $isEmailEnabled || $canReadCommunicationLog || $canManageEmailSettings, 'fa-comments');
         $commMenu->addSubMenu(new MenuItem(gettext('Email'), 'people/email', $isEmailEnabled, 'fa-envelope'));
         $commMenu->addSubMenu(new MenuItem(gettext('Text'), 'people/text', $isEmailEnabled, 'fa-comment-sms'));
 
@@ -252,6 +252,7 @@ class Menu
             $adminMenu->addSubMenu(new MenuItem(gettext('Email Debug'), 'admin/email/debug', true, 'fa-stethoscope'));
             $commMenu->addSubMenu($adminMenu);
         } else {
+            $commMenu->addSubMenu(new MenuItem(gettext('Email Settings'), 'admin/email', $canManageEmailSettings, 'fa-sliders'));
             $commMenu->addSubMenu(new MenuItem(gettext('Email Log'), 'admin/email/log', $canReadCommunicationLog, 'fa-envelope-open-text'));
         }
 

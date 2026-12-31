@@ -10,6 +10,7 @@ const PROBES = {
     "Manage Donations and Finance": "/api/donation-funds",
     "Manage Fundraisers": "/api/fundraisers",
     "Email people and groups": "/api/cart/emails",
+    "Change email settings": "/admin/api/system/config/sSMTPHost",
 };
 
 describe("My Account (/account)", () => {

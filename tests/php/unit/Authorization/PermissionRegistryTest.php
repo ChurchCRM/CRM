@@ -51,6 +51,7 @@ $catalog = [
     ['calendars.manage', 'bEnabledEvents', 'ordinary'],
     ['places.manage', null, 'ordinary'],
     ['email.mailto', null, 'ordinary'],
+    ['email.settings.manage', null, 'ordinary'],
     ['system.admin', null, 'ordinary'],
     ['system.backup', null, 'sensitive'],
     ['roles.assign', null, 'ordinary'],
@@ -69,7 +70,7 @@ foreach ($catalog as [$key, $module, $sensitivity]) {
     Assert::same($key, $definition->key, $key);
     Assert::same($module, $definition->module, $key);
     Assert::same($sensitivity, $definition->sensitivity, $key);
-    Assert::same(in_array($key, ['system.backup', 'sundayschool.events.manage'], true) ? '7.10.0' : '7.9.0', $definition->since, $key);
+    Assert::same(in_array($key, ['system.backup', 'sundayschool.events.manage', 'email.settings.manage'], true) ? '7.10.0' : '7.9.0', $definition->since, $key);
     $keys[] = $key;
 }
 
@@ -134,6 +135,12 @@ Assert::same(
 );
 Assert::contains('finance.settings.manage', $held('finance-manager'));
 Assert::notContains('finance.settings.manage', $held('finance'));
+Assert::contains('email.settings.manage', $held('administrator'));
+Assert::contains('email.settings.manage', $held('legacy-administrator'));
+Assert::same(['email.settings.manage'], $held('email.settings'));
+foreach (['office-staff', 'pastor', 'email', 'email.log', 'finance-manager'] as $role) {
+    Assert::notContains('email.settings.manage', $held($role), $role);
+}
 Assert::contains('export.people', $held('office-staff'));
 Assert::contains('export.people', $held('pastor'));
 Assert::notContains('notes.read', $held('office-staff'));

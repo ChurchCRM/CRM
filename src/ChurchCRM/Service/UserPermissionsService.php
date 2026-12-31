@@ -93,6 +93,7 @@ class UserPermissionsService
                 'group' => gettext('Email'),
                 'rows' => [
                     $row(gettext('Email people and groups'), $user->isEmailEnabled()),
+                    $row(gettext('Change email settings'), $user->isManageEmailSettingsEnabled()),
                 ],
             ],
             [

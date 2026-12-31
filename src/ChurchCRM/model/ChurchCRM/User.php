@@ -194,6 +194,12 @@ class User extends BaseUser
         return $this->can('email.mailto');
     }
 
+    /** SMTP server and the other email delivery settings. */
+    public function isManageEmailSettingsEnabled(): bool
+    {
+        return $this->can('email.settings.manage');
+    }
+
     public function canViewEvents(): bool
     {
         return $this->can('events.read');

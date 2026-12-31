@@ -37,6 +37,8 @@ function adminEmailSettingsFromConfig(): array
 
 function adminEmailSettingsPageArgs(array $settings, string $message, string $messageClass, string $validationError): array
 {
+    $user = AuthenticationManager::getCurrentUser();
+
     return [
         'sRootPath'            => SystemURLs::getRootPath(),
         'sPageTitle'           => gettext('Email Settings'),
@@ -46,7 +48,7 @@ function adminEmailSettingsPageArgs(array $settings, string $message, string $me
             [gettext('Email Settings')],
         ]),
         'sPageHeaderButtons'   => PageHeader::buttons([
-            ['label' => gettext('Email Log'), 'url' => '/admin/email/log', 'icon' => 'fa-envelope-open-text'],
+            ['label' => gettext('Email Log'), 'url' => '/admin/email/log', 'icon' => 'fa-envelope-open-text', 'adminOnly' => !$user->canReadCommunicationLog()],
             ['label' => gettext('Email Debug'), 'url' => '/admin/email/debug', 'icon' => 'fa-stethoscope'],
         ]),
         'bEmailEnabled'        => SystemConfig::getBooleanValue('bEnabledEmail'),
@@ -158,7 +160,8 @@ $app->post('/email', function (Request $request, Response $response): Response {
 
 $app->get('/email/log', function (Request $request, Response $response): Response {
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
-    $isAdmin = AuthenticationManager::getCurrentUser()->isAdmin();
+    $user = AuthenticationManager::getCurrentUser();
+    $isAdmin = $user->isAdmin();
 
     $pageArgs = [
         'sRootPath'          => SystemURLs::getRootPath(),
@@ -169,7 +172,7 @@ $app->get('/email/log', function (Request $request, Response $response): Respons
             [gettext('Email Log')],
         ]),
         'sPageHeaderButtons' => PageHeader::buttons([
-            ['label' => gettext('Email Settings'), 'url' => '/admin/email', 'icon' => 'fa-sliders'],
+            ['label' => gettext('Email Settings'), 'url' => '/admin/email', 'icon' => 'fa-sliders', 'adminOnly' => !$user->isManageEmailSettingsEnabled()],
             ['label' => gettext('Email Debug'), 'url' => '/admin/email/debug', 'icon' => 'fa-stethoscope'],
         ]),
         'emailLog'           => [

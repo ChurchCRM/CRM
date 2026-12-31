@@ -10,7 +10,8 @@ use Psr\Http\Server\RequestHandlerInterface;
 
 /**
  * The gate of the whole /admin app. Administrators pass everywhere. Finance settings also open to
- * whoever may change them, the people exports to export.people, the email log to communication.log.read and
+ * whoever may change them, the people exports to export.people, the email log to communication.log.read,
+ * Email Settings to email.settings.manage and
  * the Group Member Roles Editor to groups.roles.manage,
  * by exact path, so a new page is
  * administrators-only until it is listed here.
@@ -41,6 +42,22 @@ class AdminAppRoleAuthMiddleware extends AdminRoleAuthMiddleware
 
     /** Writes of the option lists, which the route opens to groups.roles.manage only for a group's role list. */
     private const string OPTIONS_WRITE_PATH = '#^/api/options/[0-9]+(?:/[0-9]+(?:/(?:reorder|default))?)?\z#';
+
+    /** Settings the Email Settings page reads and writes. Email Debug stays with administrators. */
+    public const array EMAIL_SETTINGS = [
+        'bEnabledEmail',
+        'sSMTPHost',
+        'iSMTPTimeout',
+        'sPHPMailerSMTPSecure',
+        'bPHPMailerAutoTLS',
+        'bSMTPAuth',
+        'sSMTPUser',
+        'sSMTPPass',
+        'sToEmailAddress',
+        'bEnableDepositPostedNotification',
+        'iDoNotEmailPropertyId',
+        'sEmailPreheader',
+    ];
 
     public const array FINANCE_SETTINGS = [
         'sReminder1',
@@ -86,8 +103,20 @@ class AdminAppRoleAuthMiddleware extends AdminRoleAuthMiddleware
         if (in_array(strtoupper($method), ['POST', 'PATCH', 'DELETE'], true) && preg_match(self::OPTIONS_WRITE_PATH, $path) === 1) {
             return 'groups.roles.manage';
         }
+        if (isset(self::PERMISSION_PATHS[$path])) {
+            return self::PERMISSION_PATHS[$path];
+        }
+        if ($path === '/email' || self::isEmailSettingsConfigPath($path)) {
+            return 'email.settings.manage';
+        }
 
-        return self::PERMISSION_PATHS[$path] ?? null;
+        return null;
+    }
+
+    public static function isEmailSettingsConfigPath(string $path): bool
+    {
+        return preg_match('#^/api/system/config/([A-Za-z0-9]+)/?\z#', $path, $match) === 1
+            && in_array($match[1], self::EMAIL_SETTINGS, true);
     }
 
     public static function isFinanceSettingsPath(string $path, string $basePath): bool

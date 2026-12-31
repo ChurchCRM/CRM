@@ -87,6 +87,7 @@ final class PermissionRegistry
             self::ordinary('calendars.manage', static fn (): string => gettext('Manage calendars'), 'bEnabledEvents'),
             self::ordinary('places.manage', static fn (): string => gettext('Manage places')),
             self::ordinary('email.mailto', static fn (): string => gettext('Email people and groups')),
+            self::ordinary('email.settings.manage', static fn (): string => gettext('Change email settings'), since: '7.10.0'),
             self::ordinary('system.admin', static fn (): string => gettext('Administer users, settings, and the system')),
             self::sensitive('system.backup', static fn (): string => gettext('Back up and restore the database'), since: '7.10.0'),
             self::ordinary('roles.assign', static fn (): string => gettext('Give roles to other users')),
