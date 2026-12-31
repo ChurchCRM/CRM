@@ -25,7 +25,7 @@ $app->get('/people', function (Request $request, Response $response): Response {
             'sDefaultCountry', 'sDefaultState', 'sDefaultCity', 'sDefaultZip',
         ]],
         'peoplePeople' => [gettext('People'), 'fa-solid fa-user', [
-            'iPersonNameStyle', 'iPersonInitialStyle', 'bHidePersonAddress', 'bHideFriendDate', 'bHideDeceasedFromDirectory',
+            'iPersonNameStyle', 'iPersonInitialStyle', 'bHidePersonAddress', 'bHideFriendDate', 'bHideDeceasedFromDirectory', 'iAllergiesPropertyId',
         ]],
         'peopleFamilies' => [gettext('Families'), 'fa-solid fa-people-roof', [
             'sDirRoleHead', 'sDirRoleSpouse', 'sDirRoleChild', 'bHideWeddingDate', 'bHideFamilyNewsletter', 'bForceUppercaseZip',
@@ -83,6 +83,7 @@ $app->get('/people', function (Request $request, Response $response): Response {
         'sDirectoryDisclaimer2'                => sprintf(gettext('Disclaimer %d'), 2),
         'iGradePromotionMonth'                 => gettext('Promotion Month'),
         'iGradePromotionDay'                   => gettext('Promotion Day'),
+        'iAllergiesPropertyId'                 => gettext('Allergies Property'),
     ];
 
     $sections = [];
@@ -107,6 +108,10 @@ $app->get('/people', function (Request $request, Response $response): Response {
 
             if (in_array($setting['name'], ['sGreeterCustomMsg1', 'sGreeterCustomMsg2', 'sConfirm1', 'sConfirm2', 'sConfirm3', 'sConfirm4', 'sConfirm5', 'sConfirm6', 'sDirectoryDisclaimer1', 'sDirectoryDisclaimer2'], true)) {
                 $setting['type'] = 'textarea';
+            }
+            if ($setting['name'] === 'iAllergiesPropertyId') {
+                $setting['type'] = 'ajax';
+                $setting['ajaxUrl'] = '/admin/api/system/properties/person';
             }
             if ($setting['name'] === GeocoderChain::CONFIG_KEY) {
                 $setting['type'] = 'ranking';

@@ -412,12 +412,6 @@ class SundaySchoolService
             $kidsQuery->filterById($enrolledPersonIds, Criteria::NOT_IN);
         }
 
-        $kidIds = [];
-        foreach ($memberships as $membership) {
-            $kidIds[] = (int) $membership->getPerson()->getId();
-        }
-        $allergiesByPerson = PropertyService::getAllergiesForPersons($kidIds);
-
         $kids = [];
         foreach ($kidsQuery->find() as $kid) {
             $fam = $kid->getFamily();
@@ -436,7 +430,6 @@ class SundaySchoolService
                 'city'        => $fam?->getCity(),
                 'state'       => $fam?->getState(),
                 'zip'         => $fam?->getZip(),
-                'allergy'     => $allergiesByPerson[(int) $kid->getId()] ?? null,
             ];
         }
 

@@ -186,11 +186,35 @@ function updateCheckinByLine(childPersonId: number, checker: CheckinByPerson | n
 /**
  * Render a class member card in the appropriate section
  */
+function reconcileAllergyBadge(infoDiv: JQuery, classMember: ClassMember): void {
+  infoDiv.find(".kiosk-member-allergy").remove();
+  if (!classMember.allergy?.hasAllergy) {
+    return;
+  }
+
+  const note = (classMember.allergy.note || "").trim();
+  const label = note ? `${i18next.t("Allergies")}: ${note}` : i18next.t("Allergies");
+  const allergyBadge = $("<span>", {
+    class: "badge bg-red-lt text-red allergy-badge",
+  })
+    .append($("<i>", { class: "fa-solid fa-triangle-exclamation me-1" }))
+    .append(document.createTextNode(label));
+  const allergyDiv = $("<div>", { class: "kiosk-member-allergy mt-1" }).append(allergyBadge);
+
+  const checkinByLine = infoDiv.find(".kiosk-member-checkin-by");
+  if (checkinByLine.length > 0) {
+    allergyDiv.insertBefore(checkinByLine);
+  } else {
+    infoDiv.append(allergyDiv);
+  }
+}
+
 function renderClassMember(classMember: ClassMember): void {
   const existingDiv = $(`#personId-${classMember.personId}`);
   if (existingDiv.length > 0) {
     // Card already exists - update data attributes in case familyId or other data changed
     existingDiv.data("familyId", classMember.familyId || null);
+    reconcileAllergyBadge(existingDiv.find(".kiosk-member-info"), classMember);
     // Update the checked-in-by line for existing cards (e.g. on refresh)
     updateCheckinByLine(classMember.personId, classMember.checkedInBy ?? null);
   } else {
@@ -249,19 +273,9 @@ function renderClassMember(classMember: ClassMember): void {
       );
     }
 
-    if (classMember.allergy?.hasAllergy) {
-      const note = (classMember.allergy.note || "").trim();
-      const label = note ? `${i18next.t("Allergies")}: ${note}` : i18next.t("Allergies");
-      const allergyBadge = $("<span>", {
-        class: "badge bg-red-lt text-red allergy-badge",
-      })
-        .append($("<i>", { class: "fa-solid fa-triangle-exclamation me-1" }))
-        .append(document.createTextNode(label));
-      infoDiv.append($("<div>", { class: "kiosk-member-allergy mt-1" }).append(allergyBadge));
-    }
-
     // Checked-in-by line (initially empty; populated when checked in)
     infoDiv.append($("<div>", { class: "kiosk-member-checkin-by" }));
+    reconcileAllergyBadge(infoDiv, classMember);
 
     // Actions - icon-only buttons
     const actionsDiv = $("<div>", { class: "kiosk-member-actions" });
