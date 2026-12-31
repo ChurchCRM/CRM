@@ -14410,6 +14410,93 @@ paths:
       security:
         -
           ApiKeyAuth: []
+  /finance/reports/money-in-out:
+    get:
+      tags:
+        - Finance
+      summary: 'Money In and Out report page'
+      description: 'HTML page of gifts received and money spent, by fund and expense category. Requires the Finance permission. Period precedence: when both `from` and `to` are valid ISO dates they win (swapped if reversed) and `fyid` is ignored; otherwise `fyid` selects the fiscal year; otherwise the current fiscal year applies.'
+      operationId: getMoneyInOutReport
+      parameters:
+        -
+          name: fyid
+          in: query
+          description: 'Fiscal year ID (1-200). Used when `from` and `to` are not both valid.'
+          schema:
+            type: integer
+            maximum: 200
+            minimum: 1
+        -
+          name: from
+          in: query
+          description: 'First date, inclusive (Y-m-d). Used only together with `to`.'
+          schema:
+            type: string
+            format: date
+        -
+          name: to
+          in: query
+          description: 'Last date, inclusive (Y-m-d). Used only together with `from`.'
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: 'HTML report page'
+          content:
+            text/html:
+              schema:
+                type: string
+        '401':
+          description: 'Sign-in required'
+        '403':
+          description: 'Finance permission required'
+  /finance/reports/money-in-out/export:
+    get:
+      tags:
+        - Finance
+      summary: 'Money In and Out report as CSV'
+      description: 'CSV download of the Money In and Out report: one row per fund (gifts received, spent, difference) with totals, then spending by category. Requires the Finance permission. Period precedence is the same as the report page.'
+      operationId: exportMoneyInOutReport
+      parameters:
+        -
+          name: fyid
+          in: query
+          description: 'Fiscal year ID (1-200). Used when `from` and `to` are not both valid.'
+          schema:
+            type: integer
+            maximum: 200
+            minimum: 1
+        -
+          name: from
+          in: query
+          description: 'First date, inclusive (Y-m-d). Used only together with `to`.'
+          schema:
+            type: string
+            format: date
+        -
+          name: to
+          in: query
+          description: 'Last date, inclusive (Y-m-d). Used only together with `from`.'
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: 'CSV attachment named money-in-out-FROM-TO.csv'
+          headers:
+            Content-Disposition:
+              description: 'Attachment filename money-in-out-FROM-TO.csv'
+              schema:
+                type: string
+          content:
+            text/csv:
+              schema:
+                type: string
+        '401':
+          description: 'Sign-in required'
+        '403':
+          description: 'Finance permission required'
   /kiosk/api/devices:
     get:
       tags:
