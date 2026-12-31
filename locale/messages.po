@@ -23573,6 +23573,9 @@ msgstr ""
 msgid "Too many registrations from this IP address"
 msgstr ""
 
+msgid "Too many registrations. Please try again in a few minutes."
+msgstr ""
+
 msgid "Too many sign-in emails today"
 msgstr ""
 
