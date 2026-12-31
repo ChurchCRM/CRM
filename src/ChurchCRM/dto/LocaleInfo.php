@@ -165,6 +165,12 @@ class LocaleInfo
     public function getLocaleInfo(): array
     {
         $localeInfo = localeconv();
+        // Hosts with only an ISO-8859-1 locale return raw bytes such as 0xA0.
+        foreach (['thousands_sep', 'mon_thousands_sep', 'mon_decimal_point'] as $key) {
+            if (!mb_check_encoding($localeInfo[$key], 'UTF-8')) {
+                $localeInfo[$key] = mb_convert_encoding($localeInfo[$key], 'UTF-8', 'ISO-8859-1');
+            }
+        }
         // patch some missing data for Italian.  This shouldn't be necessary!
         if ($this->language == 'it_IT') {
             $localeInfo['thousands_sep'] = '.';
