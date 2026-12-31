@@ -424,7 +424,7 @@ describe("API: Person merge previews and carries person-credited giving to the k
 
     after(() => {
         groupKeys.forEach((groupKey) => {
-            cy.makePrivateAdminAPICall("DELETE", `/api/payments/key/${encodeURIComponent(groupKey)}`, null, [200, 404]);
+            cy.makePrivateAdminAPICall("DELETE", `/api/payments/${groupKey}`, null, [200, 404]);
         });
         cy.cleanupFamilies(familyIds);
     });
