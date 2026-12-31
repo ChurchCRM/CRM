@@ -25,6 +25,7 @@ final class OpenApiPaths
         '/api/routes/' => '/api',
         '/admin/routes/api/' => '/admin',
         '/finance/routes/api/' => '/finance',
+        '/finance/routes/money-in-out.php' => '/finance',
         '/kiosk/routes/api/' => '/kiosk',
         '/plugins/routes/api/' => '/plugins',
     ];
