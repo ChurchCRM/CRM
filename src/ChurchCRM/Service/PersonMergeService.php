@@ -1067,7 +1067,13 @@ final class PersonMergeService
      */
     private function writeAuditNote(int $winnerId, Person $duplicate, array $moves, ?string $duplicateUserName, bool $loginRemoved, int $actorId, ConnectionInterface $con): void
     {
-        $moves = array_filter($moves, static fn (array $move): bool => !in_array($move['label'], [self::financeChangesLabel(), self::receiptActionsLabel()], true));
+        $givingCount = null;
+        foreach ($moves as $move) {
+            if ($move['label'] === self::personGivingLabel()) {
+                $givingCount = $move['count'];
+            }
+        }
+        $moves = array_filter($moves, static fn (array $move): bool => !in_array($move['label'], [self::financeChangesLabel(), self::receiptActionsLabel(), self::personGivingLabel()], true));
         $actor = PersonQuery::create()->findPk($actorId, $con);
         $lines = [sprintf(
             gettext('%1$s merged the duplicate record %2$s (#%3$d) into this person.'),
@@ -1092,5 +1098,15 @@ final class PersonMergeService
         $note->setText(implode('<br>', array_map(InputUtils::escapeHTML(...), $lines)));
         $note->setEntered($actorId);
         $note->save($con);
+
+        if ($givingCount !== null && $givingCount > 0) {
+            $private = new Note();
+            $private->setPerId($winnerId);
+            $private->setType(self::NOTE_TYPE);
+            $private->setPrivate($actorId);
+            $private->setText(InputUtils::escapeHTML(sprintf('%s: %d', self::personGivingLabel(), $givingCount)));
+            $private->setEntered($actorId);
+            $private->save($con);
+        }
     }
 }
