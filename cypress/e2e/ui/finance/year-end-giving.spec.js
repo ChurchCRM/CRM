@@ -132,3 +132,25 @@ describe("Year-End Giving counts payments saved with no deposit", () => {
         cy.get("#yearConfirm").should("contain", "On statements, to confirm: 1").find(".avatar").should("have.class", "bg-warning");
     });
 });
+
+describe("Year-End Giving links to the open deposits it counts", () => {
+    let depositId;
+
+    before(() => {
+        cy.makePrivateAdminAPICall("POST", "/api/deposits", { depositType: "Bank", depositComment: "Year-end open deposit", depositDate: "1993-03-07" }, 200).then(({ body }) => {
+            depositId = body.Id;
+        });
+    });
+    after(() => {
+        cy.then(() => depositId && cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${depositId}`, null, [200, 404]));
+    });
+    beforeEach(() => cy.setupAdminSession());
+
+    it("the Close All Deposits View link opens Deposit Search on just those deposits", () => {
+        cy.visit(`${yearEndPath}?year=1993`);
+        cy.get("#yearDeposits").should("contain", "open deposits").contains("a.btn", "View").click();
+        cy.location("pathname").should("include", "/finance/deposit/search");
+        cy.get(`tr[data-deposit-id="${depositId}"]`).should("exist");
+        cy.get("tr[data-deposit-id]").should("have.length", 1);
+    });
+});

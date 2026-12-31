@@ -84,6 +84,14 @@ class YearEndGivingService
      */
     public static function openDeposits(int $year, ?string $coveredThrough = null): int
     {
+        return count(self::openDepositIds($year, $coveredThrough));
+    }
+
+    /**
+     * @return list<int>
+     */
+    public static function openDepositIds(int $year, ?string $coveredThrough = null): array
+    {
         $period = GivingStatementService::periodForYear($year);
         $dates = ['min' => $period['startDate'], 'max' => $coveredThrough ?? min($period['endDate'], DateTimeUtils::getTodayDate())];
 
@@ -102,7 +110,10 @@ class YearEndGivingService
             ->find()
             ->getPrimaryKeys(false);
 
-        return count(array_unique(array_merge($dated, $holding)));
+        $ids = array_map(intval(...), array_unique(array_merge($dated, $holding)));
+        sort($ids);
+
+        return $ids;
     }
 
     /**
@@ -115,6 +126,7 @@ class YearEndGivingService
      *   statements: array{statements: int, gifts: int, total: string, giftsInKind: array{gifts: int, estimate: string}},
      *   emailable: int,
      *   mailOnly: int,
+     *   openDepositIds: list<int>,
      *   openDeposits: int,
      *   toConfirm: array<string, array{count: int, allocations: int, anonymous: int, total: string, text: string, statements: array<int, array<string, mixed>>}>,
      *   unassigned: int,
@@ -133,6 +145,8 @@ class YearEndGivingService
         // One as-of date for the label, the covered-through date and the checklist counts.
         $yearToDate = GivingStatementService::isYearToDate($dateStart, $dateEnd, $criteria['asOf']);
         $coveredThrough = $yearToDate ? $criteria['asOf'] : $dateEnd;
+
+        $openDepositIds = self::openDepositIds($year, $coveredThrough);
 
         $emailable = 0;
         foreach (array_keys($groups) as $key) {
@@ -153,7 +167,8 @@ class YearEndGivingService
             'statements' => GivingStatementService::summary($groups),
             'emailable' => $emailable,
             'mailOnly' => count($groups) - $emailable,
-            'openDeposits' => self::openDeposits($year, $coveredThrough),
+            'openDepositIds' => $openDepositIds,
+            'openDeposits' => count($openDepositIds),
             'toConfirm' => GivingStatementService::paymentsToConfirm($criteria, $groups),
             'unassigned' => $unassigned,
             'csvAnonymous' => GivingStatementService::csvAnonymousPaymentCount($criteria),
