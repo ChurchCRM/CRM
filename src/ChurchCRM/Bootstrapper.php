@@ -454,9 +454,10 @@ class Bootstrapper
         }
     }
 
+    /** The church's locale, validated against the shipped catalog like LocaleInfo validates it. */
     public static function churchLocale(): string
     {
-        return (string) SystemConfig::getValue('sLanguage') ?: LocaleService::DEFAULT_LOCALE;
+        return (new LocaleInfo((string) SystemConfig::getValue('sLanguage'), null))->getSystemLocale();
     }
 
     /** Builds text that belongs to the church, such as a PDF or an office email, in its language. */
