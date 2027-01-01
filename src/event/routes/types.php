@@ -16,7 +16,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\PhpRenderer;
 
 // GET /event/types — list all event types
-$app->get('/types', function (Request $request, Response $response) {
+$app->get('/types', function (Request $request, Response $response): Response {
     $eventTypes = EventTypeQuery::create()->orderById()->find();
     $rows = [];
 
@@ -89,7 +89,7 @@ $app->get('/types', function (Request $request, Response $response) {
 })->add(new AddEventsRoleAuthMiddleware());
 
 // GET /event/types/new — create new event type form
-$app->get('/types/new', function (Request $request, Response $response) {
+$app->get('/types/new', function (Request $request, Response $response): Response {
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
     return $renderer->render($response, 'types-new.php', [

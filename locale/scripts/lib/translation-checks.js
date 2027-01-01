@@ -46,13 +46,15 @@ function placeholderProblems(key, value) {
     if (positional.length !== targetPrintf.length) {
         return ['mixes positional (%1$s) and plain (%s) placeholders'];
     }
-    const seen = new Set();
+    // A positional placeholder may legitimately repeat when the source repeats it
+    // (e.g. "%1$s marked %2$s … %2$s can no longer sign in … talk to %1$s now"):
+    // each occurrence is checked against the source placeholder at its index,
+    // and the count check above still rejects a dropped or added placeholder.
     for (const p of positional) {
         const expected = sourcePrintf[p.index - 1];
-        if (!expected || expected.type !== p.type || seen.has(p.index)) {
+        if (!expected || expected.type !== p.type) {
             return [`positional placeholder %${p.index}$${p.type} does not match the source`];
         }
-        seen.add(p.index);
     }
     return [];
 }

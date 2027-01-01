@@ -18,7 +18,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\PhpRenderer;
 
 // GET /event/repeat-editor — display the repeat event creation form
-$app->get('/repeat-editor[/{typeId}]', function (Request $request, Response $response, array $args) {
+$app->get('/repeat-editor[/{typeId}]', function (Request $request, Response $response, array $args): Response {
     $params = $request->getQueryParams();
     $typeId = (int) ($args['typeId'] ?? $params['typeId'] ?? 0);
 
