@@ -991,7 +991,7 @@ function adminViewUserAccount(Request $request, Response $response, array $args)
         'canResetPassword' => $canAdminister && SystemConfig::isEmailEnabled() && !empty($user->getEmail()),
         'roles' => $roles,
         'roleAssignments' => $roleService->assignmentDetails($personId, array_keys($roles)),
-        'reliesOnLegacyPermissions' => $authorization->reliesOnLegacyPermissions($user),
+        'reliesOnLegacyPermissions' => $authorization->showsLegacyPermissions($user),
         'permissionGroups' => (new UserPermissionsService())->getEffectivePermissions($user),
         'loginAsPersonHistory' => (new LoginAsPersonHistoryService())->cardForUser($personId),
         'aBreadcrumbs' => PageHeader::breadcrumbs([
