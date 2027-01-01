@@ -230,7 +230,11 @@ function adminMoveToRoles(Request $request, Response $response): Response
     ]);
 }
 
-/** Create (no key) or edit a custom role. `?from=<key>` starts a new role with another role's access. */
+/**
+ * Create (no key) or edit a custom role. `?from=<key>` starts a new role with another role's access.
+ *
+ * @param array<string, string> $args
+ */
 function adminRoleEditor(Request $request, Response $response, array $args): Response
 {
     $key = $args['key'] ?? null;
