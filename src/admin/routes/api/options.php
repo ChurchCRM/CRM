@@ -19,11 +19,15 @@ use Slim\Routing\RouteCollectorProxy;
 
 /**
  * The option list writes serve every list, and administrators keep all of them. A login that is
- * not an administrator reaches them only with groups.roles.manage, and only for a group's role list.
+ * not an administrator reaches them with groups.roles.manage for a group's role list, and with
+ * groups.settings.manage for the group types.
  */
 $requireOptionListWrite = function (Request $request, int $listId): void {
     $user = AuthenticationManager::getCurrentUser();
     if ($user->isAdmin()) {
+        return;
+    }
+    if ($listId === 3 && $user->canManageGroupSettings()) {
         return;
     }
     if (!$user->canManageGroupRoles() || GroupQuery::create()->findOneByRoleListId($listId) === null) {

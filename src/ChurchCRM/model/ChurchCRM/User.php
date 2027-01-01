@@ -112,6 +112,11 @@ class User extends BaseUser
         return $this->can('groups.roles.manage');
     }
 
+    public function canManageGroupSettings(): bool
+    {
+        return $this->can('groups.settings.manage');
+    }
+
     public function canRecordRegisterEntries(): bool
     {
         return $this->can('people.register.update');

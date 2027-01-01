@@ -58,6 +58,7 @@ $catalog = [
     ['communication.log.read', null, 'sensitive'],
     ['notes.private.read', null, 'sensitive'],
     ['groups.roles.manage', null, 'ordinary'],
+    ['groups.settings.manage', null, 'ordinary'],
     ['people.register.update', null, 'ordinary'],
     ['people.register.read', null, 'sensitive'],
 ];

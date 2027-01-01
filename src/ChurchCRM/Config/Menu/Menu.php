@@ -47,7 +47,7 @@ class Menu
             'Dashboard'    => new MenuItem(gettext('Dashboard'), DashboardLandingService::ENTRY_PATH, true, 'fa-gauge'),
             'Calendar'     => self::getCalendarMenu($canViewEvents),
             'People'       => self::getPeopleMenu($isAdmin, $currentUser->isAddRecordsEnabled(), $currentUser->canExportPeople()),
-            'Groups'       => self::getGroupMenu($isAdmin, $isManageGroups, $currentUser->canManageGroupRoles()),
+            'Groups'       => self::getGroupMenu($isAdmin, $isManageGroups, $currentUser->canManageGroupRoles(), $currentUser->canManageGroupSettings()),
             'SundaySchool' => self::getSundaySchoolMenu($currentUser->canManageSundaySchool()),
             'Communication' => self::getCommunicationMenu($currentUser->isEmailEnabled(), $isAdmin, $currentUser->canReadCommunicationLog()),
             'Events'       => self::getEventsMenu($currentUser->isAddEventEnabled(), $canViewEvents, $currentUser->canWriteEvents(), $isAdmin),
@@ -143,15 +143,20 @@ class Menu
         return $peopleMenu;
     }
 
-    private static function getGroupMenu(bool $isAdmin, bool $isManageGroups, bool $canManageGroupRoles): MenuItem
+    private static function getGroupMenu(bool $isAdmin, bool $isManageGroups, bool $canManageGroupRoles, bool $canManageGroupSettings): MenuItem
     {
         $groupMenu = new MenuItem(gettext('Groups'), '', $isManageGroups, 'fa-users');
         if (!$isManageGroups) {
             // Every /groups route is behind ManageGroupRoleAuthMiddleware; skip the lookups.
             // A login with only groups.roles.manage (#13818) gets the Group Member Roles Editor and nothing else.
-            if (!$isAdmin && $canManageGroupRoles) {
+            if (!$isAdmin && ($canManageGroupRoles || $canManageGroupSettings)) {
                 $rolesMenu = new MenuItem(gettext('Groups'), '', true, 'fa-users');
-                $rolesMenu->addSubMenu(new MenuItem(gettext('Group Member Roles'), 'admin/system/options?mode=grproles', true, 'fa-user-tag'));
+                if ($canManageGroupRoles) {
+                    $rolesMenu->addSubMenu(new MenuItem(gettext('Group Member Roles'), 'admin/system/options?mode=grproles', true, 'fa-user-tag'));
+                }
+                if ($canManageGroupSettings) {
+                    $rolesMenu->addSubMenu(new MenuItem(gettext('Group Types'), 'admin/system/options?mode=grptypes', true, 'fa-tags'));
+                }
 
                 return $rolesMenu;
             }
@@ -208,11 +213,11 @@ class Menu
             $groupMenu->addSubMenu($tmpMenu);
         }
 
-        // Each entry mirrors its route's permission: group properties and group types
-        // require Admin, the kiosk manager requires ManageGroups.
+        // Each entry mirrors its route's permission: group properties require Admin, group types
+        // require Admin or groups.settings.manage, the kiosk manager requires ManageGroups.
         $adminMenu = new MenuItem(gettext('Admin'), '', true, 'fa-screwdriver-wrench');
         $adminMenu->addSubMenu(new MenuItem(gettext('Group Properties'), 'people/properties/g', $isAdmin, 'fa-users'));
-        $adminMenu->addSubMenu(new MenuItem(gettext('Group Types'), 'admin/system/options?mode=grptypes', $isAdmin, 'fa-tags'));
+        $adminMenu->addSubMenu(new MenuItem(gettext('Group Types'), 'admin/system/options?mode=grptypes', $isAdmin || $canManageGroupSettings, 'fa-tags'));
         $adminMenu->addSubMenu(new MenuItem(gettext('Kiosk Manager'), 'kiosk/admin', $isManageGroups, 'fa-desktop'));
         $groupMenu->addSubMenu($adminMenu);
 

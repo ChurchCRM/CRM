@@ -54,6 +54,7 @@ final class BuiltinRoles
             'email.mailto',
             'export.people',
             'groups.roles.manage',
+            'groups.settings.manage',
             'people.register.update',
             'people.register.read',
         ];
@@ -103,6 +104,9 @@ final class BuiltinRoles
             ]),
             'groups.roles' => self::grantsFor([
                 'groups.roles.manage',
+            ]),
+            'groups.settings' => self::grantsFor([
+                'groups.settings.manage',
             ]),
             'sunday-school-teacher' => self::grantsFor([
                 'sundayschool.manage',
