@@ -2,7 +2,7 @@ import { expect, test as setup } from '@playwright/test';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { captureScreen } from '../support/capture';
+import { captureScreen, captureStill } from '../support/capture';
 import { ADMIN_USERNAME, ADMIN_WORKING_PASSWORD, CHURCH_NAME, DB } from '../support/env';
 import { skipFirstWalk } from '../support/first-walk';
 import { humanClick, humanPause, humanSelect, humanType, settle } from '../support/human';
@@ -54,10 +54,24 @@ setup('setup-demo-dashboards', async ({ page }, testInfo) => {
   await humanType(page.locator('#DB_PASSWORD'), DB.password);
 
   await humanPause(page, 1200);
+  await captureStill(page, {
+    name: 'setup-wizard',
+    title: 'The Setup Wizard',
+    category: 'Setup',
+    purpose: 'Docs setup guide: the one-page install form with the owner account and database settings filled in',
+    usedIn: ['docs'],
+  });
   await humanClick(page.locator('#submit-setup'));
 
   await page.locator('#setup-success').waitFor({ state: 'visible', timeout: 120000 });
   await humanPause(page, 800);
+  await captureStill(page, {
+    name: 'setup-complete',
+    title: 'Setup Complete',
+    category: 'Setup',
+    purpose: 'Docs setup guide: the confirmation screen that appears once the install finishes',
+    usedIn: ['docs'],
+  });
   await humanClick(page.locator('#continue-to-login'));
   await expect(page.locator('input[name=User]')).toBeVisible({ timeout: 30000 });
   await settle(page, 1500);
@@ -66,6 +80,13 @@ setup('setup-demo-dashboards', async ({ page }, testInfo) => {
   await humanType(page.locator('input[name=User]'), ADMIN_USERNAME);
   await humanType(page.locator('input[name=Password]'), ADMIN_WORKING_PASSWORD);
   await humanPause(page, 300);
+  await captureStill(page, {
+    name: 'setup-first-sign-in',
+    title: 'First Sign-In',
+    category: 'Setup',
+    purpose: 'Docs setup guide: the first sign-in with the owner email and the password chosen in the wizard',
+    usedIn: ['docs'],
+  });
   await page.locator('input[name=Password]').press('Enter');
 
   // With no church name yet, the admin lands on the Setup Dashboard and picks
