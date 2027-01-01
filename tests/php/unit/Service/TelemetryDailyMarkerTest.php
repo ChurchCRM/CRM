@@ -52,7 +52,7 @@ $adopt = static function (string $id) use ($temp): void {
 $adopt('install-a');
 
 $events = [
-    'heartbeat' => static fn () => TelemetryService::captureHeartbeat(),
+    'heartbeat' => TelemetryService::captureHeartbeat(...),
     'upgrade_started' => static fn () => TelemetryService::captureUpgradeStarted('7.9.2', '7.9.3'),
     'upgrade_completed' => static fn () => TelemetryService::captureUpgradeCompleted('7.9.2', '7.9.3'),
     'setup_started' => static fn () => TelemetryService::captureSetupStarted('en_US'),

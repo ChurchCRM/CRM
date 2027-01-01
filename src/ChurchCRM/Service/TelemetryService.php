@@ -1328,7 +1328,7 @@ class TelemetryService
         bool $isPageView = false,
         ?string $marker = null
     ): bool {
-        if (in_array(self::installProfile(), ['test'], true)) {
+        if (self::installProfile() === 'test') {
             return true;
         }
 

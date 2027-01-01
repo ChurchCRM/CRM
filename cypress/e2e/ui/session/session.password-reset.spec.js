@@ -20,10 +20,10 @@ describe("Localized password reset", () => {
     it("uses Brazilian Portuguese for both the form and client-side validation", () => {
         cy.clearCookies();
         cy.visit("/session/forgot-password/reset-request");
-        cy.get("#username").should("have.attr", "placeholder", "Digite seu nome de usuário");
+        cy.get("#username").should("have.attr", "placeholder", "Insira seu nome de usuário ou e-mail");
         cy.waitForLocales();
         cy.get("#resetPassword").click();
-        cy.waitForNotification("Digite seu nome de usuário");
+        cy.waitForNotification("Insira seu nome de usuário ou e-mail");
     });
 });
 

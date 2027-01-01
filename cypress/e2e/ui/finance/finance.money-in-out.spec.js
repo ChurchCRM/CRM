@@ -9,6 +9,7 @@ const report = "/finance/reports/money-in-out";
 const from = "2001-05-01";
 const to = "2001-05-31";
 const run = `${Date.now()}`.slice(-8);
+const fundName = `-Money ${run}`;
 const reference = `Money report ${run}`;
 
 describe("Money In and Out", () => {
@@ -30,9 +31,9 @@ describe("Money In and Out", () => {
         }, 201).its("body");
 
     before(() => {
-        cy.makePrivateAdminAPICall("POST", "/finance/api/funds", { name: `Money ${run}` }, 201).then(({ body }) => {
+        cy.makePrivateAdminAPICall("POST", "/finance/api/funds", { name: fundName }, 201).then(({ body }) => {
             fundId = body.fund.id;
-            gift("kept", 100);
+            gift("kept", 50);
             gift("flagged", 40);
             bill(1, "30.00");
             bill(1, "12.50");
@@ -68,19 +69,21 @@ describe("Money In and Out", () => {
         cy.get("#money-to").type(to);
         cy.contains("button", "Show Dates").click();
         cy.then(() => {
-            cy.get(`#money-funds tr[data-fund="${fundId}"] [data-col="received"]`).should("contain.text", "100.00");
+            cy.get(`#money-funds tr[data-fund="${fundId}"] [data-col="received"]`).should("contain.text", "50.00");
             cy.get(`#money-funds tr[data-fund="${fundId}"] [data-col="spent"]`).should("contain.text", "62.50");
-            cy.get(`#money-funds tr[data-fund="${fundId}"] [data-col="difference"]`).should("contain.text", "37.50");
+            cy.get(`#money-funds tr[data-fund="${fundId}"] [data-col="difference"]`).should("contain.text", "-12.50");
         });
         cy.get('#money-categories tr[data-category="1"] [data-col="spent"]').should("contain.text", "42.50");
         cy.get('#money-categories tr[data-category="2"] [data-col="spent"]').should("contain.text", "20.00");
         cy.get('#money-categories tfoot [data-col="spent"]').should("contain.text", "62.50");
 
         cy.contains("a", "Export CSV").invoke("attr", "href").then((href) => {
-            cy.request(href).then(({ headers, body }) => {
+            cy.request(new URL(href, Cypress.config("baseUrl")).href).then(({ headers, body }) => {
                 expect(headers["content-type"]).to.include("text/csv");
                 expect(headers["content-disposition"]).to.include(`money-in-out-${from}-${to}.csv`);
-                expect(body).to.include(`"Money ${run}",100.00,62.50,37.50`);
+                const rows = body.trimEnd().split(/\r?\n/);
+                expect(rows).to.include(`"\t${fundName}",50.00,62.50,-12.50`);
+                expect(rows).to.include("Total,50.00,62.50,-12.50");
             });
         });
 
