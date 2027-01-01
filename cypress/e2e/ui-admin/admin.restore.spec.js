@@ -186,7 +186,7 @@ describe('Admin Restore Database', () => {
             }),
         );
         cy.get('#restoreSuccessModal', { timeout: 120000 }).should('be.visible');
-        cy.get('#db-restore-undone', { timeout: 60000 }).should('contain', 'upgrading it to ChurchCRM').and('contain', 'previous data was put back');
+        cy.get('#db-restore-undone', { timeout: 60000 }).should('contain', 'upgrading it to this version of ChurchCRM failed').and('contain', 'previous data was put back');
         cy.get('@depositsBefore').then((depositsBefore) => {
             cy.request('/api/deposits').its('body.Deposits').should('deep.equal', depositsBefore);
         });

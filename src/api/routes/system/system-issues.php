@@ -9,7 +9,6 @@ use ChurchCRM\Service\SystemService;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\SystemIdentity;
-use ChurchCRM\Utils\VersionUtils;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
@@ -55,7 +54,6 @@ $app->post('/issues', function (Request $request, Response $response, array $arg
             'Platform Information | ' . php_uname('a') . "\r\n" .
             'Web Server |' . ($_SERVER['SERVER_SOFTWARE'] ?? 'Unknown') . "\r\n" .
             'PHP Version | ' . phpversion() . "\r\n" .
-            'SQL Version | ' . SystemService::getDBServerVersion() . "\r\n" .
             'Installation ID |' . SystemIdentity::current() . "\r\n" .
             'Install Source |' . str_replace(['\\', "\r", "\n", '|'], ['\\\\', ' ', ' ', '\\|'], TelemetryService::installSource() ?? 'Unknown') . "\r\n" .
             'Person Custom Fields |' . PersonCustomMasterQuery::create()->count() . "\r\n" .
@@ -69,7 +67,6 @@ $app->post('/issues', function (Request $request, Response $response, array $arg
         'Screen Size |' . $data->screenSize->height . 'x' . $data->screenSize->width . "\r\n" .
         'Window Size |' . $data->windowSize->height . 'x' . $data->windowSize->width . "\r\n" .
         'Page Size |' . $data->pageSize->height . 'x' . $data->pageSize->width . "\r\n" .
-        'ChurchCRM Version |' . VersionUtils::getInstalledVersion() . "\r\n" .
         'Reporting Browser |' . ($_SERVER['HTTP_USER_AGENT'] ?? 'API') . "\r\n" .
         'System Locale |' . $localeInfo->getSystemLocale() . "\r\n" .
         'User Locale |' . $localeInfo->getLocale() . "\r\n" .

@@ -123,7 +123,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
     });
 
     // Sunday School Dashboard
-    $group->get('/dashboard', function (Request $request, Response $response) {
+    $group->get('/dashboard', function (Request $request, Response $response): Response {
         $sundaySchoolService = new SundaySchoolService();
 
         try {
@@ -181,7 +181,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
     });
 
     // Sunday School Class View
-    $group->get('/class/{id:[0-9]+}', function (Request $request, Response $response, array $args) {
+    $group->get('/class/{id:[0-9]+}', function (Request $request, Response $response, array $args): Response {
         $sundaySchoolService = new SundaySchoolService();
 
         $iGroupId   = (int) $args['id'];
@@ -339,7 +339,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
     });
 
     // Sunday School Reports
-    $group->get('/reports', function (Request $request, Response $response) {
+    $group->get('/reports', function (Request $request, Response $response): Response {
         $currentUser = AuthenticationManager::getCurrentUser();
 
         $groups = GroupQuery::create()

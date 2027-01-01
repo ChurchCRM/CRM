@@ -92,7 +92,7 @@ function getAdultFamilyMembers(Person $person): array
     // Pre-compute role-based adult IDs (Head/Spouse) once; used as a fallback
     // for members whose birth date is unset or incomplete.
     $roleBasedAdultIds = array_map(
-        fn ($p): int => (int) $p->getId(),
+        fn (Person $p): int => (int) $p->getId(),
         $family->getAdults()
     );
 
@@ -199,14 +199,14 @@ function requireAcceptedKioskWithEvent(callable $getKiosk, Response $response): 
 }
 
 $app->group('/device', function (RouteCollectorProxy $group) use ($getKioskFromCookie): void {
-    $group->get('', function (Request $request, Response $response) {
+    $group->get('', function (Request $request, Response $response): Response {
         $renderer = new PhpRenderer(__DIR__ . '/../templates/kioskDevices/');
         $pageObjects = ['sRootPath' => $_SESSION['sRootPath']];
 
         return $renderer->render($response, 'event-attendance-view.php', $pageObjects);
     });
 
-    $group->get('/', function (Request $request, Response $response) {
+    $group->get('/', function (Request $request, Response $response): Response {
         $renderer = new PhpRenderer(__DIR__ . '/../templates/kioskDevices/');
         $pageObjects = ['sRootPath' => $_SESSION['sRootPath']];
 
@@ -763,7 +763,7 @@ $app->group('/device', function (RouteCollectorProxy $group) use ($getKioskFromC
 });
 
 // Legacy routes - redirect to /device prefix
-$app->get('/', function (Request $request, Response $response) {
+$app->get('/', function (Request $request, Response $response): Response {
     $renderer = new PhpRenderer(__DIR__ . '/../templates/kioskDevices/');
     $pageObjects = ['sRootPath' => $_SESSION['sRootPath']];
 
