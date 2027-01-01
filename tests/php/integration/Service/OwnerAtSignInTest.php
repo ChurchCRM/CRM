@@ -66,7 +66,7 @@ try {
 
         return $provider;
     };
-    $owners = static fn (): array => array_map('intval', $db->query('SELECT usr_per_ID FROM user_usr WHERE usr_IsOwner = 1')->fetchAll(PDO::FETCH_COLUMN));
+    $owners = static fn (): array => array_map(intval(...), $db->query('SELECT usr_per_ID FROM user_usr WHERE usr_IsOwner = 1')->fetchAll(PDO::FETCH_COLUMN));
     $mode = static fn (): string => (string) ($db->query("SELECT cfg_value FROM config_cfg WHERE cfg_name = 'sAuthorizationMode'")->fetchColumn() ?: 'both');
     $audits = static fn (): array => $db->query('SELECT rau_Action, rau_Actor_usr_ID, rau_Subject_usr_ID FROM role_audit_rau')->fetchAll(PDO::FETCH_NUM);
     $claimed = [['owner.changed', 1, 1]];

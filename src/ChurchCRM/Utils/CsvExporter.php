@@ -137,12 +137,19 @@ class CsvExporter
      * Insert a single data row
      *
      * @param array $row Row data
+     * @param list<int> $decimalColumns Column indexes that may contain plain decimal amounts
      * @throws Exception
      */
-    public function insertRow(array $row): self
+    public function insertRow(array $row, array $decimalColumns = []): self
     {
-        $processed = array_map($this->processValue(...), $row);
-        $this->writer->insertOne($processed);
+        foreach ($row as $column => $value) {
+            if (in_array($column, $decimalColumns, true) && preg_match('/\A-?[0-9]+(?:\.[0-9]+)?\z/', (string) $value) === 1) {
+                $row[$column] = (string) $value;
+            } else {
+                $row[$column] = $this->processValue($value);
+            }
+        }
+        $this->writer->insertOne($row);
         return $this;
     }
 
