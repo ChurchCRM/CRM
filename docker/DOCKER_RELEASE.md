@@ -92,11 +92,18 @@ is an incident, recovered with the site unreachable from untrusted networks,
 never a routine upgrade step. The root filesystem stays writable because the
 entrypoint writes the configuration.
 
-Two caveats remain. A cross-version upgrade has not been tested, since 7.8.0 is
-the first release with images and there is nothing newer to upgrade to. And
-`read_only: true` silently breaks the setup wizard: the route returns HTTP 200
-without checking whether `file_put_contents` succeeded, so the operator loops
-back to `/setup` with no error shown.
+The production `compose.yaml` shipped with 7.9.0 and 7.8.8 does not pass
+`CHURCHCRM_DB_HOST` or `CHURCHCRM_URL`, and `docker compose pull` never updates
+`compose.yaml`. On a stack created from one of those files, the upgraded
+container opens the setup wizard instead of the site. The data and photos are
+intact. Before upgrading, replace `compose.yaml` with the production file of the
+release you are moving to, and add the settings it requires to `.env`:
+`CHURCHCRM_URL` from 7.9.1, and `CHURCHCRM_VERSION` once the file pins it.
+
+One caveat remains: `read_only: true` silently breaks the setup wizard. The
+route returns HTTP 200 without checking whether `file_put_contents` succeeded,
+so the operator loops back to `/setup` with no error shown. Cross-version
+upgrades are covered by the upgrade check below.
 
 ### Upgrade check
 
@@ -115,6 +122,11 @@ the result here.
 |---------|------|--------|
 | 7.8.7 → 7.8.8 | production Compose volumes | Passed: schema migrated, person row, admin hash, photos and `Config.php` unchanged |
 | 7.8.8 → 7.9.0 | production Compose volumes | Passed: schema reached 7.9.0, person row, admin hash, photos and `Config.php` unchanged |
+| 7.9.0 → 7.9.1 | persistent data disk | Passed: schema reached 7.9.1, person row, admin hash, photos, church logo, community plugin and `Config.php` unchanged |
+| 7.9.1 → 7.9.2 | persistent data disk | Passed: schema reached 7.9.2, person row, admin hash, photos, church logo, community plugin and `Config.php` unchanged |
+| 7.9.0 → 7.9.2 | persistent data disk | Passed: two releases in one step; same checks as above |
+| 7.9.2 → 7.9.3 | persistent data disk | Passed: schema reached 7.9.3, person row, admin hash, photos, church logo, community plugin and `Config.php` unchanged |
+| 7.9.0 → 7.9.3 | persistent data disk | Passed: three releases in one step; same checks as above |
 
 The production Compose file mounts volumes for photos, community plugins, the
 giving-statement signature and `/var/lib/churchcrm`, where the entrypoint keeps
