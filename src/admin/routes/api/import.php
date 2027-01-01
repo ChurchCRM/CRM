@@ -97,6 +97,9 @@ function csvCoreFieldLabels(): array
         'MobilePhone'      => gettext('Mobile Phone'),
         'Email'            => gettext('Email'),
         'WorkEmail'        => gettext('Work Email'),
+        'Telegram'         => gettext('Telegram'),
+        'Max'              => gettext('MAX'),
+        'VK'               => gettext('VKontakte'),
         'BirthDate'        => gettext('Birth Date'),
         'BirthYear'        => gettext('Birth Year'),
         'BirthMonth'       => gettext('Birth Month'),
@@ -141,6 +144,9 @@ const CSV_FIELD_ALIASES = [
     'MobilePhone'    => ['mobilephone', 'mobile_phone', 'mobile phone', 'cellphone', 'cell_phone', 'cell phone', 'mobile', 'cell'],
     'Email'          => ['email', 'e-mail', 'email_address', 'email address'],
     'WorkEmail'      => ['workemail', 'work_email', 'work email', 'business_email', 'business email'],
+    'Telegram'       => ['telegram', 'telegram_username', 'telegram username'],
+    'Max'            => ['max', 'max_username', 'max username', 'max.ru'],
+    'VK'             => ['vk', 'vkontakte', 'vk_username', 'vk username'],
     'BirthDate'      => ['birthdate', 'birth_date', 'birth date', 'birthday', 'dob', 'date_of_birth', 'date of birth'],
     'BirthYear'      => ['birthyear', 'birth_year', 'birth year', 'yearofbirth', 'year_of_birth', 'year of birth', 'byear'],
     'BirthMonth'     => ['birthmonth', 'birth_month', 'birth month', 'monthofbirth', 'month_of_birth', 'month of birth', 'bmonth'],
@@ -1856,6 +1862,9 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     }
                 }
                 if (!empty($data['WorkEmail']))  $person->setWorkEmail($data['WorkEmail']);
+                if (!empty($data['Telegram']))   $person->setTelegram(mb_substr(ltrim(trim($data['Telegram']), '@'), 0, 50));
+                if (!empty($data['Max']))        $person->setMax(mb_substr(ltrim(trim($data['Max']), '@'), 0, 50));
+                if (!empty($data['VK']))         $person->setVk(mb_substr(ltrim(trim($data['VK']), '@'), 0, 50));
                 if (!empty($data['Envelope'])) {
                     // A new household keeps this legacy column on the family. Copying it onto the person makes one number match both.
                     // The person column now holds the same range as the family column.

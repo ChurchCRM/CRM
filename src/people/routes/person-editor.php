@@ -60,7 +60,7 @@ function personEditorStoredForm(?Person $person): array
             'birthMonth' => 0, 'birthDay' => 0, 'birthYear' => null, 'hideAge' => false,
             'familyId' => 0, 'familyRoleId' => 0, 'classificationId' => 0, 'gradeId' => null, 'isGuardian' => false, 'isGuardianOriginal' => false,
             'membershipDate' => '', 'friendDate' => date('Y-m-d'), 'isDeceased' => false, 'dateDeceased' => '',
-            'facebook' => '', 'twitter' => '', 'linkedIn' => '', 'externalId' => '',
+            'facebook' => '', 'twitter' => '', 'linkedIn' => '', 'telegram' => '', 'max' => '', 'vk' => '', 'externalId' => '',
             'envelope' => '',
             'envelopeOriginal' => '0',
         ];
@@ -108,6 +108,9 @@ function personEditorStoredForm(?Person $person): array
         'facebook' => $person->getFacebook() ?? '',
         'twitter' => $person->getTwitter() ?? '',
         'linkedIn' => $person->getLinkedIn() ?? '',
+        'telegram' => $person->getTelegram() ?? '',
+        'max' => $person->getMax() ?? '',
+        'vk' => $person->getVk() ?? '',
         'externalId' => $person->getExternalId() ?? '',
         'envelope' => ((int) ($person->getEnvelope() ?? 0)) > 0 ? (string) (int) $person->getEnvelope() : '',
         'envelopeOriginal' => (string) (int) ($person->getEnvelope() ?? 0),
@@ -174,6 +177,9 @@ function personEditorPostedForm(array $body, ?Person $person, array &$errors): a
         'facebook' => $text('Facebook'),
         'twitter' => $text('Twitter'),
         'linkedIn' => $text('LinkedIn'),
+        'telegram' => $text('Telegram'),
+        'max' => $text('Max'),
+        'vk' => $text('VK'),
         'externalId' => $text('ExternalID'),
         // An absent EnvID keeps the stored number. Finance may still post EnvID while person envelopes are off.
         'envelope' => array_key_exists('EnvID', $body)

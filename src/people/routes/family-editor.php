@@ -60,7 +60,7 @@ function familyEditorStoredForm(?Family $family): array
             // A new family's second address starts empty; it is not seeded from the defaults.
             'secondAddress1' => '', 'secondAddress2' => '', 'secondCity' => '', 'secondState' => '',
             'secondZip' => '', 'secondCountry' => '', 'secondIsMailing' => false,
-            'homePhone' => '', 'noFormatHomePhone' => false, 'sendNewsletter' => true,
+            'homePhone' => '', 'facebook' => '', 'telegram' => '', 'max' => '', 'vk' => '', 'noFormatHomePhone' => false, 'sendNewsletter' => true,
             'envelope' => '', 'weddingDate' => '', 'latitude' => 0.0, 'longitude' => 0.0,
             'originalLatitude' => '', 'originalLongitude' => '', 'keepCoordinates' => false,
         ];
@@ -83,6 +83,10 @@ function familyEditorStoredForm(?Family $family): array
         'secondCountry' => (string) $family->getSecondCountry(),
         'secondIsMailing' => (bool) $family->getSecondIsMailing(),
         'homePhone' => (string) $family->getHomePhone(),
+        'facebook' => $family->getFacebook() ?? '',
+        'telegram' => $family->getTelegram() ?? '',
+        'max' => $family->getMax() ?? '',
+        'vk' => $family->getVk() ?? '',
         // A stored number keeps the format it was typed in.
         'noFormatHomePhone' => !empty($family->getHomePhone()),
         'sendNewsletter' => $family->getSendNewsletter() === 'TRUE',
@@ -134,6 +138,10 @@ function familyEditorPostedForm(array $body, ?Family $family): array
         'secondCountry' => $country('SecondCountry', $family?->getSecondCountry()),
         'secondIsMailing' => isset($body['SecondIsMailing']),
         'homePhone' => $text('HomePhone'),
+        'facebook' => $text('Facebook'),
+        'telegram' => $text('Telegram'),
+        'max' => $text('Max'),
+        'vk' => $text('VK'),
         'noFormatHomePhone' => isset($body['NoFormat_HomePhone']),
         'sendNewsletter' => isset($body['SendNewsLetter']),
         'envelope' => array_key_exists('Envelope', $body) ? InputUtils::filterInt($body['Envelope']) : (int) ($family?->getEnvelope() ?? 0),

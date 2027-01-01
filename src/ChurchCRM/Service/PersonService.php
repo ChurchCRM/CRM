@@ -600,7 +600,7 @@ class PersonService
      *                                            workPhone, cellPhone, email, workEmail, birthMonth, birthDay,
      *                                            birthYear, hideAge, familyId, familyRoleId, classificationId,
      *                                            gradeId, membershipDate, friendDate (ISO or ''), isDeceased,
-     *                                            dateDeceased (ISO or ''), facebook, twitter, linkedIn, externalId
+     *                                            dateDeceased (ISO or ''), facebook, twitter, linkedIn, telegram, max, vk, externalId
      * @param array<string, string> $customValues field id (c1, c2, ...) => cleaned value
      * @param int[] $groupIds groups to add the person to, before the custom values are written
      * @return array{person: Person, familyMessage: ?string, failedGroupIds: int[], customError: ?string}
@@ -672,6 +672,9 @@ class PersonService
             ->setFacebook($fields['facebook'])
             ->setTwitter($fields['twitter'])
             ->setLinkedIn($fields['linkedIn'])
+            ->setTelegram($fields['telegram'])
+            ->setMax($fields['max'])
+            ->setVk($fields['vk'])
             ->setExternalId($fields['externalId'] !== '' ? $fields['externalId'] : null)
             ->setMembershipDate($fields['membershipDate'] !== '' ? $fields['membershipDate'] : null)
             ->setFriendDate($fields['friendDate'] !== '' ? $fields['friendDate'] : null)

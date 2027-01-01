@@ -605,6 +605,10 @@ class FamilyService
             ->setSecondCountry(Countries::keepStoredIfSame($family->getSecondCountry(), $fields['secondCountry']))
             ->setSecondIsMailing($fields['secondIsMailing'])
             ->setHomePhone($fields['homePhone'])
+            ->setFacebook($fields['facebook'] ?? null)
+            ->setTelegram($fields['telegram'] ?? null)
+            ->setMax($fields['max'] ?? null)
+            ->setVk($fields['vk'] ?? null)
             ->setSendNewsletter($fields['sendNewsletter'] ? 'TRUE' : 'FALSE')
             ->setEnvelope(EnvelopeService::familyEnvelopeForEditor(
                 $editor->isFinanceEnabled(),

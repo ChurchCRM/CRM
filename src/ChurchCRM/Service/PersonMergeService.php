@@ -367,6 +367,9 @@ final class PersonMergeService
             'Facebook' => ['Facebook', ['Facebook']],
             'Twitter' => ['X', ['Twitter']],
             'LinkedIn' => ['LinkedIn', ['LinkedIn']],
+            'Telegram' => ['Telegram', ['Telegram']],
+            'Max' => ['MAX', ['Max']],
+            'VK' => ['VKontakte', ['Vk']],
         ];
     }
 

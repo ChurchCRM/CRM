@@ -512,6 +512,15 @@ class CsvExportService
             if (!empty($input['WorkEmail'])) {
                 $headers[] = 'Work Email';
             }
+            if (!empty($input['Telegram'])) {
+                $headers[] = 'Telegram';
+            }
+            if (!empty($input['Max'])) {
+                $headers[] = 'MAX';
+            }
+            if (!empty($input['VK'])) {
+                $headers[] = 'VKontakte';
+            }
             if (!empty($input['Envelope'])) {
                 $headers[] = 'Envelope Number';
             }
@@ -598,6 +607,9 @@ class CsvExportService
                 $per_CellPhone = '';
                 $per_Email = '';
                 $per_WorkEmail = '';
+                $per_Telegram = '';
+                $per_Max = '';
+                $per_VK = '';
                 $fam_Envelope = '';
                 $per_MembershipDate = '';
 
@@ -732,6 +744,15 @@ class CsvExportService
                         }
                         if (isset($input['WorkEmail'])) {
                             $row[] = $per_WorkEmail;
+                        }
+                        if (isset($input['Telegram'])) {
+                            $row[] = $per_Telegram;
+                        }
+                        if (isset($input['Max'])) {
+                            $row[] = $per_Max;
+                        }
+                        if (isset($input['VK'])) {
+                            $row[] = $per_VK;
                         }
                         if (isset($input['Envelope'])) {
                             $row[] = $fam_Envelope;

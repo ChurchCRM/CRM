@@ -17,6 +17,7 @@ use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Service\PropertyService;
 use ChurchCRM\Utils\InputUtils;
+use ChurchCRM\Utils\MessengerLinks;
 use ChurchCRM\view\PersonDeleteGuard;
 use Propel\Runtime\ActiveQuery\Criteria;
 
@@ -219,6 +220,13 @@ $currentUser = AuthenticationManager::getCurrentUser();
                         <i class="fa-solid fa-house me-1 text-body-secondary"></i><a href="tel:<?= InputUtils::escapeAttribute($family->getHomePhone()) ?>"><?= InputUtils::escapeHTML($family->getHomePhone()) ?></a>
                         <button class="btn btn-sm btn-ghost-secondary py-0 px-1 copy-phone-btn" type="button" data-phone="<?= InputUtils::escapeAttribute($family->getHomePhone()) ?>" title="<?= gettext('Copy to clipboard') ?>"><i class="fa-solid fa-copy"></i></button>
                     </span>
+                    <?php } ?>
+                    <?php foreach (['Facebook' => $family->getFacebook(), 'Telegram' => $family->getTelegram(), 'Max' => $family->getMax(), 'VK' => $family->getVk()] as $network => $handle) {
+                        $messengerUrl = MessengerLinks::url($network, (string) $handle);
+                        if ($messengerUrl === null) {
+                            continue;
+                        } ?>
+                    <a href="<?= InputUtils::escapeAttribute($messengerUrl) ?>" target="_blank" rel="noopener noreferrer" class="text-nowrap" id="family-<?= strtolower($network) ?>"><i class="<?= MessengerLinks::NETWORKS[$network]['icon'] ?> me-1"></i><?= InputUtils::escapeHTML((string) $handle) ?></a>
                     <?php } ?>
                     <?php if ($canSendEmail && $familyMailRecipient !== null) { ?>
                     <button class="btn btn-sm btn-outline-primary" type="button" id="family-email-composer"

@@ -88,6 +88,18 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
               <span class="form-selectgroup-label"><?= gettext('Work / Other Email') ?></span>
             </label>
             <label class="form-selectgroup-item">
+              <input type="checkbox" class="form-selectgroup-input" name="Telegram" value="1">
+              <span class="form-selectgroup-label">Telegram</span>
+            </label>
+            <label class="form-selectgroup-item">
+              <input type="checkbox" class="form-selectgroup-input" name="Max" value="1">
+              <span class="form-selectgroup-label">MAX</span>
+            </label>
+            <label class="form-selectgroup-item">
+              <input type="checkbox" class="form-selectgroup-input" name="VK" value="1">
+              <span class="form-selectgroup-label">VKontakte</span>
+            </label>
+            <label class="form-selectgroup-item">
               <input type="checkbox" class="form-selectgroup-input" name="MembershipDate" value="1">
               <span class="form-selectgroup-label"><?= gettext('Membership Date') ?></span>
             </label>

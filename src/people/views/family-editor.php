@@ -8,6 +8,7 @@ use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\CustomFieldUtils;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
+use ChurchCRM\Utils\MessengerLinks;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
@@ -326,6 +327,19 @@ $memberBlock = static function (int|string $row, array $member, array $memberErr
                         </span>
                     </div>
                 </div>
+            </div>
+            <div class="row">
+                <?php foreach ([['Facebook', 'Facebook', MessengerLinks::NETWORKS['Facebook']['icon'], 'facebook'], ['Telegram', 'Telegram', MessengerLinks::NETWORKS['Telegram']['icon'], 'telegram'], ['Max', 'MAX', MessengerLinks::NETWORKS['Max']['icon'], 'max'], ['VK', 'VKontakte', MessengerLinks::NETWORKS['VK']['icon'], 'vk']] as [$socialField, $socialLabel, $socialIcon, $socialKey]) { ?>
+                    <div class="mb-3 col-12 col-sm-6 col-md-4">
+                        <label for="<?= $socialField ?>"><?= $socialLabel ?>:</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="<?= $socialIcon ?>"></i></span>
+                            <input type="text" name="<?= $socialField ?>" id="<?= $socialField ?>"
+                                value="<?= InputUtils::escapeAttribute($form[$socialKey]) ?>"
+                                maxlength="50" class="form-control">
+                        </div>
+                    </div>
+                <?php } ?>
             </div>
             <?php if (!SystemConfig::getBooleanValue('bHideFamilyNewsletter')) { ?>
             <div class="row">

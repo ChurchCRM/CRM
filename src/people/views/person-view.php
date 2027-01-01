@@ -10,6 +10,7 @@ use ChurchCRM\Utils\CustomFieldUtils;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\InputUtils;
+use ChurchCRM\Utils\MessengerLinks;
 use ChurchCRM\view\PersonDeleteGuard;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
@@ -162,6 +163,13 @@ if ($person->isMale()) {
                     <?php if ($per_LinkedIn !== '') : ?>
                     <a href="https://www.linkedin.com/in/<?= InputUtils::escapeAttribute($per_LinkedIn) ?>" target="_blank" rel="noopener noreferrer" class="text-nowrap"><i class="fa-brands fa-linkedin me-1"></i><?= InputUtils::escapeHTML($per_LinkedIn) ?></a>
                     <?php endif; ?>
+                    <?php foreach (['Telegram' => $person->getTelegram(), 'Max' => $person->getMax(), 'VK' => $person->getVk()] as $network => $handle) {
+                        $messengerUrl = MessengerLinks::url($network, (string) $handle);
+                        if ($messengerUrl === null) {
+                            continue;
+                        } ?>
+                    <a href="<?= InputUtils::escapeAttribute($messengerUrl) ?>" target="_blank" rel="noopener noreferrer" class="text-nowrap" id="person-<?= strtolower($network) ?>"><i class="<?= MessengerLinks::NETWORKS[$network]['icon'] ?> me-1"></i><?= InputUtils::escapeHTML((string) $handle) ?></a>
+                    <?php } ?>
                 </div>
             </div>
         </div>
