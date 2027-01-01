@@ -393,7 +393,7 @@ describe("Volunteer v2 D24 — a ministry's events created through core from the
             createEvents(oneEvent("Self Service"), SELFEDIT_KEY, 403);
             grantScope(PERSON_SELFEDIT, "ministry", ministry.A);
             createEvents(oneEvent("Self Service"), SELFEDIT_KEY, 403).then((resp) => {
-                expect(resp.body.message).to.eq("Only a coordinator of this ministry may create its events");
+                expect(resp.body.message).to.eq("Not authorized for this ministry");
             });
             rowsTitled("Self Service").should("have.length", 0);
             dbOk(`DELETE FROM volunteer_scope_vscp WHERE vscp_per_ID = ?`, [PERSON_SELFEDIT]);
