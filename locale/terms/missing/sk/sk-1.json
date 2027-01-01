@@ -1,10 +1,19 @@
 {
+  "Canadian donation receipts": "",
+  "Canadian receipt serials moved: %s": "",
   "Cannot manage other groups or events.": "",
   "Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class.": "",
   "Deposit IDs": "",
   "Enter your username or email address. A reset link will go to the email address on your account. If you share that email address with someone else, enter your username instead.": "",
+  "Family #%2$d was merged into family #%3$d: %1$d receipt moved to the kept family.": {
+    "one": "",
+    "few": "",
+    "many": "",
+    "other": ""
+  },
   "For someone who coordinates the whole Sunday School program.": "",
   "Please install the latest ChurchCRM release to continue.": "",
+  "Pledges and payments credited to this person": "",
   "Russia": "",
   "Shared email address? Enter your username so the reset link goes to your account.": "",
   "System ID": "",
