@@ -116,6 +116,49 @@ describe("Telegram, MAX and VKontakte contact fields (#14750)", () => {
                 .its("body");
         exported("Rollup").should("contain", "home_tg").and("contain", "home_vk").and("not.contain", "anna_").and("not.contain", "boris_");
         exported("Default").should("contain", "anna_tg").and("contain", "boris_vk").and("not.contain", "home_");
+        cy.request({ method: "POST", url: "/admin/export/csv", form: true, body: { Format: "Default", Source: "filters", FirstName: 1, FamilyTelegram: 1, FamilyVK: 1 } })
+            .its("body")
+            .should("contain", "Family Telegram")
+            .and("match", /"?Anna"?.*home_tg.*home_vk/)
+            .and("not.contain", "anna_tg");
+    });
+
+    it("offers a duplicate's VKontakte name as a value the kept person gains", () => {
+        addPerson("Kira", -1, {}).then((kept) => {
+            familyOf(kept).then((home) => {
+                addPerson("Kira", home, { VK: "kira_vk" }).then((duplicate) => {
+                    cy.makePrivateAdminAPICall("GET", `/admin/api/person-merge/preview?winner=${kept}&duplicate=${duplicate}`, null, 200)
+                        .its("body.fills")
+                        .should("deep.include", { label: "VKontakte", value: "kira_vk" });
+                });
+            });
+        });
+    });
+
+    it("imports a household's own messenger columns once and reports a different value on a later row", () => {
+        cy.adminRequestLogin();
+        uploadPeople(
+            "FamilyID,FirstName,LastName,Family Facebook,Family Telegram,Family MAX,Family VKontakte",
+            `1,Oleg,${surname},oleg.home,@home_one,${invite},home_vk1\n1,Olga,${surname},oleg.home,home_two,${invite},home_vk1`,
+        );
+        mappedTo("Family Facebook").should("eq", "FamilyFacebook");
+        mappedTo("Family Telegram").should("eq", "FamilyTelegram");
+        mappedTo("Family MAX").should("eq", "FamilyMax");
+        mappedTo("Family VKontakte").should("eq", "FamilyVK");
+        cy.get("#execute-import").click();
+        cy.get("#summary-imported", { timeout: 20000 }).should("have.text", "2");
+        cy.get("#summary-check-import").click();
+        cy.get("#importBatches").should("contain.text", "home_two").and("not.contain.text", "oleg.home");
+        cy.request(`/api/persons/search/${surname}`).its("body").then((found) => {
+            const { objid } = found.find(({ text }) => text.startsWith("Oleg "));
+            familyOf(objid).then((home) => {
+                cy.visit(`/people/family/${home}`);
+                cy.get("#family-facebook").should("have.attr", "href", "https://www.facebook.com/oleg.home");
+                cy.get("#family-telegram").should("have.attr", "href", "https://t.me/home_one");
+                cy.get("#family-max").should("have.attr", "href", invite);
+                cy.get("#family-vk").should("have.attr", "href", "https://vk.com/home_vk1");
+            });
+        });
     });
 
     it("imports messenger columns and reports a value that is too long", () => {

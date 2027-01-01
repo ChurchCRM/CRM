@@ -58,6 +58,7 @@ use ChurchCRM\Portal\Auth\LoginAsPersonEndReason;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\LoggerUtils;
+use ChurchCRM\Utils\MessengerLinks;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\ActiveQuery\ModelCriteria;
 use Propel\Runtime\Connection\ConnectionInterface;
@@ -366,12 +367,12 @@ final class PersonMergeService
             'MembershipDate' => [gettext('Membership Date'), ['MembershipDate']],
             'FriendDate' => [gettext('Friend Date'), ['FriendDate']],
             'DateDeceased' => [gettext('Deceased'), ['DateDeceased']],
-            'Facebook' => ['Facebook', ['Facebook']],
+            'Facebook' => [MessengerLinks::label('Facebook'), ['Facebook']],
             'Twitter' => ['X', ['Twitter']],
             'LinkedIn' => ['LinkedIn', ['LinkedIn']],
-            'Telegram' => ['Telegram', ['Telegram']],
-            'Max' => ['MAX', ['Max']],
-            'Vk' => ['VKontakte', ['Vk']],
+            'Telegram' => [MessengerLinks::label('Telegram'), ['Telegram']],
+            'Max' => [MessengerLinks::label('Max'), ['Max']],
+            'Vk' => [MessengerLinks::label('VK'), ['Vk']],
         ];
     }
 

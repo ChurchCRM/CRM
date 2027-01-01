@@ -25,6 +25,13 @@ use Propel\Runtime\Propel;
  */
 class CsvExportService
 {
+    private const array FAMILY_MESSENGERS = [
+        'FamilyFacebook' => ['Family Facebook', 'fam_Facebook'],
+        'FamilyTelegram' => ['Family Telegram', 'fam_Telegram'],
+        'FamilyMax' => ['Family MAX', 'fam_Max'],
+        'FamilyVK' => ['Family VKontakte', 'fam_VK'],
+    ];
+
     /**
      * Choices the export form offers: classifications, family roles, groups and the custom fields the user may see.
      *
@@ -521,6 +528,11 @@ class CsvExportService
             if (!empty($input['VK'])) {
                 $headers[] = 'VKontakte';
             }
+            foreach (self::FAMILY_MESSENGERS as $field => [$header]) {
+                if (!empty($input[$field])) {
+                    $headers[] = $header;
+                }
+            }
             if (!empty($input['Envelope'])) {
                 $headers[] = 'Envelope Number';
             }
@@ -755,6 +767,11 @@ class CsvExportService
                         }
                         if (isset($input['VK'])) {
                             $row[] = $isHousehold ? $aRow['fam_VK'] : $per_VK;
+                        }
+                        foreach (self::FAMILY_MESSENGERS as $field => [, $column]) {
+                            if (!empty($input[$field])) {
+                                $row[] = (string) $aRow[$column];
+                            }
                         }
                         if (isset($input['Envelope'])) {
                             $row[] = $fam_Envelope;

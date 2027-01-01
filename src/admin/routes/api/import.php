@@ -103,6 +103,10 @@ function csvCoreFieldLabels(): array
         'Telegram'         => gettext('Telegram'),
         'Max'              => gettext('MAX'),
         'VK'               => gettext('VKontakte'),
+        'FamilyFacebook'   => gettext('Family Facebook'),
+        'FamilyTelegram'   => gettext('Family Telegram'),
+        'FamilyMax'        => gettext('Family MAX'),
+        'FamilyVK'         => gettext('Family VKontakte'),
         'BirthDate'        => gettext('Birth Date'),
         'BirthYear'        => gettext('Birth Year'),
         'BirthMonth'       => gettext('Birth Month'),
@@ -150,6 +154,10 @@ const CSV_FIELD_ALIASES = [
     'Telegram'       => ['telegram', 'telegram_username', 'telegram username'],
     'Max'            => ['max', 'max_username', 'max username', 'max.ru'],
     'VK'             => ['vk', 'vkontakte', 'vk_username', 'vk username'],
+    'FamilyFacebook' => ['familyfacebook', 'family_facebook', 'family facebook'],
+    'FamilyTelegram' => ['familytelegram', 'family_telegram', 'family telegram'],
+    'FamilyMax'      => ['familymax', 'family_max', 'family max'],
+    'FamilyVK'       => ['familyvk', 'family_vk', 'family vk', 'familyvkontakte', 'family_vkontakte', 'family vkontakte'],
     'BirthDate'      => ['birthdate', 'birth_date', 'birth date', 'birthday', 'dob', 'date_of_birth', 'date of birth'],
     'BirthYear'      => ['birthyear', 'birth_year', 'birth year', 'yearofbirth', 'year_of_birth', 'year of birth', 'byear'],
     'BirthMonth'     => ['birthmonth', 'birth_month', 'birth month', 'monthofbirth', 'month_of_birth', 'month of birth', 'bmonth'],
@@ -163,6 +171,10 @@ const CSV_FIELD_ALIASES = [
     'GroupRole'      => ['grouprole', 'group role', 'group_role'],
 ];
 
+// CSV field => model column.
+const CSV_PERSON_MESSENGERS = ['Telegram' => 'Telegram', 'Max' => 'Max', 'VK' => 'Vk'];
+const CSV_FAMILY_MESSENGERS = ['FamilyFacebook' => 'Facebook', 'FamilyTelegram' => 'Telegram', 'FamilyMax' => 'Max', 'FamilyVK' => 'Vk'];
+
 // Headers that name the person ID column itself; the generic and External Person ID
 // headers live in ATTENDANCE_ID_HEADERS.
 const ATTENDANCE_PERSON_ID_HEADERS = ['person_id', 'person id', 'personid', 'per_id'];
@@ -174,7 +186,7 @@ function autoMapHeader(string $header, array $extensionFields, array $headers): 
     $trimmed    = trim($header);
     $normalized = strtolower($trimmed);
     // A custom field or property already using one of these names keeps its column.
-    $extensionFirst = ['ExternalPersonID', 'ExternalFamilyID', 'Group', 'GroupRole', 'Telegram', 'Max', 'VK'];
+    $extensionFirst = ['ExternalPersonID', 'ExternalFamilyID', 'Group', 'GroupRole', ...array_keys(CSV_PERSON_MESSENGERS), ...array_keys(CSV_FAMILY_MESSENGERS)];
     // Priority 1: exact case-sensitive match on the canonical machine key.
     // This ensures the template round-trips cleanly: a downloaded "BirthDay"
     // header maps back to 'BirthDay', not to the 'birthday' alias of 'BirthDate'.
@@ -599,12 +611,26 @@ function csvMailingFlag(string $value): ?bool
     };
 }
 
+/** Stores each username without its @; a value too long for the column is reported and the saved one stays. */
+function csvSetMessengers(Person|Family $record, array $columns, array $data, CsvUnusedValues $unused): void
+{
+    foreach ($columns as $field => $column) {
+        $handle = ltrim(trim((string) ($data[$field] ?? '')), '@');
+        if (mb_strlen($handle) > MessengerLinks::MAX_LENGTH) {
+            $unused->add(csvCoreFieldLabels()[$field], $handle, gettext('Too long, so it was not imported'));
+        } elseif ($handle !== '') {
+            $record->setByName($column, $handle);
+        }
+    }
+}
+
 function csvRepeatsFamilyValue(Family $family, string $field, string $value): bool
 {
     return match ($field) {
         'WeddingDate' => $family->getWeddingdate('Y-m-d') !== null
             && $family->getWeddingdate('Y-m-d') === DateTimeUtils::parseFullDate($value),
         'MailingAddress' => $family->isSecondAddressMailing() === csvMailingFlag($value),
+        'FamilyFacebook', 'FamilyTelegram', 'FamilyMax', 'FamilyVK' => (string) $family->getByName(CSV_FAMILY_MESSENGERS[$field]) === ltrim(trim($value), '@'),
         default => trim((string) $family->{'get' . $field}()) === $value,
     };
 }
@@ -1737,6 +1763,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                             }
                         }
                         if (!empty($data['HomePhone'])) $family->setHomePhone($data['HomePhone']);
+                        csvSetMessengers($family, CSV_FAMILY_MESSENGERS, $data, $unused);
                         if (!empty($data['Envelope'])) {
                             if (!$writesEnvelopes) {
                                 $familyEnvelopeRejected = true;
@@ -1808,7 +1835,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 if (!$createdFamilyOnRow) {
                     // Exports may repeat household values on every member's row.
                     $problem = gettext('This value is only imported on the row that creates the family');
-                    foreach (['SecondAddress1', 'SecondAddress2', 'SecondCity', 'SecondState', 'SecondZip', 'SecondCountry', 'MailingAddress', 'WeddingDate'] as $field) {
+                    foreach (['SecondAddress1', 'SecondAddress2', 'SecondCity', 'SecondState', 'SecondZip', 'SecondCountry', 'MailingAddress', 'WeddingDate', ...array_keys(CSV_FAMILY_MESSENGERS)] as $field) {
                         $value = $data[$field] ?? '';
                         if ($value !== '' && !($familyCreatedByImport && csvRepeatsFamilyValue($family, $field, $value))) {
                             $unused->add(csvCoreFieldLabels()[$field], $value, $problem);
@@ -1865,14 +1892,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     }
                 }
                 if (!empty($data['WorkEmail']))  $person->setWorkEmail($data['WorkEmail']);
-                foreach (['Telegram' => 'Telegram', 'Max' => 'Max', 'VK' => 'Vk'] as $field => $column) {
-                    $handle = ltrim(trim((string) ($data[$field] ?? '')), '@');
-                    if (mb_strlen($handle) > MessengerLinks::MAX_LENGTH) {
-                        $unused->add(csvCoreFieldLabels()[$field], $handle, gettext('Too long, so it was not imported'));
-                    } elseif ($handle !== '') {
-                        $person->setByName($column, $handle);
-                    }
-                }
+                csvSetMessengers($person, CSV_PERSON_MESSENGERS, $data, $unused);
                 if (!empty($data['Envelope'])) {
                     // A new household keeps this legacy column on the family. Copying it onto the person makes one number match both.
                     // The person column now holds the same range as the family column.

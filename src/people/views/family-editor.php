@@ -329,7 +329,7 @@ $memberBlock = static function (int|string $row, array $member, array $memberErr
                 </div>
             </div>
             <div class="row">
-                <?php foreach ([['Facebook', 'Facebook', MessengerLinks::NETWORKS['Facebook']['icon'], 'facebook'], ['Telegram', 'Telegram', MessengerLinks::NETWORKS['Telegram']['icon'], 'telegram'], ['Max', 'MAX', MessengerLinks::NETWORKS['Max']['icon'], 'max'], ['VK', 'VKontakte', MessengerLinks::NETWORKS['VK']['icon'], 'vk']] as [$socialField, $socialLabel, $socialIcon, $socialKey]) { ?>
+                <?php foreach ([['Facebook', MessengerLinks::label('Facebook'), MessengerLinks::NETWORKS['Facebook']['icon'], 'facebook'], ['Telegram', MessengerLinks::label('Telegram'), MessengerLinks::NETWORKS['Telegram']['icon'], 'telegram'], ['Max', MessengerLinks::label('Max'), MessengerLinks::NETWORKS['Max']['icon'], 'max'], ['VK', MessengerLinks::label('VK'), MessengerLinks::NETWORKS['VK']['icon'], 'vk']] as [$socialField, $socialLabel, $socialIcon, $socialKey]) { ?>
                     <div class="mb-3 col-12 col-sm-6 col-md-4">
                         <label for="<?= $socialField ?>"><?= $socialLabel ?>:</label>
                         <div class="input-group">

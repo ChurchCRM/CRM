@@ -27,6 +27,7 @@ use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\LoggerUtils;
+use ChurchCRM\Utils\MessengerLinks;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
@@ -312,10 +313,10 @@ final class FamilyMergeService
             'Address' => [gettext('Address'), ['Address1', 'Address2', 'City', 'State', 'Zip', 'Country']],
             'SecondAddress' => [gettext('Second Address'), ['SecondAddress1', 'SecondAddress2', 'SecondCity', 'SecondState', 'SecondZip', 'SecondCountry', 'SecondIsMailing']],
             'HomePhone' => [gettext('Home Phone'), ['HomePhone']],
-            'Facebook' => ['Facebook', ['Facebook']],
-            'Telegram' => ['Telegram', ['Telegram']],
-            'Max' => ['MAX', ['Max']],
-            'Vk' => ['VKontakte', ['Vk']],
+            'Facebook' => [MessengerLinks::label('Facebook'), ['Facebook']],
+            'Telegram' => [MessengerLinks::label('Telegram'), ['Telegram']],
+            'Max' => [MessengerLinks::label('Max'), ['Max']],
+            'Vk' => [MessengerLinks::label('VK'), ['Vk']],
             'WeddingDate' => [gettext('Wedding Date'), ['Weddingdate']],
             'Envelope' => [gettext('Envelope'), ['Envelope']],
             'SendNewsletter' => [gettext('Send Newsletter'), ['SendNewsletter']],

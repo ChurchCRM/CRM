@@ -3,7 +3,7 @@
 namespace ChurchCRM\Utils;
 
 /**
- * The messenger networks a person or family can list: key, label, icon and profile link.
+ * The messenger networks a person or family can list: key, icon and profile link.
  */
 final class MessengerLinks
 {
@@ -11,10 +11,10 @@ final class MessengerLinks
     public const int MAX_LENGTH = 255;
 
     public const NETWORKS = [
-        'Facebook' => ['label' => 'Facebook', 'icon' => 'fa-brands fa-facebook', 'base' => 'https://www.facebook.com/'],
-        'Telegram' => ['label' => 'Telegram', 'icon' => 'fa-brands fa-telegram', 'base' => 'https://t.me/'],
-        'Max' => ['label' => 'MAX', 'icon' => 'fa-solid fa-comment-dots', 'base' => 'https://max.ru/'],
-        'VK' => ['label' => 'VKontakte', 'icon' => 'fa-brands fa-vk', 'base' => 'https://vk.com/'],
+        'Facebook' => ['icon' => 'fa-brands fa-facebook', 'base' => 'https://www.facebook.com/'],
+        'Telegram' => ['icon' => 'fa-brands fa-telegram', 'base' => 'https://t.me/'],
+        'Max' => ['icon' => 'fa-solid fa-comment-dots', 'base' => 'https://max.ru/'],
+        'VK' => ['icon' => 'fa-brands fa-vk', 'base' => 'https://vk.com/'],
     ];
 
     /**
@@ -40,6 +40,16 @@ final class MessengerLinks
     {
         $value = trim($value);
 
-        return preg_match('#^https?://#i', $value) === 1 ? self::NETWORKS[$network]['label'] : $value;
+        return preg_match('#^https?://#i', $value) === 1 ? self::label($network) : $value;
+    }
+
+    public static function label(string $network): string
+    {
+        return match ($network) {
+            'Facebook' => gettext('Facebook'),
+            'Telegram' => gettext('Telegram'),
+            'Max' => gettext('MAX'),
+            'VK' => gettext('VKontakte'),
+        };
     }
 }
