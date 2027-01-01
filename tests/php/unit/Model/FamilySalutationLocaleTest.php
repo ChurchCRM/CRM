@@ -8,6 +8,7 @@ use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\Service\MailingLabelService;
 use Tester\Assert;
+use Tester\Environment;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
 
@@ -73,10 +74,14 @@ textdomain('messages');
 
 // Probe gettext resolution independently so the salutation assertions are never circular.
 $hostTranslates = dgettext('probe', 'Hello') === 'Ola';
-if ($hostTranslates) {
-    Assert::same('Familia Smith', $family->getSalutation());
-    Assert::same('La Familia Smith', $childNames->invoke(null, $fiveChildren, 'Smith'));
+if (!$hostTranslates) {
+    putenv('LANGUAGE');
+    putenv('LC_MESSAGES');
+    Environment::skip('Host gettext does not resolve temporary catalogs through LANGUAGE.');
 }
+
+Assert::same('Familia Smith', $family->getSalutation());
+Assert::same('La Familia Smith', $childNames->invoke(null, $fiveChildren, 'Smith'));
 
 putenv('LANGUAGE');
 putenv('LC_MESSAGES');
