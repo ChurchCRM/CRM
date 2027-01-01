@@ -136,7 +136,7 @@ try {
     Assert::same([1], $owners());
     $db->exec('UPDATE person_per SET per_DateDeceased = NULL WHERE per_ID = 2');
     Assert::true($user(2)->isAdmin(), 'an Owner replaced by another administrator stays an administrator');
-    Assert::same(['role.assigned', '1', '2'], array_map('strval', $db->query("SELECT rau_Action, rau_Actor_usr_ID, rau_Subject_usr_ID FROM role_audit_rau ORDER BY rau_ID DESC LIMIT 1")->fetch(PDO::FETCH_NUM)));
+    Assert::same(['role.assigned', '1', '2'], array_map(strval(...), $db->query("SELECT rau_Action, rau_Actor_usr_ID, rau_Subject_usr_ID FROM role_audit_rau ORDER BY rau_ID DESC LIMIT 1")->fetch(PDO::FETCH_NUM)));
     $told = $db->query("SELECT eml_Address FROM email_log_eml WHERE eml_Kind = 'ownerchanged' ORDER BY eml_Address")->fetchAll(PDO::FETCH_COLUMN);
     Assert::contains('office@example.test', $told);
     Assert::contains('person1@example.test', $told);
@@ -165,7 +165,7 @@ try {
     $lastAudit = (int) $db->query('SELECT MAX(rau_ID) FROM role_audit_rau')->fetchColumn();
     $service->choose($user(1), 1, '');
     Assert::same([1], $owners());
-    Assert::same(['1'], array_map('strval', $db->query("SELECT COUNT(*) FROM user_role_uro JOIN role_rol ON rol_ID = uro_rol_ID WHERE uro_usr_ID = 2 AND rol_Key = 'administrator'")->fetchAll(PDO::FETCH_COLUMN)));
+    Assert::same(['1'], array_map(strval(...), $db->query("SELECT COUNT(*) FROM user_role_uro JOIN role_rol ON rol_ID = uro_rol_ID WHERE uro_usr_ID = 2 AND rol_Key = 'administrator'")->fetchAll(PDO::FETCH_COLUMN)));
     Assert::same(['owner.changed'], $db->query("SELECT rau_Action FROM role_audit_rau WHERE rau_ID > $lastAudit")->fetchAll(PDO::FETCH_COLUMN));
 } finally {
     Propel::getServiceContainer()->closeConnections();
