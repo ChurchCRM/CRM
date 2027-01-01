@@ -107,3 +107,77 @@ if (requestForm) initForm(requestForm);
 
 const cancelForm = document.getElementById("portal-expense-cancel-form") as HTMLFormElement | null;
 if (cancelForm) initCancel(cancelForm);
+
+function initApprovals(list: HTMLElement): void {
+  const error = document.getElementById("portal-approval-error") as HTMLElement;
+  const dialog = document.getElementById("portal-decision-dialog") as HTMLDialogElement | null;
+  const form = document.getElementById("portal-decision-form") as HTMLFormElement | null;
+  const reason = document.getElementById("portal-decision-reason") as HTMLTextAreaElement | null;
+  const decisionError = document.getElementById("portal-decision-error") as HTMLElement | null;
+  const title = document.getElementById("portal-decision-title") as HTMLElement | null;
+  const confirm = document.getElementById("portal-decision-submit") as HTMLButtonElement | null;
+  const csrf = () => getCsrfToken(form);
+  let pending: { row: HTMLElement; decision: string } | null = null;
+
+  const send = async (row: HTMLElement, decision: string, text: string) => {
+    const result = await postPortalJSON(
+      row.dataset.decisionUrl as string,
+      { decision, version: Number(row.dataset.version), reason: text },
+      csrf(),
+    );
+    reloadWhenSignedOut(result.status);
+    return result;
+  };
+
+  list.addEventListener("click", async (event) => {
+    const button = (event.target as HTMLElement).closest<HTMLButtonElement>("[data-decision]");
+    const row = button?.closest<HTMLElement>("[data-expense-id]");
+    if (!button || !row) return;
+    const decision = button.dataset.decision as string;
+    error.textContent = "";
+    if (decision === "approve") {
+      button.disabled = true;
+      try {
+        const result = await send(row, "approve", "");
+        if (result.ok) {
+          window.location.reload();
+          return;
+        }
+        error.textContent = genericFailureMessage(result);
+      } catch {
+        error.textContent = connectionProblem();
+      }
+      button.disabled = false;
+      return;
+    }
+    if (!dialog || !form || !reason || !title || !confirm || !decisionError) return;
+    pending = { row, decision };
+    title.textContent = decision === "return" ? t("Send this request back?") : t("Decline this request?");
+    confirm.textContent = decision === "return" ? t("Send Back") : t("Decline");
+    reason.value = "";
+    decisionError.textContent = "";
+    dialog.showModal();
+  });
+
+  document.getElementById("portal-decision-close")?.addEventListener("click", () => dialog?.close());
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!pending || !reason || !decisionError || !confirm) return;
+    decisionError.textContent = "";
+    confirm.disabled = true;
+    try {
+      const result = await send(pending.row, pending.decision, reason.value);
+      if (result.ok) {
+        window.location.reload();
+        return;
+      }
+      decisionError.textContent = genericFailureMessage(result);
+    } catch {
+      decisionError.textContent = connectionProblem();
+    }
+    confirm.disabled = false;
+  });
+}
+
+const approvals = document.getElementById("portal-approvals");
+if (approvals) initApprovals(approvals);

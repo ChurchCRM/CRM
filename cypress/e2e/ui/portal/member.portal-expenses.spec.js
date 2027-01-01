@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-import { clearTestExpenses } from "../../../support/expense-fixtures";
+import { clearTestExpenses, setCategoryApprover } from "../../../support/expense-fixtures";
 
 // Lena Black (100) signs in by emailed code; Finance answers through the staff API.
 describe("Member asks to be paid back in the Member Portal", () => {
@@ -125,5 +125,70 @@ describe("Member asks to be paid back in the Member Portal", () => {
         cy.visit("/portal/");
         openMenu().find('a[href$="/portal/expenses"]').should("not.exist");
         cy.setSystemConfig(SETTING, "1");
+    });
+
+    it("lets the person responsible for Food and Hospitality approve a request on a phone", () => {
+        const APPROVER = 3;
+        // Food and Hospitality is the second category.
+        setCategoryApprover(2, APPROVER);
+        cy.viewport(390, 844);
+        cy.useMemberSession(MEMBER);
+        cy.visit("/portal/expenses/new");
+        fill();
+        cy.get("#expense-receipt-files").selectFile(receipt("groceries.pdf"));
+        cy.contains("button", "Send Request").click();
+        cy.get("#portal-expense").should("contain.text", "Waiting for Food and Hospitality approval");
+        requestId().then((id) => {
+            cy.useMemberSession(APPROVER);
+            cy.visit("/portal/expenses/approvals");
+            openMenu().find('a[href$="/portal/expenses"]').should("have.class", "is-active");
+            cy.get('[data-cy="expenses-approve-tab"]').should("have.attr", "aria-current", "page");
+            noSidewaysScroll();
+            cy.get(`[data-expense-id="${id}"]`)
+                .should("contain.text", "Lena Black").and("contain.text", "33.21").and("contain.text", "Food and Hospitality")
+                .and("contain.text", marker).and("contain.text", "groceries.pdf")
+                .and("not.contain.text", payTo);
+
+            // A reason is needed to send back, and the dialog stays until it is given.
+            cy.get(`[data-expense-id="${id}"] [data-decision="return"]`).click();
+            cy.get("#portal-decision-dialog").should("be.visible");
+            cy.get("#portal-decision-submit").click();
+            cy.get("#portal-decision-dialog").should("be.visible");
+            cy.get("#portal-decision-reason").type("Add the second page");
+            cy.get("#portal-decision-submit").click();
+            cy.get(`[data-expense-id="${id}"]`).should("not.exist");
+
+            cy.useMemberSession(MEMBER);
+            cy.visit(`/portal/expenses/${id}`);
+            cy.get("#portal-expense").should("contain.text", "Needs your changes").and("contain.text", "Add the second page");
+        });
+        setCategoryApprover(2, null);
+    });
+
+    it("sends an approved request to Finance", () => {
+        const APPROVER = 3;
+        setCategoryApprover(2, APPROVER);
+        cy.useMemberSession(MEMBER);
+        cy.visit("/portal/expenses/new");
+        fill();
+        cy.get("#expense-receipt-files").selectFile(receipt("groceries.pdf"));
+        cy.contains("button", "Send Request").click();
+        requestId().then((id) => {
+            cy.useMemberSession(APPROVER);
+            cy.visit("/portal/expenses/approvals");
+            cy.get(`[data-expense-id="${id}"] [data-decision="approve"]`).click();
+            cy.get(`[data-expense-id="${id}"]`).should("not.exist");
+            cy.useMemberSession(MEMBER);
+            cy.visit(`/portal/expenses/${id}`);
+            cy.get("#portal-expense").should("contain.text", "Waiting for Finance");
+        });
+        setCategoryApprover(2, null);
+    });
+
+    it("shows the To approve tab only to an approver", () => {
+        cy.useMemberSession(MEMBER);
+        cy.visit("/portal/expenses");
+        cy.get('[data-cy="expenses-approve-tab"]').should("not.exist");
+        cy.request({ url: "/portal/expenses/approvals", failOnStatusCode: false }).its("status").should("eq", 403);
     });
 });

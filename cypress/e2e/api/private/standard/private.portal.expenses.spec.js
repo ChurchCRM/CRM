@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-import { clearTestExpenses } from "../../../../support/expense-fixtures";
+import { clearTestExpenses, setCategoryApprover } from "../../../../support/expense-fixtures";
 
 // Members sign in by emailed code. Lena Black (100) and Amanda Black (99) are the two adults
 // of family 20; Alice (901) is in another family.
@@ -192,5 +192,137 @@ describe("Member Portal expenses API", () => {
             cancel(MEMBER, { id: created.id, version: 2 }, 409);
             act({ id: created.id, version: 2 }, "approve", { fundId: 1 }, 409);
         });
+    });
+});
+
+describe("Member Portal expenses: the person responsible for an area approves first", () => {
+    const APPROVER = 3;
+    const CATEGORY = 1;
+    const marker = `Area approval API ${Date.now()}`;
+    const payTo = `Pay ${Date.now()} by check`;
+    const area = { ...fields, description: marker, payTo };
+    let saved;
+    let savedFinance;
+
+    const asMember = (who, method, url, body, status) => {
+        cy.useMemberSession(who);
+        return csrf().then((token) =>
+            cy.request({ method, url, body, failOnStatusCode: false, headers: { "X-CSRF-Token": token } }).then((response) => {
+                expect(response.status, `${method} ${url}`).to.be.oneOf([status].flat());
+                return response;
+            }),
+        );
+    };
+    const decide = (who, { id, version }, decision, status = 200, reason = "Because") =>
+        asMember(who, "POST", `${API}/${id}/decision`, { decision, version, reason }, status);
+    const sendArea = (who = MEMBER) => send(who, API, area, files, 201);
+
+    before(() => {
+        cy.getSystemConfig(SETTING).then((value) => { saved = value; });
+        cy.getSystemConfig("bEnabledFinance").then((value) => { savedFinance = value; });
+        cy.setSystemConfig(SETTING, "1");
+        setCategoryApprover(CATEGORY, APPROVER);
+    });
+
+    after(() => {
+        setCategoryApprover(CATEGORY, null);
+        cy.restoreSystemConfig("bEnabledFinance", savedFinance);
+        cy.restoreSystemConfig(SETTING, saved);
+        clearTestExpenses(marker);
+    });
+
+    it("waits for the approver, who sees the facts and the receipt but never the payment details", () => {
+        sendArea().then((created) => {
+            expect(created).to.include({ status: "area_review", statusLabel: "Waiting for Ministry Supplies approval", canCancel: true });
+            read(APPROVER, `${API}/approvals`).its("body.expenses").then((list) => {
+                const row = list.find(({ id }) => id === created.id);
+                expect(row).to.include({ requester: "Lena Black", amount: "41.17", date: "2026-06-18", category: "Ministry Supplies", description: marker });
+                expect(row.receipts).to.have.length(1);
+                expect(JSON.stringify(row)).to.not.include(payTo);
+                expect(row).to.not.have.any.keys("payTo", "personId", "fundId");
+                read(APPROVER, `${API}/${created.id}/receipts/${row.receipts[0].id}`).its("body").should("eq", pdf);
+            });
+            cy.makePrivateFinanceOnlyAPICall("GET", `${FINANCE}?status=finance_review`, null, 200).its("body.expenses")
+                .then((waiting) => expect(waiting.map(({ id }) => id)).to.not.include(created.id));
+
+            decide(APPROVER, created, "approve").its("body").should("include", { id: created.id });
+            read(MEMBER, `${API}/${created.id}`).its("body").then((now) => {
+                expect(now).to.include({ status: "finance_review", version: created.version + 1 });
+                expect(now.history.map(({ label }) => label)).to.include("Request approved, now with Finance");
+            });
+            // It left the approver's view: the list, the decision and the receipt.
+            read(APPROVER, `${API}/approvals`).its("body.expenses").then((list) => expect(list.map(({ id }) => id)).to.not.include(created.id));
+            decide(APPROVER, { id: created.id, version: created.version + 1 }, "decline", 404);
+            read(APPROVER, `${API}/${created.id}/receipts/${created.receipts[0].id}`, 404);
+        });
+    });
+
+    it("needs a reason to send back or decline, and tells the requester", () => {
+        sendArea().then((created) => {
+            decide(APPROVER, created, "return", 400, "").its("body.errors").should("have.all.keys", "reason");
+            decide(APPROVER, created, "bogus", 400);
+            decide(APPROVER, { ...created, version: 99 }, "return", 409);
+            decide(APPROVER, created, "return", 200, "Add the second page");
+            read(MEMBER, `${API}/${created.id}`).its("body").should("include", { status: "returned", reason: "Add the second page" });
+        });
+        sendArea().then((created) => {
+            decide(APPROVER, created, "decline", 200, "Not in the budget");
+            read(MEMBER, `${API}/${created.id}`).its("body").should("include", { status: "declined", reason: "Not in the budget" });
+        });
+    });
+
+    it("keeps everyone else out: members who approve nothing, the requester, and other approvers", () => {
+        sendArea().then((created) => {
+            for (const who of [SPOUSE, OTHER_FAMILY, MEMBER]) {
+                read(who, `${API}/approvals`, 403);
+                decide(who, created, "approve", 403);
+            }
+            read(SPOUSE, `${API}/${created.id}/receipts/${created.receipts[0].id}`, 404);
+            read(APPROVER, `${API}/${created.id}`, 404);
+            cy.makePrivateAdminAPICall("GET", `${API}/approvals`, null, 403);
+            // Another category's approver does not see it.
+            setCategoryApprover(2, SPOUSE);
+            read(SPOUSE, `${API}/approvals`).its("body.expenses").then((list) => expect(list.map(({ id }) => id)).to.not.include(created.id));
+            decide(SPOUSE, created, "approve", 404);
+            setCategoryApprover(2, null);
+            decide(APPROVER, created, "approve");
+        });
+    });
+
+    it("sends an approver's own request, and one in a category without an approver, straight to Finance", () => {
+        sendArea(APPROVER).its("status").should("eq", "finance_review");
+        setCategoryApprover(CATEGORY, null);
+        sendArea().its("status").should("eq", "finance_review");
+        setCategoryApprover(CATEGORY, APPROVER);
+    });
+
+    it("moves waiting requests to a new approver, and the old one gets a 404", () => {
+        sendArea().then((created) => {
+            setCategoryApprover(CATEGORY, SPOUSE);
+            read(SPOUSE, `${API}/approvals`).its("body.expenses").then((list) => expect(list.map(({ id }) => id)).to.include(created.id));
+            read(APPROVER, `${API}/approvals`, [200, 403]).its("body").then((body) => {
+                expect(JSON.stringify(body)).to.not.include(`"id":${created.id},`);
+            });
+            decide(APPROVER, created, "approve", [403, 404]);
+            decide(SPOUSE, created, "approve");
+            setCategoryApprover(CATEGORY, APPROVER);
+        });
+    });
+
+    it("lets Finance decide a waiting request, and the history says who did", () => {
+        sendArea().then((created) => {
+            act(created, "approve", { fundId: 1 }).then((approved) => expect(approved.status).to.eq("approved"));
+            cy.makePrivateFinanceOnlyAPICall("GET", `${FINANCE}/${created.id}`, null, 200).its("body.history").then((history) => {
+                expect(history.find(({ action }) => action === "expense.approve").after).to.include({ inPlaceOfApprover: true });
+            });
+        });
+    });
+
+    it("gives an approver no Finance page", () => {
+        cy.useMemberSession(APPROVER);
+        for (const page of ["/finance/", "/finance/expenses", "/finance/deposits", "/finance/reports"]) {
+            cy.request({ url: page, failOnStatusCode: false, followRedirect: false }).its("status").should("not.eq", 200);
+        }
+        cy.request({ url: "/api/expenses", failOnStatusCode: false, headers: { Accept: "application/json" } }).its("status").should("be.oneOf", [401, 403]);
     });
 });

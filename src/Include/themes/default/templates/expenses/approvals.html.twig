@@ -1,0 +1,70 @@
+{% extends "layout.html.twig" %}
+
+{#
+  To approve — requests waiting for the person responsible for their area.
+  Variables: `requests` (id, version, requester, dateText, amount_formatted, category, description,
+  receipts) and `readOnly` (Login as Person). The payment details are never sent here.
+#}
+
+{% block content %}
+{% include 'expenses/partials/tabs.html.twig' %}
+<section class="portal-card" id="portal-approvals">
+    <h1 class="portal-page-title">{{ gettext('To Approve') }}</h1>
+    <p class="portal-field-error" id="portal-approval-error" role="alert"></p>
+    {% if requests is empty %}
+    <p class="portal-card-text" id="portal-approvals-empty">{{ gettext('Nothing is waiting for your approval.') }}</p>
+    {% else %}
+    <ul class="portal-expense-list">
+        {% for request in requests %}
+        <li class="portal-expense" data-expense-id="{{ request.id }}" data-version="{{ request.version }}" data-decision-url="{{ url('/api/portal/expenses/' ~ request.id ~ '/decision') }}">
+            <div class="portal-expense-line">
+                <strong>{{ request.requester }}</strong>
+                <strong>{{ request.amount_formatted }}</strong>
+            </div>
+            <p class="portal-card-text">{{ gettext('Request #%s')|format(request.id) }} · {{ request.dateText }} · {{ request.category }}</p>
+            <p class="portal-card-text">{{ request.description }}</p>
+            {% for receipt in request.receipts %}
+            {% set receiptUrl = url('/api/portal/expenses/' ~ request.id ~ '/receipts/' ~ receipt.id) %}
+            <a href="{{ receiptUrl }}" target="_blank" rel="noopener">
+                {% if receipt.type != 'application/pdf' %}
+                <img class="portal-expense-receipt" src="{{ receiptUrl }}" alt="" loading="lazy">
+                {% endif %}
+                <span>{{ receipt.name }}</span>
+            </a>
+            {% endfor %}
+            {% if not readOnly %}
+            <div class="portal-action-row">
+                <button type="button" class="portal-button" data-decision="approve">{{ gettext('Approve') }}</button>
+                <button type="button" class="portal-button portal-button-quiet" data-decision="return">{{ gettext('Send Back') }}</button>
+                <button type="button" class="portal-button portal-button-quiet portal-button-danger" data-decision="decline">{{ gettext('Decline') }}</button>
+            </div>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</section>
+
+{% if requests is not empty and not readOnly %}
+<dialog class="portal-dialog" id="portal-decision-dialog" aria-labelledby="portal-decision-title">
+    <form id="portal-decision-form" method="post" action="">
+        {{ csrf_field() }}
+        <h2 class="portal-card-title" id="portal-decision-title"></h2>
+        <div class="portal-field">
+            <label class="portal-field-label" for="portal-decision-reason">{{ gettext('Reason') }}</label>
+            <textarea class="portal-input" id="portal-decision-reason" name="reason" rows="3" maxlength="255" required aria-describedby="portal-decision-error"></textarea>
+            <p class="portal-card-text">{{ gettext('The person who asked reads this.') }}</p>
+        </div>
+        <p class="portal-field-error" id="portal-decision-error" role="alert"></p>
+        <div class="portal-form-actions">
+            <button type="submit" class="portal-button" id="portal-decision-submit"></button>
+            <button type="button" class="portal-button portal-button-quiet" id="portal-decision-close">{{ gettext('Close') }}</button>
+        </div>
+    </form>
+</dialog>
+{% endif %}
+{% endblock %}
+
+{% block scripts_extra %}
+<script src="{{ asset('/skin/v2/portal-expenses.min.js') }}"></script>
+{% endblock %}

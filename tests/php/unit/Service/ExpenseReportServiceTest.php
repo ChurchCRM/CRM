@@ -36,7 +36,7 @@ $container->setDefaultDatasource('default');
 $container->initDatabaseMaps(['default' => [DonationFundTableMap::class, ExpenseCategoryTableMap::class, ExpenseTableMap::class, PledgeTableMap::class]]);
 $db = Propel::getConnection('default');
 $db->exec('CREATE TABLE donationfund_fun (fun_ID INTEGER PRIMARY KEY, fun_Active TEXT, fun_Name TEXT, fun_Description TEXT, fun_Order INTEGER, fun_Category TEXT, import_batch_id INTEGER)');
-$db->exec('CREATE TABLE expense_category_ecat (ecat_ID INTEGER PRIMARY KEY, ecat_Name TEXT, ecat_Active INTEGER, ecat_Order INTEGER, ecat_fun_ID INTEGER)');
+$db->exec('CREATE TABLE expense_category_ecat (ecat_ID INTEGER PRIMARY KEY, ecat_Name TEXT, ecat_Active INTEGER, ecat_Order INTEGER, ecat_fun_ID INTEGER, ecat_Approver_per_ID INTEGER)');
 $db->exec('CREATE TABLE expense_exp (exp_ID INTEGER PRIMARY KEY, exp_Status TEXT, exp_Date TEXT, exp_ecat_ID INTEGER, exp_fun_ID INTEGER, exp_Amount NUMERIC)');
 $db->exec('CREATE TABLE pledge_plg (plg_plgID INTEGER PRIMARY KEY, plg_date TEXT, plg_fundID INTEGER, plg_amount NUMERIC, plg_PledgeOrPayment TEXT, plg_method TEXT, plg_Problem INTEGER, plg_GroupKey TEXT)');
 $db->exec("INSERT INTO donationfund_fun (fun_ID, fun_Name, fun_Order) VALUES (1, 'General', 1), (2, 'Building', 2), (3, 'Idle', 3)");
