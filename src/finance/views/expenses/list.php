@@ -9,6 +9,7 @@ use ChurchCRM\Utils\InputUtils;
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
 $badges = [
+    'area_review' => 'bg-azure-lt text-azure',
     'finance_review' => 'bg-yellow-lt text-yellow',
     'returned' => 'bg-orange-lt text-orange',
     'approved' => 'bg-blue-lt text-blue',

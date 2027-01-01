@@ -67,7 +67,9 @@ final readonly class PortalExpenseService
             'id' => $expense->getId(),
             'version' => $expense->getVersion(),
             'status' => $status->value,
-            'statusLabel' => $status->memberLabel(),
+            'statusLabel' => $status === ExpenseStatus::AreaReview
+                ? sprintf(gettext('Waiting for %s approval'), $expense->getExpenseCategory()->getName())
+                : $status->memberLabel(),
             'reason' => $reasons[$expense->getId()] ?? null,
             'date' => $expense->getDate('Y-m-d'),
             'amount' => $expense->getAmount(),
@@ -101,7 +103,11 @@ final readonly class PortalExpenseService
 
         return array_values(array_map(static fn (array $entry): array => [
             'date' => $entry['date'],
-            'label' => $labels[$entry['action']],
+            'label' => match (true) {
+                $entry['action'] === 'expense.submit' && ($entry['after']['status'] ?? '') === ExpenseStatus::AreaReview->value => gettext('Request sent for approval'),
+                $entry['action'] === 'expense.approve' && ($entry['after']['area'] ?? false) === true => gettext('Request approved, now with Finance'),
+                default => $labels[$entry['action']],
+            },
             'reason' => $entry['after']['reason'] ?? null,
         ], array_reverse($steps)));
     }

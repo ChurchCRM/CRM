@@ -5,6 +5,10 @@ use ChurchCRM\model\ChurchCRM\ExpenseCategory;
 use ChurchCRM\Portal\Auth\LoginAsPerson;
 use ChurchCRM\Portal\Permissions\CorePortalCapabilities;
 use ChurchCRM\Portal\Permissions\RequirePortalCapability;
+use ChurchCRM\Portal\Auth\PortalContext;
+use ChurchCRM\Portal\Auth\PortalPrincipal;
+use ChurchCRM\Portal\Permissions\PortalAuthorizationService;
+use ChurchCRM\Portal\PortalExpenseApprovalService;
 use ChurchCRM\Portal\PortalExpenseService;
 use ChurchCRM\Portal\PortalNav;
 use ChurchCRM\Portal\PortalSelfService;
@@ -26,6 +30,12 @@ $portalExpenseText = static fn (array $expense): array => $expense + [
     'dateText' => DateTimeUtils::formatDate($expense['date']),
     'paidDateText' => $expense['paidDate'] === null ? null : DateTimeUtils::formatDate($expense['paidDate']),
 ];
+
+$canApprove = static function (): bool {
+    $principal = PortalContext::principal();
+
+    return $principal instanceof PortalPrincipal && (new PortalAuthorizationService())->scopesFor($principal, CorePortalCapabilities::EXPENSES_APPROVE) !== [];
+};
 
 $portalExpense = static function (Request $request, int $id): array {
     try {
@@ -53,11 +63,13 @@ $portalExpenseForm = static function (Response $response, array $expense, string
     ], PortalNav::EXPENSES);
 };
 
-$group->group('/expenses', function (RouteCollectorProxy $group) use ($portalExpense, $portalExpenseForm, $portalExpenseText): void {
+$group->group('/expenses', function (RouteCollectorProxy $group) use ($portalExpense, $portalExpenseForm, $portalExpenseText, $canApprove): void {
     $group->get('', static fn (Request $request, Response $response): Response => PortalTwig::render($response, 'expenses/index.html.twig', [
         'pageTitle' => gettext('My Expenses'),
         'expenses' => array_map($portalExpenseText, (new PortalExpenseService($request->getAttribute(PortalSelfService::ACTOR_ATTRIBUTE)))->cards()),
         'readOnly' => LoginAsPerson::isActive(),
+        'canApprove' => $canApprove(),
+        'activeTab' => 'mine',
     ], PortalNav::EXPENSES));
 
     $group->get('/new', static function (Request $request, Response $response) use ($portalExpenseForm): Response {
@@ -93,3 +105,18 @@ $group->group('/expenses', function (RouteCollectorProxy $group) use ($portalExp
         return $portalExpenseForm($response, $expense, gettext('Change Request'));
     });
 })->add(RequirePortalCapability::any(CorePortalCapabilities::EXPENSES_SUBMIT));
+
+// To approve: the requests waiting for the person responsible for their area. The decision goes
+// through /api/portal/expenses/{id}/decision.
+$group->group('/expenses/approvals', function (RouteCollectorProxy $group): void {
+    $group->get('', static fn (Request $request, Response $response): Response => PortalTwig::render($response, 'expenses/approvals.html.twig', [
+        'pageTitle' => gettext('To Approve'),
+        'requests' => array_map(
+            static fn (array $expense): array => $expense + ['dateText' => DateTimeUtils::formatDate($expense['date'])],
+            (new PortalExpenseApprovalService($request->getAttribute(PortalSelfService::ACTOR_ATTRIBUTE)))->cards()
+        ),
+        'readOnly' => LoginAsPerson::isActive(),
+        'canApprove' => true,
+        'activeTab' => 'approve',
+    ], PortalNav::EXPENSES));
+})->add(RequirePortalCapability::any(CorePortalCapabilities::EXPENSES_APPROVE));

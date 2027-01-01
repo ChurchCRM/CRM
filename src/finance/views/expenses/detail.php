@@ -120,7 +120,13 @@ $receiptSlots = ExpenseReceiptService::MAX_FILES - count($receipts);
                 </dl>
             </div>
 
-            <?php if (!$mayDecide && $status === ExpenseStatus::FinanceReview): ?>
+            <?php if ($status === ExpenseStatus::AreaReview): ?>
+                <div class="alert alert-info" role="status" id="expense-area-review">
+                    <?= InputUtils::escapeHTML(sprintf(gettext('Waiting for %s approval. Finance may decide it when the approver is away.'), $expense->getExpenseCategory()->getName())) ?>
+                </div>
+            <?php endif; ?>
+
+            <?php if (!$mayDecide && in_array($status, [ExpenseStatus::AreaReview, ExpenseStatus::FinanceReview], true)): ?>
                 <div class="alert alert-info" role="status" id="expense-own-request"><?= gettext('This is your own request. Someone else in Finance must decide it.') ?></div>
             <?php endif; ?>
 
@@ -242,6 +248,12 @@ $receiptSlots = ExpenseReceiptService::MAX_FILES - count($receipts);
                     <li class="list-group-item text-break">
                         <div class="fw-semibold"><?= InputUtils::escapeHTML($actions[$entry['action']] ?? $entry['action']) ?></div>
                         <div class="text-secondary"><?= InputUtils::escapeHTML($entry['actor']['name']) ?> · <?= InputUtils::escapeHTML(DateTimeUtils::formatDate($entry['date'], true)) ?></div>
+                        <?php if ($entry['after']['area'] ?? false): ?>
+                            <p class="mb-0 mt-2"><?= gettext('Decided by the area approver') ?></p>
+                        <?php endif; ?>
+                        <?php if ($entry['after']['inPlaceOfApprover'] ?? false): ?>
+                            <p class="mb-0 mt-2"><?= gettext('Decided by Finance in place of the area approver') ?></p>
+                        <?php endif; ?>
                         <?php if ($entry['after']['selfApproved'] ?? false): ?>
                             <p class="mb-0 mt-2"><?= gettext('Approved their own request') ?></p>
                         <?php endif; ?>

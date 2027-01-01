@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
 
@@ -31,6 +32,9 @@ $categoryUrl = $expenseUrl . '/categories';
                         <?php endif; ?>
                         <?php if ($category->getDonationFund() !== null): ?>
                             <span class="text-secondary ms-2"><?= InputUtils::escapeHTML($category->getDonationFund()->getName()) ?></span>
+                        <?php endif; ?>
+                        <?php if ($category->getApproverId() !== null && ($approver = PersonQuery::create()->findPk($category->getApproverId())) !== null): ?>
+                            <span class="text-secondary ms-2" data-category-approver><?= InputUtils::escapeHTML(sprintf(gettext('Approver: %s'), $approver->getFullName())) ?></span>
                         <?php endif; ?>
                     </summary>
                     <?php require __DIR__ . '/category-form.php'; ?>
