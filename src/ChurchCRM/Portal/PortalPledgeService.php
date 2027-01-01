@@ -67,7 +67,7 @@ final readonly class PortalPledgeService
     {
         $current = FiscalYearUtils::getCurrentFiscalYearId();
 
-        return array_map(static fn (int $fyId): array => self::fiscalYear($fyId), [$current, $current + 1]);
+        return array_map(self::fiscalYear(...), [$current, $current + 1]);
     }
 
     /**

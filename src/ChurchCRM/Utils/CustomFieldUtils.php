@@ -77,7 +77,8 @@ class CustomFieldUtils
             case 1:
                 if ($data === 'true') {
                     return gettext('Yes');
-                } elseif ($data === 'false') {
+                }
+                if ($data === 'false') {
                     return gettext('No');
                 }
                 return '';

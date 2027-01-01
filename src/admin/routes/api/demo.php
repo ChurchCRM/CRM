@@ -44,7 +44,7 @@ $app->group('/api/demo', function (RouteCollectorProxy $group): void {
         $logger = LoggerUtils::getAppLogger();
 
         $body = $request->getParsedBody();
-        $force = isset($body['force']) ? (bool)$body['force'] : false;
+        $force = isset($body['force']) && (bool)$body['force'];
         $profile = ($body['profile'] ?? '') === DemoCanadaService::PROFILE ? DemoCanadaService::PROFILE : '';
 
         // Retrying a failed giving import re-runs the idempotent demo import on the loaded demo.

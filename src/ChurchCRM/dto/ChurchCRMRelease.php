@@ -48,12 +48,12 @@ class ChurchCRMRelease implements \Stringable
         return $this->hasVersion;
     }
 
-    public function equals(ChurchCRMRelease $b): bool
+    public function equals(self $b): bool
     {
         return $this->MAJOR === $b->MAJOR && $this->MINOR === $b->MINOR && $this->PATCH === $b->PATCH;
     }
 
-    public function compareTo(ChurchCRMRelease $b): int
+    public function compareTo(self $b): int
     {
         // Use version_compare() for proper semantic versioning support
         // Handles formats like X.Y.Z, X.Y.Z-alpha, X.Y.Z-rc1, etc.
