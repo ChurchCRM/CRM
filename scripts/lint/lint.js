@@ -36,6 +36,7 @@ const checks = {
     'tabler icons': script('lint/validate-no-tabler-icons.js'),
     'namespace case': script('lint/validate-namespace-case.js'),
     'use-statement case': script('lint/validate-use-statement-case.js'),
+    'inline class refs': script('lint/validate-inline-class-refs.js'),
     'orm base classes': script('lint/validate-orm-base-classes.js'),
     'font awesome icons': script('lint/validate-fa-icons-exist.js'),
     'native dialogs': script('lint/validate-native-dialogs.js'),

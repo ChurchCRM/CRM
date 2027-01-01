@@ -14,6 +14,7 @@ use ChurchCRM\model\ChurchCRM\VolunteerSchedule;
 use ChurchCRM\model\ChurchCRM\VolunteerScheduleQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerSwap;
 use ChurchCRM\model\ChurchCRM\VolunteerTeamQuery;
+use ChurchCRM\Slim\Middleware\ReadOnlySessionMiddleware;
 use ChurchCRM\Volunteer\Service\VolunteerAssignmentService;
 use ChurchCRM\Volunteer\Service\VolunteerAuthorizationService;
 use ChurchCRM\Volunteer\Service\VolunteerScheduleService;
@@ -47,7 +48,7 @@ use Slim\Routing\RouteCollectorProxy;
  * to be trusted.
  */
 $app->group('/ministries', function (RouteCollectorProxy $group): void {
-    $group->get('/dashboard', 'getVolunteerDashboard')->add(\ChurchCRM\Slim\Middleware\ReadOnlySessionMiddleware::class);
+    $group->get('/dashboard', 'getVolunteerDashboard')->add(ReadOnlySessionMiddleware::class);
 })->add(VolunteerCoordinatorRoleAuthMiddleware::class);
 
 /** Default window, per §3.3.2's `?days=28`. */

@@ -11,8 +11,10 @@ use ChurchCRM\model\ChurchCRM\Event;
 use ChurchCRM\model\ChurchCRM\EventAudience;
 use ChurchCRM\model\ChurchCRM\EventAudienceQuery;
 use ChurchCRM\model\ChurchCRM\EventAttendQuery;
+use ChurchCRM\model\ChurchCRM\EventCountNameQuery;
 use ChurchCRM\model\ChurchCRM\EventCounts;
 use ChurchCRM\model\ChurchCRM\EventCountsQuery;
+use ChurchCRM\model\ChurchCRM\EventType;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\Map\ListOptionTableMap;
 use ChurchCRM\model\ChurchCRM\Person;
@@ -234,6 +236,11 @@ function getEvent(Request $request, Response $response, $args): Response
         $data['MinistryName'] = $ministry?->getName();
     }
 
+    if (AuthenticationManager::getCurrentUser()->isFinanceEnabled()) {
+        $offeringRaw = EventQuery::create()->filterById($eventId)->select('OfferingAmount')->findOne();
+        $data['OfferingAmount'] = $offeringRaw === null ? null : number_format((float) $offeringRaw, 2, '.', '');
+    }
+
     $counts = [];
     foreach (EventCountsQuery::create()->filterByEvtcntEventid($eventId)->orderByEvtcntCountid()->find() as $ec) {
         $counts[] = [
@@ -247,7 +254,7 @@ function getEvent(Request $request, Response $response, $args): Response
     // none saved yet, so the editor can show empty inputs for each
     // category rather than an empty section.
     if ($counts === [] && $Event->getType()) {
-        foreach (\ChurchCRM\model\ChurchCRM\EventCountNameQuery::create()
+        foreach (EventCountNameQuery::create()
             ->filterByTypeId((int) $Event->getType())
             ->orderById()
             ->find() as $cn) {
@@ -331,7 +338,7 @@ function eventWriteAllowed(User $user, ?int $eventMinistryId): bool
  * @param array<string, mixed> $input
  * @param list<int>            $currentGroupIds
  */
-function isSundaySchoolEventPayload(array $input, ?\ChurchCRM\model\ChurchCRM\EventType $type, array $currentGroupIds = []): bool
+function isSundaySchoolEventPayload(array $input, ?EventType $type, array $currentGroupIds = []): bool
 {
     $groupIds = array_key_exists('LinkedGroupId', $input)
         ? ((int) $input['LinkedGroupId'] > 0 ? [(int) $input['LinkedGroupId']] : [])
@@ -622,7 +629,7 @@ function applyEventExtendedFields(Event $event, array $input): void
         // land raw HTML/script in a field that later shows in the UI.
         $typeId = (int) $event->getType();
         $allowedNames = [];
-        foreach (\ChurchCRM\model\ChurchCRM\EventCountNameQuery::create()
+        foreach (EventCountNameQuery::create()
             ->filterByTypeId($typeId)
             ->find() as $cn) {
             $allowedNames[(int) $cn->getId()] = (string) $cn->getName();
@@ -837,8 +844,15 @@ function newEvent(Request $request, Response $response, array $args): Response
     }
 
     $eventService = new EventService();
+    $hasOfferingAmount = array_key_exists('OfferingAmount', $input);
+    if ($hasOfferingAmount && !AuthenticationManager::getCurrentUser()->isFinanceEnabled()) {
+        return SlimUtils::renderErrorJSON($response, gettext('Finance permission required to record offering amounts'), [], 403);
+    }
     try {
         $place = $eventService->placeFields($input);
+        $offeringAmount = $hasOfferingAmount
+            ? EventService::normalizeOfferingAmount($input['OfferingAmount'])
+            : null;
     } catch (\InvalidArgumentException $e) {
         return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400);
     }
@@ -852,6 +866,7 @@ function newEvent(Request $request, Response $response, array $args): Response
         'end' => str_replace('T', ' ', $input['End']),
         'inactive' => array_key_exists('InActive', $input) ? (int) $input['InActive'] : null,
         'ministryId' => $ministryId,
+        'offeringAmount' => $offeringAmount,
         'place' => $place,
         'calendars' => $calendars,
     ]);
@@ -1041,8 +1056,16 @@ function updateEvent(Request $request, Response $response, array $args): Respons
         }
     }
     $eventService = new EventService();
+    $hasOfferingAmount = array_key_exists('OfferingAmount', $input);
+    if ($hasOfferingAmount && !AuthenticationManager::getCurrentUser()->isFinanceEnabled()) {
+        return SlimUtils::renderErrorJSON($response, gettext('Finance permission required to record offering amounts'), [], 403);
+    }
+    $offeringAmount = null;
     try {
         $place = $eventService->placeFields($input, $Event);
+        if ($hasOfferingAmount) {
+            $offeringAmount = EventService::normalizeOfferingAmount($input['OfferingAmount']);
+        }
     } catch (\InvalidArgumentException $e) {
         return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400);
     }
@@ -1099,6 +1122,12 @@ function updateEvent(Request $request, Response $response, array $args): Respons
     }
 
     $Event->save();
+
+    if ($hasOfferingAmount) {
+        EventQuery::create()
+            ->filterById($Event->getId())
+            ->update(['OfferingAmount' => $offeringAmount]);
+    }
 
     applyEventExtendedFields($Event, $input);
 

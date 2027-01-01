@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\Service\CommunityFeedbackService;
+use ChurchCRM\Slim\Middleware\ReadOnlySessionMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -24,4 +25,4 @@ use Psr\Http\Message\ServerRequestInterface as Request;
  */
 $app->get('/community-feedback', function (Request $request, Response $response): Response {
     return SlimUtils::renderJSON($response, CommunityFeedbackService::getPayload());
-})->add(\ChurchCRM\Slim\Middleware\ReadOnlySessionMiddleware::class);
+})->add(ReadOnlySessionMiddleware::class);
