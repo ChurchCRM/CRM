@@ -73,12 +73,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
     <!-- Time Form -->
     <?php
-      // Convert "9:00 AM" → "09:00" for the native time input
-      $start24h = '09:00';
-      $dtParse = \DateTime::createFromFormat('g:i A', $startTimeDisplay);
-      if ($dtParse) {
-          $start24h = $dtParse->format('H:i');
-      }
+      $start24h = $startTime24h;
     ?>
     <form method="POST" action="<?= $sRootPath ?>/event/types/<?= (int) $eventType->getId() ?>" name="EventTypeEditForm">
       <input type="hidden" name="Action" value="TIME">

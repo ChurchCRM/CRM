@@ -8,6 +8,7 @@ import { copyText } from "./common/copy-to-clipboard";
 import { applyFcLocale } from "./common/fc-locale";
 import { calendarPrintSettings, strictMonthOptions } from "./common/fc-strict-month";
 import { calendarView, resolveFcTheme } from "./common/fc-theme";
+import { formatPhpDate } from "./date-format-preview";
 import { appLocale } from "./utils/app-locale";
 import { escapeHtml } from "./utils/escape-html";
 
@@ -72,17 +73,24 @@ window.moveEventModal = {
   // The church's sDateTimeFormat decides between a 12 and 24 hour clock
   // (it arrives in moment syntax, where "H" is the 24 hour token).
   formatChurchDate: (date, dateString, allDay) => {
-    if (allDay && dateString) return new Date(dateString).toLocaleDateString(appLocale(), { timeZone: "UTC" });
+    const configs = window.CRM.systemConfigs || {};
+    if (allDay && dateString) {
+      const [y, mo, d] = dateString.slice(0, 10).split("-").map(Number);
+      return formatPhpDate(configs.sDateFormatLongPhp || "Y-m-d", new Date(y, mo - 1, d), appLocale());
+    }
     if (!(date instanceof Date)) return dateString;
-    return new Intl.DateTimeFormat(appLocale(), {
+    const parts = new Intl.DateTimeFormat("en-CA", {
       timeZone: window.CRM.calendarJSArgs.sTimeZone || undefined,
       year: "numeric",
-      month: "numeric",
-      day: "numeric",
-      hour: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
       minute: "2-digit",
-      hourCycle: window.CRM.systemConfigs?.sDateTimeFormat?.includes("H") ? "h23" : "h12",
-    }).format(date);
+      hourCycle: "h23",
+    }).formatToParts(date);
+    const get = (type) => Number(parts.find((p) => p.type === type)?.value || 0);
+    const wall = new Date(get("year"), get("month") - 1, get("day"), get("hour") % 24, get("minute"));
+    return formatPhpDate(configs.sDateTimeFormatPhp || "Y-m-d H:i", wall, appLocale());
   },
   handleEventDrop: (info) => {
     const event = info.event;

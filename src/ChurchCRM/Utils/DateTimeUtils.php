@@ -340,6 +340,26 @@ class DateTimeUtils
         return $date->format($translated);
     }
 
+    /** The clock part of sDateTimeFormat: 24 hour (H:i) when it uses H or G, otherwise 12 hour (g:i A). */
+    public static function displayTimeFormat(): string
+    {
+        $dateTimeFormat = preg_replace('/\\\\./s', '', (string) SystemConfig::getValue('sDateTimeFormat'));
+
+        return $dateTimeFormat !== null && preg_match('/[HG]/', $dateTimeFormat) === 1 ? 'H:i' : 'g:i A';
+    }
+
+    /** A date for display in the configured sDateFormatLong pattern (church timezone values stay as given). */
+    public static function formatDisplayDate(?\DateTimeInterface $date): string
+    {
+        return $date === null ? '' : self::formatWithMonthNames($date, (string) SystemConfig::getValue('sDateFormatLong'));
+    }
+
+    /** A time of day for display in the configured clock style. */
+    public static function formatDisplayTime(?\DateTimeInterface $date): string
+    {
+        return $date === null ? '' : $date->format(self::displayTimeFormat());
+    }
+
     /**
      * Formats a MySQL DateTime or DateTime object for display using the system date format.
      * Migrated from FormatDate() in Functions.php.
@@ -371,10 +391,7 @@ class DateTimeUtils
         $dateFormat = str_replace("F", $monthName, $dateFormat);
 
         if ($bWithTime) {
-            $dateTimeFormat = preg_replace('/\\\\./s', '', (string) SystemConfig::getValue('sDateTimeFormat'));
-            $timeFormat = $dateTimeFormat !== null && preg_match('/[HG]/', $dateTimeFormat) === 1 ? ' H:i' : ' g:i A';
-
-            return $dateObj->format($dateFormat . $timeFormat);
+            return $dateObj->format($dateFormat . ' ' . self::displayTimeFormat());
         }
 
         return $dateObj->format($dateFormat);

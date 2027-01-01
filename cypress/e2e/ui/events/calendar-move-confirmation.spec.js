@@ -22,20 +22,20 @@ describe("Calendar move and resize confirmation", () => {
         {
             action: "move",
             handler: "handleEventDrop",
-            format: "MM/DD/YYYY h:mm a",
-            expected: [/6\/11\/2030, 10:00\sPM/, /6\/12\/2030, 10:00\sPM/],
+            format: "m/d/Y g:i a",
+            expected: [/06\/11\/2030 10:00 pm/, /06\/12\/2030 10:00 pm/],
         },
         {
             action: "resize",
             handler: "handleEventResize",
-            format: "MM/DD/YYYY h:mm a",
-            expected: [/6\/11\/2030, 11:00\sPM/, /6\/12\/2030, 11:00\sPM/],
+            format: "m/d/Y g:i a",
+            expected: [/06\/11\/2030 11:00 pm/, /06\/12\/2030 11:00 pm/],
         },
         {
             action: "move on a 24 hour clock",
             handler: "handleEventDrop",
-            format: "DD/MM/YYYY HH:mm",
-            expected: [/6\/11\/2030, 22:00/, /6\/12\/2030, 22:00/],
+            format: "d/m/Y H:i",
+            expected: [/11\/06\/2030 22:00/, /12\/06\/2030 22:00/],
         },
     ]) {
         it(`shows church time when confirming a ${action}`, () => {
@@ -44,7 +44,7 @@ describe("Calendar move and resize confirmation", () => {
 
             cy.window().then((win) => {
                 const calendar = win.CRM.fullcalendar;
-                win.CRM.systemConfigs.sDateTimeFormat = format;
+                win.CRM.systemConfigs.sDateTimeFormatPhp = format;
                 win.moveEventModal[handler]({
                     oldEvent: addEvent(calendar, "2030-06-11T22:00:00", "2030-06-11T23:00:00"),
                     event: addEvent(calendar, "2030-06-12T22:00:00", "2030-06-12T23:00:00"),
