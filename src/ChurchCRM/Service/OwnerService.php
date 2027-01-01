@@ -12,7 +12,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Emails\users\OwnerChangedEmail;
 use ChurchCRM\Emails\users\OwnerSecurityEmail;
 use ChurchCRM\Emails\users\OwnerStatusEmail;
-use ChurchCRM\model\ChurchCRM\ConfigQuery;
+use ChurchCRM\model\ChurchCRM\Map\ConfigTableMap;
 use ChurchCRM\model\ChurchCRM\Map\UserConfigTableMap;
 use ChurchCRM\model\ChurchCRM\Map\UserTableMap;
 use ChurchCRM\model\ChurchCRM\RoleAudit;
@@ -191,7 +191,7 @@ final class OwnerService
             }
         } catch (Throwable $e) {
             try {
-                ConfigQuery::clearInstancePool();
+                ConfigTableMap::clearInstancePool();
                 SystemConfig::reloadCommitted('sAuthorizationMode');
             } catch (Throwable $reloadFailure) {
                 LoggerUtils::getAppLogger()->error('The authorization mode could not be reloaded after a failed claim', ['exception' => $reloadFailure]);

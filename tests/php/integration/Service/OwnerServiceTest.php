@@ -17,6 +17,8 @@ use ChurchCRM\Service\UserService;
 use ChurchCRM\Utils\SQLUtils;
 use ChurchCRM\Utils\VersionUtils;
 use Propel\Runtime\Connection\ConnectionManagerSingle;
+use Propel\Runtime\Connection\ConnectionWrapper;
+use Propel\Runtime\Connection\PdoConnection;
 use Propel\Runtime\Propel;
 use Tester\Assert;
 
@@ -168,16 +170,34 @@ try {
     Assert::same(['1'], array_map('strval', $db->query("SELECT COUNT(*) FROM user_role_uro JOIN role_rol ON rol_ID = uro_rol_ID WHERE uro_usr_ID = 2 AND rol_Key = 'administrator'")->fetchAll(PDO::FETCH_COLUMN)));
     Assert::same(['owner.changed'], $db->query("SELECT rau_Action FROM role_audit_rau WHERE rau_ID > $lastAudit")->fetchAll(PDO::FETCH_COLUMN));
 
-    // A mode save that rolls back leaves the request on the committed mode, so a legacy administrator keeps access.
+    // A claim that fails after the mode save leaves the sign-in on the committed mode, so a legacy administrator keeps access.
+    $db->exec('DELETE FROM user_usr WHERE usr_per_ID <> 1');
+    $db->exec('UPDATE user_usr SET usr_IsOwner = 0, usr_Admin = 1');
     SystemConfig::setValue('sAuthorizationMode', 'both');
-    $rolledBack = Propel::getWriteConnection('default');
-    $rolledBack->beginTransaction();
-    SystemConfig::setValue('sAuthorizationMode', 'roles-only');
-    Assert::same('roles-only', SystemConfig::getValue('sAuthorizationMode'));
-    $rolledBack->rollBack();
-    SystemConfig::reloadCommitted('sAuthorizationMode');
-    Assert::same('both', SystemConfig::getValue('sAuthorizationMode'), 'the in-memory mode follows the rolled-back value');
-    Assert::true((new AuthorizationService())->legacyFallbackEnabled(), 'legacy access is kept');
+    $lastAudit = (int) $db->query('SELECT MAX(rau_ID) FROM role_audit_rau')->fetchColumn();
+    $failing = new class (new PdoConnection($dsn . ';dbname=' . $schema, $dbUser, $dbPassword)) extends ConnectionWrapper {
+        public ?string $modeAtCommit = null;
+
+        public function commit(): bool
+        {
+            if ($this->nestedTransactionCount === 1) {
+                $this->modeAtCommit = SystemConfig::getValue('sAuthorizationMode');
+                throw new RuntimeException('commit failed');
+            }
+
+            return parent::commit();
+        }
+    };
+    $failing->setName('default');
+    $manager->setConnection($failing);
+    Propel::enableInstancePooling();
+    $login = $user(1);
+    $service->claimForOnlyLogin($login);
+    Assert::same('roles-only', $failing->modeAtCommit, 'the claim failed after the mode save');
+    Assert::same('both', SystemConfig::getValue('sAuthorizationMode'));
+    Assert::true($login->isAdmin(), 'legacy access is kept');
+    Assert::same([], $owners());
+    Assert::same($lastAudit, (int) $db->query('SELECT MAX(rau_ID) FROM role_audit_rau')->fetchColumn());
 } finally {
     Propel::getServiceContainer()->closeConnections();
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");
