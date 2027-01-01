@@ -94,7 +94,7 @@ Mobile and cloud app sessions have no PHP, Node, Docker, database, or browser st
 
 ## Mandatory Pre-Push Biome Check
 
-`.githooks/pre-push` runs `npm run lint`. `package.json` `prepare` sets `core.hooksPath=.githooks`. No-op when `$CI` or `$GITHUB_ACTIONS` is set.
+`.githooks/pre-push` runs `npm run lint`, except for a push whose changes are only docs and skill files: it runs `scripts/dev/docs-check.sh` instead (see `lint-gate.md`, "Docs and skill-only pushes"). `package.json` `prepare` sets `core.hooksPath=.githooks`. No-op when `$CI` or `$GITHUB_ACTIONS` is set.
 
 Agents run `npm run lint` themselves before pushing. With Node on the host it runs there; with only Docker, `bash scripts/dev/setup-dev.sh --docker` once, and the hooks run lint in the dev container. With neither, name lint as not run in the PR body and let the `code-quality.yml` CI job be that push's lint run. Never `git push --no-verify` unless the maintainer authorizes a hotfix and the PR names the bypass.
 

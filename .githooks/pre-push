@@ -41,6 +41,17 @@ case "${2:-}" in
         ;;
 esac
 
+# A push that changes only docs and skill files gets the quick check; CI runs the full suite (lint-gate.md).
+base=$(git merge-base HEAD origin/master 2>/dev/null || true)
+if [ -n "$base" ] && ! git diff --name-only "$base" HEAD | grep -qvE '^(docs/|\.agents/|\.claude/commands/)|\.md$'; then
+    echo "→ pre-push: docs and skill files only; running the docs check (CI runs the full lint)."
+    if ! bash scripts/dev/docs-check.sh "$base"; then
+        echo "✘ pre-push: docs check failed."
+        exit 1
+    fi
+    exit 0
+fi
+
 source "$(dirname "$0")/lint-runner.sh"
 if [ "${#LINT[@]}" -eq 0 ]; then
     echo "→ pre-push: this host has no npm and no dev container mounts this checkout, so lint cannot run."

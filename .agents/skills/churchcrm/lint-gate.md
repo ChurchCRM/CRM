@@ -11,9 +11,15 @@ intent: The one lint suite CI runs, what it guards, and the couplings that make 
 npm run lint
 ```
 
-That is the whole gate. It is the exact command the build job's **Lint and fast regression tests** step runs in `.github/workflows/build-test-package.yml`, and the pre-commit hook (`.githooks/pre-commit`, enabled by `npm install` via the `prepare` script) invokes the same command on every commit and blocks a red one. The pre-push hook runs it again as a backstop.
+That is the whole gate. It is the exact command the build job's **Lint and fast regression tests** step runs in `.github/workflows/build-test-package.yml`, and the pre-commit hook (`.githooks/pre-commit`, enabled by `npm install` via the `prepare` script) invokes the same command on every commit and blocks a red one. The pre-push hook runs it again as a backstop, except for docs-only pushes (below).
 
-One definition, invoked from every place: a local green is a CI lint green by construction. Never run a hand-picked subset of the checks and call it the gate — a subset drifts from CI, and what it misses returns as a red CI run on the PR. Before any push, run the full suite yourself and state the result in the PR body; a red suite is fixed before the push, never pushed for CI to discover.
+One definition, invoked from every place: a local green is a CI lint green by construction. Never run a hand-picked subset of the checks and call it the gate, except the docs-only check below. A subset drifts from CI, and what it misses returns as a red CI run on the PR. Before any push, run the full suite yourself and state the result in the PR body; a red suite is fixed before the push, never pushed for CI to discover.
+
+## Docs and skill-only pushes
+
+A push whose changes are only docs and skill files runs a quick validity check at pre-push instead of the full suite. The files are everything under `docs/`, `.agents/`, `.claude/commands/`, and any `*.md` file. Any other file in the push runs the full suite.
+
+The check is `bash scripts/dev/docs-check.sh <base>`: no whitespace errors (`git diff --check`), and balanced code fences in each changed markdown file. It needs no Node or PHP. CI still runs the full suite on the PR, so the full gate always runs before merge.
 
 The suite needs its toolchain once: `npm ci`, `npm run build:php`, `npm run test:php:install`. A host with Docker but no Node gets it with `bash scripts/dev/setup-dev.sh --docker`; the hooks then run the gate in that dev container. Only a session with neither Node nor Docker skips the hook, and that is not a red suite (see `git-workflow.md`).
 
