@@ -13,6 +13,7 @@ use ChurchCRM\Service\GivingAttributionService;
 use ChurchCRM\Service\PledgeProgressService;
 use ChurchCRM\Service\PledgeWriter;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
+use ChurchCRM\Slim\Middleware\InputSanitizationMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\FinanceRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\CurrencyFormatter;
@@ -79,7 +80,7 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
      *     tags={"Finance"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Response(response=200, description="Array of payment records",
-     *         @OA\JsonContent(@OA\Property(property="payments", type="array", @OA\Items(type="object")))
+     *         @OA\JsonContent(@OA\Property(property="payments", type="array", @OA\Items(ref="#/components/schemas/Payment")))
      *     ),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Finance role required")
@@ -427,7 +428,7 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
             $data = $financialService->getPledgesByGroupKey($groupKey);
 
             return SlimUtils::renderJSON($response, $data);
-        } catch (\InvalidArgumentException $e) {
+        } catch (\InvalidArgumentException) {
             return SlimUtils::renderErrorJSON($response, gettext('Pledge group not found'), [], 404);
         } catch (\Throwable $e) {
             return SlimUtils::renderErrorJSON($response, gettext('Failed to retrieve pledge'), [], 500, $e, $request);
@@ -485,7 +486,7 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
      *             @OA\Property(property="FYID", type="integer", description="Fiscal year ID", example=29),
      *             @OA\Property(property="type", type="string", enum={"Pledge","Payment"}, description="Record type", example="Payment"),
      *             @OA\Property(property="transferReference", type="string", nullable=true, maxLength=255),
-     *             @OA\Property(property="iMethod", type="string", enum={"CHECK","CASH","CREDITCARD","BANKDRAFT","TRANSFER"}, description="Payment method", example="CHECK"),
+     *             @OA\Property(property="iMethod", type="string", enum={"CHECK","CASH","CREDITCARD","BANKDRAFT","TRANSFER","NONCASH"}, description="Payment method. NONCASH is a gift in kind: one fund, and its Comment says what was given", example="CHECK"),
      *             @OA\Property(property="iCheckNo", type="string", nullable=true, description="Check number (conditionally required when iMethod=CHECK; see bRequireCheckNumber system setting)", example="1234"),
      *             @OA\Property(property="DepositID", type="integer", nullable=true, description="Deposit slip ID (for Payments)", example=5),
      *             @OA\Property(property="schedule", type="string", nullable=true, description="Payment schedule (for Pledges)", example="Monthly"),
@@ -572,7 +573,7 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
      *             @OA\Property(property="FYID", type="integer", description="Fiscal year ID", example=29),
      *             @OA\Property(property="type", type="string", enum={"Pledge","Payment"}, description="Record type", example="Payment"),
      *             @OA\Property(property="transferReference", type="string", nullable=true, maxLength=255),
-     *             @OA\Property(property="iMethod", type="string", enum={"CHECK","CASH","CREDITCARD","BANKDRAFT","TRANSFER"}, description="Payment method", example="CHECK"),
+     *             @OA\Property(property="iMethod", type="string", enum={"CHECK","CASH","CREDITCARD","BANKDRAFT","TRANSFER","NONCASH"}, description="Payment method. NONCASH is a gift in kind: one fund, and its Comment says what was given", example="CHECK"),
      *             @OA\Property(property="FundSplit", type="string", description="JSON-encoded array of fund allocations")
      *         )
      *     ),
@@ -613,7 +614,7 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
 
             $financialService = new FinancialService();
             $groupPayment = $financialService->updatePledgeOrPayment($payment, $groupKey);
-        } catch (\InvalidArgumentException $e) {
+        } catch (\InvalidArgumentException) {
             return SlimUtils::renderErrorJSON($response, gettext('Pledge group not found'), [], 404);
         } catch (\JsonException $e) {
             return SlimUtils::renderErrorJSON($response, gettext('Invalid payment data'), [], 400, $e, $request);
@@ -641,6 +642,44 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
             'payment'  => $paymentObj,
         ]);
     });
+
+    /**
+     * @OA\Post(
+     *     path="/payments/{groupKey}/problem/clear",
+     *     summary="Clear a payment's problem flag on every fund row, with a note on what was checked (Finance role required)",
+     *     description="The flag no longer keeps the payment off giving statements, the statement CSV and the Member Portal. It changes no amount, so a payment on a closed deposit clears too. Recorded in the payment's finance history.",
+     *     tags={"Finance"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\Parameter(name="groupKey", in="path", required=true, description="The payment group key (plg_GroupKey)", @OA\Schema(type="string")),
+     *     @OA\RequestBody(required=true,
+     *         @OA\JsonContent(
+     *             required={"note"},
+     *             @OA\Property(property="note", type="string", maxLength=200, description="What was checked", example="Matched the bank statement")
+     *         )
+     *     ),
+     *     @OA\Response(response=200, description="The payment after the change", @OA\JsonContent(type="object")),
+     *     @OA\Response(response=400, description="The note is missing, blank or longer than 200 characters"),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=403, description="Finance role required, or a missing CSRF token on a session request"),
+     *     @OA\Response(response=404, description="Payment not found"),
+     *     @OA\Response(response=409, description="The payment is not flagged as a problem")
+     * )
+     */
+    $group->post('/{groupKey}/problem/clear', function (Request $request, Response $response, array $args): Response {
+        $groupKey = (string) $args['groupKey'];
+        try {
+            PledgeWriter::forCurrentUser()->clearProblem($groupKey, (string) (((array) $request->getParsedBody())['note'] ?? ''));
+        } catch (\InvalidArgumentException) {
+            return SlimUtils::renderErrorJSON($response, gettext('Payment not found'), [], 404);
+        } catch (\DomainException $e) {
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 409);
+        } catch (\UnexpectedValueException $e) {
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400);
+        }
+
+        return SlimUtils::renderJSON($response, (new FinancialService())->getPledgesByGroupKey($groupKey));
+    })->add(new InputSanitizationMiddleware(['note' => 'text']))
+      ->add(new CSRFMiddleware());
 
     /**
      * @OA\Patch(
@@ -671,7 +710,7 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
             GivingAttributionService::forCurrentUser()->reattribute((string) $args['groupKey'], $personId, $familyId);
 
             return SlimUtils::renderJSON($response, (new FinancialService())->getPledgesByGroupKey((string) $args['groupKey']));
-        } catch (\InvalidArgumentException $e) {
+        } catch (\InvalidArgumentException) {
             return SlimUtils::renderErrorJSON($response, gettext('Pledge group not found'), [], 404);
         } catch (\UnexpectedValueException $e) {
             return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400);
@@ -710,7 +749,7 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
             $financialService->deletePledgeGroup($groupKey);
 
             return SlimUtils::renderSuccessJSON($response);
-        } catch (\InvalidArgumentException $e) {
+        } catch (\InvalidArgumentException) {
             return SlimUtils::renderErrorJSON($response, gettext('Pledge group not found'), [], 404);
         } catch (\DomainException $e) {
             return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 409);

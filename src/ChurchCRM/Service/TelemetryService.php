@@ -3,10 +3,8 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\data\Countries;
-use ChurchCRM\dto\Prerequisite;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
-use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\UserQuery;
@@ -49,6 +47,7 @@ class TelemetryService
     /** @var (\Closure(): ?string)|null */
     private static ?\Closure $containerResolver = null;
     private static ?bool $gitCheckoutOverride = null;
+    private static ?string $captureEndpointOverride = null;
     /** @var list<callable(): void> */
     private static array $deferredQueue = [];
     private static bool $shutdownRegistered = false;
@@ -1329,7 +1328,7 @@ class TelemetryService
         bool $isPageView = false,
         ?string $marker = null
     ): bool {
-        if (in_array(self::installProfile(), ['test'], true)) {
+        if (self::installProfile() === 'test') {
             return true;
         }
 
@@ -1359,30 +1358,100 @@ class TelemetryService
         }
 
         try {
-            $ch = curl_init(self::POSTHOG_CAPTURE_ENDPOINT . '?ip=0'); // ip=0: PostHog must not store this server's address
-            if ($ch === false) {
-                return false;
+            if (!function_exists('curl_init')) {
+                return self::postCaptureWithStreams($payload, $isPageView);
             }
-            curl_setopt_array($ch, [
-                CURLOPT_POST           => true,
-                CURLOPT_POSTFIELDS     => $payload,
-                CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_TIMEOUT        => self::captureTimeoutSeconds($isPageView),
-                CURLOPT_NOSIGNAL       => 1,
-            ]);
-            $response = curl_exec($ch);
-            $httpStatus = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-            $acknowledged = self::receivedCaptureAcknowledgement($response, $httpStatus);
-            if (!$acknowledged) {
-                $error = $response === false ? curl_error($ch) : 'HTTP ' . $httpStatus;
-                error_log('TelemetryService::capture failed: ' . $error);
-            }
-            return $acknowledged;
+
+            return self::postCaptureWithCurl($payload, $isPageView);
         } catch (\Throwable $e) {
             error_log('TelemetryService::capture failed: ' . $e->getMessage());
             return false;
         }
+    }
+
+    private static function captureRequestUrl(): string
+    {
+        // ip=0: PostHog must not store this server's address
+        return (self::$captureEndpointOverride ?? self::POSTHOG_CAPTURE_ENDPOINT) . '?ip=0';
+    }
+
+    private static function postCaptureWithCurl(string $payload, bool $isPageView): bool
+    {
+        $ch = curl_init(self::captureRequestUrl());
+        if ($ch === false) {
+            return false;
+        }
+        curl_setopt_array($ch, [
+            CURLOPT_POST           => true,
+            CURLOPT_POSTFIELDS     => $payload,
+            CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT        => self::captureTimeoutSeconds($isPageView),
+            CURLOPT_NOSIGNAL       => 1,
+        ]);
+        $response = curl_exec($ch);
+        $httpStatus = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        $acknowledged = self::receivedCaptureAcknowledgement($response, $httpStatus);
+        if (!$acknowledged) {
+            $error = $response === false ? curl_error($ch) : 'HTTP ' . $httpStatus;
+            error_log('TelemetryService::capture failed: ' . $error);
+        }
+
+        return $acknowledged;
+    }
+
+    private static function postCaptureWithStreams(string $payload, bool $isPageView): bool
+    {
+        // A URL fetch warns, and can stall the request, when this is off.
+        if (!filter_var(ini_get('allow_url_fopen'), FILTER_VALIDATE_BOOLEAN)) {
+            return false;
+        }
+
+        $timeout = self::captureTimeoutSeconds($isPageView);
+        $context = stream_context_create(self::streamCaptureContext($payload, $timeout));
+        $response = @file_get_contents(self::captureRequestUrl(), false, $context);
+        $httpStatus = self::httpStatusFromHeaders($http_response_header ?? []);
+        $acknowledged = self::receivedCaptureAcknowledgement($response, $httpStatus);
+        if (!$acknowledged) {
+            $error = $response === false ? 'request failed' : 'HTTP ' . $httpStatus;
+            error_log('TelemetryService::capture failed: ' . $error);
+        }
+
+        return $acknowledged;
+    }
+
+    /**
+     * cURL leaves redirects unfollowed unless asked. This path does the same.
+     *
+     * @return array{http: array<string, mixed>}
+     */
+    private static function streamCaptureContext(string $payload, int $timeout): array
+    {
+        return [
+            'http' => [
+                'method' => 'POST',
+                'header' => "Content-Type: application/json\r\n",
+                'content' => $payload,
+                'timeout' => $timeout,
+                'ignore_errors' => true,
+                'follow_location' => 0,
+            ],
+        ];
+    }
+
+    /**
+     * @param string[] $responseHeaders
+     */
+    private static function httpStatusFromHeaders(array $responseHeaders): int
+    {
+        $status = 0;
+        foreach ($responseHeaders as $line) {
+            if (preg_match('#^HTTP/\S+\s+(\d{3})#', $line, $matches) === 1) {
+                $status = (int) $matches[1];
+            }
+        }
+
+        return $status;
     }
 
     private static function receivedCaptureAcknowledgement(string|false $response, int $httpStatus): bool

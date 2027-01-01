@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\GivingStatementService;
 use ChurchCRM\Utils\InputUtils;
 
@@ -32,6 +33,9 @@ $confirmIcons = [
                 <i class="fa-solid <?= $confirmIcons[$category] ?> mt-1"></i>
                 <div class="flex-grow-1">
                     <p class="mb-0" data-confirm-text><?= InputUtils::escapeHTML($list['text']) ?></p>
+                    <?php if ($category === GivingStatementService::CONFIRM_NO_DEPOSIT) : ?>
+                        <a class="small" href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/finance/payment/undeposited') ?>" data-confirm-undeposited><?= gettext('See every payment not on a deposit') ?></a>
+                    <?php endif; ?>
                 </div>
                 <?php if ($list['statements'] !== [] && !$open) : ?>
                     <button class="btn btn-sm btn-outline-secondary flex-shrink-0" type="button" data-bs-toggle="collapse" data-bs-target="#<?= InputUtils::escapeAttribute($listId) ?>" aria-expanded="false" aria-controls="<?= InputUtils::escapeAttribute($listId) ?>"><?= gettext('Review') ?></button>

@@ -171,7 +171,7 @@ function adminMoveToRoles(Request $request, Response $response): Response
         $body = (array) $request->getParsedBody();
         $submitted = $body['users'] ?? [];
         $confirmed = is_array($body['confirmed'] ?? null) ? $body['confirmed'] : [];
-        $chosen = array_intersect($ids, is_array($submitted) ? array_map('intval', $submitted) : []);
+        $chosen = array_intersect($ids, is_array($submitted) ? array_map(intval(...), $submitted) : []);
         $moved = 0;
         foreach ($chosen as $id) {
             $user = UserQuery::create()->findPk($id);
@@ -289,7 +289,8 @@ function renderRoles(Response $response, string $error = ''): Response
     $actor = AuthenticationManager::getCurrentUser();
     $holders = array_count_values(array_merge([], ...array_values($roleService->rolesByUser())));
     $ownerService = new OwnerService();
-    $customRoles = $disabledRoles = [];
+    $customRoles = [];
+    $disabledRoles = [];
     $builtinRoles = [UserRoleService::ownerRole() + [
         'key' => 'owner',
         'custom' => false,

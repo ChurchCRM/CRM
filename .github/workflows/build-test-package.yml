@@ -454,23 +454,44 @@ jobs:
         continue-on-error: true
       - name: Upload Semgrep results to GitHub Security tab
         if: always() && hashFiles('semgrep.sarif') != ''
-        uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           sarif_file: semgrep.sarif
           category: semgrep
           wait-for-processing: true
       - name: Initialize CodeQL (JavaScript/TypeScript)
         if: ${{ needs.changes.outputs.run_codeql == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
-        uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           languages: javascript-typescript
           build-mode: none
           config-file: ./.github/codeql-config.yml
       - name: Run CodeQL
         if: ${{ needs.changes.outputs.run_codeql == 'true' && (github.event_name != 'pull_request' || !github.event.pull_request.draft) }}
-        uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
           category: /language:javascript-typescript
+
+  # Static analysis, configured in phpstan.neon. PHPStan is a dev dependency, so
+  # it cannot run in the build job, which installs only what the release ships.
+  phpstan:
+    name: PHPStan
+    needs: changes
+    if: ${{ needs.changes.outputs.class != 'none' }}
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    steps:
+    - name: Checkout
+      uses: $/.github/actions/checkout-with-retry
+
+    - uses: ./.github/actions/composer-install
+      with:
+        no-dev: 'false'
+
+    - name: Run PHPStan
+      run: npm run test:phpstan
 
   # The required check: the ruleset names it exactly, so it is a job of this
   # file with no name. Not always(): a superseded run ends without taking

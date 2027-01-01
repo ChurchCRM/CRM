@@ -1,6 +1,5 @@
 <?php
 use ChurchCRM\dto\SystemURLs;
-use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\InputUtils;
 
 $sRootPath ??= SystemURLs::getRootPath();

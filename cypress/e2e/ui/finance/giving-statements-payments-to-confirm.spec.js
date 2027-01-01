@@ -2,6 +2,7 @@
 
 import { pdfText } from "../../../support/pdf-text";
 import { flagAsProblem, flagFundRow } from "../../../support/problem-payment-fixtures";
+import { letterRun } from "../../../support/run-name";
 
 // Treasurer prepares a year's statements (#13437). A payment flagged as a problem is left off
 // every US statement and named; a card payment in an open deposit and a payment on no deposit
@@ -37,7 +38,7 @@ before(() => cy.useChurchTimeZone());
 after(() => cy.useHostTimeZone());
 
 describe("Treasurer confirms payments before sending statements", () => {
-    const run = `${Date.now()}`.slice(-6);
+    const run = letterRun(6);
     const familyName = `ConfirmSpec${run}`;
     const keys = {};
     const depositIds = {};
@@ -122,6 +123,7 @@ describe("Treasurer confirms payments before sending statements", () => {
             cy.contains("button", "Review").click();
             cy.get("[data-confirm-payment]").should("be.visible").and("contain", "Cash").and("contain", "30.00");
             cy.get("[data-confirm-payment] a").should("have.attr", "href").and("include", encodeURIComponent(keys.noDeposit));
+            cy.contains("a", "See every payment not on a deposit").should("have.attr", "href").and("match", /\/finance\/payment\/undeposited$/);
         });
         cy.get('#paymentsToConfirm [data-confirm="imported"]').should("not.exist");
         cy.get("#paymentsToConfirm [data-confirm-payment]").should("have.length", 3);
@@ -158,6 +160,8 @@ describe("Treasurer confirms payments before sending statements", () => {
             cy.get("[data-confirm-payment]").should("be.visible").and("contain", "Credit Card").and("contain", "250.00");
         });
         cy.get('#modalConfirm [data-confirm="noDeposit"] [data-confirm-text]').should("contain", "30.00");
+        cy.get('#modalConfirm [data-confirm="noDeposit"] [data-confirm-undeposited]').should("contain", "See every payment not on a deposit")
+            .and("have.attr", "href").and("match", /\/finance\/payment\/undeposited$/);
         cy.contains('#modalConfirm [data-confirm="problem"] [data-confirm-payment]', "Check Payment #4040").find("a")
             .should("have.attr", "href").and("include", `/finance/payment/${encodeURIComponent(keys.problem)}`);
     });
@@ -176,6 +180,10 @@ describe("Treasurer confirms payments before sending statements", () => {
         cy.get('#yearConfirmDetails [data-confirm="problem"]').should("contain", "Check Payment #4040");
         cy.get('#yearConfirmDetails [data-confirm="openDeposit"]').should("contain", "Credit Card");
         cy.get('#yearConfirmDetails [data-confirm="noDeposit"]').should("contain", "Cash");
+        cy.get('#yearConfirmDetails [data-confirm="noDeposit"] [data-confirm-undeposited]').click();
+        cy.location("pathname").should("match", /\/finance\/payment\/undeposited$/);
+        cy.get("#undepositedPayments_wrapper input[type=search]").type(familyName);
+        cy.get(`#undepositedPayments tr[data-group-key="${keys.noDeposit}"]`).should("exist");
     });
 
     it("gives the same totals in the PDF, the CSV and the emailed statement", () => {
@@ -242,7 +250,7 @@ describe("Treasurer confirms payments before sending statements", () => {
 
 describe("Treasurer keeps a flagged payment off the statements", () => {
     const year = 2004;
-    const run = `${Date.now()}`.slice(-6);
+    const run = letterRun(6);
     const familyName = `FlaggedSpec${run}`;
     const keys = {};
     const depositIds = {};
@@ -324,7 +332,7 @@ describe("Treasurer keeps a flagged payment off the statements", () => {
 
 describe("Treasurer keeps a split payment with one flagged fund row off the statements", () => {
     const year = 2007;
-    const run = `${Date.now()}`.slice(-6);
+    const run = letterRun(6);
     const familyName = `SplitFlag${run}`;
     const keys = {};
     let depositId;
@@ -391,7 +399,7 @@ describe("Treasurer keeps a split payment with one flagged fund row off the stat
 
 describe("Treasurer downloads the CSV when every donor gift is flagged", () => {
     const year = 2009;
-    const run = `${Date.now()}`.slice(-6);
+    const run = letterRun(6);
     const familyName = `CsvOnly${run}`;
     const keys = {};
     let familyId;
@@ -439,7 +447,7 @@ describe("Treasurer downloads the CSV when every donor gift is flagged", () => {
 
 describe("Treasurer confirms anonymous payments before the year closes", () => {
     const year = 2006;
-    const run = `${Date.now()}`.slice(-6);
+    const run = letterRun(6);
     const familyName = `AnonConfirmSpec${run}`;
     const keys = {};
     const depositIds = {};

@@ -3,7 +3,6 @@
 namespace ChurchCRM\model\ChurchCRM;
 
 use ChurchCRM\model\ChurchCRM\Base\Note as BaseNote;
-use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\Service\PersonDeletionService;
 use ChurchCRM\Utils\InputUtils;
 use Propel\Runtime\Connection\ConnectionInterface;
@@ -192,18 +191,16 @@ class Note extends BaseNote
     {
         if (!empty($this->getDateLastEdited())) {
             return $this->getDateLastEdited($format);
-        } else {
-            return $this->getDateEntered($format);
         }
+        return $this->getDateEntered($format);
     }
 
     public function getDisplayEditedBy(): int
     {
         if ($this->getEditedBy() !== 0) {
             return $this->getEditedBy();
-        } else {
-            return $this->getEnteredBy();
         }
+        return $this->getEnteredBy();
     }
 
     public function isPrivate(): bool

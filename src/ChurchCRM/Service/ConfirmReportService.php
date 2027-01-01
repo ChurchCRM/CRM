@@ -10,10 +10,12 @@ use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonCustomQuery;
+use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Utils\CustomFieldUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\MiscUtils;
+use Propel\Runtime\ActiveQuery\Criteria;
 
 /**
  * Family-data confirmation report: one sheet per family showing what is on record, with the
@@ -40,10 +42,10 @@ class ConfirmReportService
      *
      * @return list<array{family: Family, members: list<Person>, emails: list<string>}>
      */
-    public function emailTargets(?int $familyId): array
+    public function emailTargets(?int $familyId, ?array $groupIds = null, ?array $cartIds = null): array
     {
         $targets = [];
-        foreach ($this->families($familyId, true) as $family) {
+        foreach ($this->families($familyId, true, $groupIds, $cartIds) as $family) {
             $members = $this->livingMembers($family);
             $emails = self::recipientEmails($family, $members);
             if ($emails !== []) {
@@ -89,9 +91,9 @@ class ConfirmReportService
      * @param int|null $familyId If set, only include that one family.
      * @return array{bytes: string, label: string} PDF bytes and report filename label.
      */
-    public function generateDownloadPDF(?int $familyId): array
+    public function generateDownloadPDF(?int $familyId, ?array $groupIds = null, ?array $cartIds = null): array
     {
-        $families = $this->families($familyId);
+        $families = $this->families($familyId, false, $groupIds, $cartIds);
 
         $label = 'ConfirmReport-' . date(SystemConfig::getValue('sDateFilenameFormat'));
         if ($familyId !== null && count($families) === 1) {
@@ -123,11 +125,11 @@ class ConfirmReportService
      * @param bool     $updated  Append "** Updated **" to the email subject.
      * @return ConfirmReportEmailResult Structured result with status/counts.
      */
-    public function sendFamilyEmails(?int $familyId, bool $updated = false): ConfirmReportEmailResult
+    public function sendFamilyEmails(?int $familyId, bool $updated = false, ?array $groupIds = null, ?array $cartIds = null): ConfirmReportEmailResult
     {
         $senderId = (int) AuthenticationManager::getCurrentUser()->getId();
 
-        $targets = $this->emailTargets($familyId);
+        $targets = $this->emailTargets($familyId, $groupIds, $cartIds);
         $sentCount = 0;
         $failedFamilies = [];
 
@@ -172,11 +174,11 @@ class ConfirmReportService
      * @param int|null $familyId If set, scope to a single family.
      * @return array{recipientCount: int, recipients: list<array{id: int, name: string, email: string}>, familiesWithoutEmail: list<array{id: int, name: string}>, templatePreview: array{subject: string, bodyExcerpt: string}}
      */
-    public function getEmailPreview(?int $familyId): array
+    public function getEmailPreview(?int $familyId, ?array $groupIds = null, ?array $cartIds = null): array
     {
         $recipients = [];
         $recipientIds = [];
-        foreach ($this->emailTargets($familyId) as $target) {
+        foreach ($this->emailTargets($familyId, $groupIds, $cartIds) as $target) {
             $family = $target['family'];
             $recipientIds[$family->getId()] = true;
             $recipients[] = [
@@ -187,7 +189,7 @@ class ConfirmReportService
         }
 
         $familiesWithoutEmail = [];
-        foreach ($this->families($familyId) as $family) {
+        foreach ($this->families($familyId, false, $groupIds, $cartIds) as $family) {
             if (!isset($recipientIds[$family->getId()])) {
                 $familiesWithoutEmail[] = [
                     'id'   => $family->getId(),
@@ -197,7 +199,7 @@ class ConfirmReportService
         }
 
         $subjectTemplate = sprintf(
-            gettext('%s: Please verify your family\'s information'),
+            gettext("%s: Please verify your family's information"),
             gettext('[Family Name]')
         );
 
@@ -223,12 +225,28 @@ class ConfirmReportService
      *
      * @return list<Family>
      */
-    private function families(?int $familyId, bool $forEmail = false): array
-    {
+    /**
+     * @param int[]|null $groupIds
+     * @param int[]|null $cartIds
+     * @return list<Family>
+     */
+    private function families(
+        ?int $familyId,
+        bool $forEmail = false,
+        ?array $groupIds = null,
+        ?array $cartIds = null
+    ): array {
         $query = FamilyQuery::create()->orderByName();
         if ($familyId !== null) {
             $query->filterById($familyId);
+        } elseif (($groupIds !== null && $groupIds !== []) || $cartIds !== null) {
+            $familyIds = $this->familyIdsFromSelection($groupIds, $cartIds);
+            if ($familyIds === []) {
+                return [];
+            }
+            $query->filterById($familyIds, Criteria::IN);
         }
+
         if ($familyId === null || $forEmail) {
             $query->filterByDateDeactivated(null);
         }
@@ -237,6 +255,47 @@ class ConfirmReportService
         }
 
         return iterator_to_array($query->find(), false);
+    }
+
+    /**
+     * Resolve selected group IDs and/or cart person IDs to unique valid family IDs.
+     *
+     * @param int[]|null $groupIds
+     * @param int[]|null $cartIds
+     * @return list<int>
+     */
+    private function familyIdsFromSelection(?array $groupIds, ?array $cartIds): array
+    {
+        if ($cartIds !== null && $cartIds === [] && ($groupIds === null || $groupIds === [])) {
+            return [];
+        }
+
+        $personQuery = PersonQuery::create();
+        if ($groupIds !== null && $groupIds !== []) {
+            $memberIds = Person2group2roleP2g2rQuery::create()
+                ->filterByGroupId(array_map('intval', $groupIds), Criteria::IN)
+                ->select('PersonId')
+                ->distinct()
+                ->find()
+                ->toArray();
+            if ($memberIds === []) {
+                return [];
+            }
+            $personQuery->filterById($memberIds, Criteria::IN);
+        }
+        if ($cartIds !== null) {
+            $personQuery->filterById(array_map('intval', $cartIds), Criteria::IN);
+        }
+
+        $familyIds = [];
+        foreach ($personQuery->find() as $person) {
+            $famId = (int) $person->getFamId();
+            if ($famId > 0) {
+                $familyIds[$famId] = $famId;
+            }
+        }
+
+        return array_values($familyIds);
     }
 
     /**

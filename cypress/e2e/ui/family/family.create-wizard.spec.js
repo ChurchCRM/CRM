@@ -467,6 +467,23 @@ describe("Add Family wizard", () => {
         });
     });
 
+    context("in French (France)", () => {
+        beforeEach(() => {
+            cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "fr_FR" }, 200);
+            cy.setupAdminSession({ forceLogin: true });
+        });
+
+        afterEach(() => {
+            cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "en_US" }, 200);
+        });
+
+        it("opens the wizard with French monetary formatting", () => {
+            cy.visit("/people/family/wizard");
+            cy.get("#wizard-family-name").should("be.visible");
+            cy.window().its("CRM.familyWizard.formats.decimalPoint").should("eq", ",");
+        });
+    });
+
     context("in a locale that groups digits as 12,34,567", () => {
         beforeEach(() => {
             cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "hi_IN" }, 200);

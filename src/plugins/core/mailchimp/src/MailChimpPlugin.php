@@ -6,6 +6,7 @@ use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Plugin\AbstractPlugin;
 use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
+use ChurchCRM\Utils\PhpCurl;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Collection\ObjectCollection;
 
@@ -19,7 +20,7 @@ use Propel\Runtime\Collection\ObjectCollection;
  */
 class MailChimpPlugin extends AbstractPlugin
 {
-    private static ?MailChimpPlugin $instance = null;
+    private static ?self $instance = null;
     private ?MailChimpService $service = null;
 
     public function __construct(string $basePath = '')
@@ -31,7 +32,7 @@ class MailChimpPlugin extends AbstractPlugin
     /**
      * Get the singleton instance of the plugin.
      */
-    public static function getInstance(): ?MailChimpPlugin
+    public static function getInstance(): ?self
     {
         return self::$instance;
     }
@@ -215,6 +216,10 @@ class MailChimpPlugin extends AbstractPlugin
      */
     public function testWithSettings(array $settings): array
     {
+        if (!PhpCurl::available()) {
+            return ['success' => false, 'message' => PhpCurl::requiredMessage()];
+        }
+
         $apiKey = $settings['apiKey'] ?? '';
         if (empty($apiKey)) {
             $apiKey = $this->getConfigValue('apiKey');

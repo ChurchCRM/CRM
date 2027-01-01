@@ -77,7 +77,7 @@ describe("Secretary prints the church directory without the people who opted out
     it("prints the family under the adult who stays listed, without the one who opted out", () => {
         printDirectory([["sDirClassifications[]", "1"]]).then((lines) => {
             const text = lines.join("\n");
-            expect(lines).to.include(`${FAMILY}, ${AVERY}`);
+            expect(lines).to.include(`${FAMILY}, ${AVERY} *`);
             expect(text).to.contain(CASEY);
             expect(text).to.not.contain(BLAIR);
             expect(text).to.not.contain(`blair${suffix}@example.com`);

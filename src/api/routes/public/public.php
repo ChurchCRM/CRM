@@ -57,7 +57,7 @@ function logCSPReportAPI(Request $request, Response $response, array $args): Res
         return $response->withStatus(429)->withHeader('Retry-After', (string) max(1, $limiter->availableIn($client)));
     }
 
-    $body = (string) $request->getBody()->read(8192);
+    $body = $request->getBody()->read(8192);
     try {
         $input = json_decode($body, true, 8, JSON_THROW_ON_ERROR);
         if (is_array($input)) {

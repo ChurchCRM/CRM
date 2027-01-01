@@ -52,10 +52,11 @@ function adminEmailSettingsPageArgs(array $settings, string $message, string $me
         'bEmailEnabled'        => SystemConfig::getBooleanValue('bEnabledEmail'),
         'bSmtpConfigured'      => SystemConfig::hasValidMailServerSettings(),
         'bMailchimpConfigured' => PluginManager::getPlugin('mailchimp')?->isConfigured() ?? false,
+        'queuedEmailCount'     => (int) ((new EmailLogService())->getLogFacets()['queued'] ?? 0),
         'settings'             => $settings,
         'hasSmtpPassword'      => SystemConfig::getValue('sSMTPPass') !== '',
         'encryptionChoices'    => ['' => gettext('None'), 'tls' => 'TLS', 'ssl' => 'SSL'],
-        'personProperties'     => PropertyQuery::create()->filterByProClass('p')->orderByProName()->find(),
+        'personProperties'     => PropertyQuery::create()->filterByProClass('p')->filterByProActive(true)->orderByProName()->find(),
         'sGlobalMessage'       => $message,
         'sGlobalMessageClass'  => $messageClass,
         'validationError'      => $validationError,
@@ -107,8 +108,14 @@ $app->post('/email', function (Request $request, Response $response): Response {
         $validationError = gettext('SMTP username is required when authentication is on.');
     } elseif ($settings['sToEmailAddress'] !== '' && !filter_var($settings['sToEmailAddress'], FILTER_VALIDATE_EMAIL)) {
         $validationError = gettext('Copy Church Email must be a valid email address.');
-    } elseif ($settings['iDoNotEmailPropertyId'] !== '' && PropertyQuery::create()->filterByProClass('p')->findPk((int) $settings['iDoNotEmailPropertyId']) === null) {
-        $validationError = gettext('Choose an existing person property for Do Not Email.');
+    }
+
+    if ($validationError === '') {
+        try {
+            SystemConfig::setValue('iDoNotEmailPropertyId', $settings['iDoNotEmailPropertyId']);
+        } catch (DomainException) {
+            $validationError = gettext('Choose an existing person property for Do Not Email.');
+        }
     }
 
     if ($validationError !== '') {
@@ -123,7 +130,7 @@ $app->post('/email', function (Request $request, Response $response): Response {
     foreach (['bEnabledEmail', 'bPHPMailerAutoTLS', 'bSMTPAuth', 'bEnableDepositPostedNotification'] as $name) {
         SystemConfig::setValue($name, $settings[$name] ? '1' : '0');
     }
-    foreach (['sSMTPHost', 'iSMTPTimeout', 'sPHPMailerSMTPSecure', 'sSMTPUser', 'sToEmailAddress', 'iDoNotEmailPropertyId', 'sEmailPreheader'] as $name) {
+    foreach (['sSMTPHost', 'iSMTPTimeout', 'sPHPMailerSMTPSecure', 'sSMTPUser', 'sToEmailAddress', 'sEmailPreheader'] as $name) {
         SystemConfig::setValue($name, $settings[$name]);
     }
     if (!$settings['bSMTPAuth']) {

@@ -10,8 +10,6 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\Service\ImportBatchService;
 use ChurchCRM\Utils\SQLUtils;
-use Propel\Runtime\Connection\ConnectionFactory;
-use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Connection\ConnectionManagerSingle;
 use Propel\Runtime\Propel;
 use Tester\Assert;
@@ -175,6 +173,50 @@ try {
     $assertHidden($found['groups that use these roles'], 'Manage Groups permission');
     // Nor which import holds that group.
     Assert::same([], (new ImportBatchService())->verification(9)['blockers']['batches']);
+
+    // Two queued emails with the same subject for one person, and one being sent to the family.
+    $db->exec("INSERT INTO email_log_eml (eml_ID, eml_per_ID, eml_fam_ID, eml_Address, eml_Kind, eml_Subject, eml_Status, eml_DateSent) VALUES
+        (501, 41, NULL, 'ira@example.test', 'composer', 'Welcome', 'queued', '2026-12-28 10:00:00'),
+        (502, 41, NULL, 'ira@example.test', 'composer', 'Welcome', 'queued', '2026-12-28 10:00:00'),
+        (503, NULL, 40, 'imported@example.test', 'composer', 'Newsletter', 'sending', '2026-12-28 11:00:00'),
+        (504, 41, NULL, 'ira@example.test', 'composer', 'Already sent', 'sent', '2026-12-27 10:00:00')");
+    $provider->user = (new User())->setPersonId(1)->setAdmin(true);
+    $found = $records();
+    $personMail = $found['queued emails for these people'];
+    Assert::same(2, $personMail['total']);
+    Assert::count(2, $personMail['items']);
+    $urls = array_column($personMail['items'], 'url');
+    sort($urls);
+    Assert::same(['/admin/email/log?id=501', '/admin/email/log?id=502'], $urls);
+    $names = array_column($personMail['items'], 'name');
+    Assert::notSame($names[0], $names[1]);
+    foreach ($names as $name) {
+        Assert::contains('Ira Imported', $name);
+        Assert::contains('Welcome', $name);
+        Assert::contains('Queued', $name);
+    }
+    Assert::contains('waiting to be sent', $personMail['help']);
+    $familyMail = $found['queued emails for these families'];
+    Assert::same(1, $familyMail['total']);
+    Assert::same('/admin/email/log?id=503', $familyMail['items'][0]['url']);
+    Assert::contains('Sending', $familyMail['items'][0]['name']);
+
+    // Someone who may not read the email log still sees the blockers, linked to the profile.
+    $db->exec("UPDATE config_cfg SET cfg_value = 'roles-only' WHERE cfg_name = 'sAuthorizationMode'");
+    SystemConfig::init();
+    $provider->user = (new User())->setPersonId(2)->setAdmin(false);
+    Assert::false($provider->user->canReadCommunicationLog());
+    $found = $records();
+    $personMail = $found['queued emails for these people'];
+    Assert::count(2, $personMail['items']);
+    foreach (array_column($personMail['items'], 'url') as $url) {
+        Assert::contains('/people/view/41', $url);
+    }
+    Assert::contains('/people/family/40', $found['queued emails for these families']['items'][0]['url']);
+    Assert::contains('waiting to be sent', $personMail['help']);
+    $db->exec("UPDATE config_cfg SET cfg_value = 'roles-with-legacy' WHERE cfg_name = 'sAuthorizationMode'");
+    SystemConfig::init();
+    $provider->user = (new User())->setPersonId(1)->setAdmin(true);
 
     // If the details cannot be loaded, each kind of blocker is still listed.
     $provider->user = null;

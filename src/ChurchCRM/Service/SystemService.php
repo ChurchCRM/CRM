@@ -59,22 +59,6 @@ class SystemService
         return 'Missing Prerequisites: ' . json_encode(array_values($unmetNames));
     }
 
-    private static function isTimerThresholdExceeded(string $LastTime, int $ThresholdHours): bool
-    {
-        if (empty($LastTime)) {
-            return true;
-        }
-        $tz = DateTimeUtils::getConfiguredTimezone();
-        $now = new \DateTime('now', $tz);  //get the current time
-        $previous = \DateTime::createFromFormat(SystemConfig::getValue('sDateFilenameFormat'), $LastTime, $tz); // get a DateTime object for the last time a backup was done.
-        if ($previous === false) {
-            return true;
-        }
-        $diff = abs($now->getTimestamp() - $previous->getTimestamp()) / 60 / 60;
-
-        return $diff >= $ThresholdHours;
-    }
-
     /**
      * Config key holding the moment the timer jobs last completed.
      */
@@ -228,7 +212,7 @@ class SystemService
                 $config->setName(self::TIMER_JOBS_LAST_RUN_CONFIG);
                 $config->setValue($nowString);
                 $config->save();
-            } catch (PropelException $e) {
+            } catch (PropelException) {
                 // Another request inserted the marker between our read and our
                 // write; it is running the jobs, so we stand down.
                 LoggerUtils::getAppLogger()->debug('Another request claimed the timer-job run first');
@@ -372,9 +356,8 @@ class SystemService
         // return the smallest of them, this defines the real limit
         if ($humanFormat) {
             return SystemService::humanFilesize(min($max_upload, $max_post, $memory_limit));
-        } else {
-            return min($max_upload, $max_post, $memory_limit);
         }
+        return min($max_upload, $max_post, $memory_limit);
     }
 
     public static function getMemoryLimitMb(): float
@@ -401,9 +384,8 @@ class SystemService
         if ($unit) {
             // Find the position of the unit in the ordered string which is the power of magnitude to multiply a kilobyte by.
             return round($size * 1024 ** stripos('bkmgtpezy', $unit[0]));
-        } else {
-            return round($size);
         }
+        return round($size);
     }
 
     public static function humanFilesize(float $bytes, $decimals = 2): string

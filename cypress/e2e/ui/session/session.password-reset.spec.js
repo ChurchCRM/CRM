@@ -3,6 +3,30 @@
 import { resetUserFixture, resetUserState, resetTokenState, seedResetToken, blockedResetUser, cleanupResetFixture, resetCsrfFixture, personEmail, setUserName, setPersonEmail, otherUserId } from "../../../support/password-reset-fixtures";
 import { absoluteUrl } from "../../../support/urls";
 
+describe("Localized password reset", () => {
+    let savedLanguage;
+
+    before(() => {
+        cy.getSystemConfig("sLanguage").then((value) => {
+            savedLanguage = value;
+        });
+        cy.setSystemConfig("sLanguage", "pt_BR");
+    });
+
+    after(() => {
+        cy.restoreSystemConfig("sLanguage", savedLanguage);
+    });
+
+    it("uses Brazilian Portuguese for both the form and client-side validation", () => {
+        cy.clearCookies();
+        cy.visit("/session/forgot-password/reset-request");
+        cy.get("#username").should("have.attr", "placeholder", "Insira seu nome de usuário ou e-mail");
+        cy.waitForLocales();
+        cy.get("#resetPassword").click();
+        cy.waitForNotification("Insira seu nome de usuário ou e-mail");
+    });
+});
+
 describe("Session Password Reset", () => {
     describe("Password Reset Form", () => {
         beforeEach(() => {
@@ -11,7 +35,10 @@ describe("Session Password Reset", () => {
 
         it("Should display password reset form with correct elements", () => {
             cy.contains("Reset your password").should("be.visible");
-            cy.contains("Enter the username you sign in with. A reset link will go to the email address on your account.").should("be.visible");
+            cy.contains("Enter your username or email address. A reset link will go to the email address on your account. If you share that email address with someone else, enter your username instead.").should("be.visible");
+            cy.contains("label[for='username']", "Username or Email Address").should("be.visible");
+            cy.get("input[name='username']").should("have.attr", "aria-label", "Username or Email Address");
+            cy.get("#username-help").should("contain", "Shared email address? Enter your username");
             cy.get("input[name='username']").should("exist").should("be.visible");
             cy.get("#resetPassword").should("exist").should("be.visible").should("be.enabled").should("contain", "Send Reset Email");
             cy.contains("Back to sign-in").should("exist").should("be.visible");
@@ -19,7 +46,7 @@ describe("Session Password Reset", () => {
 
         it("Should show validation error when username is empty", () => {
             cy.get("#resetPassword").click();
-            cy.contains("#crm-toasts .toast", "Enter your username").should("be.visible");
+            cy.contains("#crm-toasts .toast", "Enter your username or email").should("be.visible");
             cy.get("#resetPassword").should("not.be.disabled");
         });
 
@@ -508,6 +535,39 @@ describe("Session Password Reset", () => {
         it("answers the same for unknown input", () => {
             request("nobody@example.invalid").its("status").should("equal", 200);
             mailTo().should("equal", mailCount);
+        });
+
+        it("answers unknown input with the same body as a successful request", () => {
+            request("nobody@example.invalid").then((unknown) => {
+                request(email).then((known) => {
+                    expect(known.status).to.equal(unknown.status);
+                    expect(known.body).to.deep.equal(unknown.body);
+                });
+            });
+            mailTo().should("equal", mailCount + 1);
+        });
+
+        it("accepts an email address through the form", () => {
+            cy.visit("/session/forgot-password/reset-request");
+            cy.get("input[name='username']").type(email);
+            cy.get("#resetPassword").click();
+            cy.contains("Check your email for a password reset link", { timeout: 5000 }).should("be.visible");
+            mailTo().should("equal", mailCount + 1);
+        });
+
+        it("prefers an email-shaped username over another account's email", () => {
+            // The identifier is this account's username and the other
+            // account's email: the username match wins, so the link goes
+            // to this account's address and nothing to the other account.
+            cy.then(() => setUserName(user.usr_per_ID, otherEmail));
+            cy.task("mail:list").then((result) => {
+                const otherCount = result.body.messages.filter((message) => message.To.some((to) => to.Address === otherEmail)).length;
+                request(otherEmail).its("status").should("equal", 200);
+                mailTo().should("equal", mailCount + 1);
+                cy.task("mail:list").then((after) => {
+                    expect(after.body.messages.filter((message) => message.To.some((to) => to.Address === otherEmail)).length).to.equal(otherCount);
+                });
+            });
         });
     });
 });

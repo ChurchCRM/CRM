@@ -246,7 +246,7 @@ function postPeopleDirectory(Request $request, Response $response): Response
     }
 
     $ids = fn (string $key): array => array_values(array_map(
-        fn ($value): int => InputUtils::filterInt($value),
+        InputUtils::filterInt(...),
         array_filter((array) ($post[$key] ?? []), is_scalar(...))
     ));
     $flag = fn (string $key): bool => isset($post[$key]);
@@ -276,6 +276,10 @@ function postPeopleDirectory(Request $request, Response $response): Response
 
     $text = fn (string $key, int $length = 255): string => mb_substr(trim((string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', is_scalar($post[$key] ?? null) ? (string) $post[$key] : '')), 0, $length);
     $paper = $text('PageSize');
+    $rawMemberFlag = array_key_exists('sDirMemberFlag', $post) && is_scalar($post['sDirMemberFlag'])
+        ? (string) $post['sDirMemberFlag']
+        : DirectoryReportService::DEFAULT_MEMBER_FLAG;
+    $memberFlag = mb_substr((string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $rawMemberFlag), 0, 20);
 
     $options = [
         'classifications' => $classifications === [] ? null : $classifications,
@@ -286,6 +290,7 @@ function postPeopleDirectory(Request $request, Response $response): Response
         'spouseRoles' => $ids('sDirRoleSpouse'),
         'show' => $show,
         'customFieldOrders' => $customFieldOrders,
+        'memberFlag' => $memberFlag,
     ];
     // Remember DirectoryReportService option keys only (issue #11465); layout/title stay
     // session-ephemeral. Cart directory omits classifications, so it must not overwrite prefs.
@@ -417,7 +422,7 @@ function peopleReportQueryParams(array $report, array $values): array
     $params = [];
     foreach (array_keys($report['params']) as $key) {
         $value = $values[$key] ?? null;
-        if ($value === null || $value === [] || $value === false) {
+        if (in_array($value, [null, [], false], true)) {
             continue;
         }
         $params[$key] = $value;

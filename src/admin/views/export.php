@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
@@ -55,7 +56,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         </div>
     </div>
 
-    <!-- Database Backup -->
+    <?php if (AuthenticationManager::getCurrentUser()->isBackupRestoreEnabled()): ?>
     <div class="col-md-6 col-xl-4">
         <div class="card h-100">
             <div class="card-header">
@@ -78,6 +79,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             </div>
         </div>
     </div>
+    <?php endif; ?>
 
 </div>
 

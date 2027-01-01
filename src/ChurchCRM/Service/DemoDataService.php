@@ -18,6 +18,9 @@ use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\PropertyQuery;
+use ChurchCRM\model\ChurchCRM\RecordProperty;
+use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
 use ChurchCRM\model\ChurchCRM\FundRaiser;
 use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
 use ChurchCRM\model\ChurchCRM\Group;
@@ -186,6 +189,7 @@ class DemoDataService
             $today = new DateTimeImmutable('today');
             $emailMap = $this->importCongregation($today, $reloadingDemo, $isFreshInstall);
             $this->personEmailToId = $emailMap;
+            $this->importProperties();
 
             $this->importImportantDates($dateFixtures, $connection);
             $this->importGroups($emailMap, $today);
@@ -493,7 +497,7 @@ class DemoDataService
                             $person->setFlags(1); // Per Person::hideAge(): flag value 1 = hide age
                         }
                         if (!empty($m['createdAt'])) {
-                            try { $person->setDateEntered(new DateTime($m['createdAt'])); } catch (Exception $e) {}
+                            try { $person->setDateEntered(new DateTime($m['createdAt'])); } catch (Exception) {}
                         }
                         if ($familySelfRegistered) {
                             $person->setEnteredBy(Person::SELF_REGISTER);
@@ -519,7 +523,7 @@ class DemoDataService
                                 $note->setType($pn['type'] ?? null);
                                 $note->setText($pn['text'] ?? null);
                                 if (!empty($pn['date'])) {
-                                    try { $note->setDateEntered(new DateTime($pn['date'])); } catch (Exception $e) {}
+                                    try { $note->setDateEntered(new DateTime($pn['date'])); } catch (Exception) {}
                                 }
                                 $note->setPrivate(!empty($pn['private']) ? 1 : 0);
                                 $note->save();
@@ -544,7 +548,7 @@ class DemoDataService
                         $note->setType($fn['type'] ?? null);
                         $note->setText($fn['text'] ?? null);
                         if (!empty($fn['date'])) {
-                            try { $note->setDateEntered(new DateTime($fn['date'])); } catch (Exception $e) {}
+                            try { $note->setDateEntered(new DateTime($fn['date'])); } catch (Exception) {}
                         }
                         $note->setPrivate(!empty($fn['private']) ? 1 : 0);
                         $note->save();
@@ -614,7 +618,7 @@ class DemoDataService
                     $person->setFlags(1); // Per Person::hideAge(): flag value 1 = hide age
                 }
                 if (!empty($m['createdAt'])) {
-                    try { $person->setDateEntered(new DateTime($m['createdAt'])); } catch (Exception $e) {}
+                    try { $person->setDateEntered(new DateTime($m['createdAt'])); } catch (Exception) {}
                 }
                 if (!empty($m['selfRegistered'])) {
                     $person->setEnteredBy(Person::SELF_REGISTER);
@@ -635,7 +639,7 @@ class DemoDataService
                         $note->setType($pn['type'] ?? null);
                         $note->setText($pn['text'] ?? null);
                         if (!empty($pn['date'])) {
-                            try { $note->setDateEntered(new DateTime($pn['date'])); } catch (Exception $e) {}
+                            try { $note->setDateEntered(new DateTime($pn['date'])); } catch (Exception) {}
                         }
                         $note->setPrivate(!empty($pn['private']) ? 1 : 0);
                         $note->save();
@@ -665,12 +669,52 @@ class DemoDataService
                 if ($email !== '') {
                     $emailMap[$email] = (int)$pid;
                 }
-            } catch (Exception $e) {
+            } catch (Exception) {
                 // ignore
             }
         }
         
         return $emailMap;
+    }
+
+    /**
+     * Assign the starter properties to demo records. A property the church
+     * removed, renamed or duplicated by name is skipped.
+     */
+    private function importProperties(): void
+    {
+        foreach ($this->loadJsonFile('properties.json') ?? [] as $row) {
+            $record = $this->congregationRecords[$row['externalId']] ?? null;
+            $property = $record === null ? null : self::uniqueProperty(
+                PropertyQuery::create()
+                    ->filterByProClass($record instanceof Family ? PropertyService::CLASS_FAMILY : PropertyService::CLASS_PERSON)
+                    ->filterByProName($row['property'])
+                    ->find()
+                    ->getArrayCopy(),
+            );
+            if ($property === null || RecordPropertyQuery::create()->filterByPropertyId($property->getProId())->filterByRecordId($record->getId())->count() > 0) {
+                continue;
+            }
+
+            (new RecordProperty())
+                ->setPropertyId($property->getProId())
+                ->setRecordId($record->getId())
+                ->setPropertyValue($row['value'])
+                ->save();
+        }
+    }
+
+    /**
+     * A starter property is identified by class and name. When the church has
+     * two properties sharing that name, the match is ambiguous and none is used.
+     *
+     * @template T
+     * @param list<T> $matches
+     * @return T|null
+     */
+    public static function uniqueProperty(array $matches)
+    {
+        return count($matches) === 1 ? $matches[0] : null;
     }
 
     private static function congregationKey(?string ...$parts): string

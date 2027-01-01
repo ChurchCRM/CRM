@@ -42,14 +42,14 @@ class AppIntegrityService
         // when multiple callers (status + message + files) all need the data.
         // No session cache: the check only runs on a few admin pages and
         // must always reflect the current state of files on disk.
-        if (AppIntegrityService::$IntegrityCheckDetails !== null) {
-            return AppIntegrityService::$IntegrityCheckDetails;
+        if (self::$IntegrityCheckDetails !== null) {
+            return self::$IntegrityCheckDetails;
         }
 
         $verificationResult = AppIntegrityService::verifyApplicationIntegrity();
-        AppIntegrityService::$IntegrityCheckDetails = (object) $verificationResult;
+        self::$IntegrityCheckDetails = (object) $verificationResult;
 
-        return AppIntegrityService::$IntegrityCheckDetails;
+        return self::$IntegrityCheckDetails;
     }
 
     public static function getIntegrityCheckStatus(): string
@@ -443,7 +443,7 @@ class AppIntegrityService
                 $rootPath = '';
                 try {
                     $rootPath = SystemURLs::getRootPath();
-                } catch (\Exception $e) {
+                } catch (\Exception) {
                     $rootPath = $GLOBALS['CHURCHCRM_SETUP_ROOT_PATH'] ?? '';
                 }
 
@@ -581,7 +581,7 @@ class AppIntegrityService
                         $thumbFiles = @scandir($fullPath);
                         if ($thumbFiles !== false) {
                             foreach ($thumbFiles as $thumbFile) {
-                                if ($thumbFile === '.' || $thumbFile === '..' || $thumbFile === '.gitkeep') {
+                                if (in_array($thumbFile, ['.', '..', '.gitkeep'], true)) {
                                     continue;
                                 }
                                 $thumbFullPath = $fullPath . '/' . $thumbFile;

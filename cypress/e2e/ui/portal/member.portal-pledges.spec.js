@@ -15,6 +15,12 @@ describe("Member records and follows a pledge in the Member Portal", () => {
     };
     const card = () => cy.get(`.portal-pledge:contains("${fundA.name}")`);
     const fillAmount = (amount) => cy.get('#portal-pledge-lines input[name="amount"]').first().clear().type(String(amount));
+    const clearTestPledges = () =>
+        cy.makePrivateAdminAPICall("GET", "/api/payments/family/20/list?fyid=0", null, 200).then(({ body }) => {
+            body.data
+                .filter((row) => [fundA.name, fundB.name].includes(row.Fund))
+                .forEach((row) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(row.GroupKey)}`, null, [200, 404]));
+        });
 
     before(() => {
         [fundA, fundB].forEach((fund) =>
@@ -31,12 +37,16 @@ describe("Member records and follows a pledge in the Member Portal", () => {
         cy.makePrivateAdminAPICall("POST", "/admin/api/system/config/bPortalShowGiving", { value: "1" }, 200);
     });
 
+    // Today sits mid fiscal year, so ending a pledge today ends it before the year does.
+    beforeEach(() => {
+        const midYearStart = ((new Date().getMonth() + 6) % 12) + 1;
+        cy.makePrivateAdminAPICall("POST", "/admin/api/system/config/iFYMonth", { value: String(midYearStart) }, 200);
+        clearTestPledges();
+        cy.then(() => cy.makePrivateAdminAPICall("PUT", `/finance/api/funds/${fundA.id}`, { name: fundA.name, active: true }, 200));
+    });
+
     after(() => {
-        cy.makePrivateAdminAPICall("GET", "/api/payments/family/20/list?fyid=0", null, 200).then(({ body }) => {
-            body.data
-                .filter((row) => [fundA.name, fundB.name].includes(row.Fund))
-                .forEach((row) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(row.GroupKey)}`, null, [200, 404]));
-        });
+        clearTestPledges();
         cy.restoreSystemConfig("bPortalShowGiving", savedShowGiving);
         cy.restoreSystemConfig("iFYMonth", savedFyMonth);
         cy.then(() => [fundA, fundB].forEach((fund) => cy.makePrivateAdminAPICall("DELETE", `/finance/api/funds/${fund.id}`, null, [200, 404])));
@@ -165,8 +175,14 @@ describe("Member records and follows a pledge in the Member Portal", () => {
     });
 
     it("edits a pledge whose fund has closed, leaves it out of Pledge again, and names how each gift was paid", () => {
-        const nextMonth = (new Date().getMonth() + 1) % 12 + 1;
-        cy.makePrivateAdminAPICall("POST", "/admin/api/system/config/iFYMonth", { value: String(nextMonth) }, 200);
+        // "Pledge again" is offered in the last month of the fiscal year, judged on the
+        // church's today, not the browser's: near midnight the two can be a day apart,
+        // and a fiscal year derived from the browser's month then starts a month late.
+        cy.getSystemConfig("sTimeZone").then((zone) => {
+            const churchMonth = Number(new Intl.DateTimeFormat("en-US", { timeZone: zone || undefined, month: "numeric" }).format(new Date()));
+            const nextMonth = (churchMonth % 12) + 1;
+            cy.makePrivateAdminAPICall("POST", "/admin/api/system/config/iFYMonth", { value: String(nextMonth) }, 200);
+        });
         loginAs(100);
         cy.visit("/portal/giving/pledges");
         cy.get("#portal-pledge-add").click();

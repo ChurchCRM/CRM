@@ -3,7 +3,6 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\Bootstrapper;
-use ChurchCRM\data\Countries;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
@@ -35,10 +34,16 @@ use Propel\Runtime\ActiveQuery\Criteria;
  */
 class DirectoryReportService
 {
+    public const string DEFAULT_MEMBER_FLAG = ' *';
+
     private const string CUSTOM_FIELD_PATTERN = '/^c\d+$/';
 
     /** @var array<string, bool> */
     private array $show = [];
+
+    private string $memberFlag = self::DEFAULT_MEMBER_FLAG;
+
+    private ?int $memberClsId = null;
 
     private DirectoryListingService $listing;
 
@@ -58,10 +63,15 @@ class DirectoryReportService
     public function entries(array $options): array
     {
         $this->show = (array) ($options['show'] ?? []);
+        $rawFlag = array_key_exists('memberFlag', $options) && is_scalar($options['memberFlag'])
+            ? (string) $options['memberFlag']
+            : self::DEFAULT_MEMBER_FLAG;
+        $this->memberFlag = mb_substr((string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', $rawFlag), 0, 20);
         $this->listing = new DirectoryListingService();
         $people = $this->people($options);
         $this->loadCustomFields((array) ($options['customFieldOrders'] ?? []), $people);
         $this->loadClassificationNames();
+        $this->loadMemberClassificationId();
 
         $headRoles = array_map(intval(...), (array) ($options['headRoles'] ?? []));
         $spouseRoles = array_map(intval(...), (array) ($options['spouseRoles'] ?? []));
@@ -146,7 +156,7 @@ class DirectoryReportService
         $titleData = [
             'name' => (string) ($title['name'] ?? ''),
             'address' => (string) ($title['address'] ?? ''),
-            'city_line' => trim(trim((string) ($title['city'] ?? '') . ', ' . (string) ($title['state'] ?? ''), ', ') . '  ' . (string) ($title['zip'] ?? '')),
+            'city_line' => trim(trim(($title['city'] ?? '') . ', ' . ($title['state'] ?? ''), ', ') . '  ' . ($title['zip'] ?? '')),
             'phone' => (string) ($title['phone'] ?? ''),
             'disclaimer' => (string) ($title['disclaimer'] ?? ''),
             'date' => date(SystemConfig::getValue('sDateFormatLong')),
@@ -249,6 +259,27 @@ class DirectoryReportService
         foreach (ListOptionQuery::create()->filterById(1)->find() as $option) {
             $this->classificationNames[(int) $option->getOptionId()] = (string) $option->getOptionName();
         }
+    }
+
+    private function loadMemberClassificationId(): void
+    {
+        $this->memberClsId = null;
+        if ($this->memberFlag === '') {
+            return;
+        }
+        foreach (ListOptionQuery::create()->filterById(1)->find() as $option) {
+            if (strcasecmp((string) $option->getOptionName(), 'Member') === 0) {
+                $this->memberClsId = (int) $option->getOptionId();
+                return;
+            }
+        }
+    }
+
+    private function memberFlag(Person $person): string
+    {
+        return $this->memberFlag !== '' && $this->memberClsId !== null && (int) $person->getClsId() === $this->memberClsId
+            ? $this->memberFlag
+            : '';
     }
 
     private function on(string $option): bool
@@ -354,10 +385,11 @@ class DirectoryReportService
     private function singleEntry(Person $person, ?string $sortName): array
     {
         $family = $person->getFamily();
-        $name = (string) ($person->getLastName() !== '' && $person->getLastName() !== null ? $person->getLastName() : $family?->getName()) . ', ' . $person->getFirstName();
+        $name = ($person->getLastName() !== '' && $person->getLastName() !== null ? $person->getLastName() : $family?->getName()) . ', ' . $person->getFirstName();
         if ((string) $person->getSuffix() !== '') {
             $name .= ' ' . $person->getSuffix();
         }
+        $name .= $this->memberFlag($person);
         if ($this->birthday($person) !== '') {
             $name .= ' ' . $this->birthday($person);
         }
@@ -459,6 +491,7 @@ class DirectoryReportService
         if ((string) $person->getSuffix() !== '') {
             $part .= ' ' . $person->getSuffix();
         }
+        $part .= $this->memberFlag($person);
 
         return $part;
     }
@@ -472,6 +505,7 @@ class DirectoryReportService
         if ((string) $person->getSuffix() !== '') {
             $label .= ' ' . $person->getSuffix();
         }
+        $label .= $this->memberFlag($person);
         if ($this->birthday($person) !== '') {
             $label .= ' ' . $this->birthday($person);
         }

@@ -83,7 +83,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 <?php $lockPersonEnvelopeActions = $show === 'people' && !$canEditPersonEnvelopes; ?>
 <?php if ($includePeople && !$canEditPersonEnvelopes): ?>
 <div class="alert alert-info" role="status" id="envelope-person-permission">
-    <i class="fa-solid fa-circle-info me-1"></i><?= InputUtils::escapeHTML(gettext('You need Edit Records permission to change a person\'s envelope number.')) ?>
+    <i class="fa-solid fa-circle-info me-1"></i><?= InputUtils::escapeHTML(gettext("You need Edit Records permission to change a person's envelope number.")) ?>
 </div>
 <?php endif; ?>
 <?php if ($errorMessage !== ''): ?>

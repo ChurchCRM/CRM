@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\Property;
@@ -26,6 +27,90 @@ class PropertyService
     public const CLASS_GROUP = 'g';
     public const NAME_MAX_LENGTH = 200;
     public const PROMPT_MAX_LENGTH = 255;
+    public const PROPERTY_SETTINGS = ['iDoNotEmailPropertyId', 'iDoNotSmsPropertyId'];
+
+    /** @return list<int> */
+    public static function protectedIds(?ConnectionInterface $connection = null): array
+    {
+        $query = ConfigQuery::create()->filterByName(self::PROPERTY_SETTINGS);
+        if ($connection !== null) {
+            $query->lockForUpdate();
+        }
+
+        return array_map(intval(...), $query->select('Value')->find($connection)->toArray());
+    }
+
+    public static function setActive(int $id, bool $active): ?Property
+    {
+        $connection = Propel::getWriteConnection(PropertyTableMap::DATABASE_NAME);
+
+        return $connection->transaction(function () use ($id, $active, $connection): ?Property {
+            $property = PropertyQuery::create()->filterByProId($id)->lockForUpdate()->findOne($connection);
+            if ($property !== null) {
+                if (!$active) {
+                    self::requireUnprotected([$id], $connection);
+                }
+                $property->setProActive($active)->save($connection);
+            }
+
+            return $property;
+        });
+    }
+
+    public static function deleteDefinition(int $id): bool
+    {
+        $connection = Propel::getWriteConnection(PropertyTableMap::DATABASE_NAME);
+
+        return $connection->transaction(function () use ($id, $connection): bool {
+            $property = PropertyQuery::create()->filterByProId($id)->lockForUpdate()->findOne($connection);
+            if ($property === null) {
+                return false;
+            }
+            self::deleteDefinitions([$id], $connection);
+
+            return true;
+        });
+    }
+
+    public static function deleteType(int $id): bool
+    {
+        $connection = Propel::getWriteConnection(PropertyTableMap::DATABASE_NAME);
+
+        return $connection->transaction(function () use ($id, $connection): bool {
+            $type = PropertyTypeQuery::create()->filterByPrtId($id)->lockForUpdate()->findOne($connection);
+            if ($type === null) {
+                return false;
+            }
+            $ids = PropertyQuery::create()->filterByProPrtId($id)->orderByProId()
+                ->lockForUpdate()->select('ProId')->find($connection)->toArray();
+            if ($ids !== []) {
+                self::deleteDefinitions($ids, $connection);
+            }
+            $type->delete($connection);
+
+            return true;
+        });
+    }
+
+    private static function deleteDefinitions(array $ids, ConnectionInterface $connection): void
+    {
+        self::requireUnprotected($ids, $connection);
+        RecordPropertyQuery::create()->filterByPropertyId($ids)->delete($connection);
+        PropertyQuery::create()->filterByProId($ids)->delete($connection);
+    }
+
+    private static function requireUnprotected(array $ids, ConnectionInterface $connection): void
+    {
+        if (array_intersect($ids, self::protectedIds($connection)) !== []) {
+            throw new \DomainException(gettext('In Use'));
+        }
+    }
+
+    public static function lockActive(int $id, ConnectionInterface $connection): bool
+    {
+        return PropertyQuery::create()->filterByProId($id)->filterByProActive(true)
+            ->lockForUpdate()->select('ProId')->findOne($connection) !== null;
+    }
 
     public static function deleteAssignments(string $class, int $recordId, ConnectionInterface $connection): void
     {
@@ -43,9 +128,7 @@ class PropertyService
     }
 
     /**
-     * RecordProperty rows assigned to the entity. Related Property and
-     * PropertyType objects are fetched lazily when accessed via
-     * $rp->getProperty() / $prop->getPropertyType().
+     * RecordProperty rows assigned to the entity, with their definitions.
      *
      * @param Family|Person $entity
      */
@@ -57,18 +140,20 @@ class PropertyService
                 ->filterByProClass(self::classFor($entity))
                 ->orderByProName()
             ->endUse()
+            ->with('Property')
             ->find();
     }
 
     /**
-     * Every defined property of the same class as the entity (master list for the picker).
+     * Active properties of the same class as the entity (master list for the picker).
      *
      * @param Family|Person $entity
      */
-    public static function getAll($entity): ObjectCollection
+    public static function getActiveDefinitions($entity): ObjectCollection
     {
         return PropertyQuery::create()
             ->filterByProClass(self::classFor($entity))
+            ->filterByProActive(true)
             ->orderByProName()
             ->find();
     }

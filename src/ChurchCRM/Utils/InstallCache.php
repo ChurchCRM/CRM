@@ -41,6 +41,8 @@ class InstallCache
     {
         $entry = ['source' => hash('sha256', $source), 'expires' => time() + $ttl, 'value' => $value];
         if (self::writeEntry(self::path($name), $entry)) {
+            self::retireFallback($name);
+
             return;
         }
 
@@ -58,6 +60,16 @@ class InstallCache
             if (is_file($file)) {
                 @unlink($file);
             }
+        }
+    }
+
+    // An older fallback must not answer again once the primary entry expires.
+    private static function retireFallback(string $name): void
+    {
+        $fallback = self::fallbackPath($name);
+        // Never unlink through a directory that is a symlink or belongs to someone else.
+        if (self::isOwnedNonSymlink(dirname($fallback)) && is_file($fallback)) {
+            @unlink($fallback);
         }
     }
 
@@ -116,17 +128,11 @@ class InstallCache
 
     private static function isOwnedNonSymlink(string $path): bool
     {
-        if (!file_exists($path) || is_link($path)) {
+        if (!function_exists('posix_geteuid') || !file_exists($path) || is_link($path)) {
             return false;
         }
-        if (function_exists('posix_geteuid')) {
-            $owner = @fileowner($path);
-            if ($owner === false || $owner !== posix_geteuid()) {
-                return false;
-            }
-        }
 
-        return true;
+        return @fileowner($path) === posix_geteuid();
     }
 
     private static function path(string $name): string

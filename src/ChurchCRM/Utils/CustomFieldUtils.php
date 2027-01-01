@@ -3,6 +3,7 @@
 namespace ChurchCRM\Utils;
 
 use ChurchCRM\Bootstrapper;
+use ChurchCRM\dto\LocaleInfo;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
@@ -96,7 +97,8 @@ class CustomFieldUtils
             case 1:
                 if ($data === 'true') {
                     return gettext('Yes');
-                } elseif ($data === 'false') {
+                }
+                if ($data === 'false') {
                     return gettext('No');
                 }
                 return '';
@@ -106,12 +108,11 @@ class CustomFieldUtils
 
             case 3:
             case 4:
+            case 5:
             case 6:
             case 8:
             case 10:
-                return $data;
-
-            case 5:
+            case 11:
                 return $data;
 
             case 7:
@@ -134,9 +135,6 @@ class CustomFieldUtils
                 }
 
                 return $personNameCache[$personId];
-
-            case 11:
-                return $data;
 
             case 12:
                 $optionId = (int) $data;
@@ -344,6 +342,7 @@ class CustomFieldUtils
     public static function validate($type, &$data, string $col_Name, ?array &$aErrors): bool
     {
         global $aLocaleInfo;
+        $localeInfo = is_array($aLocaleInfo ?? null) ? LocaleInfo::normalizeLocaleStrings($aLocaleInfo) : [];
         $bErrorFlag = false;
         $aErrors[$col_Name] = '';
 
@@ -374,7 +373,7 @@ class CustomFieldUtils
                 $data = trim((string) $data);
                 if ($data !== '') {
                     // Whole numbers only; the locale's thousands separator may only sit between groups of three digits.
-                    $separator = (string) ($aLocaleInfo['thousands_sep'] ?? '');
+                    $separator = (string) ($localeInfo['thousands_sep'] ?? '');
                     $grouped = $separator !== '' ? '|\d{1,3}(?:' . preg_quote($separator, '/') . '\d{3})+' : '';
                     $digits = $separator !== '' ? str_replace($separator, '', $data) : $data;
                     if (!preg_match('/^-?(?:\d+' . $grouped . ')$/u', $data)) {
@@ -392,7 +391,7 @@ class CustomFieldUtils
             case 10:
                 $data = trim((string) $data);
                 if ($data !== '') {
-                    $amount = self::parseMoney($data, $aLocaleInfo['mon_thousands_sep'] ?? '', $aLocaleInfo['mon_decimal_point'] ?? '.', $aLocaleInfo['mon_grouping'] ?? []);
+                    $amount = self::parseMoney($data, $localeInfo['mon_thousands_sep'] ?? '', $localeInfo['mon_decimal_point'] ?? '.', $localeInfo['mon_grouping'] ?? []);
                     if ($amount === null) {
                         $aErrors[$col_Name] = gettext('Invalid Number');
                         $bErrorFlag = true;
@@ -456,7 +455,7 @@ class CustomFieldUtils
      */
     public static function wizardFormats(): array
     {
-        $moneyLocale = is_array($GLOBALS['aLocaleInfo'] ?? null) ? $GLOBALS['aLocaleInfo'] : [];
+        $moneyLocale = is_array($GLOBALS['aLocaleInfo'] ?? null) ? LocaleInfo::normalizeLocaleStrings($GLOBALS['aLocaleInfo']) : [];
 
         return [
             'date' => DateTimeUtils::datePickerFormat(),
