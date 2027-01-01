@@ -429,6 +429,25 @@
           "classification": "Visitor",
           "maidenName": null,
           "familyRole": 3
+        },
+        {
+          "title": "Mrs",
+          "externalId": "P-00242",
+          "firstName": "Evelyn",
+          "middleName": null,
+          "lastName": "Williams",
+          "birthYear": 1952,
+          "gender": "female",
+          "email": "evelyn.williams@demo.churchcrm.io",
+          "phone": "(816) 555-0192",
+          "notes": [],
+          "createdAt": "2024-01-06T08:00:00.000Z",
+          "birthMonth": 5,
+          "birthDay": 14,
+          "classification": "Member",
+          "maidenName": null,
+          "familyRole": 4,
+          "isGuardian": true
         }
       ],
       "notes": [
