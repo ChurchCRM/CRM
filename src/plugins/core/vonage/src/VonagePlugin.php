@@ -2,6 +2,8 @@
 
 namespace ChurchCRM\Plugins\Vonage;
 
+use ChurchCRM\data\Countries;
+use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Plugin\AbstractPlugin;
 use Vonage\Client;
 use Vonage\Client\Credentials\Basic;
@@ -232,51 +234,85 @@ class VonagePlugin extends AbstractPlugin
     // Phone Number Formatting & Validation
     // =========================================================================
 
+    /** @var string[] */
+    private const NANP_COUNTRY_ISOS = [
+        'US', 'CA', 'AG', 'AI', 'AS', 'BB', 'BM', 'BS', 'DM', 'DO',
+        'GD', 'GU', 'JM', 'KN', 'KY', 'LC', 'MP', 'MS', 'PR', 'SX',
+        'TC', 'TT', 'VC', 'VG', 'VI',
+    ];
+
     /**
      * Normalise a phone number to E.164 format (+[country][number]).
      *
-     * Strips all formatting characters (spaces, dashes, parentheses, dots)
-     * and prepends '+' if not already present. No country code is assumed —
-     * the number must already include one. Returns null if the result is not
-     * a structurally valid E.164 number (7–15 digits, non-zero first digit).
+     * Strips formatting characters and preserves an explicit leading '+'. A local
+     * number (no '+') is resolved using the church's country; only North American
+     * (NANP) churches add '+1'. Numbers that cannot be resolved return null.
      *
      * Examples:
-     * -"+14155551234"    ->"+14155551234"  (US, already E.164)
-     * -"14155551234"     ->"+14155551234"  (US, digits with country code)
-     * -"+44 7911 123456" ->"+447911123456" (UK, formatted)
-     * -"447911 123 456"  ->"+447911123456" (UK, partial formatting)
-     * -"555-1234"        -> null            (too short / no country code)
+     * - "+14155551234"    -> "+14155551234"  (US, already E.164)
+     * - "+47 912 34 567"  -> "+4791234567"   (international, keeps country code)
+     * - "3851415437"      -> "+13851415437"  (US local number, NANP church)
+     * - "07911123456"     -> null            (UK local number, no dialing data)
      *
-     * @param string $phone Raw phone number in any format
+     * @param string      $phone              Raw phone number in any format
+     * @param string|null $defaultCountryIso  ISO 3166-1 alpha-2 country code; defaults to the church country
      *
-     * @return string|null Normalised E.164 number, or null if structurally invalid
+     * @return string|null Normalised E.164 number, or null if it cannot be resolved
      */
-    public function formatPhoneNumberE164(string $phone): ?string
+    public function formatPhoneNumberE164(string $phone, ?string $defaultCountryIso = null): ?string
     {
-        if (empty($phone)) {
+        $phone = trim($phone);
+        if ($phone === '') {
             return null;
         }
 
-        // Strip everything except digits
+        $hasPlus = str_starts_with($phone, '+');
         $numeric = preg_replace('/\D/', '', $phone);
 
         // E.164 allows 7–15 digits total (country code + subscriber number)
-        if (empty($numeric) || !preg_match('/^\d{7,15}$/', $numeric)) {
+        if ($numeric === '' || !preg_match('/^\d{7,15}$/', $numeric)) {
             return null;
         }
 
-        // Detect NANP (North American Numbering Plan) numbers stored without a country code.
-        // 10 digits → US/Canada number missing the leading 1 (e.g. 3851415437 = Utah area code 385)
-        // 11 digits starting with 1 → US/Canada number with country code already present
-        if (strlen($numeric) === 10) {
-            $formatted = '+1' . $numeric;
-        } elseif (strlen($numeric) === 11 && $numeric[0] === '1') {
+        if ($hasPlus) {
             $formatted = '+' . $numeric;
-        } else {
-            $formatted = '+' . $numeric;
+
+            return $this->isValidE164($formatted) ? $formatted : null;
         }
 
-        return $this->isValidE164($formatted) ? $formatted : null;
+        $countryIso = $this->resolveDefaultCountryIso($defaultCountryIso);
+
+        // Local number: resolve using the church's country. Only NANP adds +1.
+        if ($this->isNanpCountry($countryIso)) {
+            if (strlen($numeric) === 10) {
+                $formatted = '+1' . $numeric;
+            } elseif (strlen($numeric) === 11 && $numeric[0] === '1') {
+                $formatted = '+' . $numeric;
+            } else {
+                return null;
+            }
+
+            return $this->isValidE164($formatted) ? $formatted : null;
+        }
+
+        return null;
+    }
+
+    private function resolveDefaultCountryIso(?string $defaultCountryIso): string
+    {
+        $country = $defaultCountryIso;
+        if ($country === null || $country === '') {
+            $country = (string) SystemConfig::getValue('sChurchCountry');
+        }
+
+        $iso = Countries::toISO($country);
+
+        return $iso !== '' ? $iso : $country;
+    }
+
+    private function isNanpCountry(string $countryIso): bool
+    {
+        return in_array(strtoupper($countryIso), self::NANP_COUNTRY_ISOS, true);
     }
 
     /**
@@ -287,6 +323,11 @@ class VonagePlugin extends AbstractPlugin
     public function isValidE164(string $phone): bool
     {
         return preg_match('/^\+[1-9]\d{6,14}$/', $phone) === 1;
+    }
+
+    public static function smsTypeForMessage(string $message): string
+    {
+        return SMS::isGsm7($message) ? 'text' : 'unicode';
     }
 
     // =========================================================================
@@ -329,13 +370,13 @@ class VonagePlugin extends AbstractPlugin
 
         $formattedTo = $this->isValidE164($to) ? $to : $this->formatPhoneNumberE164($to);
         if ($formattedTo === null) {
-            $this->log('SMS not sent: invalid phone number', 'warning', ['to' => $to]);
+            $this->log('SMS not sent: phone number cannot be resolved', 'warning', ['to' => $to]);
 
             return false;
         }
 
         try {
-            $sms      = new SMS($formattedTo, $this->fromNumber, $message);
+            $sms = new SMS($formattedTo, $this->fromNumber, $message, self::smsTypeForMessage($message));
             $response = $this->client->sms()->send($sms);
 
             // Collection iterates over message parts (usually just one for short messages)
@@ -394,14 +435,14 @@ class VonagePlugin extends AbstractPlugin
     /**
      * Convenience wrapper used by the core Notification system.
      *
-     * Prepends $title to $message and truncates to 160 chars (single SMS segment).
+     * Prepends $title to $message and truncates without splitting multibyte characters.
      */
     public function sendNotification(string $to, string $title, string $message): bool
     {
         $fullMessage = $title . ': ' . $message;
 
-        if (strlen($fullMessage) > 160) {
-            $fullMessage = substr($fullMessage, 0, 157) . '...';
+        if (mb_strlen($fullMessage, 'UTF-8') > 160) {
+            $fullMessage = mb_substr($fullMessage, 0, 157, 'UTF-8') . '...';
         }
 
         return $this->sendSMS($to, $fullMessage);
