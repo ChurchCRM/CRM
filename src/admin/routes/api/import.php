@@ -1669,7 +1669,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 }
                 $isNew = $person->isNew();
                 $oldEmail = $isNew ? null : (string) $person->getEmail();
-                $before = $isNew ? null : ImportBatchService::personState((int) $person->getId(), $con);
+                $before = $isNew ? null : ImportBatchService::personState((int) $person->getId(), array_keys($personProps), $con);
 
                 // The row's own Country, before the default fills a blank one in.
                 $rowCountry = trim((string) ($data['Country'] ?? ''));
@@ -2074,7 +2074,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 writeCustomFields($con, 'person_custom', 'per_ID', $person->getId(), $personCustoms, $personCustomTypes);
                 writeProperties($con, $person->getId(), $personProps, $personPropPrompts, $batchId);
                 if (!$isNew) {
-                    ImportBatchService::recordUpdate($batchId, (int) $person->getId(), $before, $con);
+                    ImportBatchService::recordUpdate($batchId, (int) $person->getId(), $before, array_keys($personProps), $con);
                     $updated++;
                     if (count($updatedPeopleIds) < 100) {
                         $updatedPeopleIds[] = $person->getId();
