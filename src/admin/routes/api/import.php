@@ -38,6 +38,7 @@ use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Volunteer\VolunteerException;
 use ChurchCRM\Utils\LoggerUtils;
+use ChurchCRM\Utils\MessengerLinks;
 use ChurchCRM\Utils\SurnameUtils;
 use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use League\Csv\Reader;
@@ -173,7 +174,7 @@ function autoMapHeader(string $header, array $extensionFields, array $headers): 
     $trimmed    = trim($header);
     $normalized = strtolower($trimmed);
     // A custom field or property already using one of these names keeps its column.
-    $extensionFirst = ['ExternalPersonID', 'ExternalFamilyID', 'Group', 'GroupRole'];
+    $extensionFirst = ['ExternalPersonID', 'ExternalFamilyID', 'Group', 'GroupRole', 'Telegram', 'Max', 'VK'];
     // Priority 1: exact case-sensitive match on the canonical machine key.
     // This ensures the template round-trips cleanly: a downloaded "BirthDay"
     // header maps back to 'BirthDay', not to the 'birthday' alias of 'BirthDate'.
@@ -1864,9 +1865,14 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     }
                 }
                 if (!empty($data['WorkEmail']))  $person->setWorkEmail($data['WorkEmail']);
-                if (!empty($data['Telegram']))   $person->setTelegram(mb_substr(ltrim(trim($data['Telegram']), '@'), 0, 50));
-                if (!empty($data['Max']))        $person->setMax(mb_substr(ltrim(trim($data['Max']), '@'), 0, 50));
-                if (!empty($data['VK']))         $person->setVk(mb_substr(ltrim(trim($data['VK']), '@'), 0, 50));
+                foreach (['Telegram' => 'Telegram', 'Max' => 'Max', 'VK' => 'Vk'] as $field => $column) {
+                    $handle = ltrim(trim((string) ($data[$field] ?? '')), '@');
+                    if (mb_strlen($handle) > MessengerLinks::MAX_LENGTH) {
+                        $unused->add(csvCoreFieldLabels()[$field], $handle, gettext('Too long, so it was not imported'));
+                    } elseif ($handle !== '') {
+                        $person->setByName($column, $handle);
+                    }
+                }
                 if (!empty($data['Envelope'])) {
                     // A new household keeps this legacy column on the family. Copying it onto the person makes one number match both.
                     // The person column now holds the same range as the family column.

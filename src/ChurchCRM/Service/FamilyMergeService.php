@@ -315,7 +315,7 @@ final class FamilyMergeService
             'Facebook' => ['Facebook', ['Facebook']],
             'Telegram' => ['Telegram', ['Telegram']],
             'Max' => ['MAX', ['Max']],
-            'VK' => ['VKontakte', ['Vk']],
+            'Vk' => ['VKontakte', ['Vk']],
             'WeddingDate' => [gettext('Wedding Date'), ['Weddingdate']],
             'Envelope' => [gettext('Envelope'), ['Envelope']],
             'SendNewsletter' => [gettext('Send Newsletter'), ['SendNewsletter']],

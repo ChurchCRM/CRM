@@ -226,7 +226,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
                         if ($messengerUrl === null) {
                             continue;
                         } ?>
-                    <a href="<?= InputUtils::escapeAttribute($messengerUrl) ?>" target="_blank" rel="noopener noreferrer" class="text-nowrap" id="family-<?= strtolower($network) ?>"><i class="<?= MessengerLinks::NETWORKS[$network]['icon'] ?> me-1"></i><?= InputUtils::escapeHTML((string) $handle) ?></a>
+                    <a href="<?= InputUtils::escapeAttribute($messengerUrl) ?>" target="_blank" rel="noopener noreferrer" class="text-nowrap" id="family-<?= strtolower($network) ?>" title="<?= MessengerLinks::NETWORKS[$network]['label'] ?>"><i class="<?= MessengerLinks::NETWORKS[$network]['icon'] ?> me-1" aria-hidden="true"></i><span class="visually-hidden"><?= MessengerLinks::NETWORKS[$network]['label'] ?>: </span><?= InputUtils::escapeHTML(MessengerLinks::text($network, (string) $handle)) ?></a>
                     <?php } ?>
                     <?php if ($canSendEmail && $familyMailRecipient !== null) { ?>
                     <button class="btn btn-sm btn-outline-primary" type="button" id="family-email-composer"

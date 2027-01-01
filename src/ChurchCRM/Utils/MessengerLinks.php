@@ -7,6 +7,9 @@ namespace ChurchCRM\Utils;
  */
 final class MessengerLinks
 {
+    /** Room for an invite link, which is the only way to reach some MAX accounts. */
+    public const int MAX_LENGTH = 255;
+
     public const NETWORKS = [
         'Facebook' => ['label' => 'Facebook', 'icon' => 'fa-brands fa-facebook', 'base' => 'https://www.facebook.com/'],
         'Telegram' => ['label' => 'Telegram', 'icon' => 'fa-brands fa-telegram', 'base' => 'https://t.me/'],
@@ -28,5 +31,15 @@ final class MessengerLinks
         }
 
         return self::NETWORKS[$network]['base'] . rawurlencode(ltrim($value, '@'));
+    }
+
+    /**
+     * What a card shows: the username, or the network's name when a link is stored.
+     */
+    public static function text(string $network, string $value): string
+    {
+        $value = trim($value);
+
+        return preg_match('#^https?://#i', $value) === 1 ? self::NETWORKS[$network]['label'] : $value;
     }
 }

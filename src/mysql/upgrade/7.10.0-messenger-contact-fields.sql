@@ -6,7 +6,7 @@ SET @has_col := (
 );
 SET @sql := IF(
     @has_col = 0,
-    'ALTER TABLE `person_per` ADD COLUMN `per_Telegram` varchar(50) DEFAULT NULL AFTER `per_LinkedIn`',
+    'ALTER TABLE `person_per` ADD COLUMN `per_Telegram` varchar(255) DEFAULT NULL AFTER `per_LinkedIn`',
     'SELECT 1'
 );
 PREPARE stmt FROM @sql;
@@ -19,7 +19,7 @@ SET @has_col := (
 );
 SET @sql := IF(
     @has_col = 0,
-    'ALTER TABLE `person_per` ADD COLUMN `per_Max` varchar(50) DEFAULT NULL AFTER `per_Telegram`',
+    'ALTER TABLE `person_per` ADD COLUMN `per_Max` varchar(255) DEFAULT NULL AFTER `per_Telegram`',
     'SELECT 1'
 );
 PREPARE stmt FROM @sql;
@@ -32,7 +32,7 @@ SET @has_col := (
 );
 SET @sql := IF(
     @has_col = 0,
-    'ALTER TABLE `person_per` ADD COLUMN `per_VK` varchar(50) DEFAULT NULL AFTER `per_Max`',
+    'ALTER TABLE `person_per` ADD COLUMN `per_VK` varchar(255) DEFAULT NULL AFTER `per_Max`',
     'SELECT 1'
 );
 PREPARE stmt FROM @sql;
@@ -45,7 +45,7 @@ SET @has_col := (
 );
 SET @sql := IF(
     @has_col = 0,
-    'ALTER TABLE `family_fam` ADD COLUMN `fam_Facebook` varchar(50) DEFAULT NULL AFTER `fam_HomePhone`',
+    'ALTER TABLE `family_fam` ADD COLUMN `fam_Facebook` varchar(255) DEFAULT NULL AFTER `fam_HomePhone`',
     'SELECT 1'
 );
 PREPARE stmt FROM @sql;
@@ -58,7 +58,7 @@ SET @has_col := (
 );
 SET @sql := IF(
     @has_col = 0,
-    'ALTER TABLE `family_fam` ADD COLUMN `fam_Telegram` varchar(50) DEFAULT NULL AFTER `fam_Facebook`',
+    'ALTER TABLE `family_fam` ADD COLUMN `fam_Telegram` varchar(255) DEFAULT NULL AFTER `fam_Facebook`',
     'SELECT 1'
 );
 PREPARE stmt FROM @sql;
@@ -71,7 +71,7 @@ SET @has_col := (
 );
 SET @sql := IF(
     @has_col = 0,
-    'ALTER TABLE `family_fam` ADD COLUMN `fam_Max` varchar(50) DEFAULT NULL AFTER `fam_Telegram`',
+    'ALTER TABLE `family_fam` ADD COLUMN `fam_Max` varchar(255) DEFAULT NULL AFTER `fam_Telegram`',
     'SELECT 1'
 );
 PREPARE stmt FROM @sql;
@@ -84,7 +84,7 @@ SET @has_col := (
 );
 SET @sql := IF(
     @has_col = 0,
-    'ALTER TABLE `family_fam` ADD COLUMN `fam_VK` varchar(50) DEFAULT NULL AFTER `fam_Max`',
+    'ALTER TABLE `family_fam` ADD COLUMN `fam_VK` varchar(255) DEFAULT NULL AFTER `fam_Max`',
     'SELECT 1'
 );
 PREPARE stmt FROM @sql;

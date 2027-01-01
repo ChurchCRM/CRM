@@ -336,7 +336,7 @@ $memberBlock = static function (int|string $row, array $member, array $memberErr
                             <span class="input-group-text"><i class="<?= $socialIcon ?>"></i></span>
                             <input type="text" name="<?= $socialField ?>" id="<?= $socialField ?>"
                                 value="<?= InputUtils::escapeAttribute($form[$socialKey]) ?>"
-                                maxlength="50" class="form-control">
+                                maxlength="<?= MessengerLinks::MAX_LENGTH ?>" class="form-control">
                         </div>
                     </div>
                 <?php } ?>

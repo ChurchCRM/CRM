@@ -745,14 +745,16 @@ class CsvExportService
                         if (isset($input['WorkEmail'])) {
                             $row[] = $per_WorkEmail;
                         }
+                        // A household row shows the household's own contacts, not one member's.
+                        $isHousehold = $sFormat === 'rollup' && $memberCount > 1;
                         if (isset($input['Telegram'])) {
-                            $row[] = $per_Telegram;
+                            $row[] = $isHousehold ? $aRow['fam_Telegram'] : $per_Telegram;
                         }
                         if (isset($input['Max'])) {
-                            $row[] = $per_Max;
+                            $row[] = $isHousehold ? $aRow['fam_Max'] : $per_Max;
                         }
                         if (isset($input['VK'])) {
-                            $row[] = $per_VK;
+                            $row[] = $isHousehold ? $aRow['fam_VK'] : $per_VK;
                         }
                         if (isset($input['Envelope'])) {
                             $row[] = $fam_Envelope;

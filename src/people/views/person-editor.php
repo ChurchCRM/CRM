@@ -342,7 +342,7 @@ $gender = (int) $form['gender'];
                             <span class="input-group-text"><i class="<?= $socialIcon ?>"></i></span>
                             <input type="text" name="<?= $socialField ?>" id="<?= $socialField ?>"
                                 value="<?= InputUtils::escapeAttribute($form[$socialKey]) ?>"
-                                maxlength="50" class="form-control">
+                                maxlength="<?= in_array($socialField, ['Telegram', 'Max', 'VK'], true) ? MessengerLinks::MAX_LENGTH : 50 ?>" class="form-control">
                         </div>
                     </div>
                 <?php } ?>
