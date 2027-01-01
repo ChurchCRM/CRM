@@ -20,8 +20,8 @@ final class RestoreRequiredTables
      */
     public static function missing(string $backupVersion, array $present, array $replaced): array
     {
-        $afterUpgrade = self::afterUpgradeFrom($backupVersion, array_flip(array_map('strtolower', $present)));
-        $hadBefore = array_flip(array_map('strtolower', $replaced));
+        $afterUpgrade = self::afterUpgradeFrom($backupVersion, array_flip(array_map(strtolower(...), $present)));
+        $hadBefore = array_flip(array_map(strtolower(...), $replaced));
 
         return array_values(array_filter(
             array_unique(array_column(self::tableStatements(self::read('/mysql/install/Install.sql')), 'table')),

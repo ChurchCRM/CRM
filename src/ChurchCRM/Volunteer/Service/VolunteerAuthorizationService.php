@@ -674,7 +674,7 @@ class VolunteerAuthorizationService
         $personId = (int) $scope->getPersonId();
 
         $this->logger->info('Volunteer scope revoked', [
-            'scopeId' => $scope->getId(),
+            'id' => $scope->getId(),
             'personId' => $personId,
             'scopeType' => $scope->getScopeType(),
             'scopeId' => $scope->getScopeId(),
