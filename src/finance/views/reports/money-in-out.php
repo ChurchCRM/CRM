@@ -78,7 +78,10 @@ $range = sprintf(gettext('%1$s to %2$s'), DateTimeUtils::formatDate($period['fro
     <?= gettext('Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date.') ?>
 </div>
 
-<?php if ($report['funds'] === []) : ?>
+<?php if ($report['budgeted']) : ?>
+    <p class="text-secondary" id="money-budget-note"><?= gettext('Budget, spent and left are per category for this fiscal year. Left totals count only categories that have a budget.') ?></p>
+<?php endif; ?>
+<?php if ($report['funds'] === [] && $report['categories'] === []) : ?>
     <div class="card"><div class="card-body text-secondary" id="money-empty"><?= gettext('No gifts or paid expenses in these dates.') ?></div></div>
 <?php else : ?>
     <div class="card mb-3">
@@ -122,21 +125,46 @@ $range = sprintf(gettext('%1$s to %2$s'), DateTimeUtils::formatDate($period['fro
                 <thead>
                     <tr>
                         <th><?= gettext('Category') ?></th>
+                        <?php if ($report['budgeted']) : ?>
+                            <th class="text-end"><?= gettext('Budget') ?></th>
+                        <?php endif; ?>
                         <th class="text-end"><?= gettext('Spent') ?></th>
+                        <?php if ($report['budgeted']) : ?>
+                            <th class="text-end"><?= gettext('Left') ?></th>
+                        <?php endif; ?>
                     </tr>
                 </thead>
                 <tbody>
                     <?php foreach ($report['categories'] as $category) : ?>
                         <tr data-category="<?= (int) $category['id'] ?>">
                             <td><?= InputUtils::escapeHTML($category['name']) ?></td>
+                            <?php if ($report['budgeted']) : ?>
+                                <td class="text-end text-nowrap" data-col="budget"><?= $category['budget'] === null ? '<span class="text-secondary">' . gettext('No budget') . '</span>' : $money($category['budget']) ?></td>
+                            <?php endif; ?>
                             <td class="text-end text-nowrap" data-col="spent"><?= $spentLink($category['spent'], ['categoryId' => $category['id']]) ?></td>
+                            <?php if ($report['budgeted']) : ?>
+                                <td class="text-end text-nowrap" data-col="left">
+                                    <?php if ($category['left'] !== null) : ?>
+                                        <?= $money($category['left']) ?>
+                                        <?php if ($category['over']) : ?>
+                                            <span class="badge bg-red-lt text-red ms-1"><?= gettext('Over budget') ?></span>
+                                        <?php endif; ?>
+                                    <?php endif; ?>
+                                </td>
+                            <?php endif; ?>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
                 <tfoot>
                     <tr class="fw-bold">
                         <td><?= gettext('Total') ?></td>
+                        <?php if ($report['budgeted']) : ?>
+                            <td class="text-end text-nowrap" data-col="budget"><?= $money($report['budgetTotals']['budget']) ?></td>
+                        <?php endif; ?>
                         <td class="text-end text-nowrap" data-col="spent"><?= $spentLink($report['totals']['spent']) ?></td>
+                        <?php if ($report['budgeted']) : ?>
+                            <td class="text-end text-nowrap" data-col="left"><?= $money($report['budgetTotals']['left']) ?></td>
+                        <?php endif; ?>
                     </tr>
                 </tfoot>
             </table>

@@ -2345,6 +2345,14 @@ CREATE TABLE `expense_exp` (
   CONSTRAINT `fk_expense_fund` FOREIGN KEY (`exp_fun_ID`) REFERENCES `donationfund_fun` (`fun_ID`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE `expense_budget_ebud` (
+  `ebud_ecat_ID` int unsigned NOT NULL,
+  `ebud_FYID` int NOT NULL,
+  `ebud_Amount` decimal(10,2) NOT NULL,
+  PRIMARY KEY (`ebud_ecat_ID`, `ebud_FYID`),
+  CONSTRAINT `fk_expense_budget_category` FOREIGN KEY (`ebud_ecat_ID`) REFERENCES `expense_category_ecat` (`ecat_ID`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO `expense_category_ecat` (`ecat_Name`, `ecat_Order`) VALUES
   ('Ministry Supplies', 1),
   ('Food and Hospitality', 2),

@@ -49,11 +49,14 @@ final class ExpenseReportService
      *
      * @return array{
      *     funds: list<array{id: int, name: string, received: string, spent: string, difference: string}>,
-     *     categories: list<array{id: int, name: string, spent: string}>,
-     *     totals: array{received: string, spent: string, difference: string}
+     *     categories: list<array{id: int, name: string, spent: string, budget: ?string, left: ?string, over: bool}>,
+     *     totals: array{received: string, spent: string, difference: string},
+     *     budgeted: bool,
+     *     budgetTotals: array{budget: string, spent: string, left: string}
      * }
+     * Budgets come with a fiscal year (`$fyid` above 0). A category with no amount has no budget and no "left".
      */
-    public function moneyInOut(string $from, string $to): array
+    public function moneyInOut(string $from, string $to, int $fyid = 0): array
     {
         $gifts = PledgeQuery::create()
             ->filterByPledgeOrPayment('Payment')
@@ -115,17 +118,34 @@ final class ExpenseReportService
             ];
         }
 
+        $budgets = $fyid > 0 ? (new ExpenseBudgetService())->forYear($fyid) : [];
         $categories = [];
+        $budgetTotal = '0.00';
+        $budgetSpent = '0.00';
         foreach (ExpenseCategoryQuery::create()->orderByOrder()->orderByName()->find() as $category) {
-            if (isset($spentByCategory[$category->getId()])) {
-                $categories[] = ['id' => $category->getId(), 'name' => $category->getName(), 'spent' => $spentByCategory[$category->getId()]];
+            $id = $category->getId();
+            if (!isset($spentByCategory[$id]) && !isset($budgets[$id])) {
+                continue;
             }
+            $out = $spentByCategory[$id] ?? '0.00';
+            $budget = $budgets[$id] ?? null;
+            $left = $budget === null ? null : bcsub($budget, $out, 2);
+            if ($budget !== null) {
+                $budgetTotal = bcadd($budgetTotal, $budget, 2);
+                $budgetSpent = bcadd($budgetSpent, $out, 2);
+            }
+            $categories[] = [
+                'id' => $id, 'name' => $category->getName(), 'spent' => $out,
+                'budget' => $budget, 'left' => $left, 'over' => $left !== null && bccomp($left, '0', 2) < 0,
+            ];
         }
 
         return [
             'funds' => $funds,
             'categories' => $categories,
             'totals' => ['received' => $totalReceived, 'spent' => $spent, 'difference' => bcsub($totalReceived, $spent, 2)],
+            'budgeted' => $fyid > 0,
+            'budgetTotals' => ['budget' => $budgetTotal, 'spent' => $budgetSpent, 'left' => bcsub($budgetTotal, $budgetSpent, 2)],
         ];
     }
 

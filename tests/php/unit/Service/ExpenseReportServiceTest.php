@@ -6,6 +6,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Config;
 use ChurchCRM\model\ChurchCRM\Map\DonationFundTableMap;
+use ChurchCRM\model\ChurchCRM\Map\ExpenseBudgetTableMap;
 use ChurchCRM\model\ChurchCRM\Map\ExpenseCategoryTableMap;
 use ChurchCRM\model\ChurchCRM\Map\ExpenseTableMap;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
@@ -33,10 +34,11 @@ $manager = new ConnectionManagerSingle('default');
 $manager->setConfiguration(['dsn' => 'sqlite::memory:', 'user' => '', 'password' => '']);
 $container->setConnectionManager($manager);
 $container->setDefaultDatasource('default');
-$container->initDatabaseMaps(['default' => [DonationFundTableMap::class, ExpenseCategoryTableMap::class, ExpenseTableMap::class, PledgeTableMap::class]]);
+$container->initDatabaseMaps(['default' => [DonationFundTableMap::class, ExpenseBudgetTableMap::class, ExpenseCategoryTableMap::class, ExpenseTableMap::class, PledgeTableMap::class]]);
 $db = Propel::getConnection('default');
 $db->exec('CREATE TABLE donationfund_fun (fun_ID INTEGER PRIMARY KEY, fun_Active TEXT, fun_Name TEXT, fun_Description TEXT, fun_Order INTEGER, fun_Category TEXT, import_batch_id INTEGER)');
 $db->exec('CREATE TABLE expense_category_ecat (ecat_ID INTEGER PRIMARY KEY, ecat_Name TEXT, ecat_Active INTEGER, ecat_Order INTEGER, ecat_fun_ID INTEGER)');
+$db->exec('CREATE TABLE expense_budget_ebud (ebud_ecat_ID INTEGER, ebud_FYID INTEGER, ebud_Amount NUMERIC, PRIMARY KEY (ebud_ecat_ID, ebud_FYID))');
 $db->exec('CREATE TABLE expense_exp (exp_ID INTEGER PRIMARY KEY, exp_Status TEXT, exp_Date TEXT, exp_ecat_ID INTEGER, exp_fun_ID INTEGER, exp_Amount NUMERIC)');
 $db->exec('CREATE TABLE pledge_plg (plg_plgID INTEGER PRIMARY KEY, plg_date TEXT, plg_fundID INTEGER, plg_amount NUMERIC, plg_PledgeOrPayment TEXT, plg_method TEXT, plg_Problem INTEGER, plg_GroupKey TEXT)');
 $db->exec("INSERT INTO donationfund_fun (fun_ID, fun_Name, fun_Order) VALUES (1, 'General', 1), (2, 'Building', 2), (3, 'Idle', 3)");
@@ -64,8 +66,22 @@ Assert::same([
         ['id' => 2, 'name' => 'Building', 'received' => '25.00', 'spent' => '40.00', 'difference' => '-15.00'],
     ],
     'categories' => [
-        ['id' => 1, 'name' => 'Supplies', 'spent' => '70.10'],
-        ['id' => 2, 'name' => 'Office', 'spent' => '0.20'],
+        ['id' => 1, 'name' => 'Supplies', 'spent' => '70.10', 'budget' => null, 'left' => null, 'over' => false],
+        ['id' => 2, 'name' => 'Office', 'spent' => '0.20', 'budget' => null, 'left' => null, 'over' => false],
     ],
     'totals' => ['received' => '125.30', 'spent' => '70.30', 'difference' => '55.00'],
+    'budgeted' => false,
+    'budgetTotals' => ['budget' => '0.00', 'spent' => '0.00', 'left' => '0.00'],
 ], (new ExpenseReportService())->moneyInOut('2025-07-01', '2026-06-30'));
+
+// Budgets: no row means no budget; a row of 0 is a budget of 0. A budgeted category with no spending still shows.
+$db->exec("INSERT INTO expense_budget_ebud VALUES (1, 30, 60.00), (2, 30, 0.00), (3, 30, 100.00), (1, 29, 999.00)");
+$budgeted = (new ExpenseReportService())->moneyInOut('2025-07-01', '2026-06-30', 30);
+Assert::true($budgeted['budgeted']);
+Assert::same([
+    ['id' => 1, 'name' => 'Supplies', 'spent' => '70.10', 'budget' => '60.00', 'left' => '-10.10', 'over' => true],
+    ['id' => 2, 'name' => 'Office', 'spent' => '0.20', 'budget' => '0.00', 'left' => '-0.20', 'over' => true],
+    ['id' => 3, 'name' => 'Unused', 'spent' => '0.00', 'budget' => '100.00', 'left' => '100.00', 'over' => false],
+], $budgeted['categories']);
+Assert::same(['budget' => '160.00', 'spent' => '70.30', 'left' => '89.70'], $budgeted['budgetTotals']);
+Assert::null((new ExpenseReportService())->moneyInOut('2025-07-01', '2026-06-30', 31)['categories'][0]['budget']);

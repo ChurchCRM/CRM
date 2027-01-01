@@ -34,7 +34,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
             ]),
             'period' => $period,
             'fiscalYears' => ExpenseReportService::fiscalYears(),
-            'report' => (new ExpenseReportService())->moneyInOut($period['from'], $period['to']),
+            'report' => (new ExpenseReportService())->moneyInOut($period['from'], $period['to'], $period['fyid']),
         ]);
     });
 
@@ -53,7 +53,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
      */
     $group->get('/money-in-out/export', function (Request $request, Response $response): Response {
         $period = ExpenseReportService::period($request->getQueryParams());
-        $report = (new ExpenseReportService())->moneyInOut($period['from'], $period['to']);
+        $report = (new ExpenseReportService())->moneyInOut($period['from'], $period['to'], $period['fyid']);
         $export = new CsvExporter();
         $export->insertHeaders([gettext('Fund'), gettext('Gifts Received'), gettext('Spent'), gettext('Difference')]);
         foreach ($report['funds'] as $fund) {
@@ -61,11 +61,20 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         }
         $export->insertRow([gettext('Total'), ...array_values($report['totals'])], decimalColumns: [1, 2, 3]);
         $export->insertRow([]);
-        $export->insertRow([gettext('Category'), '', gettext('Spent')]);
-        foreach ($report['categories'] as $category) {
-            $export->insertRow([$category['name'], '', $category['spent']], decimalColumns: [2]);
+        if ($report['budgeted']) {
+            $export->insertRow([gettext('Category'), gettext('Budget'), gettext('Spent'), gettext('Left')]);
+            foreach ($report['categories'] as $category) {
+                $export->insertRow([$category['name'], $category['budget'] ?? '', $category['spent'], $category['left'] ?? ''], decimalColumns: [1, 2, 3]);
+            }
+            $totals = $report['budgetTotals'];
+            $export->insertRow([gettext('Total'), $totals['budget'], $report['totals']['spent'], $totals['left']], decimalColumns: [1, 2, 3]);
+        } else {
+            $export->insertRow([gettext('Category'), '', gettext('Spent')]);
+            foreach ($report['categories'] as $category) {
+                $export->insertRow([$category['name'], '', $category['spent']], decimalColumns: [2]);
+            }
+            $export->insertRow([gettext('Total'), '', $report['totals']['spent']], decimalColumns: [2]);
         }
-        $export->insertRow([gettext('Total'), '', $report['totals']['spent']], decimalColumns: [2]);
         $response->getBody()->write($export->getContent());
 
         return $response->withHeader('Content-Type', 'text/csv; charset=UTF-8')

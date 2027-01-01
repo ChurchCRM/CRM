@@ -4,7 +4,9 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Exceptions\ExpenseValidationException;
 use ChurchCRM\model\ChurchCRM\Expense;
 use ChurchCRM\Service\DonationFundService;
+use ChurchCRM\Service\ExpenseBudgetService;
 use ChurchCRM\Service\ExpenseCategoryService;
+use ChurchCRM\Service\ExpenseReportService;
 use ChurchCRM\Service\ExpenseService;
 use ChurchCRM\Service\ExpenseStatus;
 use ChurchCRM\Service\FinanceAuditService;
@@ -74,6 +76,10 @@ $app->group('/expenses', function (RouteCollectorProxy $group): void {
 
     $group->map(['GET', 'POST'], '/categories', function (Request $request, Response $response): Response {
         return expenseCategories($request, $response);
+    });
+
+    $group->post('/categories/budget', function (Request $request, Response $response): Response {
+        return expenseBudget($request, $response);
     });
 
     $group->post('/categories/{id:[0-9]+}', function (Request $request, Response $response, array $args): Response {
@@ -175,14 +181,67 @@ function expenseCategories(Request $request, Response $response, ?int $id = null
         }
     }
 
-    return renderExpensePage($response, 'categories', gettext('Expense Categories'), [
-        'categories' => $service->all(),
-        'funds' => (new DonationFundService())->getAllFunds(),
+    $fyid = ExpenseReportService::period($request->getQueryParams())['fyid'];
+    $query = $request->getQueryParams();
+    $notice = '';
+    if ($id === null && isset($query['saved'])) {
+        $notice = gettext('Budget saved.');
+    } elseif ($id === null && isset($query['copied'])) {
+        $copied = max(0, (int) $query['copied']);
+        $notice = $copied === 0
+            ? gettext('Nothing to copy: every category already has an amount, or last year has none.')
+            : sprintf(ngettext('Copied %d category from last year.', 'Copied %d categories from last year.', $copied), $copied);
+    }
+
+    return renderExpensePage($response, 'categories', gettext('Expense Categories'), expenseCategoryPageData($fyid) + [
+        'budgetErrors' => [],
+        'budgetInput' => [],
+        'budgetNotice' => $notice,
         'data' => $data,
         'errors' => $errors,
         'problem' => $problem,
         'errorId' => $id,
     ]);
+}
+
+function expenseBudget(Request $request, Response $response): Response
+{
+    $data = (array) $request->getParsedBody();
+    $fyid = ExpenseReportService::period(['fyid' => $data['fyid'] ?? null])['fyid'];
+    $service = new ExpenseBudgetService();
+    $actorId = FinanceAuditService::currentActorId();
+    $result = [];
+    try {
+        if (($data['action'] ?? '') === 'copy') {
+            $result = ['copied' => $service->copyLastYear($fyid, $actorId)];
+        } else {
+            $service->save($fyid, is_array($data['budget'] ?? null) ? $data['budget'] : [], $actorId);
+            $result = ['saved' => 1];
+        }
+    } catch (ExpenseValidationException $e) {
+        return renderExpensePage($response->withStatus(400), 'categories', gettext('Expense Categories'), expenseCategoryPageData($fyid) + [
+            'data' => [],
+            'errors' => [],
+            'problem' => '',
+            'errorId' => null,
+            'budgetErrors' => $e->errors,
+            'budgetInput' => is_array($data['budget'] ?? null) ? $data['budget'] : [],
+            'budgetNotice' => '',
+        ]);
+    }
+
+    return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/finance/expenses/categories?' . http_build_query(['fyid' => $fyid] + $result));
+}
+
+function expenseCategoryPageData(int $fyid): array
+{
+    return [
+        'categories' => (new ExpenseCategoryService())->all(),
+        'funds' => (new DonationFundService())->getAllFunds(),
+        'fyid' => $fyid,
+        'fiscalYears' => ExpenseReportService::fiscalYears(),
+        'budgets' => (new ExpenseBudgetService())->forYear($fyid),
+    ];
 }
 
 function findExpenseForPage(Request $request, ExpenseService $service, int $id): Expense
