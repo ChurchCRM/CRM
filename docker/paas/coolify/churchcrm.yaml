@@ -18,7 +18,8 @@ services:
       - CHURCHCRM_DB_NAME=churchcrm
       - CHURCHCRM_DB_USER=churchcrm
       - CHURCHCRM_DB_PASSWORD=${SERVICE_PASSWORD_DATABASE}
-      - CHURCHCRM_URL=${SERVICE_URL_CHURCHCRM_8080}
+      # SERVICE_URL_CHURCHCRM_8080 ends in :8080, the internal port; the public URL has none.
+      - CHURCHCRM_URL=${SERVICE_URL_CHURCHCRM}
     volumes:
       - churchcrm-data:/var/lib/churchcrm
     depends_on:
