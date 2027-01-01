@@ -59,6 +59,42 @@ class Family extends BaseFamily implements PhotoInterface
         return parent::setExternalId($value);
     }
 
+    public function setFacebook($v): self
+    {
+        if ($v === null) {
+            $this->getFacebook();
+        }
+
+        return parent::setFacebook($v);
+    }
+
+    public function setTelegram($v): self
+    {
+        if ($v === null) {
+            $this->getTelegram();
+        }
+
+        return parent::setTelegram($v);
+    }
+
+    public function setMax($v): self
+    {
+        if ($v === null) {
+            $this->getMax();
+        }
+
+        return parent::setMax($v);
+    }
+
+    public function setVk($v): self
+    {
+        if ($v === null) {
+            $this->getVk();
+        }
+
+        return parent::setVk($v);
+    }
+
     private ?Photo $photo = null;
     private bool $skipPostUpdateNote = false;
 
