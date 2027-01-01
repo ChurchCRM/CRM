@@ -22,7 +22,7 @@ $app->get('/', function (Request $request, Response $response) {
 });
 
 // Match /groups/dashboard - Groups Dashboard (replaces GroupList.php)
-$app->get('/dashboard', function (Request $request, Response $response) {
+$app->get('/dashboard', function (Request $request, Response $response): Response {
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
     // Fetch group types (list option ID = 3).

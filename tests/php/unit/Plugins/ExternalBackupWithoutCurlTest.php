@@ -79,7 +79,7 @@ $previousLoaded = $loaded->getValue();
 try {
     $job = new BackupJob('probe', (string) BackupType::FULL_BACKUP);
     $thrown = Assert::exception(
-        static fn () => $job->copyToWebDAV('https://cloud.example.test/dav/', 'user', 'secret'),
+        static fn (): bool => $job->copyToWebDAV('https://cloud.example.test/dav/', 'user', 'secret'),
         Exception::class,
         CURL_REQUIRED,
     );

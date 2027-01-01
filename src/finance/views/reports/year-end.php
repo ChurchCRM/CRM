@@ -45,12 +45,13 @@ $steps = [
         'label' => gettext('Edit'),
     ],
     [
+        'id' => 'yearDeposits',
         'state' => $overview['openDeposits'] === 0 ? 'ok' : 'warn',
         'title' => gettext('Close All Deposits'),
         'text' => $overview['openDeposits'] === 0
             ? gettext('Every deposit dated in this year or holding its gifts is closed.')
             : sprintf(gettext('%d open deposits are dated in this year or hold its gifts. Close them so every gift is final before statements go out.'), $overview['openDeposits']),
-        'url' => $root . '/finance/deposit/search',
+        'url' => $root . '/finance/deposit/search?' . http_build_query(['fyid' => 0, 'closed' => 0, 'depositIds' => implode(',', $overview['openDepositIds'])]),
         'label' => gettext('View'),
     ],
     [

@@ -751,7 +751,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         try {
             $availableSystem = LocaleService::getAvailableSystemLocales();
             $availableNormalized = array_unique(array_map(
-                static fn (string $l) => preg_replace('/(\.[^.]*)?(@.*)?$/', '', $l),
+                static fn (string $l): ?string => preg_replace('/(\.[^.]*)?(@.*)?$/', '', $l),
                 $availableSystem
             ));
         } catch (\Throwable) {
@@ -991,7 +991,7 @@ function adminViewUserAccount(Request $request, Response $response, array $args)
         'canResetPassword' => $canAdminister && SystemConfig::isEmailEnabled() && !empty($user->getEmail()),
         'roles' => $roles,
         'roleAssignments' => $roleService->assignmentDetails($personId, array_keys($roles)),
-        'reliesOnLegacyPermissions' => $authorization->reliesOnLegacyPermissions($user),
+        'reliesOnLegacyPermissions' => $authorization->showsLegacyPermissions($user),
         'permissionGroups' => (new UserPermissionsService())->getEffectivePermissions($user),
         'loginAsPersonHistory' => (new LoginAsPersonHistoryService())->cardForUser($personId),
         'aBreadcrumbs' => PageHeader::breadcrumbs([
