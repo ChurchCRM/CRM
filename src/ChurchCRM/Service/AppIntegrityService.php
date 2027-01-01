@@ -42,14 +42,14 @@ class AppIntegrityService
         // when multiple callers (status + message + files) all need the data.
         // No session cache: the check only runs on a few admin pages and
         // must always reflect the current state of files on disk.
-        if (AppIntegrityService::$IntegrityCheckDetails !== null) {
-            return AppIntegrityService::$IntegrityCheckDetails;
+        if (self::$IntegrityCheckDetails !== null) {
+            return self::$IntegrityCheckDetails;
         }
 
         $verificationResult = AppIntegrityService::verifyApplicationIntegrity();
-        AppIntegrityService::$IntegrityCheckDetails = (object) $verificationResult;
+        self::$IntegrityCheckDetails = (object) $verificationResult;
 
-        return AppIntegrityService::$IntegrityCheckDetails;
+        return self::$IntegrityCheckDetails;
     }
 
     public static function getIntegrityCheckStatus(): string
