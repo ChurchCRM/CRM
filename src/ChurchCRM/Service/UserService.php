@@ -153,7 +153,7 @@ class UserService
         $userNames = [];
         foreach (UserQuery::create()->orderByUserName()->find() as $user) {
             if ($user->canSignIn()
-                && ($authorization->reliesOnLegacyPermissions($user) || $authorization->exportsPeopleListsOnlyBySwitches($user))
+                && $authorization->showsLegacyPermissions($user)
             ) {
                 $userNames[(int) $user->getId()] = $user->getUserName();
             }
@@ -176,7 +176,7 @@ class UserService
             ->find()
             ->toArray();
 
-        return array_map('intval', UserQuery::create()
+        return array_map(intval(...), UserQuery::create()
             ->filterByPersonId($byConfig)
             ->_or()->filterByAdmin(true)
             ->_or()->filterByAddRecords(true)

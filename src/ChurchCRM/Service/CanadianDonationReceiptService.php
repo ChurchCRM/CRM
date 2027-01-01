@@ -86,16 +86,25 @@ class CanadianDonationReceiptService
      *
      * @return string[]
      */
-    public static function conflicts(int $familyId, int $year, array $payments, ?int $ignoreReceiptId = null): array
+    public static function conflicts(int $familyId, int $year, array $payments, ?int $ignoreReceiptId = null, ?ConnectionInterface $con = null): array
     {
         $problems = [];
-        $annual = CanadianDonationReceiptQuery::create()->filterByActiveAnnualKey(self::annualKey($familyId, $year))->findOne();
-        if ($annual !== null && $annual->getId() !== $ignoreReceiptId) {
+        $annualQuery = CanadianDonationReceiptQuery::create()
+            ->filterByFamId($familyId)
+            ->filterByYear($year)
+            ->filterByKind(CanadianDonationReceipt::KIND_ANNUAL)
+            ->filterByState(CanadianDonationReceipt::STATE_CANCELLED, Criteria::NOT_EQUAL)
+            ->orderById();
+        if ($ignoreReceiptId !== null) {
+            $annualQuery->filterById($ignoreReceiptId, Criteria::NOT_EQUAL);
+        }
+        $annual = $annualQuery->findOne($con);
+        if ($annual !== null) {
             $problems[] = sprintf(gettext('This family already has receipt No. %s for this year. To add or correct gifts, replace that receipt from the receipt register.'), $annual->getSerial());
         }
         $ids = array_map(static fn (Pledge $payment): int => (int) $payment->getId(), $payments);
         if ($ids !== []) {
-            $covered = CanadianDonationReceiptSourceQuery::create()->filterByActivePledgeId($ids, Criteria::IN)->find();
+            $covered = CanadianDonationReceiptSourceQuery::create()->filterByActivePledgeId($ids, Criteria::IN)->find($con);
             foreach ($covered as $source) {
                 if ($source->getReceiptId() !== $ignoreReceiptId && $source->getReceiptId() !== $annual?->getId()) {
                     $problems[] = sprintf(gettext('A payment is already on receipt No. %s.'), $source->getReceipt()->getSerial());
@@ -104,7 +113,7 @@ class CanadianDonationReceiptService
         }
         $imports = CanadianDonationReceiptQuery::create()->filterByFamId($familyId)->filterByYear($year)
             ->filterByOrigin(CanadianDonationReceipt::ORIGIN_IMPORTED)->filterByKind(CanadianDonationReceipt::KIND_INDIVIDUAL)
-            ->filterByState(CanadianDonationReceipt::STATE_ISSUED)->find();
+            ->filterByState(CanadianDonationReceipt::STATE_ISSUED)->find($con);
         foreach ($imports as $import) {
             if ($import->getId() !== $ignoreReceiptId && self::needsMatching($import)) {
                 $problems[] = sprintf(gettext('Receipt No. %s covers gifts that were not in ChurchCRM when it was imported. Match them to their payments on that receipt before issuing another receipt for this year.'), $import->getSerial());
@@ -127,10 +136,15 @@ class CanadianDonationReceiptService
         if ($familyIds === []) {
             return $receipts;
         }
-        $keys = array_map(static fn (int $familyId): string => self::annualKey($familyId, $year), $familyIds);
-        foreach (CanadianDonationReceiptQuery::create()->filterByActiveAnnualKey($keys, Criteria::IN)->filterByState(CanadianDonationReceipt::STATE_ISSUED)->find() as $receipt) {
+        $query = CanadianDonationReceiptQuery::create()
+            ->filterByFamId($familyIds, Criteria::IN)
+            ->filterByYear($year)
+            ->filterByKind(CanadianDonationReceipt::KIND_ANNUAL)
+            ->filterByState(CanadianDonationReceipt::STATE_ISSUED)
+            ->orderById();
+        foreach ($query->find() as $receipt) {
             if ($receipt->getId() !== $ignoreReceiptId) {
-                $receipts[(int) $receipt->getFamId()] = ['id' => (int) $receipt->getId(), 'serial' => (string) $receipt->getSerial(), 'grossCents' => (int) $receipt->getGrossCents()];
+                $receipts[(int) $receipt->getFamId()] ??= ['id' => (int) $receipt->getId(), 'serial' => (string) $receipt->getSerial(), 'grossCents' => (int) $receipt->getGrossCents()];
             }
         }
 
@@ -471,6 +485,18 @@ class CanadianDonationReceiptService
 
         try {
             return self::atomically(function (ConnectionInterface $con) use ($serial, $family, $year, $kind, $name, $snapshot, $cents, $issueDate, $active, $cancelReason, $stored, $key, $evidence, $payments, $outsideLedger): CanadianDonationReceipt {
+                if (
+                    $active
+                    && $kind === CanadianDonationReceipt::KIND_ANNUAL
+                    && CanadianDonationReceiptQuery::create()
+                        ->filterByFamId((int) $family->getId())
+                        ->filterByYear($year)
+                        ->filterByKind(CanadianDonationReceipt::KIND_ANNUAL)
+                        ->filterByState(CanadianDonationReceipt::STATE_CANCELLED, Criteria::NOT_EQUAL)
+                        ->exists($con)
+                ) {
+                    throw new InvalidArgumentException(gettext('That receipt number, family-year or payment is already on an active receipt in the register.'));
+                }
                 $now = new \DateTimeImmutable();
                 $actor = FinanceAuditService::currentActorId();
                 $receipt = (new CanadianDonationReceipt())
@@ -986,6 +1012,73 @@ class CanadianDonationReceiptService
     }
 
     /**
+     * Re-points every Canadian receipt of a merged duplicate family onto the
+     * kept family inside the merge transaction. Keeps annual lookup keys
+     * consistent when the winner has no active annual receipt for that year,
+     * and clears the moved receipt's active annual key when both families
+     * already hold one so both receipts stay on the winner without violating
+     * uniqueness.
+     *
+     * @return list<string> serials of moved receipts, ordered by receipt id
+     */
+    public static function mergeFamilyReceipts(int $duplicateFamilyId, int $winnerFamilyId, int $actorPersonId, ConnectionInterface $con): array
+    {
+        FinanceAuditService::lockActor($actorPersonId, $con);
+        $duplicateReceipts = CanadianDonationReceiptQuery::create()
+            ->filterByFamId($duplicateFamilyId)
+            ->orderById()
+            ->lockForUpdate()
+            ->find($con);
+        if ($duplicateReceipts->count() === 0) {
+            return [];
+        }
+
+        $claimedYears = [];
+        foreach (
+            CanadianDonationReceiptQuery::create()
+                ->filterByFamId($winnerFamilyId)
+                ->filterByKind(CanadianDonationReceipt::KIND_ANNUAL)
+                ->filterByState(CanadianDonationReceipt::STATE_CANCELLED, Criteria::NOT_EQUAL)
+                ->lockForUpdate()
+                ->select(['Year'])
+                ->find($con) as $year
+        ) {
+            $claimedYears[(int) $year] = true;
+        }
+
+        $movedIds = [];
+        $serials = [];
+        foreach ($duplicateReceipts as $receipt) {
+            $update = ['FamId' => $winnerFamilyId];
+            if ($receipt->getActiveAnnualKey() !== null) {
+                $year = (int) $receipt->getYear();
+                if (!isset($claimedYears[$year])) {
+                    $update['ActiveAnnualKey'] = self::annualKey($winnerFamilyId, $year);
+                    $claimedYears[$year] = true;
+                } else {
+                    $update['ActiveAnnualKey'] = null;
+                }
+            }
+            CanadianDonationReceiptQuery::create()->filterById($receipt->getId())->update($update, $con);
+            $movedIds[] = (int) $receipt->getId();
+            $serials[] = (string) $receipt->getSerial();
+        }
+
+        foreach (array_chunk($movedIds, 50) as $chunk) {
+            self::log(
+                'family_merge',
+                null,
+                ['from' => $duplicateFamilyId, 'to' => $winnerFamilyId, 'moved' => count($chunk), 'receiptIds' => $chunk],
+                $con,
+                null,
+                $actorPersonId
+            );
+        }
+
+        return $serials;
+    }
+
+    /**
      * @param class-string $queryClass
      * @param string[] $columns
      */
@@ -1061,7 +1154,7 @@ class CanadianDonationReceiptService
                 if ($existing !== null) {
                     return $existing;
                 }
-                $conflicts = self::conflicts($familyId, $batch['year'], $batch['families'][$familyId]['payments']);
+                $conflicts = self::conflicts($familyId, $batch['year'], $batch['families'][$familyId]['payments'], null, $con);
                 if ($conflicts !== []) {
                     throw new InvalidArgumentException(implode(' ', $conflicts));
                 }
@@ -1162,7 +1255,10 @@ class CanadianDonationReceiptService
                     }
                     self::markCancelled($old, $reason, $con);
                     self::log('replace', $old, ['by' => $current->getSerial()], $con);
-                    $current->setActiveAnnualKey(self::annualKey((int) $current->getFamId(), (int) $current->getYear()));
+                    $annualKey = self::annualKey((int) $current->getFamId(), (int) $current->getYear());
+                    if (!CanadianDonationReceiptQuery::create()->filterByActiveAnnualKey($annualKey)->filterById($current->getId(), Criteria::NOT_EQUAL)->exists($con)) {
+                        $current->setActiveAnnualKey($annualKey);
+                    }
                     foreach (CanadianDonationReceiptSourceQuery::create()->filterByReceiptId($current->getId())->find($con) as $source) {
                         $source->setActivePledgeId($source->getPledgeId())->save($con);
                     }
@@ -1517,6 +1613,7 @@ class CanadianDonationReceiptService
                 : sprintf(gettext('Register exported: %1$s, %2$s.'), ...self::exportCounts($data)),
             'restore' => sprintf(gettext('Originals restored: %1$d; already intact: %2$d; rejected: %3$d; not in the file: %4$d.'), (int) ($data['restored'] ?? 0), (int) ($data['intact'] ?? 0), (int) ($data['rejected'] ?? 0), (int) ($data['absent'] ?? 0)),
             'merge' => sprintf(ngettext('Person #%2$d was merged into person #%3$d: %1$d receipt action now names the person kept.', 'Person #%2$d was merged into person #%3$d: %1$d receipt actions now name the person kept.', $moved), $moved, (int) ($data['from'] ?? 0), (int) ($data['to'] ?? 0)),
+            'family_merge' => sprintf(ngettext('Family #%2$d was merged into family #%3$d: %1$d receipt moved to the kept family.', 'Family #%2$d was merged into family #%3$d: %1$d receipts moved to the kept family.', $moved), $moved, (int) ($data['from'] ?? 0), (int) ($data['to'] ?? 0)),
             default => (string) $event->getDetail(),
         };
     }

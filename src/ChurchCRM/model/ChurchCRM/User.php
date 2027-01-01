@@ -1098,12 +1098,12 @@ class User extends BaseUser
         return implode(' ', $rules);
     }
 
-    private function getIsPasswordPermissible($newPassword): bool
+    private function getIsPasswordPermissible(string $newPassword): bool
     {
         $aBadPasswords = explode(',', strtolower(SystemConfig::getValue('aDisallowedPasswords')));
-        $aBadPasswords[] = strtolower($this->getPerson()->getFirstName());
-        $aBadPasswords[] = strtolower($this->getPerson()->getMiddleName());
-        $aBadPasswords[] = strtolower($this->getPerson()->getLastName());
+        $aBadPasswords[] = strtolower((string) $this->getPerson()->getFirstName());
+        $aBadPasswords[] = strtolower((string) $this->getPerson()->getMiddleName());
+        $aBadPasswords[] = strtolower((string) $this->getPerson()->getLastName());
 
         return !in_array(strtolower($newPassword), $aBadPasswords);
     }

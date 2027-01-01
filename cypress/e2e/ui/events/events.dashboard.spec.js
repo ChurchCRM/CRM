@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { churchToday } from "../../../support/statement-period";
+
 /**
  * Ids of the events this spec created through the API, so they can be removed
  * again when the spec finishes. Leftover events are not harmless: the events
@@ -62,22 +64,26 @@ function createTestEvent(callback) {
  * future, which puts its row in the always-visible "current events" tbody.
  */
 function createUniqueEvent(title, callback) {
-    const year = new Date().getFullYear();
+    // Derive the year from the church's time zone (sTimeZone), matching the
+    // dashboard's DateTimeUtils::getCurrentYear() instead of the browser clock.
+    cy.getSystemConfig("sTimeZone").then((timeZone) => {
+        const year = churchToday(timeZone).slice(0, 4);
 
-    cy.makePrivateAdminAPICall(
-        "POST",
-        "/api/events",
-        {
-            Title: title,
-            Type: 1,
-            Desc: "",
-            Text: "",
-            Start: `${year}-12-31 23:00:00`,
-            End: `${year}-12-31 23:59:00`,
-            PinnedCalendars: [],
-        },
-        200,
-    );
+        cy.makePrivateAdminAPICall(
+            "POST",
+            "/api/events",
+            {
+                Title: title,
+                Type: 1,
+                Desc: "",
+                Text: "",
+                Start: `${year}-12-31 23:00:00`,
+                End: `${year}-12-31 23:59:00`,
+                PinnedCalendars: [],
+            },
+            200,
+        );
+    });
 
     cy.makePrivateAdminAPICall("GET", "/api/events", null, 200).then((resp) => {
         const matches = resp.body.Events.filter((evt) => evt.Title === title);
