@@ -1548,7 +1548,7 @@ class GivingStatementService
             if (!$family instanceof Family) {
                 throw new InvalidArgumentException(gettext('A selected family no longer exists.'));
             }
-            $payments = $groups[$id] ?? [];
+            $payments = CanadianDonationReceiptService::excludeCoveredByOtherReceipts($groups[$id] ?? [], $ignoreReceiptId);
             $cents = 0;
             $inKindCents = 0;
             $inKindGifts = 0;
@@ -1803,7 +1803,7 @@ class GivingStatementService
                 || ($input['donorVerified'][$id] ?? '') !== '1' || ($input['mixedDonors'][$id] ?? '') !== 'no') {
                 throw new InvalidArgumentException(sprintf(gettext('%s: enter the verified full donor name(s), confirm the donors, and confirm one donor set. Mixed-donor payment sets must be handled outside this feature.'), $review['name']));
             }
-            $payments = $groups[$id] ?? [];
+            $payments = CanadianDonationReceiptService::excludeCoveredByOtherReceipts($groups[$id] ?? [], $ignoreReceiptId);
             $family = $found[$id];
             if (!is_array($input['snapshot'] ?? null) || ($input['snapshot'][$id] ?? null) !== $review['snapshot']) {
                 throw new InvalidArgumentException(sprintf(gettext('%s: the gifts or mailing address changed since the review. Choose Check Again and confirm the donor again.'), $review['name']));

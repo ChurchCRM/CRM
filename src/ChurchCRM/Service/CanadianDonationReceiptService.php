@@ -78,6 +78,35 @@ class CanadianDonationReceiptService
     }
 
     /**
+     * Exclude payments already covered by an active receipt other than $ignoreReceiptId.
+     *
+     * @param Pledge[] $payments
+     * @return Pledge[]
+     */
+    public static function excludeCoveredByOtherReceipts(array $payments, ?int $ignoreReceiptId): array
+    {
+        if ($ignoreReceiptId === null || $payments === []) {
+            return $payments;
+        }
+
+        $ids = array_map(static fn (Pledge $payment): int => (int) $payment->getId(), $payments);
+        $coveredIds = [];
+        foreach (CanadianDonationReceiptSourceQuery::create()->filterByActivePledgeId($ids, Criteria::IN)->find() as $source) {
+            if ($source->getReceiptId() !== $ignoreReceiptId) {
+                $coveredIds[(int) $source->getActivePledgeId()] = true;
+            }
+        }
+        if ($coveredIds === []) {
+            return $payments;
+        }
+
+        return array_values(array_filter(
+            $payments,
+            static fn (Pledge $payment): bool => !isset($coveredIds[(int) $payment->getId()])
+        ));
+    }
+
+    /**
      * Problems that keep the register from issuing another annual receipt for
      * this family-year: an active annual receipt, or a payment already covered
      * by an active receipt (an imported individual receipt, for example).
@@ -89,16 +118,16 @@ class CanadianDonationReceiptService
     public static function conflicts(int $familyId, int $year, array $payments, ?int $ignoreReceiptId = null, ?ConnectionInterface $con = null): array
     {
         $problems = [];
-        $annualQuery = CanadianDonationReceiptQuery::create()
-            ->filterByFamId($familyId)
-            ->filterByYear($year)
-            ->filterByKind(CanadianDonationReceipt::KIND_ANNUAL)
-            ->filterByState(CanadianDonationReceipt::STATE_CANCELLED, Criteria::NOT_EQUAL)
-            ->orderById();
-        if ($ignoreReceiptId !== null) {
-            $annualQuery->filterById($ignoreReceiptId, Criteria::NOT_EQUAL);
+        $annual = null;
+        if ($ignoreReceiptId === null) {
+            $annual = CanadianDonationReceiptQuery::create()
+                ->filterByFamId($familyId)
+                ->filterByYear($year)
+                ->filterByKind(CanadianDonationReceipt::KIND_ANNUAL)
+                ->filterByState(CanadianDonationReceipt::STATE_CANCELLED, Criteria::NOT_EQUAL)
+                ->orderById()
+                ->findOne($con);
         }
-        $annual = $annualQuery->findOne($con);
         if ($annual !== null) {
             $problems[] = sprintf(gettext('This family already has receipt No. %s for this year. To add or correct gifts, replace that receipt from the receipt register.'), $annual->getSerial());
         }
