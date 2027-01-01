@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-31 22:23+0000\n"
+"POT-Creation-Date: 2027-01-01 00:38+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -5919,9 +5919,6 @@ msgstr ""
 msgid "Current $URL[0] value"
 msgstr ""
 
-msgid "Current DB Version"
-msgstr ""
-
 msgid "Current Events"
 msgstr ""
 
@@ -5935,9 +5932,6 @@ msgid "Current Password"
 msgstr ""
 
 msgid "Current Role"
-msgstr ""
-
-msgid "Current Software Version"
 msgstr ""
 
 #. plugin:openlp:section:0:title
@@ -11563,9 +11557,6 @@ msgstr ""
 msgid "Installed"
 msgstr ""
 
-msgid "Installed Software Version"
-msgstr ""
-
 msgid "Installed on Server"
 msgstr ""
 
@@ -16969,6 +16960,9 @@ msgstr ""
 msgid "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement."
 msgstr ""
 
+msgid "Please install the latest ChurchCRM release to continue."
+msgstr ""
+
 msgid "Please let us know whether you can make it by accepting or declining on your volunteer schedule."
 msgstr ""
 
@@ -17029,12 +17023,6 @@ msgid "Please try again"
 msgstr ""
 
 msgid "Please try requesting a new password reset link or contact support if you continue to experience issues."
-msgstr ""
-
-msgid "Please upgrade ChurchCRM to match your database version to continue."
-msgstr ""
-
-msgid "Please upgrade ChurchCRM to version"
 msgstr ""
 
 msgid "Please verify your family's information"
@@ -21242,6 +21230,9 @@ msgstr ""
 msgid "System Health"
 msgstr ""
 
+msgid "System ID"
+msgstr ""
+
 msgid "System Locale Support"
 msgstr ""
 
@@ -21832,10 +21823,6 @@ msgid "The attached original must be a PDF file no larger than 20 MB."
 msgstr ""
 
 msgid "The attached original must be a PDF file."
-msgstr ""
-
-#, php-format
-msgid "The backup loaded, but upgrading it to ChurchCRM %s failed."
 msgstr ""
 
 msgid "The backup loaded, but upgrading it to this version of ChurchCRM failed."
@@ -26524,21 +26511,21 @@ msgstr ""
 msgid "Your current address will stop working right away. Anyone you gave it to will need the new one."
 msgstr ""
 
-#, php-format
-msgid "Your database (%1$s %2$s) is a security risk: its vendor no longer ships security fixes for that version. ChurchCRM keeps working, but ask your host to move to MariaDB %3$s+ or MySQL %4$s+."
-msgstr ""
-
-#, php-format
-msgid "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged."
-msgstr ""
-
 msgid "Your database already contains data"
+msgstr ""
+
+#, php-format
+msgid "Your database is a security risk: its vendor no longer ships security fixes for that version. ChurchCRM keeps working, but ask your host to move to MariaDB %1$s+ or MySQL %2$s+."
 msgstr ""
 
 msgid "Your database is being updated. Please keep this page open until the upgrade finishes."
 msgstr ""
 
-msgid "Your database version is newer than the installed software. This usually means the software was rolled back to an older version. Please upgrade ChurchCRM to match your database."
+#, php-format
+msgid "Your database is older than ChurchCRM can install or upgrade. Move it to MySQL %1$s or newer, or MariaDB %2$s or newer, first. ChurchCRM left the database unchanged."
+msgstr ""
+
+msgid "Your database version is newer than the installed software. This usually means the software was rolled back to an older version. Please install the latest ChurchCRM release to continue."
 msgstr ""
 
 msgid "Your details"
@@ -27099,9 +27086,6 @@ msgid "or"
 msgstr ""
 
 msgid "or click to browse"
-msgstr ""
-
-msgid "or later to continue."
 msgstr ""
 
 msgid "originals that were missing or damaged when this export ran"
