@@ -63,8 +63,8 @@ final class FamilyCreateService
             $family = $this->saveFamily($data['family'], $user, $connection);
             $personCreate = new PersonCreateService();
             $people = [];
-            foreach ($data['members'] as $memberData) {
-                $people[] = $personCreate->savePerson($memberData, (int) $family->getId(), 'members.', $user, $connection);
+            foreach ($data['members'] as $index => $memberData) {
+                $people[] = $personCreate->savePerson($memberData, (int) $family->getId(), 'members.' . $index . '.', $user, $connection);
             }
 
             foreach ($data['properties'] as [$propertyId, $value]) {

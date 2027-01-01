@@ -3,11 +3,16 @@
 describe("Add Family wizard", () => {
     const createdFamilyIds = [];
     const createdGroupIds = [];
+    const createdMinistryIds = [];
     const createdCustomFieldIds = [];
 
     after(() => {
         cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "en_US" }, [200, 401]);
         cy.cleanupFamilies(createdFamilyIds);
+        createdMinistryIds.forEach((ministryId) => {
+            cy.makePrivateAdminAPICall("POST", `/api/ministries/ministries/${ministryId}`, { active: false }, [200, 404]);
+            cy.makePrivateAdminAPICall("DELETE", `/api/ministries/ministries/${ministryId}`, null, [200, 404]);
+        });
         createdGroupIds.forEach((groupId) => cy.makePrivateAdminAPICall("DELETE", `/api/groups/${groupId}`, null, [200, 404]));
         createdCustomFieldIds.forEach((fieldId) => cy.makePrivateAdminAPICall("DELETE", `/admin/api/system/custom-fields/family/${fieldId}`, null, [200, 404]));
     });
@@ -533,7 +538,10 @@ describe("Add Family wizard", () => {
             let groupId;
 
             cy.makePrivateAdminAPICall("POST", "/api/ministries/ministries", { name: `WizardMin${suffix}`, sundaySchool: true }, 201)
-                .then(({ body }) => { ministryId = body.ministry.id; });
+                .then(({ body }) => {
+                    ministryId = body.ministry.id;
+                    createdMinistryIds.push(ministryId);
+                });
             cy.makePrivateAdminAPICall("POST", "/api/groups/", { groupName: className, isSundaySchool: true }, 200)
                 .then(({ body }) => {
                     groupId = body.id ?? body.Id;
@@ -542,8 +550,7 @@ describe("Add Family wizard", () => {
             cy.then(() => {
                 cy.makePrivateAdminAPICall("POST", `/api/ministries/ministries/${ministryId}/teams`, {
                     name: `WizardTeam${suffix}`,
-                    linkMode: "class",
-                    groupId,
+                    classGroupId: groupId,
                 }, 201);
             });
 
@@ -572,11 +579,6 @@ describe("Add Family wizard", () => {
                 }, 400).then(({ body }) => {
                     expect(body.errors).to.have.property("members.0.groups");
                 });
-            });
-
-            cy.then(() => {
-                cy.makePrivateAdminAPICall("POST", `/api/ministries/ministries/${ministryId}`, { active: false }, [200, 404]);
-                cy.makePrivateAdminAPICall("DELETE", `/api/ministries/ministries/${ministryId}`, null, [200, 404]);
             });
         });
     });
