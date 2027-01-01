@@ -9,6 +9,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
 
 <div class="container-fluid">
+    <?php if ($isAdmin) : ?>
     <div class="card mb-3" id="memberPortalStatus">
         <div class="card-body d-flex flex-wrap align-items-center gap-3">
             <span class="avatar rounded-circle <?= $memberSignIn['on'] ? 'bg-success-lt' : 'bg-secondary-lt' ?>"><i class="fa-solid fa-house-user"></i></span>
@@ -25,6 +26,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             </a>
         </div>
     </div>
+    <?php endif; ?>
 
     <div class="row mb-3">
         <?php foreach ($listLinks as [$label, $path, $icon]) : ?>

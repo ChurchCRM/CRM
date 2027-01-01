@@ -1,5 +1,7 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Authorization\PeopleSettingsAccess;
 use ChurchCRM\data\Countries;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Service\Geocoding\CensusGeocoder;
@@ -19,30 +21,22 @@ use Slim\Views\PhpRenderer;
 $app->get('/people', function (Request $request, Response $response): Response {
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
+    // The settings of each section live in PeopleSettingsAccess, which also opens them to people.settings.manage (#14933).
+    $sectionKeys = PeopleSettingsAccess::SECTIONS;
     $sectionDefinitions = [
-        'peopleNewMembers' => [gettext('New Members & Greeting'), 'fa-solid fa-user-plus', [
-            'sNewPersonNotificationRecipientIDs', 'IncludeDataInNewPersonNotifications', 'sGreeterCustomMsg1', 'sGreeterCustomMsg2',
-            'sDefaultCountry', 'sDefaultState', 'sDefaultCity', 'sDefaultZip',
-        ]],
-        'peoplePeople' => [gettext('People'), 'fa-solid fa-user', [
-            'iPersonNameStyle', 'iPersonInitialStyle', 'bHidePersonAddress', 'bHideFriendDate', 'bHideDeceasedFromDirectory',
-        ]],
-        'peopleFamilies' => [gettext('Families'), 'fa-solid fa-people-roof', [
-            'sDirRoleHead', 'sDirRoleSpouse', 'sDirRoleChild', 'bHideWeddingDate', 'bHideFamilyNewsletter', 'bForceUppercaseZip',
-        ]],
-        'peopleGrades' => [gettext('Grade Promotion'), 'fa-solid fa-graduation-cap', [
-            'iGradePromotionMonth', 'iGradePromotionDay',
-        ]],
-        'peopleMap' => [gettext('Map Settings'), 'fa-solid fa-map', [
-            'iMapZoom', 'sMapTileUrl', 'bHideLatLon', 'sGeocoderProviders', 'bSuggestAddressCorrections',
-        ]],
-        'peopleDirectory' => [gettext('Directory'), 'fa-solid fa-address-book', [
-            'sDirectoryDisclaimer1', 'sDirectoryDisclaimer2',
-        ]],
-        'peopleConfirmation' => [gettext('Confirmation Letter'), 'fa-solid fa-envelope', [
-            'sDear', 'sConfirm1', 'sConfirm2', 'sConfirm3', 'sConfirm4', 'sConfirm5', 'sConfirm6', 'sConfirmSincerely', 'sConfirmSigner',
-        ]],
+        'peopleNewMembers' => [gettext('New Members & Greeting'), 'fa-solid fa-user-plus', $sectionKeys['peopleNewMembers']],
+        'peoplePeople' => [gettext('People'), 'fa-solid fa-user', $sectionKeys['peoplePeople']],
+        'peopleFamilies' => [gettext('Families'), 'fa-solid fa-people-roof', $sectionKeys['peopleFamilies']],
+        'peopleGrades' => [gettext('Grade Promotion'), 'fa-solid fa-graduation-cap', $sectionKeys['peopleGrades']],
+        'peopleMap' => [gettext('Map Settings'), 'fa-solid fa-map', $sectionKeys['peopleMap']],
+        'peopleDirectory' => [gettext('Directory'), 'fa-solid fa-address-book', $sectionKeys['peopleDirectory']],
+        'peopleConfirmation' => [gettext('Confirmation Letter'), 'fa-solid fa-envelope', $sectionKeys['peopleConfirmation']],
     ];
+    // Grade promotion and the Member Portal stay with administrators.
+    $isAdmin = AuthenticationManager::getCurrentUser()->isAdmin();
+    if (!$isAdmin) {
+        unset($sectionDefinitions[PeopleSettingsAccess::ADMIN_ONLY_SECTION]);
+    }
 
     // Short labels; the legacy sentence stays as the help text.
     $labels = [
@@ -170,13 +164,14 @@ $app->get('/people', function (Request $request, Response $response): Response {
         ]),
         'sections'      => $sections,
         'gradePromotion' => gradePromotionSummary(),
+        'isAdmin'       => $isAdmin,
         'memberSignIn'  => ['on' => SystemConfig::getBooleanValue('bMemberSignIn'), 'emailProblem' => (new MemberSignInSettingsService())->emailProblem()],
         'listLinks'     => array_values(array_filter([
             [gettext('Person Classifications'), '/admin/system/options?mode=classes', 'fa-tags'],
             [gettext('Person Properties'), '/people/properties/p', 'fa-person-half-dress'],
             [gettext('Person Custom Fields'), '/admin/people/custom-fields', 'fa-sliders'],
             [gettext('Important Date Types'), '/admin/people/important-dates', 'fa-calendar-day'],
-            [gettext('Grades'), '/admin/system/options?mode=grades', 'fa-graduation-cap'],
+            $isAdmin ? [gettext('Grades'), '/admin/system/options?mode=grades', 'fa-graduation-cap'] : null,
             [gettext('Family Roles'), '/admin/system/options?mode=famroles', 'fa-people-roof'],
             [gettext('Family Properties'), '/people/properties/f', 'fa-people-roof'],
             [gettext('Family Custom Fields'), '/admin/people/family-custom-fields', 'fa-sliders'],

@@ -3,6 +3,7 @@
 namespace ChurchCRM\view;
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Authorization\PeopleSettingsAccess;
 use ChurchCRM\dto\SystemURLs;
 
 class PageHeader
@@ -144,11 +145,11 @@ class PageHeader
     /**
      * The People Settings button as an entry for buttons(), for a page that shows it beside its own buttons.
      *
-     * @return array{label: string, url: string, icon: string}
+     * @return array{label: string, url: string, icon: string, adminOnly: bool}
      */
     public static function peopleSettingsLink(): array
     {
-        return ['label' => gettext('People Settings'), 'url' => '/admin/people', 'icon' => 'fa-sliders'];
+        return ['label' => gettext('People Settings'), 'url' => '/admin/people', 'icon' => 'fa-sliders', 'adminOnly' => !PeopleSettingsAccess::canManage(AuthenticationManager::getCurrentUser())];
     }
 
     /** Header button back to the Finance settings hub, for whoever may change finance settings. */

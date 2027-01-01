@@ -56,6 +56,7 @@ final class BuiltinRoles
             'groups.roles.manage',
             'people.register.update',
             'people.register.read',
+            'people.settings.manage',
         ];
 
         return $roles ??= [
@@ -92,6 +93,9 @@ final class BuiltinRoles
             ]),
             'people.export' => self::grantsFor([
                 'export.people',
+            ]),
+            'people.settings' => self::grantsFor([
+                'people.settings.manage',
             ]),
             'email.log' => self::grantsFor([
                 'communication.log.read',

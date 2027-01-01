@@ -9,7 +9,7 @@ use ChurchCRM\Utils\InputUtils;
  * @var \ChurchCRM\model\ChurchCRM\ImportantDateType[] $types
  * @var int                                           $typeId
  * @var bool                                          $hasAnyType
- * @var bool                                          $isAdmin
+ * @var bool                                          $canManagePeopleSettings
  * @var list<array<string, mixed>>                    $rows
  */
 
@@ -54,7 +54,7 @@ $windowLabels = [
         <?php if (!$hasAnyType) : ?>
             <div class="card-body text-center text-body-secondary py-4" id="important-dates-no-types">
                 <i class="fa-solid fa-calendar-day fa-2x mb-2 d-block opacity-50"></i>
-                <?php if ($isAdmin) : ?>
+                <?php if ($canManagePeopleSettings) : ?>
                     <p class="mb-2"><?= gettext('No important date types are set up yet.') ?></p>
                     <a class="btn btn-primary" href="<?= $sRootPath ?>/admin/people/important-dates"><i class="fa-solid fa-sliders me-1"></i><?= gettext('Set up date types') ?></a>
                 <?php else : ?>

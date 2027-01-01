@@ -3,6 +3,7 @@
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\Authentication\Exceptions\PasswordChangeException;
 use ChurchCRM\Authorization\AuthorizationService;
+use ChurchCRM\Authorization\PeopleSettingsAccess;
 use ChurchCRM\data\Countries;
 use ChurchCRM\data\GradePresets;
 use ChurchCRM\dto\ChurchMetaData;
@@ -126,9 +127,22 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         $customListId = (int) ($queryParams['ListID'] ?? 0);
         $currentUser = AuthenticationManager::getCurrentUser();
         $isAdmin = $currentUser->isAdmin();
-        // Only the Group Member Roles Editor opens to groups.roles.manage; every other list stays with administrators.
-        if (!$isAdmin && $mode !== 'grproles') {
-            return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/v2/access-denied?role=groups.roles.manage');
+        // The Group Member Roles Editor opens to groups.roles.manage, and the people lists to people.settings.manage (#14933).
+        // Every other list stays with administrators.
+        if (!$isAdmin) {
+            $canManagePeopleSettings = $currentUser->canManagePeopleSettings();
+            $allowed = match ($mode) {
+                'grproles' => $currentUser->canManageGroupRoles(),
+                'famroles', 'classes' => $canManagePeopleSettings,
+                'custom' => $canManagePeopleSettings && PeopleSettingsAccess::isPersonCustomList($customListId),
+                'famcustom' => $canManagePeopleSettings && PeopleSettingsAccess::isFamilyCustomList($customListId),
+                default => false,
+            };
+            if (!$allowed) {
+                $role = $mode === 'grproles' ? 'groups.roles.manage' : PeopleSettingsAccess::PERMISSION;
+
+                return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/v2/access-denied?role=' . $role);
+            }
         }
         if ($mode === 'grproles' && $customListId === 0) {
             $firstGroup = GroupQuery::create()->orderByName()->findOne();

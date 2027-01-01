@@ -1,5 +1,7 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\Service\PropertyService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\SlimUtils;
@@ -39,6 +41,10 @@ $app->group('/api/properties', function (RouteCollectorProxy $group): void {
         if (!in_array($class, [PropertyService::CLASS_PERSON, PropertyService::CLASS_FAMILY, PropertyService::CLASS_GROUP], true)) {
             return SlimUtils::renderErrorJSON($response, gettext('Unknown record type'), [], 400);
         }
+        // people.settings.manage opens person and family properties only (#14933); group properties stay with administrators.
+        if ($class === PropertyService::CLASS_GROUP && !AuthenticationManager::getCurrentUser()->isAdmin()) {
+            return SlimUtils::renderErrorJSON($response, gettext('Access Denied'), [], 403);
+        }
 
         try {
             $result = PropertyService::createMany($class, InputUtils::filterInt($body['propertyTypeId'] ?? 0), (string) ($body['names'] ?? ''));
@@ -66,6 +72,15 @@ $app->group('/api/properties', function (RouteCollectorProxy $group): void {
      */
     $group->delete('/definition/{propertyId}', function (Request $request, Response $response, array $args): Response {
         $propertyId = (int) $args['propertyId'];
+
+        $property = PropertyQuery::create()->findPk($propertyId);
+        if ($property === null) {
+            throw new HttpNotFoundException($request, gettext('Property not found'));
+        }
+        // people.settings.manage opens person and family properties only (#14933); group properties stay with administrators.
+        if ((string) $property->getProClass() === PropertyService::CLASS_GROUP && !AuthenticationManager::getCurrentUser()->isAdmin()) {
+            return SlimUtils::renderErrorJSON($response, gettext('Access Denied'), [], 403);
+        }
 
         try {
             $deleted = PropertyService::deleteDefinition($propertyId);

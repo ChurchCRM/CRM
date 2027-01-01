@@ -94,6 +94,7 @@ final class PermissionRegistry
             self::sensitive('communication.log.read', static fn (): string => gettext("Read other users' email and text logs")),
             self::sensitive('notes.private.read', static fn (): string => gettext("Read other users' private notes")),
             self::ordinary('groups.roles.manage', static fn (): string => gettext('Edit the member roles of groups')),
+            self::ordinary('people.settings.manage', static fn (): string => gettext('Change people settings, lists, properties and custom fields')),
             self::ordinary('people.register.update', static fn (): string => gettext('Record church register entries')),
             self::sensitive('people.register.read', static fn (): string => gettext('Open and print the church register')),
         ];

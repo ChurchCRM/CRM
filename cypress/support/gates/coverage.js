@@ -74,7 +74,7 @@ export const COVERAGE = {
     "src/api/routes/email.php": { rows: ["email-send-api", "email-preview-api", "email-batch-api", "email-batch-send-api"] },
     "src/people/routes/family.php": { rows: ["family-wizard-page"] },
     "src/people/routes/person.php": { rows: ["person-wizard-page"] },
-    "src/people/routes/properties.php": { rows: ["people-property-lists"] },
+    "src/people/routes/properties.php": { rows: ["people-property-lists", "people-settings-family-properties", "people-settings-group-properties"] },
     "src/people/routes/email.php": { rows: ["people-email-page"] },
     "src/people/routes/text.php": { rows: ["people-text-page"] },
     "src/people/routes/sign-in-email.php": { rows: ["sign-in-email-page"] },
