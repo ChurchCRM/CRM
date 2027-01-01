@@ -87,6 +87,24 @@ try {
     Assert::false($hasColumn(503), 'the column goes with the last property that uses it');
     Assert::same(0, $optionCount(9004), 'the last property loses its options');
     Assert::same([], $definitions(503), 'no definition is left');
+
+    // A drop-down whose list is a reserved list (group types, list 3) keeps that list.
+    $addGroup(504, []);
+    $db->exec("INSERT INTO groupprop_master (grp_ID, prop_ID, prop_Field, prop_Name, type_ID, prop_Special) VALUES (504, 1, 'c1', 'Points at group types', 12, 3)");
+    $groupTypeOptions = $optionCount(3);
+    Assert::true($groupTypeOptions > 0, 'the install seeds group types in list 3');
+    Assert::same(200, $deleteFirstProp(504));
+    Assert::same($groupTypeOptions, $optionCount(3), 'deleting the field keeps the reserved group-type list');
+
+    // A drop-down whose list another group's field also uses keeps that list.
+    $addGroup(505, [9005]);
+    $addGroup(506, []);
+    $db->exec("INSERT INTO groupprop_master (grp_ID, prop_ID, prop_Field, prop_Name, type_ID, prop_Special) VALUES (506, 1, 'c1', 'Shares list 9005', 12, 9005)");
+    Assert::same(200, $deleteFirstProp(505));
+    Assert::same(2, $optionCount(9005), 'a list another group field uses survives');
+    Assert::same(200, $deleteFirstProp(506));
+    Assert::same(0, $optionCount(9005), 'the last field that uses the list removes it');
+
 } finally {
     Propel::getServiceContainer()->closeConnections();
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");

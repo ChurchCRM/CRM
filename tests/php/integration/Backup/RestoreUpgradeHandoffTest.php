@@ -48,8 +48,8 @@ file_put_contents($root . '/mysql/upgrade.json', json_encode([
     ['versions' => ['90.0.0'], 'scripts' => ['/scripts/first.sql', '/scripts/second.sql'], 'dbVersion' => '90.0.1'],
 ], JSON_THROW_ON_ERROR));
 file_put_contents($root . '/scripts/first.sql', 'CREATE TABLE upgrade_marker (id INT PRIMARY KEY);');
-$secondSucceeds = static fn () => file_put_contents($root . '/scripts/second.sql', 'INSERT INTO upgrade_marker VALUES (1);');
-$secondFails = static fn () => file_put_contents($root . '/scripts/second.sql', 'SELECT missing_upgrade_column FROM upgrade_marker;');
+$secondSucceeds = static fn (): int|false => file_put_contents($root . '/scripts/second.sql', 'INSERT INTO upgrade_marker VALUES (1);');
+$secondFails = static fn (): int|false => file_put_contents($root . '/scripts/second.sql', 'SELECT missing_upgrade_column FROM upgrade_marker;');
 SystemURLs::init('', [], $root);
 SystemConfig::init();
 
@@ -72,7 +72,7 @@ $restoreArchive = static function (string $file, bool $handOff = true): void {
     VersionUtils::resetCache();
     $job = (new ReflectionClass(RestoreJob::class))->newInstanceWithoutConstructor();
     (new ReflectionProperty(RestoreJob::class, 'BackupType'))->setValue($job, (string) BackupType::FULL_BACKUP);
-    (fn () => $this->RestoreFile = new SplFileInfo($file))->call($job);
+    (fn (): SplFileInfo => $this->RestoreFile = new SplFileInfo($file))->call($job);
     (new ReflectionMethod(RestoreJob::class, 'restoreFullBackup'))->invoke($job);
     if ($handOff) {
         (new ReflectionMethod(RestoreJob::class, 'handOffToUpgrade'))->invoke($job);
@@ -156,7 +156,7 @@ try {
     $secondFails();
     $restore("$root/dumps/older.sql");
     Assert::false(UpgradeService::upgradeDatabaseVersion(true));
-    Assert::exception(static fn () => UpgradeService::upgradeDatabaseVersion(true), SQLImportException::class);
+    Assert::exception(static fn (): bool => UpgradeService::upgradeDatabaseVersion(true), SQLImportException::class);
     Assert::true(LiveSchemaSetAside::putBackFailedUpgrade());
     Assert::same(['Previous'], $families($db));
     Assert::same($previousSignIn, $signIn($db));
@@ -227,7 +227,7 @@ try {
         Assert::same($bytes, $images()[$name], "$name comes from the archive while the upgrade runs");
     }
     Assert::false(UpgradeService::upgradeDatabaseVersion(true));
-    Assert::exception(static fn () => UpgradeService::upgradeDatabaseVersion(true), SQLImportException::class);
+    Assert::exception(static fn (): bool => UpgradeService::upgradeDatabaseVersion(true), SQLImportException::class);
     Assert::true(LiveSchemaSetAside::putBackFailedUpgrade());
     Assert::same(['Previous', 'Added'], $families($db));
     Assert::same($live, $images(), 'The previous images are back, and the archive-only photos are gone');
@@ -238,10 +238,10 @@ try {
     $restoreArchive("$root/dumps/older-full.tar");
     SystemIdentity::adopt('restored-system-id');
     Assert::false(UpgradeService::upgradeDatabaseVersion(true));
-    Assert::exception(static fn () => UpgradeService::upgradeDatabaseVersion(true), SQLImportException::class);
+    Assert::exception(static fn (): bool => UpgradeService::upgradeDatabaseVersion(true), SQLImportException::class);
     chmod("$root/Images/Person", 0555);
     try {
-        Assert::exception(static fn () => LiveSchemaSetAside::putBackFailedUpgrade(), RuntimeException::class);
+        Assert::exception(static fn (): bool => LiveSchemaSetAside::putBackFailedUpgrade(), RuntimeException::class);
     } finally {
         chmod("$root/Images/Person", 0755);
     }

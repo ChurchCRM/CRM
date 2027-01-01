@@ -40,7 +40,7 @@ final class UserRoleService
     private const array ASSIGNABLE_KINDS = ['builtin', CustomRoles::KIND];
 
     /** The built-in roles a login can be given. Any other access comes from a role the church makes. */
-    public const array CHURCH_ROLES = ['administrator', 'office-staff', 'pastor', 'finance-manager', 'ministries.manage-mine'];
+    public const array CHURCH_ROLES = ['administrator', 'office-staff', 'pastor', 'finance-manager', 'ministries.manage-mine', 'sunday-school-teacher'];
 
     /** Administrator access is never part of a custom role, and the other jobs are made of areas already listed. */
     private const array NOT_AREAS = ['administrator', 'legacy-administrator', 'office-staff', 'pastor', 'finance-manager'];
@@ -338,6 +338,7 @@ final class UserRoleService
             'pastor' => ['group' => $church, 'name' => gettext('Pastor'), 'description' => gettext('For pastors and care leaders. Everything Office Staff can do, plus reading and writing notes. Cannot delete people, or see giving or private notes written by others.')],
             'finance-manager' => ['group' => $church, 'name' => gettext('Finance Manager'), 'description' => gettext('For the treasurer or bookkeeper. Records deposits and pledges, reads finance reports, runs fundraisers, and changes finance settings. Cannot see notes.')],
             'ministries.manage-mine' => ['group' => $church, 'name' => gettext('Ministry Coordinator'), 'description' => gettext('For someone who leads a ministry. Manages the teams and schedules of the ministries they coordinate, and no others.'), 'area' => [$volunteers, gettext('Ministries: Manage Mine')]],
+            'sunday-school-teacher' => ['group' => $church, 'name' => gettext('Sunday School Coordinator'), 'description' => gettext('For someone who coordinates the whole Sunday School program.') . ' ' . gettext('Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class.') . ' ' . gettext('Cannot manage other groups or events.'), 'area' => [gettext('Groups'), gettext('Sunday School: Manage All Classes')]],
             'people.add' => ['group' => $people, 'name' => gettext('People: Add'), 'description' => gettext('Adds people and families, and makes a family from the cart.')],
             'people.edit' => ['group' => $people, 'name' => gettext('People: Edit'), 'description' => gettext('Edits people and families, their properties, why they came, and the church register.')],
             'people.delete' => ['group' => $people, 'name' => gettext('People: Delete'), 'description' => gettext('Deletes people and families.')],
@@ -924,6 +925,7 @@ final class UserRoleService
             'groups.properties.manage' => $groups,
             'groups.member-properties.update' => $groups,
             'sundayschool.manage' => $groups,
+            'sundayschool.events.manage' => $groups,
             'groups.roles.manage' => $groups,
             'finance.deposits.manage' => $finance,
             'finance.pledges.manage' => $finance,
