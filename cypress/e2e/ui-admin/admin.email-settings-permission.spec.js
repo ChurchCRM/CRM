@@ -128,33 +128,31 @@ const adminRoundTrip = (persona) => {
     cy.personaAPICall(persona, "POST", config("sSMTPPass"), { value: "" }, 200).its("body.value").should("eq", "");
 };
 
-// A form post from the role cannot change the SMTP server, whatever the body says.
+// A form post from the role cannot change the SMTP server, whatever the body says. It sends the
+// values the page would send, so the settings it may change keep their stored values.
 const ignoresAdminOnlyFields = (persona) => {
-    cy.personaAPICall("core-administrator", "GET", config("sSMTPHost"), null, 200).then(({ body: host }) => {
-        cy.personaAPICall("core-administrator", "GET", PREHEADER, null, 200).then(({ body: preheader }) => {
-            cy.setupPersonaSession(persona, { forceLogin: true });
-            cy.request({
-                url: "/admin/email",
-                method: "POST",
-                form: true,
-                body: { sSMTPHost: "mail.example.test", sEmailPreheader: String(preheader.value) },
-                followRedirect: false,
-            })
-                .its("status")
-                .should("eq", 303);
-            cy.personaAPICall("core-administrator", "GET", config("sSMTPHost"), null, 200).its("body.value").should("eq", host.value);
-        });
-    });
-};
-
-const closedApis = (persona) => {
-    for (const name of CLOSED_KEYS) {
-        cy.personaAPICall(persona, "GET", config(name), null, 403);
-        cy.personaAPICall(persona, "POST", config(name), { value: "x" }, 403);
-    }
-    cy.personaAPICall(persona, "GET", "/admin/api/system/logs/app.log", null, 403);
-    cy.personaAPICall(persona, "GET", "/admin/api/users/access-preview", null, 403);
-    cy.personaAPICall(persona, "DELETE", "/admin/api/email/queue", null, 403);
+    const read = (name) => cy.personaAPICall("core-administrator", "GET", config(name), null, 200).its("body.value");
+    read("sSMTPHost").then((host) =>
+        read("bEnabledEmail").then((enabled) =>
+            read("iDoNotEmailPropertyId").then((property) =>
+                read("sEmailPreheader").then((preheader) => {
+                    const body = {
+                        sSMTPHost: "mail.example.test",
+                        sEmailPreheader: String(preheader ?? ""),
+                        iDoNotEmailPropertyId: String(property ?? ""),
+                    };
+                    if (String(enabled) === "1") {
+                        body.bEnabledEmail = "1";
+                    }
+                    cy.setupPersonaSession(persona, { forceLogin: true });
+                    cy.request({ url: "/admin/email", method: "POST", form: true, body, followRedirect: false }).its("status").should("eq", 303);
+                    read("sSMTPHost").should("eq", host);
+                    read("bEnabledEmail").should("eq", enabled);
+                    read("iDoNotEmailPropertyId").should("eq", property);
+                }),
+            ),
+        ),
+    );
 };
 
 const refusedApis = (persona) => {
