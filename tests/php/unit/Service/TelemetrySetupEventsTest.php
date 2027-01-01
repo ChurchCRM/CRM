@@ -48,7 +48,7 @@ $events = static fn (): array => array_column($GLOBALS['payloads'], 'event');
 $steps = [
     'setup_started' => static fn () => TelemetryService::captureSetupStarted('en_US'),
     'setup_completed' => static fn () => TelemetryService::captureSetupCompleted(true),
-    'start_fresh_completed' => static fn () => TelemetryService::captureStartFresh(),
+    'start_fresh_completed' => TelemetryService::captureStartFresh(...),
     'restore_completed' => static fn () => TelemetryService::captureRestoreCompleted(true),
     'import_completed' => static fn () => TelemetryService::captureImportCompleted('people'),
 ];

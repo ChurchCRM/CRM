@@ -11,7 +11,7 @@ class RedirectUtils
      *
      * @throws \Exception
      */
-    public static function redirect(string $sRelativeURL): void
+    public static function redirect(string $sRelativeURL): never
     {
         if (!str_starts_with($sRelativeURL, '/')) {
             $sRelativeURL = '/' . $sRelativeURL;
@@ -38,13 +38,13 @@ class RedirectUtils
         return ($_SERVER['HTTP_SEC_FETCH_MODE'] ?? 'navigate') === 'navigate';
     }
 
-    public static function absoluteRedirect(string $sTargetURL): void
+    public static function absoluteRedirect(string $sTargetURL): never
     {
         header('Location: ' . $sTargetURL);
         exit;
     }
 
-    public static function securityRedirect(string $missingRole): void
+    public static function securityRedirect(string $missingRole): never
     {
         LoggerUtils::getAppLogger()->warning('Security redirect: the user lacks a role', ['role' => $missingRole]);
         self::redirect('v2/access-denied?role=' . urlencode($missingRole));

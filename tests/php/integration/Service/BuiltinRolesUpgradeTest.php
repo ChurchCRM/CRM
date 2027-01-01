@@ -63,7 +63,7 @@ try {
     // A new church starts on roles only, and its Owner needs none.
     Assert::same([], $assignments($db['fresh']));
     Assert::same(['roles-only'], $db['fresh']->query("SELECT cfg_value FROM config_cfg WHERE cfg_name = 'sAuthorizationMode'")->fetchAll(PDO::FETCH_COLUMN));
-    Assert::same([0], array_map('intval', $db['fresh']->query('SELECT usr_Admin FROM user_usr')->fetchAll(PDO::FETCH_COLUMN)));
+    Assert::same([0], array_map(intval(...), $db['fresh']->query('SELECT usr_Admin FROM user_usr')->fetchAll(PDO::FETCH_COLUMN)));
 
     $upgrade = static fn () => SQLUtils::sqlImport(APP_ROOT . '/mysql/upgrade/7.10.0-builtin-roles.sql', $legacy);
     for ($run = 0; $run < 2; $run++) {
