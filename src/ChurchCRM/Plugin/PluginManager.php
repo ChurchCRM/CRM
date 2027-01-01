@@ -978,7 +978,7 @@ class PluginManager
         // frontend does NOT need any changes to locale-loader.js.
         try {
             $localeInfo = \ChurchCRM\Bootstrapper::getCurrentLocale();
-            $currentLocale = $localeInfo->getLocale() ?: 'en_US';
+            $currentLocale = $localeInfo->getLocale();
         } catch (\Throwable) {
             $currentLocale = 'en_US';
         }

@@ -72,6 +72,7 @@ final class PermissionRegistry
             self::ordinary('groups.manage', static fn (): string => gettext('Manage groups')),
             self::ordinary('groups.properties.manage', static fn (): string => gettext('Manage group properties')),
             self::ordinary('sundayschool.manage', static fn (): string => gettext('Manage Sunday School')),
+            self::ordinary('sundayschool.events.manage', static fn (): string => gettext('Manage Sunday School events and check-in'), 'bEnabledEvents', '7.10.0'),
             self::sensitive('finance.deposits.manage', static fn (): string => gettext('Manage deposits and payments'), 'bEnabledFinance'),
             self::sensitive('finance.pledges.manage', static fn (): string => gettext('Manage pledges'), 'bEnabledFinance'),
             self::sensitive('finance.reports.read', static fn (): string => gettext('Read finance reports'), 'bEnabledFinance'),
@@ -98,9 +99,9 @@ final class PermissionRegistry
         ];
     }
 
-    private static function ordinary(string $key, Closure $describe, ?string $module = null): PermissionDefinition
+    private static function ordinary(string $key, Closure $describe, ?string $module = null, string $since = self::SINCE): PermissionDefinition
     {
-        return new PermissionDefinition($key, $describe, $module, PermissionDefinition::ORDINARY, self::SINCE);
+        return new PermissionDefinition($key, $describe, $module, PermissionDefinition::ORDINARY, $since);
     }
 
     private static function sensitive(string $key, Closure $describe, ?string $module = null, string $since = self::SINCE): PermissionDefinition

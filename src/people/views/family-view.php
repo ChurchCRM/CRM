@@ -78,7 +78,11 @@ foreach ($headPeople as $headPerson) {
 }
 
 $assignedFamilyProperties = PropertyService::getAssigned($family);
-$allFamilyProperties = PropertyService::getAll($family);
+$allFamilyProperties = PropertyService::getActiveDefinitions($family);
+$assignedActiveFamilyPropertyCount = count(array_filter(
+    $assignedFamilyProperties->getArrayCopy(),
+    static fn ($assignment): bool => $assignment->getProperty()->getProActive()
+));
 
 $canEditRecords = AuthenticationManager::getCurrentUser()->isEditRecordsEnabled();
 $relatedFamilies = (new FamilyRelationshipService())->getRelatedFamilies((int) $family->getId());
@@ -789,7 +793,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
                                 <div class="mb-4" id="family-properties">
                                     <div class="d-flex align-items-center mb-2">
                                         <h4 class="m-0"><i class="fa-solid fa-hashtag me-1"></i> <?= gettext("Properties") ?></h4>
-                                        <?php if ($canEditRecords && count($allFamilyProperties) > count($assignedFamilyProperties)) : ?>
+                                        <?php if ($canEditRecords && count($allFamilyProperties) > $assignedActiveFamilyPropertyCount) : ?>
                                         <button type="button" class="btn btn-sm btn-outline-primary ms-auto d-print-none" id="add-family-property-btn" data-bs-toggle="modal" data-bs-target="#add-family-property-modal">
                                             <i class="fa-solid fa-plus me-1"></i><?= gettext('Add Property') ?>
                                         </button>
@@ -806,9 +810,12 @@ $currentUser = AuthenticationManager::getCurrentUser();
                             $prop = $rp->getProperty();
                             $propType = $prop->getPropertyType();
                             $value = $rp->getPropertyValue(); ?>
-                            <div class="list-group-item px-0 d-flex align-items-center">
+                            <div class="list-group-item px-0 d-flex align-items-center<?= $prop->getProActive() ? '' : ' d-print-none' ?>">
                                 <div class="me-auto">
                                     <strong><?= InputUtils::escapeHTML(gettext($prop->getProName())) ?></strong>
+                                    <?php if (!$prop->getProActive()): ?>
+                                        <span class="badge bg-secondary-lt text-secondary ms-1"><?= gettext('Inactive') ?></span>
+                                    <?php endif; ?>
                                     <?php if ($propType) { ?>
                                         <span class="badge bg-secondary-lt text-secondary ms-1"><?= InputUtils::escapeHTML($propType->getPrtName()) ?></span>
                                     <?php } ?>
@@ -816,7 +823,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
                                         <small class="text-body-secondary d-block"><?= InputUtils::escapeHTML($value) ?></small>
                                     <?php } ?>
                                 </div>
-                                <?php if ($canEditRecords && !empty($prop->getProPrompt())) { ?>
+                                <?php if ($canEditRecords && $prop->getProActive() && !empty($prop->getProPrompt())) { ?>
                                     <button type="button" class="btn btn-sm btn-ghost-secondary edit-property-btn" data-property_id="<?= (int) $prop->getProId() ?>" data-property_name="<?= InputUtils::escapeAttribute(gettext($prop->getProName())) ?>" data-prompt="<?= InputUtils::escapeAttribute($prop->getProPrompt()) ?>" data-value="<?= InputUtils::escapeAttribute((string) $value) ?>" title="<?= gettext('Edit') ?>">
                                         <i class="fa-solid fa-pen"></i>
                                     </button>

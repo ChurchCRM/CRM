@@ -17,3 +17,5 @@ if (!$dsn || !str_starts_with($dsn, 'mysql:') || !preg_match('/(?:^mysql:|;)host
 if (!getenv('UPGRADE_TEST_USER') || !getenv('UPGRADE_TEST_PASSWORD')) {
     throw new RuntimeException('Set UPGRADE_TEST_USER and a nonempty UPGRADE_TEST_PASSWORD.');
 }
+// The bootstrap refuses to install an empty database with the default Admin password.
+putenv('CHURCHCRM_ADMIN_PASSWORD=Integration-Admin-42');

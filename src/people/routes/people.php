@@ -322,6 +322,9 @@ function listPeople(Request $request, Response $response, array $args): Response
         if ($property !== null) {
             $filterByPropertyId = $property->getProId();
             $filterByPropertyName = $property->getProName();
+            if (!$property->getProActive()) {
+                $filterByPropertyName .= ' (' . gettext('Inactive') . ')';
+            }
             $members->filterById(
                 RecordPropertyQuery::create()
                     ->filterByPropertyId($filterByPropertyId)

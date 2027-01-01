@@ -1,6 +1,8 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Volunteer\Service\VolunteerAuthorizationService;
 use ChurchCRM\model\ChurchCRM\EventQuery;
 use ChurchCRM\Slim\Middleware\Request\Auth\AddEventsOrMinistryRoleAuthMiddleware;
 use ChurchCRM\Utils\LoggerUtils;
@@ -34,6 +36,15 @@ $app->get('/editor[/{id}]', function (Request $request, Response $response, arra
             LoggerUtils::getAppLogger()->warning('Event not found in editor route', ['eventId' => $eventId]);
 
             return $response->withHeader('Location', SystemURLs::getRootPath() . '/event/dashboard')->withStatus(302);
+        }
+        $currentUser = AuthenticationManager::getCurrentUser();
+        $canEditEvent = $currentUser->canManageEvents()
+            || ($currentUser->canManageSundaySchoolEvents() && $event->isSundaySchoolClassEvent())
+            || ($event->getMinistryId() !== null && (new VolunteerAuthorizationService())->canManageMinistry($currentUser, (int) $event->getMinistryId()));
+        if (!$canEditEvent) {
+            return $response
+                ->withStatus(302)
+                ->withHeader('Location', SystemURLs::getRootPath() . '/v2/access-denied?role=AddEvent');
         }
         $eventExists = true;
         $sEventTitle = (string) $event->getTitle();

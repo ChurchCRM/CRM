@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 
 $sRootPath ??= SystemURLs::getRootPath();
@@ -160,7 +161,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                                 <?= ($defRecurType !== 'monthly') ? 'disabled' : '' ?>>
                                 <?php for ($d = 1; $d <= 31; $d++): ?>
                                     <option value="<?= $d ?>" <?= ($defRecurDOM === $d) ? 'selected' : '' ?>>
-                                        <?= date('jS', mktime(0, 0, 0, 1, $d, 2000)) ?>
+                                        <?= DateTimeUtils::formatDayOfMonth($d) ?>
                                     </option>
                                 <?php endfor; ?>
                             </select>

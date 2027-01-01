@@ -16,7 +16,7 @@ use Propel\Runtime\Propel;
 
 final class ExpenseCategoryService
 {
-    private const ORDER_OPTIONS = ['options' => ['min_range' => -2147483648, 'max_range' => 2147483647]];
+    private const array ORDER_OPTIONS = ['options' => ['min_range' => -2147483648, 'max_range' => 2147483647]];
 
     /** @return ExpenseCategory[] */
     public function all(): array

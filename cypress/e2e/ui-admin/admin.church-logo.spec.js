@@ -207,6 +207,39 @@ describe("Admin - Church Logo", () => {
         cy.get("#church-logo-remove-btn", { timeout: 10000 }).should("be.visible");
     });
 
+    it("Converts a 10-bit HDR HEIC photo to JPEG and keeps the logo after reload (#14704)", () => {
+        cy.visit("/admin/system/church-info");
+
+        cy.readFile("cypress/fixtures/test-photo-hdr.heic", null).then((heic) => {
+            cy.intercept("POST", `**${LOGO_API_URL}`).as("uploadLogo");
+            uploadLogoThroughUppy({
+                contents: heic,
+                fileName: "IMG_0002.HEIC",
+                mimeType: "image/heic",
+            });
+        });
+
+        cy.wait("@uploadLogo").then(({ request, response }) => {
+            expect(request.body.imgBase64).to.match(/^data:image\/jpeg;base64,/);
+            expect(response.statusCode).to.equal(200);
+        });
+        cy.get("#church-logo-remove-btn", { timeout: 10000 }).should("be.visible");
+
+        cy.reload();
+        cy.get("#church-logo-preview")
+            .should("be.visible")
+            .and(($img) => {
+                expect($img[0].naturalWidth).to.be.greaterThan(0);
+            });
+    });
+
+    it("Serves pages without 'unsafe-eval' in the CSP", () => {
+        cy.request("/admin/system/church-info").then(({ headers }) => {
+            const csp = headers["content-security-policy"] || headers["content-security-policy-report-only"];
+            expect(csp).to.include("script-src").and.not.include("'unsafe-eval'");
+        });
+    });
+
     it("Reloads the page only after the server has answered the upload", () => {
         const events = [];
         cy.visit("/admin/system/church-info").then(() => {

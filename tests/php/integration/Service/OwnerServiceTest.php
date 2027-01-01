@@ -67,11 +67,11 @@ try {
     $emails = new SignInEmailPolicy();
     Assert::same("Only the Owner can change the Owner's login.", $emails->changeRefusal($owner, 'taken@example.com', $user(2)));
     Assert::null($emails->changeRefusal($owner, 'mine@example.com', $user(1)));
-    Assert::exception(static fn () => (new PersonSignInService())->disable($owner, $user(2), 'test'), DomainException::class, "Only the Owner can change the Owner's login.");
+    Assert::exception(static fn (): array => (new PersonSignInService())->disable($owner, $user(2), 'test'), DomainException::class, "Only the Owner can change the Owner's login.");
 
     // Another administrator's save of the user editor changes nothing on the Owner's login.
     $con = Propel::getWriteConnection('default');
-    $rename = static fn (int $actor) => $con->transaction(static fn () => (new UserService())->saveEditorChanges(new UserRoleService(), $user($actor), $user(1), 'renamed.owner', [], null, [], [], [], $con));
+    $rename = static fn (int $actor) => $con->transaction(static fn (): array => (new UserService())->saveEditorChanges(new UserRoleService(), $user($actor), $user(1), 'renamed.owner', [], null, [], [], [], $con));
     $ownerName = $user(1)->getUserName();
     $refused(static fn () => $rename(2), "Only the Owner can change the Owner's login.");
     Assert::same($ownerName, $user(1)->getUserName());
@@ -118,11 +118,12 @@ try {
     Assert::true($user(1)->isAdmin(), 'the previous Owner stays an administrator');
     Assert::same([1 => ['administrator']], (new UserRoleService())->rolesByUser());
     Assert::same([['owner.changed', '1', '2'], ['legacy.revoked', '1', '1'], ['legacy.revoked', '1', '1'], ['role.assigned', '1', '1']], array_map(
-        static fn (array $row): array => array_map('strval', $row),
+        static fn (array $row): array => array_map(strval(...), $row),
         $db->query('SELECT rau_Action, rau_Actor_usr_ID, rau_Subject_usr_ID FROM role_audit_rau')->fetchAll(PDO::FETCH_NUM),
     ));
 
     // An Owner who can no longer sign in leaves the place open to any administrator, not to staff.
+    $db->exec('UPDATE user_usr SET usr_Admin = 0 WHERE usr_per_ID = 2');
     $db->exec('UPDATE person_per SET per_DateDeceased = CURDATE() WHERE per_ID = 2');
     Assert::true($service->isVacant());
     $refused(static fn () => $service->choose($user(3), 3, ''), 'Only the Owner can choose a new Owner.');
@@ -133,11 +134,14 @@ try {
     }
     $service->choose($user(1), 1, '');
     Assert::same([1], $owners());
+    $db->exec('UPDATE person_per SET per_DateDeceased = NULL WHERE per_ID = 2');
+    Assert::true($user(2)->isAdmin(), 'an Owner replaced by another administrator stays an administrator');
+    Assert::same(['role.assigned', '1', '2'], array_map('strval', $db->query("SELECT rau_Action, rau_Actor_usr_ID, rau_Subject_usr_ID FROM role_audit_rau ORDER BY rau_ID DESC LIMIT 1")->fetch(PDO::FETCH_NUM)));
     $told = $db->query("SELECT eml_Address FROM email_log_eml WHERE eml_Kind = 'ownerchanged' ORDER BY eml_Address")->fetchAll(PDO::FETCH_COLUMN);
     Assert::contains('office@example.test', $told);
     Assert::contains('person1@example.test', $told);
     Assert::same(array_unique($told), $told);
-    Assert::same([], (new UserRoleService())->rolesByUser(), 'the Owner is shown without other roles');
+    Assert::same([2 => ['administrator']], (new UserRoleService())->rolesByUser(), 'the Owner is shown without other roles');
 
     // Marking the Owner inactive or deceased tells the same people, once each; anyone else's status tells nobody.
     $statusMail = static fn (): array => $db->query("SELECT eml_Address, eml_Subject FROM email_log_eml WHERE eml_Kind = 'ownerstatus' ORDER BY eml_ID")->fetchAll(PDO::FETCH_NUM);
@@ -152,6 +156,17 @@ try {
     SystemConfig::setValue('bEnabledEmail', '0');
     $service->notifyStatusChange(1, $user(1), false);
     Assert::same(count($told), count($statusMail()), 'nothing is sent while email is off');
+
+    // An inactive Owner who holds a disabled Church Administrator role keeps that one assignment.
+    $db->exec('UPDATE user_usr SET usr_IsOwner = (usr_per_ID = 2)');
+    $db->exec('UPDATE user_usr SET usr_Admin = 1 WHERE usr_per_ID = 1');
+    $db->exec("UPDATE role_rol SET rol_Disabled = 1 WHERE rol_Key = 'administrator'");
+    $db->exec('UPDATE person_per SET per_DateDeactivated = CURDATE() WHERE per_ID = 2');
+    $lastAudit = (int) $db->query('SELECT MAX(rau_ID) FROM role_audit_rau')->fetchColumn();
+    $service->choose($user(1), 1, '');
+    Assert::same([1], $owners());
+    Assert::same(['1'], array_map('strval', $db->query("SELECT COUNT(*) FROM user_role_uro JOIN role_rol ON rol_ID = uro_rol_ID WHERE uro_usr_ID = 2 AND rol_Key = 'administrator'")->fetchAll(PDO::FETCH_COLUMN)));
+    Assert::same(['owner.changed'], $db->query("SELECT rau_Action FROM role_audit_rau WHERE rau_ID > $lastAudit")->fetchAll(PDO::FETCH_COLUMN));
 } finally {
     Propel::getServiceContainer()->closeConnections();
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");

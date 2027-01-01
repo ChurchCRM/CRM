@@ -9,7 +9,7 @@ Create both services in the same project and environment:
 | Service | Image | Persistent volume |
 | --- | --- | --- |
 | churchcrm | `churchcrm/crm:latest-php8-apache` | `/var/lib/churchcrm` |
-| mariadb | `mariadb:11.4.5` | `/var/lib/mysql` |
+| mariadb | `mariadb:11.4` | `/var/lib/mysql` |
 
 Set these variables on `mariadb`:
 

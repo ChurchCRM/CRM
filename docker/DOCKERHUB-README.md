@@ -20,13 +20,29 @@ The supported way to run it is the compose stack in the CRM repo:
 
 1. Copy `docker/production/` from [ChurchCRM/CRM](https://github.com/ChurchCRM/CRM) somewhere of your own.
 2. Copy `.env.example` to `.env` and fill it in. `CHURCHCRM_VERSION` pins the release.
-3. `docker compose up -d`, then open `http://127.0.0.1:8080` and sign in as `Admin` with `CHURCHCRM_ADMIN_PASSWORD` (or `changeme` when unset).
+3. `docker compose up -d`, then open `http://127.0.0.1:8080` and sign in as `Admin` with `CHURCHCRM_ADMIN_PASSWORD`.
 
-That stack runs MariaDB 11.4.5 in its own container (reachable only on the compose network, never from the host) and ChurchCRM on Apache, which listens on port **8080** inside the image — not 80.
+That stack runs MariaDB 11.4 in its own container (reachable only on the compose network, never from the host) and ChurchCRM on Apache, which listens on port **8080** inside the image — not 80.
 
 To upgrade, back up with `backup.sh`, change `CHURCHCRM_VERSION`, then `docker compose up -d`. To roll back, set the previous version, restore the backup with `restore.sh`, then `docker compose up -d`.
 
 Full instructions, backup and upgrade procedure: https://docs.churchcrm.io/installation/docker
+
+## Updating the database image
+
+The stack uses `mariadb:11.4`, which follows MariaDB's 11.4 patch releases. Database security and bug fixes arrive when you pull a newer image; they do not arrive on their own while the container keeps running. CI tests the upgrade path on MariaDB 11.4.
+
+1. Back up first, from the folder that holds `compose.yaml` and `.env`: `./backup.sh`. Then note the running version: `docker compose exec db mariadb --version`.
+2. If the `db` service in your `compose.yaml` names a patch release, such as `image: mariadb:11.4.5` in the 7.9.x files, change it to `image: mariadb:11.4`. `docker compose pull` never changes `compose.yaml`.
+3. Pull and restart only the database: `docker compose pull db && docker compose up -d db`.
+4. Check the data:
+   - `docker compose ps` shows `db` as `healthy`, and `docker compose logs db --tail 50` shows no errors.
+   - Sign in, open People and a recent giving or deposit record, and confirm the numbers match what you expect.
+5. If `db` does not become healthy, set `image:` back to the version you noted, for example `mariadb:11.4.5`, and run `docker compose up -d db`. If the data looks wrong, restore the backup with `./restore.sh <backup folder>`.
+
+MariaDB says going back to an earlier release in the same series is generally possible, but it does not guarantee it. If the earlier image does not start either, stop the stack with `docker compose down` and keep a copy of the database volume: `docker run --rm -v churchcrm_db-data:/d:ro -v "$PWD":/b alpine tar czf /b/db-data.tar.gz -C /d .`. Then remove the volume with `docker volume rm churchcrm_db-data`, start only the database with `docker compose up -d db`, and restore the backup with `./restore.sh <backup folder>`.
+
+Moving to a new MariaDB major version is a separate change and is announced in the release notes.
 
 ## Notes
 
@@ -36,7 +52,7 @@ Full instructions, backup and upgrade procedure: https://docs.churchcrm.io/insta
 - Set `CHURCHCRM_URL` on its own when an install already has `Include/Config.php` and only the site address is wrong. The next start updates that address in the file and leaves the database settings. The setup wizard pre-fills the same value. With no variable set, the wizard uses `https://` when the request is HTTPS, including a proxy listed in `CHURCHCRM_TRUSTED_PROXIES`.
 - `CHURCHCRM_INSTALL_SOURCE` names the install channel shown under Admin → System → Debug. The images set `docker`; a hosting provider can set its own name before the first start. The first recorded value is kept.
 - The Compose stack binds to loopback by default. For remote access, put a TLS reverse proxy in front of it.
-- `CHURCHCRM_ADMIN_PASSWORD` becomes the password of the `Admin` account each time the schema is installed (first start or a system reset), replacing the default `changeme` that the setup and reset screens show.
+- `CHURCHCRM_ADMIN_PASSWORD` becomes the password of the `Admin` account each time the schema is installed (first start or a system reset), replacing the public default `changeme`. A stack that writes `Include/Config.php` from the environment installs nothing until it is set to another value; the first request shows what to set instead.
 
 ## Links
 

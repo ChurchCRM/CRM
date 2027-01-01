@@ -181,6 +181,8 @@ class VolunteerScheduleService
     /**
      * @param array<string, mixed> $fields only the keys present are applied
      *
+     * @throws VolunteerException 403 when the actor may neither administer the ministry nor
+     *                            lead the team the resolved row names (§4.6, #9868)
      * @throws \RuntimeException when a §2.8 invariant is violated
      */
     public function updateSchedule(VolunteerSchedule $schedule, array $fields, User $actor): VolunteerSchedule
@@ -190,6 +192,10 @@ class VolunteerScheduleService
 
         try {
             $this->applyScheduleFields($schedule, $fields, false, false);
+            // The §4.6 team check creation applies, asked of the RESOLVED row: an
+            // update that names a new team must clear it for THAT team, not only
+            // for the team the schedule sits on today.
+            $this->assertMayCreateForTeam($schedule, $actor);
             $schedule->save();
 
             if (array_key_exists('requirements', $fields)) {
@@ -1071,7 +1077,7 @@ class VolunteerScheduleService
             // then skips, so the volunteer can never answer.
             $end = $this->resolveOccurrenceWindow($occurrence)['end'];
             if ($end === null || $end >= DateTimeUtils::getToday()) {
-                (new VolunteerAssignmentService())->reaskForChangedOccurrence($occurrence);
+                (new VolunteerAssignmentService())->reaskForChangedOccurrence($occurrence, $con);
             }
         }
 
