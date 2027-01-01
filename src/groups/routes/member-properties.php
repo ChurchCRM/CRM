@@ -6,6 +6,7 @@ use ChurchCRM\model\ChurchCRM\GroupPropMasterQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\CustomFieldUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -43,6 +44,10 @@ $app->get('/{groupID:[0-9]+}/members/{personID:[0-9]+}/properties', function (Re
 
     if ($thisGroup === null || $thisPerson === null) {
         return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/groups/dashboard');
+    }
+
+    if (!AuthenticationManager::getCurrentUser()->canManageGroup($thisGroup)) {
+        return ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
     }
 
     // Ensure groupprop_X table exists and person has a row.
@@ -87,6 +92,10 @@ $app->post('/{groupID:[0-9]+}/members/{personID:[0-9]+}/properties', function (R
 
     if ($thisGroup === null || $thisPerson === null) {
         return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/groups/dashboard');
+    }
+
+    if (!AuthenticationManager::getCurrentUser()->canManageGroup($thisGroup)) {
+        return ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
     }
 
     $body = (array) $request->getParsedBody();

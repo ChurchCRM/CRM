@@ -68,6 +68,9 @@ final class FamilyCreateService
             }
 
             foreach ($data['properties'] as [$propertyId, $value]) {
+                if (!PropertyService::lockActive($propertyId, $connection)) {
+                    throw new CreateRefusedException('properties', gettext('Property not found'));
+                }
                 (new RecordProperty())
                     ->setPropertyId($propertyId)
                     ->setRecordId((int) $family->getId())
@@ -228,7 +231,8 @@ final class FamilyCreateService
             if (isset($properties[$propertyId])) {
                 continue;
             }
-            $property = PropertyQuery::create()->filterByProClass(PropertyService::CLASS_FAMILY)->findOneByProId($propertyId);
+            $property = PropertyQuery::create()->filterByProClass(PropertyService::CLASS_FAMILY)
+                ->filterByProActive(true)->findOneByProId($propertyId);
             if ($property === null) {
                 $this->errors['properties'] = gettext('Property not found');
                 continue;
@@ -242,6 +246,9 @@ final class FamilyCreateService
         return array_values($properties);
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     private function saveFamily(array $data, User $user, $connection): Family
     {
         $second = $data['second'] ?? [];

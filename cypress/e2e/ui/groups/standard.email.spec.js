@@ -61,4 +61,25 @@ describe("Group view — email composer button", () => {
                 expect(parseInt(text.trim(), 10)).to.be.at.least(1);
             });
     });
+
+    it("clicking a role label toggles that role when role names are not in Latin letters", () => {
+        cy.visit(`/groups/view/${CLERGY_GROUP_ID}`);
+        cy.intercept("GET", `**/api/groups/${CLERGY_GROUP_ID}/emails`, {
+            emails: ["husband@example.com", "son@example.com"],
+            byRole: { Муж: ["husband@example.com"], Сын: ["son@example.com"] },
+        }).as("groupEmailsApi");
+
+        cy.get(
+            `[data-email-composer][data-email-endpoint='groups/${CLERGY_GROUP_ID}/emails']`,
+        ).click();
+        cy.wait("@groupEmailsApi");
+
+        cy.contains("#crm-email-composer-modal label", "Сын").click();
+
+        cy.contains("#crm-email-composer-modal .form-check", "Сын").find("input").should("not.be.checked");
+        cy.contains("#crm-email-composer-modal .form-check", "Муж").find("input").should("be.checked");
+        cy.get("#crm-email-composer-modal .email-recipient-list")
+            .should("contain.text", "husband@example.com")
+            .and("not.contain.text", "son@example.com");
+    });
 });

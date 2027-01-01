@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\dto\ChurchMetaData;
+use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\CalendarTheme;
 use ChurchCRM\Utils\InputUtils;
@@ -64,6 +65,7 @@ window.CRM.externalCalendarArgs = <?= InputUtils::jsonEncodeForScript([
     'eventSource' => $eventSource,
     'timeZone'    => $churchTz ?: 'local',
     'theme'       => $calendarTheme['theme'],
+    'firstDay'    => SystemConfig::getValue('sCalendarFirstDay'),
     ...CalendarTheme::viewSettings(),
 ]) ?>;
 </script>

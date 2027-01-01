@@ -1,8 +1,9 @@
 <?php
 
+use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Slim\RouteCache;
 use ChurchCRM\dto\SystemURLs;
-use ChurchCRM\Slim\Middleware\VersionMiddleware;
+use ChurchCRM\Slim\Middleware\SecurityHeadersMiddleware;
 use ChurchCRM\Slim\Middleware\CorsMiddleware;
 use ChurchCRM\Utils\SystemIdentity;
 use Psr\Http\Message\ServerRequestInterface;
@@ -142,8 +143,8 @@ $errorMiddleware->setDefaultErrorHandler(function (
             $requestedLocale = $request->getQueryParams()['locale'] ?? null;
             $selectedLocale = function_exists('is_supported_setup_locale') && is_supported_setup_locale($requestedLocale)
                 ? $requestedLocale
-                : (\ChurchCRM\Service\LocaleService::preferredLocale($request->getHeaderLine('Accept-Language'), $locales)
-                    ?? \ChurchCRM\Service\LocaleService::DEFAULT_LOCALE);
+                : (LocaleService::preferredLocale($request->getHeaderLine('Accept-Language'), $locales)
+                    ?? LocaleService::DEFAULT_LOCALE);
             $renderedLocale = activate_setup_locale($selectedLocale);
         }
     } catch (\Throwable) {
@@ -176,7 +177,7 @@ $errorMiddleware->setDefaultErrorHandler(function (
 
 // CORS and version middleware
 
-$app->add(VersionMiddleware::class);
+$app->add(SecurityHeadersMiddleware::class);
 $app->add(new CorsMiddleware());
 
 require __DIR__ . '/routes/setup.php';

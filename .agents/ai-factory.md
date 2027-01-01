@@ -100,6 +100,9 @@ pauses the lane until its reset.
   comment. A lane never reviews its own builds.
 - Open the PR as a draft. Flip it to Ready when the work is complete:
   Ready is what starts the full CI.
+- A review that requests changes puts the PR back to draft, and the author
+  moves it to Ready once the changes are pushed. A Comment review leaves
+  the draft state alone. CodeRabbit never changes it.
 - `safe-to-merge` never authorizes you to merge. Merges are always
   George's (dawoudio's) click.
 

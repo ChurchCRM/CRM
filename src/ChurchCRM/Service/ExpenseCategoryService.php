@@ -16,7 +16,7 @@ use Propel\Runtime\Propel;
 
 final class ExpenseCategoryService
 {
-    private const ORDER_OPTIONS = ['options' => ['min_range' => -2147483648, 'max_range' => 2147483647]];
+    private const array ORDER_OPTIONS = ['options' => ['min_range' => -2147483648, 'max_range' => 2147483647]];
 
     /** @return ExpenseCategory[] */
     public function all(): array
@@ -24,6 +24,9 @@ final class ExpenseCategoryService
         return iterator_to_array(ExpenseCategoryQuery::create()->joinWith('DonationFund', Criteria::LEFT_JOIN)->orderByOrder()->orderByName()->find(), false);
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     public function save(?int $id, array $data): void
     {
         $name = InputUtils::sanitizeText(is_string($data['name'] ?? null) ? $data['name'] : '');

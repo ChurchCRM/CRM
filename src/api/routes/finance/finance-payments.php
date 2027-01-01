@@ -80,7 +80,7 @@ $app->group('/payments', function (RouteCollectorProxy $group) use ($listRows): 
      *     tags={"Finance"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Response(response=200, description="Array of payment records",
-     *         @OA\JsonContent(@OA\Property(property="payments", type="array", @OA\Items(type="object")))
+     *         @OA\JsonContent(@OA\Property(property="payments", type="array", @OA\Items(ref="#/components/schemas/Payment")))
      *     ),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Finance role required")

@@ -13,6 +13,7 @@ use ChurchCRM\Service\FamilyPledgeSummaryService;
 use ChurchCRM\Service\UndepositedPaymentService;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
+use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\RedirectUtils;
 use ChurchCRM\view\FinanceHistoryPresenter;
 use ChurchCRM\view\PageHeader;
@@ -65,7 +66,7 @@ $renderNewEditor = function (Request $request, Response $response, string $type)
     $currentFyId = FiscalYearUtils::getCurrentFiscalYearId();
     $fiscalYears = [];
     for ($fyId = 1; $fyId <= $currentFyId + 1; $fyId++) {
-        $fiscalYears[$fyId] = \ChurchCRM\Service\FinancialService::formatFiscalYear($fyId);
+        $fiscalYears[$fyId] = FinancialService::formatFiscalYear($fyId);
     }
 
     // Pre-populate family name if familyId given
@@ -185,7 +186,7 @@ $renderGroup = function (Request $request, Response $response, string $groupKey,
     $currentFyId = FiscalYearUtils::getCurrentFiscalYearId();
     $fiscalYears = [];
     for ($fyId = 1; $fyId <= $currentFyId + 1; $fyId++) {
-        $fiscalYears[$fyId] = \ChurchCRM\Service\FinancialService::formatFiscalYear($fyId);
+        $fiscalYears[$fyId] = FinancialService::formatFiscalYear($fyId);
     }
 
     $enableNonDeductible = SystemConfig::getBooleanValue('bEnableNonDeductible');
@@ -332,29 +333,32 @@ $app->group('/payment', function (RouteCollectorProxy $group) use ($renderNewEdi
         return $renderNewEditor($request, $response, Pledge::TYPE_PAYMENT);
     });
 
-    // GET /finance/payment/undeposited[?from=&to=&imported=1]: payments on no deposit, from any year.
+    // GET /finance/payment/undeposited[?from=&to=&imported=1&depositId=N]: payments on no deposit, from any year.
     $group->get('/undeposited', function (Request $request, Response $response): Response {
         $queryParams = $request->getQueryParams();
         $from = DateTimeUtils::parseIsoDate($queryParams['from'] ?? '');
         $to = DateTimeUtils::parseIsoDate($queryParams['to'] ?? '');
         $withImported = ($queryParams['imported'] ?? '') === '1';
+        $requestedDepositId = $queryParams['depositId'] ?? null;
+        $depositId = is_string($requestedDepositId) ? InputUtils::filterInt($requestedDepositId) : 0;
 
         $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
         return $renderer->render($response, 'payments/undeposited.php', [
-            'sRootPath'     => SystemURLs::getRootPath(),
-            'sPageTitle'    => gettext('Payments Not on a Deposit'),
-            'sPageSubtitle' => gettext('Payments that are not on any deposit, from any year.'),
-            'aBreadcrumbs'  => PageHeader::breadcrumbs([
+            'sRootPath'       => SystemURLs::getRootPath(),
+            'sPageTitle'      => gettext('Payments Not on a Deposit'),
+            'sPageSubtitle'   => gettext('Payments that are not on any deposit, from any year.'),
+            'aBreadcrumbs'    => PageHeader::breadcrumbs([
                 [gettext('Finance'), '/finance/'],
                 [gettext('Deposits'), '/finance/deposit/search'],
                 [gettext('Payments Not on a Deposit')],
             ]),
-            'from'          => $from,
-            'to'            => $to,
-            'withImported'  => $withImported,
-            'listing'       => (new UndepositedPaymentService())->list($from, $to, $withImported),
-            'openDeposits'  => DepositQuery::create()->filterByClosed(0)->orderByDate(Criteria::DESC)->find(),
+            'from'            => $from,
+            'to'              => $to,
+            'withImported'    => $withImported,
+            'targetDepositId' => $depositId > 0 ? $depositId : null,
+            'listing'         => (new UndepositedPaymentService())->list($from, $to, $withImported),
+            'openDeposits'    => DepositQuery::create()->filterByClosed(0)->orderByDate(Criteria::DESC)->find(),
         ]);
     });
 

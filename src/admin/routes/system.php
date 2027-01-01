@@ -2,6 +2,7 @@
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\Authentication\Exceptions\PasswordChangeException;
+use ChurchCRM\Authentication\SignInThrottle;
 use ChurchCRM\Authorization\AuthorizationService;
 use ChurchCRM\data\Countries;
 use ChurchCRM\data\GradePresets;
@@ -23,6 +24,7 @@ use ChurchCRM\Service\GradeService;
 use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Service\LoginAsPersonHistoryService;
+use ChurchCRM\Service\PersonSignInService;
 use ChurchCRM\Service\UpgradeService;
 use ChurchCRM\Service\UserPermissionsService;
 use ChurchCRM\Service\OwnerService;
@@ -38,6 +40,7 @@ use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\GeoUtils;
 use ChurchCRM\Utils\InputUtils;
+use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\VersionUtils;
 use ChurchCRM\view\PageHeader;
 use Propel\Runtime\Propel;
@@ -164,7 +167,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         }
 
         // Load options server-side for initial render
-        $optionRows = \ChurchCRM\model\ChurchCRM\ListOptionQuery::create()
+        $optionRows = ListOptionQuery::create()
             ->filterById($listConfig['listId'])
             ->orderByOptionSequence()
             ->find();
@@ -751,7 +754,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         try {
             $availableSystem = LocaleService::getAvailableSystemLocales();
             $availableNormalized = array_unique(array_map(
-                static fn (string $l) => preg_replace('/(\.[^.]*)?(@.*)?$/', '', $l),
+                static fn (string $l): ?string => preg_replace('/(\.[^.]*)?(@.*)?$/', '', $l),
                 $availableSystem
             ));
         } catch (\Throwable) {
@@ -826,8 +829,8 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         $body = $request->getParsedBody();
 
         $supportedLocaleCodes = array_column(LocaleService::getSupportedLocales(), 'locale');
-        $lang = $body['sLanguage'] ?? 'en_US';
-        SystemConfig::setValue('sLanguage', in_array($lang, $supportedLocaleCodes, true) ? $lang : 'en_US');
+        $lang = $body['sLanguage'] ?? LocaleService::DEFAULT_LOCALE;
+        SystemConfig::setValue('sLanguage', in_array($lang, $supportedLocaleCodes, true) ? $lang : LocaleService::DEFAULT_LOCALE);
         $tz = trim((string)($body['sTimeZone'] ?? ''));
         SystemConfig::setValue('sTimeZone', in_array($tz, timezone_identifiers_list(), true) ? $tz : date_default_timezone_get());
         $distanceUnit = $body['sDistanceUnit'] ?? 'miles';
@@ -963,10 +966,10 @@ function adminViewUserAccount(Request $request, Response $response, array $args)
         ['label' => gettext('Two-factor authentication enrolled'), 'value' => $user->is2FactorAuthEnabled() ? gettext('Yes') : gettext('No')],
     ];
     if ($isLocked) {
-        $statusRows[] = ['label' => gettext('Minutes until automatic unlock'), 'value' => (string) \ChurchCRM\Authentication\SignInThrottle::minutesUntilUnlock($user)];
+        $statusRows[] = ['label' => gettext('Minutes until automatic unlock'), 'value' => (string) SignInThrottle::minutesUntilUnlock($user)];
     }
     if ($user->getPerson() !== null) {
-        $portalStatus = (new \ChurchCRM\Service\PersonSignInService())->statusFor($user->getPerson(), $canAdminister);
+        $portalStatus = (new PersonSignInService())->statusFor($user->getPerson(), $canAdminister);
         $statusRows[] = ['label' => gettext('Portal sign-in'), 'value' => $portalStatus['reasonLabel'] ?? gettext('Enabled')];
         if ($portalStatus['signInDisabled']) {
             $statusRows[] = ['label' => gettext('Reason'), 'value' => $portalStatus['disabledReason'] ?? gettext('Not set')];
@@ -991,7 +994,7 @@ function adminViewUserAccount(Request $request, Response $response, array $args)
         'canResetPassword' => $canAdminister && SystemConfig::isEmailEnabled() && !empty($user->getEmail()),
         'roles' => $roles,
         'roleAssignments' => $roleService->assignmentDetails($personId, array_keys($roles)),
-        'reliesOnLegacyPermissions' => $authorization->reliesOnLegacyPermissions($user),
+        'reliesOnLegacyPermissions' => $authorization->showsLegacyPermissions($user),
         'permissionGroups' => (new UserPermissionsService())->getEffectivePermissions($user),
         'loginAsPersonHistory' => (new LoginAsPersonHistoryService())->cardForUser($personId),
         'aBreadcrumbs' => PageHeader::breadcrumbs([
@@ -1166,7 +1169,7 @@ function adminUserEditorNew(Request $request, Response $response): Response
             $roleService->notify($actor, $newUser, $changes);
             return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/system/users');
         } catch (\Throwable $e) {
-            \ChurchCRM\Utils\LoggerUtils::getAppLogger()->error('createUser failed', [
+            LoggerUtils::getAppLogger()->error('createUser failed', [
                 'error' => $e->getMessage(),
                 'personId'  => $personId,
                 'userName'  => $userName,

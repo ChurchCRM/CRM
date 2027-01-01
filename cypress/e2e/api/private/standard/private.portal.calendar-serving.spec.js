@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { absoluteUrl } from "../../../../support/urls";
+
 /**
  * Member Portal calendar feed — "My serving" (#14880). The member's own serving
  * dates in their calendar subscription, opt-in, read on every fetch.
@@ -235,7 +237,7 @@ describe("Member Portal calendar feed — My serving", () => {
             expect(pending).to.include(`SUMMARY:Asked to serve: ${POSITION_NAME} (${teamName})`);
             expect(pending).to.include("STATUS:TENTATIVE");
             expect(pending).to.include("TRIGGER:-PT2880M");
-            expect(pending.find((line) => line.startsWith("DESCRIPTION:"))).to.include(`${new URL(feedUrl).origin}/portal/volunteer/schedule`);
+            expect(pending.find((line) => line.startsWith("DESCRIPTION:"))).to.include(absoluteUrl("/portal/volunteer/schedule"));
 
             expect(entry(ics, "declined"), "a declined date is left out").to.be.null;
         });
