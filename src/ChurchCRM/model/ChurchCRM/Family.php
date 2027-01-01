@@ -423,7 +423,7 @@ class Family extends BaseFamily implements PhotoInterface
             FamilyTableMap::COL_FAM_ADDRESS1, FamilyTableMap::COL_FAM_ADDRESS2, FamilyTableMap::COL_FAM_CITY, FamilyTableMap::COL_FAM_STATE, FamilyTableMap::COL_FAM_ZIP,
             FamilyTableMap::COL_FAM_SECONDADDRESS1, FamilyTableMap::COL_FAM_SECONDADDRESS2, FamilyTableMap::COL_FAM_SECONDCITY, FamilyTableMap::COL_FAM_SECONDSTATE, FamilyTableMap::COL_FAM_SECONDZIP,
         ];
-        if (array_filter($contactColumns, fn (string $column): bool => $this->isColumnModified($column)) !== []) {
+        if (array_filter($contactColumns, $this->isColumnModified(...)) !== []) {
             $stored = DirectoryListingService::storedFamilyRow((int) $this->getId(), $con);
             if ($stored !== null) {
                 DirectoryListingService::keepMemberCopiesHidden((int) $this->getId(), $stored, DirectoryListingService::contactRow($this), $con);
@@ -638,7 +638,7 @@ class Family extends BaseFamily implements PhotoInterface
     public function getEmailRecipient(): ?Person
     {
         foreach ([$this->getHeadPeople(), $this->getSpousePeople()] as $people) {
-            $candidates = array_values(array_filter($people, fn (Person $person): bool => $this->canReceiveFamilyEmail($person)));
+            $candidates = array_values(array_filter($people, $this->canReceiveFamilyEmail(...)));
             if ($candidates !== []) {
                 usort($candidates, fn (Person $a, Person $b): int => self::ageSortKey($a) <=> self::ageSortKey($b));
 
@@ -660,7 +660,7 @@ class Family extends BaseFamily implements PhotoInterface
     {
         return array_values(array_filter(
             array_merge($this->getHeadPeople(), $this->getSpousePeople()),
-            fn (Person $person): bool => $this->canReceiveFamilyEmail($person)
+            $this->canReceiveFamilyEmail(...)
         ));
     }
 
@@ -806,16 +806,16 @@ class Family extends BaseFamily implements PhotoInterface
         }
         if (count($HoH) === 1) {
             return $this->getName() . ': ' . $HoH[0]->getFirstName() . ' - ' . $this->getAddress();
-        } elseif (count($HoH) > 1) {
+        }
+        if (count($HoH) > 1) {
             $HoHs = [];
             foreach ($HoH as $person) {
                 $HoHs[] = $person->getFirstName();
             }
 
             return $this->getName() . ': ' . join(',', $HoHs) . ' - ' . $this->getAddress();
-        } else {
-            return $this->getName() . ' ' . $this->getAddress();
         }
+        return $this->getName() . ' ' . $this->getAddress();
     }
 
     /**
@@ -988,17 +988,16 @@ class Family extends BaseFamily implements PhotoInterface
 
         if ($adultsCount === 1) {
             return $adults[0]->getFullName();
-        } elseif ($adultsCount === 2) {
+        }
+        if ($adultsCount === 2) {
             $firstLastName = $adults[0]->getLastName();
             $secondLastName = $adults[1]->getLastName();
             if ($firstLastName == $secondLastName) {
                 return $adults[0]->getFirstName() . ' & ' . $adults[1]->getFirstName() . ' ' . $firstLastName;
-            } else {
-                return $adults[0]->getFullName() . ' & ' . $adults[1]->getFullName();
             }
-        } else {
-            return sprintf(gettext('%s Family'), $this->getName());
+            return $adults[0]->getFullName() . ' & ' . $adults[1]->getFullName();
         }
+        return sprintf(gettext('%s Family'), $this->getName());
     }
 
     public function getFirstNameSalutation(): string
