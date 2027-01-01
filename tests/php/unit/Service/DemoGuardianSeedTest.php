@@ -22,11 +22,26 @@ $williamsByExtId = [];
 foreach ($familiesById['F-00004']['members'] as $member) {
     $williamsByExtId[$member['externalId']] = $member;
 }
-Assert::true(isset($williamsByExtId['P-00242']));
-Assert::same('Evelyn', $williamsByExtId['P-00242']['firstName']);
-Assert::same(4, $williamsByExtId['P-00242']['familyRole']);
-Assert::true($williamsByExtId['P-00242']['isGuardian'] === true);
+Assert::true(isset($williamsByExtId['P-00248']));
+Assert::same('Evelyn', $williamsByExtId['P-00248']['firstName']);
+Assert::same(4, $williamsByExtId['P-00248']['familyRole']);
+Assert::true($williamsByExtId['P-00248']['isGuardian'] === true);
 Assert::true(empty($williamsByExtId['P-00012']['isGuardian']));
+
+// Verify external IDs are unique across both families[].members and individuals[].
+$seenIds = [];
+foreach ($data['families'] as $family) {
+    foreach ($family['members'] ?? [] as $member) {
+        $id = $member['externalId'] ?? '';
+        Assert::false(isset($seenIds[$id]), "Duplicate externalId: $id");
+        $seenIds[$id] = true;
+    }
+}
+foreach ($data['individuals'] ?? [] as $individual) {
+    $id = $individual['externalId'] ?? '';
+    Assert::false(isset($seenIds[$id]), "Duplicate externalId: $id");
+    $seenIds[$id] = true;
+}
 
 // F-00007 (Baker): plain family with children and no guardians flagged.
 Assert::true(isset($familiesById['F-00007']));
