@@ -366,7 +366,7 @@ final class UserRoleService
      */
     public function selection(mixed $submitted): array
     {
-        $submitted = is_array($submitted) ? array_map('strval', $submitted) : [];
+        $submitted = is_array($submitted) ? array_map(strval(...), $submitted) : [];
 
         return array_values(array_intersect(array_keys($this->catalog()), $submitted));
     }
@@ -858,7 +858,7 @@ final class UserRoleService
             ->find($con)
             ->toArray();
 
-        return array_values(array_diff(array_intersect($admins, array_map('intval', $able)), array_map('intval', $disabled)));
+        return array_values(array_diff(array_intersect($admins, array_map(intval(...), $able)), array_map(intval(...), $disabled)));
     }
 
     /** @return list<string> */

@@ -54,9 +54,8 @@ class ConfigItem
     {
         if (isset($this->value)) {
             return $this->value;
-        } else {
-            return $this->default;
         }
+        return $this->default;
     }
 
     public function getBooleanValue(): bool
