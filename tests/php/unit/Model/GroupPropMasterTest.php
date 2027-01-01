@@ -30,4 +30,4 @@ Assert::same(['A', 'B'], $names);
 
 // Deleting a group deletes its property definitions.
 Assert::same(2, GroupPropMasterQuery::create()->filterByGrpId(1)->delete());
-Assert::same([2], array_map('intval', $db->query('SELECT grp_ID FROM groupprop_master')->fetchAll(PDO::FETCH_COLUMN)));
+Assert::same([2], array_map(intval(...), $db->query('SELECT grp_ID FROM groupprop_master')->fetchAll(PDO::FETCH_COLUMN)));
