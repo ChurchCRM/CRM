@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 22:13+0000\n"
+"POT-Creation-Date: 2027-01-01 23:31+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3445,6 +3445,9 @@ msgstr ""
 msgid "Blank lines and names already on this list are skipped."
 msgstr ""
 
+msgid "Blank saves keep the stored key; remove LocationIQ from Geocoding service or clear the key via the config API (clear: true) to disable it."
+msgstr ""
+
 #. Context: family_property
 msgid "Blended Family"
 msgstr ""
@@ -4378,6 +4381,9 @@ msgstr ""
 
 #, php-format
 msgid "Choose %s to run this report."
+msgstr ""
+
+msgid "Choose None to turn geocoding off."
 msgstr ""
 
 msgid "Choose None, TLS or SSL for encryption."
@@ -9588,6 +9594,9 @@ msgstr ""
 msgid "First date, top"
 msgstr ""
 
+msgid "First day of the week on calendars"
+msgstr ""
+
 msgid "First installment"
 msgstr ""
 
@@ -9790,6 +9799,9 @@ msgid "French Southern Territories (Terres australes françaises)"
 msgstr ""
 
 msgid "Frequency"
+msgstr ""
+
+msgid "Friday"
 msgstr ""
 
 msgid "Fridays"
@@ -12660,10 +12672,13 @@ msgstr ""
 msgid "LocationIQ (worldwide, API key), Nominatim as backup"
 msgstr ""
 
-msgid "LocationIQ (worldwide, requires an API key) and Nominatim work worldwide. US Census (United States) and Postcodes.io (United Kingdom) cover one country each, so Nominatim backs them up. LocationIQ is skipped when sLocationIQApiKey is empty. Choose None to turn geocoding off. Street addresses are sent to these services."
+msgid "LocationIQ (worldwide, requires an API key) and Nominatim work worldwide."
 msgstr ""
 
 msgid "LocationIQ API Key"
+msgstr ""
+
+msgid "LocationIQ is skipped when sLocationIQApiKey is empty."
 msgstr ""
 
 msgid "Locked"
@@ -13726,6 +13741,9 @@ msgid "Monaco"
 msgstr ""
 
 msgid "Monarch"
+msgstr ""
+
+msgid "Monday"
 msgstr ""
 
 msgid "Mondays"
@@ -15939,7 +15957,7 @@ msgstr ""
 msgid "Optional - only required if OpenLP authentication is enabled"
 msgstr ""
 
-msgid "Optional API key for LocationIQ forward geocoding (free tier at locationiq.com). Blank saves keep the stored key; remove LocationIQ from Geocoding service or clear the key via the config API (clear: true) to disable it."
+msgid "Optional API key for LocationIQ forward geocoding (free tier at locationiq.com)."
 msgstr ""
 
 msgid "Optional Settings"
@@ -19148,6 +19166,9 @@ msgstr ""
 msgid "Same access"
 msgstr ""
 
+msgid "Same as the language"
+msgstr ""
+
 #, php-format
 msgid "Same date, amount, and fund as CSV record %d."
 msgstr ""
@@ -19194,6 +19215,9 @@ msgstr ""
 
 #. Context: countries
 msgid "San Marino"
+msgstr ""
+
+msgid "Saturday"
 msgstr ""
 
 msgid "Saturdays"
@@ -21059,6 +21083,9 @@ msgstr ""
 msgid "Street Address"
 msgstr ""
 
+msgid "Street addresses are sent to these services."
+msgstr ""
+
 msgid "Strong"
 msgstr ""
 
@@ -21173,6 +21200,9 @@ msgid "Summary by Category"
 msgstr ""
 
 msgid "Summer"
+msgstr ""
+
+msgid "Sunday"
 msgstr ""
 
 msgid "Sunday School"
@@ -23883,6 +23913,9 @@ msgstr ""
 msgid "Through Grade"
 msgstr ""
 
+msgid "Thursday"
+msgstr ""
+
 msgid "Thursdays"
 msgstr ""
 
@@ -24274,6 +24307,9 @@ msgstr ""
 msgid "Try selecting a different event type, month, or year."
 msgstr ""
 
+msgid "Tuesday"
+msgstr ""
+
 msgid "Tuesdays"
 msgstr ""
 
@@ -24440,6 +24476,9 @@ msgid "URL must use HTTPS."
 msgstr ""
 
 msgid "URL to your OpenLP server (e.g., http://192.168.1.100:4316)"
+msgstr ""
+
+msgid "US Census (United States) and Postcodes.io (United Kingdom) cover one country each, so Nominatim backs them up."
 msgstr ""
 
 msgid "US Census (United States), Nominatim as backup"
@@ -25731,6 +25770,9 @@ msgid "Wedding Anniversary"
 msgstr ""
 
 msgid "Wedding Date"
+msgstr ""
+
+msgid "Wednesday"
 msgstr ""
 
 msgid "Wednesdays"
