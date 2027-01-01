@@ -1,0 +1,50 @@
+{
+  "Administrator Password Required": [
+    "src/ChurchCRM/Bootstrapper.php:812"
+  ],
+  "Canadian donation receipts": [
+    "src/ChurchCRM/Service/FamilyMergeService.php:912"
+  ],
+  "Canadian receipt serials moved: %s": [
+    "src/ChurchCRM/Service/FamilyMergeService.php:898"
+  ],
+  "ChurchCRM will not create the Admin account with the default password. Set %1$s to the first administrator password and restart ChurchCRM, or remove %2$s and run the setup wizard.": [
+    "src/ChurchCRM/Bootstrapper.php:800"
+  ],
+  "Family #%2$d was merged into family #%3$d: %1$d receipt moved to the kept family.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:1616"
+  ],
+  "LocationIQ (worldwide, API key), Nominatim as backup": [
+    "src/admin/routes/people.php:118"
+  ],
+  "LocationIQ (worldwide, requires an API key) and Nominatim work worldwide. US Census (United States) and Postcodes.io (United Kingdom) cover one country each, so Nominatim backs them up. LocationIQ is skipped when sLocationIQApiKey is empty. Choose None to turn geocoding off. Street addresses are sent to these services.": [
+    "src/ChurchCRM/dto/SystemConfig.php:196"
+  ],
+  "LocationIQ API Key": [
+    "src/admin/routes/people.php:73"
+  ],
+  "Men": [
+    "webpack/event-checkin.js:282"
+  ],
+  "Monthly on %s": [
+    "src/event/routes/types.php:24"
+  ],
+  "Optional API key for LocationIQ forward geocoding (free tier at locationiq.com). Blank saves keep the stored key; remove LocationIQ from Geocoding service or clear the key via the config API (clear: true) to disable it.": [
+    "src/ChurchCRM/dto/SystemConfig.php:197"
+  ],
+  "Pledges and payments credited to this person": [
+    "src/ChurchCRM/Service/PersonMergeService.php:1034"
+  ],
+  "Search by LocationIQ.com": [
+    "src/people/views/partials/address-suggestion-banner.php:20"
+  ],
+  "Weekly on %s": [
+    "src/event/routes/types.php:22"
+  ],
+  "Women": [
+    "webpack/event-checkin.js:283"
+  ],
+  "Yearly on %s": [
+    "src/event/routes/types.php:26"
+  ]
+}
