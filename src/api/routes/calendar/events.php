@@ -753,7 +753,7 @@ function getEventAudience(Request $request, Response $response, array $args): Re
  *     tags={"Calendar"},
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\RequestBody(required=true, @OA\JsonContent(
- *         required={"Title","Type","Start","End","PinnedCalendars"},
+ *         required={"Title","Type","Start","End"},
  *         @OA\Property(property="Title", type="string", example="Easter Service"),
  *         @OA\Property(property="Type", type="integer", example=1, description="Event type ID from GET /events/types"),
  *         @OA\Property(property="Desc", type="string", nullable=true),
@@ -809,10 +809,12 @@ function newEvent(Request $request, Response $response, array $args): Response
         );
     }
 
+    // PinnedCalendars is optional: an omitted or null field means no pinned calendars.
+    $pinnedCalendarIds = (array) ($input['PinnedCalendars'] ?? []);
     $calendars = CalendarQuery::create()
-        ->filterById($input['PinnedCalendars'])
+        ->filterById($pinnedCalendarIds)
         ->find();
-    if (count($calendars) !== count($input['PinnedCalendars'])) {
+    if (count($calendars) !== count($pinnedCalendarIds)) {
         return SlimUtils::renderErrorJSON($response, gettext('invalid calendar pinning'), [], 400);
     }
 

@@ -530,7 +530,8 @@ class Person extends BasePerson implements PhotoInterface
             }
 
             return implode(' ', $address);
-        } elseif ($this->getFamily()) {
+        }
+        if ($this->getFamily()) {
             return $this->getFamily()->getAddress();
         }
 
