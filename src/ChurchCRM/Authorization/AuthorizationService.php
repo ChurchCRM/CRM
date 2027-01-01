@@ -101,6 +101,15 @@ final class AuthorizationService
                 || $this->reliesOnLegacyPermissions($user));
     }
 
+    /**
+     * True when the login still gets access, or people-list export, from permission switches.
+     * User Details, the Users list, and the Roles Only preflight all label such a login "Legacy permissions".
+     */
+    public function showsLegacyPermissions(User $user): bool
+    {
+        return $this->reliesOnLegacyPermissions($user) || $this->exportsPeopleListsOnlyBySwitches($user);
+    }
+
     public function canUseSecuritySetting(User $user, string $name): bool
     {
         $permission = match ($name) {
