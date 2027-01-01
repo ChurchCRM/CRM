@@ -77,9 +77,16 @@ describe("Staff call links retain the international dialing prefix (#14986)", ()
             cy.contains('a[href^="tel:"]', studentPhone).should("have.attr", "href", studentHref);
             cy.contains('a[href^="tel:"]', teacherPhone).should("have.attr", "href", teacherHref);
             cy.contains('a[href^="tel:"]', motherPhone).should("have.attr", "href", motherHref);
-            cy.get('[data-bs-toggle="dropdown"]').click();
-            cy.get(`[data-bs-target="#studentModal-${ids[student]}"]`).click();
         });
+        // DataTables Responsive hides the actions column when space is limited.
+        // Open its disclosure at the leading edge of the cell, not the person link.
+        cy.get(row).then(($row) => {
+            if (!$row.find('[data-bs-toggle="dropdown"]:visible').length) {
+                cy.wrap($row).find("td.dtr-control").first().click(8, 8);
+            }
+        });
+        cy.get("#sundayschool").find('[data-bs-toggle="dropdown"]:visible').first().scrollIntoView().click();
+        cy.get(`[data-bs-target="#studentModal-${ids[student]}"]:visible`).click();
 
         cy.get(`#studentModal-${ids[student]}`).should("be.visible").within(() => {
             cy.contains('a[href^="tel:"]', studentPhone).should("have.attr", "href", studentHref);
