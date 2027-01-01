@@ -82,10 +82,9 @@ class DatabaseVersionService
             return null;
         }
 
+        // Like the block message, the detected engine and version stay out: they are shown on pages.
         return sprintf(
-            gettext('Your database (%1$s %2$s) is a security risk: its vendor no longer ships security fixes for that version. ChurchCRM keeps working, but ask your host to move to MariaDB %3$s+ or MySQL %4$s+.'),
-            $result['engine'],
-            $result['version'],
+            gettext('Your database is a security risk: its vendor no longer ships security fixes for that version. ChurchCRM keeps working, but ask your host to move to MariaDB %1$s+ or MySQL %2$s+.'),
             self::MIN_MARIADB,
             self::MIN_MYSQL
         );
@@ -102,10 +101,9 @@ class DatabaseVersionService
             return null;
         }
 
+        // The detected engine and version stay out of the message: it is shown on pages and in prefilled issues.
         return sprintf(
-            gettext('Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged.'),
-            $result['engine'],
-            $result['version'],
+            gettext('Your database is older than ChurchCRM can install or upgrade. Move it to MySQL %1$s or newer, or MariaDB %2$s or newer, first. ChurchCRM left the database unchanged.'),
             self::REQUIRED_MYSQL,
             self::REQUIRED_MARIADB
         ) . ' ' . sprintf(

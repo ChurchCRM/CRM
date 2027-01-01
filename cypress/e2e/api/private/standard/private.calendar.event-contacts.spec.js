@@ -44,6 +44,25 @@ describe("API Private Calendar Event Contacts", () => {
         });
     });
 
+    it("creates an event when PinnedCalendars is omitted or null", () => {
+        const createdIds = [];
+        cy.setupAdminApiSession();
+        for (const [label, extra] of [
+            ["omitted", {}],
+            ["null", { PinnedCalendars: null }],
+        ]) {
+            cy.makePrivateAdminAPICall("POST", "/api/events", {
+                Title: `No pinned calendars (${label}) FK13867`, Type: 1, Start: "2030-02-05T09:00:00", End: "2030-02-05T10:00:00", ...extra,
+            }, 200).then(({ body }) => {
+                expect(body.success).to.eq(true);
+                createdIds.push(body.eventId);
+                cy.makePrivateAdminAPICall("GET", `/api/events/${body.eventId}`, null, 200)
+                    .its("body.PinnedCalendars").should("deep.eq", []);
+            });
+        }
+        cy.then(() => cy.cleanupEvents(createdIds));
+    });
+
     const EVENT_WITH_CONTACTS = 3;
     const EVENT_WITHOUT_CONTACTS = 1;
 

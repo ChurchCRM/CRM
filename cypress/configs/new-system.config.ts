@@ -1,5 +1,5 @@
 import { defineConfig } from 'cypress'
-import { chmodSync, copyFileSync, cpSync, createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, copyFileSync, cpSync, createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { pipeline } from 'node:stream/promises'
@@ -36,6 +36,23 @@ const srcRoot = resolve(__dirname, '../../src')
 const isolatedRoot = join(srcRoot, ISOLATED_SETUP_DIR)
 const isolatedCatalog = join(isolatedRoot, 'locale/locales.json')
 const isolatedVendor = join(isolatedRoot, 'vendor')
+const demoFinance = join(srcRoot, 'admin/demo/finance.json')
+const savedDemoFinance = `${demoFinance}.cypress-backup`
+
+const demoImportTasks = {
+  'demoImport:hideFinance'() {
+    if (!existsSync(savedDemoFinance)) {
+      renameSync(demoFinance, savedDemoFinance)
+    }
+    return null
+  },
+  'demoImport:restoreFinance'() {
+    if (existsSync(savedDemoFinance)) {
+      renameSync(savedDemoFinance, demoFinance)
+    }
+    return null
+  },
+}
 
 const isolatedSetupTasks = {
   'isolatedSetup:create'() {
@@ -221,7 +238,7 @@ export default defineConfig({
         const cypressSplit = require('cypress-split');
         cypressSplit(on, config);
       }
-      return setupCommonNodeEvents(on, config, { ...restoreTasks, ...isolatedSetupTasks, ...setupDatabaseTasks, ...appDatabaseTasks });
+      return setupCommonNodeEvents(on, config, { ...restoreTasks, ...isolatedSetupTasks, ...setupDatabaseTasks, ...appDatabaseTasks, ...demoImportTasks });
     }
   }
 })
