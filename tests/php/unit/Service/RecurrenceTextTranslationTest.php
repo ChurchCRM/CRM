@@ -56,7 +56,7 @@ if (!$honorsLanguage) {
     Environment::skip('This gettext runtime ignores LANGUAGE, so the selected locale catalog cannot be read.');
 }
 
-$locale = 'es_TEST';
+$locale = 'es_ES';
 (new LocaleInfo($locale, null))->activate();
 writeMessagesCatalog($dir, $locale, [
     'Sundays' => 'domingos',
