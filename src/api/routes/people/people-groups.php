@@ -342,7 +342,25 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
         $members = Person2group2roleP2g2rQuery::create()
             ->joinWithPerson()
             ->findByGroupId($groupID);
-        return SlimUtils::renderJSON($response, $members->toArray());
+        $rows = $members->toArray();
+        // The collection dump carries each member's raw birth year; the members
+        // route above applies the Hide Age rule per viewer (GroupService::
+        // getGroupMemberDetails), and this twin must answer the same way.
+        $viewer = AuthenticationManager::getCurrentUser();
+        $visibleBirthYears = [];
+        foreach ($members as $membership) {
+            $person = $membership->getPerson();
+            if ($person !== null) {
+                $visibleBirthYears[(int) $person->getId()] = $person->getVisibleBirthYear($viewer);
+            }
+        }
+        foreach ($rows as &$row) {
+            if (isset($row['Person']['Id'], $row['Person']['BirthYear'])) {
+                $row['Person']['BirthYear'] = $visibleBirthYears[(int) $row['Person']['Id']] ?? $row['Person']['BirthYear'];
+            }
+        }
+        unset($row);
+        return SlimUtils::renderJSON($response, $rows);
     });
 
     /**
