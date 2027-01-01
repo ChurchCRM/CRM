@@ -401,7 +401,7 @@ class DateTimeUtils
      * Assembles and validates year/month/day components into YYYY-MM-DD format.
      * Helper for parseAndValidate(). Migrated from assembleYearMonthDay() in Functions.php.
      */
-    private static function assembleYearMonthDay($sYear, $sMonth, $sDay, $pasfut = 'future')
+    private static function assembleYearMonthDay(string $sYear, string $sMonth, string $sDay, $pasfut = 'future')
     {
         if (strlen($sYear) === 2) {
             $thisYear = date('Y');
@@ -447,9 +447,8 @@ class DateTimeUtils
 
         if (checkdate($iMonth, $iDay, $iYear)) {
             return $sScanString;
-        } else {
-            return false;
         }
+        return false;
     }
 
     /**

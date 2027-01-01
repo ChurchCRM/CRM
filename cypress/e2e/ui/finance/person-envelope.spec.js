@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
 import { pdfText } from "../../../support/pdf-text";
+import { letterRun } from "../../../support/run-name";
 
 // A spouse's own envelope number credits the gift to that person, and the family follows.
 describe("Treasurer uses a person's envelope number", () => {
@@ -45,7 +46,7 @@ describe("Treasurer uses a person's envelope number", () => {
         cy.setSystemConfig("bFinanceShowGivenBy", "1");
 
         cy.setupAdminSession();
-        const name = `Env${Date.now()}`;
+        const name = `Env${letterRun()}`;
         cy.visit("/people/family/new");
         cy.get("#FamilyName").type(name);
         cy.get('input[name="FirstName1"]').type("Ada");

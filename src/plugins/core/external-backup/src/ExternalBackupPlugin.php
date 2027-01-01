@@ -19,7 +19,7 @@ use ChurchCRM\Utils\PhpCurl;
  */
 class ExternalBackupPlugin extends AbstractPlugin
 {
-    private static ?ExternalBackupPlugin $instance = null;
+    private static ?self $instance = null;
 
     public function __construct(string $basePath = '')
     {
@@ -27,7 +27,7 @@ class ExternalBackupPlugin extends AbstractPlugin
         self::$instance = $this;
     }
 
-    public static function getInstance(): ?ExternalBackupPlugin
+    public static function getInstance(): ?self
     {
         return self::$instance;
     }
