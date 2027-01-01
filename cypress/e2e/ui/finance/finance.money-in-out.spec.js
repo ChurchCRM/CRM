@@ -77,7 +77,7 @@ describe("Money In and Out", () => {
         cy.get('#money-categories tfoot [data-col="spent"]').should("contain.text", "62.50");
 
         cy.contains("a", "Export CSV").invoke("attr", "href").then((href) => {
-            cy.request(href).then(({ headers, body }) => {
+            cy.request(new URL(href, Cypress.config("baseUrl")).href).then(({ headers, body }) => {
                 expect(headers["content-type"]).to.include("text/csv");
                 expect(headers["content-disposition"]).to.include(`money-in-out-${from}-${to}.csv`);
                 expect(body).to.include(`"Money ${run}",100.00,62.50,37.50`);
