@@ -66,5 +66,15 @@ export function setPersonEmail(personId, email) {
 }
 
 export function otherUserId(personId) {
-    return query("SELECT usr_per_ID FROM user_usr WHERE usr_per_ID <> ? LIMIT 1", [personId]).then((rows) => rows[0].usr_per_ID);
+    // The other account must have a person row (its email is read next), and
+    // its email must not be any account's username: usr_UserName is unique,
+    // and a spec later renames the fixture account to this email, which the
+    // database refuses when another account already uses it as a username.
+    // Several seeded accounts use their own email as their username, so an
+    // unordered pick lands on one of them and the rename fails with a
+    // duplicate-key error.
+    return query(
+        "SELECT usr_per_ID FROM user_usr JOIN person_per ON per_ID = usr_per_ID WHERE usr_per_ID <> ? AND NOT EXISTS (SELECT 1 FROM user_usr AS taken WHERE taken.usr_UserName = person_per.per_Email) ORDER BY usr_per_ID LIMIT 1",
+        [personId],
+    ).then((rows) => rows[0].usr_per_ID);
 }
