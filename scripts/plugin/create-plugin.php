@@ -39,9 +39,7 @@ declare(strict_types=1);
         if (str_starts_with($arg, '--')) {
             fail('Unknown option: ' . $arg);
         }
-        if ($pluginId === null) {
-            $pluginId = $arg;
-        }
+        $pluginId ??= $arg;
     }
 
     if ($pluginId === null) {
