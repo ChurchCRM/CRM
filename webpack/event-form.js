@@ -581,7 +581,7 @@ function renderViewerMarkup(event, calendars, eventTypes, groups = []) {
               <i class="fa-regular fa-calendar-check fa-xl text-blue flex-shrink-0"></i>
               <div>
                 <div class="text-blue small fw-medium">${t("Start Date")}</div>
-                <div class="fw-bold">${formatDateForDisplay(event.Start, allDay)}</div>
+                <div class="fw-bold">${escapeHtml(formatDateForDisplay(event.Start, allDay))}</div>
               </div>
             </div>
           </div>
@@ -594,7 +594,7 @@ function renderViewerMarkup(event, calendars, eventTypes, groups = []) {
               <i class="fa-regular fa-calendar-xmark fa-xl text-red flex-shrink-0"></i>
               <div>
                 <div class="text-red small fw-medium">${t("End Date")}</div>
-                <div class="fw-bold">${formatDateForDisplay(event.End, allDay)}</div>
+                <div class="fw-bold">${escapeHtml(formatDateForDisplay(event.End, allDay))}</div>
               </div>
             </div>
           </div>

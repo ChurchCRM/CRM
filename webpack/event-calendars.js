@@ -34,7 +34,7 @@ window.moveEventModal = {
     i18next.t(fromLabel) +
     "</div>" +
     '<div class="fw-semibold">' +
-    fromDate +
+    escapeHtml(fromDate) +
     "</div>" +
     "</div></div>" +
     '<div class="d-flex align-items-center text-muted px-1"><i class="fa-solid fa-arrow-right"></i></div>' +
@@ -44,7 +44,7 @@ window.moveEventModal = {
     i18next.t(toLabel) +
     "</div>" +
     '<div class="fw-semibold">' +
-    toDate +
+    escapeHtml(toDate) +
     "</div>" +
     "</div></div>" +
     "</div>",
