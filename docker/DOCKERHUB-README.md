@@ -32,12 +32,15 @@ Full instructions, backup and upgrade procedure: https://docs.churchcrm.io/insta
 
 The stack uses `mariadb:11.4`, which follows MariaDB's 11.4 patch releases. Database security and bug fixes arrive when you pull a newer image; they do not arrive on their own while the container keeps running. CI tests the upgrade path on MariaDB 11.4.
 
-1. Back up first, from the folder that holds `compose.yaml` and `.env`: `./backup.sh`.
-2. Pull and restart only the database: `docker compose pull db && docker compose up -d db`.
-3. Check the data:
+1. Back up first, from the folder that holds `compose.yaml` and `.env`: `./backup.sh`. Then note the running version: `docker compose exec db mariadb --version`.
+2. If the `db` service in your `compose.yaml` names a patch release, such as `image: mariadb:11.4.5` in the 7.9.x files, change it to `image: mariadb:11.4`. `docker compose pull` never changes `compose.yaml`.
+3. Pull and restart only the database: `docker compose pull db && docker compose up -d db`.
+4. Check the data:
    - `docker compose ps` shows `db` as `healthy`, and `docker compose logs db --tail 50` shows no errors.
    - Sign in, open People and a recent giving or deposit record, and confirm the numbers match what you expect.
-4. If something looks wrong, restore the backup with `./restore.sh <backup folder>`.
+5. If `db` does not become healthy, set `image:` back to the version you noted, for example `mariadb:11.4.5`, and run `docker compose up -d db`. If the data looks wrong, restore the backup with `./restore.sh <backup folder>`.
+
+MariaDB says going back to an earlier release in the same series is generally possible, but it does not guarantee it. If the earlier image does not start either, stop the stack with `docker compose down` and keep a copy of the database volume: `docker run --rm -v churchcrm_db-data:/d:ro -v "$PWD":/b alpine tar czf /b/db-data.tar.gz -C /d .`. Then remove the volume with `docker volume rm churchcrm_db-data`, start only the database with `docker compose up -d db`, and restore the backup with `./restore.sh <backup folder>`.
 
 Moving to a new MariaDB major version is a separate change and is announced in the release notes.
 
