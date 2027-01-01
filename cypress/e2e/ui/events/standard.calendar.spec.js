@@ -239,21 +239,30 @@ describe("Standard Calendar — save (admin-session)", () => {
             cy.visit("/event/calendars");
             navigateToEvent();
             cy.get("#calendar").contains(Title, { timeout: 20000 }).scrollIntoView().should("be.visible");
+            const dispatchMouse = (element, type, rect, buttons) => {
+                const { MouseEvent } = element.ownerDocument.defaultView;
+                element.dispatchEvent(new MouseEvent(type, {
+                    bubbles: true,
+                    button: 0,
+                    buttons,
+                    clientX: rect.left + rect.width / 2,
+                    clientY: rect.top + rect.height / 2,
+                }));
+            };
             cy.get(targetCell).first().then(([$target]) => {
                 cy.get("#calendar").contains(Title).then(([$event]) => {
-                    const { MouseEvent } = $event.ownerDocument.defaultView;
-                    const dispatch = (element, type, rect, buttons) => element.dispatchEvent(new MouseEvent(type, {
-                        bubbles: true,
-                        button: 0,
-                        buttons,
-                        clientX: rect.left + rect.width / 2,
-                        clientY: rect.top + rect.height / 2,
-                    }));
-                    const destination = $target.getBoundingClientRect();
-                    dispatch($event, "mousedown", $event.getBoundingClientRect(), 1);
-                    dispatch($target, "mousemove", destination, 1);
-                    dispatch($target, "mouseup", destination, 0);
+                    dispatchMouse($event, "mousedown", $event.getBoundingClientRect(), 1);
+                    dispatchMouse($target, "mousemove", $target.getBoundingClientRect(), 1);
                 });
+            });
+            // FullCalendar processes the drag on a later frame. Releasing the
+            // pointer in the same synchronous burst as the mousedown can end
+            // the drag before its hit is processed, so no drop fires and the
+            // confirmation never opens. Wait for the drag mirror, the
+            // calendar's own sign that the drag is live, before the mouseup.
+            cy.get("#calendar .fc-event-mirror, #calendar .fc-event-dragging", { timeout: 10000 }).should("exist");
+            cy.get(targetCell).first().then(([$target]) => {
+                dispatchMouse($target, "mouseup", $target.getBoundingClientRect(), 0);
             });
             cy.contains(".bootbox button", "Move").click();
             cy.wait("@moveEvent").then(({ request, response }) => {
