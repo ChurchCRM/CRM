@@ -66,15 +66,19 @@ export function setPersonEmail(personId, email) {
 }
 
 export function otherUserId(personId) {
-    // The other account must have a person row (its email is read next), and
-    // its email must not be any account's username: usr_UserName is unique,
-    // and a spec later renames the fixture account to this email, which the
+    // The other account must have a person row with a real email address
+    // (its email is read next and used as the recovery identifier), and that
+    // email must not be any account's username: usr_UserName is unique, and
+    // a spec later renames the fixture account to this email, which the
     // database refuses when another account already uses it as a username.
     // Several seeded accounts use their own email as their username, so an
     // unordered pick lands on one of them and the rename fails with a
-    // duplicate-key error.
+    // duplicate-key error. A NULL email fails the premise the other way:
+    // it passes the NOT EXISTS check (a comparison with NULL is never
+    // true), the rename sets the fixture username to NULL, and the reset
+    // request goes out with no identifier at all.
     return query(
-        "SELECT usr_per_ID FROM user_usr JOIN person_per ON per_ID = usr_per_ID WHERE usr_per_ID <> ? AND NOT EXISTS (SELECT 1 FROM user_usr AS taken WHERE taken.usr_UserName = person_per.per_Email) ORDER BY usr_per_ID LIMIT 1",
+        "SELECT usr_per_ID FROM user_usr JOIN person_per ON per_ID = usr_per_ID WHERE usr_per_ID <> ? AND person_per.per_Email IS NOT NULL AND TRIM(person_per.per_Email) <> '' AND NOT EXISTS (SELECT 1 FROM user_usr AS taken WHERE taken.usr_UserName = person_per.per_Email) ORDER BY usr_per_ID LIMIT 1",
         [personId],
     ).then((rows) => rows[0].usr_per_ID);
 }
