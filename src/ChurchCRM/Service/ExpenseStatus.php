@@ -8,6 +8,7 @@ enum ExpenseStatus: string
     case Returned = 'returned';
     case Approved = 'approved';
     case Paid = 'paid';
+    case Donated = 'donated';
     case Declined = 'declined';
     case Cancelled = 'cancelled';
 
@@ -23,8 +24,9 @@ enum ExpenseStatus: string
      *
      * @param bool $request   a request from a person, not a bill the church paid
      * @param bool $mayDecide false when the acting person is the requester and may not decide their own
+     * @param bool $donate   the requester keeps the expense as their donation, so approving ends it as Donated
      */
-    public function next(string $action, bool $request, bool $mayDecide = true): ?self
+    public function next(string $action, bool $request, bool $mayDecide = true, bool $donate = false): ?self
     {
         if (!$mayDecide && in_array($action, self::DECISIONS, true)) {
             return null;
@@ -33,7 +35,7 @@ enum ExpenseStatus: string
         return match ($action) {
             'update' => $this === ($request ? self::FinanceReview : self::Paid) ? $this : null,
             'submit' => $request && $this === self::Returned ? self::FinanceReview : null,
-            'approve' => $request && $this === self::FinanceReview ? self::Approved : null,
+            'approve' => $request && $this === self::FinanceReview ? ($donate ? self::Donated : self::Approved) : null,
             'return' => $request && in_array($this, [self::FinanceReview, self::Approved], true) ? self::Returned : null,
             'decline' => $request && $this === self::FinanceReview ? self::Declined : null,
             'pay' => $request && $this === self::Approved ? self::Paid : null,
@@ -72,6 +74,7 @@ enum ExpenseStatus: string
             self::Returned => gettext('Sent Back'),
             self::Approved => gettext('Approved'),
             self::Paid => gettext('Paid'),
+            self::Donated => gettext('Donated'),
             self::Declined => gettext('Declined'),
             self::Cancelled => gettext('Canceled'),
         };

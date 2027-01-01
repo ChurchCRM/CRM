@@ -56,7 +56,7 @@ $submitExpense = static fn (Request $request, Response $response, ?int $id): Res
  *     schema="PortalExpense", type="object",
  *     @OA\Property(property="id", type="integer"),
  *     @OA\Property(property="version", type="integer"),
- *     @OA\Property(property="status", type="string", enum={"finance_review","returned","approved","paid","declined","cancelled"}),
+ *     @OA\Property(property="status", type="string", enum={"finance_review","returned","approved","paid","donated","declined","cancelled"}),
  *     @OA\Property(property="statusLabel", type="string", example="Waiting for Finance"),
  *     @OA\Property(property="reason", type="string", nullable=true, description="Why it was sent back, declined or canceled, or its payment undone"),
  *     @OA\Property(property="date", type="string", format="date"),
@@ -66,6 +66,7 @@ $submitExpense = static fn (Request $request, Response $response, ?int $id): Res
  *     @OA\Property(property="category", type="string"),
  *     @OA\Property(property="description", type="string"),
  *     @OA\Property(property="payTo", type="string", nullable=true, description="How the member asked to be paid; only they and Finance see it"),
+ *     @OA\Property(property="donate", type="boolean", description="The member keeps it as their donation and is not paid back"),
  *     @OA\Property(property="paidDate", type="string", format="date", nullable=true),
  *     @OA\Property(property="method", type="string", nullable=true, description="How it was paid, as a label"),
  *     @OA\Property(property="canChange", type="boolean"),
@@ -78,6 +79,7 @@ $submitExpense = static fn (Request $request, Response $response, ?int $id): Res
  *     @OA\Property(property="categoryId", type="integer", description="An active expense category"),
  *     @OA\Property(property="description", type="string", maxLength=255),
  *     @OA\Property(property="payTo", type="string", maxLength=255, description="Optional"),
+ *     @OA\Property(property="donate", type="string", enum={"0","1"}, description="1 keeps the expense as a donation, so payTo is ignored"),
  *     @OA\Property(property="receipts[]", type="array", description="JPEG, PNG, WebP or PDF; 5 per request, 5 MB each or the server limit", @OA\Items(type="string", format="binary"))
  * )
  */

@@ -61,3 +61,10 @@ Assert::same(
     ['date' => '2026-06-20', 'method' => 'CHECK', 'reference' => '204'],
     ExpenseService::validatePayment(['date' => '2026-06-20', 'method' => 'CHECK', 'reference' => ' 204 '])
 );
+
+// The choice to keep a request as a donation is read only on a request, and only when it is on.
+$donateInput = ['personId' => 5, 'date' => '2026-06-15', 'amount' => '5', 'categoryId' => 1, 'fundId' => '', 'description' => 'Snacks'];
+Assert::true(ExpenseService::validateFields($donateInput + ['donate' => '1'], true)['donate']);
+Assert::false(ExpenseService::validateFields($donateInput + ['donate' => '0'], true)['donate']);
+Assert::false(ExpenseService::validateFields($donateInput, true)['donate']);
+Assert::false(ExpenseService::validateFields(['payee' => 'Acme', 'date' => '2026-06-15', 'amount' => '5', 'categoryId' => 1, 'fundId' => 1, 'donate' => '1'])['donate'], 'a bill is never donated');

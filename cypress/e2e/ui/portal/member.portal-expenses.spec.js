@@ -119,6 +119,31 @@ describe("Member asks to be paid back in the Member Portal", () => {
         });
     });
 
+    it("keeps a request as a donation, which Finance records as donated and never queues for payment", () => {
+        cy.useMemberSession(MEMBER);
+        cy.visit("/portal/expenses/new");
+        cy.get("#expense-pay-to-field").should("be.visible");
+        fill();
+        cy.get("#expense-donate-yes").check();
+        cy.get("#expense-pay-to-field").should("not.be.visible");
+        cy.get("#expense-receipt-files").selectFile(receipt("groceries.pdf"));
+        cy.contains("button", "Send Request").click();
+        cy.get("#portal-expense").should("contain.text", "Kept as your donation").and("not.contain.text", payTo);
+        requestId().then((id) => {
+            finance(id, "approve", { fundId: 1 });
+            cy.reload();
+            cy.get('[data-expense-status="donated"]').should("contain.text", "Donated");
+            cy.get("#portal-expense-cancel, #portal-expense-change").should("not.exist");
+            cy.makePrivateFinanceOnlyAPICall("GET", "/api/expenses?status=approved", null, 200).then(({ body }) => {
+                expect(body.expenses.map((expense) => expense.id)).not.to.include(id);
+            });
+            cy.makePrivateFinanceOnlyAPICall("GET", `/api/expenses/${id}`, null, 200).then(({ body }) => {
+                expect(body.status).to.eq("donated");
+                expect(body.donate).to.eq(true);
+            });
+        });
+    });
+
     it("has no menu entry while the setting is off", () => {
         cy.setSystemConfig(SETTING, "0");
         cy.useMemberSession(MEMBER);

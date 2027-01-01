@@ -8,6 +8,9 @@ use ChurchCRM\dto\ChurchMetaData;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\CanadianDonationReceipt;
 use ChurchCRM\model\ChurchCRM\DepositQuery;
+use ChurchCRM\model\ChurchCRM\Expense;
+use ChurchCRM\model\ChurchCRM\ExpenseQuery;
+use ChurchCRM\model\ChurchCRM\Map\ExpenseTableMap;
 use ChurchCRM\model\ChurchCRM\Map\DepositTableMap;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
@@ -332,6 +335,61 @@ class GivingStatementService
         }
 
         return $groups;
+    }
+
+    /**
+     * Expenses the member kept as their donation, on the statement a gift credited to them would
+     * be on. They are in no total and no gift query. The minimum counts gifts only, so with one set
+     * they join statements the run already has; without one they can make a statement of their own.
+     * A run narrowed by fund, deposit or classification leaves them out.
+     *
+     * @param array<string, mixed>  $criteria
+     * @param array<string, Pledge[]> $groups as returned by paymentsByStatement() for the same run
+     *
+     * @return array<string, Expense[]>
+     */
+    public static function donatedByStatement(array $criteria, ?string $mode = null, array $groups = []): array
+    {
+        if ($criteria['fundIds'] !== [] || $criteria['depositId'] > 0 || $criteria['classificationIds'] !== []) {
+            return [];
+        }
+
+        $query = ExpenseQuery::create()
+            ->filterByStatus(ExpenseStatus::Donated->value)
+            ->filterByDate(['min' => $criteria['dateStart'], 'max' => self::effectiveEnd($criteria)])
+            ->orderByDate()
+            ->orderById();
+        $personId = (int) ($criteria['personId'] ?? 0);
+        if ($personId > 0) {
+            $query->condition('byPerson', ExpenseTableMap::COL_EXP_PER_ID . ' = ?', $personId);
+            if ($criteria['familyIds'] === []) {
+                $query->where(['byPerson']);
+            } else {
+                $query->condition('byFamily', ExpenseTableMap::COL_EXP_FAM_ID . ' IN ?', $criteria['familyIds'])
+                    ->where(['byPerson', 'byFamily'], Criteria::LOGICAL_OR);
+            }
+        } elseif ($criteria['familyIds'] !== []) {
+            $query->filterByFamId($criteria['familyIds'], Criteria::IN);
+        }
+        $expenses = iterator_to_array($query->filterByPersonId(null, Criteria::ISNOTNULL)->find());
+        if ($expenses === []) {
+            return [];
+        }
+
+        $mode ??= self::mode();
+        $explicitPersonId = (int) ($criteria['singleDonorId'] ?? 0);
+        $recipients = $mode === self::MODE_HOUSEHOLD
+            ? ['heads' => [], 'deceased' => []]
+            : self::recipientsOf(array_map(static fn (Expense $expense): array => [(int) $expense->getFamId(), (int) $expense->getPersonId()], $expenses));
+        $donated = [];
+        foreach ($expenses as $expense) {
+            $key = self::keyFor((int) $expense->getFamId(), (int) $expense->getPersonId(), $mode, $recipients, $explicitPersonId);
+            if ($key !== null) {
+                $donated[$key][] = $expense;
+            }
+        }
+
+        return ($criteria['minimumCents'] ?? 0) > 0 ? array_intersect_key($donated, $groups) : $donated;
     }
 
     /**
@@ -809,8 +867,14 @@ class GivingStatementService
      */
     private static function statementKey(Pledge $pledge, string $mode, array $recipients, int $explicitPersonId = 0): ?string
     {
-        $familyId = (int) $pledge->getFamId();
-        $personId = (int) $pledge->getPerId();
+        return self::keyFor((int) $pledge->getFamId(), (int) $pledge->getPerId(), $mode, $recipients, $explicitPersonId);
+    }
+
+    /**
+     * @param array{heads: array<int, int[]>, deceased: array<int, true>} $recipients
+     */
+    private static function keyFor(int $familyId, int $personId, string $mode, array $recipients, int $explicitPersonId = 0): ?string
+    {
         if ($familyId <= 0) {
             return $personId > 0 ? 'person-' . $personId : null;
         }
@@ -844,13 +908,28 @@ class GivingStatementService
      */
     private static function recipients(iterable $payments): array
     {
+        $pairs = [];
+        foreach ($payments as $pledge) {
+            $pairs[] = [(int) $pledge->getFamId(), (int) $pledge->getPerId()];
+        }
+
+        return self::recipientsOf($pairs);
+    }
+
+    /**
+     * @param list<array{0: int, 1: int}> $pairs family and person ids
+     *
+     * @return array{heads: array<int, int[]>, deceased: array<int, true>}
+     */
+    private static function recipientsOf(array $pairs): array
+    {
         $familyIds = [];
         $personIds = [];
-        foreach ($payments as $pledge) {
-            if ((int) $pledge->getFamId() > 0) {
-                $familyIds[(int) $pledge->getFamId()] = true;
-                if ((int) $pledge->getPerId() > 0) {
-                    $personIds[(int) $pledge->getPerId()] = true;
+        foreach ($pairs as [$familyId, $personId]) {
+            if ($familyId > 0) {
+                $familyIds[$familyId] = true;
+                if ($personId > 0) {
+                    $personIds[$personId] = true;
                 }
             }
         }
@@ -902,16 +981,17 @@ class GivingStatementService
      * One entry per family in the shape the giving-statement template takes.
      *
      * @param array<string, Pledge[]> $groups
+     * @param array<string, Expense[]> $donated as returned by donatedByStatement(); a statement with only these is listed after the others
      */
-    public static function families(array $groups, bool $withEnvelope = false, int $explicitPersonId = 0): array
+    public static function families(array $groups, bool $withEnvelope = false, int $explicitPersonId = 0, array $donated = []): array
     {
-        return Bootstrapper::inChurchLocale(static fn (): array => self::buildFamilies($groups, $withEnvelope, $explicitPersonId));
+        return Bootstrapper::inChurchLocale(static fn (): array => self::buildFamilies($groups, $withEnvelope, $explicitPersonId, $donated));
     }
 
-    private static function buildFamilies(array $groups, bool $withEnvelope, int $explicitPersonId = 0): array
+    private static function buildFamilies(array $groups, bool $withEnvelope, int $explicitPersonId = 0, array $donated = []): array
     {
         $families = [];
-        foreach ($groups as $key => $payments) {
+        foreach ($groups + array_map(static fn (array $expenses): array => [], $donated) as $key => $payments) {
             $recipient = self::recipient((string) $key, $payments, $explicitPersonId);
             $totals = self::totals($payments);
             $showGivenBy = $recipient['person'] === null && array_filter($payments, static fn (Pledge $pledge): bool => $pledge->getPerId() !== null) !== [];
@@ -969,9 +1049,12 @@ class GivingStatementService
 
             $termsSet = self::statementTermsSet();
             $usTerms = $termsSet === self::TERMS_US;
-            $disclosure = $usTerms
-                ? self::disclosure($totals['nonDeductible'] > 0, count($quidProQuo) < count($payments) - count($property))
-                : self::plainTerms();
+            $donatedRows = self::donatedRows($donated[(string) $key] ?? []);
+            $disclosure = match (true) {
+                $payments === [] => '',
+                $usTerms => self::disclosure($totals['nonDeductible'] > 0, count($quidProQuo) < count($payments) - count($property)),
+                default => self::plainTerms(),
+            };
 
             $families[] = [
                 'terms_set' => $termsSet,
@@ -986,6 +1069,8 @@ class GivingStatementService
                 'gifts' => $gifts,
                 'quid_pro_quo' => $usTerms ? $quidProQuo : [],
                 'property_gifts' => $property,
+                'donated_expenses' => $donatedRows,
+                'donated_note' => $donatedRows === [] ? '' : self::donatedNote($usTerms),
                 'property_note' => $property === [] ? '' : gettext('The church provided no goods or services in return.'),
                 // The US affirmation covers a gift of property too, so the note prints only where it does not.
                 'property_note_covered' => $usTerms && $disclosure !== '',
@@ -994,6 +1079,27 @@ class GivingStatementService
         }
 
         return $families;
+    }
+
+    /**
+     * @param Expense[] $expenses
+     *
+     * @return list<array{date: string, description: string, amount: string}>
+     */
+    private static function donatedRows(array $expenses): array
+    {
+        return array_map(static fn (Expense $expense): array => [
+            'date' => DateTimeUtils::formatDate($expense->getDate('Y-m-d')),
+            'description' => $expense->getExpenseCategory()->getName() . ': ' . $expense->getDescription(),
+            'amount' => CurrencyFormatter::format($expense->getAmount()),
+        ], $expenses);
+    }
+
+    private static function donatedNote(bool $usTerms): string
+    {
+        $note = gettext('These were paid by you and not repaid. They are not included in the totals above.');
+
+        return $usTerms ? $note . ' ' . gettext('The church provided no goods or services in return for these expenses.') : $note;
     }
 
     /**
@@ -1066,7 +1172,12 @@ class GivingStatementService
     {
         $person = str_starts_with($key, 'person-') ? PersonQuery::create()->findPk((int) substr($key, 7)) : null;
         $deceasedName = $person !== null && $person->getDateDeceased() !== null ? $person->getFullName() : null;
-        $family = $person !== null ? $person->getFamily() : $payments[0]->getFamily();
+        $family = match (true) {
+            $person !== null => $person->getFamily(),
+            $payments !== [] => $payments[0]->getFamily(),
+            str_starts_with($key, 'family-') => FamilyQuery::create()->findPk((int) substr($key, 7)),
+            default => null,
+        };
         $isExplicitPerson = $explicitPersonId > 0 && $person !== null && (int) $person->getId() === $explicitPersonId;
         if ($deceasedName !== null && !($family instanceof Family) && !$isExplicitPerson) {
             $person = null;

@@ -2332,6 +2332,7 @@ CREATE TABLE `expense_exp` (
   `exp_per_ID` mediumint(9) unsigned DEFAULT NULL,
   `exp_fam_ID` mediumint(9) unsigned DEFAULT NULL,
   `exp_PayTo` varchar(255) DEFAULT NULL,
+  `exp_Donate` tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (`exp_ID`),
   KEY `expense_status_idx` (`exp_Status`),
   KEY `expense_date_idx` (`exp_Date`),

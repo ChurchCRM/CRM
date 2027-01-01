@@ -20,6 +20,8 @@ function initRequestSwitch(): void {
   const person = document.querySelector<HTMLSelectElement>("#expense-personId");
   if (!isRequest || !person) return;
   const picker = initPersonSelect(person);
+  const donate = document.querySelector<HTMLSelectElement>("#expense-donate");
+  const payTo = document.querySelector<HTMLInputElement>("#expense-payTo");
 
   const sync = () => {
     const kind = isRequest.checked ? "request" : "bill";
@@ -34,8 +36,15 @@ function initRequestSwitch(): void {
     }
     if (isRequest.checked) picker.enable();
     else picker.disable();
+    // A donated request is not paid back, so how to pay them is not asked.
+    if (donate && payTo) {
+      const keep = isRequest.checked && donate.value === "1";
+      payTo.disabled = keep || !isRequest.checked;
+      payTo.closest("[data-expense-kinds]")?.classList.toggle("d-none", keep || !isRequest.checked);
+    }
   };
   isRequest.addEventListener("change", sync);
+  donate?.addEventListener("change", sync);
   sync();
 }
 

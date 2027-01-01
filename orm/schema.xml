@@ -2713,6 +2713,7 @@
         <column name="exp_per_ID" phpName="PersonId" type="INTEGER" sqlType="mediumint(9) unsigned"/>
         <column name="exp_fam_ID" phpName="FamId" type="INTEGER" sqlType="mediumint(9) unsigned"/>
         <column name="exp_PayTo" phpName="PayTo" type="VARCHAR" size="255"/>
+        <column name="exp_Donate" phpName="Donate" type="BOOLEAN" size="1" sqlType="tinyint(1)" required="true" defaultValue="0"/>
         <index name="expense_status_idx">
             <index-column name="exp_Status"/>
         </index>

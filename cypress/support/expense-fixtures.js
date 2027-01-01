@@ -23,3 +23,7 @@ export function assignExpenseHistoryActor(expenseId, personId) {
         [personId, String(expenseId)],
     ).its("affectedRows").should("eq", 1);
 }
+
+export function personIdByEmail(email) {
+    return expenseQuery("SELECT per_ID FROM person_per WHERE per_Email = ?", [email]).then((rows) => Number(rows[0].per_ID));
+}

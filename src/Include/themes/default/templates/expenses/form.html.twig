@@ -76,7 +76,22 @@
                    maxlength="255" required aria-describedby="expense-description-error">
             <p class="portal-field-error" id="expense-description-error" data-error-for="description" role="alert"></p>
         </div>
-        <div class="portal-field">
+        <fieldset class="portal-fieldset portal-field">
+            <legend class="portal-field-label">{{ gettext('What should happen to the money?') }}</legend>
+            <label class="portal-choice">
+                <input type="radio" name="donate" value="0" id="expense-donate-no"{% if not (expense.donate ?? false) %} checked{% endif %}>
+                {{ gettext('Pay me back') }}
+            </label>
+            <label class="portal-choice">
+                <input type="radio" name="donate" value="1" id="expense-donate-yes"{% if expense.donate ?? false %} checked{% endif %}>
+                {{ gettext('Keep it as my donation') }}
+            </label>
+            <p class="portal-field-hint" id="expense-donate-help">{{ gettext('A donation is recorded and listed on your giving statement. It is not added to your gifts.') }}</p>
+            {% if not usTerms %}
+            <p class="portal-field-hint" id="expense-donate-receipt-help">{{ gettext('Need a tax receipt? Ask to be paid back, then make a gift.') }}</p>
+            {% endif %}
+        </fieldset>
+        <div class="portal-field" id="expense-pay-to-field">
             <label class="portal-field-label" for="expense-pay-to">{{ gettext('How should we pay you? (optional)') }}</label>
             <input type="text" class="portal-input" id="expense-pay-to" name="payTo" value="{{ expense.payTo ?? '' }}"
                    maxlength="255" autocomplete="off" aria-describedby="expense-pay-to-help expense-pay-to-error">
