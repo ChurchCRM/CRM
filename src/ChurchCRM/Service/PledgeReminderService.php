@@ -77,7 +77,7 @@ class PledgeReminderService
             'letterhead' => $graphic !== null ? 'graphic' : 'address',
             'letterhead_image' => $graphic,
             'opening' => trim(rtrim((string) SystemConfig::getValue('sReminder1')) . ' ' . FiscalYearUtils::formatFiscalYearLabel($criteria['fiscalYearId']) . $fundClause . '.'),
-            'no_pledge' => trim((string) SystemConfig::getValue('sReminderNoPledge') . ($fundClause !== '' ? ' (' . trim($fundClause) . ')' : '')),
+            'no_pledge' => trim(SystemConfig::getValue('sReminderNoPledge') . ($fundClause !== '' ? ' (' . trim($fundClause) . ')' : '')),
             'no_payments' => (string) SystemConfig::getValue('sReminderNoPayments'),
             'sincerely' => (string) SystemConfig::getValue('sConfirmSincerely'),
             'signer' => (string) SystemConfig::getValue('sReminderSigner'),

@@ -7,6 +7,8 @@ namespace ChurchCRM\Authorization;
 /**
  * The answer to a permission check (member sign-in design §8.2). The reason is
  * for logs and the admin preview; it is never shown to the member.
+ *
+ * @phpstan-consistent-constructor
  */
 class Decision
 {
