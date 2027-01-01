@@ -40,6 +40,16 @@ const assertPrintSheetStartsOn = (isoDay) => {
     assertFirstCell("#calendarPrintGrid", isoDay);
 };
 
+const assertSharedCalendarStartsOn = (url, grid, isoDay) => {
+    cy.visit(url);
+    cy.window({ timeout: 20000 }).should((win) => {
+        expect(win.CRM.fullcalendar, "calendar").to.exist;
+        expect(win.document.querySelectorAll(`${grid} [data-date]`).length, "calendar rendered").to.be.greaterThan(0);
+    });
+    cy.window().then((win) => win.CRM.fullcalendar.changeView("dayGridMonth", `${MONTH}-15`));
+    assertFirstCell(grid, isoDay);
+};
+
 describe("Administrator chooses the first day of the week", () => {
     let original;
 
@@ -77,5 +87,67 @@ describe("Administrator chooses the first day of the week", () => {
         setFirstDay("6");
         assertCalendarStartsOn(SATURDAY_START);
         assertPrintSheetStartsOn(SATURDAY_START);
+    });
+
+    describe("on the public calendar", () => {
+        const PUBLIC_API = "bEnableExternalCalendarAPI";
+        let originalPublicApi;
+        let calendarId;
+        let publicUrl;
+
+        before(() => {
+            cy.getSystemConfig(PUBLIC_API).then((value) => {
+                originalPublicApi = value;
+            });
+            cy.setSystemConfig(PUBLIC_API, "1");
+            cy.makePrivateAdminAPICall(
+                "POST",
+                "/api/calendars/",
+                { Name: `First day ${Date.now()}`, ForegroundColor: "#ffffff", BackgroundColor: "#3788d8" },
+                200,
+            ).then((created) => {
+                calendarId = created.body.Id;
+                cy.makePrivateAdminAPICall("POST", `/api/calendars/${calendarId}/NewAccessToken`, null, 200).then((token) => {
+                    publicUrl = `/external/calendars/${token.body.AccessToken}`;
+                });
+            });
+        });
+
+        after(() => {
+            cy.then(() => calendarId && cy.makePrivateAdminAPICall("DELETE", `/api/calendars/${calendarId}`, null, 200));
+            cy.then(() => cy.restoreSystemConfig(PUBLIC_API, originalPublicApi));
+        });
+
+        it("follows the language, then the chosen day", () => {
+            cy.setSystemConfig(SETTING, "locale");
+            cy.then(() => assertSharedCalendarStartsOn(publicUrl, "#calendar", SUNDAY_START));
+
+            cy.setSystemConfig(SETTING, "1");
+            cy.then(() => assertSharedCalendarStartsOn(publicUrl, "#calendar", MONDAY_START));
+        });
+    });
+
+    describe("on the member portal calendar", () => {
+        const MEMBER = 100;
+        let originalShared;
+
+        before(() => {
+            cy.getMemberPortalCalendars().then((shared) => {
+                originalShared = shared;
+            });
+            cy.shareMemberPortalCalendars([{ type: "calendar", id: 1 }]);
+        });
+
+        after(() => cy.then(() => originalShared && cy.shareMemberPortalCalendars(originalShared)));
+
+        it("follows the language, then the chosen day", () => {
+            cy.setSystemConfig(SETTING, "locale");
+            cy.signInAsMember(MEMBER);
+            assertSharedCalendarStartsOn("/portal/calendar", "#portal-calendar", SUNDAY_START);
+
+            cy.setSystemConfig(SETTING, "1");
+            cy.signInAsMember(MEMBER);
+            assertSharedCalendarStartsOn("/portal/calendar", "#portal-calendar", MONDAY_START);
+        });
     });
 });
