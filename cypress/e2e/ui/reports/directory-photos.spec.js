@@ -74,7 +74,7 @@ describe("Directory report - photos (#10416)", () => {
             cartDirectory(layout).then((response) => {
                 expect(response.body).to.include("/Subtype /Image");
                 return pdfText(response.body).then((lines) => {
-                    const name = lines.indexOf("Kennedy, Bruce and Katie");
+                    const name = lines.indexOf("Kennedy, Bruce * and Katie *");
                     expect(name, "the family name").to.be.greaterThan(-1);
                     expect(lines[name + 1], "the first line under the photo").to.equal("9481 Wycliff Ave");
                 });

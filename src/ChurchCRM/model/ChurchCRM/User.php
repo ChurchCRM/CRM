@@ -87,6 +87,11 @@ class User extends BaseUser
         return $this->can('system.admin');
     }
 
+    public function isBackupRestoreEnabled(): bool
+    {
+        return $this->can('system.backup');
+    }
+
     public function canExportPeople(): bool
     {
         return $this->can('export.people');
@@ -107,6 +112,16 @@ class User extends BaseUser
         return $this->can('groups.roles.manage');
     }
 
+    public function canRecordRegisterEntries(): bool
+    {
+        return $this->can('people.register.update');
+    }
+
+    public function canReadChurchRegister(): bool
+    {
+        return $this->can('people.register.read');
+    }
+
     public function isAddRecordsEnabled(): bool
     {
         return $this->can('people.create');
@@ -125,6 +140,22 @@ class User extends BaseUser
     public function isManageGroupsEnabled(): bool
     {
         return $this->can('groups.manage');
+    }
+
+    public function canManageSundaySchool(): bool
+    {
+        return $this->isManageGroupsEnabled() || $this->can('sundayschool.manage');
+    }
+
+    /** Event and check-in access comes with the Sunday School Coordinator role or a custom role that includes it. */
+    public function canManageSundaySchoolEvents(): bool
+    {
+        return $this->can('sundayschool.events.manage');
+    }
+
+    public function canManageGroup(Group $group): bool
+    {
+        return $this->isManageGroupsEnabled() || ($group->isSundaySchool() && $this->canManageSundaySchool());
     }
 
     public function isNotesEnabled(): bool
@@ -194,7 +225,7 @@ class User extends BaseUser
             return true;
         }
 
-        return self::isEventsEnabled() && $this->isVolunteerCoordinatorEnabled();
+        return self::isEventsEnabled() && ($this->isVolunteerCoordinatorEnabled() || $this->canManageSundaySchoolEvents());
     }
 
     /**

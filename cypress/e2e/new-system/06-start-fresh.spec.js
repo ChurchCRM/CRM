@@ -37,15 +37,50 @@ describe('06 - Explore demo data, start fresh, restore a backup', () => {
         });
     };
 
-    afterEach(() => cy.task('rebuild:resume'));
+    afterEach(() => {
+        cy.task('rebuild:resume');
+        cy.task('demoImport:restoreFinance');
+    });
 
-    it('imports the demo data from the Setup Dashboard, backs it up, and starts fresh from the demo banner', () => {
+    it('keeps member sign-in off when the Owner retries the demo giving import', () => {
         signIn(ownerPassword);
         cy.location('pathname', { timeout: 30000 }).should('match', /\/admin\/setup$/);
 
+        cy.task('demoImport:hideFinance');
+        cy.intercept({ method: 'POST', url: '**/admin/api/demo/load', times: 1 }).as('initialDemoImport');
         cy.get('#importDemoDataSetup').click();
         cy.get('#demoImportConfirmBtn').click();
-        cy.location('pathname', { timeout: 120000 }).should('match', /\/people\/dashboard$/);
+        cy.wait('@initialDemoImport', { responseTimeout: 300000 }).then(({ response }) => {
+            expect(response.statusCode).to.eq(200);
+            expect(response.body).to.include({ success: true, givingFailed: true });
+        });
+        cy.task('demoImport:restoreFinance');
+        cy.get('#demoGivingFailed').should('be.visible');
+        cy.get('#tryMemberPortal').should('be.visible');
+
+        cy.request('POST', '/admin/api/system/config/bMemberSignIn', { value: '0' });
+        cy.visit('/admin/setup');
+        cy.intercept('POST', '**/admin/api/demo/load').as('retryDemoGiving');
+        cy.get('#retryDemoGiving').click();
+        cy.wait('@retryDemoGiving', { responseTimeout: 300000 }).then(({ request, response }) => {
+            expect(request.body.force).to.eq(false);
+            expect(response.statusCode).to.eq(200);
+            expect(response.body).to.include({ success: true, givingFailed: false });
+            expect(response.body.imported.payments).to.be.greaterThan(0);
+            expect(response.body.imported.people).to.eq(0);
+        });
+        cy.request('/admin/api/system/config/bMemberSignIn').its('body.value').should('eq', '0');
+        cy.request('/portal/login').its('body').should('not.contain', 'portalDemoSignInForm');
+        cy.visit('/admin/setup');
+        cy.get('#retryDemoGiving').should('not.exist');
+        cy.get('#tryMemberPortal').should('not.exist');
+    });
+
+    it('backs up the demo data and starts fresh from the demo banner', () => {
+        signIn(ownerPassword);
+        cy.visit('/admin/setup');
+        cy.get('#keepExploring').click();
+        cy.location('pathname').should('match', /\/people\/dashboard$/);
         cy.request('/api/families/latest').its('body.families').should('have.length.greaterThan', 0);
 
         cy.request({ method: 'POST', url: '/admin/api/database/backup', body: { BackupType: 0 }, timeout: 60000 }).then(({ body }) => {

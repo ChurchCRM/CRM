@@ -211,6 +211,66 @@ describe("Standard Calendar — save (admin-session)", () => {
         cy.setupAdminSession();
     });
 
+    for (const { label, start, end, view } of [
+        { label: "a one-day event", start: "2030-06-11", end: "2030-06-11", view: "dayGridMonth" },
+        {
+            label: "a timed event into the all-day row",
+            start: "2030-06-11T09:00:00",
+            end: "2030-06-11T10:00:00",
+            view: "timeGridWeek",
+        },
+    ]) {
+        it(`Saves and reloads a move of ${label}`, () => {
+            const Title = `Calendar move ${label}`;
+            const target = "2030-06-12";
+            const targetCell = `#calendar [role="cell"][data-date="${target}"]`;
+            createdEventTitles.push(Title);
+            cy.makePrivateAdminAPICall("POST", "/api/events", {
+                Title, Type: 1, Start: start, End: end, PinnedCalendars: [1],
+            });
+            cy.setupAdminSession();
+            cy.intercept("POST", "**/api/events/*/time").as("moveEvent");
+
+            const navigateToEvent = () => {
+                cy.get("#calendar [data-date]", { timeout: 20000 }).should("exist");
+                cy.window().then((win) => win.CRM.fullcalendar.changeView(view, target));
+            };
+
+            cy.visit("/event/calendars");
+            navigateToEvent();
+            cy.get("#calendar").contains(Title, { timeout: 20000 }).scrollIntoView().should("be.visible");
+            cy.get(targetCell).first().then(([$target]) => {
+                cy.get("#calendar").contains(Title).then(([$event]) => {
+                    const { MouseEvent } = $event.ownerDocument.defaultView;
+                    const dispatch = (element, type, rect, buttons) => element.dispatchEvent(new MouseEvent(type, {
+                        bubbles: true,
+                        button: 0,
+                        buttons,
+                        clientX: rect.left + rect.width / 2,
+                        clientY: rect.top + rect.height / 2,
+                    }));
+                    const destination = $target.getBoundingClientRect();
+                    dispatch($event, "mousedown", $event.getBoundingClientRect(), 1);
+                    dispatch($target, "mousemove", destination, 1);
+                    dispatch($target, "mouseup", destination, 0);
+                });
+            });
+            cy.contains(".bootbox button", "Move").click();
+            cy.wait("@moveEvent").then(({ request, response }) => {
+                expect(request.body).to.deep.equal({ startTime: target, endTime: target });
+                expect(response.statusCode).to.eq(200);
+            });
+
+            cy.reload();
+            navigateToEvent();
+            cy.get("#calendar").contains(Title, { timeout: 20000 }).should("be.visible");
+            cy.window().should((win) => {
+                const event = win.CRM.fullcalendar.getEvents().find((entry) => entry.title === Title);
+                expect(event).to.include({ allDay: true, startStr: target });
+            });
+        });
+    }
+
     /**
      * Regression: new-event payload sent Type:0 (invalid) when the user
      * accepted the default Event Type. No EventType has Id=0, so the

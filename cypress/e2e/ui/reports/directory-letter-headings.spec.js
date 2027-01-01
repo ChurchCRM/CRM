@@ -83,14 +83,14 @@ describe("Directory report - letter headings (#10417)", () => {
         cartDirectory("1").then((pdf) => pdfText(pdf)).then((lines) => {
             const heading = lines.indexOf("L");
             expect(heading, 'the "L" heading').to.be.greaterThan(-1);
-            expect(lines[heading + 1], "the line after the heading").to.equal("Lewis, Nathan and Vivan");
+            expect(lines[heading + 1], "the line after the heading").to.equal("Lewis, Nathan * and Vivan");
         });
     });
     it("keeps the heading and its entry together with two columns", () => {
         cartDirectory("2").then((pdf) => pdfText(pdf)).then((lines) => {
             const heading = lines.indexOf("L");
             expect(heading, 'the "L" heading').to.be.greaterThan(-1);
-            expect(lines[heading + 1], "the line after the heading").to.equal("Lewis, Nathan and Vivan");
+            expect(lines[heading + 1], "the line after the heading").to.equal("Lewis, Nathan * and Vivan");
         });
     });
 });

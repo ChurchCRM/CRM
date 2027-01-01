@@ -35,6 +35,7 @@ $app->group('/deposit', function (RouteCollectorProxy $group): void {
      *   dateStart   Y-m-d  Earliest deposit date (inclusive; overridden by fyid when fyid>0)
      *   dateEnd     Y-m-d  Latest deposit date (inclusive; overridden by fyid when fyid>0)
      *   depositId   int    Exact deposit ID
+     *   depositIds  string Comma-separated deposit IDs
      *   closed      0|1    Deposit status (0=open, 1=closed, ''=all)
      *   enteredBy   int    Teller person ID
      *   fundId      int    Donation fund ID
@@ -57,6 +58,7 @@ $app->group('/deposit', function (RouteCollectorProxy $group): void {
             'dateStart'  => $queryParams['dateStart'] ?? '',
             'dateEnd'    => $queryParams['dateEnd'] ?? '',
             'depositId'  => $queryParams['depositId'] ?? '',
+            'depositIds' => preg_replace('/[^0-9,]/', '', (string) ($queryParams['depositIds'] ?? '')),
             'closed'     => $queryParams['closed'] ?? '',
             'enteredBy'  => $queryParams['enteredBy'] ?? '',
             'fundId'     => $queryParams['fundId'] ?? '',
@@ -173,6 +175,7 @@ $app->group('/deposit', function (RouteCollectorProxy $group): void {
             'nextDeposit'   => Deposit::getNextDeposit($depositId),
             'fundLabels'    => array_column($fundTotals, 'Name'),
             'fundData'      => array_map(static fn (array $fund): float => (float) $fund['Total'], $fundTotals),
+            'giftsInKind'   => DepositService::giftsInKind($depositId),
             'history'       => (new FinanceHistoryPresenter())->presentDeposit(
                 (new FinanceAuditService())->history(FinanceAuditService::ENTITY_DEPOSIT, (string) $depositId)
             ),

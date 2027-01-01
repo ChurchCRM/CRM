@@ -32,6 +32,7 @@ use ChurchCRM\Service\UserRoleService;
 use ChurchCRM\Service\UserService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\InputSanitizationMiddleware;
+use ChurchCRM\Slim\Middleware\Request\Auth\BackupRestoreRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\AnnualDate;
 use ChurchCRM\Utils\ChurchCRMReleaseManager;
@@ -68,7 +69,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         ];
         
         return $renderer->render($response, 'backup.php', $pageArgs);
-    });
+    })->add(new BackupRestoreRoleAuthMiddleware());
 
     // Users page
     $group->get('/users', function (Request $request, Response $response): Response {
@@ -244,7 +245,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         ];
         
         return $renderer->render($response, 'restore.php', $pageArgs);
-    });
+    })->add(new BackupRestoreRoleAuthMiddleware());
 
     $group->get('/reset', function (Request $request, Response $response): Response {
         $renderer = new PhpRenderer(__DIR__ . '/../views/');
@@ -752,7 +753,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         try {
             $availableSystem = LocaleService::getAvailableSystemLocales();
             $availableNormalized = array_unique(array_map(
-                static fn (string $l) => preg_replace('/(\.[^.]*)?(@.*)?$/', '', $l),
+                static fn (string $l): ?string => preg_replace('/(\.[^.]*)?(@.*)?$/', '', $l),
                 $availableSystem
             ));
         } catch (\Throwable) {
@@ -827,8 +828,8 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         $body = $request->getParsedBody();
 
         $supportedLocaleCodes = array_column(LocaleService::getSupportedLocales(), 'locale');
-        $lang = $body['sLanguage'] ?? 'en_US';
-        SystemConfig::setValue('sLanguage', in_array($lang, $supportedLocaleCodes, true) ? $lang : 'en_US');
+        $lang = $body['sLanguage'] ?? LocaleService::DEFAULT_LOCALE;
+        SystemConfig::setValue('sLanguage', in_array($lang, $supportedLocaleCodes, true) ? $lang : LocaleService::DEFAULT_LOCALE);
         $tz = trim((string)($body['sTimeZone'] ?? ''));
         SystemConfig::setValue('sTimeZone', in_array($tz, timezone_identifiers_list(), true) ? $tz : date_default_timezone_get());
         $distanceUnit = $body['sDistanceUnit'] ?? 'miles';

@@ -11,7 +11,7 @@
 |---|----------|----------|-----|
 | 1 | Core or core plugin | **Core** | Almost every church baptises, marries and buries. The entry belongs on the person record, in the merge and deletion rules, and in the person API. Denominational variance is handled by the type list, not by making the feature optional. A church that keeps no register sees an empty card and never opens the register page. |
 | 2 | Fixed or church-defined types | **Church-defined names on three fixed kinds** | Each type has a name the church edits and a kind the code reads: `general` (one person), `marriage` (two people) or `funeral` (ties to date deceased). Six types ship: Baptism, Dedication, Confirmation, Marriage, Ordination, Funeral. Admins rename, reorder, hide or add types. Reports count by type, so renaming never breaks them. |
-| 3 | Permissions | **Staff read, Edit Records writes** | Any staff user who can open the person sees the entries; users with the Edit Records role (`EditRecordsRoleAuthMiddleware`) add, edit and delete them. Nothing reaches the Member Portal or member feeds, the same pastoral-sensitivity call #11449 made for death anniversaries. Types are admin-only. |
+| 3 | Permissions | **Staff read the person card; register permissions write and list** | Any staff user who can open the person sees the entries. `people.register.update` adds, edits and deletes them (`ChurchRegisterWriteRoleAuthMiddleware`). `people.register.read` opens and prints the cross-person register page (`ChurchRegisterReadRoleAuthMiddleware`). Both come with the People: Edit area, Office Staff, Pastor and Church Administrator, so a login that could edit people keeps the register. Nothing reaches the Member Portal or member feeds, the same pastoral-sensitivity call #11449 made for death anniversaries. Types are admin-only. |
 | 4 | Marriage and the family | **One entry, two people; the family wedding date stays authoritative** | The entry is stored once on the first person with a partner (a person in the system or a name). Both records show it. When both partners belong to the same family and its wedding date is blank, saving the entry fills it, so anniversaries, the calendar and the directory pick it up with no new date math. When the family date differs, the entry saves and the user is told which date is on the family. Family structure stays manual. |
 | 5 | Funeral and date deceased | **Separate facts, linked by a warning** | A funeral date is the service date, not the death date. Saving a funeral entry for someone with no date deceased saves and warns, pointing at the person editor. |
 | 6 | Migration | **Out of v1** | Entry by hand. A custom-field import is a later slice if churches ask. |
@@ -34,11 +34,11 @@ Names of a linked partner or officiant are stored with the link, so the printed 
 
 ## Surfaces
 
-- **Person record, Overview tab:** "Register" section listing the person's entries (including marriages where they are the partner), with add, edit and delete for Edit Records users.
-- **People → Register** (`/people/register`): type and year filters, one count tile per type for the year, the entry table, and Print.
+- **Person record, Overview tab:** "Register" section listing the person's entries (including marriages where they are the partner), with add, edit and delete for `people.register.update`.
+- **People → Register** (`/people/register`, `people.register.read`): type and year filters, one count tile per type for the year, the entry table, and Print.
 - **People Settings → Register Types** (`/admin/people/register-types`): rename, reorder, hide and add types.
 - **API:** `GET /api/person/{id}/register`, `POST /api/person/{id}/register`, `PUT|DELETE /api/register/{entryId}`, `GET /api/register?type=&year=`; admin `GET|POST /admin/api/register-types`, `PUT|DELETE /admin/api/register-types/{id}`.
 
 ## Not in v1
 
-Certificates and denominational templates, import from custom fields, register-specific permissions narrower than Edit Records, multi-campus scoping.
+Certificates and denominational templates, import from custom fields, a register area separate from People: Edit, multi-campus scoping.

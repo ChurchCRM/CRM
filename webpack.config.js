@@ -85,6 +85,7 @@ module.exports = {
     'fundraiser-paddle-numbers': './webpack/fundraiser-paddle-numbers.js',
     'finance-pledge-detail': './webpack/finance-pledge-detail.js',
     'finance-pledge-editor': './webpack/finance-pledge-editor.js',
+    'finance-expenses': './webpack/finance-expenses.ts',
     'finance-envelope-manager': './webpack/finance-envelope-manager.ts',
     'admin-logs': './webpack/admin-logs.js',
     'fundraiser-list': './webpack/fundraiser-list.js',
@@ -235,7 +236,7 @@ module.exports = {
       config: [__filename],
     },
   },
-  devtool: isProduction ? false : 'eval-cheap-module-source-map',
+  devtool: isProduction ? false : 'cheap-module-source-map',
   optimization: {
     moduleIds: 'deterministic',
     chunkIds: 'deterministic',

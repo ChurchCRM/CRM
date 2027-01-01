@@ -9,6 +9,10 @@ use ChurchCRM\Utils\InputUtils;
  * @var bool $giftListOpen whether the list starts open
  */
 $giftSummary = sprintf(ngettext('%1$d gift totaling %2$s', '%1$d gifts totaling %2$s', (int) $review['gifts']), (int) $review['gifts'], $review['total']);
+$inKind = $review['giftsInKind'] ?? ['gifts' => 0, 'estimate' => ''];
+if ($inKind['gifts'] > 0) {
+    $giftSummary .= ', ' . sprintf(ngettext('plus %1$d gift in kind (estimate %2$s)', 'plus %1$d gifts in kind (estimate %2$s)', (int) $inKind['gifts']), (int) $inKind['gifts'], $inKind['estimate']);
+}
 ?>
 <?php if ($review['giftRows'] === []) : ?>
 <p class="text-secondary"><?= InputUtils::escapeHTML($giftSummary) ?></p>

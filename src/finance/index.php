@@ -14,7 +14,9 @@ $app = MvcAppFactory::create('/finance', [
 
 // Register routes
 require __DIR__ . '/routes/dashboard.php';
+require __DIR__ . '/routes/expenses.php';
 require __DIR__ . '/routes/reports.php';
+require __DIR__ . '/routes/money-in-out.php';
 require __DIR__ . '/routes/envelope-report.php';
 require __DIR__ . '/routes/envelopes.php';
 require __DIR__ . '/routes/voting-members.php';

@@ -13,6 +13,7 @@ use ChurchCRM\model\ChurchCRM\FamilyEmailMoveQuery;
 use ChurchCRM\model\ChurchCRM\FamilyImportantDateQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\FinanceAuditQuery;
+use ChurchCRM\model\ChurchCRM\ExpenseQuery;
 use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\LifecycleRecordQuery;
@@ -1020,6 +1021,7 @@ final class PersonMergeService
             [DepositQuery::class, ['Enteredby']],
             [DonatedItemQuery::class, ['Enteredby']],
             [FundRaiserQuery::class, ['EnteredBy']],
+            [ExpenseQuery::class, ['EnteredBy']],
             [EventAttendQuery::class, ['CheckinId', 'CheckoutId']],
             [VolunteerMinistryQuery::class, ['CreatedByPersonId']],
             [VolunteerQualificationQuery::class, ['GrantedByPersonId']],

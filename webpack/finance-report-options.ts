@@ -51,6 +51,7 @@ interface PreviewSummary {
   csvGifts?: number;
   csvAllocations?: number;
   csvTotal?: string;
+  giftsInKind?: { gifts: number; estimate: string };
   recipients?: PreviewRecipient[];
   undepositedWarning?: string;
   paymentsToConfirm?: Record<string, ConfirmList>;
@@ -206,7 +207,8 @@ function showPreview(summary: PreviewSummary, filters: URLSearchParams): void {
   const anon = summary.anonymous;
   const hasAnon = (anon?.allocations ?? 0) > 0;
   document.getElementById("modalAnonymous")?.classList.toggle("d-none", !hasAnon);
-  document.getElementById("modalCsvReconcile")?.classList.toggle("d-none", !hasAnon);
+  const hasGiftsInKind = (summary.giftsInKind?.gifts ?? 0) > 0;
+  document.getElementById("modalCsvReconcile")?.classList.toggle("d-none", !hasAnon && !hasGiftsInKind);
   if (hasAnon && anon) {
     text(
       "modalAnonymousText",
@@ -217,6 +219,8 @@ function showPreview(summary: PreviewSummary, filters: URLSearchParams): void {
         interpolation: { escapeValue: false },
       }),
     );
+  }
+  if (hasAnon || hasGiftsInKind) {
     text(
       "modalCsvReconcile",
       i18next.t("CSV Total: {{total}} ({{gifts}} gifts, {{allocations}} allocations)", {
