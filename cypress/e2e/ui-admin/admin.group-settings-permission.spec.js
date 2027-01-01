@@ -86,6 +86,8 @@ describe("Who can manage Group Types", () => {
     });
 
     it("saves the group types list and no other list", () => {
+        giveCustomRole("groups.settings");
+        cy.setupPersonaSession(STAFF);
         cy.request({ method: "POST", url: "/admin/api/options/3", body: { name: `Cy type ${Date.now()}` }, failOnStatusCode: false }).then(
             ({ status: code, body }) => {
                 expect(code).to.eq(200);

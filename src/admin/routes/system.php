@@ -132,7 +132,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             'grptypes' => 'groups.settings.manage',
             default => null,
         };
-        if (!$isAdmin && ($modePermission === null || !$currentUser->can($modePermission))) {
+        if (!$isAdmin && ($modePermission === null || !(new AuthorizationService())->can($currentUser, $modePermission))) {
             return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/v2/access-denied?role=' . ($modePermission ?? 'system.admin'));
         }
         if ($mode === 'grproles' && $customListId === 0) {
