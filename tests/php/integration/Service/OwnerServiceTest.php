@@ -118,7 +118,7 @@ try {
     Assert::true($user(1)->isAdmin(), 'the previous Owner stays an administrator');
     Assert::same([1 => ['administrator']], (new UserRoleService())->rolesByUser());
     Assert::same([['owner.changed', '1', '2'], ['legacy.revoked', '1', '1'], ['legacy.revoked', '1', '1'], ['role.assigned', '1', '1']], array_map(
-        static fn (array $row): array => array_map('strval', $row),
+        static fn (array $row): array => array_map(strval(...), $row),
         $db->query('SELECT rau_Action, rau_Actor_usr_ID, rau_Subject_usr_ID FROM role_audit_rau')->fetchAll(PDO::FETCH_NUM),
     ));
 

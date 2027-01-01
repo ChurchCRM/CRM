@@ -332,8 +332,21 @@ function getServerInfo()
         'Server Software' => isset($_SERVER['SERVER_SOFTWARE']) ? $_SERVER['SERVER_SOFTWARE'] : 'Unknown',
         'OS' => function_exists('php_uname') ? php_uname('s') . ' ' . php_uname('r') : 'Unknown',
         'Memory Limit' => ini_get('memory_limit'),
-        'ChurchCRM Version' => getChurchCRMVersion(),
     ];
+}
+
+/**
+ * The installation's system ID from Include/SystemID.php, or null before it exists. A church can share it, and
+ * the project reads the rest of the installation's details from PostHog by it.
+ */
+function standaloneSystemId()
+{
+    $identity = @file_get_contents(dirname(__DIR__) . '/Include/SystemID.php');
+    if (is_string($identity) && preg_match("/'([A-Za-z0-9-]{1,64})'/", $identity, $match) === 1) {
+        return $match[1];
+    }
+
+    return null;
 }
 
 /**
@@ -364,6 +377,11 @@ function standaloneScrubForIssue($text)
 function buildGitHubIssueBody($title, $customSections = '', $includeServerInfo = true)
 {
     $body = "## $title\n\n";
+
+    $systemId = standaloneSystemId();
+    if ($systemId !== null) {
+        $body .= "**System ID:** `$systemId`\n\n";
+    }
 
     if (!empty($customSections)) {
         $body .= $customSections . "\n\n";
@@ -488,6 +506,12 @@ function renderErrorPage($rootPath, $title, $icon, $variant, $content, $issueBod
                         <h1 class="h2 mb-0"><?= standaloneEscape($title) ?></h1>
                     </div>
                     <?= $content ?>
+                    <?php $systemId = standaloneSystemId(); ?>
+                    <?php if ($systemId !== null) { ?>
+                    <p class="text-secondary small mt-3 mb-0">
+                        <?= standaloneEscape(gettext('System ID')) ?>: <code class="small text-break"><?= standaloneEscape($systemId) ?></code>
+                    </p>
+                    <?php } ?>
                     <p class="text-secondary small mt-3 mb-0">
                         <?= standaloneEscape(gettext('The ChurchCRM log records the specific reason. Remove names before you share it.')) ?>
                         <a href="<?= standaloneEscape(standaloneLoggingDocsUrl()) ?>" target="_blank" rel="noopener noreferrer"><?= standaloneEscape(gettext('How to find the log')) ?></a>
