@@ -6,6 +6,7 @@ use ChurchCRM\Portal\Auth\PortalSessionMiddleware;
 use ChurchCRM\Portal\Permissions\CorePortalCapabilities;
 use ChurchCRM\Portal\Permissions\RequirePortalCapability;
 use ChurchCRM\Portal\PortalApiMiddleware;
+use ChurchCRM\Portal\PortalExpenseApprovalService;
 use ChurchCRM\Portal\PortalExpenseService;
 use ChurchCRM\Portal\PortalSelfService;
 use ChurchCRM\Service\ExpenseReceiptService;
@@ -28,13 +29,25 @@ use Slim\Routing\RouteCollectorProxy;
  * request or receipt, a spouse's included, answers 404.
  */
 
+$portalExpenseGuard = static function (Request $request, RequestHandlerInterface $handler): Response {
+    if (LoginAsPerson::isActive() && LoginAsPerson::isWriteMethod($request->getMethod())) {
+        return SlimUtils::renderErrorJSON(new Psr7Response(), gettext('Expenses cannot be changed while you are signed in as another person.'), ['reason' => 'login_as_person'], 409);
+    }
+    // PHP drops an oversized body, so say why before its fields are reported missing.
+    if ($request->getMethod() === 'POST' && SlimUtils::isBodyDiscardedForSize($request)) {
+        return SlimUtils::renderErrorJSON(new Psr7Response(), gettext('The files are too large to send together. Leave one out, or choose smaller files.'), [], 413);
+    }
+
+    return $handler->handle($request)->withHeader('Cache-Control', 'private, no-store');
+};
+
 $actorOf = static fn (Request $request) => $request->getAttribute(PortalSelfService::ACTOR_ATTRIBUTE);
 
 $expenseResult = static function (Response $response, callable $action): Response {
     try {
         return $action();
     } catch (ExpenseValidationException $e) {
-        return SlimUtils::renderErrorJSON($response, $e->errors['receipts'] ?? $e->getMessage(), ['errors' => $e->errors], 400);
+        return SlimUtils::renderErrorJSON($response, $e->errors['receipts'] ?? $e->errors['reason'] ?? $e->getMessage(), ['errors' => $e->errors], 400);
     } catch (OutOfBoundsException $e) {
         return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 404);
     } catch (DomainException $e) {
@@ -56,7 +69,7 @@ $submitExpense = static fn (Request $request, Response $response, ?int $id): Res
  *     schema="PortalExpense", type="object",
  *     @OA\Property(property="id", type="integer"),
  *     @OA\Property(property="version", type="integer"),
- *     @OA\Property(property="status", type="string", enum={"finance_review","returned","approved","paid","donated","declined","cancelled"}),
+ *     @OA\Property(property="status", type="string", enum={"area_review","finance_review","returned","approved","paid","donated","declined","cancelled"}),
  *     @OA\Property(property="statusLabel", type="string", example="Waiting for Finance"),
  *     @OA\Property(property="reason", type="string", nullable=true, description="Why it was sent back, declined or canceled, or its payment undone"),
  *     @OA\Property(property="date", type="string", format="date"),
@@ -173,7 +186,7 @@ $app->group('/portal/expenses', function (RouteCollectorProxy $group) use ($acto
     ));
 
     /**
-     * @OA\Get(path="/portal/expenses/{id}/receipts/{receiptId}", operationId="portalExpenseReceipt", summary="Open a receipt of one's own request", tags={"Member Portal"},
+     * @OA\Get(path="/portal/expenses/{id}/receipts/{receiptId}", operationId="portalExpenseReceipt", summary="Open a receipt of one's own request, or of one waiting for the approver", tags={"Member Portal"},
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
      *     @OA\Parameter(name="receiptId", in="path", required=true, @OA\Schema(type="integer")),
      *     @OA\Response(response=200, description="The stored bytes, never cached"),
@@ -184,22 +197,72 @@ $app->group('/portal/expenses', function (RouteCollectorProxy $group) use ($acto
     $group->get('/{id:[0-9]+}/receipts/{receiptId:[0-9]+}', static fn (Request $request, Response $response, array $args): Response => $expenseResult(
         $response,
         static function () use ($request, $response, $args, $actorOf): Response {
-            $expense = (new ExpenseService())->findOwn((int) $args['id'], (int) $actorOf($request)->getId());
+            $actorId = (int) $actorOf($request)->getId();
+            $expenses = new ExpenseService();
+            try {
+                $expense = $expenses->findOwn((int) $args['id'], $actorId);
+            } catch (OutOfBoundsException) {
+                $expense = $expenses->findAwaiting((int) $args['id'], $actorId);
+            }
             $service = new ExpenseReceiptService();
             $receipt = $service->find($expense->getId(), (int) $args['receiptId']);
 
             return ReceiptResponse::create($response, $receipt, $service->content($receipt));
         }
     ));
-})->add(new CSRFMiddleware())->add(static function (Request $request, RequestHandlerInterface $handler): Response {
-    if (LoginAsPerson::isActive() && LoginAsPerson::isWriteMethod($request->getMethod())) {
-        return SlimUtils::renderErrorJSON(new Psr7Response(), gettext('Expenses cannot be changed while you are signed in as another person.'), ['reason' => 'login_as_person'], 409);
-    }
-    // PHP drops an oversized body, so say why before its fields are reported missing.
-    if ($request->getMethod() === 'POST' && SlimUtils::isBodyDiscardedForSize($request)) {
-        return SlimUtils::renderErrorJSON(new Psr7Response(), gettext('The files are too large to send together. Leave one out, or choose smaller files.'), [], 413);
-    }
+})->add(new CSRFMiddleware())->add($portalExpenseGuard)->add(RequirePortalCapability::any(CorePortalCapabilities::EXPENSES_SUBMIT))
+    ->add(new PortalApiMiddleware())->add(new PortalSessionMiddleware());
 
-    return $handler->handle($request)->withHeader('Cache-Control', 'private, no-store');
-})->add(RequirePortalCapability::any(CorePortalCapabilities::EXPENSES_SUBMIT))
+/**
+ * @OA\Schema(
+ *     schema="PortalExpenseApproval", type="object",
+ *     @OA\Property(property="id", type="integer"),
+ *     @OA\Property(property="version", type="integer"),
+ *     @OA\Property(property="requester", type="string"),
+ *     @OA\Property(property="date", type="string", format="date", description="The date on the receipt"),
+ *     @OA\Property(property="amount", type="string", example="42.50"),
+ *     @OA\Property(property="amount_formatted", type="string"),
+ *     @OA\Property(property="category", type="string"),
+ *     @OA\Property(property="description", type="string"),
+ *     @OA\Property(property="receipts", type="array", @OA\Items(ref="#/components/schemas/ExpenseReceipt"))
+ * )
+ */
+$app->group('/portal/expenses', function (RouteCollectorProxy $group) use ($actorOf, $expenseResult): void {
+    /**
+     * @OA\Get(path="/portal/expenses/approvals", operationId="portalExpenseApprovals", summary="The requests waiting for the signed-in approver, oldest first", tags={"Member Portal"},
+     *     @OA\Response(response=200, description="Requests in the categories the member approves. Payment details are never included", @OA\JsonContent(type="object",
+     *         @OA\Property(property="expenses", type="array", @OA\Items(ref="#/components/schemas/PortalExpenseApproval")))),
+     *     @OA\Response(response=403, description="Not signed in as a person, an API key was sent, or the member approves no category"),
+     *     @OA\Response(response=404, description="My Expenses or Finance is off")
+     * )
+     */
+    $group->get('/approvals', static fn (Request $request, Response $response): Response => SlimUtils::renderJSON($response, [
+        'expenses' => (new PortalExpenseApprovalService($actorOf($request)))->cards(),
+    ]));
+
+    /**
+     * @OA\Post(path="/portal/expenses/{id}/decision", operationId="portalExpenseDecision", summary="Approve, send back or decline a request waiting for the approver", tags={"Member Portal"},
+     *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\RequestBody(required=true, @OA\JsonContent(type="object", required={"decision","version"},
+     *         @OA\Property(property="decision", type="string", enum={"approve","return","decline"}),
+     *         @OA\Property(property="version", type="integer"),
+     *         @OA\Property(property="reason", type="string", maxLength=255, description="Required to send back or decline; the requester reads it"))),
+     *     @OA\Response(response=200, description="Approved requests go to Finance; the others leave the approver list", @OA\JsonContent(type="object", @OA\Property(property="id", type="integer"), @OA\Property(property="decision", type="string"))),
+     *     @OA\Response(response=400, description="The decision is unknown or the reason is missing"),
+     *     @OA\Response(response=403, description="Not signed in as a person, an API key was sent, the CSRF token is missing, or the member approves no category"),
+     *     @OA\Response(response=404, description="Not waiting for this approver, including a request that moved on or whose category has another approver"),
+     *     @OA\Response(response=409, description="It changed meanwhile, or Login as Person is active")
+     * )
+     */
+    $group->post('/{id:[0-9]+}/decision', static fn (Request $request, Response $response, array $args): Response => $expenseResult(
+        $response,
+        static function () use ($request, $response, $args, $actorOf): Response {
+            $data = (array) $request->getParsedBody();
+            $id = (int) $args['id'];
+            (new PortalExpenseApprovalService($actorOf($request)))->decide($id, is_string($data['decision'] ?? null) ? $data['decision'] : '', $data);
+
+            return SlimUtils::renderJSON($response, ['id' => $id, 'decision' => $data['decision']]);
+        }
+    ));
+})->add(new CSRFMiddleware())->add($portalExpenseGuard)->add(RequirePortalCapability::any(CorePortalCapabilities::EXPENSES_APPROVE))
     ->add(new PortalApiMiddleware())->add(new PortalSessionMiddleware());
