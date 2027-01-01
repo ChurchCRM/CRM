@@ -334,6 +334,10 @@ class DepositService {
         if (!empty($filters['depositId'])) {
             $query->filterById((int) $filters['depositId']);
         }
+        if (!empty($filters['depositIds'])) {
+            $ids = array_values(array_filter(array_map(intval(...), explode(',', (string) $filters['depositIds']))));
+            $query->filterById($ids === [] ? [0] : $ids);
+        }
         if (isset($filters['closed']) && $filters['closed'] !== '') {
             $query->filterByClosed((bool) ((int) $filters['closed']));
         }

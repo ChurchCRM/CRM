@@ -31,6 +31,7 @@ use ChurchCRM\Utils\CustomFieldUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\view\PageHeader;
+use ChurchCRM\Volunteer\Service\VolunteerClassLinkService;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -101,6 +102,9 @@ function listFamilies(Request $request, Response $response, array $args): Respon
         if ($property !== null) {
             $filterPropertyId = $property->getProId();
             $filterPropertyName = $property->getProName();
+            if (!$property->getProActive()) {
+                $filterPropertyName .= ' (' . gettext('Inactive') . ')';
+            }
         }
     }
 
@@ -184,11 +188,25 @@ function viewFamilyWizard(Request $request, Response $response, array $args): Re
     $groups = [];
     if ($user->isManageGroupsEnabled()) {
         foreach (GroupQuery::create()->filterByActive(true)->orderByName()->find() as $group) {
+            $roles = $options((int) $group->getRoleListId());
+            $lockedTeacherRoleId = VolunteerClassLinkService::findLinkedTeam((int) $group->getId()) !== null
+                ? VolunteerClassLinkService::teacherRoleId($group)
+                : null;
+            if ($lockedTeacherRoleId !== null) {
+                $roles = array_values(array_filter(
+                    $roles,
+                    static fn (array $role): bool => $role['id'] !== $lockedTeacherRoleId
+                ));
+            }
+            $defaultRoleId = (int) $group->getDefaultRole();
+            if ($lockedTeacherRoleId !== null && $defaultRoleId === $lockedTeacherRoleId) {
+                $defaultRoleId = $roles[0]['id'] ?? 0;
+            }
             $groups[] = [
                 'id' => (int) $group->getId(),
                 'name' => $group->getName(),
-                'defaultRoleId' => (int) $group->getDefaultRole(),
-                'roles' => $options((int) $group->getRoleListId()),
+                'defaultRoleId' => $defaultRoleId,
+                'roles' => $roles,
             ];
         }
     }
@@ -208,7 +226,7 @@ function viewFamilyWizard(Request $request, Response $response, array $args): Re
             [gettext('Add New Family')],
         ]),
         'familyProperties' => $user->isEditRecordsEnabled()
-            ? PropertyQuery::create()->filterByProClass(PropertyService::CLASS_FAMILY)->orderByProName()->find()
+            ? PropertyQuery::create()->filterByProClass(PropertyService::CLASS_FAMILY)->filterByProActive(true)->orderByProName()->find()
             : [],
         'customFields' => (new CustomFieldService())->getVisibleFamilyFields(),
         'canAddNotes' => $user->canWriteNotes(),
@@ -276,7 +294,6 @@ function viewFamily(Request $request, Response $response, array $args): Response
 
     $timelineService = new TimelineService();
 
-    $allFamilyProperties = PropertyQuery::create()->findByProClass('f');
 
     $allFamilyCustomFields = FamilyCustomMasterQuery::create()->find();
 
@@ -311,7 +328,6 @@ function viewFamily(Request $request, Response $response, array $args): Response
         ]),
         'family' => $family,
         'familyTimeline' => $timelineService->getForFamily($family->getId()),
-        'allFamilyProperties' => $allFamilyProperties,
         'familyCustom' => $familyCustom,
         'currentFY'           => FinancialService::formatFiscalYear(FiscalYearUtils::getCurrentFiscalYearId()),
         'currentFYId'          => FiscalYearUtils::getCurrentFiscalYearId(),

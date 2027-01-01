@@ -24,8 +24,7 @@ $localeInfo = Bootstrapper::getCurrentLocale();
     <script nonce="<?= SystemURLs::getCSPNonce() ?>">
         window.CRM.applyPageConfig(<?= InputUtils::jsonEncodeForScript([
             'root'         => SystemURLs::getRootPath(),
-            'lang'         => $localeInfo->getLanguageCode(),
-            'shortLocale'  => $localeInfo->getShortLocale(),
+            ...$localeInfo->getClientConfig(),
             'localeConfig' => $localeInfo->getLocaleConfigArray(),
         ]) ?>);
         window.CRM.calendarPrintArgs = <?= InputUtils::jsonEncodeForScript($printArgs) ?>;

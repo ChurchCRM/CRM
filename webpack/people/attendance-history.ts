@@ -10,6 +10,7 @@
  * (injected by attendance-tab.php) — no inline <script> needed.
  */
 
+import { appLocale } from "../utils/app-locale";
 import { escapeHtml } from "../utils/escape-html";
 
 /**
@@ -125,7 +126,7 @@ function parseWallClock(isoString: string): Date {
 function formatDate(isoString: string | null): string {
   if (!isoString) return "";
   try {
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(appLocale(), {
       year: "numeric",
       month: "short",
       day: "numeric",
@@ -143,7 +144,7 @@ function formatDate(isoString: string | null): string {
 function formatTime(isoString: string | null): string {
   if (!isoString) return "";
   try {
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(appLocale(), {
       hour: "2-digit",
       minute: "2-digit",
       timeZone: churchTimeZone(),

@@ -117,9 +117,7 @@ final class OpenApiPaths
                     $items[$site] = $item;
                     continue;
                 }
-                if (!isset($items[$site])) {
-                    $items[$site] = new PathItem(['path' => $site]);
-                }
+                $items[$site] ??= new PathItem(['path' => $site]);
                 foreach ($operations as $property => $operation) {
                     $existing = $items[$site]->{$property};
                     if ($existing instanceof Operation) {

@@ -207,6 +207,13 @@ describe("Admin - Church Logo", () => {
         cy.get("#church-logo-remove-btn", { timeout: 10000 }).should("be.visible");
     });
 
+    it("Serves pages without 'unsafe-eval' in the CSP", () => {
+        cy.request("/admin/system/church-info").then(({ headers }) => {
+            const csp = headers["content-security-policy"] || headers["content-security-policy-report-only"];
+            expect(csp).to.include("script-src").and.not.include("'unsafe-eval'");
+        });
+    });
+
     it("Reloads the page only after the server has answered the upload", () => {
         const events = [];
         cy.visit("/admin/system/church-info").then(() => {

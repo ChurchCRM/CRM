@@ -156,7 +156,7 @@ class DirectoryReportService
         $titleData = [
             'name' => (string) ($title['name'] ?? ''),
             'address' => (string) ($title['address'] ?? ''),
-            'city_line' => trim(trim((string) ($title['city'] ?? '') . ', ' . (string) ($title['state'] ?? ''), ', ') . '  ' . (string) ($title['zip'] ?? '')),
+            'city_line' => trim(trim(($title['city'] ?? '') . ', ' . ($title['state'] ?? ''), ', ') . '  ' . ($title['zip'] ?? '')),
             'phone' => (string) ($title['phone'] ?? ''),
             'disclaimer' => (string) ($title['disclaimer'] ?? ''),
             'date' => date(SystemConfig::getValue('sDateFormatLong')),
@@ -385,7 +385,7 @@ class DirectoryReportService
     private function singleEntry(Person $person, ?string $sortName): array
     {
         $family = $person->getFamily();
-        $name = (string) ($person->getLastName() !== '' && $person->getLastName() !== null ? $person->getLastName() : $family?->getName()) . ', ' . $person->getFirstName();
+        $name = ($person->getLastName() !== '' && $person->getLastName() !== null ? $person->getLastName() : $family?->getName()) . ', ' . $person->getFirstName();
         if ((string) $person->getSuffix() !== '') {
             $name .= ' ' . $person->getSuffix();
         }

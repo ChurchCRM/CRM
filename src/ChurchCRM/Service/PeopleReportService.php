@@ -180,7 +180,7 @@ class PeopleReportService
     public function getPropertyOptions(): array
     {
         $options = [];
-        foreach (PropertyQuery::create()->filterByProClass('p')->orderByProName()->find() as $property) {
+        foreach (PropertyQuery::create()->filterByProClass('p')->filterByProActive(true)->orderByProName()->find() as $property) {
             $options[(int) $property->getProId()] = gettext($property->getProName());
         }
 
@@ -489,7 +489,8 @@ class PeopleReportService
     private function personByProperty(int $propertyId, array $classifications): array
     {
         $valuesByPerson = [];
-        $assignments = RecordPropertyQuery::create()->filterByPropertyId($propertyId)->find();
+        $assignments = RecordPropertyQuery::create()->filterByPropertyId($propertyId)
+            ->usePropertyQuery()->filterByProClass('p')->filterByProActive(true)->endUse()->find();
         foreach ($assignments as $assignment) {
             $valuesByPerson[(int) $assignment->getRecordId()] = (string) $assignment->getPropertyValue();
         }

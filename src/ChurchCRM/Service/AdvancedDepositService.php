@@ -146,7 +146,7 @@ class AdvancedDepositService
             foreach ($subgroups as $subRecords) {
                 array_push($groupRecords, ...$subRecords);
                 $subgroupViews[] = [
-                    'rows' => $detail === 'detail' ? array_map(fn (array $r): array => self::row($r), $subRecords) : [],
+                    'rows' => $detail === 'detail' ? array_map(self::row(...), $subRecords) : [],
                     'total' => self::total(self::label($inner, $subRecords[0]), $subRecords),
                 ];
             }
