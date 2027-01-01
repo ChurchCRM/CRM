@@ -21,6 +21,7 @@ use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\VolunteerMinistryQuery;
 use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
+use ChurchCRM\Service\DashboardService;
 use ChurchCRM\Service\EventService;
 use ChurchCRM\Service\LocationService;
 use ChurchCRM\Volunteer\Service\VolunteerAuthorizationService;
@@ -231,6 +232,11 @@ function getEvent(Request $request, Response $response, $args): Response
     if ($ministryId !== null) {
         $ministry = VolunteerMinistryQuery::create()->findPk($ministryId);
         $data['MinistryName'] = $ministry?->getName();
+    }
+
+    if (AuthenticationManager::getCurrentUser()->isFinanceEnabled()) {
+        $offeringRaw = EventQuery::create()->filterById($eventId)->select('OfferingAmount')->findOne();
+        $data['OfferingAmount'] = $offeringRaw === null ? null : number_format((float) $offeringRaw, 2, '.', '');
     }
 
     $counts = [];
@@ -836,8 +842,15 @@ function newEvent(Request $request, Response $response, array $args): Response
     }
 
     $eventService = new EventService();
+    $hasOfferingAmount = array_key_exists('OfferingAmount', $input);
+    if ($hasOfferingAmount && !AuthenticationManager::getCurrentUser()->isFinanceEnabled()) {
+        return SlimUtils::renderErrorJSON($response, gettext('Finance permission required to record offering amounts'), [], 403);
+    }
     try {
         $place = $eventService->placeFields($input);
+        $offeringAmount = $hasOfferingAmount
+            ? EventService::normalizeOfferingAmount($input['OfferingAmount'])
+            : null;
     } catch (\InvalidArgumentException $e) {
         return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400);
     }
@@ -851,6 +864,7 @@ function newEvent(Request $request, Response $response, array $args): Response
         'end' => str_replace('T', ' ', $input['End']),
         'inactive' => array_key_exists('InActive', $input) ? (int) $input['InActive'] : null,
         'ministryId' => $ministryId,
+        'offeringAmount' => $offeringAmount,
         'place' => $place,
         'calendars' => $calendars,
     ]);
@@ -1040,8 +1054,16 @@ function updateEvent(Request $request, Response $response, array $args): Respons
         }
     }
     $eventService = new EventService();
+    $hasOfferingAmount = array_key_exists('OfferingAmount', $input);
+    if ($hasOfferingAmount && !AuthenticationManager::getCurrentUser()->isFinanceEnabled()) {
+        return SlimUtils::renderErrorJSON($response, gettext('Finance permission required to record offering amounts'), [], 403);
+    }
+    $offeringAmount = null;
     try {
         $place = $eventService->placeFields($input, $Event);
+        if ($hasOfferingAmount) {
+            $offeringAmount = EventService::normalizeOfferingAmount($input['OfferingAmount']);
+        }
     } catch (\InvalidArgumentException $e) {
         return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400);
     }
@@ -1098,6 +1120,12 @@ function updateEvent(Request $request, Response $response, array $args): Respons
     }
 
     $Event->save();
+
+    if ($hasOfferingAmount) {
+        EventQuery::create()
+            ->filterById($Event->getId())
+            ->update(['OfferingAmount' => $offeringAmount]);
+    }
 
     applyEventExtendedFields($Event, $input);
 
@@ -1603,11 +1631,12 @@ function getEventRoster(Request $request, Response $response, array $args): Resp
     $event = $request->getAttribute('event');
     $groups = $event->getGroups();
 
+    $emptyDemographics = ['men' => 0, 'women' => 0, 'boys' => 0, 'girls' => 0, 'unassigned' => 0];
     if ($groups->count() === 0) {
         return SlimUtils::renderJSON($response, [
             'event' => ['id' => $event->getId(), 'title' => $event->getTitle()],
             'groups' => [],
-            'stats' => ['total' => 0, 'checkedIn' => 0, 'checkedOut' => 0],
+            'stats' => ['total' => 0, 'checkedIn' => 0, 'checkedOut' => 0, 'demographics' => $emptyDemographics],
             'members' => [],
         ]);
     }
@@ -1641,13 +1670,17 @@ function getEventRoster(Request $request, Response $response, array $args): Resp
     $membersArray = [];
     $checkedInCount = 0;
     $checkedOutCount = 0;
+    $demographics = $emptyDemographics;
+    $childRoleIds = array_map(intval(...), array_filter(explode(',', SystemConfig::getValue('sDirRoleChild')), static fn (string $v): bool => trim($v) !== ''));
     Person::loadPhotoGuids($members);
 
     foreach ($members as $person) {
         $photo = $person->getPhoto();
         $status = $person->getVirtualColumn('AttendStatus');
+        $bucket = DashboardService::demographicBucket((int) $person->getGender(), (int) $person->getFmrId(), $childRoleIds);
         if ($status === 'checked_in') {
             $checkedInCount++;
+            $demographics[$bucket]++;
         } elseif ($status === 'checked_out') {
             $checkedOutCount++;
         }
@@ -1658,6 +1691,7 @@ function getEventRoster(Request $request, Response $response, array $args): Resp
             'lastName' => $person->getLastName(),
             'role' => $person->getVirtualColumn('RoleName'),
             'gender' => $person->getGender(),
+            'demographicBucket' => $bucket,
             'hasPhoto' => $photo->hasUploadedPhoto(),
             'status' => $status,
             'checkinTime' => $person->getVirtualColumn('CheckinDate'),
@@ -1676,6 +1710,7 @@ function getEventRoster(Request $request, Response $response, array $args): Resp
             'total' => count($membersArray),
             'checkedIn' => $checkedInCount,
             'checkedOut' => $checkedOutCount,
+            'demographics' => $demographics,
         ],
         'members' => $membersArray,
     ]);

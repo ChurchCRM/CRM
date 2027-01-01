@@ -5,7 +5,7 @@ verification required by [#11769](https://github.com/ChurchCRM/CRM/issues/11769)
 They are not published catalog entries or working deploy buttons.
 
 All candidates use `churchcrm/crm:latest-php8-apache`, port **8080**, and
-`mariadb:11.4.5`, matching the production stack's database version. The database
+`mariadb:11.4`, matching the production stack's database version. The database
 has no public port. Each service needs its own persistent disk.
 
 ## Image prerequisite

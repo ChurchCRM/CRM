@@ -184,6 +184,8 @@ Run: `npx cypress run --config-file cypress/configs/docker.config.ts --spec "<pa
 
 Write the annotation path the way the Slim app registers it (`/events` under `src/api/routes/`, `/api/user/{userId}/` under `src/admin/routes/api/`). The generator rewrites it to the site path and the spec server is the install root, `{scheme}://{host}{basePath}`. `docs.churchcrm.io` serves the spec from the tag in `crm-release.json`.
 
+Swagger-php drops an operation whose DocBlock does not parse and still exits 0, so a broken annotation shows only as a `[Syntax Error]` warning. After regenerating, the run must print zero `Syntax Error` lines and the operation count must match the routes. Check these annotation rules: every `description="..."` string closes on its line, annotation arguments are comma-separated with no trailing comma before `)`. Regenerate with the argument order in `scripts/release/release-preflight.js` (`OPENAPI`): the info file comes before the scanned directories, and the money-in-out file is listed with the scan roots.
+
 Named functions take the DocBlock immediately above the `function`:
 
 ```php
