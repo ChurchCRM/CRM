@@ -20,7 +20,7 @@ services:
     name: churchcrm-db
     runtime: image
     image:
-      url: docker.io/library/mariadb:11.4.5
+      url: docker.io/library/mariadb:11.4
     plan: starter
     region: oregon
     numInstances: 1

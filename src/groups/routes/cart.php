@@ -6,6 +6,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
+use ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\view\PageHeader;
 use ChurchCRM\Volunteer\Service\VolunteerClassLinkService;
@@ -82,7 +83,7 @@ $app->post('/cart/add', function (Request $request, Response $response) {
         $group = GroupQuery::create()->findPk($iGroupID);
         if ($group !== null) {
             if (!AuthenticationManager::getCurrentUser()->canManageGroup($group)) {
-                return \ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
+                return ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
             }
             $iGroupRole = isset($body['GroupRole']) ? (int) $body['GroupRole'] : 0;
             $iCount     = Cart::countPeople();

@@ -636,6 +636,8 @@
         <column name="secondary_contact_person_id" phpName="SecondaryContactPersonId" type="INTEGER" sqlType="mediumint(9) unsigned"/>
         <column name="event_ministry_id" phpName="MinistryId" type="INTEGER" required="false"
                 description="Volunteer v2 (#9713, D9): optional owning volunteer ministry (volunteer_ministry_vmin.vmin_ID). NULL = no ministry owner; the event behaves exactly as before."/>
+        <column name="event_offering_amount" phpName="OfferingAmount" lazyLoad="true" type="DECIMAL" size="10" scale="2" required="false"
+                description="Optional offering amount collected at the event (#261). NULL = no offering recorded."/>
         <column name="event_url" phpName="URL" type="LONGVARCHAR"/>
 
         <foreign-key foreignTable="event_types" name="EventType" refPhpName="EventType" onDelete="restrict">

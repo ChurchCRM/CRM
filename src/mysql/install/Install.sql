@@ -136,6 +136,7 @@ CREATE TABLE `events_event` (
   -- further down, after volunteer_ministry_vmin is created — this table is declared long
   -- before it and MySQL will not accept a forward reference.
   `event_ministry_id` int(11) DEFAULT NULL,
+  `event_offering_amount` decimal(10,2) DEFAULT NULL,
   `event_url` text,
   PRIMARY KEY  (`event_id`),
   KEY `event_ministry_idx` (`event_ministry_id`),

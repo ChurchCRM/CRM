@@ -14,7 +14,13 @@ use ChurchCRM\Utils\InputUtils;
     <div class="d-flex flex-wrap align-items-center gap-3 w-100">
         <div class="flex-fill">
             <h4 class="alert-title mb-1"><?= gettext('Suggested address correction') ?></h4>
-            <div class="text-secondary small mb-1"><?= InputUtils::escapeHTML(sprintf(gettext('Matched by %s'), $addressSuggestion['provider'])) ?></div>
+            <div class="text-secondary small mb-1">
+                <?= InputUtils::escapeHTML(sprintf(gettext('Matched by %s'), $addressSuggestion['provider'])) ?>
+                <?php if (strcasecmp((string) $addressSuggestion['provider'], 'LocationIQ') === 0): ?>
+                    · <a href="https://locationiq.com" target="_blank" rel="noopener noreferrer"><?= InputUtils::escapeHTML(gettext('Search by LocationIQ.com')) ?></a>
+                    (<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>)
+                <?php endif; ?>
+            </div>
             <?php require __DIR__ . '/address-suggestion-changes.php'; ?>
         </div>
         <div class="btn-list">
