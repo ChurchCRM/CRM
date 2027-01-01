@@ -143,7 +143,7 @@ include SystemURLs::getDocumentRoot() . '/Include/partials/dashboard-switch.php'
                         <i class="fa-solid fa-users me-1 text-blue"></i><?= gettext('1. Sunday School Class') ?>
                     </div>
                     <div class="small text-body-secondary">
-                        <?= gettext("A class is a Group with type \"Sunday School\". It holds the students and teachers (members with roles).") ?>
+                        <?= gettext('A class is a Group with type "Sunday School". It holds the students and teachers (members with roles).') ?>
                     </div>
                 </div>
                 <div class="col-md-3">
@@ -159,7 +159,7 @@ include SystemURLs::getDocumentRoot() . '/Include/partials/dashboard-switch.php'
                         <i class="fa-solid fa-calendar me-1 text-green"></i><?= gettext('3. Event') ?>
                     </div>
                     <div class="small text-body-secondary">
-                        <?= gettext("A specific occurrence (e.g. \"Preschool — Apr 12\"). Inherits defaults from the type and is linked to the class group via the audience. This is what volunteers take attendance against.") ?>
+                        <?= gettext('A specific occurrence (e.g. "Preschool — Apr 12"). Inherits defaults from the type and is linked to the class group via the audience. This is what volunteers take attendance against.') ?>
                     </div>
                 </div>
                 <div class="col-md-3">
@@ -167,7 +167,7 @@ include SystemURLs::getDocumentRoot() . '/Include/partials/dashboard-switch.php'
                         <i class="fa-solid fa-tablet me-1 text-purple"></i><?= gettext('4. Kiosk') ?>
                     </div>
                     <div class="small text-body-secondary">
-                        <?= gettext('A tablet assigned to one event. The kiosk pulls the event\'s linked group roster and shows tap-to-check-in. Without a linked group the kiosk has no roster to display.') ?>
+                        <?= gettext("A tablet assigned to one event. The kiosk pulls the event's linked group roster and shows tap-to-check-in. Without a linked group the kiosk has no roster to display.") ?>
                     </div>
                 </div>
             </div>
@@ -193,16 +193,18 @@ include SystemURLs::getDocumentRoot() . '/Include/partials/dashboard-switch.php'
                     <i class="fa-solid fa-plus me-1"></i><?= gettext('Add New Class') ?>
                 </button>
             <?php } ?>
+            <?php if ($canManageAllGroups) { ?>
             <a href="<?= $sRootPath ?>/groups/reports/photo-book" target="_blank" rel="noopener" class="btn btn-outline-primary">
                 <i class="fa-solid fa-book me-1"></i><?= gettext('Photo Book') ?>
             </a>
+            <?php } ?>
             <a href="<?= $sRootPath ?>/groups/sundayschool/reports/class-list" target="_blank" rel="noopener" class="btn btn-outline-primary">
                 <i class="fa-solid fa-list me-1"></i><?= gettext('Class List') ?>
             </a>
             <a href="<?= $sRootPath ?>/groups/sundayschool/reports" class="btn btn-outline-primary">
                 <i class="fa-solid fa-clipboard-check me-1"></i><?= gettext('Attendance Sheet') ?>
             </a>
-            <?php if ($canManageGroups) { ?>
+            <?php if ($canManageAllGroups) { ?>
             <a href="<?= $sRootPath ?>/groups/reports" class="btn btn-outline-primary">
                 <i class="fa-solid fa-address-book me-1"></i><?= gettext('Group Directory') ?>
             </a>
@@ -210,9 +212,11 @@ include SystemURLs::getDocumentRoot() . '/Include/partials/dashboard-switch.php'
             <a href="<?= $sRootPath ?>/api/groups/sundayschool/export/classlist" class="btn btn-outline-info">
                 <i class="fa-solid fa-file-csv me-1"></i><?= gettext('Class List Export') ?>
             </a>
+            <?php if ($canManageAllGroups) { ?>
             <a href="<?= $sRootPath ?>/api/groups/sundayschool/export/email" class="btn btn-outline-info">
                 <i class="fa-solid fa-table me-1"></i><?= gettext('Email Export') ?>
             </a>
+            <?php } ?>
         </div>
     </div>
 </div>

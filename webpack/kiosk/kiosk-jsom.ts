@@ -1035,15 +1035,22 @@ function renderFamilyMemberOptions(members: FamilyMember[], childPersonId: numbe
   const $container = $("<div>", { class: "checkin-by-members" });
 
   for (const member of members) {
+    const isGuardian = member.isGuardian === true;
     const $btn = $("<button>", {
       type: "button",
-      class: "checkin-by-member-btn checkinByMemberBtn",
+      class: isGuardian
+        ? "checkin-by-member-btn checkinByMemberBtn border-success"
+        : "checkin-by-member-btn checkinByMemberBtn",
       "data-memberid": member.Id,
+      "data-guardian": isGuardian ? "true" : "false",
     });
 
     $btn.append(buildGuardianAvatar(member, "checkin-by-photo", 144, getFamilyPhotoUrl(childPersonId, member.Id)));
 
     $btn.append($("<span>", { class: "checkin-by-name", text: `${member.FirstName} ${member.LastName}` }));
+    if (isGuardian) {
+      $btn.append($("<span>", { class: "badge bg-green-lt text-green mt-1", text: i18next.t("Guardian") }));
+    }
     $container.append($btn);
   }
 

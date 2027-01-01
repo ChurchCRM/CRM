@@ -148,14 +148,18 @@ describe("People Settings hub", () => {
             cy.visit("/admin/people");
             cy.get("#peopleMap .settings-panel-fields", { timeout: 10000 }).should("not.be.disabled");
 
-            cy.get("#peopleMap select[name='sGeocoderProviders'] option").should("have.length", 3);
+            cy.get("#peopleMap select[name='sGeocoderProviders'] option").should("have.length", 4);
             cy.get("#peopleMap select[name='sGeocoderProviders']").should("have.value", "Nominatim");
-            cy.get("#peopleMap select[name='sGeocoderProviders']").select("US Census, Nominatim");
+            cy.get("#peopleMap select[name='sGeocoderProviders']").select("US Census");
 
             cy.wait("@saveProviders").then((interception) => {
                 expect(interception.response.statusCode).to.eq(200);
-                expect(interception.request.body.value).to.eq("US Census, Nominatim");
+                expect(interception.request.body.value).to.eq("US Census");
             });
+            cy.reload();
+            cy.get("#peopleMap .settings-panel-fields", { timeout: 10000 }).should("not.be.disabled");
+            cy.get("#peopleMap select[name='sGeocoderProviders']").should("have.value", "US Census");
+            cy.getSystemConfig("sGeocoderProviders").should("eq", "US Census");
         });
 
         it("offers Postcodes.io to a United Kingdom church", () => {

@@ -29,7 +29,6 @@ use ChurchCRM\Utils\CustomFieldUtils;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\EmailAddress;
 use ChurchCRM\Utils\GeoUtils;
-use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\MiscUtils;
 use DateTime;
 use InvalidArgumentException;
@@ -1039,8 +1038,6 @@ class Person extends BasePerson implements PhotoInterface
           ->find();
     }
 
-    //  return array of person properties
-    // created for the person-list.php datatable
     /**
      * @return string[]
      */
@@ -1048,8 +1045,8 @@ class Person extends BasePerson implements PhotoInterface
     {
         $personProperties = PropertyQuery::create()
           ->filterByProClass('p')
-          ->leftJoinRecordProperty()
-          ->where('r2p_record_ID=' . $this->getId())
+          ->filterByProActive(true)
+          ->useRecordPropertyQuery()->filterByRecordId($this->getId())->endUse()
           ->find();
 
         $PropertiesList = [];
@@ -1233,6 +1230,7 @@ class Person extends BasePerson implements PhotoInterface
     public function toArray(string $keyType = TableMap::TYPE_PHPNAME, bool $includeLazyLoadColumns = true, array $alreadyDumpedObjects = [], bool $includeForeignObjects = false): array
     {
         $array = $this->exportWithoutGuid($keyType, $includeLazyLoadColumns, $alreadyDumpedObjects, $includeForeignObjects);
+        unset($array[PersonTableMap::translateFieldName('IsGuardian', TableMap::TYPE_PHPNAME, $keyType)]);
         $array['Address'] = $this->getAddress();
         $array['FullName'] = $this->getFullName();
         $array['HasPhoto'] = $this->getPhoto()->hasUploadedPhoto();

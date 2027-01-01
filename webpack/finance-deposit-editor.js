@@ -57,10 +57,18 @@ import { escapeHtml } from "./utils/escape-html";
       {
         title: i18next.t("Family"),
         data: "FamilyString",
-        render: (data) =>
-          data?.trim()
+        render: (data, type, row) => {
+          if (type !== "display") {
+            return data?.trim() ? data : i18next.t("Anonymous");
+          }
+          const giver = data?.trim()
             ? window.CRM.escapeHtml(data)
-            : `<em class="text-body-secondary">${window.CRM.escapeHtml(i18next.t("Anonymous"))}</em>`,
+            : `<em class="text-body-secondary">${window.CRM.escapeHtml(i18next.t("Anonymous"))}</em>`;
+          const problem = row.PaymentFlagged
+            ? ` <span class="badge bg-warning-lt text-warning ms-1" data-cy="payment-problem-badge" title="${window.CRM.escapeAttribute(i18next.t("Flagged as a problem."))}">${window.CRM.escapeHtml(i18next.t("Problem"))}</span>`
+            : "";
+          return giver + problem;
+        },
       },
       {
         title: i18next.t("Check Number / Transfer Reference"),
@@ -126,7 +134,8 @@ import { escapeHtml } from "./utils/escape-html";
     const settings = {
       ajax: {
         url: `${window.CRM.root}/api/deposits/${config.depositId}/payments`,
-        dataSrc: "",
+        // Gifts in kind are not money in the deposit: the page lists them in their own card.
+        dataSrc: (rows) => rows.filter((row) => row.Method !== "NONCASH"),
         error: () => window.CRM.notify(i18next.t("Error loading payments"), { type: "danger", delay: 6000 }),
       },
       columns: buildColumns(),

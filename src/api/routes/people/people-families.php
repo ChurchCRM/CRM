@@ -289,9 +289,28 @@ $app->group('/families', function (RouteCollectorProxy $group): void {
             $familyId    = isset($queryParams['familyId']) && $queryParams['familyId'] !== ''
                 ? (int) $queryParams['familyId']
                 : null;
+    $rawGroups = $queryParams['groupIds'] ?? null;
+    $groupIds = null;
+    if ($rawGroups !== null && $rawGroups !== '' && $rawGroups !== []) {
+        $tokens = is_string($rawGroups) ? explode(',', $rawGroups) : (array) $rawGroups;
+        $parsedGroupIds = [];
+        foreach ($tokens as $token) {
+            $trimmed = is_scalar($token) ? trim((string) $token) : '';
+            if ($trimmed === '' || !ctype_digit($trimmed) || (int) $trimmed <= 0) {
+                $response->getBody()->write(json_encode(['error' => 'Invalid groupIds parameter.']));
+                return $response->withHeader('Content-Type', 'application/json')->withStatus(400);
+            }
+            $parsedGroupIds[] = (int) $trimmed;
+        }
+        $groupIds = array_values(array_unique($parsedGroupIds));
+    }
+    $cartIds = !empty($queryParams['cart'])
+        ? array_values(array_map('intval', array_filter(explode(',', Cart::getCartIdString()))))
+        : null;
+
 
             $service = new ConfirmReportService();
-            $preview = $service->getEmailPreview($familyId);
+            $preview = $service->getEmailPreview($familyId, $groupIds, $cartIds);
 
             return SlimUtils::renderJSON($response, $preview);
         } catch (\Throwable $e) {

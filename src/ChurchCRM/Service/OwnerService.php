@@ -11,6 +11,7 @@ use ChurchCRM\dto\ChurchMetaData;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Emails\users\OwnerChangedEmail;
 use ChurchCRM\Emails\users\OwnerSecurityEmail;
+use ChurchCRM\Emails\users\OwnerStatusEmail;
 use ChurchCRM\model\ChurchCRM\Map\UserConfigTableMap;
 use ChurchCRM\model\ChurchCRM\Map\UserTableMap;
 use ChurchCRM\model\ChurchCRM\RoleAudit;
@@ -18,6 +19,7 @@ use ChurchCRM\model\ChurchCRM\RoleQuery;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\model\ChurchCRM\UserRole;
+use ChurchCRM\model\ChurchCRM\UserRoleQuery;
 use ChurchCRM\Utils\LoggerUtils;
 use DateTimeImmutable;
 use Propel\Runtime\Connection\ConnectionInterface;
@@ -99,6 +101,27 @@ final class OwnerService
     }
 
     /**
+     * Tells the administrators, the Owner and the church's own address that the actor marked the Owner
+     * inactive or deceased, which lets any administrator choose a new Owner without a password.
+     */
+    public function notifyStatusChange(int $personId, User $actor, bool $deceased): void
+    {
+        $owner = $this->current();
+        if ($owner === null || (int) $owner->getId() !== $personId || !SystemConfig::isEmailEnabled()) {
+            return;
+        }
+        foreach ($this->recipients([$owner, ...$this->candidates()]) as [$address, $name, $recipientId]) {
+            try {
+                (new OwnerStatusEmail($address, $name, $owner->getFullName(), $actor->getFullName(), $deceased))
+                    ->setLogContext($recipientId, sentByUserId: (int) $actor->getId())
+                    ->send();
+            } catch (Throwable $e) {
+                LoggerUtils::getAppLogger()->warning('Owner status notification failed', ['exception' => $e]);
+            }
+        }
+    }
+
+    /**
      * Handing over a login that is in use needs its Owner's password; filling a vacancy does not.
      *
      * @throws RuntimeException when the password is wrong, the actor may not choose this person, or the actor would not stay an administrator
@@ -129,8 +152,8 @@ final class OwnerService
             // A bulk update: usr_IsOwner loads lazily, so a setter given false sees no change to save.
             UserQuery::create()->filterByIsOwner(true)->update(['IsOwner' => false], $con);
             $this->mark($target, $actor, $previous, $con);
-            if ((int) $previous?->getId() === (int) $actor->getId()) {
-                $this->stepDown($actor, (int) $administrator->getId(), $con);
+            if ($previous !== null) {
+                $this->stepDown($previous, $actor, (int) $administrator->getId(), $con);
             }
 
             return $target;
@@ -194,22 +217,22 @@ final class OwnerService
     }
 
     /**
-     * Permission switches from before roles would count again once the actor is not the Owner, so they are turned off.
-     * Owning needs no role, so an Owner who hands over may hold none. They stay an administrator.
+     * Permission switches from before roles would count again once the previous Owner is not the Owner, so they are turned off.
+     * Owning needs no role, so the previous Owner may hold none. They stay an administrator, whoever chose their successor.
      */
-    private function stepDown(User $actor, int $administratorRoleId, ConnectionInterface $con): void
+    private function stepDown(User $previous, User $actor, int $administratorRoleId, ConnectionInterface $con): void
     {
         UserTableMap::clearInstancePool();
         UserConfigTableMap::clearInstancePool();
-        $actor = UserQuery::create()->findPk($actor->getId(), $con);
-        $switches = (new AuthorizationService())->legacySwitchRoleKeys($actor);
+        $previous = UserQuery::create()->findPk($previous->getId(), $con);
+        $switches = (new AuthorizationService())->legacySwitchRoleKeys($previous);
         if ($switches !== []) {
             $users = new UserService();
-            $users->updateUserWithConfig((int) $actor->getId(), $users->legacyPermsKeeping([]), $actor->getUserName(), [], [], []);
+            $users->updateUserWithConfig((int) $previous->getId(), $users->legacyPermsKeeping([]), $previous->getUserName(), [], [], []);
             foreach ($switches as $key) {
                 (new RoleAudit())
                     ->setActorUserId($actor->getId())
-                    ->setSubjectUserId($actor->getId())
+                    ->setSubjectUserId($previous->getId())
                     ->setAction('legacy.revoked')
                     ->setDetail(json_encode(['role' => $key], JSON_THROW_ON_ERROR))
                     ->setTime(new DateTimeImmutable())
@@ -218,22 +241,26 @@ final class OwnerService
             UserTableMap::clearInstancePool();
             UserConfigTableMap::clearInstancePool();
         }
-        if (UserQuery::create()->findPk($actor->getId(), $con)->isAdmin()) {
+        if (UserQuery::create()->findPk($previous->getId(), $con)->isAdmin()) {
             return;
         }
-        if (in_array('administrator', DisabledRoles::keys(), true)) {
+        // A previous Owner who is not choosing cannot sign in, so a disabled role takes nothing from them now.
+        if ((int) $previous->getId() === (int) $actor->getId() && in_array('administrator', DisabledRoles::keys(), true)) {
             throw new RuntimeException(gettext('The Church Administrator role is disabled, and you need it to stay an administrator. Enable the role, then choose the new Owner.'));
+        }
+        if (UserRoleQuery::create()->filterByUserId($previous->getId())->filterByRoleId($administratorRoleId)->exists($con)) {
+            return;
         }
         $now = new DateTimeImmutable();
         (new UserRole())
-            ->setUserId($actor->getId())
+            ->setUserId($previous->getId())
             ->setRoleId($administratorRoleId)
             ->setAssignedByUserId($actor->getId())
             ->setAssignedAt($now)
             ->save($con);
         (new RoleAudit())
             ->setActorUserId($actor->getId())
-            ->setSubjectUserId($actor->getId())
+            ->setSubjectUserId($previous->getId())
             ->setAction('role.assigned')
             ->setDetail(json_encode(['role' => 'administrator'], JSON_THROW_ON_ERROR))
             ->setTime($now)
@@ -261,18 +288,7 @@ final class OwnerService
         if (!SystemConfig::isEmailEnabled()) {
             return;
         }
-        $recipients = [];
-        foreach ([$owner, $previous, ...$this->candidates()] as $admin) {
-            $address = trim((string) $admin?->getEmail());
-            if ($address !== '') {
-                $recipients[mb_strtolower($address)] ??= [$address, $admin->getPerson()->getFirstName(), (int) $admin->getId()];
-            }
-        }
-        $churchEmail = trim(ChurchMetaData::getChurchEmail());
-        if ($churchEmail !== '') {
-            $recipients[mb_strtolower($churchEmail)] ??= [$churchEmail, ChurchMetaData::getChurchName(), null];
-        }
-        foreach ($recipients as [$address, $name, $personId]) {
+        foreach ($this->recipients([$owner, $previous, ...$this->candidates()]) as [$address, $name, $personId]) {
             try {
                 (new OwnerChangedEmail($address, $name, $owner->getFullName(), $actor->getFullName()))
                     ->setLogContext($personId, sentByUserId: (int) $actor->getId())
@@ -281,5 +297,29 @@ final class OwnerService
                 LoggerUtils::getAppLogger()->warning('Owner change notification failed', ['exception' => $e]);
             }
         }
+    }
+
+    /**
+     * One entry per address, the church's own address last, which someone other than the administrators may read.
+     *
+     * @param list<?User> $users
+     *
+     * @return list<array{0: string, 1: string, 2: ?int}>
+     */
+    private function recipients(array $users): array
+    {
+        $recipients = [];
+        foreach ($users as $user) {
+            $address = trim((string) $user?->getEmail());
+            if ($address !== '') {
+                $recipients[mb_strtolower($address)] ??= [$address, $user->getPerson()->getFirstName(), (int) $user->getId()];
+            }
+        }
+        $churchEmail = trim(ChurchMetaData::getChurchEmail());
+        if ($churchEmail !== '') {
+            $recipients[mb_strtolower($churchEmail)] ??= [$churchEmail, ChurchMetaData::getChurchName(), null];
+        }
+
+        return array_values($recipients);
     }
 }

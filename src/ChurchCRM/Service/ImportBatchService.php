@@ -27,9 +27,7 @@ use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserQuery;
-use ChurchCRM\model\ChurchCRM\VolunteerSchedule;
 use ChurchCRM\model\ChurchCRM\VolunteerScheduleQuery;
-use ChurchCRM\model\ChurchCRM\VolunteerTeam;
 use ChurchCRM\model\ChurchCRM\VolunteerTeamQuery;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
@@ -771,14 +769,14 @@ final class ImportBatchService
         // Sent or failed email history cascades when a person or family is
         // deleted, but queued/sending composer emails are live work and block removal.
         if ($familyIds !== []) {
-            $add('person', gettext('people in these families'), true, static fn () => self::outsideBatch(PersonQuery::create()->filterByFamId($familyIds), $id));
-            $add('gift', gettext('pledges for these families'), true, static fn () => self::outsideBatch($gifts('Pledge')->filterByFamId($familyIds), $id));
-            $add('gift', gettext('payments for these families'), true, static fn () => self::outsideBatch($gifts('Payment')->filterByFamId($familyIds), $id));
+            $add('person', gettext('people in these families'), true, static fn (): ModelCriteria => self::outsideBatch(PersonQuery::create()->filterByFamId($familyIds), $id));
+            $add('gift', gettext('pledges for these families'), true, static fn (): ModelCriteria => self::outsideBatch($gifts('Pledge')->filterByFamId($familyIds), $id));
+            $add('gift', gettext('payments for these families'), true, static fn (): ModelCriteria => self::outsideBatch($gifts('Payment')->filterByFamId($familyIds), $id));
             $add('email', gettext('queued emails for these families'), false, static fn () => EmailLogQuery::create()->filterByFamId($familyIds)->filterByStatus(['queued', 'sending']));
         }
 
         if ($personIds !== []) {
-            $add('membership', gettext('group memberships for these people'), true, static fn () => self::outsideBatch(Person2group2roleP2g2rQuery::create()->filterByPersonId($personIds), $id));
+            $add('membership', gettext('group memberships for these people'), true, static fn (): ModelCriteria => self::outsideBatch(Person2group2roleP2g2rQuery::create()->filterByPersonId($personIds), $id));
             $add(
                 'event',
                 gettext('events that list these people as a contact'),
@@ -789,7 +787,7 @@ final class ImportBatchService
         }
 
         if ($groupIds !== []) {
-            $add('membership', gettext('group memberships in these groups'), true, static fn () => self::outsideBatch(Person2group2roleP2g2rQuery::create()->filterByGroupId($groupIds), $id));
+            $add('membership', gettext('group memberships in these groups'), true, static fn (): ModelCriteria => self::outsideBatch(Person2group2roleP2g2rQuery::create()->filterByGroupId($groupIds), $id));
             $add('audience', gettext('event audiences for these groups'), false, static fn () => EventAudienceQuery::create()->filterByGroupId($groupIds));
             $add('eventType', gettext('event types linked to these groups'), false, static fn () => EventTypeQuery::create()->filterByGroupId($groupIds));
             $add('ministry', gettext('volunteer schedules for these groups'), false, static fn () => VolunteerScheduleQuery::create()->filterByGroupId($groupIds));
@@ -797,12 +795,12 @@ final class ImportBatchService
         }
 
         if ($roleListIds !== []) {
-            $add('group', gettext('groups that use these roles'), true, static fn () => self::outsideBatch(GroupQuery::create()->filterByRoleListId($roleListIds), $id));
+            $add('group', gettext('groups that use these roles'), true, static fn (): ModelCriteria => self::outsideBatch(GroupQuery::create()->filterByRoleListId($roleListIds), $id));
         }
 
         if ($fundIds !== []) {
-            $add('gift', gettext('pledges in these funds'), true, static fn () => self::outsideBatch($gifts('Pledge')->filterByFundId($fundIds), $id));
-            $add('gift', gettext('payments in these funds'), true, static fn () => self::outsideBatch($gifts('Payment')->filterByFundId($fundIds), $id));
+            $add('gift', gettext('pledges in these funds'), true, static fn (): ModelCriteria => self::outsideBatch($gifts('Pledge')->filterByFundId($fundIds), $id));
+            $add('gift', gettext('payments in these funds'), true, static fn (): ModelCriteria => self::outsideBatch($gifts('Payment')->filterByFundId($fundIds), $id));
             $add('fundraiser', gettext('fundraisers that use these funds (%s)'), false, static fn () => FundRaiserQuery::create()->filterByFundId($fundIds));
         }
 
@@ -830,7 +828,10 @@ final class ImportBatchService
             return $found;
         };
 
-        $people = $families = $groups = $events = [];
+        $people = [];
+        $families = [];
+        $groups = [];
+        $events = [];
         if ($type === 'membership' || $type === 'email') {
             $people = $byId(PersonQuery::create(), array_map(
                 static fn ($row) => $type === 'email' ? $row->getPerId() : $row->getPersonId(),
@@ -902,9 +903,19 @@ final class ImportBatchService
                 case 'email':
                     $owner = $people[(int) $row->getPerId()] ?? null;
                     $family = $families[(int) $row->getFamId()] ?? null;
+                    // The status, queued time and log id tell apart two messages with the same subject.
                     $item = [
-                        implode(' · ', array_filter([$owner?->getFullName() ?? $family?->getName(), $row->getSubject()])),
-                        $owner?->getViewURI() ?? $family?->getViewURI(),
+                        implode(' · ', array_filter([
+                            $owner?->getFullName() ?? $family?->getName(),
+                            $row->getSubject(),
+                            EmailLogService::statusLabel((string) $row->getStatus()),
+                            DateTimeUtils::formatDate($row->getDateSent(), true),
+                            '#' . $row->getId(),
+                        ])),
+                        // Only someone who may read the email log is sent to the matching entry.
+                        $user->canReadCommunicationLog()
+                            ? $root . '/admin/email/log?id=' . (int) $row->getId()
+                            : ($owner?->getViewURI() ?? $family?->getViewURI()),
                     ];
                     break;
                 default:

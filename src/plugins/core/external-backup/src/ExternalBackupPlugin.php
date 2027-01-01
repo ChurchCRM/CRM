@@ -9,6 +9,7 @@ use ChurchCRM\Plugin\AbstractPlugin;
 use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
 use ChurchCRM\Utils\LoggerUtils;
+use ChurchCRM\Utils\PhpCurl;
 
 /**
  * External Backup Plugin.
@@ -90,11 +91,7 @@ class ExternalBackupPlugin extends AbstractPlugin
         }
 
         // Validate endpoint is a proper URL
-        if (!$this->isValidEndpointUrl($endpoint)) {
-            return false;
-        }
-
-        return true;
+        return $this->isValidEndpointUrl($endpoint);
     }
 
     /**
@@ -109,11 +106,7 @@ class ExternalBackupPlugin extends AbstractPlugin
 
         // Must use https (or http for local dev)
         $scheme = parse_url($endpoint, PHP_URL_SCHEME);
-        if (!in_array($scheme, ['https', 'http'], true)) {
-            return false;
-        }
-
-        return true;
+        return in_array($scheme, ['https', 'http'], true);
     }
 
     /**
@@ -219,6 +212,60 @@ class ExternalBackupPlugin extends AbstractPlugin
     }
 
     /**
+     * Automatic backups that are turned on and have missed their interval.
+     * An empty lastBackup means none has succeeded yet.
+     *
+     * @return array{lastBackup: string}|null
+     */
+    public function overdueAutomaticBackup(): ?array
+    {
+        if (!$this->isEnabled()) {
+            return null;
+        }
+
+        $interval = $this->getAutoInterval();
+        if ($interval <= 0) {
+            return null;
+        }
+
+        $last = $this->getLastBackupTimestamp();
+        if ($last !== '' && !$this->isTimerThresholdExceeded($last, $interval)) {
+            return null;
+        }
+
+        return ['lastBackup' => $last];
+    }
+
+    /**
+     * Refuse a new or changed automatic interval when cURL is missing.
+     * The same interval, and turning the interval off, can still be saved.
+     */
+    public static function rejectSettingValue(string $key, string $value): ?string
+    {
+        if ($key !== 'autoInterval' || PhpCurl::available()) {
+            return null;
+        }
+        if ((int) $value <= 0) {
+            return null;
+        }
+
+        $current = 0;
+        try {
+            if (SystemConfig::isInitialized()) {
+                $current = (int) SystemConfig::getValue('plugin.external-backup.autoInterval');
+            }
+        } catch (\Throwable) {
+            $current = 0;
+        }
+
+        if ((int) $value === $current) {
+            return null;
+        }
+
+        return PhpCurl::requiredMessage();
+    }
+
+    /**
      * Check if the timer threshold has been exceeded.
      */
     private function isTimerThresholdExceeded(string $lastTimestamp, int $thresholdHours): bool
@@ -250,6 +297,12 @@ class ExternalBackupPlugin extends AbstractPlugin
         }
 
         $logger = LoggerUtils::getAppLogger();
+        if (!PhpCurl::available()) {
+            $logger->warning('External backup skipped because the cURL PHP extension is not enabled', ['telemetry' => false]);
+
+            return false;
+        }
+
         $logger->info('External Backup Plugin: Starting automatic backup. Last backup: ' . $this->getLastBackupTimestamp());
 
         try {
@@ -288,6 +341,10 @@ class ExternalBackupPlugin extends AbstractPlugin
      */
     public function executeManualBackup(string $backupType): array
     {
+        if (!PhpCurl::available()) {
+            return ['success' => false, 'message' => PhpCurl::requiredMessage()];
+        }
+
         if (!$this->isConfigured()) {
             return [
                 'success' => false,
@@ -346,6 +403,10 @@ class ExternalBackupPlugin extends AbstractPlugin
      */
     public function testConnection(): array
     {
+        if (!PhpCurl::available()) {
+            return ['success' => false, 'message' => PhpCurl::requiredMessage()];
+        }
+
         if (!$this->isConfigured()) {
             return [
                 'success' => false,
@@ -366,6 +427,10 @@ class ExternalBackupPlugin extends AbstractPlugin
      */
     public function testWithSettings(array $settings): array
     {
+        if (!PhpCurl::available()) {
+            return ['success' => false, 'message' => PhpCurl::requiredMessage()];
+        }
+
         $endpoint = $settings['endpoint'] ?? $this->getConfigValue('endpoint');
         $username = $settings['username'] ?? $this->getConfigValue('username');
 
@@ -403,6 +468,10 @@ class ExternalBackupPlugin extends AbstractPlugin
      */
     private function performPropfind(string $endpoint, string $username, string $password): array
     {
+        if (!PhpCurl::available()) {
+            return ['success' => false, 'message' => PhpCurl::requiredMessage()];
+        }
+
         LoggerUtils::getAppLogger()->debug('External Backup Plugin: Testing WebDAV connection', ['endpoint' => $endpoint]);
 
         try {

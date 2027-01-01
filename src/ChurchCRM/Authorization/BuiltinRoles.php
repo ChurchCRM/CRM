@@ -54,6 +54,8 @@ final class BuiltinRoles
             'email.mailto',
             'export.people',
             'groups.roles.manage',
+            'people.register.update',
+            'people.register.read',
         ];
 
         return $roles ??= [
@@ -81,6 +83,8 @@ final class BuiltinRoles
                 'whycame.update',
                 'people.verify',
                 'groups.member-properties.update',
+                'people.register.update',
+                'people.register.read',
             ]),
             'people.delete' => self::grantsFor([
                 'people.delete',
@@ -99,6 +103,10 @@ final class BuiltinRoles
             ]),
             'groups.roles' => self::grantsFor([
                 'groups.roles.manage',
+            ]),
+            'sunday-school-teacher' => self::grantsFor([
+                'sundayschool.manage',
+                'sundayschool.events.manage',
             ]),
             'finance' => self::grantsFor([
                 'finance.deposits.manage',

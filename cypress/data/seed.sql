@@ -13,13 +13,11 @@
 -- database loads first (docker/docker-compose.yaml). The seed builds on the rows
 -- Install.sql ships: fixture rows are added on top, and the few defaults the specs need
 -- changed are updated in place. A table Install.sql pre-fills is deleted only where the
--- fixtures replace its contents outright (eventcountnames_evctnm, property_pro,
--- user_usr). Custom-field columns and groupprop_* tables are created by the app at run
+-- fixtures replace its contents outright (eventcountnames_evctnm, user_usr). Custom-field columns and groupprop_* tables are created by the app at run
 -- time, so they are created here. Refresh with: mariadb-dump --no-create-info
 -- --complete-insert --order-by-primary --skip-comments
 
 DELETE FROM `eventcountnames_evctnm`;
-DELETE FROM `property_pro`;
 DELETE FROM `user_role_uro`;
 DELETE FROM `user_usr`;
 
@@ -191,10 +189,6 @@ INSERT INTO `config_cfg` (`cfg_name`, `cfg_value`) VALUES ('bAllowPrereleaseUpgr
 ('sTaxSigner','Elder Joe Smith'),
 ('sTimeZone','America/Detroit'),
 ('sTwoFASecretKey','ChangeThisToASecureRandomStringBeforeUse');
-
--- Install.sql ships iDoNotEmailPropertyId=4, pointing at its own Do Not Email property.
--- The seed moves that property to id 31 (see property_pro), so point the config at it.
-UPDATE `config_cfg` SET `cfg_value` = '31' WHERE `cfg_name` = 'iDoNotEmailPropertyId';
 
 -- A new install is roles-only. The seeded logins carry V1 permission flags, so the seed keeps the default mode.
 DELETE FROM `config_cfg` WHERE `cfg_name` = 'sAuthorizationMode';
@@ -1440,21 +1434,17 @@ INSERT INTO `pledge_plg` (`plg_plgID`, `plg_FamID`, `plg_FYID`, `plg_date`, `plg
 (34,NULL,25,'2021-04-25',1000.00,'Once','CHECK','','2021-04-25',1,'Payment',1,5,111,NULL,'',0,0,0,0.00,'111|12|0|1|2021-04-25'),
 (35,20,21,'2017-06-11',200.00,'Once','CHECK','Dinner tickets','2017-06-11',1,'Payment',1,2,2041,NULL,'',0,0,0,50.00,'2041|2|20|1|2017-06-11');
 
-INSERT INTO `property_pro` (`pro_ID`, `pro_Class`, `pro_prt_ID`, `pro_Name`, `pro_Description`, `pro_Prompt`) VALUES (1,'p',1,'Disabled','has a disability.','What is the nature of the disability?'),
-(2,'f',2,'Single Parent','is a single-parent household.',''),
-(3,'g',3,'Youth','is youth-oriented.',''),
-(4,'g',3,'Scouts','',''),
-(5,'f',2,'Home Visit','would like a home visit.','When is a good time?'),
-(6,'p',1,'Dietary Needs','has a dietary need.','What should the kitchen know?'),
-(8,'p',1,'Dietary Needs','has a dietary need.','What should the kitchen know?'),
-(31,'p',1,'Do Not Email','does not receive email.','');
+-- Fixtures on top of the Install.sql properties: a group property, and a second
+-- person property named Allergies so specs can tell ids from names.
+INSERT INTO `property_pro` (`pro_ID`, `pro_Class`, `pro_prt_ID`, `pro_Name`, `pro_Description`, `pro_Prompt`) VALUES (11,'g',3,'Scouts','',''),
+(12,'p',1,'Allergies','has allergies.','Which allergies?');
 
 
 -- locked.user (7) stays locked until 2100: the hash is SHA-256 of '7'.
 INSERT INTO `rate_limit_rlm` (`rlm_ID`, `rlm_Bucket`, `rlm_KeyHash`, `rlm_Hits`, `rlm_ResetAt`) VALUES (1,'signin.lockout','7902699be42c8a8e46fbbb4501726517e86b22c56a189f7625a6da49081b2451',1,4102444800);
 
-INSERT INTO `record2property_r2p` (`r2p_pro_ID`, `r2p_record_ID`, `r2p_Value`) VALUES (4,7,''),
-(4,8,''),
+INSERT INTO `record2property_r2p` (`r2p_pro_ID`, `r2p_record_ID`, `r2p_Value`) VALUES (11,7,''),
+(11,8,''),
 (1,59,'N/A'),
 (1,114,'N/A'),
 (1,123,'N/A'),
@@ -1741,7 +1731,6 @@ ALTER TABLE `family_important_date_fid` AUTO_INCREMENT = 5;
 ALTER TABLE `menu_links` AUTO_INCREMENT = 4;
 ALTER TABLE `pledge_plg` AUTO_INCREMENT = 36;
 ALTER TABLE `propertytype_prt` AUTO_INCREMENT = 5;
-ALTER TABLE `property_pro` AUTO_INCREMENT = 32;
 
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
 
