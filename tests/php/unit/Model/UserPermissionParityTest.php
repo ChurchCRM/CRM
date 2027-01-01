@@ -176,6 +176,13 @@ Assert::false($authorization->exportsPeopleListsOnlyBySwitches($owner));
 applyModules(['bEnabledFinance' => false, 'bEnabledEvents' => true, 'bEnabledFundraiser' => true]);
 Assert::false($authorization->reliesOnLegacyPermissions($financeSwitchOnly));
 Assert::true($authorization->exportsPeopleListsOnlyBySwitches($financeSwitchOnly));
+// User Details labels that login the same way the Users list and the Roles Only preflight do.
+Assert::true($authorization->showsLegacyPermissions($financeSwitchOnly));
+Assert::false($authorization->showsLegacyPermissions($roleless));
+applyModules(['bEnabledFinance' => true, 'bEnabledEvents' => true, 'bEnabledFundraiser' => true]);
+Assert::true($authorization->showsLegacyPermissions($financeSwitchOnly));
+applyModules(['sAuthorizationMode' => 'roles-only', 'bEnabledFinance' => false]);
+Assert::false($authorization->showsLegacyPermissions($financeSwitchOnly));
 applyModules(['bEnabledFinance' => true, 'bEnabledEvents' => true, 'bEnabledFundraiser' => true]);
 
 applyModules(['sAuthorizationMode' => 'roles-only', 'bEnabledFinance' => true, 'bEnabledEvents' => true, 'bEnabledFundraiser' => true]);
@@ -383,7 +390,7 @@ function applyModules(array $modules): void
     $configs = [];
     foreach ($modules as $name => $value) {
         $stored = is_bool($value) ? ($value ? '1' : '0') : (string) $value;
-        $bool = is_bool($value) ? $value : false;
+        $bool = is_bool($value) && $value;
         $configs[$name] = new readonly class($stored, $bool) {
             public function __construct(private string $stored, private bool $bool)
             {

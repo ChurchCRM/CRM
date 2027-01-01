@@ -13,7 +13,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\PhpRenderer;
 
 // Match /finance root path - Finance Dashboard
-$app->get('/', function (Request $request, Response $response) {
+$app->get('/', function (Request $request, Response $response): Response {
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
     $currentUser  = AuthenticationManager::getCurrentUser();

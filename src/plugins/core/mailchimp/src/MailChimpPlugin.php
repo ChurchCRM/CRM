@@ -20,7 +20,7 @@ use Propel\Runtime\Collection\ObjectCollection;
  */
 class MailChimpPlugin extends AbstractPlugin
 {
-    private static ?MailChimpPlugin $instance = null;
+    private static ?self $instance = null;
     private ?MailChimpService $service = null;
 
     public function __construct(string $basePath = '')
@@ -32,7 +32,7 @@ class MailChimpPlugin extends AbstractPlugin
     /**
      * Get the singleton instance of the plugin.
      */
-    public static function getInstance(): ?MailChimpPlugin
+    public static function getInstance(): ?self
     {
         return self::$instance;
     }

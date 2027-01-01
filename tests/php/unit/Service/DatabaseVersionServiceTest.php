@@ -15,7 +15,8 @@ Assert::same(DatabaseVersionService::MIN_MARIADB, $supported['mariadb']);
 Assert::false(DatabaseVersionService::check('5.7.44')['allowed']);
 Assert::false(DatabaseVersionService::check('5.7.44')['supported']);
 Assert::null(DatabaseVersionService::getSecurityRiskMessage('5.7.44'));
-Assert::contains('Your database (MySQL 5.7.44) is older than ChurchCRM can install or upgrade', DatabaseVersionService::getBlockMessage('5.7.44'));
+Assert::contains('Your database is older than ChurchCRM can install or upgrade', DatabaseVersionService::getBlockMessage('5.7.44'));
+Assert::notContains('5.7.44', DatabaseVersionService::getBlockMessage('5.7.44'));
 Assert::contains('MySQL 8.0', DatabaseVersionService::getBlockMessage('5.7.44'));
 Assert::contains('MariaDB 10.6', DatabaseVersionService::getBlockMessage('5.7.44'));
 Assert::contains('unchanged', DatabaseVersionService::getBlockMessage('5.7.44'));
@@ -23,19 +24,20 @@ Assert::contains('Ask your host for MySQL 8.4+ or MariaDB 10.11+, the recommende
 
 Assert::false(DatabaseVersionService::check('7.9.0')['allowed']);
 Assert::null(DatabaseVersionService::getSecurityRiskMessage('7.9.0'));
-Assert::contains('MySQL 7.9.0', DatabaseVersionService::getBlockMessage('7.9.0'));
+Assert::notContains('7.9.0', DatabaseVersionService::getBlockMessage('7.9.0'));
 
 Assert::false(DatabaseVersionService::check('10.5.29-MariaDB')['allowed']);
 Assert::false(DatabaseVersionService::check('10.5.29-MariaDB')['supported']);
 Assert::null(DatabaseVersionService::getSecurityRiskMessage('10.5.29-MariaDB'));
-Assert::contains('Your database (MariaDB 10.5.29) is older than ChurchCRM can install or upgrade', DatabaseVersionService::getBlockMessage('10.5.29-MariaDB'));
+Assert::contains('Your database is older than ChurchCRM can install or upgrade', DatabaseVersionService::getBlockMessage('10.5.29-MariaDB'));
+Assert::notContains('10.5.29', DatabaseVersionService::getBlockMessage('10.5.29-MariaDB'));
 Assert::false(DatabaseVersionService::check('10.5.99-MariaDB')['allowed']);
 
 // The required version itself is allowed, and still warns until the supported floor.
 Assert::true(DatabaseVersionService::check('8.0.0')['allowed']);
 Assert::false(DatabaseVersionService::check('8.0.0')['supported']);
 Assert::null(DatabaseVersionService::getBlockMessage('8.0.0'));
-Assert::contains('Your database (MySQL 8.0.0) is a security risk', DatabaseVersionService::getSecurityRiskMessage('8.0.0'));
+Assert::contains('Your database is a security risk', DatabaseVersionService::getSecurityRiskMessage('8.0.0'));
 
 Assert::true(DatabaseVersionService::check('8.0.36')['allowed']);
 Assert::false(DatabaseVersionService::check('8.0.36')['supported'], 'MySQL 8.0 is below the supported floor');
@@ -50,12 +52,12 @@ Assert::contains('is a security risk', DatabaseVersionService::getSecurityRiskMe
 Assert::true(DatabaseVersionService::check('10.6.0-MariaDB')['allowed']);
 Assert::false(DatabaseVersionService::check('10.6.0-MariaDB')['supported']);
 Assert::null(DatabaseVersionService::getBlockMessage('10.6.0-MariaDB'));
-Assert::contains('Your database (MariaDB 10.6.0) is a security risk', DatabaseVersionService::getSecurityRiskMessage('10.6.0-MariaDB'));
+Assert::contains('Your database is a security risk', DatabaseVersionService::getSecurityRiskMessage('10.6.0-MariaDB'));
 
 Assert::true(DatabaseVersionService::check('10.6.18-MariaDB')['allowed']);
 Assert::false(DatabaseVersionService::check('10.6.18-MariaDB')['supported'], 'MariaDB 10.6 is below the supported floor');
 Assert::null(DatabaseVersionService::getBlockMessage('10.6.18-MariaDB'));
-Assert::contains('Your database (MariaDB 10.6.18) is a security risk', DatabaseVersionService::getSecurityRiskMessage('10.6.18-MariaDB'));
+Assert::contains('Your database is a security risk', DatabaseVersionService::getSecurityRiskMessage('10.6.18-MariaDB'));
 Assert::contains('MariaDB 10.11+ or MySQL 8.4+', DatabaseVersionService::getSecurityRiskMessage('10.6.18-MariaDB'));
 
 Assert::true(DatabaseVersionService::check('10.10.7-MariaDB')['allowed']);
