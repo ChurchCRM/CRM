@@ -59,13 +59,14 @@ foreach (['/api/options', '/api/options/12/3/move', '/api/options/12/3/default/x
 }
 Assert::same('email.settings.manage', $permission('/admin/email', '/admin'));
 Assert::same('email.settings.manage', $permission('/crm/admin/email', '/crm/admin', 'POST'));
-foreach (['sSMTPHost', 'sSMTPPass', 'bEnabledEmail', 'sEmailPreheader', 'iSMTPTimeout'] as $name) {
+foreach (['bEnabledEmail', 'sEmailPreheader', 'iDoNotEmailPropertyId'] as $name) {
     Assert::same('email.settings.manage', $permission('/admin/api/system/config/' . $name, '/admin'), $name);
     Assert::same('email.settings.manage', $permission('/admin/api/system/config/' . $name . '/', '/admin', 'POST'), $name);
 }
-foreach (['sChurchName', 'sAuthorizationMode', 'bEnableBirthdayEmails', 'sChurchEmail', 'sLastBirthdayEmailRunDate'] as $name) {
+foreach (['sSMTPHost', 'sSMTPPass', 'iSMTPTimeout', 'sSMTPUser', 'bSMTPAuth', 'sPHPMailerSMTPSecure', 'bPHPMailerAutoTLS', 'sToEmailAddress', 'bEnableDepositPostedNotification', 'sChurchName', 'sAuthorizationMode', 'bEnableBirthdayEmails', 'sChurchEmail', 'sLastBirthdayEmailRunDate'] as $name) {
     Assert::null($permission('/admin/api/system/config/' . $name, '/admin'), $name);
 }
-foreach (['/export', '/email/', '/email/log/', '/email/logs', '/email/debug', '/api/email/queue', '/export/csv/', '/export/csvx', '/export/../system/users', '/api/database/reset', '/system/users', ''] as $path) {
+foreach (['/export', '/email/', '/email/log/', '/email/logs', '/email/debug', '/api/email/queue', '/export/csv/', '/export/csvx', '/export/../system/users', '/api/database/reset', '/system/users', '/person-merge', '/family-merge', '/api/person-merge', '/api/person-merge/preview', '/api/family-merge', '/api/family-merge/preview', ''] as $path) {
     Assert::null($permission('/admin' . $path, '/admin'), $path);
+    Assert::false($open('/admin' . $path), $path);
 }

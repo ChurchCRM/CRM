@@ -11,8 +11,9 @@ const ROLE = "Cy email settings role";
 const MODE = "/admin/api/system/config/sAuthorizationMode";
 const PREHEADER = "/admin/api/system/config/sEmailPreheader";
 
-const EMAIL_KEYS = [
-    "bEnabledEmail",
+// The role's settings. Everything else on the page is administrator-only.
+const DELEGATED_KEYS = ["bEnabledEmail", "iDoNotEmailPropertyId", "sEmailPreheader"];
+const ADMIN_KEYS = [
     "sSMTPHost",
     "iSMTPTimeout",
     "sPHPMailerSMTPSecure",
@@ -21,8 +22,6 @@ const EMAIL_KEYS = [
     "sSMTPUser",
     "sToEmailAddress",
     "bEnableDepositPostedNotification",
-    "iDoNotEmailPropertyId",
-    "sEmailPreheader",
 ];
 
 const CLOSED_KEYS = ["sChurchName", "sAuthorizationMode", "bEnableBirthdayEmails", "sChurchEmail", "sLastBirthdayEmailRunDate"];
@@ -116,13 +115,36 @@ const saveRoles = (apiKeyName, personId, roles) =>
         }),
     );
 
-const roundTrip = (persona) => {
-    for (const name of EMAIL_KEYS) {
+const roundTrip = (persona, keys = DELEGATED_KEYS) => {
+    for (const name of keys) {
         cy.personaAPICall(persona, "GET", config(name), null, 200).then(({ body }) => {
             cy.personaAPICall(persona, "POST", config(name), { value: String(body.value) }, 200);
         });
     }
+};
+
+const adminRoundTrip = (persona) => {
+    roundTrip(persona, [...DELEGATED_KEYS, ...ADMIN_KEYS]);
     cy.personaAPICall(persona, "POST", config("sSMTPPass"), { value: "" }, 200).its("body.value").should("eq", "");
+};
+
+// A form post from the role cannot change the SMTP server, whatever the body says.
+const ignoresAdminOnlyFields = (persona) => {
+    cy.personaAPICall("core-administrator", "GET", config("sSMTPHost"), null, 200).then(({ body: host }) => {
+        cy.personaAPICall("core-administrator", "GET", PREHEADER, null, 200).then(({ body: preheader }) => {
+            cy.setupPersonaSession(persona, { forceLogin: true });
+            cy.request({
+                url: "/admin/email",
+                method: "POST",
+                form: true,
+                body: { sSMTPHost: "mail.example.test", sEmailPreheader: String(preheader.value) },
+                followRedirect: false,
+            })
+                .its("status")
+                .should("eq", 303);
+            cy.personaAPICall("core-administrator", "GET", config("sSMTPHost"), null, 200).its("body.value").should("eq", host.value);
+        });
+    });
 };
 
 const closedApis = (persona) => {
@@ -136,8 +158,10 @@ const closedApis = (persona) => {
 };
 
 const refusedApis = (persona) => {
-    cy.personaAPICall(persona, "GET", config("sSMTPHost"), null, 403);
-    cy.personaAPICall(persona, "POST", config("sSMTPHost"), { value: "mail.example.test" }, 403);
+    for (const name of ADMIN_KEYS) {
+        cy.personaAPICall(persona, "GET", config(name), null, 403);
+        cy.personaAPICall(persona, "POST", config(name), { value: "mail.example.test" }, 403);
+    }
     cy.personaAPICall(persona, "POST", PREHEADER, { value: "closed" }, 403);
     closedApis(persona);
 };
@@ -162,8 +186,10 @@ const savePage = ({ limited = false } = {}) => {
     cy.get("#email-settings-form").should("exist");
     if (limited) {
         cy.get(".page-header a[href$='/admin/email/log'], .page-header a[href$='/admin/email/debug']").should("not.exist");
+        cy.get("#sSMTPHost, #bSMTPAuth, #sToEmailAddress, #bEnableDepositPostedNotification").should("not.exist");
     } else {
         cy.get(".page-header a[href$='/admin/email/debug']").should("exist");
+        cy.get("#sSMTPHost").should("exist");
     }
     cy.get("#sEmailPreheader")
         .invoke("val")
@@ -202,6 +228,7 @@ const settingsOnly = (persona) => {
     cy.setupPersonaSession(persona, { forceLogin: true });
     menu({ settings: true });
     savePage({ limited: true });
+    ignoresAdminOnlyFields(persona);
     for (const path of [...CLOSED_PAGES, "/admin/email/log"]) {
         cy.visit(path);
         cy.location("pathname").should("match", /\/v2\/access-denied$/);
@@ -237,7 +264,7 @@ describe("Who can change email settings", () => {
     it("lets a login still on the administrator switch open and save email settings", () => {
         removeRole();
         setLegacySwitches(STAFF_ID, { admin: true });
-        roundTrip(STAFF);
+        adminRoundTrip(STAFF);
         cy.setupPersonaSession(STAFF, { forceLogin: true });
         cy.visit("/admin/email");
         cy.get("#email-settings-form").should("exist");
@@ -301,7 +328,7 @@ describe("Who can change email settings", () => {
             rolesOnly();
             saveRoles("coreadmin.api.key", STAFF_ID, [settingsRoleKey]);
             settingsOnly(STAFF);
-            roundTrip("core-administrator");
+            adminRoundTrip("core-administrator");
             cy.setupPersonaSession("core-administrator", { forceLogin: true });
             cy.visit("/admin/email");
             cy.get("#email-settings-form").should("exist");
@@ -319,7 +346,7 @@ describe("Who can change email settings", () => {
         it("lets Church Administrator change email settings and the rest of admin", () => {
             rolesOnly();
             saveRoles("coreadmin.api.key", STAFF_ID, ["administrator"]);
-            roundTrip(STAFF);
+            adminRoundTrip(STAFF);
             cy.setupPersonaSession(STAFF, { forceLogin: true });
             savePage();
             cy.visit("/admin/system/users");

@@ -11,7 +11,7 @@ use Psr\Http\Server\RequestHandlerInterface;
 /**
  * The gate of the whole /admin app. Administrators pass everywhere. Finance settings also open to
  * whoever may change them, the people exports to export.people, the email log to communication.log.read,
- * Email Settings to email.settings.manage and
+ * Email Settings and the setting names in EMAIL_SETTINGS to email.settings.manage, and
  * the Group Member Roles Editor to groups.roles.manage,
  * by exact path, so a new page is
  * administrators-only until it is listed here.
@@ -43,18 +43,14 @@ class AdminAppRoleAuthMiddleware extends AdminRoleAuthMiddleware
     /** Writes of the option lists, which the route opens to groups.roles.manage only for a group's role list. */
     private const string OPTIONS_WRITE_PATH = '#^/api/options/[0-9]+(?:/[0-9]+(?:/(?:reorder|default))?)?\z#';
 
-    /** Settings the Email Settings page reads and writes. Email Debug stays with administrators. */
+    /**
+     * Email settings a role with email.settings.manage may change. The SMTP server and its credentials stay
+     * with administrators: a delegate who can point SMTP at their own server receives administrator password
+     * reset links. The copy address and deposit notification stay with administrators too, since they send
+     * deposit totals. Email Debug stays with administrators.
+     */
     public const array EMAIL_SETTINGS = [
         'bEnabledEmail',
-        'sSMTPHost',
-        'iSMTPTimeout',
-        'sPHPMailerSMTPSecure',
-        'bPHPMailerAutoTLS',
-        'bSMTPAuth',
-        'sSMTPUser',
-        'sSMTPPass',
-        'sToEmailAddress',
-        'bEnableDepositPostedNotification',
         'iDoNotEmailPropertyId',
         'sEmailPreheader',
     ];

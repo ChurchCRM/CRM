@@ -168,9 +168,9 @@ class Bootstrapper
 
     /**
      * The waiting page reloads itself, so a short-lived cookie remembers when this browser
-     * started waiting. After a minute the message also says what to ask the host to check.
+     * started waiting. After a minute the page also says what to ask the host to check.
      */
-    private static function installationWaitMessage(): string
+    private static function isInstallationStalled(): bool
     {
         $now = time();
         $since = (int) ($_COOKIE[self::INSTALL_WAIT_COOKIE] ?? 0);
@@ -185,12 +185,7 @@ class Bootstrapper
             'samesite' => 'Lax',
         ]);
 
-        $message = InputUtils::escapeHTML(gettext('This takes a moment. This page will continue on its own.'));
-        if ($now - $since >= self::INSTALL_STALLED_SECONDS) {
-            $message .= '<p class="mt-2 mb-0">' . InputUtils::escapeHTML(gettext('Still waiting? Ask your host to check the ChurchCRM log and the database permissions.')) . '</p>';
-        }
-
-        return $message;
+        return $now - $since >= self::INSTALL_STALLED_SECONDS;
     }
 
     private static function initFromDatabase(bool $installedByWizard, bool $schemaInstalled): void
@@ -212,11 +207,7 @@ class Bootstrapper
             if ($dbVersion === '') {
                 self::gettingReadyIfRebuilding();
                 // Tables without a version row and nobody rebuilding: an install that never finished.
-                self::systemFailure(
-                    self::installationWaitMessage(),
-                    gettext('Installation in progress'),
-                    refreshSeconds: self::REBUILD_RETRY_SECONDS
-                );
+                self::gettingReady(self::isInstallationStalled());
             }
 
             if (version_compare($softwareVersion, $dbVersion, '>')) {
@@ -719,7 +710,7 @@ class Bootstrapper
     /**
      * Tells a visitor who arrives mid-rebuild to wait; the page reloads the same address by itself.
      */
-    private static function gettingReady(): never
+    private static function gettingReady(?bool $installStalled = null): never
     {
         if (PHP_SAPI === 'cli') {
             fwrite(STDERR, 'ChurchCRM is rebuilding its database. Try again shortly.' . PHP_EOL);
@@ -735,7 +726,7 @@ class Bootstrapper
         if (!isset($GLOBALS['localeInfo'])) {
             standaloneActivateLocale();
         }
-        renderGettingReadyPage(SystemURLs::getRootPath(), self::REBUILD_RETRY_SECONDS);
+        renderGettingReadyPage(SystemURLs::getRootPath(), self::REBUILD_RETRY_SECONDS, $installStalled);
         exit();
     }
     private static function installChurchCRMSchema(?string $setupLocale): void

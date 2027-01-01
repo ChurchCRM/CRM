@@ -271,6 +271,28 @@ function updateRosterCounts() {
   $("#rosterStats").text(`${checkedIn} / ${total} ${i18next.t("checked in")}`);
   $("#notCheckedInCount").text(waiting);
   $("#checkedInCount").text(checkedIn);
+
+  const demographics = { men: 0, women: 0, boys: 0, girls: 0, unassigned: 0 };
+  for (const member of rosterMembers) {
+    if (member.status !== "checked_in") continue;
+    const bucket = Object.hasOwn(demographics, member.demographicBucket) ? member.demographicBucket : "unassigned";
+    demographics[bucket]++;
+  }
+  const labels = [
+    ["men", i18next.t("Men")],
+    ["women", i18next.t("Women")],
+    ["boys", i18next.t("Boys")],
+    ["girls", i18next.t("Girls")],
+    ["unassigned", i18next.t("Unassigned")],
+  ];
+  const $demographics = $("#rosterDemographics").empty();
+  for (const [key, label] of labels) {
+    $demographics.append(
+      $("<span>", { class: "badge bg-secondary-lt text-secondary", "data-demographic": key }).text(
+        `${label}: ${demographics[key]}`,
+      ),
+    );
+  }
   // Rows stay in the left list after check-in, so that column is never empty.
   $("#notCheckedInEmpty").addClass("d-none");
   $("#checkedInEmpty").toggleClass("d-none", checkedIn > 0);

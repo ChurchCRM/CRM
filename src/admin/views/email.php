@@ -87,6 +87,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                         <small class="form-text text-body-secondary"><?= InputUtils::escapeHTML(SystemConfig::getTooltip('bEnabledEmail')) ?></small>
                     </div>
 
+                    <?php if ($isAdmin): ?>
                     <div class="mb-3">
                         <label for="sToEmailAddress"><?= gettext('Copy Church Email') ?></label>
                         <input type="email" class="form-control" id="sToEmailAddress" name="sToEmailAddress" maxlength="200"
@@ -100,7 +101,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                         </label>
                         <small class="form-text text-body-secondary"><?= InputUtils::escapeHTML(SystemConfig::getTooltip('bEnableDepositPostedNotification')) ?></small>
                     </div>
-
+                    <?php endif; ?>
 
                     <div class="mb-3">
                         <label for="sEmailPreheader"><?= gettext('Default Inbox Preview Text') ?></label>
@@ -124,6 +125,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         </div>
     </div>
 
+    <?php if ($isAdmin): ?>
     <!-- SMTP Server -->
     <div class="row">
         <div class="col-12">
@@ -215,6 +217,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             </div>
         </div>
     </div>
+    <?php endif; ?>
 
     <!-- Form Actions -->
     <div class="row">

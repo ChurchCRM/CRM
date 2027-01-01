@@ -2,6 +2,8 @@
 
 namespace ChurchCRM\dto;
 
+use ChurchCRM\data\Countries;
+use ChurchCRM\data\Country;
 use ChurchCRM\model\ChurchCRM\UserSetting;
 use ChurchCRM\Service\LocaleService;
 
@@ -177,6 +179,12 @@ class LocaleInfo
     public function getLocaleConfigArray(): array
     {
         return $this->localeConfig ?? [];
+    }
+
+    /** The country this locale is written for (de_AT is Austria), or null when its code is not in the country list. */
+    public function getCountry(): ?Country
+    {
+        return Countries::getAll()[$this->country] ?? null;
     }
 
     /**
