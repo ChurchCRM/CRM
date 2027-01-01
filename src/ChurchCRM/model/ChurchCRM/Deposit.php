@@ -238,7 +238,7 @@ class Deposit extends BaseDeposit
     /**
      * Get the previous deposit (by ID).
      */
-    public static function getPreviousDeposit(int $currentId): ?Deposit
+    public static function getPreviousDeposit(int $currentId): ?self
     {
         return DepositQuery::create()
             ->filterById($currentId, Criteria::LESS_THAN)
@@ -249,7 +249,7 @@ class Deposit extends BaseDeposit
     /**
      * Get the next deposit (by ID).
      */
-    public static function getNextDeposit(int $currentId): ?Deposit
+    public static function getNextDeposit(int $currentId): ?self
     {
         return DepositQuery::create()
             ->filterById($currentId, Criteria::GREATER_THAN)
