@@ -2,6 +2,10 @@
 
 declare(strict_types=1);
 
+use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Plugin\ApprovedPluginRegistry;
+use ChurchCRM\Service\TelemetryService;
+use ChurchCRM\Utils\InstallCache;
 use ChurchCRM\Utils\SystemIdentity;
 use Tester\Environment;
 
@@ -43,7 +47,7 @@ putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY=1');
 Environment::setup();
 date_default_timezone_set('UTC');
 
-(new ReflectionProperty(\ChurchCRM\Service\TelemetryService::class, 'logDedupeDirectory'))
+(new ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))
     ->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 
 /** Writes a gettext `messages.mo` for $locale under $dir, the shape bindtextdomain() reads. */
@@ -121,9 +125,9 @@ function useFixturePluginRegistry(array $approvedIds = [], array $installedIds =
     }
 
     putenv('CHURCHCRM_PLUGIN_FIXTURES=' . $root);
-    \ChurchCRM\dto\SystemURLs::init('', [], $root);
-    \ChurchCRM\Plugin\ApprovedPluginRegistry::reset();
-    \ChurchCRM\Utils\InstallCache::forget('plugin-registry');
+    SystemURLs::init('', [], $root);
+    ApprovedPluginRegistry::reset();
+    InstallCache::forget('plugin-registry');
 
     return $root;
 }

@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\dto;
 
+use ChurchCRM\Service\CalendarTheme;
 use ChurchCRM\Service\LocaleService;
 use ChurchCRM\data\Countries;
 use ChurchCRM\model\ChurchCRM\Config;
@@ -181,7 +182,7 @@ class   SystemConfig
             'sCalendarDefaultView'                 => new ConfigItem('sCalendarDefaultView', 'choice', 'dayGridMonth', gettext('Default calendar view on desktop'), '', $calendarViews),
             'sCalendarMobileDefaultView'            => new ConfigItem('sCalendarMobileDefaultView', 'choice', 'listMonth', gettext('Default calendar view on phones'), '', $calendarViews),
             'sCalendarTheme'                       => new ConfigItem('sCalendarTheme', 'choice', 'forma', gettext('Calendar Style'), '', json_encode(['Choices' => [gettext('Forma') . ':forma', gettext('Classic') . ':classic', gettext('Breezy') . ':breezy', gettext('Monarch') . ':monarch', gettext('Pulse') . ':pulse']])),
-            'sCalendarColor'                       => new ConfigItem('sCalendarColor', 'choice', 'blue', gettext('Color'), '', json_encode(\ChurchCRM\Service\CalendarTheme::colorChoices())),
+            'sCalendarColor'                       => new ConfigItem('sCalendarColor', 'choice', 'blue', gettext('Color'), '', json_encode(CalendarTheme::colorChoices())),
             'sCalendarPrintView'                   => new ConfigItem('sCalendarPrintView', 'choice', 'current', gettext('View used when printing the calendar'), '', json_encode(['Choices' => [gettext('Current View') . ':current', gettext('Month') . ':dayGridMonth', gettext('Week') . ':timeGridWeek', gettext('Agenda') . ':listMonth']])),
             'sCalendarPrintStyle'                  => new ConfigItem('sCalendarPrintStyle', 'choice', 'standard', gettext('Print layout density'), '', json_encode(['Choices' => [gettext('Standard') . ':standard', gettext('Compact') . ':compact']])),
             'iChurchLatitude'                      => new ConfigItem('iChurchLatitude', 'number', '', ''),
@@ -547,7 +548,7 @@ class   SystemConfig
         if (!isset(self::$configs[$name])) {
             // For dynamic config keys (like plugin.*), query the database directly
             if (str_starts_with($name, 'plugin.')) {
-                $dbConfig = \ChurchCRM\model\ChurchCRM\ConfigQuery::create()->findOneByName($name);
+                $dbConfig = ConfigQuery::create()->findOneByName($name);
                 return $dbConfig ? $dbConfig->getValue() : '';
             }
             throw new \Exception(gettext('An invalid configuration name has been requested') . ': ' . $name);

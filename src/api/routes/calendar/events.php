@@ -11,8 +11,10 @@ use ChurchCRM\model\ChurchCRM\Event;
 use ChurchCRM\model\ChurchCRM\EventAudience;
 use ChurchCRM\model\ChurchCRM\EventAudienceQuery;
 use ChurchCRM\model\ChurchCRM\EventAttendQuery;
+use ChurchCRM\model\ChurchCRM\EventCountNameQuery;
 use ChurchCRM\model\ChurchCRM\EventCounts;
 use ChurchCRM\model\ChurchCRM\EventCountsQuery;
+use ChurchCRM\model\ChurchCRM\EventType;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\Map\ListOptionTableMap;
 use ChurchCRM\model\ChurchCRM\Person;
@@ -252,7 +254,7 @@ function getEvent(Request $request, Response $response, $args): Response
     // none saved yet, so the editor can show empty inputs for each
     // category rather than an empty section.
     if ($counts === [] && $Event->getType()) {
-        foreach (\ChurchCRM\model\ChurchCRM\EventCountNameQuery::create()
+        foreach (EventCountNameQuery::create()
             ->filterByTypeId((int) $Event->getType())
             ->orderById()
             ->find() as $cn) {
@@ -336,7 +338,7 @@ function eventWriteAllowed(User $user, ?int $eventMinistryId): bool
  * @param array<string, mixed> $input
  * @param list<int>            $currentGroupIds
  */
-function isSundaySchoolEventPayload(array $input, ?\ChurchCRM\model\ChurchCRM\EventType $type, array $currentGroupIds = []): bool
+function isSundaySchoolEventPayload(array $input, ?EventType $type, array $currentGroupIds = []): bool
 {
     $groupIds = array_key_exists('LinkedGroupId', $input)
         ? ((int) $input['LinkedGroupId'] > 0 ? [(int) $input['LinkedGroupId']] : [])
@@ -627,7 +629,7 @@ function applyEventExtendedFields(Event $event, array $input): void
         // land raw HTML/script in a field that later shows in the UI.
         $typeId = (int) $event->getType();
         $allowedNames = [];
-        foreach (\ChurchCRM\model\ChurchCRM\EventCountNameQuery::create()
+        foreach (EventCountNameQuery::create()
             ->filterByTypeId($typeId)
             ->find() as $cn) {
             $allowedNames[(int) $cn->getId()] = (string) $cn->getName();

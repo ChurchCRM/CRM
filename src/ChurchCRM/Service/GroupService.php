@@ -334,7 +334,7 @@ class GroupService
     public function deleteGroupRoleFromEditor(int $groupID, int $groupRoleID): array
     {
         // The Group Member Roles Editor: administrators, or groups.roles.manage instead of Manage Groups (#13818).
-        $user = \ChurchCRM\Authentication\AuthenticationManager::getCurrentUser();
+        $user = AuthenticationManager::getCurrentUser();
         if (!$user->isAdmin() && !$user->canManageGroupRoles()) {
             throw new \Exception('User is not authorized to access deleteGroupRoleFromEditor', 401);
         }
