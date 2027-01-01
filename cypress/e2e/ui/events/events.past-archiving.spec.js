@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { churchToday } from "../../../support/statement-period";
+
 /**
  * Tests for issue #8849 — Past Events archiving on /event/dashboard.
  *
@@ -29,20 +31,15 @@
  *    native DOM operations, plain JS conditionals).
  */
 
-const CURRENT_YEAR = new Date().getFullYear();
-const THIS_MONTH = new Date().getMonth() + 1; // 1-based
-const LAST_MONTH = THIS_MONTH === 1 ? 12 : THIS_MONTH - 1;
-const LAST_MONTH_YEAR = THIS_MONTH === 1 ? CURRENT_YEAR - 1 : CURRENT_YEAR;
-
 // Format YYYY-MM-DD
 function formatDate(year, month, day) {
     return `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
-const PAST_DATE = formatDate(LAST_MONTH_YEAR, LAST_MONTH, 1);
-const FUTURE_DATE = formatDate(CURRENT_YEAR + 1, 1, 15);
-
 describe("Past Events Archiving (#8849)", () => {
+    let currentYear;
+    let lastMonth;
+    let lastMonthYear;
     let currentEventId;
     let pastByDateEventId;
     let pastByInactiveEventId;
@@ -67,49 +64,60 @@ describe("Past Events Archiving (#8849)", () => {
     });
 
     before(() => {
-        // Create a future event — will appear in the "Current Events" section.
-        // We create it for next year so it won't flip to "past" mid-run.
-        cy.makePrivateAdminAPICall(
-            "POST",
-            "/api/events/quick-create",
-            { eventTypeId: 1, date: FUTURE_DATE },
-            200,
-        ).then((resp) => {
-            expect(resp.body).to.have.property("eventId");
-            currentEventId = resp.body.eventId;
-            trackQuickCreated(resp);
-        });
+        // Derive "today" from the church's time zone (sTimeZone), matching
+        // quick-create and the events dashboard instead of the browser clock.
+        cy.getSystemConfig("sTimeZone").then((timeZone) => {
+            const [year, month] = churchToday(timeZone).split("-").map(Number);
+            currentYear = year;
+            lastMonth = month === 1 ? 12 : month - 1;
+            lastMonthYear = month === 1 ? year - 1 : year;
+            const pastDate = formatDate(lastMonthYear, lastMonth, 1);
+            const futureDate = formatDate(currentYear + 1, 1, 15);
 
-        // Create an event for a past date (last month) — End < NOW.
-        cy.makePrivateAdminAPICall(
-            "POST",
-            "/api/events/quick-create",
-            { eventTypeId: 1, date: PAST_DATE },
-            200,
-        ).then((resp) => {
-            expect(resp.body).to.have.property("eventId");
-            pastByDateEventId = resp.body.eventId;
-            trackQuickCreated(resp);
-        });
-
-        // Create another event for today then deactivate it — InActive = 1.
-        cy.makePrivateAdminAPICall(
-            "POST",
-            "/api/events/quick-create",
-            { eventTypeId: 1 },
-            200,
-        ).then((resp) => {
-            expect(resp.body).to.have.property("eventId");
-            pastByInactiveEventId = resp.body.eventId;
-            trackQuickCreated(resp);
-
-            // Now deactivate it so it appears in the "past" section.
+            // Create a future event — will appear in the "Current Events" section.
+            // We create it for next year so it won't flip to "past" mid-run.
             cy.makePrivateAdminAPICall(
                 "POST",
-                `/api/events/${pastByInactiveEventId}/status`,
-                { active: false },
+                "/api/events/quick-create",
+                { eventTypeId: 1, date: futureDate },
                 200,
-            );
+            ).then((resp) => {
+                expect(resp.body).to.have.property("eventId");
+                currentEventId = resp.body.eventId;
+                trackQuickCreated(resp);
+            });
+
+            // Create an event for a past date (last month) — End < NOW.
+            cy.makePrivateAdminAPICall(
+                "POST",
+                "/api/events/quick-create",
+                { eventTypeId: 1, date: pastDate },
+                200,
+            ).then((resp) => {
+                expect(resp.body).to.have.property("eventId");
+                pastByDateEventId = resp.body.eventId;
+                trackQuickCreated(resp);
+            });
+
+            // Create another event for today then deactivate it — InActive = 1.
+            cy.makePrivateAdminAPICall(
+                "POST",
+                "/api/events/quick-create",
+                { eventTypeId: 1 },
+                200,
+            ).then((resp) => {
+                expect(resp.body).to.have.property("eventId");
+                pastByInactiveEventId = resp.body.eventId;
+                trackQuickCreated(resp);
+
+                // Now deactivate it so it appears in the "past" section.
+                cy.makePrivateAdminAPICall(
+                    "POST",
+                    `/api/events/${pastByInactiveEventId}/status`,
+                    { active: false },
+                    200,
+                );
+            });
         });
     });
 
@@ -125,7 +133,7 @@ describe("Past Events Archiving (#8849)", () => {
     // Test: future (current) event is visible without any interaction
     // -----------------------------------------------------------------------
     it("current event row is visible without any toggle interaction", () => {
-        cy.visit(`event/dashboard?year=${CURRENT_YEAR + 1}`);
+        cy.visit(`event/dashboard?year=${currentYear + 1}`);
 
         // The future event belongs to the next year — visit that year's dashboard.
         // Find the event row using the event ID in the action menu placeholder.
@@ -146,9 +154,9 @@ describe("Past Events Archiving (#8849)", () => {
     // Test: past-by-date event is hidden until the toggle is clicked
     // -----------------------------------------------------------------------
     it("past-by-date event row is hidden before toggle and visible after", () => {
-        cy.visit(`event/dashboard?year=${LAST_MONTH_YEAR}`);
+        cy.visit(`event/dashboard?year=${lastMonthYear}`);
 
-        const tbodyId = `past-events-${LAST_MONTH_YEAR}-month-${LAST_MONTH}`;
+        const tbodyId = `past-events-${lastMonthYear}-month-${lastMonth}`;
         const toggleSel = `[data-past-toggle="${tbodyId}"]`;
 
         // Ensure the section starts CLOSED before we test the hidden→visible
@@ -187,7 +195,7 @@ describe("Past Events Archiving (#8849)", () => {
     it("deactivated (InActive=1) event appears in the past section, not the current section", () => {
         // The deactivated event was created for today, so it appears in the
         // current month. Find the collapse for this month.
-        cy.visit(`event/dashboard?year=${CURRENT_YEAR}`);
+        cy.visit(`event/dashboard?year=${currentYear}`);
 
         // The action menu placeholder is inside the past-events collapse tbody.
         cy.get(
@@ -203,10 +211,10 @@ describe("Past Events Archiving (#8849)", () => {
     // Test: the "Past Events" toggle button text reflects the count
     // -----------------------------------------------------------------------
     it("past-events toggle button shows correct count label", () => {
-        cy.visit(`event/dashboard?year=${LAST_MONTH_YEAR}`);
+        cy.visit(`event/dashboard?year=${lastMonthYear}`);
 
         cy.get(
-            `[data-past-toggle="past-events-${LAST_MONTH_YEAR}-month-${LAST_MONTH}"]`,
+            `[data-past-toggle="past-events-${lastMonthYear}-month-${lastMonth}"]`,
         ).should("contain.text", "past event");
     });
 
@@ -214,9 +222,9 @@ describe("Past Events Archiving (#8849)", () => {
     // Test: localStorage key is updated when the toggle is clicked
     // -----------------------------------------------------------------------
     it("localStorage key is updated when past events section is toggled", () => {
-        cy.visit(`event/dashboard?year=${LAST_MONTH_YEAR}`);
+        cy.visit(`event/dashboard?year=${lastMonthYear}`);
 
-        const collapseId = `past-events-${LAST_MONTH_YEAR}-month-${LAST_MONTH}`;
+        const collapseId = `past-events-${lastMonthYear}-month-${lastMonth}`;
         const toggleBtn = `[data-past-toggle="${collapseId}"]`;
 
         // Ensure the section starts CLOSED before testing open→localStorage.
@@ -258,9 +266,9 @@ describe("Past Events Archiving (#8849)", () => {
     // Test: auto-expand — month with ONLY past events starts open
     // -----------------------------------------------------------------------
     it("month containing only past events auto-expands the past section", () => {
-        cy.visit(`event/dashboard?year=${LAST_MONTH_YEAR}`);
+        cy.visit(`event/dashboard?year=${lastMonthYear}`);
 
-        const tbodyId = `past-events-${LAST_MONTH_YEAR}-month-${LAST_MONTH}`;
+        const tbodyId = `past-events-${lastMonthYear}-month-${lastMonth}`;
 
         // Determine whether this month is all-past by checking for a current
         // events tbody in the same card. We do this synchronously inside .then()
@@ -291,7 +299,7 @@ describe("Past Events Archiving (#8849)", () => {
     // Test: stat card shows current vs past count
     // -----------------------------------------------------------------------
     it("stat card shows current / past event counts", () => {
-        cy.visit(`event/dashboard?year=${CURRENT_YEAR}`);
+        cy.visit(`event/dashboard?year=${currentYear}`);
 
         // The "Current Events" stat card must be present.
         cy.contains(".card-body", "Current Events").should("exist");
