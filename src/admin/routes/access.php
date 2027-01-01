@@ -171,7 +171,7 @@ function adminMoveToRoles(Request $request, Response $response): Response
         $body = (array) $request->getParsedBody();
         $submitted = $body['users'] ?? [];
         $confirmed = is_array($body['confirmed'] ?? null) ? $body['confirmed'] : [];
-        $chosen = array_intersect($ids, is_array($submitted) ? array_map('intval', $submitted) : []);
+        $chosen = array_intersect($ids, is_array($submitted) ? array_map(intval(...), $submitted) : []);
         $moved = 0;
         foreach ($chosen as $id) {
             $user = UserQuery::create()->findPk($id);

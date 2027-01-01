@@ -238,22 +238,103 @@ describe("Standard Calendar — save (admin-session)", () => {
 
             cy.visit("/event/calendars");
             navigateToEvent();
-            cy.get("#calendar").contains(Title, { timeout: 20000 }).scrollIntoView().should("be.visible");
+            cy.get("#calendar").contains(Title, { timeout: 20000 }).should("be.visible");
+            // Scroll to the drop target, not to the event — and scroll it
+            // clear of the app chrome, not just into the scroller's view.
+            // FullCalendar v7 accepts a drag hit only when the pointer's
+            // client point lands on the calendar itself: its hit test runs
+            // elementFromPoint at the pointer position and rejects the hit
+            // when the point is off-viewport or covered. The all-day row
+            // sits at the very top of the calendar, inside the band the
+            // app's sticky header overlays as the page scrolls, so both a
+            // plain scrollIntoView (the row is already inside the scroller's
+            // viewport, just covered) and the old scroll to the 9 AM event
+            // leave the row's center under the header, where the point
+            // lands on the header instead of the calendar. The drop is then
+            // rejected, the drag ends with no hit, and the Move
+            // confirmation never opens. A scroll margin parks the row below
+            // the header band; the event stays visible further down because
+            // the calendar renders at full height (contentHeight: "auto").
+            cy.get(targetCell).first().then(([$cell]) => {
+                $cell.style.scrollMarginTop = "250px";
+                $cell.scrollIntoView({ block: "start" });
+            });
+            const dispatchMouse = (element, type, rect, buttons) => {
+                const { MouseEvent } = element.ownerDocument.defaultView;
+                element.dispatchEvent(new MouseEvent(type, {
+                    bubbles: true,
+                    button: 0,
+                    buttons,
+                    clientX: rect.left + rect.width / 2,
+                    clientY: rect.top + rect.height / 2,
+                }));
+            };
+            // FullCalendar measures the grid's hit geometry when the drag
+            // starts, so a drag begun while the view is still settling from
+            // the navigation and scroll above can map the pointer into the
+            // wrong slot (a drop meant for the all-day row landing at 12:30
+            // AM in the time grid). Start only once the target cell's
+            // position reads the same twice in a row, and only once the
+            // pointer point at its center actually lands on the cell: that
+            // elementFromPoint landing is the same check FullCalendar's hit
+            // test applies to every drag move, so a cell that fails it here
+            // could never accept the drop.
+            const hitAtCenter = (el) => {
+                const rect = el.getBoundingClientRect();
+                return el.ownerDocument.elementFromPoint(
+                    rect.left + rect.width / 2,
+                    rect.top + rect.height / 2,
+                );
+            };
+            const isHittable = (el) => {
+                const hit = hitAtCenter(el);
+                return hit !== null && (hit === el || el.contains(hit) || hit.contains(el));
+            };
+            const describeHit = (el) => {
+                const rect = el.getBoundingClientRect();
+                const hit = hitAtCenter(el);
+                const name = hit ? `${hit.tagName}.${String(hit.className).slice(0, 60)}` : "null";
+                return `rect top=${Math.round(rect.top)} left=${Math.round(rect.left)} w=${Math.round(rect.width)} h=${Math.round(rect.height)}, elementFromPoint=${name}`;
+            };
+            let lastTargetRect = null;
+            cy.get(targetCell, { timeout: 10000 }).first().should(($cell) => {
+                const rect = $cell[0].getBoundingClientRect();
+                const signature = [rect.top, rect.left, rect.width, rect.height].join(":");
+                const settled = signature === lastTargetRect;
+                lastTargetRect = signature;
+                expect(settled, "target cell position has settled").to.be.true;
+                expect(isHittable($cell[0]), `target cell is hittable at its center (${describeHit($cell[0])})`).to.be.true;
+            });
             cy.get(targetCell).first().then(([$target]) => {
                 cy.get("#calendar").contains(Title).then(([$event]) => {
-                    const { MouseEvent } = $event.ownerDocument.defaultView;
-                    const dispatch = (element, type, rect, buttons) => element.dispatchEvent(new MouseEvent(type, {
-                        bubbles: true,
-                        button: 0,
-                        buttons,
-                        clientX: rect.left + rect.width / 2,
-                        clientY: rect.top + rect.height / 2,
-                    }));
-                    const destination = $target.getBoundingClientRect();
-                    dispatch($event, "mousedown", $event.getBoundingClientRect(), 1);
-                    dispatch($target, "mousemove", destination, 1);
-                    dispatch($target, "mouseup", destination, 0);
+                    expect(isHittable($event), "dragged event is hittable at its center").to.be.true;
+                    dispatchMouse($event, "mousedown", $event.getBoundingClientRect(), 1);
+                    dispatchMouse($target, "mousemove", $target.getBoundingClientRect(), 1);
                 });
+            });
+            // FullCalendar processes the drag on a later frame. Releasing the
+            // pointer in the same synchronous burst as the mousedown can end
+            // the drag before its hit is processed, so no drop fires and the
+            // confirmation never opens. Wait until the drag is live before
+            // the mouseup. FullCalendar v7 hashes its own CSS class names, so
+            // the v6 mirror classes (.fc-event-mirror, .fc-event-dragging)
+            // never exist in the DOM. The calendar's own sign of a live drag
+            // is the mirror copy of the event it renders at the drop position
+            // while the original stays in place: both carry the app's own
+            // event class (the eventClass option in event-calendars.js), so
+            // a live drag shows two elements with that class naming this
+            // event.
+            cy.get("#calendar .crm-calendar-print-event", { timeout: 10000 }).should(($events) => {
+                const copies = $events.filter((index, el) => el.textContent.includes(Title));
+                expect(copies.length, "rendered copies of the dragged event (original + mirror)").to.eq(2);
+            });
+            // Repeat the move against the layout as it stands with the drag
+            // live (the grid re-renders for the drag, which can shift the
+            // target cell), so the drop is computed from the settled
+            // position, then release.
+            cy.get(targetCell).first().then(([$target]) => {
+                dispatchMouse($target, "mousemove", $target.getBoundingClientRect(), 1);
+                dispatchMouse($target, "mouseup", $target.getBoundingClientRect(), 0);
             });
             cy.contains(".bootbox button", "Move").click();
             cy.wait("@moveEvent").then(({ request, response }) => {

@@ -8,7 +8,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\PhpRenderer;
 
 // GET /event/audit — show the stuck-event audit dashboard
-$app->get('/audit', function (Request $request, Response $response) {
+$app->get('/audit', function (Request $request, Response $response): Response {
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
     return $renderer->render($response, 'audit.php', [

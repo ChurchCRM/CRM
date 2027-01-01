@@ -60,6 +60,12 @@ $fyMonthName = $monthNames[$iFYMonth] ?? '';
                 ],
             ],
             [
+                'title' => gettext('Expense Reports'),
+                'reports' => [
+                    ['href' => '/finance/reports/money-in-out', 'title' => gettext('Money In and Out'), 'description' => gettext('Gifts received and money spent, by fund and category.')],
+                ],
+            ],
+            [
                 'title' => gettext('Membership Reports'),
                 'reports' => [
                     ['href' => '/finance/reports/voting-members', 'title' => gettext('Voting Members'), 'description' => gettext('Prepare a list for church review using classifications and optional age, membership, and family giving filters.')],

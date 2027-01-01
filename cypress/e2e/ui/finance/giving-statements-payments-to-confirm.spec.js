@@ -2,6 +2,7 @@
 
 import { pdfText } from "../../../support/pdf-text";
 import { flagAsProblem, flagFundRow } from "../../../support/problem-payment-fixtures";
+import { letterRun } from "../../../support/run-name";
 
 // Treasurer prepares a year's statements (#13437). A payment flagged as a problem is left off
 // every US statement and named; a card payment in an open deposit and a payment on no deposit
@@ -37,7 +38,7 @@ before(() => cy.useChurchTimeZone());
 after(() => cy.useHostTimeZone());
 
 describe("Treasurer confirms payments before sending statements", () => {
-    const run = `${Date.now()}`.slice(-6);
+    const run = letterRun(6);
     const familyName = `ConfirmSpec${run}`;
     const keys = {};
     const depositIds = {};
@@ -249,7 +250,7 @@ describe("Treasurer confirms payments before sending statements", () => {
 
 describe("Treasurer keeps a flagged payment off the statements", () => {
     const year = 2004;
-    const run = `${Date.now()}`.slice(-6);
+    const run = letterRun(6);
     const familyName = `FlaggedSpec${run}`;
     const keys = {};
     const depositIds = {};
@@ -331,7 +332,7 @@ describe("Treasurer keeps a flagged payment off the statements", () => {
 
 describe("Treasurer keeps a split payment with one flagged fund row off the statements", () => {
     const year = 2007;
-    const run = `${Date.now()}`.slice(-6);
+    const run = letterRun(6);
     const familyName = `SplitFlag${run}`;
     const keys = {};
     let depositId;
@@ -398,7 +399,7 @@ describe("Treasurer keeps a split payment with one flagged fund row off the stat
 
 describe("Treasurer downloads the CSV when every donor gift is flagged", () => {
     const year = 2009;
-    const run = `${Date.now()}`.slice(-6);
+    const run = letterRun(6);
     const familyName = `CsvOnly${run}`;
     const keys = {};
     let familyId;
@@ -446,7 +447,7 @@ describe("Treasurer downloads the CSV when every donor gift is flagged", () => {
 
 describe("Treasurer confirms anonymous payments before the year closes", () => {
     const year = 2006;
-    const run = `${Date.now()}`.slice(-6);
+    const run = letterRun(6);
     const familyName = `AnonConfirmSpec${run}`;
     const keys = {};
     const depositIds = {};

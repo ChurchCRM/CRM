@@ -7,7 +7,7 @@
  */
 describe("Family profile layout", () => {
     const familyId = 1;
-    const valuedPropertyId = 5; // family property with a value prompt
+    const valuedPropertyId = 7; // family property with a value prompt
     const plainPropertyId = 2; // family property without a value prompt
 
     const unassign = (propertyId) =>

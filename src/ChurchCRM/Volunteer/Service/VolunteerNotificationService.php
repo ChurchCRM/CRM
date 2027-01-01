@@ -1050,7 +1050,7 @@ class VolunteerNotificationService
 
         return array_values(array_filter(
             iterator_to_array($rows, false),
-            fn (VolunteerNotification $candidate): bool => $this->isBatchedGapAlert($candidate)
+            $this->isBatchedGapAlert(...)
         ));
     }
 

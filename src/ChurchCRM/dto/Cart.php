@@ -246,6 +246,7 @@ class Cart
                     continue;
                 }
                 $person->setFamId($familyId)->setFmrId((int) $roleId)->save($con);
+                PersonQuery::create()->filterById($person->getId())->update(['IsGuardian' => false], $con);
                 $assigned++;
             }
             if ($ownTransaction) {

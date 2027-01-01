@@ -17,6 +17,7 @@
 
 import DOMPurify from "dompurify";
 import { initializeQuillEditor } from "./quill-editor.js";
+import { appLocale } from "./utils/app-locale";
 import { escapeAttribute, escapeHtml } from "./utils/escape-html";
 
 const t = (key) => (window.i18next ? window.i18next.t(key) : key);
@@ -143,13 +144,13 @@ function formatDateForDisplay(value, allDay) {
     mi ? parseInt(mi, 10) : 0,
   );
   if (allDay || hh === undefined) {
-    return localDate.toLocaleDateString(undefined, {
+    return localDate.toLocaleDateString(appLocale(), {
       year: "numeric",
       month: "long",
       day: "numeric",
     });
   }
-  return localDate.toLocaleString(undefined, {
+  return localDate.toLocaleString(appLocale(), {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -709,6 +710,7 @@ export function renderEventEditor(container, event, calendars, eventTypes, optio
     });
   }
 
+  let pinnableInitialized = false;
   // --- Event Type (TomSelect) ---
   const eventTypeEl = document.getElementById("eventTypeSelect");
   tsEventType = new window.TomSelect(eventTypeEl, {
@@ -717,6 +719,9 @@ export function renderEventEditor(container, event, calendars, eventTypes, optio
   });
   tsEventType.on("change", (value) => {
     event.Type = value ? Number.parseInt(value, 10) : undefined;
+    if (pinnableInitialized && !Number(event.LinkedGroupId || 0)) {
+      loadPinnableCalendars(Number(event.MinistryId || 0) || null);
+    }
   });
 
   // --- Pinned Calendars (TomSelect multi) ---
@@ -784,7 +789,12 @@ export function renderEventEditor(container, event, calendars, eventTypes, optio
 
   function loadPinnableCalendars(ministryId) {
     const request = ++pinnableRequest;
-    const query = ministryId ? `?ministryId=${encodeURIComponent(ministryId)}` : "";
+    const params = new URLSearchParams();
+    if (ministryId) params.set("ministryId", String(ministryId));
+    params.set("linkedGroupId", String(Number(event.LinkedGroupId || 0)));
+    params.set("eventTypeId", String(Number(event.Type || 0)));
+    if (Number(event.Id || 0) > 0) params.set("eventId", String(event.Id));
+    const query = "?" + params.toString();
     return fetch(`${window.CRM?.root ?? ""}/api/calendars/pinnable${query}`, { credentials: "include" })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
@@ -795,6 +805,7 @@ export function renderEventEditor(container, event, calendars, eventTypes, optio
   }
 
   loadPinnableCalendars(Number(event.MinistryId || 0) || null);
+  pinnableInitialized = true;
 
   // --- Timed / All-Day toggle ---
   const dayTypeRadios = document.querySelectorAll('input[name="eventDayType"]');
@@ -925,6 +936,7 @@ export function renderEventEditor(container, event, calendars, eventTypes, optio
   if (linkedGroupEl) {
     linkedGroupEl.addEventListener("change", () => {
       event.LinkedGroupId = Number.parseInt(linkedGroupEl.value, 10) || 0;
+      loadPinnableCalendars(Number(event.MinistryId || 0) || null);
     });
   }
 
