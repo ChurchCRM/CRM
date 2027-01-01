@@ -23,20 +23,21 @@ require(SystemURLs::getDocumentRoot() ."/Include/HeaderNotLoggedIn.php");
 
     <!-- Form Title -->
     <h3><i class="fa-solid fa-key me-2"></i><?= gettext('Reset your password') ?></h3>
-    <p><?= gettext('Enter the username you sign in with. A reset link will go to the email address on your account.') ?></p>
+    <p><?= gettext('Enter your username or email address. A reset link will go to the email address on your account. If you share that email address with someone else, enter your username instead.') ?></p>
 
     <form id="resetPasswordForm">
       <div class="mb-3">
-        <label for="username"><?= gettext('Username') ?></label>
+        <label for="username"><?= gettext('Username or Email Address') ?></label>
         <input 
           id="username" 
           name="username" 
           type="text" 
-          placeholder="<?= gettext('Enter your username') ?>"
+          placeholder="<?= gettext('Enter your username or email') ?>"
           required 
           autofocus 
-          aria-label="<?= gettext('Username') ?>"
-          autocomplete="username">
+          aria-label="<?= gettext('Username or Email Address') ?>"
+          autocomplete="username" aria-describedby="username-help">
+        <p id="username-help" class="form-text"><?= gettext('Shared email address? Enter your username so the reset link goes to your account.') ?></p>
       </div>
 
       <button type="button" id="resetPassword" class="btn-reset"><?= gettext('Send Reset Email') ?></button>
@@ -57,7 +58,7 @@ require(SystemURLs::getDocumentRoot() ."/Include/HeaderNotLoggedIn.php");
                 function reset() {
                     var user = $user.val().trim();
                     if (!user) {
-                        window.CRM.notify(i18next.t('Enter your username'), { type: 'warning', delay: 3000 });
+                        window.CRM.notify(i18next.t('Enter your username or email'), { type: 'warning', delay: 3000 });
                         return;
                     }
 
