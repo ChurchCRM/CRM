@@ -7,6 +7,7 @@ const SETTINGS = {
 
 describe("Event Types recurrence localization (#14985)", () => {
     const original = {};
+    let originalUserLocale;
     const stamp = Date.now().toString().slice(-6);
     const monthlyName = `I18n Monthly ${stamp}`;
     const yearlyName = `I18n Yearly ${stamp}`;
@@ -18,9 +19,13 @@ describe("Event Types recurrence localization (#14985)", () => {
                 original[key] = value;
             });
         });
+        cy.makePrivateAdminAPICall("GET", "/api/user/1/setting/ui.locale", null, 200).then(({ body }) => {
+            originalUserLocale = body.value;
+        });
         Object.entries(SETTINGS).forEach(([key, value]) => {
             cy.setSystemConfig(key, value);
         });
+        cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "fr_FR" }, 200);
 
         cy.setupAdminSession({ forceLogin: true });
 
@@ -66,6 +71,9 @@ describe("Event Types recurrence localization (#14985)", () => {
         Object.keys(SETTINGS).forEach((key) => {
             cy.restoreSystemConfig(key, original[key]);
         });
+        if (originalUserLocale !== undefined) {
+            cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: originalUserLocale }, 200);
+        }
     });
 
     beforeEach(() => {
