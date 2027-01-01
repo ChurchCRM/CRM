@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware;
 use ChurchCRM\Utils\PdfResponse;
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
@@ -59,7 +60,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
         if (!$viewer->isManageGroupsEnabled()) {
             foreach (GroupQuery::create()->filterById($classIds($request))->find() as $requestedGroup) {
                 if (!$viewer->canManageGroup($requestedGroup)) {
-                    return \ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
+                    return ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
                 }
             }
         }
@@ -191,7 +192,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
         $thisGroup = GroupQuery::create()->findPk($iGroupId);
         if ($thisGroup !== null) {
             if (!$currentUser->canManageGroup($thisGroup)) {
-                return \ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
+                return ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
             }
             $iGroupName = $thisGroup->getName();
         }

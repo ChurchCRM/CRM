@@ -241,8 +241,15 @@ Use the output block in `maintainer-review-gates.md`. The GitHub body starts wit
 ```bash
 # Only after a maintainer says to post:
 gh pr review <NUMBER> --request-changes --body "..."
+gh pr ready <NUMBER> --undo   # a REQUEST_CHANGES review returns the PR to draft
 gh pr review <NUMBER> --comment --body "..."
 ```
+
+**Draft state follows the verdict.** Our review (`/pr-review` or the factory lane) sets the PR's draft state to match its GitHub review event:
+
+- `REQUEST_CHANGES` → the PR goes back to draft (`gh pr ready <NUMBER> --undo`). The review body ends with: "Once the changes are pushed, move this PR from Draft to Ready for review."
+- `COMMENT` → no draft change.
+- CodeRabbit reviews never change draft state.
 
 ---
 

@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Plugin;
 
+use ChurchCRM\Bootstrapper;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Portal\Permissions\PortalPluginRoutes;
@@ -977,7 +978,7 @@ class PluginManager
         // Resources end up at window.CRM.plugins.{pluginId}.i18n — the
         // frontend does NOT need any changes to locale-loader.js.
         try {
-            $localeInfo = \ChurchCRM\Bootstrapper::getCurrentLocale();
+            $localeInfo = Bootstrapper::getCurrentLocale();
             $currentLocale = $localeInfo->getLocale();
         } catch (\Throwable) {
             $currentLocale = 'en_US';

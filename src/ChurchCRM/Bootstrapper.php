@@ -55,6 +55,7 @@ class Bootstrapper
     private const int PROPEL_CONFIG_VERSION = 2; // Perpl ORM configuration version
     private const string LOCALHOST_IDENTIFIER = 'localhost';
     private const int REBUILD_RETRY_SECONDS = 5;
+    private const string SEEDED_ADMIN_PASSWORD = 'changeme';
 
     private const int INSTALL_STALLED_SECONDS = 60;
 
@@ -146,6 +147,9 @@ class Bootstrapper
         if (SchemaRebuildLock::isHeld()) {
             self::gettingReady();
         }
+        if ($isDatabaseEmpty && !$installedByWizard && self::operatorAdminPassword() === null && SetupOwner::read() === null) {
+            self::adminPasswordRequired();
+        }
         $schemaInstalled = false;
         try {
             $schemaInstalled = $isDatabaseEmpty
@@ -168,9 +172,9 @@ class Bootstrapper
 
     /**
      * The waiting page reloads itself, so a short-lived cookie remembers when this browser
-     * started waiting. After a minute the message also says what to ask the host to check.
+     * started waiting. After a minute the page also says what to ask the host to check.
      */
-    private static function installationWaitMessage(): string
+    private static function isInstallationStalled(): bool
     {
         $now = time();
         $since = (int) ($_COOKIE[self::INSTALL_WAIT_COOKIE] ?? 0);
@@ -185,12 +189,7 @@ class Bootstrapper
             'samesite' => 'Lax',
         ]);
 
-        $message = InputUtils::escapeHTML(gettext('This takes a moment. This page will continue on its own.'));
-        if ($now - $since >= self::INSTALL_STALLED_SECONDS) {
-            $message .= '<p class="mt-2 mb-0">' . InputUtils::escapeHTML(gettext('Still waiting? Ask your host to check the ChurchCRM log and the database permissions.')) . '</p>';
-        }
-
-        return $message;
+        return $now - $since >= self::INSTALL_STALLED_SECONDS;
     }
 
     private static function initFromDatabase(bool $installedByWizard, bool $schemaInstalled): void
@@ -212,11 +211,7 @@ class Bootstrapper
             if ($dbVersion === '') {
                 self::gettingReadyIfRebuilding();
                 // Tables without a version row and nobody rebuilding: an install that never finished.
-                self::systemFailure(
-                    self::installationWaitMessage(),
-                    gettext('Installation in progress'),
-                    refreshSeconds: self::REBUILD_RETRY_SECONDS
-                );
+                self::gettingReady(self::isInstallationStalled());
             }
 
             if (version_compare($softwareVersion, $dbVersion, '>')) {
@@ -719,7 +714,7 @@ class Bootstrapper
     /**
      * Tells a visitor who arrives mid-rebuild to wait; the page reloads the same address by itself.
      */
-    private static function gettingReady(): never
+    private static function gettingReady(?bool $installStalled = null): never
     {
         if (PHP_SAPI === 'cli') {
             fwrite(STDERR, 'ChurchCRM is rebuilding its database. Try again shortly.' . PHP_EOL);
@@ -735,7 +730,7 @@ class Bootstrapper
         if (!isset($GLOBALS['localeInfo'])) {
             standaloneActivateLocale();
         }
-        renderGettingReadyPage(SystemURLs::getRootPath(), self::REBUILD_RETRY_SECONDS);
+        renderGettingReadyPage(SystemURLs::getRootPath(), self::REBUILD_RETRY_SECONDS, $installStalled);
         exit();
     }
     private static function installChurchCRMSchema(?string $setupLocale): void
@@ -748,8 +743,8 @@ class Bootstrapper
         SQLUtils::sqlImport(SystemURLs::getDocumentRoot() . '/mysql/install/Install.sql', $connection);
         $connection->transaction(function () use ($setupLocale, $version, $connection): void {
             // A hosted install is reachable before its owner signs in; the operator's password replaces the seeded default.
-            $adminPassword = getenv('CHURCHCRM_ADMIN_PASSWORD');
-            if ($adminPassword !== false && mb_trim($adminPassword) !== '') {
+            $adminPassword = self::operatorAdminPassword();
+            if ($adminPassword !== null) {
                 $admin = UserQuery::create()->findPk(1, $connection);
                 $admin->updatePassword($adminPassword);
                 if (self::isInstallPasswordStrong($admin, $adminPassword)) {
@@ -782,6 +777,43 @@ class Bootstrapper
         self::$bootStrapLogger->info("Installed ChurchCRM Schema version: " . VersionUtils::getInstalledVersion());
     }
     /**
+     * The first Admin password the operator set in CHURCHCRM_ADMIN_PASSWORD, or null when
+     * it is unset, blank, or the seeded default that every install's sign-in page names.
+     */
+    public static function operatorAdminPassword(): ?string
+    {
+        $password = getenv('CHURCHCRM_ADMIN_PASSWORD');
+        if ($password === false || mb_trim($password) === '' || $password === self::SEEDED_ADMIN_PASSWORD) {
+            return null;
+        }
+
+        return $password;
+    }
+
+    /**
+     * An install the setup wizard did not start has nobody waiting to change the seeded
+     * password, so the first visitor could claim the Admin account. The database stays empty.
+     */
+    private static function adminPasswordRequired(): never
+    {
+        $message = sprintf(
+            gettext('ChurchCRM will not create the Admin account with the default password. Set %1$s to the first administrator password and restart ChurchCRM, or remove %2$s and run the setup wizard.'),
+            'CHURCHCRM_ADMIN_PASSWORD',
+            'Include/Config.php'
+        );
+        if (!SystemConfig::isInitialized()) {
+            SystemConfig::init();
+        }
+        self::$bootStrapLogger->error('Install stopped: CHURCHCRM_ADMIN_PASSWORD is unset, blank, or the default password');
+        if (PHP_SAPI === 'cli') {
+            fwrite(STDERR, $message . PHP_EOL);
+            exit(1);
+        }
+        self::systemFailure(InputUtils::escapeHTML($message), gettext('Administrator Password Required'));
+        exit();
+    }
+
+    /**
      * The seeded first account becomes the person named in setup or by a database
      * reset. It is already the Owner. The password arrives as a hash.
      *
@@ -802,15 +834,12 @@ class Bootstrapper
     }
     /**
      * Only a strong operator password clears the Admin's forced first-sign-in change:
-     * the seeded default never does, and neither does a value the normal password
-     * rules reject (#12832). The rules read SystemConfig, so initialize it from the
-     * just-installed schema first, as the locale setup in installChurchCRMSchema does.
+     * a value the normal password rules reject does not (#12832). The rules read
+     * SystemConfig, so initialize it from the just-installed schema first, as the
+     * locale setup in installChurchCRMSchema does.
      */
     private static function isInstallPasswordStrong(User $admin, string $adminPassword): bool
     {
-        if ($adminPassword === 'changeme') {
-            return false;
-        }
         if (!SystemConfig::isInitialized()) {
             SystemConfig::init(ConfigQuery::create()->find());
         }
