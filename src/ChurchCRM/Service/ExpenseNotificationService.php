@@ -24,11 +24,16 @@ final class ExpenseNotificationService
      */
     public function notify(Expense $expense, string $action, int $actorId, string $reason = ''): void
     {
+        $event = match ($action) {
+            'area_return' => 'return',
+            'area_decline' => 'decline',
+            default => $action,
+        };
         try {
-            if ($action === 'submit' && $expense->getStatus() === ExpenseStatus::FinanceReview->value) {
+            if (($action === 'submit' || $action === 'area_approve') && $expense->getStatus() === ExpenseStatus::FinanceReview->value) {
                 $this->toFinance($expense, $actorId);
-            } elseif (in_array($action, self::REQUESTER_EVENTS, true) && ExpenseService::isRequest($expense)) {
-                $this->toRequester($expense, $action, $actorId, $reason);
+            } elseif (in_array($event, self::REQUESTER_EVENTS, true) && ExpenseService::isRequest($expense)) {
+                $this->toRequester($expense, $event, $actorId, $reason);
             }
         } catch (\Throwable $e) {
             LoggerUtils::getAppLogger()->warning('Expense notification failed', ['expense' => $expense->getId(), 'action' => $action, 'error' => $e->getMessage()]);
