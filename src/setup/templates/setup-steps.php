@@ -4,6 +4,8 @@ use ChurchCRM\Service\DatabaseVersionService;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\InputUtils;
 
+/** @var array<string, mixed> $formValues */
+
 // Setup wizard - standalone, no Config.php dependency
 $rootPath = $GLOBALS['CHURCHCRM_SETUP_ROOT_PATH'] ?? '';
 $configuredUrl = getenv('CHURCHCRM_URL');

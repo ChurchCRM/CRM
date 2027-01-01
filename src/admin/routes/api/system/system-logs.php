@@ -204,9 +204,8 @@ $app->group('/api/system/logs', function (RouteCollectorProxy $group): void {
         if (unlink($resolvedPath)) {
             $response->getBody()->write(json_encode(['success' => true]));
             return $response->withHeader('Content-Type', 'application/json');
-        } else {
-            $response->getBody()->write('Error deleting file');
-            return $response->withStatus(500);
         }
+        $response->getBody()->write('Error deleting file');
+        return $response->withStatus(500);
     });
 });

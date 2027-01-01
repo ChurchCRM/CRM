@@ -161,7 +161,7 @@ try {
     $users = new UserService();
     $changes = $con->transaction(fn () => $users->saveEditorChanges(new UserRoleService(), $user(1), $loaded, 'pat.places', [], $kept, [], ['10' => 'TRUE'], ['10' => 'boolean'], $con));
     Assert::same([], $changes['legacyKept']);
-    Assert::same([0, 0, 0], array_map('intval', $switches()), 'revoked switches stay off, and a removed one is written off');
+    Assert::same([0, 0, 0], array_map(intval(...), $switches()), 'revoked switches stay off, and a removed one is written off');
     Propel::disableInstancePooling();
 
     // A suggestion covers what the person has with the least extra, and never raises anyone to administrator.
