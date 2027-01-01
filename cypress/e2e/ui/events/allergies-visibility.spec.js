@@ -103,7 +103,7 @@ describe("Allergies visibility on check-in, kiosk, and class rosters", () => {
         cy.get(`a[href$="/admin/properties/${allergiesPropId}/edit"]`)
             .closest("tr")
             .within(() => {
-                cy.contains(".badge", "Required").should("be.visible");
+                cy.contains("In Use").should("be.visible");
                 cy.get(".delete-property-btn").should("not.exist");
             });
 
