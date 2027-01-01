@@ -254,7 +254,8 @@ final class ExpenseService
     private function write(?int $id, array $data, int $actorId, ?string $action, mixed $receipts = null, bool $own = false, array $removeReceiptIds = []): Expense
     {
         $con = Propel::getWriteConnection(ExpenseTableMap::DATABASE_NAME);
-        return $con->transaction(function () use ($id, $data, $actorId, $action, $receipts, $own, $removeReceiptIds, $con): Expense {
+        $saved = null;
+        $expense = $con->transaction(function () use ($id, $data, $actorId, $action, $receipts, $own, $removeReceiptIds, $con, &$saved): Expense {
             $newRequest = $id === null && isset($data['personId']);
             $requesterId = $newRequest ? self::id($data['personId'], 16777215) : null;
             // The requester is locked with the acting person, in id order, so a deletion of either waits.
@@ -299,6 +300,7 @@ final class ExpenseService
             }
 
             $expense->save($con);
+            $saved = [$action, $detail['reason'] ?? ''];
             (new FinanceAuditService())->record(
                 'expense.' . ($action === 'withdraw' ? 'cancel' : $action), FinanceAuditService::ENTITY_EXPENSE, (string) $expense->getId(), $before, self::snapshot($expense) + $detail, $actorId, $con
             );
@@ -315,6 +317,11 @@ final class ExpenseService
 
             return $expense;
         });
+        if ($saved !== null) {
+            (new ExpenseNotificationService())->notify($expense, $saved[0], $actorId, $saved[1]);
+        }
+
+        return $expense;
     }
 
     /** @return array<string, mixed> what the history adds to the new state */
