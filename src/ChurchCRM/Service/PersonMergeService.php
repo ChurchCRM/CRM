@@ -234,6 +234,12 @@ final class PersonMergeService
                 PersonDeletionService::lockFamily($familyId, $con);
             }
             PersonDeletionService::lockPeople([$winnerId, $duplicateId, $actorId], $con);
+            // Lock sign-in rows before preview reads them. On MariaDB with snapshot
+            // isolation, a later lock of a row this transaction already read fails
+            // if Disable sign-in committed in between.
+            foreach ([$winnerId, $duplicateId] as $personId) {
+                PersonSigninQuery::create()->filterByPersonId($personId)->lockForUpdate()->findOne($con);
+            }
             $winner = PersonQuery::create()->findPk($winnerId, $con);
             $duplicate = PersonQuery::create()->findPk($duplicateId, $con);
             if ($winner === null || $duplicate === null) {

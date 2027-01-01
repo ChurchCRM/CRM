@@ -305,8 +305,13 @@ try {
     Assert::same(0, (int) $snapshot->query('SELECT psi_SignInDisabled FROM person_signin_psi WHERE psi_per_ID = 25')->fetchColumn());
     (new PersonSignInService())->disable(PersonQuery::create()->findPk(25), UserQuery::create()->findPk(1), 'revoked');
     Assert::same(0, (int) $snapshot->query('SELECT psi_SignInDisabled FROM person_signin_psi WHERE psi_per_ID = 25')->fetchColumn());
-    Assert::same(1, (int) $snapshot->query('SELECT psi_SignInDisabled FROM person_signin_psi WHERE psi_per_ID = 25 FOR UPDATE')->fetchColumn());
     $snapshot->commit();
+    // A locking read that is the transaction's first access sees the committed row.
+    // Locking after the stale read above raises MariaDB error 1020 when snapshot isolation is on.
+    $lockedRead = new PDO($dsn . ';dbname=' . $schema, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    $lockedRead->beginTransaction();
+    Assert::same(1, (int) $lockedRead->query('SELECT psi_SignInDisabled FROM person_signin_psi WHERE psi_per_ID = 25 FOR UPDATE')->fetchColumn());
+    $lockedRead->commit();
     $merge->merge(25, 26, [], true, $merge->preview(PersonQuery::create()->findPk(25), PersonQuery::create()->findPk(26), 1)['planHash'], 1);
     Assert::same(0, (int) $db->query('SELECT COUNT(*) FROM user_passkey_upk WHERE upk_usr_ID IN (25, 26)')->fetchColumn());
 } finally {
