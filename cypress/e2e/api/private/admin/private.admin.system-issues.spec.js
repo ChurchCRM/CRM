@@ -4,7 +4,6 @@ const SERVER_DETAILS = [
     "Platform Information",
     "Web Server",
     "PHP Version",
-    "SQL Version",
     "Installation ID",
     "Install Source",
     "Person Custom Fields",
@@ -74,7 +73,8 @@ describe("API System Issues", () => {
         ).then((resp) => {
             expect(resp.body).to.have.property("issueBody");
             expect(resp.body.issueBody).to.contain("TestPage");
-            expect(resp.body.issueBody).to.contain("ChurchCRM Version");
+            expect(resp.body.issueBody).to.not.contain("ChurchCRM Version");
+            expect(resp.body.issueBody).to.not.contain("SQL Version");
             SERVER_DETAILS.forEach((label) => expect(resp.body.issueBody).to.contain(label));
         });
     });
