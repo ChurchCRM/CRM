@@ -151,7 +151,7 @@ describe('Upgrade via Restore', () => {
             cy.wait('@setupPost').its('response.body').should((body) => {
                 expect(body.correct).to.eq(false);
                 expect(body.reason).to.eq('database_below_minimum');
-                expect(body.message).to.match(/MySQL 5\.|MariaDB 10\.5/);
+                expect(body.message).to.include('Your database is older than ChurchCRM can install or upgrade. Move it to MySQL 8.0 or newer, or MariaDB 10.6 or newer, first.');
                 expect(body.message).to.include('MySQL 8.0');
                 expect(body.message).to.include('MariaDB 10.6');
                 expect(body.message).to.include('unchanged');

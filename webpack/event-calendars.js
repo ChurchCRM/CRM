@@ -731,7 +731,7 @@ function initializeCalendar() {
     eventResize: window.moveEventModal.handleEventResize,
     selectMirror: true,
     select: window.showNewEventForm,
-    eventClassNames: () => ["crm-calendar-print-event"],
+    eventClass: () => "crm-calendar-print-event",
     eventClick: (info) => {
       const eventData = info.event;
       const jsEvent = info.jsEvent;
