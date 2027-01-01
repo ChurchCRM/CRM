@@ -239,7 +239,7 @@ function expenseCategoryPageData(int $fyid): array
         'categories' => (new ExpenseCategoryService())->all(),
         'funds' => (new DonationFundService())->getAllFunds(),
         'fyid' => $fyid,
-        'fiscalYears' => ExpenseReportService::fiscalYears(),
+        'fiscalYears' => ExpenseReportService::fiscalYears($fyid),
         'budgets' => (new ExpenseBudgetService())->forYear($fyid),
     ];
 }

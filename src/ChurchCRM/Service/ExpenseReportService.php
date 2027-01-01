@@ -32,15 +32,25 @@ final class ExpenseReportService
         return ['fyid' => $fyid, 'from' => $year['startDate'], 'to' => $year['endDate']];
     }
 
-    /** @return array<int, array{id: int, label: string}> Back to the first gift or expense, newest first. */
-    public static function fiscalYears(): array
+    /**
+     * Back to the first gift or expense, newest first. A requested year earlier than that
+     * is included, so the selector always shows the year the page is on.
+     *
+     * @return array<int, array{id: int, label: string}>
+     */
+    public static function fiscalYears(int $requestedFyid = 0): array
     {
         $dates = array_filter([
             PledgeQuery::create()->filterByPledgeOrPayment('Payment')->filterByDate(null, Criteria::ISNOTNULL)->orderByDate()->findOne()?->getDate('Y-m-d'),
             ExpenseQuery::create()->orderByDate()->findOne()?->getDate('Y-m-d'),
         ]);
 
-        return FiscalYearUtils::buildFiscalYearList($dates === [] ? 0 : FiscalYearUtils::getFiscalYearIdForDate(min($dates)));
+        $oldest = $dates === [] ? 0 : FiscalYearUtils::getFiscalYearIdForDate(min($dates));
+        if ($requestedFyid > 0) {
+            $oldest = $oldest > 0 ? min($oldest, $requestedFyid) : $requestedFyid;
+        }
+
+        return FiscalYearUtils::buildFiscalYearList($oldest);
     }
 
     /**

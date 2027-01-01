@@ -33,7 +33,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
                 [gettext('Money In and Out')],
             ]),
             'period' => $period,
-            'fiscalYears' => ExpenseReportService::fiscalYears(),
+            'fiscalYears' => ExpenseReportService::fiscalYears($period['fyid']),
             'report' => (new ExpenseReportService())->moneyInOut($period['from'], $period['to'], $period['fyid']),
         ]);
     });
