@@ -249,20 +249,37 @@ describe("Standard Calendar — save (admin-session)", () => {
                     clientY: rect.top + rect.height / 2,
                 }));
             };
-            cy.get(targetCell).first().then(([$target]) => {
-                cy.get("#calendar").contains(Title).then(([$event]) => {
-                    dispatchMouse($event, "mousedown", $event.getBoundingClientRect(), 1);
-                    dispatchMouse($target, "mousemove", $target.getBoundingClientRect(), 1);
-                });
+            cy.get("#calendar").contains(Title).then(([$event]) => {
+                const startRect = $event.getBoundingClientRect();
+                dispatchMouse($event, "mousedown", startRect, 1);
+                // Move past FullCalendar's drag threshold so the drag mirror initializes reliably.
+                dispatchMouse($event, "mousemove", {
+                    left: startRect.left + 12,
+                    top: startRect.top + 12,
+                    width: startRect.width,
+                    height: startRect.height,
+                }, 1);
             });
-            // FullCalendar processes the drag on a later frame. Releasing the
-            // pointer in the same synchronous burst as the mousedown can end
-            // the drag before its hit is processed, so no drop fires and the
-            // confirmation never opens. Wait for the drag mirror, the
-            // calendar's own sign that the drag is live, before the mouseup.
+            // FullCalendar processes the drag on a later frame. Wait until the drag
+            // mirror exists, then move onto the destination cell so the drop hit is
+            // registered while the drag is active before releasing the pointer.
             cy.get("#calendar .fc-event-mirror, #calendar .fc-event-dragging", { timeout: 10000 }).should("exist");
             cy.get(targetCell).first().then(([$target]) => {
-                dispatchMouse($target, "mouseup", $target.getBoundingClientRect(), 0);
+                $target.scrollIntoView({ block: "nearest" });
+                const destRect = $target.getBoundingClientRect();
+                dispatchMouse($target, "mousemove", destRect, 1);
+                dispatchMouse($target, "mousemove", {
+                    left: destRect.left + 2,
+                    top: destRect.top + 2,
+                    width: destRect.width,
+                    height: destRect.height,
+                }, 1);
+                return new Cypress.Promise((resolve) => {
+                    $target.ownerDocument.defaultView.requestAnimationFrame(() => {
+                        dispatchMouse($target, "mouseup", destRect, 0);
+                        resolve();
+                    });
+                });
             });
             cy.contains(".bootbox button", "Move").click();
             cy.wait("@moveEvent").then(({ request, response }) => {
