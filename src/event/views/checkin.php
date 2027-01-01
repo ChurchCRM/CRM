@@ -241,10 +241,18 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <?php foreach ($attendees as $att): ?>
                 <tr data-person-id="<?= $att['personId'] ?>">
                     <td>
-                        <div class="d-flex align-items-center">
+                        <div class="d-flex align-items-center flex-wrap gap-1">
                             <img data-image-entity-type="person" data-image-entity-id="<?= $att['personId'] ?>"
                                  class="avatar avatar-sm rounded-circle me-2" alt="" />
                             <a href="<?= Person::getViewURIForId($att['personId']) ?>"><?= InputUtils::escapeHTML($att['fullName']) ?></a>
+                            <?php if (!empty($att['allergy']['hasAllergy'])):
+                                $allergyNote = trim((string) ($att['allergy']['note'] ?? ''));
+                                $allergyLabel = $allergyNote !== '' ? sprintf(gettext('Allergies: %s'), $allergyNote) : gettext('Allergies');
+                            ?>
+                            <span class="badge bg-red-lt text-red ms-1 allergy-badge">
+                                <i class="fa-solid fa-triangle-exclamation me-1"></i><?= InputUtils::escapeHTML($allergyLabel) ?>
+                            </span>
+                            <?php endif; ?>
                         </div>
                     </td>
                     <td><?= $att['checkinDate'] ? InputUtils::escapeHTML($att['checkinDate']) : '' ?></td>

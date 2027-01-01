@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\Person;
@@ -27,7 +28,7 @@ class PropertyService
     public const CLASS_GROUP = 'g';
     public const NAME_MAX_LENGTH = 200;
     public const PROMPT_MAX_LENGTH = 255;
-    public const PROPERTY_SETTINGS = ['iDoNotEmailPropertyId', 'iDoNotSmsPropertyId'];
+    public const PROPERTY_SETTINGS = ['iDoNotEmailPropertyId', 'iDoNotSmsPropertyId', 'iAllergiesPropertyId'];
 
     /** @return list<int> */
     public static function protectedIds(?ConnectionInterface $connection = null): array
@@ -304,6 +305,52 @@ class PropertyService
         });
 
         return ['created' => $created, 'skipped' => $skipped];
+    }
+
+    public static function getAllergiesPropertyId(): int
+    {
+        return max(0, (int) SystemConfig::getValue('iAllergiesPropertyId'));
+    }
+
+    public static function isProtectedProperty(int $propertyId): bool
+    {
+        $allergiesId = self::getAllergiesPropertyId();
+
+        return $propertyId > 0 && $allergiesId > 0 && $propertyId === $allergiesId;
+    }
+
+    /**
+     * Batch-fetch allergy flags and recorded notes for a list of person IDs.
+     *
+     * @param int[] $personIds
+     * @return array<int, array{hasAllergy: bool, note: string}>
+     */
+    public static function getAllergiesForPersons(array $personIds): array
+    {
+        $allergiesId = self::getAllergiesPropertyId();
+        if ($allergiesId <= 0 || $personIds === []) {
+            return [];
+        }
+
+        $ids = array_values(array_unique(array_filter(array_map('intval', $personIds), static fn (int $id): bool => $id > 0)));
+        if ($ids === []) {
+            return [];
+        }
+
+        $assignments = RecordPropertyQuery::create()
+            ->filterByPropertyId($allergiesId)
+            ->filterByRecordId($ids)
+            ->find();
+
+        $result = [];
+        foreach ($assignments as $assignment) {
+            $result[(int) $assignment->getRecordId()] = [
+                'hasAllergy' => true,
+                'note'       => trim((string) $assignment->getPropertyValue()),
+            ];
+        }
+
+        return $result;
     }
 
     /**

@@ -343,6 +343,7 @@ class   SystemConfig
             'bSearchIncludeAddressesMax'           => new ConfigItem('bSearchIncludeAddressesMax', 'text', '15', gettext('Maximum number of Addresses')),
             'iDoNotEmailPropertyId'                => new ConfigItem('iDoNotEmailPropertyId', 'ajax', '', gettext('Person property used to exclude members from email lists'), '', '/admin/api/system/properties/person'),
             'iDoNotSmsPropertyId'                  => new ConfigItem('iDoNotSmsPropertyId', 'ajax', '', gettext('Person property used to exclude members from SMS/text lists'), '', '/admin/api/system/properties/person'),
+            'iAllergiesPropertyId'                 => new ConfigItem('iAllergiesPropertyId', 'ajax', '', gettext('Person property used to flag allergies at check-in, on the kiosk, and on class rosters'), '', '/admin/api/system/properties/person'),
             'bEnforceCSP'                          => new ConfigItem('bEnforceCSP', 'boolean', '1', gettext('Enforce Content Security Policy (CSP) to help protect against cross-site scripting. When disabled, CSP violations are only reported.')),
             'bPHPMailerAutoTLS'                  => new ConfigItem('bPHPMailerAutoTLS', 'boolean', '0', gettext('Automatically enable SMTP encryption if offered by the relaying server.')),
             'sPHPMailerSMTPSecure'                 => new ConfigItem('sPHPMailerSMTPSecure', 'choice', ' ', gettext('Encryption to use: SSL (usually port 465) or TLS (usually port 587)'), '', json_encode(SystemConfig::getSmtpEncryptionChoices())),

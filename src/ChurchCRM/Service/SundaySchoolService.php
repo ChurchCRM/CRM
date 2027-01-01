@@ -294,6 +294,12 @@ class SundaySchoolService
             ->addAscendingOrderByColumn('per_FirstName')
             ->findByGroupId((int) $groupId);
 
+        $kidIds = [];
+        foreach ($memberships as $membership) {
+            $kidIds[] = (int) $membership->getPerson()->getId();
+        }
+        $allergiesByPerson = PropertyService::getAllergiesForPersons($kidIds);
+
         $kids = [];
         foreach ($memberships as $membership) {
             $kid = $membership->getPerson();
@@ -342,6 +348,7 @@ class SundaySchoolService
                 'city'        => $fam?->getCity(),
                 'state'       => $fam?->getState(),
                 'zip'         => $fam?->getZip(),
+                'allergy'     => $allergiesByPerson[(int) $kid->getId()] ?? null,
             ];
         }
 

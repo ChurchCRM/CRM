@@ -369,6 +369,16 @@ if ($bCanManageGroups) {
                                                 <strong><?= InputUtils::escapeHTML($child['LastName'] . ', ' . $child['firstName']) ?></strong>
                                             </a>
                                             <?= $birthdayBadge($child['birthdayIn']) ?>
+                                            <?php if (!empty($child['allergy']['hasAllergy'])):
+                                                $allergyNote = trim((string) ($child['allergy']['note'] ?? ''));
+                                                $allergyLabel = $allergyNote !== '' ? sprintf(gettext('Allergies: %s'), $allergyNote) : gettext('Allergies');
+                                            ?>
+                                            <div class="mt-1">
+                                                <span class="badge bg-red-lt text-red allergy-badge">
+                                                    <i class="fa-solid fa-triangle-exclamation me-1"></i><?= InputUtils::escapeHTML($allergyLabel) ?>
+                                                </span>
+                                            </div>
+                                            <?php endif; ?>
                                         </div>
                                     </div>
                                 </td>

@@ -343,6 +343,12 @@ function memberPhotoHtml(member) {
 function memberNameHtml(member) {
   // bg-blue-lt with no companion text-blue fails WCAG AA contrast in Tabler.
   const roleBadge = member.role ? `<span class="badge bg-blue-lt text-blue">${escapeHtml(member.role)}</span>` : "";
+  let allergyBadge = "";
+  if (member.allergy?.hasAllergy) {
+    const note = (member.allergy.note || "").trim();
+    const label = note ? `${i18next.t("Allergies")}: ${note}` : i18next.t("Allergies");
+    allergyBadge = `<span class="badge bg-red-lt text-red allergy-badge"><i class="fa-solid fa-triangle-exclamation me-1"></i>${escapeHtml(label)}</span>`;
+  }
   const personUrl = `${window.CRM.root}/people/view/${member.personId}`;
   return (
     '<a class="fw-medium text-reset text-decoration-none" href="' +
@@ -350,7 +356,8 @@ function memberNameHtml(member) {
     '">' +
     escapeHtml(`${member.firstName} ${member.lastName}`) +
     "</a>" +
-    roleBadge
+    roleBadge +
+    allergyBadge
   );
 }
 

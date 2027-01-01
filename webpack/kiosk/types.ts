@@ -10,6 +10,11 @@ export interface CheckinByPerson {
   isGuardian?: boolean;
 }
 
+export interface PersonAllergy {
+  hasAllergy: boolean;
+  note: string;
+}
+
 export interface ClassMember {
   displayName: string;
   firstName: string;
@@ -29,6 +34,7 @@ export interface ClassMember {
   checkedInBy?: CheckinByPerson | null;
   /** True for walk-in guests registered directly on the kiosk */
   isGuest?: boolean;
+  allergy?: PersonAllergy | null;
 }
 
 export interface PersonApiData {
@@ -50,6 +56,7 @@ export interface PersonApiData {
   checkedInBy?: CheckinByPerson | null;
   /** True for walk-in guests registered directly on the kiosk */
   isGuest?: boolean;
+  allergy?: PersonAllergy | null;
 }
 
 /** API response shape for POST /kiosk/device/registerGuest */
