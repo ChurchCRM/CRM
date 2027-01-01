@@ -244,6 +244,14 @@ class MiscUtils
         return $sText . $State;
     }
 
+    public static function formatPhoneForTel(?string $phone): string
+    {
+        $phone = trim($phone ?? '');
+        $digits = preg_replace('/\D+/', '', $phone) ?? '';
+
+        return $digits === '' ? '' : (str_starts_with($phone, '+') ? '+' : '') . $digits;
+    }
+
     /**
      * Converts a font filename to a human-readable font name with style modifiers.
      * Migrated from FilenameToFontname() in Functions.php.
