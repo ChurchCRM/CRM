@@ -118,7 +118,7 @@ COPY --link . .
 # doesn't ship an unrelated, unused Apache config file.
 RUN rm -rf apache && chown root:root /var/www/html && chmod 0755 /var/www/html && \
     mkdir -p Include/cache && \
-    chown 33:33 Images/Person Images/Family Images/TaxSignatures plugins/community logs Include/cache && \
+    chown 33:33 Images/Person Images/Family Images/TaxSignatures Images/Church plugins/community logs Include/cache && \
     chgrp 33 Include Images Include/themes plugins && \
     chmod 3775 Include Images Include/themes plugins && \
     chown 33:33 Images/*.png Images/*.svg

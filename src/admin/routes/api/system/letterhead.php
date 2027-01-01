@@ -20,7 +20,7 @@ use Slim\Routing\RouteCollectorProxy;
  *     @OA\Response(response=200, description="Letterhead status",
  *         @OA\JsonContent(
  *             @OA\Property(property="hasLetterhead", type="boolean", example=true),
- *             @OA\Property(property="url", type="string", nullable=true, example="/Images/church-letterhead.png?v=3f2a9c1e8b7d6a54")
+ *             @OA\Property(property="url", type="string", nullable=true, example="/Images/Church/church-letterhead.png?v=3f2a9c1e8b7d6a54")
  *         )
  *     ),
  *     @OA\Response(response=401, description="Unauthorized"),
@@ -30,7 +30,7 @@ use Slim\Routing\RouteCollectorProxy;
  *     path="/admin/api/system/letterhead",
  *     operationId="uploadLetterhead",
  *     summary="Upload the letterhead image (base64 encoded)",
- *     description="Accepts a base64 data URI (JPEG, PNG, GIF or WebP), downscales it to fit 2400x600 and stores it as Images/church-letterhead.png.",
+ *     description="Accepts a base64 data URI (JPEG, PNG, GIF or WebP), downscales it to fit 2400x600 and stores it as Images/Church/church-letterhead.png.",
  *     tags={"Admin"},
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\RequestBody(required=true,
@@ -40,7 +40,7 @@ use Slim\Routing\RouteCollectorProxy;
  *         @OA\JsonContent(
  *             @OA\Property(property="success", type="boolean", example=true),
  *             @OA\Property(property="hasLetterhead", type="boolean", example=true),
- *             @OA\Property(property="url", type="string", example="/Images/church-letterhead.png?v=3f2a9c1e8b7d6a54")
+ *             @OA\Property(property="url", type="string", example="/Images/Church/church-letterhead.png?v=3f2a9c1e8b7d6a54")
  *         )
  *     ),
  *     @OA\Response(response=400, description="Missing or unsupported image data"),
@@ -52,7 +52,7 @@ use Slim\Routing\RouteCollectorProxy;
  *     path="/admin/api/system/letterhead",
  *     operationId="deleteLetterhead",
  *     summary="Remove the uploaded letterhead",
- *     description="Deletes Images/church-letterhead.png. Idempotent: succeeds even when none is stored.",
+ *     description="Deletes Images/Church/church-letterhead.png. Idempotent: succeeds even when none is stored.",
  *     tags={"Admin"},
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\Response(response=200, description="Letterhead removed",

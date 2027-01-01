@@ -7,7 +7,7 @@ import { absoluteUrl } from "../../../../support/urls";
  *
  *   GET / POST / DELETE /admin/api/system/letterhead
  *
- * The letterhead is global state (a file at src/Images/church-letterhead.png).
+ * The letterhead is global state (a file at src/Images/Church/church-letterhead.png).
  * Every test starts without one, and the instance's own letterhead is put back
  * at the end.
  */

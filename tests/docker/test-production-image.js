@@ -135,7 +135,7 @@ test -L Include/Config.php
 php -r 'file_put_contents("Include/Config.php", "<?php // persistent config");'
 printf person > Images/Person/photo.jpg
 printf family > Images/Family/photo.jpg
-printf logo > Images/church-logo.png
+printf logo > Images/Church/church-logo.png
 mkdir plugins/community/demo
 printf plugin > plugins/community/demo/plugin.json
 `]);
@@ -144,7 +144,7 @@ printf plugin > plugins/community/demo/plugin.json
 test "$(cat Include/Config.php)" = '<?php // persistent config'
 test "$(cat Images/Person/photo.jpg)" = person
 test "$(cat Images/Family/photo.jpg)" = family
-test "$(cat Images/church-logo.png)" = logo
+test "$(cat Images/Church/church-logo.png)" = logo
 test "$(cat plugins/community/demo/plugin.json)" = plugin
 grep -q FilesMatch plugins/community/.htaccess
 test -f Include/LoadConfigs.php

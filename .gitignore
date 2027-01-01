@@ -23,7 +23,7 @@ locale/.work
 src/Images/Family/*
 src/Images/Person/*
 # Uploaded church logo (Admin -> Church Information)
-src/Images/church-logo.png
+src/Images/Church/*
 # Private giving-statement signature (Admin -> Report Settings)
 src/Images/TaxSignatures/*
 # Keep the directories for CI/fresh installs
@@ -32,6 +32,8 @@ src/Images/TaxSignatures/*
 # Keep the access-control deny files (GHSA-r286-h493-ppwj)
 !src/Images/Family/.htaccess
 !src/Images/Person/.htaccess
+!src/Images/Church/.gitkeep
+!src/Images/Church/.htaccess
 !src/Images/TaxSignatures/.htaccess
 !src/Images/TaxSignatures/index.html
 

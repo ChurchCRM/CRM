@@ -101,7 +101,7 @@ describe("Kiosk Device UI", () => {
             [390, 844],
         ];
         const logoCases = [
-            ["Uploaded church logo", "/Images/church-logo.png"],
+            ["Uploaded church logo", "/Images/Church/church-logo.png"],
             ["Default ChurchCRM logo", "/Images/churchcrm-logo-ink-blue.svg"],
         ];
 

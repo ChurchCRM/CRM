@@ -276,6 +276,6 @@ describe("Member Portal header logo (#10423)", () => {
         login();
         cy.get(".portal-header .portal-brand-logo")
             .should("have.attr", "src")
-            .and("include", "/Images/church-logo.png");
+            .and("include", "/Images/Church/church-logo.png");
     });
 });

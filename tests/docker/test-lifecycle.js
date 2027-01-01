@@ -167,7 +167,7 @@ async function main() {
     console.log('# backup');
     addPerson('Before');
     web(`printf person > Images/Person/1.jpg; printf family > Images/Family/1.jpg; printf signature > Images/TaxSignatures/signature.png;`
-        + ` printf logo > Images/church-logo.png; printf letterhead > Images/church-letterhead.png;`
+        + ` printf logo > Images/Church/church-logo.png; printf letterhead > Images/Church/church-letterhead.png;`
         + ` mkdir -p -m 700 ${receipts}/2026; printf receipt > ${receipts}/2026/R-1.pdf`);
     const kept = people();
     const backup = runSh(['backup.sh', 'backups/gate']);
@@ -184,12 +184,12 @@ async function main() {
 
     console.log('# container replacement');
     addPerson('After');
-    web('rm Images/Person/1.jpg; printf changed > Images/TaxSignatures/signature.png; printf newlogo > Images/church-logo.png');
+    web('rm Images/Person/1.jpg; printf changed > Images/TaxSignatures/signature.png; printf newlogo > Images/Church/church-logo.png');
     const before = compose('ps', '-q', 'web');
     compose('up', '-d', '--force-recreate', '--wait', '--wait-timeout', '240', 'web');
     check('the web container was replaced', compose('ps', '-q', 'web') !== before);
     check('uploads survive the replacement',
-        web(`cat Images/Family/1.jpg Images/TaxSignatures/signature.png Images/church-logo.png Images/church-letterhead.png ${receipts}/2026/R-1.pdf`)
+        web(`cat Images/Family/1.jpg Images/TaxSignatures/signature.png Images/Church/church-logo.png Images/Church/church-letterhead.png ${receipts}/2026/R-1.pdf`)
             === 'familychangednewlogoletterheadreceipt');
     const replaced = await request('');
     check('the setup wizard stays closed after the replacement',
@@ -207,7 +207,7 @@ async function main() {
     check('restore.sh restores a good backup', restore.status === 0, restore.stderr);
     check('the database is the backed-up one', people() === kept, `${people()} people, expected ${kept}`);
     check('the files are the backed-up ones',
-        web('cat Images/Person/1.jpg Images/Family/1.jpg Images/TaxSignatures/signature.png Images/church-logo.png Images/church-letterhead.png')
+        web('cat Images/Person/1.jpg Images/Family/1.jpg Images/TaxSignatures/signature.png Images/Church/church-logo.png Images/Church/church-letterhead.png')
             === 'personfamilysignaturelogoletterhead');
     check('issued receipts are kept', web(`cat ${receipts}/2026/R-1.pdf`) === 'receipt');
     const safety = fs.readdirSync(path.join(directory, 'backups')).find((name) => name.startsWith('pre-restore-'));

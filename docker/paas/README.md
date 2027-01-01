@@ -19,8 +19,7 @@ opt-in, mount a writable disk at `/var/lib/churchcrm`:
 | `Include/Config.php` | `/var/lib/churchcrm/Config.php` |
 | `Images/Person` | `/var/lib/churchcrm/Person` |
 | `Images/Family` | `/var/lib/churchcrm/Family` |
-| `Images/church-logo.png` | `/var/lib/churchcrm/church-logo.png` |
-| `Images/church-letterhead.png` | `/var/lib/churchcrm/church-letterhead.png` |
+| `Images/Church` | `/var/lib/churchcrm/Church` |
 | `Images/TaxSignatures` | `/var/lib/churchcrm/TaxSignatures` |
 | `plugins/community` | `/var/lib/churchcrm/plugins` |
 | Receipt archive folder (Report Settings) | `/var/lib/churchcrm/receipts` |
@@ -35,7 +34,7 @@ Use this mode for a fresh installation. To migrate an existing installation:
 
 1. Back up the database, configuration, photos, church logo, church letterhead, tax signatures, community plugins and receipt archive. Restore the database backup
    into the destination MariaDB service, which has its own `/var/lib/mysql` disk.
-2. Restore `Config.php`, `Person/`, `Family/`, `church-logo.png`, `church-letterhead.png`, `TaxSignatures/`, `plugins/` and `receipts/` to `/var/lib/churchcrm` on the
+2. Restore `Config.php`, `Person/`, `Family/`, `Church/`, `TaxSignatures/`, `plugins/` and `receipts/` to `/var/lib/churchcrm` on the
    application disk with UID 33 ownership, including the restored contents.
 3. Edit the restored `Config.php` to use the destination database host and
    application database password from the setup table below. Update its public

@@ -10,7 +10,7 @@ import { buildBlankPng } from "../../../../support/synthetic-png";
  *   POST   /admin/api/system/church-logo
  *   DELETE /admin/api/system/church-logo
  *
- * The logo is global state (a file at src/Images/church-logo.png), so every
+ * The logo is global state (a file at src/Images/Church/church-logo.png), so every
  * test deletes it up front, and whatever logo the instance had before the suite
  * ran is put back at the end: a stray logo would change the sidebar and login
  * page for every other spec, and wiping one would reset the branding of a

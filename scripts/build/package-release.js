@@ -57,7 +57,7 @@ const ignore = [
   'Images/Person/**/*.jpg',
   'Images/Person/**/*.jpeg',
   'Images/Person/**/*.png',
-  'Images/church-logo.png',
+  'Images/Church/*.png',
   'Images/TaxSignatures/*.png',
   'composer.lock',
   'Include/Config.php',

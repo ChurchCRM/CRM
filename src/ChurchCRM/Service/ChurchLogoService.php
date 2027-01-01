@@ -2,7 +2,6 @@
 
 namespace ChurchCRM\Service;
 
-use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Exceptions\PhotoSizeException;
 use ChurchCRM\Utils\ImageSupportUtils;
 use ChurchCRM\Utils\LoggerUtils;
@@ -11,7 +10,7 @@ use ChurchCRM\Utils\LoggerUtils;
  * ChurchLogoService — stores and removes the single church logo that ChurchCRM
  * uses for the sidebar brand, the login/auth pages and email templates.
  *
- * The logo is a single site-wide file (`Images/church-logo.png`), so it has no
+ * The logo is a single site-wide file (`Images/Church/church-logo.png`), so it has no
  * owning record and cannot reuse `Photo`, which is keyed by photo type + id.
  * The upload pipeline is shared with person/family photos through
  * `ImageSupportUtils` (MIME allow-list, no SVG, server upload-size cap,
@@ -24,7 +23,7 @@ use ChurchCRM\Utils\LoggerUtils;
  */
 class ChurchLogoService
 {
-    /** File name of the uploaded logo, relative to the Images directory. */
+    /** File name of the uploaded logo, relative to Images/Church. */
     public const LOGO_FILENAME = 'church-logo.png';
 
     /**
@@ -38,11 +37,7 @@ class ChurchLogoService
     /** Absolute filesystem path of the uploaded logo (whether or not it exists). */
     public static function getLogoPath(): string
     {
-        $path = SystemURLs::getImagesRoot() . '/' . self::LOGO_FILENAME;
-        // Write through a symlink so the atomic rename keeps the link.
-        $target = is_link($path) ? readlink($path) : false;
-
-        return is_string($target) && str_starts_with($target, '/') ? $target : $path;
+        return ImageSupportUtils::churchUploadPath(self::LOGO_FILENAME);
     }
 
     /** True when an administrator has uploaded a logo. */
@@ -65,7 +60,7 @@ class ChurchLogoService
         $path = self::getLogoPath();
         $hash = is_file($path) ? hash_file('xxh3', $path) : false;
 
-        return $hash === false ? null : '/Images/' . self::LOGO_FILENAME . '?v=' . $hash;
+        return $hash === false ? null : '/Images/Church/' . self::LOGO_FILENAME . '?v=' . $hash;
     }
 
     /**
@@ -81,8 +76,6 @@ class ChurchLogoService
      */
     public static function setImageFromBase64(string $base64): void
     {
-        self::ensureImagesDirExists();
-
         // Shared decode + MIME allow-list + upload-size validation
         $fileData = ImageSupportUtils::decodeBase64Image($base64);
 
@@ -120,13 +113,5 @@ class ChurchLogoService
         }
 
         return $deleted;
-    }
-
-    private static function ensureImagesDirExists(): void
-    {
-        $imagesRoot = SystemURLs::getImagesRoot();
-        if (!is_dir($imagesRoot)) {
-            @mkdir($imagesRoot, 0755, true);
-        }
     }
 }
