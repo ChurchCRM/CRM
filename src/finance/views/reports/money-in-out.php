@@ -10,8 +10,20 @@ use ChurchCRM\Utils\InputUtils;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
-// The document is the church's: its words follow the church locale, not the signed-in user's.
-$t = static fn (string $text): string => Bootstrapper::inChurchLocale(static fn (): string => gettext($text));
+$documentLabels = Bootstrapper::inChurchLocale(static fn (): array => [
+    'title' => gettext('Money In and Out'),
+    'balanceNote' => gettext('This is not a bank balance.'),
+    'countingNote' => gettext('Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date.'),
+    'empty' => gettext('No gifts or paid expenses in these dates.'),
+    'byFund' => gettext('By Fund'),
+    'fund' => gettext('Fund'),
+    'received' => gettext('Gifts Received'),
+    'spent' => gettext('Spent'),
+    'difference' => gettext('Difference'),
+    'total' => gettext('Total'),
+    'byCategory' => gettext('Spent by Category'),
+    'category' => gettext('Category'),
+]);
 $money = static fn (string $amount): string => CurrencyFormatter::formatHtml((float) $amount);
 // An amount spent opens the expense list filtered to the rows it adds up.
 $spentLink = static function (string $amount, array $filter = []) use ($money, $period, $sRootPath): string {
@@ -61,7 +73,7 @@ $range = Bootstrapper::inChurchLocale(static fn (): string => sprintf(gettext('%
 
 <div class="d-none d-print-block">
     <h2><?= InputUtils::escapeHTML(SystemConfig::getValue('sChurchName')) ?></h2>
-    <h3><?= $t('Money In and Out') ?></h3>
+    <h3><?= $documentLabels['title'] ?></h3>
 </div>
 
 <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
@@ -77,23 +89,23 @@ $range = Bootstrapper::inChurchLocale(static fn (): string => sprintf(gettext('%
 </div>
 
 <div class="alert alert-info" role="note">
-    <strong><?= $t('This is not a bank balance.') ?></strong>
-    <?= $t('Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date.') ?>
+    <strong><?= $documentLabels['balanceNote'] ?></strong>
+    <?= $documentLabels['countingNote'] ?>
 </div>
 
 <?php if ($report['funds'] === []) : ?>
-    <div class="card"><div class="card-body text-secondary" id="money-empty"><?= $t('No gifts or paid expenses in these dates.') ?></div></div>
+    <div class="card"><div class="card-body text-secondary" id="money-empty"><?= $documentLabels['empty'] ?></div></div>
 <?php else : ?>
     <div class="card mb-3">
-        <div class="card-header"><h3 class="card-title"><?= $t('By Fund') ?></h3></div>
+        <div class="card-header"><h3 class="card-title"><?= $documentLabels['byFund'] ?></h3></div>
         <div class="table-responsive">
             <table class="table table-vcenter card-table" id="money-funds">
                 <thead>
                     <tr>
-                        <th><?= $t('Fund') ?></th>
-                        <th class="text-end"><?= $t('Gifts Received') ?></th>
-                        <th class="text-end"><?= $t('Spent') ?></th>
-                        <th class="text-end"><?= $t('Difference') ?></th>
+                        <th><?= $documentLabels['fund'] ?></th>
+                        <th class="text-end"><?= $documentLabels['received'] ?></th>
+                        <th class="text-end"><?= $documentLabels['spent'] ?></th>
+                        <th class="text-end"><?= $documentLabels['difference'] ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -108,7 +120,7 @@ $range = Bootstrapper::inChurchLocale(static fn (): string => sprintf(gettext('%
                 </tbody>
                 <tfoot>
                     <tr class="fw-bold">
-                        <td><?= $t('Total') ?></td>
+                        <td><?= $documentLabels['total'] ?></td>
                         <td class="text-end text-nowrap" data-col="received"><?= $money($report['totals']['received']) ?></td>
                         <td class="text-end text-nowrap" data-col="spent"><?= $spentLink($report['totals']['spent']) ?></td>
                         <td class="text-end text-nowrap" data-col="difference"><?= $money($report['totals']['difference']) ?></td>
@@ -119,13 +131,13 @@ $range = Bootstrapper::inChurchLocale(static fn (): string => sprintf(gettext('%
     </div>
 
     <div class="card">
-        <div class="card-header"><h3 class="card-title"><?= $t('Spent by Category') ?></h3></div>
+        <div class="card-header"><h3 class="card-title"><?= $documentLabels['byCategory'] ?></h3></div>
         <div class="table-responsive">
             <table class="table table-vcenter card-table" id="money-categories">
                 <thead>
                     <tr>
-                        <th><?= $t('Category') ?></th>
-                        <th class="text-end"><?= $t('Spent') ?></th>
+                        <th><?= $documentLabels['category'] ?></th>
+                        <th class="text-end"><?= $documentLabels['spent'] ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -138,7 +150,7 @@ $range = Bootstrapper::inChurchLocale(static fn (): string => sprintf(gettext('%
                 </tbody>
                 <tfoot>
                     <tr class="fw-bold">
-                        <td><?= $t('Total') ?></td>
+                        <td><?= $documentLabels['total'] ?></td>
                         <td class="text-end text-nowrap" data-col="spent"><?= $spentLink($report['totals']['spent']) ?></td>
                     </tr>
                 </tfoot>
