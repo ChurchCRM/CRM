@@ -104,6 +104,10 @@ final class BuiltinRoles
             'groups.roles' => self::grantsFor([
                 'groups.roles.manage',
             ]),
+            'sunday-school-teacher' => self::grantsFor([
+                'sundayschool.manage',
+                'sundayschool.events.manage',
+            ]),
             'finance' => self::grantsFor([
                 'finance.deposits.manage',
                 'finance.pledges.manage',

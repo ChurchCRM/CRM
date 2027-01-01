@@ -14,7 +14,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\PhpRenderer;
 
 // GET /event/calendars — display the calendar page
-$app->get('/calendars', function (Request $request, Response $response) {
+$app->get('/calendars', function (Request $request, Response $response): Response {
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
     $isAdmin  = AuthenticationManager::getCurrentUser()->isAdmin();
 
@@ -63,7 +63,7 @@ $app->get('/calendars', function (Request $request, Response $response) {
 
 // GET /event/calendars/print?month=YYYY-MM&calendars=user-1,system-0 — one month on a clean sheet.
 // Without `calendars` the sheet carries every calendar the user can see.
-$app->get('/calendars/print', function (Request $request, Response $response) {
+$app->get('/calendars/print', function (Request $request, Response $response): Response {
     $query = $request->getQueryParams();
 
     $firstDay = DateTimeUtils::parseIsoDate(($query['month'] ?? '') . '-01')

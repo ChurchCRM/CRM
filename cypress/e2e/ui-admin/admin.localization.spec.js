@@ -237,6 +237,43 @@ describe("Admin - Localization & Formats Page", () => {
         // Toast is NOT present (we did not submit)
         cy.contains("Localization settings saved successfully").should("not.exist");
     });
+
+    // ── Phone Number Formats — preset buttons ─────────────────────────────────
+
+    it("should render the Russia preset on each phone format field", () => {
+        cy.visit("/admin/system/localization");
+
+        cy.get("#sPhoneFormat")
+            .parent()
+            .find("button[data-format='+9 (999) 999 99 99']", { timeout: 5000 })
+            .should("be.visible")
+            .and("contain.text", "Russia");
+        cy.get("#sPhoneFormatCell")
+            .parent()
+            .find("button[data-format='+9 (999) 999 99 99']")
+            .should("be.visible");
+        cy.get("#sPhoneFormatWithExt")
+            .parent()
+            .find("button[data-format='+9 (999) 999 99 99 x9999']")
+            .should("be.visible")
+            .and("contain.text", "Russia");
+    });
+
+    it("should fill the phone format input when the Russia preset is clicked", () => {
+        cy.visit("/admin/system/localization");
+
+        cy.get("#sPhoneFormat")
+            .parent()
+            .find("button[data-format='+9 (999) 999 99 99']", { timeout: 5000 })
+            .click();
+        cy.get("#sPhoneFormat").should("have.value", "+9 (999) 999 99 99");
+
+        cy.get("#sPhoneFormatWithExt")
+            .parent()
+            .find("button[data-format='+9 (999) 999 99 99 x9999']")
+            .click();
+        cy.get("#sPhoneFormatWithExt").should("have.value", "+9 (999) 999 99 99 x9999");
+    });
 });
 
 // ── Currency settings — save round-trip (admin-session) ─────────────────────

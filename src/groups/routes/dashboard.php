@@ -4,6 +4,7 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
+use ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupRoleAuthMiddleware;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -11,13 +12,17 @@ use Slim\Views\PhpRenderer;
 
 // Redirect /groups root to /groups/dashboard
 $app->get('/', function (Request $request, Response $response) {
+    $target = AuthenticationManager::getCurrentUser()->isManageGroupsEnabled()
+        ? '/groups/dashboard'
+        : '/groups/sundayschool/dashboard';
+
     return $response
-        ->withHeader('Location', SystemURLs::getRootPath() . '/groups/dashboard')
+        ->withHeader('Location', SystemURLs::getRootPath() . $target)
         ->withStatus(302);
 });
 
 // Match /groups/dashboard - Groups Dashboard (replaces GroupList.php)
-$app->get('/dashboard', function (Request $request, Response $response) {
+$app->get('/dashboard', function (Request $request, Response $response): Response {
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
     // Fetch group types (list option ID = 3).
@@ -51,4 +56,4 @@ $app->get('/dashboard', function (Request $request, Response $response) {
     ];
 
     return $renderer->render($response, 'dashboard.php', $pageArgs);
-});
+})->add(ManageGroupRoleAuthMiddleware::class);
