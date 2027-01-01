@@ -7,6 +7,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\SystemService;
 use ChurchCRM\Utils\ExecutionTime;
 use ChurchCRM\Utils\LoggerUtils;
+use ChurchCRM\Utils\PhpCurl;
 use ChurchCRM\Utils\SchemaRebuildLock;
 use ChurchCRM\Utils\VersionUtils;
 use Exception;
@@ -48,6 +49,10 @@ class BackupJob extends JobBase
 
     public function copyToWebDAV(string $Endpoint, string $Username, string $Password): bool
     {
+        if (!PhpCurl::available()) {
+            throw new Exception(PhpCurl::requiredMessage());
+        }
+
         LoggerUtils::getAppLogger()->info('Beginning to copy backup to: ' . $Endpoint);
 
         try {

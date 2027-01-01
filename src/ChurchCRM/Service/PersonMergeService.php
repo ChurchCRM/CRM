@@ -13,8 +13,10 @@ use ChurchCRM\model\ChurchCRM\FamilyEmailMoveQuery;
 use ChurchCRM\model\ChurchCRM\FamilyImportantDateQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\FinanceAuditQuery;
+use ChurchCRM\model\ChurchCRM\ExpenseQuery;
 use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
+use ChurchCRM\model\ChurchCRM\LifecycleRecordQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\LoginAsPersonSessionQuery;
 use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
@@ -618,6 +620,7 @@ final class PersonMergeService
                 + $count(PaddleNumQuery::create()->filterByPnPerId($id)),
             gettext('Event contacts') => $count(EventQuery::create()->filterByPrimaryContactPersonId($id)->_or()->filterBySecondaryContactPersonId($id)),
             gettext('Email History') => $count(EmailLogQuery::create()->filterByPerId($id)),
+            gettext('Church register entries') => $count(LifecycleRecordQuery::create()->filterByPersonId($id)->_or()->filterByPartnerPersonId($id)->_or()->filterByOfficiantPersonId($id)),
             self::financeChangesLabel() => $count(FinanceAuditQuery::create()->filterByActorPerId($id)),
             self::receiptActionsLabel() => CanadianDonationReceiptService::actorCount($id, $con),
             gettext('Properties') => $count(RecordPropertyQuery::create()->filterByRecordId($id)->usePropertyQuery()->filterByProClass('p')->endUse()),
@@ -831,6 +834,11 @@ final class PersonMergeService
         DonatedItemQuery::create()->filterByBuyerId($duplicateId)->update(['BuyerId' => $winnerId], $con);
         MultibuyQuery::create()->filterByMbPerId($duplicateId)->update(['MbPerId' => $winnerId], $con);
         PaddleNumQuery::create()->filterByPnPerId($duplicateId)->update(['PnPerId' => $winnerId], $con);
+
+        LifecycleRecordQuery::create()->filterByPersonId($duplicateId)->update(['PersonId' => $winnerId], $con);
+        LifecycleRecordQuery::create()->filterByPartnerPersonId($duplicateId)->update(['PartnerPersonId' => $winnerId], $con);
+        LifecycleRecordQuery::create()->filterByOfficiantPersonId($duplicateId)->update(['OfficiantPersonId' => $winnerId], $con);
+        LifecycleRecordQuery::create()->filterByPersonId($winnerId)->filterByPartnerPersonId($winnerId)->update(['PartnerPersonId' => null], $con);
     }
 
     private function moveVolunteering(int $winnerId, int $duplicateId, ConnectionInterface $con): void
@@ -987,10 +995,12 @@ final class PersonMergeService
             [PersonQuery::class, ['EnteredBy', 'EditedBy']],
             [FamilyQuery::class, ['EnteredBy', 'EditedBy']],
             [NoteQuery::class, ['EnteredBy', 'EditedBy']],
+            [LifecycleRecordQuery::class, ['EnteredBy', 'EditedBy']],
             [PledgeQuery::class, ['EditedBy']],
             [DepositQuery::class, ['Enteredby']],
             [DonatedItemQuery::class, ['Enteredby']],
             [FundRaiserQuery::class, ['EnteredBy']],
+            [ExpenseQuery::class, ['EnteredBy']],
             [EventAttendQuery::class, ['CheckinId', 'CheckoutId']],
             [VolunteerMinistryQuery::class, ['CreatedByPersonId']],
             [VolunteerQualificationQuery::class, ['GrantedByPersonId']],
@@ -1041,7 +1051,7 @@ final class PersonMergeService
             $lines[] = sprintf('%s: %d', $move['label'], $move['count']);
         }
         if ($loginRemoved && $duplicateUserName !== null) {
-            $lines[] = sprintf(gettext('The duplicate\'s login %s was removed.'), $duplicateUserName);
+            $lines[] = sprintf(gettext("The duplicate's login %s was removed."), $duplicateUserName);
         }
 
         $note = new Note();

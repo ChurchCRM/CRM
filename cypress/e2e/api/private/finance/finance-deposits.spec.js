@@ -648,4 +648,86 @@ describe("Deposit OFX export currency", () => {
         });
     });
 });
+
+describe("Adding payments that are on no deposit to a deposit", () => {
+    const date = "2024-08-04";
+    const familyId = 9;
+    const keys = [];
+    const deposits = [];
+    let fyId;
+
+    const payment = (fields = {}) =>
+        cy
+            .makePrivateAdminAPICall("POST", "/api/payments/pledges", {
+                type: "Payment", iMethod: "CASH", FamilyID: familyId, Date: date, FYID: fyId,
+                FundSplit: JSON.stringify([{ FundID: "1", Amount: 15, NonDeductible: 0, Comment: "" }]),
+                ...fields,
+            }, 200)
+            .then(({ body }) => {
+                keys.push(body.groupKey);
+                return body.groupKey;
+            });
+    const deposit = () =>
+        cy.makePrivateAdminAPICall("POST", "/api/deposits", { depositType: "Bank", depositComment: "Payments on no deposit", depositDate: date }, 200).then(({ body }) => {
+            deposits.push(body.Id);
+            return body.Id;
+        });
+    const add = (depositId, groupKeys, status) => cy.makePrivateAdminAPICall("POST", `/api/deposits/${depositId}/payments`, { groupKeys }, status);
+    const depositOf = (key) =>
+        cy.makePrivateAdminAPICall("GET", `/api/payments/pledges/${encodeURIComponent(key)}`, null, 200).then(({ body }) => body.depositId ?? null);
+
+    before(() => {
+        cy.makePrivateAdminAPICall("GET", `/api/fiscalyear?date=${date}`, null, 200).then(({ body }) => {
+            fyId = body.fyId;
+        });
+    });
+    after(() => {
+        deposits.forEach((id) => cy.reopenDeposit(id, [200, 404, 409]));
+        keys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404]));
+        deposits.forEach((id) => cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${id}`, null, [200, 404]));
+    });
+
+    it("adds every payment or none, and records the move in each payment's history", () => {
+        deposit().then((depositId) => {
+            payment().then((first) => {
+                payment({ iMethod: "CHECK", iCheckNo: "5150" }).then((second) => {
+                    payment({ type: "Pledge", schedule: "Once" }).then((pledge) => {
+                        add(depositId, [first, pledge], 400).its("body.message").should("eq", "A pledge cannot be added to a deposit.");
+                        add(depositId, [first, "no-such-payment"], 404);
+                        add(depositId, [], 400);
+                        add(depositId, "not-a-list", 400);
+                        depositOf(first).should("be.null");
+
+                        add(depositId, [first, second], 200).its("body").should("deep.equal", { success: true, added: 2 });
+                        depositOf(first).should("eq", depositId);
+                        depositOf(second).should("eq", depositId);
+                        cy.makePrivateAdminAPICall("GET", `/api/deposits/${depositId}/payments`, null, 200).its("body").should("have.length", 2);
+                        cy.makePrivateAdminAPICall("GET", `/api/payments/pledges/${encodeURIComponent(second)}/history`, null, 200).then(({ body }) => {
+                            const update = body.history.find((entry) => entry.action === "payment.update");
+                            expect(update.before[0].depositId).to.be.null;
+                            expect(update.after[0].depositId).to.eq(depositId);
+                        });
+                        add(depositId, [first], 409).its("body.message").should("eq", "This payment is already on a deposit.");
+                    });
+                });
+            });
+        });
+    });
+
+    it("refuses a closed deposit and an unknown deposit", () => {
+        deposit().then((depositId) => {
+            payment({ Date: "2024-08-11" }).then((key) => {
+                cy.makePrivateAdminAPICall("POST", `/api/deposits/${depositId}`, { depositType: "Bank", depositComment: "Payments on no deposit", depositDate: date, depositClosed: true }, 200);
+                add(depositId, [key], 409).its("body.message").should("eq", "Cannot add a payment to a closed deposit");
+                add(999999, [key], 404);
+                depositOf(key).should("be.null");
+            });
+        });
+    });
+
+    it("needs a signed-in finance user", () => {
+        cy.apiRequest({ method: "POST", url: "/api/deposits/1/payments", body: { groupKeys: ["x"] }, failOnStatusCode: false }).its("status").should("eq", 401);
+        cy.makePrivateNoFinanceAPICall("POST", "/api/deposits/1/payments", { groupKeys: ["x"] }, 403);
+    });
+});
 }

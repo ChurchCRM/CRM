@@ -91,3 +91,18 @@ document.addEventListener("click", (event) => {
   event.preventDefault();
   show(modalEl, link.getAttribute("data-email-log-id") ?? "");
 });
+
+// A link to one entry, such as /admin/email/log?id=123, opens that email once the page is ready.
+function openLinkedEmail(): void {
+  const modalEl = document.getElementById("email-history-modal");
+  const id = new URLSearchParams(window.location.search).get("id") ?? "";
+  if (modalEl && /^[0-9]+$/.test(id)) {
+    show(modalEl, id);
+  }
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", openLinkedEmail);
+} else {
+  openLinkedEmail();
+}

@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Runs what a PR needs before review and prints the validation block for the
 // PR body: lint, the Cypress specs this branch changes (plus any named), and
-// screenshots of the named pages in light and dark at three widths.
+// screenshots of the named pages in light and dark at three widths. A console
+// error, horizontal scroll or a page that does not load fails the run.
 //
 //   node scripts/dev/pr-check.js [--spec <file>]... [--page </path>]... [--base <ref>]
 //   bash scripts/dev/pr-check.sh ...   # same, on a Linux or macOS host with only Docker
@@ -175,24 +176,59 @@ function cypressLine(result, specs, label = 'Cypress') {
     return result.status === 0 ? `- ${label}: passed${count}: ${list}.` : `- ${label}: **failed**${count}: ${list}.`;
 }
 
-function screenshotLines(result) {
-    const shots = plain(result.out)
+function parseShots(result) {
+    return plain(result.out)
         .split('\n')
         .filter((l) => l.startsWith('{'))
         .map((l) => JSON.parse(l));
+}
+
+const where = (s) => `${s.page} (${s.viewport}, ${s.scheme})`;
+
+function screenshotLines(result) {
+    const shots = parseShots(result);
     if (result.status !== 0 || shots.length === 0) return ['- Screenshots: **failed**. See the output above.'];
-    const bad = shots.filter((s) => s.status !== 200);
-    const scroll = shots.filter((s) => s.hscroll);
     const lines = [
-        `- Screenshots: ${shots.length} images in \`${OUT_DIR}/\`, light and dark at desktop (1440), tablet (820) and phone (500). Attach the important ones.`,
+        `- Screenshots: ${shots.length} images in \`${OUT_DIR}/\`, light and dark at desktop (1280), tablet (820) and phone (375). Attach the important ones.`,
     ];
-    for (const s of bad) lines.push(`  - **HTTP ${s.status}**: ${s.page} (${s.viewport}, ${s.scheme})`);
+    for (const s of shots) {
+        if (s.status !== 200) lines.push(`  - **HTTP ${s.status}**: ${where(s)}`);
+        if (s.redirected) lines.push(`  - **Redirected** to ${s.redirected}: ${where(s)}`);
+        for (const error of s.errors) lines.push(`  - **Console error**: ${where(s)}: ${error.split('\n')[0]}`);
+    }
+    const scroll = shots.filter((s) => s.hscroll);
     lines.push(
         scroll.length
-            ? `  - **Horizontal scroll**: ${[...new Set(scroll.map((s) => `${s.page} (${s.viewport})`))].join(', ')}`
+            ? `  - **Horizontal scroll**: ${scroll.map(where).join(', ')}`
             : '  - No horizontal scroll at any width.',
     );
     return lines;
+}
+
+// The block the UI validation sweep looks for in a PR body.
+function uiValidation(result, pages) {
+    const shots = parseShots(result);
+    const complete = result.status === 0 && shots.length === pages.length * 6;
+    const errors = shots.filter((s) => s.errors.length > 0);
+    const scroll = shots.filter((s) => s.hscroll);
+    const unloaded = shots.filter((s) => s.status !== 200 || s.redirected);
+    const passed = complete && errors.length + scroll.length + unloaded.length === 0;
+    const summary = (found) => {
+        if (found.length > 0) return `${found.length}: ${found.map(where).join(', ')}`;
+        return complete ? 'none' : 'unavailable';
+    };
+    return {
+        passed,
+        lines: [
+            '## UI validation',
+            `- Verdict: ${passed ? 'PASS' : 'FAIL'}`,
+            `- Pages checked: ${pages.join(', ')}`,
+            '- Widths: 1280, 820, 375',
+            '- Themes: light, dark',
+            `- Console errors: ${summary(errors)}`,
+            `- Horizontal scroll: ${summary(scroll)}`,
+        ],
+    };
 }
 
 async function appResponds(baseUrl) {
@@ -210,6 +246,7 @@ async function main(argv) {
     const specs = [...new Set([...changedSpecs(opts.base), ...opts.specs])];
     const report = ['## Validation', '', `Run with \`scripts/dev/pr-check.js\` against ${baseUrl}.`, ''];
     let failed = false;
+    let ui = null;
 
     const hasNpm = spawnSync('npm', ['--version'], { stdio: 'ignore' }).status === 0;
     const lint = lintCommand(devContainer(), hasNpm);
@@ -249,10 +286,12 @@ async function main(argv) {
     } else if (appUp) {
         console.log(`→ screenshots: ${opts.pages.join(', ')}`);
         const result = await run(screenshotCommand(opts.pages, packageVersion('@playwright/test'), baseUrl));
-        failed ||= result.status !== 0;
+        ui = uiValidation(result, opts.pages);
+        failed ||= !ui.passed;
         report.push(...screenshotLines(result));
     }
 
+    if (ui) report.push('', ...ui.lines);
     console.log(`\n${report.join('\n')}\n`);
     return failed ? 1 : 0;
 }
@@ -267,4 +306,4 @@ if (require.main === module) {
     );
 }
 
-module.exports = { parseArgs, isSpec, groupSpecs, lintCommand, cypressCommand, screenshotCommand, lintLine, cypressLine, screenshotLines };
+module.exports = { parseArgs, isSpec, groupSpecs, lintCommand, cypressCommand, screenshotCommand, lintLine, cypressLine, screenshotLines, uiValidation };

@@ -80,6 +80,7 @@ function getPersonPropertyOptions(Request $request, Response $response, array $a
     try {
         $properties = PropertyQuery::create()
             ->filterByProClass('p')
+            ->filterByProActive(true)
             ->orderByProName()
             ->find();
 
@@ -123,7 +124,7 @@ function moveCustomField(Request $request, Response $response, array $args): Res
     try {
         $direction = ((array) $request->getParsedBody())['direction'] ?? '';
         if (!in_array($direction, CustomFieldDefinitionService::DIRECTIONS, true)) {
-            return SlimUtils::renderErrorJSON($response, gettext('Direction must be \'up\' or \'down\'.'), [], 400);
+            return SlimUtils::renderErrorJSON($response, gettext("Direction must be 'up' or 'down'."), [], 400);
         }
 
         $service = new CustomFieldDefinitionService();

@@ -105,11 +105,7 @@ class MenuItem
 
     public function isVisible(): bool
     {
-        if ($this->hasPermission && (!empty($this->uri) || $this->hasVisibleSubMenus())) {
-            return true;
-        }
-
-        return false;
+        return $this->hasPermission && (!empty($this->uri) || $this->hasVisibleSubMenus());
     }
 
     public function openMenu(): bool

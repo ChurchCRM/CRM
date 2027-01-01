@@ -115,7 +115,7 @@ $app->group('/', function (RouteCollectorProxy $group): void {
         }
         try {
             $catalog = LocaleService::getSupportedLocales();
-        } catch (\RuntimeException $e) {
+        } catch (\RuntimeException) {
             activate_setup_locale(LocaleService::DEFAULT_LOCALE);
 
             return SlimUtils::renderJSON($response, [

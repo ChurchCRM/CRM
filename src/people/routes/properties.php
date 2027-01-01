@@ -10,8 +10,6 @@ use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\AdminRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
-use ChurchCRM\Utils\InputUtils;
-use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Routing\RouteCollectorProxy;
@@ -22,6 +20,7 @@ $app->group('/properties', function (RouteCollectorProxy $group): void {
     $group->get('/types', 'listPropertyTypes');
     $group->get('/types/{class:[pfg]}', 'listPropertyTypes');
     $group->get('/{type:[pfg]}', 'listProperties');
+    $group->post('/{id:[0-9]+}/status', 'setPropertyStatus')->add(new CSRFMiddleware());
     // Delete action as API
     $group->delete('/types/{id:[0-9]+}', 'deletePropertyType')->add(new CSRFMiddleware('property_type_delete'));
 })->add(AdminRoleAuthMiddleware::class);
@@ -74,6 +73,7 @@ function listProperties(Request $request, Response $response, array $args): Resp
         $counts[(int) $row['PropertyId']] = (int) $row['RecordCount'];
     }
 
+    $protectedIds = PropertyService::protectedIds();
     $groups = [];
     foreach ($properties as $prop) {
         $prt = $prop->getPropertyType();
@@ -87,6 +87,8 @@ function listProperties(Request $request, Response $response, array $args): Resp
             'pro_Name' => $prop->getProName(),
             'pro_Description' => $prop->getProDescription(),
             'pro_Prompt' => $prop->getProPrompt(),
+            'active' => $prop->getProActive(),
+            'protected' => in_array($prop->getProId(), $protectedIds, true),
             'count' => $counts[$prop->getProId()] ?? 0,
         ];
     }
@@ -158,23 +160,38 @@ function listPropertyTypes(Request $request, Response $response, array $args): R
 /**
  * @param array<string, mixed> $args
  */
+function setPropertyStatus(Request $request, Response $response, array $args): Response
+{
+    $active = ((array) $request->getParsedBody())['active'] ?? null;
+    if (!in_array($active, ['0', '1'], true)) {
+        return $response->withStatus(400);
+    }
+
+    try {
+        $property = PropertyService::setActive((int) $args['id'], $active === '1');
+    } catch (DomainException $error) {
+        return SlimUtils::renderErrorJSON($response, $error->getMessage(), [], 409);
+    }
+    if ($property === null) {
+        return SlimUtils::renderErrorJSON($response, gettext('Property not found'), [], 404);
+    }
+
+    return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/people/properties/' . $property->getProClass())->withStatus(303);
+}
+
+/**
+ * @param array<string, mixed> $args
+ */
 function deletePropertyType(Request $request, Response $response, array $args): Response
 {
-    AuthenticationManager::redirectHomeIfNotAdmin();
-
-    $id = (int) $args['id'];
-    $pt = PropertyTypeQuery::create()->findPk($id);
-    if ($pt === null) {
+    try {
+        $deleted = PropertyService::deleteType((int) $args['id']);
+    } catch (DomainException $error) {
+        return SlimUtils::renderErrorJSON($response, $error->getMessage(), [], 409);
+    }
+    if (!$deleted) {
         return SlimUtils::renderErrorJSON($response, gettext('Property type not found'), [], 404);
     }
-
-    // Cascade: delete record-property mappings, then properties, then the type (matches legacy)
-    $propertyIds = PropertyQuery::create()->filterByProPrtId($id)->select(['ProId'])->find()->toArray();
-    if (!empty($propertyIds)) {
-        RecordPropertyQuery::create()->filterByPropertyId($propertyIds)->delete();
-    }
-    PropertyQuery::create()->filterByProPrtId($id)->delete();
-    $pt->delete();
 
     return SlimUtils::renderJSON($response, ['success' => true]);
 }

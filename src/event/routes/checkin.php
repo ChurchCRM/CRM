@@ -1,14 +1,12 @@
 <?php
 
 use ChurchCRM\dto\Cart;
-use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\EventAttendQuery;
 use ChurchCRM\model\ChurchCRM\EventQuery;
 use ChurchCRM\model\ChurchCRM\EventTypeQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
-use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\view\PageHeader;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -16,7 +14,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\PhpRenderer;
 
 // GET /event/checkin — display the check-in page
-$app->get('/checkin[/{eventId}]', function (Request $request, Response $response, array $args) {
+$app->get('/checkin[/{eventId}]', function (Request $request, Response $response, array $args): Response {
     $params = $request->getQueryParams();
 
     $eventId = (int) ($args['eventId'] ?? 0);

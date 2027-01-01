@@ -122,6 +122,7 @@ describe("Treasurer confirms payments before sending statements", () => {
             cy.contains("button", "Review").click();
             cy.get("[data-confirm-payment]").should("be.visible").and("contain", "Cash").and("contain", "30.00");
             cy.get("[data-confirm-payment] a").should("have.attr", "href").and("include", encodeURIComponent(keys.noDeposit));
+            cy.contains("a", "See every payment not on a deposit").should("have.attr", "href").and("match", /\/finance\/payment\/undeposited$/);
         });
         cy.get('#paymentsToConfirm [data-confirm="imported"]').should("not.exist");
         cy.get("#paymentsToConfirm [data-confirm-payment]").should("have.length", 3);
@@ -158,6 +159,8 @@ describe("Treasurer confirms payments before sending statements", () => {
             cy.get("[data-confirm-payment]").should("be.visible").and("contain", "Credit Card").and("contain", "250.00");
         });
         cy.get('#modalConfirm [data-confirm="noDeposit"] [data-confirm-text]').should("contain", "30.00");
+        cy.get('#modalConfirm [data-confirm="noDeposit"] [data-confirm-undeposited]').should("contain", "See every payment not on a deposit")
+            .and("have.attr", "href").and("match", /\/finance\/payment\/undeposited$/);
         cy.contains('#modalConfirm [data-confirm="problem"] [data-confirm-payment]', "Check Payment #4040").find("a")
             .should("have.attr", "href").and("include", `/finance/payment/${encodeURIComponent(keys.problem)}`);
     });
@@ -176,6 +179,10 @@ describe("Treasurer confirms payments before sending statements", () => {
         cy.get('#yearConfirmDetails [data-confirm="problem"]').should("contain", "Check Payment #4040");
         cy.get('#yearConfirmDetails [data-confirm="openDeposit"]').should("contain", "Credit Card");
         cy.get('#yearConfirmDetails [data-confirm="noDeposit"]').should("contain", "Cash");
+        cy.get('#yearConfirmDetails [data-confirm="noDeposit"] [data-confirm-undeposited]').click();
+        cy.location("pathname").should("match", /\/finance\/payment\/undeposited$/);
+        cy.get("#undepositedPayments_wrapper input[type=search]").type(familyName);
+        cy.get(`#undepositedPayments tr[data-group-key="${keys.noDeposit}"]`).should("exist");
     });
 
     it("gives the same totals in the PDF, the CSV and the emailed statement", () => {

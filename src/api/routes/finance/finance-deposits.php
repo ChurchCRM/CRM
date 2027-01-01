@@ -5,8 +5,10 @@ use ChurchCRM\Service\DepositReportService;
 use ChurchCRM\Service\MpdfRenderer;
 use ChurchCRM\Utils\PdfResponse;
 use ChurchCRM\model\ChurchCRM\DepositQuery;
+use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Service\DepositService;
 use ChurchCRM\Service\FinancialService;
+use ChurchCRM\Service\PledgeWriter;
 use ChurchCRM\Utils\CsvExporter;
 use ChurchCRM\Slim\Middleware\Api\DepositMiddleware;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
@@ -35,7 +37,9 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
      *             @OA\Property(property="depositDate", type="string", format="date")
      *         )
      *     ),
-     *     @OA\Response(response=200, description="Newly created deposit object"),
+     *     @OA\Response(response=200, description="Newly created deposit object",
+     *         @OA\JsonContent(ref="#/components/schemas/Deposit")
+     *     ),
      *     @OA\Response(response=400, description="Invalid or missing deposit type, or depositDate is not an ISO date (YYYY-MM-DD)"),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Finance role required")
@@ -67,7 +71,9 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
      *     @OA\Parameter(name="from", in="query", required=false, description="ISO start date; with to, replaces days", @OA\Schema(type="string")),
      *     @OA\Parameter(name="to", in="query", required=false, description="ISO end date", @OA\Schema(type="string")),
      *     @OA\Parameter(name="all", in="query", required=false, description="Any value returns the whole history", @OA\Schema(type="string")),
-     *     @OA\Response(response=200, description="Array of deposits within the requested time range"),
+     *     @OA\Response(response=200, description="Array of deposits within the requested time range",
+     *         @OA\JsonContent(type="array", @OA\Items(ref="#/components/schemas/Deposit"))
+     *     ),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Finance role required")
      * )
@@ -141,7 +147,9 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
      *     tags={"Finance"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Parameter(name="fyid", in="query", required=false, description="Fiscal year ID to filter by deposit date; omit for all time", @OA\Schema(type="integer")),
-     *     @OA\Response(response=200, description="JSON array of deposits"),
+     *     @OA\Response(response=200, description="JSON array of deposits",
+     *         @OA\JsonContent(type="array", @OA\Items(ref="#/components/schemas/Deposit"))
+     *     ),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Finance role required")
      * )
@@ -167,7 +175,9 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
      *     tags={"Finance"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
-     *     @OA\Response(response=200, description="Deposit object"),
+     *     @OA\Response(response=200, description="Deposit object",
+     *         @OA\JsonContent(ref="#/components/schemas/Deposit")
+     *     ),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Finance role required")
      * )
@@ -191,7 +201,9 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
      *             @OA\Property(property="depositClosed", type="boolean")
      *         )
      *     ),
-     *     @OA\Response(response=200, description="Updated deposit object"),
+     *     @OA\Response(response=200, description="Updated deposit object",
+     *         @OA\JsonContent(ref="#/components/schemas/Deposit")
+     *     ),
      *     @OA\Response(response=400, description="Invalid or missing deposit type, or depositDate is not an ISO date (YYYY-MM-DD)"),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Finance role required"),
@@ -234,7 +246,9 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
      *             @OA\Property(property="reason", type="string")
      *         )
      *     ),
-     *     @OA\Response(response=200, description="Reopened deposit object"),
+     *     @OA\Response(response=200, description="Reopened deposit object",
+     *         @OA\JsonContent(ref="#/components/schemas/Deposit")
+     *     ),
      *     @OA\Response(response=400, description="Reason is missing or blank"),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Finance role required"),
@@ -272,7 +286,7 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
      */
     $group->get('/{id:[0-9]+}/ofx', function (Request $request, Response $response, array $args): Response {
         $deposit = $request->getAttribute('deposit');
-        if ($deposit->getPayments()->count() === 0) {
+        if (PledgeQuery::create()->filterByDepositPayments($deposit->getId())->filterOutGiftsInKind()->count() === 0) {
             return SlimUtils::renderJSON($response, ['message' => gettext('No Payments on this Deposit')], 404);
         }
         $OFX = $deposit->getOFX();
@@ -455,7 +469,9 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
      *     tags={"Finance"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
-     *     @OA\Response(response=200, description="Payment items associated with the deposit"),
+     *     @OA\Response(response=200, description="Payment items associated with the deposit",
+     *         @OA\JsonContent(type="array", @OA\Items(ref="#/components/schemas/DepositPaymentItem"))
+     *     ),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Finance role required")
      * )
@@ -466,6 +482,48 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
         $result = $depositService->getDepositItemsByType($id, 'Payment');
         return SlimUtils::renderJSON($response, $result);
     });
+
+    /**
+     * @OA\Post(
+     *     path="/deposits/{id}/payments",
+     *     summary="Put payments that are on no deposit on this open deposit, all or none (Finance role required)",
+     *     tags={"Finance"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\RequestBody(required=true,
+     *         @OA\JsonContent(
+     *             required={"groupKeys"},
+     *             @OA\Property(property="groupKeys", type="array", @OA\Items(type="string"), description="Group keys of the payments to add")
+     *         )
+     *     ),
+     *     @OA\Response(response=200, description="Payments added: {success: true, added: int}"),
+     *     @OA\Response(response=400, description="The list is empty, or names a pledge or an imported payment"),
+     *     @OA\Response(response=401, description="Unauthorized"),
+     *     @OA\Response(response=403, description="Finance role required"),
+     *     @OA\Response(response=404, description="Deposit or payment not found"),
+     *     @OA\Response(response=409, description="The deposit is closed, or a payment is already on a deposit")
+     * )
+     */
+    $group->post('/{id:[0-9]+}/payments', function (Request $request, Response $response, array $args): Response {
+        $groupKeys = $request->getParsedBody()['groupKeys'] ?? null;
+        if (!is_array($groupKeys) || array_any($groupKeys, static fn (mixed $key): bool => !is_string($key))) {
+            return SlimUtils::renderErrorJSON($response, gettext('Choose at least one payment.'), [], 400);
+        }
+        try {
+            $added = PledgeWriter::forCurrentUser()->addToDeposit((int) $request->getAttribute('deposit')->getId(), $groupKeys);
+        } catch (\InvalidArgumentException $e) {
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 404);
+        } catch (\UnexpectedValueException $e) {
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400);
+        } catch (\DomainException $e) {
+            return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 409);
+        } catch (\Throwable $e) {
+            return SlimUtils::renderErrorJSON($response, gettext('The payments were not added to the deposit.'), [], 500, $e, $request);
+        }
+
+        return SlimUtils::renderJSON($response, ['success' => true, 'added' => $added]);
+    })->add(new CSRFMiddleware())
+      ->add(DepositMiddleware::class);
 
     /**
      * @OA\Get(

@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { saveFamilyEditor } from "../../../../support/family-editor";
+
 import { createPersonInEditor, savePersonEditor } from "../../../../support/person-editor";
 
 /**
@@ -304,6 +306,53 @@ describe("GET /api/family/{id}/geolocation", () => {
             expect(body.Longitude).to.not.eq(0);
             expect(Number(body.distance)).to.be.greaterThan(0);
             expect(body.duration).to.be.null;
+        });
+    });
+
+    describe("Matching church and family coordinates", () => {
+        let savedLatitude;
+        let savedLongitude;
+
+        before(() => {
+            cy.getSystemConfig("iChurchLatitude").then((value) => {
+                savedLatitude = value;
+            });
+            cy.getSystemConfig("iChurchLongitude").then((value) => {
+                savedLongitude = value;
+            });
+        });
+
+        after(() => {
+            cy.restoreSystemConfig("iChurchLatitude", savedLatitude);
+            cy.restoreSystemConfig("iChurchLongitude", savedLongitude);
+        });
+
+        it("Returns zero distance for matching coordinates", () => {
+            const latitude = "30.618755";
+            const longitude = "-65.929271";
+
+            cy.request("POST", "/api/public/register/family", {
+                Name: "ZeroDistance",
+                people: [{ firstName: "Ada", lastName: "ZeroDistance", gender: 2, role: 1, email: "" }],
+            }).then(({ body }) => {
+                const familyId = body.Id;
+                registered.push(familyId);
+
+                saveFamilyEditor(familyId, {
+                    Latitude: latitude,
+                    Longitude: longitude,
+                });
+
+                cy.makePrivateAdminAPICall("POST", "/admin/api/system/config/iChurchLatitude", { value: latitude }, 200);
+                cy.makePrivateAdminAPICall("POST", "/admin/api/system/config/iChurchLongitude", { value: longitude }, 200);
+
+                cy.makePrivateNoPermAPICall("GET", `/api/family/${familyId}/geolocation`, null, 200)
+                    .then(({ body }) => {
+                        expect(Number(body.Latitude)).to.eq(Number(latitude));
+                        expect(Number(body.Longitude)).to.eq(Number(longitude));
+                        expect(body.distance).to.eq("0.00");
+                    });
+            });
         });
     });
 

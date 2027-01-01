@@ -100,8 +100,17 @@ if (joined === 'compose ps --all --quiet web') {
     process.stdout.write('CREATE TABLE version_ver (ver_ID int);\\n' + journal + '-- Dump completed on 2026-12-15 10:00:00\\n');
 } else if (joined.includes(' mariadb ') && joined.includes('version_ver')) {
     process.stdout.write(env.FAKE_SCHEMA + '\\n');
-} else if (joined.includes(' mariadb ') && !joined.includes(' -e ') && env.FAKE_IMPORT_FAIL === '1') {
+} else if (joined.includes(' mariadb ') && !joined.includes(' -e ')
+    && (env.FAKE_IMPORT_FAIL === '1' || (env.FAKE_LIVE_IMPORT_FAIL === '1' && !joined.includes('_restore_check')))) {
     if (env.FAKE_IMPORT_ERROR) process.stderr.write(env.FAKE_IMPORT_ERROR + '\\n');
+    if (env.FAKE_WORK_DIR) {
+        // Look at the work folder while the load is still running, as a kill would leave it.
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 500);
+        const path = require('path');
+        const files = fs.readdirSync(env.FAKE_WORK_DIR)
+            .map(name => [name, fs.readFileSync(path.join(env.FAKE_WORK_DIR, name), 'utf8')]);
+        fs.writeFileSync(env.FAKE_SNAPSHOT, JSON.stringify(files));
+    }
     process.exit(1);
 } else if (joined.includes('xzf') && env.FAKE_REPLACE_FAIL === '1') {
     process.exit(1);
@@ -174,7 +183,7 @@ function fixture(t, env = {}) {
             encoding: 'utf8',
             env: {
                 ...inheritedEnv(),
-                PATH: `${bin}:${process.env.PATH}`,
+                PATH: [env.PATH_PREFIX, bin, process.env.PATH].filter(Boolean).join(':'),
                 FAKE_LOG: log,
                 FAKE_RUNNING: 'db\nweb\n',
                 FAKE_SCHEMA: '7.9.0',
@@ -319,6 +328,44 @@ test('a failed load shows the first error without the statement and never prints
     assert.match(result.stderr, /does not load\. ERROR 1064/);
     assert.doesNotMatch(result.stderr, /Jane|Secret/);
     assert.ok(result.calls.some((call) => /mariadb .*--skip-print-query-on-error/.test(call.args)));
+});
+
+const duplicate = "ERROR 1062 (23000) at line 9: Duplicate entry 'synthetic@example.test' for key 'email'";
+const safeDuplicate = /ERROR 1062 \(23000\) at line 9\. A record has a duplicate unique key\./;
+
+test('a value-bearing error keeps its code, line and guidance only', { skip }, (t) => {
+    const { run, backup } = fixture(t, { FAKE_IMPORT_FAIL: '1', FAKE_IMPORT_ERROR: duplicate });
+    const result = run('restore.sh', backup());
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, safeDuplicate);
+    assert.doesNotMatch(result.stdout + result.stderr, /synthetic/);
+});
+
+test('a failed live load never prints the value', { skip }, (t) => {
+    const { run, backup } = fixture(t, { FAKE_LIVE_IMPORT_FAIL: '1', FAKE_IMPORT_ERROR: duplicate });
+    const result = run('restore.sh', backup());
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, safeDuplicate);
+    assert.match(result.stderr, /stopped part-way/);
+    assert.doesNotMatch(result.stdout + result.stderr, /synthetic/);
+});
+
+test('no file holds the value while a load is still running', { skip }, (t) => {
+    const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'restore-work-'));
+    t.after(() => fs.rmSync(temp, { recursive: true, force: true }));
+    const work = path.join(temp, 'work');
+    const snapshot = path.join(temp, 'snapshot.json');
+    // A fake mktemp gives the script a work folder the test knows.
+    fs.writeFileSync(path.join(temp, 'mktemp'), `#!/bin/sh\nmkdir "${work}" && echo "${work}"\n`, { mode: 0o755 });
+    const { run, backup } = fixture(t, {
+        FAKE_IMPORT_FAIL: '1', FAKE_IMPORT_ERROR: duplicate, FAKE_WORK_DIR: work, FAKE_SNAPSHOT: snapshot,
+        PATH_PREFIX: temp,
+    });
+    const result = run('restore.sh', backup());
+    assert.notEqual(result.status, 0);
+    const files = fs.readFileSync(snapshot, 'utf8');
+    assert.match(files, /load\.err/);
+    assert.doesNotMatch(files, /synthetic/);
 });
 
 test('a backup from another version is refused so the restore never re-migrates it', { skip }, (t) => {

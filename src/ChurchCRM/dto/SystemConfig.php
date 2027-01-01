@@ -2,14 +2,19 @@
 
 namespace ChurchCRM\dto;
 
+use ChurchCRM\Service\LocaleService;
 use ChurchCRM\data\Countries;
 use ChurchCRM\model\ChurchCRM\Config;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
+use ChurchCRM\model\ChurchCRM\Map\PropertyTableMap;
+use ChurchCRM\model\ChurchCRM\PropertyQuery;
+use ChurchCRM\Service\PropertyService;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\MapTiles;
 use Exception;
 use Monolog\Level;
+use Propel\Runtime\Propel;
 
 class   SystemConfig
 {
@@ -28,8 +33,7 @@ class   SystemConfig
 
     private static function getSupportedLocales(): array
     {
-        $localesFile = file_get_contents(SystemURLs::getDocumentRoot() . '/locale/locales.json');
-        $locales = json_decode($localesFile, true, 512);
+        $locales = LocaleService::getSupportedLocales();
         $languagesChoices = [];
         foreach ($locales as $key => $value) {
             $languagesChoices[] = gettext($key) . ':' . $value['locale'];
@@ -183,7 +187,7 @@ class   SystemConfig
             'sSMTPUser'                            => new ConfigItem('sSMTPUser', 'text', '', gettext('SMTP Username')),
             'sSMTPPass'                            => new ConfigItem('sSMTPPass', 'password', '', gettext('SMTP Password')),
             'sLanguage'                            => new ConfigItem('sLanguage', 'choice', 'en_US', gettext('Internationalization (I18n) support'), '', json_encode(SystemConfig::getSupportedLocales())),
-            'iFYMonth'                             => new ConfigItem('iFYMonth', 'choice', '1', gettext('The month that starts your organization\'s fiscal year'), '', json_encode(SystemConfig::getMonthChoices())),
+            'iFYMonth'                             => new ConfigItem('iFYMonth', 'choice', '1', gettext("The month that starts your organization's fiscal year"), '', json_encode(SystemConfig::getMonthChoices())),
             'iMaxTaxYears'                         => new ConfigItem('iMaxTaxYears', 'number', '5', gettext('Maximum number of tax year documents to show per family profile (0 = no limit)')),
             'iMapZoom'                             => new ConfigItem('iMapZoom', 'choice', '10', gettext('Initial zoom level when opening the map'), '', json_encode(SystemConfig::getMapZoomChoices())),
             'sCalendarDefaultView'                 => new ConfigItem('sCalendarDefaultView', 'choice', 'dayGridMonth', gettext('Default calendar view on desktop'), '', $calendarViews),
@@ -205,7 +209,7 @@ class   SystemConfig
             'sGeocoderProviders'                   => new ConfigItem('sGeocoderProviders', 'choice', 'Nominatim', gettext('Nominatim works worldwide. US Census (United States) and Postcodes.io (United Kingdom) cover one country each, so Nominatim backs them up. Choose None to turn geocoding off. Street addresses are sent to these services.')),
             'sMapTileUrl'                          => new ConfigItem('sMapTileUrl', 'text', MapTiles::DEFAULT_URL, gettext('Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.')),
             'bUseDonationEnvelopes'                => new ConfigItem('bUseDonationEnvelopes', 'boolean', '0', gettext('Enable the use of numbered donation envelopes for tracking contributions')),
-            'bPersonEnvelopeNumbers'               => new ConfigItem('bPersonEnvelopeNumbers', 'boolean', '0', gettext('Give each person their own donation envelope number, separate from the family envelope. A person\'s number cannot match another person\'s, or a family\'s.')),
+            'bPersonEnvelopeNumbers'               => new ConfigItem('bPersonEnvelopeNumbers', 'boolean', '0', gettext("Give each person their own donation envelope number, separate from the family envelope. A person's number cannot match another person's, or a family's.")),
             'bUseScannedChecks'                    => new ConfigItem('bUseScannedChecks', 'boolean', '0', gettext('Allow scanned check images to be attached to deposit records')),
             'bRequireCheckNumber'                  => new ConfigItem('bRequireCheckNumber', 'boolean', '1', gettext('Require a check number when recording check payments on deposit entries. When off, a check can be saved with a blank or 0 check number, and those are not checked for duplicates.')),
 
@@ -275,7 +279,7 @@ class   SystemConfig
             'sZeroGivers3'                         => new ConfigItem('sZeroGivers3', 'text', 'If you have any questions or corrections to make to this report, please contact the church at the above number during business hours, 9am to 4pm, M-F.', gettext('Paragraph inviting questions in the zero-givers letter.')),
             'sQBDTSettings'                        => new ConfigItem('sQBDTSettings', 'json', '{"date1":{"x":"12","y":"42"},"date2X":"185","leftX":"64","topY":"7","perforationY":"97","amountOffsetX":"35","lineItemInterval":{"x":"49","y":"7"},"max":{"x":"200","y":"140"},"numberOfItems":{"x":"136","y":"68"},"subTotal":{"x":"197","y":"42"},"topTotal":{"x":"197","y":"68"},"titleX":"85"}', gettext('QuickBooks Deposit Ticket Settings')),
             'sChurchCountry'                       => new ConfigItem('sChurchCountry', 'choice', '', '', '', json_encode(['Choices' => Countries::getNames()])),
-            'sConfirmSincerely'                    => new ConfigItem('sConfirmSincerely', 'text', 'Sincerely', gettext('Closing before the signer\'s name, for example Sincerely.')),
+            'sConfirmSincerely'                    => new ConfigItem('sConfirmSincerely', 'text', 'Sincerely', gettext("Closing before the signer's name, for example Sincerely.")),
             'sDear'                                => new ConfigItem('sDear', 'text', 'Dear', gettext('Word before the name in letters and emails, for example Dear.')),
             'sDepositSlipType'                     => new ConfigItem('sDepositSlipType', 'choice', 'QBDT', '', '', '{"Choices":["QBDT (QuickBooks):QBDT"]}'),
             'iPersonNameStyle'                     => new ConfigItem('iPersonNameStyle', 'choice', '4', '', '', json_encode(SystemConfig::getNameChoices())),
@@ -293,7 +297,7 @@ class   SystemConfig
             'sMemberPortalTheme'                   => new ConfigItem('sMemberPortalTheme', 'text', 'default', gettext('Folder name of the Member Portal theme to use, from Include/themes/. "default" is the system theme that ships with ChurchCRM.')),
             'bPortalDeveloperMode'                 => new ConfigItem('bPortalDeveloperMode', 'boolean', '0', gettext('Turn off the Member Portal template cache and print the name of each template in an HTML comment. For theme designers; leave off in normal use.')),
             'bPortalShowVolunteer'                 => new ConfigItem('bPortalShowVolunteer', 'boolean', '1', gettext('Show volunteering and team pages in the Member Portal.')),
-            'bPortalAllowBirthdayEdit'             => new ConfigItem('bPortalAllowBirthdayEdit', 'boolean', '0', gettext('Let members change their own and their family members\' birthdays in the Member Portal.')),
+            'bPortalAllowBirthdayEdit'             => new ConfigItem('bPortalAllowBirthdayEdit', 'boolean', '0', gettext("Let members change their own and their family members' birthdays in the Member Portal.")),
             'bPortalShowGiving'                    => new ConfigItem('bPortalShowGiving', 'boolean', '0', gettext('Show pledges on the Member Portal Giving page, so members can record and follow them. Needs the Finance module.')),
             // The calendars the Member Portal shows, as a JSON list of
             // {"type":"calendar"|"system","id":<int>} entries — church and
@@ -319,13 +323,13 @@ class   SystemConfig
             'iRememberDeviceDays'                  => new ConfigItem('iRememberDeviceDays', 'number', '14', gettext('How many days a device stays signed in to the Member Portal after the member chooses to stay signed in. Set to 0 to remove the choice.')),
             'bPortalPasskeys'                      => new ConfigItem('bPortalPasskeys', 'boolean', '1', gettext('Let members add passkeys and sign in to the Member Portal with them.')),
             'sMemberSignInNotificationRecipientIDs' => new ConfigItem('sMemberSignInNotificationRecipientIDs', 'text', '', gettext('People to email when someone could not sign in to the Member Portal')),
-            'bAllowLoginAsPerson'                  => new ConfigItem('bAllowLoginAsPerson', 'boolean', '0', gettext('Let administrators open a person\'s Member Portal as that person, from the person\'s Actions menu, while member sign-in is on.')),
+            'bAllowLoginAsPerson'                  => new ConfigItem('bAllowLoginAsPerson', 'boolean', '0', gettext("Let administrators open a person's Member Portal as that person, from the person's Actions menu, while member sign-in is on.")),
             'bLoginAsPersonCanWrite'               => new ConfigItem('bLoginAsPersonCanWrite', 'boolean', '0', gettext('Allow changes while an administrator uses Login as Person. When off, Login as Person is read-only.')),
             // Set by the 7.8.3 upgrade (design §12): how many self-service accounts it
             // removed. The Admin Dashboard asks to turn member sign-in on while it is
             // above 0; dismissing the notice or turning sign-in on sets it to 0.
             'iMemberSignInFormerAccounts'          => new ConfigItem('iMemberSignInFormerAccounts', 'number', '0'),
-            'sChurchLogoURL'                       => new ConfigItem('sChurchLogoURL', 'text', '', gettext('Fallback logo URL for email templates, used only when no church logo has been uploaded on the Church Information page. The application\'s own pages ignore this setting and always use the uploaded logo or the default ChurchCRM logo. Must be an absolute http(s) URL. For best rendering across email clients, use a wide banner image at roughly a 3.5:1 aspect ratio (for example 350×100 px), PNG or JPG, served over HTTPS. Leave blank or enter an invalid value to fall back to the default ChurchCRM logo.')),
+            'sChurchLogoURL'                       => new ConfigItem('sChurchLogoURL', 'text', '', gettext("Fallback logo URL for email templates, used only when no church logo has been uploaded on the Church Information page. The application's own pages ignore this setting and always use the uploaded logo or the default ChurchCRM logo. Must be an absolute http(s) URL. For best rendering across email clients, use a wide banner image at roughly a 3.5:1 aspect ratio (for example 350×100 px), PNG or JPG, served over HTTPS. Leave blank or enter an invalid value to fall back to the default ChurchCRM logo.")),
             'bCalendarStrictMonth'                 => new ConfigItem('bCalendarStrictMonth', 'boolean', '0', gettext('Leave out the days of the previous and next months from the month view.')),
             'bCalendarStrictPrint'                 => new ConfigItem('bCalendarStrictPrint', 'boolean', '0', gettext('Leave out the days of the previous and next months when a calendar is printed.')),
             'bEnableExternalCalendarAPI'           => new ConfigItem('bEnableExternalCalendarAPI', 'boolean', '0', gettext('Allow unauthenticated reads of events from the external calendar API')),
@@ -360,7 +364,7 @@ class   SystemConfig
             'bEnabledFundraiser'                   => new ConfigItem('bEnabledFundraiser', 'boolean', '1', gettext('Enable the Fundraiser menu')),
             'iVolunteerReminderLeadHours'          => new ConfigItem('iVolunteerReminderLeadHours', 'number', '48', gettext('How many hours before a volunteer occurrence the reminder email is sent. Set to 0 to send no reminders at all. Delivery depends on background jobs running; see the Volunteer documentation for the recommended cron setup.')),
             'iVolunteerGapAlertLeadHours'          => new ConfigItem('iVolunteerGapAlertLeadHours', 'number', '48', gettext('How many hours before a volunteer occurrence its coordinators are told about positions still unfilled. Set to 0 to send no such alerts; reminders are not affected.')),
-            'sVolunteerGapAlertBatchTime'          => new ConfigItem('sVolunteerGapAlertBatchTime', 'text', '07:00', gettext('The time of day (HH:MM, in the church\'s time zone) the daily email listing unfilled volunteer positions is sent to coordinators.')),
+            'sVolunteerGapAlertBatchTime'          => new ConfigItem('sVolunteerGapAlertBatchTime', 'text', '07:00', gettext("The time of day (HH:MM, in the church's time zone) the daily email listing unfilled volunteer positions is sent to coordinators.")),
             'sLastVolunteerGapAlertBatchDate'      => new ConfigItem('sLastVolunteerGapAlertBatchDate', 'text', '', gettext('Internal: last date the daily email listing unfilled volunteer positions was sent (YYYY-MM-DD). Do not edit manually.')),
             'iVolunteerSchedulingHorizonWeeks'     => new ConfigItem('iVolunteerSchedulingHorizonWeeks', 'number', '8', gettext('How many weeks ahead volunteer occurrences are created for the events each schedule follows, from 1 to 52. A daily background job keeps every schedule filled up to this point.')),
             'iVolunteerDefaultEventTypeId'         => new ConfigItem('iVolunteerDefaultEventTypeId', 'number', '', gettext('The event type a ministry\'s new events start with. When empty, or when the type was deleted, the type named "Other" is used if there is one.')),
@@ -694,6 +698,22 @@ class   SystemConfig
             $value = InputUtils::sanitizeText($value);
         }
 
+        if (in_array($name, PropertyService::PROPERTY_SETTINGS, true) && $value !== '' && $value !== null && $value !== '0' && $value !== 0) {
+            $connection = Propel::getWriteConnection(PropertyTableMap::DATABASE_NAME);
+            $connection->transaction(function () use ($value, $configItem, $connection): void {
+                $propertyId = InputUtils::filterInt($value);
+                $activeId = PropertyQuery::create()->filterByProId($propertyId)
+                    ->filterByProClass(PropertyService::CLASS_PERSON)->filterByProActive(true)
+                    ->lockForUpdate()->select('ProId')->findOne($connection);
+                if ($activeId === null) {
+                    throw new \DomainException(gettext('Property not found'));
+                }
+                $configItem->setValue((string) $activeId);
+            });
+
+            return;
+        }
+
         $configItem->setValue($value);
     }
 
@@ -745,10 +765,6 @@ class   SystemConfig
 
     public static function debugEnabled(): bool
     {
-        if (intval(self::getValue('sLogLevel')) == Level::Debug->value) {
-            return true;
-        }
-
-        return false;
+        return intval(self::getValue('sLogLevel')) == Level::Debug->value;
     }
 }

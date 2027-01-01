@@ -4,12 +4,6 @@ namespace ChurchCRM\model\ChurchCRM;
 
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Base\Event as BaseEvent;
-use ChurchCRM\model\ChurchCRM\CalendarEventQuery;
-use ChurchCRM\model\ChurchCRM\EventAttendQuery;
-use ChurchCRM\model\ChurchCRM\EventAudienceQuery;
-use ChurchCRM\model\ChurchCRM\EventCountsQuery;
-use ChurchCRM\model\ChurchCRM\EventQuery;
-use ChurchCRM\model\ChurchCRM\KioskAssignmentQuery;
 use ChurchCRM\model\ChurchCRM\Map\EventTableMap;
 use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
@@ -44,6 +38,8 @@ class Event extends BaseEvent
      */
     private ?array $hookDataSnapshot = null;
 
+    private bool $startOrEndChanged = false;
+
     /**
      * Capture the pre-update state so EVENT_UPDATED can report what changed.
      *
@@ -55,6 +51,8 @@ class Event extends BaseEvent
     public function preUpdate(?ConnectionInterface $con = null): bool
     {
         $this->hookDataSnapshot = null;
+        $this->startOrEndChanged = $this->isColumnModified(EventTableMap::COL_EVENT_START)
+            || $this->isColumnModified(EventTableMap::COL_EVENT_END);
 
         if (HookManager::hasAction(Hooks::EVENT_UPDATED)) {
             $row = EventQuery::create()
@@ -103,7 +101,8 @@ class Event extends BaseEvent
      */
     public function postUpdate(?ConnectionInterface $con = null): void
     {
-        (new VolunteerScheduleService())->followEventDates((int) $this->getId(), $con);
+        (new VolunteerScheduleService())->followEventDates((int) $this->getId(), $con, $this->startOrEndChanged);
+        $this->startOrEndChanged = false;
 
         HookManager::doAction(Hooks::EVENT_UPDATED, $this, $this->hookDataSnapshot ?? []);
         $this->hookDataSnapshot = null;
@@ -294,5 +293,43 @@ class Event extends BaseEvent
         }
 
         return implode(', ', array_filter($parts, static fn (string $part): bool => $part !== ''));
+    }
+
+    /**
+     * Whether this event belongs exclusively to Sunday School class(es).
+     *
+     * True when the event has at least one linked audience group and every linked
+     * audience group is a Sunday School class, or when it has no linked audience
+     * groups and its event type is linked to a Sunday School class.
+     */
+    public function isSundaySchoolClassEvent(): bool
+    {
+        $eventId = (int) $this->getId();
+        if ($eventId > 0) {
+            $audiences = EventAudienceQuery::create()
+                ->filterByEventId($eventId)
+                ->joinWithGroup()
+                ->find();
+            if ($audiences->count() > 0) {
+                foreach ($audiences as $audience) {
+                    $group = $audience->getGroup();
+                    if ($group === null || !$group->isSundaySchool()) {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+        }
+
+        $typeId = (int) $this->getType();
+        if ($typeId > 0) {
+            $eventType = EventTypeQuery::create()->findPk($typeId);
+            if ($eventType !== null && $eventType->isSundaySchool()) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

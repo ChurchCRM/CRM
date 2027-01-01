@@ -12,6 +12,14 @@ export const ADMIN_GATES = [
         deny: except(STAFF, "church-admin"),
     },
     {
+        id: "access-history",
+        audience: "admin",
+        classification: "configuration",
+        page: "/admin/system/access/history",
+        allow: ["church-admin", "core-administrator"],
+        deny: except(STAFF, "church-admin"),
+    },
+    {
         id: "people-csv-export",
         audience: "admin",
         classification: "people-records",

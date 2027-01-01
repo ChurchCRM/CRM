@@ -4,7 +4,6 @@ namespace ChurchCRM\Utils;
 
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\UpgradeService;
-use ChurchCRM\Utils\LoggerUtils;
 
 /**
  * Generates the correct RewriteBase directive in all routing .htaccess files

@@ -208,6 +208,9 @@ describe("Admin finance CSV import", () => {
         deleteRecords(2, "Overlap changed");
         deleteRecords(2, "Transfer import check");
         deleteRecords(2, "Transfer import reference");
+        for (const marker of ["In-kind piano", "In-kind hymnals", "In-kind tables"]) {
+            deleteRecords(2, marker);
+        }
         for (const key of apiGroupKeys) {
             cy.request("DELETE", "/api/payments/" + encodeURIComponent(key));
         }
@@ -460,6 +463,26 @@ describe("Admin finance CSV import", () => {
                 checkNo: null,
             });
         });
+    });
+
+    it("imports gifts in kind under each method name, with what was given and no check number", () => {
+        runImportToPreview([
+            "Family Name,Date,Amount,Fund,Payment Method,Check Number,Note",
+            "Hart,2022-10-03,300,General Fund,Gift in kind,,In-kind piano",
+            "Hart,2022-10-04,40,General Fund,In kind,1234,In-kind hymnals",
+            "Hart,2022-10-05,75,General Fund,NonCash,,In-kind tables",
+        ].join("\n")).then(({ doc }) => {
+            expect(docCount(doc, "imported")).to.eq("3");
+        });
+        submitPreviewOrCommit("commit").then(({ doc }) => {
+            expect(docCount(doc, "imported")).to.eq("3");
+        });
+        for (const marker of ["In-kind piano", "In-kind hymnals", "In-kind tables"]) {
+            readRecords(2, marker).then((records) => {
+                expect(records, marker).to.have.length(1);
+                cy.request(`/api/payments/pledges/${encodeURIComponent(records[0].GroupKey)}`).its("body").should("include", { method: "NONCASH", checkNo: null });
+            });
+        }
     });
 
     it("flags a check number repeated for one family in the same file", () => {
