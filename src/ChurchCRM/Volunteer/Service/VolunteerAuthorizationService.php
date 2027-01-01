@@ -115,6 +115,16 @@ class VolunteerAuthorizationService
             return true;
         }
 
+        // A ministry scope confers management only while its holder also holds
+        // the Manage My Ministries permission — the same rule
+        // User::isVolunteerCoordinatorEnabled() and /ministries/me/permissions
+        // apply. Scope rows left behind when the role is removed confer
+        // nothing until the role returns; a team scope of one's own is a
+        // separate, narrower grant and is not gated here (canManageTeam()).
+        if (!$user->isManageMyMinistriesEnabled()) {
+            return false;
+        }
+
         return in_array($ministryId, $this->getManagedMinistryIds($user), true);
     }
 
@@ -500,6 +510,11 @@ class VolunteerAuthorizationService
      * Team ids: own teams (`getOwnTeamScopeIds()`) ∪ every team under a managed ministry (§4.4).
      * That union is what makes the hierarchy real rather than two independent lists.
      *
+     * The ministry half of the union follows canManageMinistry()'s rule: teams are
+     * inherited from a ministry scope only while the holder also holds the Manage
+     * My Ministries permission. A global manager inherits without it, as everywhere
+     * else in this class. One's own team scopes are unaffected either way.
+     *
      * @return int[]
      */
     public function getManagedTeamIds(User $user): array
@@ -507,7 +522,7 @@ class VolunteerAuthorizationService
         $scopes = $this->loadScopes($user);
         $teamIds = $this->getOwnTeamScopeIds($user);
 
-        if ($scopes['ministry'] !== []) {
+        if ($scopes['ministry'] !== [] && ($this->isGlobalManager($user) || $user->isManageMyMinistriesEnabled())) {
             $inherited = VolunteerTeamQuery::create()
                 ->filterByMinistryId($scopes['ministry'], Criteria::IN)
                 ->select(['Id'])

@@ -4,7 +4,7 @@ require_once __DIR__ . '/../Include/LoadConfigs.php';
 
 use ChurchCRM\Slim\RouteCache;
 use ChurchCRM\Slim\Middleware\CorsMiddleware;
-use ChurchCRM\Slim\Middleware\VersionMiddleware;
+use ChurchCRM\Slim\Middleware\SecurityHeadersMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use Slim\Factory\AppFactory;
 
@@ -24,7 +24,7 @@ $app->addRoutingMiddleware();
 $errorMiddleware = $app->addErrorMiddleware(true, true, true);
 SlimUtils::registerDefaultJsonErrorHandler($errorMiddleware);
 
-$app->add(VersionMiddleware::class);
+$app->add(SecurityHeadersMiddleware::class);
 $app->add(new CorsMiddleware());
 
 // routes
