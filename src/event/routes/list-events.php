@@ -15,7 +15,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\PhpRenderer;
 
 // GET /event/dashboard — events dashboard page
-$app->get('/dashboard', function (Request $request, Response $response) {
+$app->get('/dashboard', function (Request $request, Response $response): Response {
     $now = DateTimeUtils::getToday();
     $params = $request->getQueryParams();
     $canEditEvents = AuthenticationManager::getCurrentUser()->isAddEvent();

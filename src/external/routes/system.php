@@ -1,6 +1,5 @@
 <?php
 
-use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\DatabaseVersionService;
 use ChurchCRM\Service\InstallSetupService;
@@ -35,30 +34,10 @@ $app->get('/limited-access', function (Request $request, Response $response): Re
         if (!empty($_SESSION['dbUpgradeError'])) {
             $errorMessage = $_SESSION['dbUpgradeError'];
         }
-        $showVersions = false;
-        try {
-            $showVersions = AuthenticationManager::validateUserSessionIsActive(false);
-        } catch (\Throwable) {
-            $showVersions = false;
-        }
         if (is_string($blockedMessage) && $blockedMessage !== '') {
-            try {
-                $dbVersion = VersionUtils::getDBVersion();
-            } catch (\Throwable) {
-                $dbVersion = '';
-            }
-            try {
-                $softwareVersion = VersionUtils::getInstalledVersion();
-            } catch (\Throwable) {
-                $softwareVersion = '';
-            }
-
             return $renderer->render($response, 'system-db-update.php', [
                 'sRootPath' => SystemURLs::getRootPath(),
                 'sPageTitle' => gettext('Database below the minimum'),
-                'dbVersion' => $dbVersion,
-                'softwareVersion' => $softwareVersion,
-                'showVersions' => $showVersions,
                 'errorMessage' => null,
                 'databaseNotice' => null,
                 'blockedMessage' => $blockedMessage,
@@ -72,9 +51,6 @@ $app->get('/limited-access', function (Request $request, Response $response): Re
             return $renderer->render($response->withHeader('Cache-Control', 'no-store'), 'system-db-update.php', [
                 'sRootPath' => SystemURLs::getRootPath(),
                 'sPageTitle' => gettext('Restore Undone'),
-                'dbVersion' => VersionUtils::getDBVersion(),
-                'softwareVersion' => VersionUtils::getInstalledVersion(),
-                'showVersions' => $showVersions,
                 'errorMessage' => null,
                 'databaseNotice' => null,
                 'restoreUndone' => true,
@@ -122,9 +98,6 @@ $app->get('/limited-access', function (Request $request, Response $response): Re
         $pageArgs = [
             'sRootPath' => SystemURLs::getRootPath(),
             'sPageTitle' => gettext('Version Mismatch'),
-            'dbVersion' => $dbVersion,
-            'softwareVersion' => $softwareVersion,
-            'showVersions' => $showVersions,
             'errorMessage' => $errorMessage,
             'databaseNotice' => $errorMessage ? DatabaseVersionService::getSecurityRiskMessage() : null,
         ];

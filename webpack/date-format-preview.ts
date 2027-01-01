@@ -204,6 +204,7 @@ export const PHONE_PRESETS: ReadonlyArray<{ label: string; format: string }> = [
   { label: "France", format: "99 99 99 99 99" },
   { label: "Germany", format: "9999 9999999" },
   { label: "Australia", format: "9999 999 999" },
+  { label: "Russia", format: "+9 (999) 999 99 99" },
 ];
 
 /** Phone presets that include an extension component */
@@ -211,7 +212,22 @@ export const PHONE_EXT_PRESETS: ReadonlyArray<{ label: string; format: string }>
   { label: "US / Canada", format: "(999) 999-9999 x99999" },
   { label: "UK", format: "99999 999999 x9999" },
   { label: "Intl (E.164)", format: "+99 999 999 9999 x9999" },
+  { label: "Russia", format: "+9 (999) 999 99 99 x9999" },
 ];
+
+/**
+ * Preset label in the current locale. Labels are the English text; the ones
+ * that carry a translation are looked up by literal key so the locale
+ * extraction sees the term (the older labels are still English-only). Runs
+ * while a button renders, after the locale strings are loaded (see
+ * initPhonePresets).
+ */
+function presetLabel(label: string): string {
+  if (label === "Russia" && typeof i18next !== "undefined") {
+    return i18next.t("Russia");
+  }
+  return label;
+}
 
 /**
  * Render a row of preset buttons beneath an input. Clicking a button sets the
@@ -230,7 +246,7 @@ export function attachPresetButtons(
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "btn btn-outline-secondary btn-sm";
-    btn.textContent = preset.label;
+    btn.textContent = presetLabel(preset.label);
     btn.dataset.format = preset.format;
     btn.setAttribute("aria-label", `Set format to ${preset.format}`);
     btn.addEventListener("click", () => {
@@ -249,15 +265,25 @@ export function attachPresetButtons(
  * on the Localization page.
  */
 export function initPhonePresets(): void {
-  for (const id of ["sPhoneFormat", "sPhoneFormatCell"]) {
-    const el = document.getElementById(id) as HTMLInputElement | null;
-    if (el) {
-      attachPresetButtons(el, PHONE_PRESETS);
+  const render = (): void => {
+    for (const id of ["sPhoneFormat", "sPhoneFormatCell"]) {
+      const el = document.getElementById(id) as HTMLInputElement | null;
+      if (el) {
+        attachPresetButtons(el, PHONE_PRESETS);
+      }
     }
-  }
-  const ext = document.getElementById("sPhoneFormatWithExt") as HTMLInputElement | null;
-  if (ext) {
-    attachPresetButtons(ext, PHONE_EXT_PRESETS);
+    const ext = document.getElementById("sPhoneFormatWithExt") as HTMLInputElement | null;
+    if (ext) {
+      attachPresetButtons(ext, PHONE_EXT_PRESETS);
+    }
+  };
+
+  // The labels are translated as the buttons render, so wait for the locale
+  // strings; onLocalesReady calls back at once when they are already loaded.
+  if (typeof window.CRM?.onLocalesReady === "function") {
+    window.CRM.onLocalesReady(render);
+  } else {
+    render();
   }
 }
 
