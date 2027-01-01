@@ -7,6 +7,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\SystemService;
 use ChurchCRM\Utils\ExecutionTime;
 use ChurchCRM\Utils\LoggerUtils;
+use ChurchCRM\Utils\PhpCurl;
 use ChurchCRM\Utils\SchemaRebuildLock;
 use ChurchCRM\Utils\VersionUtils;
 use Exception;
@@ -48,6 +49,10 @@ class BackupJob extends JobBase
 
     public function copyToWebDAV(string $Endpoint, string $Username, string $Password): bool
     {
+        if (!PhpCurl::available()) {
+            throw new Exception(PhpCurl::requiredMessage());
+        }
+
         LoggerUtils::getAppLogger()->info('Beginning to copy backup to: ' . $Endpoint);
 
         try {
@@ -175,6 +180,9 @@ class BackupJob extends JobBase
             RecursiveIteratorIterator::SELF_FIRST
         );
         foreach ($imageFiles as $imageFile) {
+            if (str_contains($imageFile->getPathname(), '/' . LiveSchemaSetAside::HELD_FOLDER)) {
+                continue;
+            }
             $localName = substr(str_replace(SystemURLs::getDocumentRoot(), '', $imageFile->getPathname()), 1);
             if ($imageFile->isDir()) {
                 $phar->addEmptyDir($localName);

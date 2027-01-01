@@ -40,7 +40,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     <i class="fa-solid fa-user-slash me-2 flex-shrink-0 fs-3"></i>
     <div>
         <strong><?= InputUtils::escapeHTML($signInBlockedLabel) ?></strong>
-        <div class="small"><?= gettext('Sign-in, sessions and the API key are blocked until this is resolved on the linked person\'s record.') ?></div>
+        <div class="small"><?= gettext("Sign-in, sessions and the API key are blocked until this is resolved on the linked person's record.") ?></div>
     </div>
 </div>
 <?php endif; ?>
@@ -121,7 +121,32 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <div class="card-body">
                 <dl class="row">
                     <dt class="col-sm-4"><?= gettext('Roles') ?></dt>
-                    <dd class="col-sm-8 text-break" data-cy="user-roles"><?php if ($user->getIsOwner()): ?><span class="badge bg-primary text-white me-1"><i class="fa-solid fa-crown me-1"></i><?= gettext('Owner') ?></span><?php else: ?><?= InputUtils::escapeHTML($roleNames === [] ? gettext('View only') : implode(', ', $roleNames)) ?><?php endif; ?></dd>
+                    <dd class="col-sm-8 text-break" data-cy="user-roles">
+                        <?php if ($user->getIsOwner()): ?>
+                            <span class="badge bg-primary text-white me-1"><i class="fa-solid fa-crown me-1"></i><?= gettext('Owner') ?></span>
+                        <?php elseif ($roles === [] && !$reliesOnLegacyPermissions): ?>
+                            <?= gettext('View only') ?>
+                        <?php else: ?>
+                            <ul class="list-unstyled mb-0">
+                                <?php foreach ($roles as $key => $role): ?>
+                                    <li class="mb-2">
+                                        <?= InputUtils::escapeHTML($role['disabled'] ? sprintf(gettext('%s (disabled)'), $role['name']) : $role['name']) ?>
+                                        <div class="small text-body-secondary" data-cy="role-assignment">
+                                            <?php $grant = $roleAssignments[$key] ?? null; ?>
+                                            <?= InputUtils::escapeHTML(match (true) {
+                                                $grant === null => gettext('Assignment details unavailable'),
+                                                $grant['time'] === null => sprintf(gettext('Assigned by %s'), $grant['actor']),
+                                                default => sprintf(gettext('Assigned by %1$s on %2$s'), $grant['actor'], $grant['time']),
+                                            }) ?>
+                                        </div>
+                                    </li>
+                                <?php endforeach; ?>
+                                <?php if ($reliesOnLegacyPermissions): ?>
+                                    <li><?= gettext('Legacy permissions') ?></li>
+                                <?php endif; ?>
+                            </ul>
+                        <?php endif; ?>
+                    </dd>
                 </dl>
                 <?php foreach ($permissionGroups as $permissionGroup): ?>
                     <div class="border rounded mb-3">

@@ -288,7 +288,7 @@ $app->group('/receipts', function (RouteCollectorProxy $group): void {
         return $back($response, '/' . (int) $args['id']);
     })->add(new CSRFMiddleware('canadian_receipts'));
 
-    $renderReplace = function (Response $response, CanadianDonationReceipt $receipt, array $input, string $error = '', int $status = 200) use ($breadcrumbs): Response {
+    $renderReplace = function (Response $response, CanadianDonationReceipt $receipt, array $input, string $error = '', int $status = 200): Response {
         $review = [];
         $familyId = (int) $receipt->getFamId();
         if ($familyId > 0 && $receipt->getState() === CanadianDonationReceipt::STATE_ISSUED) {
@@ -302,7 +302,7 @@ $app->group('/receipts', function (RouteCollectorProxy $group): void {
         return (new PhpRenderer(__DIR__ . '/../views/'))->render($response->withStatus($status), 'receipts/replace.php', [
             'sRootPath' => SystemURLs::getRootPath(),
             'sPageTitle' => sprintf(gettext('Replace Receipt No. %s'), $receipt->getSerial()),
-            'sPageSubtitle' => gettext('The replacement gets a new number and today\'s date, and names the receipt it replaces. This receipt is cancelled and kept.'),
+            'sPageSubtitle' => gettext("The replacement gets a new number and today's date, and names the receipt it replaces. This receipt is cancelled and kept."),
             'aBreadcrumbs' => PageHeader::breadcrumbs([
                 [gettext('Year-End Giving'), '/finance/reports/year-end'],
                 [gettext('Receipt Register'), '/finance/receipts'],

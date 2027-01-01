@@ -369,6 +369,7 @@ class EmailLogService
             'account.new'         => gettext('New account'),
             'account.reset'       => gettext('Password reset'),
             'account.reset-token' => gettext('Password Reset Link'),
+            'account.owner-security' => gettext('ChurchCRM Owner Account Security Alert'),
             'account.locked'      => gettext('Account Locked'),
             'account.unlocked'    => gettext('Account unlocked'),
             'account.deleted'     => gettext('Account deleted'),
@@ -439,7 +440,7 @@ class EmailLogService
     {
         $limit = max(1, min(self::MAX_PAGE_SIZE, $limit));
         $page = max(1, $page);
-        $total = (int) (clone $query)->count();
+        $total = (clone $query)->count();
         $rows = [];
         foreach ($query->orderByDateSent(Criteria::DESC)->orderById(Criteria::DESC)->offset(($page - 1) * $limit)->limit($limit)->find() as $row) {
             $rows[] = $forMember ? $this->toMemberArray($row) : $this->toArray($row);

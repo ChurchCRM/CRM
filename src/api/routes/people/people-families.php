@@ -3,6 +3,7 @@
 use ChurchCRM\dto\Cart;
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\Exceptions\CreateRefusedException;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Map\FamilyTableMap;
 use ChurchCRM\model\ChurchCRM\NoteQuery;
@@ -288,9 +289,28 @@ $app->group('/families', function (RouteCollectorProxy $group): void {
             $familyId    = isset($queryParams['familyId']) && $queryParams['familyId'] !== ''
                 ? (int) $queryParams['familyId']
                 : null;
+    $rawGroups = $queryParams['groupIds'] ?? null;
+    $groupIds = null;
+    if ($rawGroups !== null && $rawGroups !== '' && $rawGroups !== []) {
+        $tokens = is_string($rawGroups) ? explode(',', $rawGroups) : (array) $rawGroups;
+        $parsedGroupIds = [];
+        foreach ($tokens as $token) {
+            $trimmed = is_scalar($token) ? trim((string) $token) : '';
+            if ($trimmed === '' || !ctype_digit($trimmed) || (int) $trimmed <= 0) {
+                $response->getBody()->write(json_encode(['error' => 'Invalid groupIds parameter.']));
+                return $response->withHeader('Content-Type', 'application/json')->withStatus(400);
+            }
+            $parsedGroupIds[] = (int) $trimmed;
+        }
+        $groupIds = array_values(array_unique($parsedGroupIds));
+    }
+    $cartIds = !empty($queryParams['cart'])
+        ? array_values(array_map('intval', array_filter(explode(',', Cart::getCartIdString()))))
+        : null;
+
 
             $service = new ConfirmReportService();
-            $preview = $service->getEmailPreview($familyId);
+            $preview = $service->getEmailPreview($familyId, $groupIds, $cartIds);
 
             return SlimUtils::renderJSON($response, $preview);
         } catch (\Throwable $e) {
@@ -464,7 +484,8 @@ function buildFormattedFamilies($families): array
  *                 @OA\Property(property="cellPhone", type="string"),
  *                 @OA\Property(property="groups", type="array", @OA\Items(type="object",
  *                     @OA\Property(property="groupId", type="integer"),
- *                     @OA\Property(property="roleId", type="integer")
+ *                     @OA\Property(property="roleId", type="integer"),
+ *                     @OA\Property(property="roleName", type="string")
  *                 ))
  *             )),
  *             @OA\Property(property="properties", type="array", @OA\Items(type="object",
@@ -505,7 +526,11 @@ function createFamilyAPI(Request $request, Response $response, array $args): Res
         return SlimUtils::renderErrorJSON($response, gettext('Please correct the highlighted fields.'), ['errors' => $errors], 400);
     }
 
-    $family = $service->create($input, $user);
+    try {
+        $family = $service->create($input, $user);
+    } catch (CreateRefusedException $e) {
+        return SlimUtils::renderErrorJSON($response, gettext('Please correct the highlighted fields.'), ['errors' => [$e->path => $e->getMessage()]], 400);
+    }
 
     return SlimUtils::renderJSON($response, ['family' => ['id' => (int) $family->getId(), 'url' => $family->getViewURI()]], 201);
 }

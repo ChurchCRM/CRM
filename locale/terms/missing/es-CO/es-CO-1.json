@@ -1,7 +1,9 @@
 {
-  "Email: Log": "",
-  "If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own.": "",
-  "If this keeps happening, ask your web host to check the database server.": "",
-  "Reads every email ChurchCRM sent, whoever sent it.": "",
-  "The database server is not answering.": ""
+  "Cannot manage other groups or events.": "",
+  "Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class.": "",
+  "Deposit IDs": "",
+  "Enter your username or email address. A reset link will go to the email address on your account. If you share that email address with someone else, enter your username instead.": "",
+  "For someone who coordinates the whole Sunday School program.": "",
+  "Russia": "",
+  "Shared email address? Enter your username so the reset link goes to your account.": ""
 }

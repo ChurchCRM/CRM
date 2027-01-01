@@ -1,7 +1,6 @@
 <?php
 
 use ChurchCRM\Authentication\AuthenticationManager;
-use ChurchCRM\Bootstrapper;
 use ChurchCRM\data\Countries;
 use ChurchCRM\dto\PeopleCustomField;
 use ChurchCRM\dto\SystemConfig;
@@ -18,9 +17,9 @@ use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\Service\AddressSuggestionService;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
 use ChurchCRM\Service\CustomFieldService;
-use ChurchCRM\Service\FamilyCreateService;
 use ChurchCRM\Service\FinancialService;
 use ChurchCRM\Service\GradeService;
+use ChurchCRM\Service\PersonCreateService;
 use ChurchCRM\Service\PersonSignInService;
 use ChurchCRM\Service\PropertyService;
 use ChurchCRM\Service\TimelineService;
@@ -28,7 +27,7 @@ use ChurchCRM\Slim\Middleware\Request\Auth\AddRecordsRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\AddressDefaults;
 use ChurchCRM\Utils\CSRFUtils;
-use ChurchCRM\Utils\DateTimeUtils;
+use ChurchCRM\Utils\CustomFieldUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\view\PageHeader;
@@ -102,6 +101,9 @@ function listFamilies(Request $request, Response $response, array $args): Respon
         if ($property !== null) {
             $filterPropertyId = $property->getProId();
             $filterPropertyName = $property->getProName();
+            if (!$property->getProActive()) {
+                $filterPropertyName .= ' (' . gettext('Inactive') . ')';
+            }
         }
     }
 
@@ -175,7 +177,6 @@ function listFamilies(Request $request, Response $response, array $args): Respon
 function viewFamilyWizard(Request $request, Response $response, array $args): Response
 {
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
-    $moneyLocale = is_array($GLOBALS['aLocaleInfo'] ?? null) ? $GLOBALS['aLocaleInfo'] : [];
     $user = AuthenticationManager::getCurrentUser();
 
     $options = static fn (int $listId): array => array_map(
@@ -210,13 +211,13 @@ function viewFamilyWizard(Request $request, Response $response, array $args): Re
             [gettext('Add New Family')],
         ]),
         'familyProperties' => $user->isEditRecordsEnabled()
-            ? PropertyQuery::create()->filterByProClass(PropertyService::CLASS_FAMILY)->orderByProName()->find()
+            ? PropertyQuery::create()->filterByProClass(PropertyService::CLASS_FAMILY)->filterByProActive(true)->orderByProName()->find()
             : [],
         'customFields' => (new CustomFieldService())->getVisibleFamilyFields(),
         'canAddNotes' => $user->canWriteNotes(),
         'wizardConfig' => [
-            'familyRoles' => $options(FamilyCreateService::FAMILY_ROLE_LIST),
-            'classifications' => $options(FamilyCreateService::CLASSIFICATION_LIST),
+            'familyRoles' => $options(PersonCreateService::FAMILY_ROLE_LIST),
+            'classifications' => $options(PersonCreateService::CLASSIFICATION_LIST),
             'grades' => $grades,
             'groups' => $groups,
             'headRoleId' => (int) SystemConfig::getValue('sDirRoleHead'),
@@ -228,19 +229,7 @@ function viewFamilyWizard(Request $request, Response $response, array $args): Re
                 'zip' => AddressDefaults::zip(),
                 'country' => Countries::toISO(AddressDefaults::country()),
             ],
-            'formats' => [
-                'date' => DateTimeUtils::datePickerFormat(),
-                'dateLocale' => str_replace('_', '-', Bootstrapper::churchLocale()),
-                'currencySymbol' => SystemConfig::getValue('sCurrencySymbol'),
-                'currencyPosition' => SystemConfig::getValue('sCurrencyPosition'),
-                // Display separators come from the currency settings, as in CurrencyFormatter.
-                'currencyThousandsSeparator' => (string) SystemConfig::getValue('sThousandsSeparator'),
-                'currencyDecimalSeparator' => (string) SystemConfig::getValue('sDecimalSeparator'),
-                // Save parses money with localeconv (CustomFieldUtils::parseMoney), not the currency display separators.
-                'thousandsSeparator' => (string) ($moneyLocale['mon_thousands_sep'] ?? ''),
-                'decimalPoint' => (string) ($moneyLocale['mon_decimal_point'] ?? '.'),
-                'moneyGrouping' => $moneyLocale['mon_grouping'] ?? [],
-            ],
+            'formats' => CustomFieldUtils::wizardFormats(),
             'csrfToken' => CSRFUtils::generateToken('family_wizard'),
         ],
     ];
@@ -290,7 +279,6 @@ function viewFamily(Request $request, Response $response, array $args): Response
 
     $timelineService = new TimelineService();
 
-    $allFamilyProperties = PropertyQuery::create()->findByProClass('f');
 
     $allFamilyCustomFields = FamilyCustomMasterQuery::create()->find();
 
@@ -325,7 +313,6 @@ function viewFamily(Request $request, Response $response, array $args): Response
         ]),
         'family' => $family,
         'familyTimeline' => $timelineService->getForFamily($family->getId()),
-        'allFamilyProperties' => $allFamilyProperties,
         'familyCustom' => $familyCustom,
         'currentFY'           => FinancialService::formatFiscalYear(FiscalYearUtils::getCurrentFiscalYearId()),
         'currentFYId'          => FiscalYearUtils::getCurrentFiscalYearId(),

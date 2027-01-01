@@ -78,7 +78,11 @@ foreach ($headPeople as $headPerson) {
 }
 
 $assignedFamilyProperties = PropertyService::getAssigned($family);
-$allFamilyProperties = PropertyService::getAll($family);
+$allFamilyProperties = PropertyService::getActiveDefinitions($family);
+$assignedActiveFamilyPropertyCount = count(array_filter(
+    $assignedFamilyProperties->getArrayCopy(),
+    static fn ($assignment): bool => $assignment->getProperty()->getProActive()
+));
 
 $canEditRecords = AuthenticationManager::getCurrentUser()->isEditRecordsEnabled();
 $relatedFamilies = (new FamilyRelationshipService())->getRelatedFamilies((int) $family->getId());
@@ -591,7 +595,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
                 <h3 class="card-title m-0"><i class="fa-solid fa-people-roof me-1"></i> <?= gettext("Family Members") ?></h3>
                 <span class="badge bg-primary-lt text-primary ms-2"><?= $livingMemberCount ?></span>
                 <?php if (AuthenticationManager::getCurrentUser()->isAddRecordsEnabled()) { ?>
-                <a class="btn btn-sm btn-outline-primary ms-auto" href="<?= SystemURLs::getRootPath() ?>/people/person/new?familyId=<?= $family->getId() ?>">
+                <a class="btn btn-sm btn-outline-primary ms-auto" href="<?= SystemURLs::getRootPath() ?>/people/person/wizard?familyId=<?= $family->getId() ?>">
                     <i class="fa-solid fa-user-plus me-1"></i><?= gettext('Add Member') ?>
                 </a>
                 <?php } ?>
@@ -619,7 +623,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
             </div>
             <?php if (count($relatedFamilies) === 0) { ?>
             <div class="card-body text-body-secondary" id="related-families-empty">
-                <?= gettext('No related families. Link another household, such as a married child\'s family, to keep the connection on both family records.') ?>
+                <?= gettext("No related families. Link another household, such as a married child's family, to keep the connection on both family records.") ?>
             </div>
             <?php } else { ?>
             <div class="list-group list-group-flush" id="related-families-list">
@@ -767,7 +771,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
                                 <div class="mb-4" id="family-properties">
                                     <div class="d-flex align-items-center mb-2">
                                         <h4 class="m-0"><i class="fa-solid fa-hashtag me-1"></i> <?= gettext("Properties") ?></h4>
-                                        <?php if ($canEditRecords && count($allFamilyProperties) > count($assignedFamilyProperties)) : ?>
+                                        <?php if ($canEditRecords && count($allFamilyProperties) > $assignedActiveFamilyPropertyCount) : ?>
                                         <button type="button" class="btn btn-sm btn-outline-primary ms-auto d-print-none" id="add-family-property-btn" data-bs-toggle="modal" data-bs-target="#add-family-property-modal">
                                             <i class="fa-solid fa-plus me-1"></i><?= gettext('Add Property') ?>
                                         </button>
@@ -784,9 +788,12 @@ $currentUser = AuthenticationManager::getCurrentUser();
                             $prop = $rp->getProperty();
                             $propType = $prop->getPropertyType();
                             $value = $rp->getPropertyValue(); ?>
-                            <div class="list-group-item px-0 d-flex align-items-center">
+                            <div class="list-group-item px-0 d-flex align-items-center<?= $prop->getProActive() ? '' : ' d-print-none' ?>">
                                 <div class="me-auto">
                                     <strong><?= InputUtils::escapeHTML(gettext($prop->getProName())) ?></strong>
+                                    <?php if (!$prop->getProActive()): ?>
+                                        <span class="badge bg-secondary-lt text-secondary ms-1"><?= gettext('Inactive') ?></span>
+                                    <?php endif; ?>
                                     <?php if ($propType) { ?>
                                         <span class="badge bg-secondary-lt text-secondary ms-1"><?= InputUtils::escapeHTML($propType->getPrtName()) ?></span>
                                     <?php } ?>
@@ -794,7 +801,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
                                         <small class="text-body-secondary d-block"><?= InputUtils::escapeHTML($value) ?></small>
                                     <?php } ?>
                                 </div>
-                                <?php if ($canEditRecords && !empty($prop->getProPrompt())) { ?>
+                                <?php if ($canEditRecords && $prop->getProActive() && !empty($prop->getProPrompt())) { ?>
                                     <button type="button" class="btn btn-sm btn-ghost-secondary edit-property-btn" data-property_id="<?= (int) $prop->getProId() ?>" data-property_name="<?= InputUtils::escapeAttribute(gettext($prop->getProName())) ?>" data-prompt="<?= InputUtils::escapeAttribute($prop->getProPrompt()) ?>" data-value="<?= InputUtils::escapeAttribute((string) $value) ?>" title="<?= gettext('Edit') ?>">
                                         <i class="fa-solid fa-pen"></i>
                                     </button>

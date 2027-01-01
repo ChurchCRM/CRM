@@ -110,6 +110,13 @@ $memberBlock = static function (int|string $row, array $member, array $memberErr
                         <?php } ?>
                     </select>
                 </div>
+                <div class="col-12 col-sm-6 col-xl-2 d-flex align-items-end">
+                    <div class="form-check mb-1">
+                        <input type="hidden" name="IsGuardianOriginal<?= $row ?>" value="<?= !empty($member['isGuardianOriginal']) ? '1' : '0' ?>">
+                        <input class="form-check-input" type="checkbox" name="IsGuardian<?= $row ?>" id="IsGuardian<?= $row ?>" value="1"<?= !empty($member['isGuardian']) ? ' checked' : '' ?>>
+                        <label class="form-check-label small" for="IsGuardian<?= $row ?>"><?= gettext('Guardian') ?></label>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -211,6 +218,8 @@ $memberBlock = static function (int|string $row, array $member, array $memberErr
                 </div>
             </div>
             <?php if (!SystemConfig::getBooleanValue('bHideLatLon')) { ?>
+                <input type="hidden" name="OriginalLatitude" value="<?= InputUtils::escapeAttribute($form['originalLatitude']) ?>">
+                <input type="hidden" name="OriginalLongitude" value="<?= InputUtils::escapeAttribute($form['originalLongitude']) ?>">
                 <div class="row">
                     <?php foreach ([['Latitude', gettext('Latitude'), $form['latitude']], ['Longitude', gettext('Longitude'), $form['longitude']]] as [$coordinateField, $coordinateLabel, $coordinate]) { ?>
                         <div class="mb-3 col-12 col-sm-6 col-md-3">

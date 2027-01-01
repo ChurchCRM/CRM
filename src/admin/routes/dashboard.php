@@ -6,6 +6,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\UserQuery;
+use ChurchCRM\Portal\Auth\DemoMemberSignIn;
 use ChurchCRM\Service\DashboardLandingService;
 use ChurchCRM\Service\FlashService;
 use ChurchCRM\Service\InstallSetupService;
@@ -20,7 +21,7 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\PhpRenderer;
 
-$app->get('/setup', function (Request $request, Response $response) {
+$app->get('/setup', function (Request $request, Response $response): Response {
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
     $personCount = PersonQuery::create()->count();
     $familyCount = FamilyQuery::create()->count();
@@ -48,6 +49,7 @@ $app->get('/setup', function (Request $request, Response $response) {
         'sGlobalMessageClass' => $flash['class'] ?? 'success',
         'needsChurchSetup'    => $needsChurchSetup,
         'demoLoaded'          => InstallSetupService::isDemoDataLoaded(),
+        'demoPortalSignIn'    => DemoMemberSignIn::members() !== [],
         'givingIncomplete'    => InstallSetupService::isDemoGivingIncomplete(),
         'canMoveFromChurchInfo' => InstallSetupService::canMoveFromChurchInfo(),
         'hasExistingData'     => $personCount > 1 || $familyCount > 0,
@@ -63,7 +65,7 @@ $app->get('/setup', function (Request $request, Response $response) {
 });
 
 // The admin dashboard and all other /admin routes require an authenticated administrator.
-$app->get('/', function (Request $request, Response $response) {
+$app->get('/', function (Request $request, Response $response): Response {
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
     $hasEmail       = SystemConfig::hasValidMailServerSettings();

@@ -26,16 +26,13 @@ if ($emailErrorReason !== '') {
     // Map reason → alert class and icon (display concerns stay in the view)
     switch ($emailErrorReason) {
         case ConfirmReportEmailResult::STATUS_NO_RECIPIENTS:
+        case ConfirmReportEmailResult::STATUS_EMAIL_DISABLED:
             $emailAlertClass = 'danger';
             $emailAlertIcon  = 'fa-solid fa-envelope';
             break;
         case ConfirmReportEmailResult::STATUS_SMTP_FAILURE:
             $emailAlertClass = 'danger';
             $emailAlertIcon  = 'fa-solid fa-cloud-meatball';
-            break;
-        case ConfirmReportEmailResult::STATUS_EMAIL_DISABLED:
-            $emailAlertClass = 'danger';
-            $emailAlertIcon  = 'fa-solid fa-envelope';
             break;
         case ConfirmReportEmailResult::STATUS_PARTIAL_FAILURE:
             $emailAlertClass = 'warning';
@@ -104,8 +101,36 @@ if ($emailErrorReason !== '') {
         <h3 class="card-title"><?= gettext('Functions') ?></h3>
     </div>
     <div class="card-body">
+        <div class="row g-3 mb-3 align-items-end">
+            <div class="col-md-6">
+                <label for="verifyGroupIds" class="form-label"><?= gettext('Filter by Group(s)') ?></label>
+                <select id="verifyGroupIds" class="form-select" multiple size="3" data-cy="verify-group-select">
+                    <?php foreach (($verifyGroups ?? []) as $group): ?>
+                        <option value="<?= (int) $group->getId() ?>">
+                            <?= htmlspecialchars((string) $group->getName(), ENT_QUOTES, 'UTF-8') ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+                <div class="form-text"><?= gettext('Leave empty to include all active families.') ?></div>
+            </div>
+            <div class="col-md-6">
+                <div class="form-check">
+                    <input
+                        class="form-check-input"
+                        type="checkbox"
+                        id="verifyUseCart"
+                        value="1"
+                        data-cy="verify-cart-checkbox"
+                        <?php if (($cartPeopleCount ?? 0) === 0) echo 'disabled'; ?>
+                    >
+                    <label class="form-check-label" for="verifyUseCart">
+                        <?= sprintf(gettext('Only people in cart (%d)'), (int) ($cartPeopleCount ?? 0)) ?>
+                    </label>
+                </div>
+            </div>
+        </div>
         <div class="btn-group" role="group">
-            <a href="<?= SystemURLs::getRootPath()?>/people/report/verify" class="btn btn-outline-danger" title="<?= gettext('Generate and download confirmation letters') ?>">
+            <a id="verifyLettersLink" href="<?= SystemURLs::getRootPath()?>/people/report/verify" class="btn btn-outline-danger" title="<?= gettext('Generate and download confirmation letters') ?>">
                 <i class="fa-solid fa-file-pdf me-2"></i><?= gettext('Letters') ?>
             </a>
             <button type="button" class="btn btn-outline-primary" id="verifyEmail" <?php if (!$bEmailEnabled) echo 'disabled'; ?> title="<?= htmlspecialchars(
@@ -230,8 +255,37 @@ if ($emailErrorReason !== '') {
             }
         }
 
-        function fetchPreview() {
-            fetch(window.CRM.root + '/api/families/verify-email-preview', {
+        function getVerifySelectionParams() {
+        var params = new URLSearchParams();
+        var groupSelect = document.getElementById('verifyGroupIds');
+        if (groupSelect) {
+            Array.from(groupSelect.selectedOptions).forEach(function (opt) {
+                params.append('groupIds[]', opt.value);
+            });
+        }
+        var cartCheckbox = document.getElementById('verifyUseCart');
+        if (cartCheckbox && cartCheckbox.checked && !cartCheckbox.disabled) {
+            params.set('cart', '1');
+        }
+        return params;
+    }
+
+    function updateVerifyLettersLink() {
+        var link = document.getElementById('verifyLettersLink');
+        if (!link) { return; }
+        var base = window.CRM.root + '/people/report/verify';
+        var qs = getVerifySelectionParams().toString();
+        link.href = qs ? (base + '?' + qs) : base;
+    }
+
+    var verifyGroupEl = document.getElementById('verifyGroupIds');
+    var verifyCartEl = document.getElementById('verifyUseCart');
+    if (verifyGroupEl) { verifyGroupEl.addEventListener('change', updateVerifyLettersLink); }
+    if (verifyCartEl) { verifyCartEl.addEventListener('change', updateVerifyLettersLink); }
+
+    function fetchPreview() {
+            var previewQs = getVerifySelectionParams().toString();
+        fetch(window.CRM.root + '/api/families/verify-email-preview' + (previewQs ? '?' + previewQs : ''), {
                 headers: { 'Accept': 'application/json' }
             })
             .then(function (res) {
@@ -319,7 +373,11 @@ if ($emailErrorReason !== '') {
                     'X-CSRF-Token':     csrfToken,
                     'Content-Type':     'application/x-www-form-urlencoded',
                 },
-                body: 'csrf_token=' + encodeURIComponent(csrfToken),
+                body: (function () {
+                    var bodyParams = getVerifySelectionParams();
+                    bodyParams.set('csrf_token', csrfToken);
+                    return bodyParams.toString();
+                })(),
             })
             .then(function (res) {
                 if (!res.ok) { throw new Error('HTTP ' + res.status); }

@@ -171,6 +171,8 @@ $chosen = array_map(strval(...), $canadianPage !== null ? $canadianPage['selecti
 <?php elseif ($summary !== null) : ?>
 <div class="card mb-3" id="givingPreview">
     <div class="card-body">
+        <?php $previewCombined = $criteria['personId'] > 0 && $criteria['familyIds'] !== []; ?>
+        <div class="alert <?= $previewCombined ? 'alert-warning' : 'alert-info' ?> mb-3" role="status" id="previewScope"><?= InputUtils::escapeHTML($scopeDescription) ?></div>
         <div class="row g-3 align-items-center">
             <div class="col-6 col-md-2">
                 <div class="text-secondary"><?= gettext('Giving Statements') ?></div>
@@ -185,7 +187,12 @@ $chosen = array_map(strval(...), $canadianPage !== null ? $canadianPage['selecti
             <div class="col-12 col-md-4">
                 <div class="text-secondary"><?= gettext('PDF / Email Total') ?></div>
                 <div class="h2 mb-0" id="previewTotal"><?= InputUtils::escapeHTML($summary['total']) ?></div>
-                <?php if (($summary['anonymous']['allocations'] ?? 0) > 0) : ?>
+                <?php if (($summary['giftsInKind']['gifts'] ?? 0) > 0) : ?>
+                <div class="small text-secondary" id="previewGiftsInKind">
+                    <?= InputUtils::escapeHTML(sprintf(ngettext('%1$d gift in kind, valued at %2$s by its giver, is listed without a value and not in the total.', '%1$d gifts in kind, valued at %2$s by their givers, are listed without a value and not in the total.', (int) $summary['giftsInKind']['gifts']), (int) $summary['giftsInKind']['gifts'], $summary['giftsInKind']['estimate'])) ?>
+                </div>
+                <?php endif; ?>
+                <?php if (($summary['anonymous']['allocations'] ?? 0) > 0 || ($summary['giftsInKind']['gifts'] ?? 0) > 0) : ?>
                 <div class="small text-secondary" id="previewCsvReconcile">
                     <?= sprintf(gettext('CSV Total: %s (%d gifts, %d allocations)'), InputUtils::escapeHTML($summary['csvTotal']), (int) $summary['csvGifts'], (int) $summary['csvAllocations']) ?>
                 </div>
@@ -380,6 +387,13 @@ require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
     </div>
     </div>
 
+    <?php $formCombined = $criteria['personId'] > 0 && $criteria['familyIds'] !== []; ?>
+    <div class="alert <?= $formCombined ? 'alert-warning' : 'alert-info' ?> mb-3" role="status" id="givingScopeNotice"
+        data-scope-all="<?= InputUtils::escapeAttribute(gettext('Scope: All matching families and donors.')) ?>"
+        data-scope-donor="<?= InputUtils::escapeAttribute(gettext('Scope: All gifts credited to the selected donor across all families (individual donor statement).')) ?>"
+        data-scope-families="<?= InputUtils::escapeAttribute(gettext('Scope: Matching gifts in the selected families (household statements).')) ?>"
+        data-scope-combined="<?= InputUtils::escapeAttribute(gettext("Scope: Selected donor's credited gifts plus all matching gifts in the selected families (combined OR filter).")) ?>"><?= InputUtils::escapeHTML($scopeDescription) ?></div>
+
     <div class="d-flex gap-2">
         <a class="btn btn-secondary" href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/finance/reports/year-end') ?>"><?= gettext('Back') ?></a>
         <button type="submit" class="btn btn-primary" id="previewReport"><i class="fa-solid fa-eye me-1"></i><?= gettext('Preview') ?></button>
@@ -394,6 +408,7 @@ require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= InputUtils::escapeAttribute(gettext('Close')) ?>"></button>
             </div>
             <div class="modal-body">
+                <div class="alert alert-info mb-3 d-none" role="status" id="modalScope"></div>
                 <div class="row g-3" id="modalSummary">
                     <div class="col-12 col-sm-4">
                         <div class="text-secondary"><?= gettext('Giving Statements') ?></div>
@@ -437,7 +452,9 @@ require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
                     data-label-method="<?= InputUtils::escapeAttribute(gettext('Method')) ?>"
                     data-label-fund="<?= InputUtils::escapeAttribute(gettext('Fund')) ?>"
                     data-label-amount="<?= InputUtils::escapeAttribute(gettext('Amount')) ?>"
-                    data-label-review="<?= InputUtils::escapeAttribute(gettext('Review')) ?>">
+                    data-label-review="<?= InputUtils::escapeAttribute(gettext('Review')) ?>"
+                    data-label-undeposited="<?= InputUtils::escapeAttribute(gettext('See every payment not on a deposit')) ?>"
+                    data-undeposited-url="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/finance/payment/undeposited') ?>">
                     <div class="card-header"><h3 class="card-title"><i class="fa-solid fa-clipboard-check me-2"></i><?= gettext('Payments to Confirm') ?></h3></div>
                     <div class="list-group list-group-flush" id="modalConfirmList"></div>
                 </div>

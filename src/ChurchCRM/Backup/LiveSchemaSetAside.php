@@ -2,8 +2,12 @@
 
 namespace ChurchCRM\Backup;
 
+use ChurchCRM\Service\PhotoStorageService;
+use ChurchCRM\Utils\ImageSupportUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\SchemaRebuildLock;
+use ChurchCRM\Utils\SystemIdentity;
+use ChurchCRM\Utils\VersionUtils;
 use Propel\Runtime\Propel;
 
 /**
@@ -19,9 +23,12 @@ use Propel\Runtime\Propel;
  * table in the same database: a request that dies part way leaves enough behind for the next
  * page load to finish the restore's decision.
  *
- * The record moves through three marks, each written before the step it allows:
+ * The record moves through these marks, each written before the step it allows:
  * - no 'ready' row: the list of objects is incomplete and nothing has moved yet;
  * - 'ready': objects may have moved, and the restore is undecided;
+ * - 'upgrading': the restored database is in use while its schema upgrades over the next
+ *   page loads; the copies stay until the upgrade reaches the running version, and come
+ *   back if an upgrade file fails or stops part way;
  * - 'committed': the restored database is kept, and only the recorded copies are dropped.
  * Objects named crmrb_ are touched only through that record. Every method runs while the
  * caller holds SchemaRebuildLock.
@@ -34,6 +41,12 @@ final class LiveSchemaSetAside
     private const array PROBE_TABLES = [self::PROBE, self::PROBE . '_moved'];
     private const string PROBE_COMMENT = 'ChurchCRM restore privilege probe';
     private const string READY = 'ready';
+    private const string UPGRADING = 'upgrading';
+    private const string SWEEP_PHOTOS = 'sweep_photos';
+    private const string HELD_IMAGE = 'held_image';
+    private const string REPLACED_IMAGES = 'images';
+    private const string PUTTING_BACK = 'putting_back';
+    public const string HELD_FOLDER = '.crmrb_held';
     private const string COMMITTED = 'committed';
     private const string DEFAULTS = 'database';
     // A rollback reads a trigger's text in UTF-8 and sends it back in the character set it was created with.
@@ -100,18 +113,45 @@ final class LiveSchemaSetAside
 
     /**
      * Finish a restore that stopped part way: put the live schema back, or drop what a kept
-     * restore left. Skipped while another request holds the rebuild lock: that request is
-     * still restoring.
+     * restore left. A restore waiting on its upgrade is kept once the upgrade is done, and put
+     * back once an upgrade file has failed or stopped. Skipped while another request holds the
+     * rebuild lock: that request is still restoring or upgrading.
+     *
+     * @param bool $restoreUndone set to true when a restore that waited on its upgrade was put back
      *
      * @return bool true when the database can serve requests
      */
-    public static function recoverAbandoned(): bool
+    public static function recoverAbandoned(bool &$restoreUndone = false): bool
+    {
+        $restoreUndone = false;
+        if (!SchemaRebuildLock::acquire()) {
+            return false;
+        }
+        try {
+            $restoreUndone = (new self(Propel::getConnection()))->finishAbandoned();
+        } finally {
+            SchemaRebuildLock::release();
+        }
+
+        return true;
+    }
+
+    /**
+     * The upgrade of a restored database failed: put the previous database back.
+     *
+     * @return bool true when the previous database is back; false when no restore was waiting on the upgrade
+     */
+    public static function putBackFailedUpgrade(): bool
     {
         if (!SchemaRebuildLock::acquire()) {
             return false;
         }
         try {
-            (new self(Propel::getConnection()))->finishAbandoned();
+            $setAside = new self(Propel::getConnection());
+            if (!$setAside->exists(self::STATE) || $setAside->stateRows([self::UPGRADING]) === [] || $setAside->stateRows([self::COMMITTED]) !== []) {
+                return false;
+            }
+            $setAside->putBackAfterUpgrade();
         } finally {
             SchemaRebuildLock::release();
         }
@@ -159,10 +199,12 @@ final class LiveSchemaSetAside
      *
      * Every other table it needs must be there too, so a partial export is not kept.
      *
+     * @return string the restored schema version
+     *
      * @throws RestoreNewerBackupException when the backup comes from a newer ChurchCRM than $runningVersion
      * @throws RestoreMissingTablesException when the backup lacks tables that neither the upgrade creates nor the replaced database lacked
      */
-    public function confirmRestored(string $runningVersion): void
+    public function confirmRestored(string $runningVersion): string
     {
         $this->resetConnection('COMMIT');
         $users = (int) $this->connection->query('SELECT COUNT(*) FROM `user_usr` INNER JOIN `person_per` ON `per_ID` = `usr_per_ID`')->fetchColumn();
@@ -188,6 +230,49 @@ final class LiveSchemaSetAside
         );
         if ($missing !== []) {
             throw new RestoreMissingTablesException($missing);
+        }
+
+        return $version;
+    }
+
+    /**
+     * Use the restored database while its schema upgrades over the next page loads, and keep
+     * the previous one aside until the upgrade reaches the running version.
+     *
+     * @param bool $sweepPhotos remove photo files the restored people and families do not use, once the restore is kept
+     */
+    public function keepUntilUpgraded(string $restoredVersion, bool $sweepPhotos): void
+    {
+        $insert = $this->connection->prepare('INSERT INTO ' . self::quote(self::STATE) . " (`kind`, `tbl`, `name`, `definition`) VALUES (?, '', '', ?)");
+        if ($sweepPhotos) {
+            $insert->execute([self::SWEEP_PHOTOS, '']);
+        }
+        $insert->execute([self::UPGRADING, $restoredVersion]);
+        LoggerUtils::getAppLogger()->info('Restored database in use; the previous database stays aside until the upgrade finishes', ['from' => $restoredVersion]);
+    }
+
+    /**
+     * The archive's images replace the live ones under $root: a put-back removes them before it returns the held images.
+     */
+    public function replacingImages(string $root): void
+    {
+        $this->connection->prepare('INSERT INTO ' . self::quote(self::STATE) . " (`kind`, `tbl`, `name`, `definition`) VALUES (?, '', '', ?)")->execute([self::REPLACED_IMAGES, $root]);
+    }
+
+    /**
+     * Move a live image into a held folder beside it, so a put-back can return it. A symlinked
+     * file is held behind its link, on the disk it lives on.
+     */
+    public function holdImage(string $path): void
+    {
+        $original = realpath($path) ?: $path;
+        $folder = dirname($original) . '/' . self::HELD_FOLDER;
+        if (!is_dir($folder) && !mkdir($folder, 0755) && !is_dir($folder)) {
+            throw new \RuntimeException('Could not create the held image folder');
+        }
+        $this->connection->prepare('INSERT INTO ' . self::quote(self::STATE) . " (`kind`, `tbl`, `name`, `definition`) VALUES (?, '', '', ?)")->execute([self::HELD_IMAGE, $original]);
+        if (!rename($original, $folder . '/' . basename($original))) {
+            throw new \RuntimeException('Could not hold image ' . basename($original));
         }
     }
 
@@ -233,6 +318,10 @@ final class LiveSchemaSetAside
 
             return;
         }
+        // From here the previous database comes back: a page load that finds this mark finishes the put-back.
+        if (!in_array(self::PUTTING_BACK, array_column($rows, 'kind'), true)) {
+            $this->mark(self::PUTTING_BACK);
+        }
         $objects = array_values(array_filter($rows, static fn (array $row): bool => in_array($row['kind'], ['table', 'view'], true)));
         $putDefaultsBack = function () use ($rows): void {
             foreach ($rows as $row) {
@@ -265,6 +354,10 @@ final class LiveSchemaSetAside
                 )));
             }
             $putDefaultsBack();
+            $this->putBackImages($rows);
+            if (in_array(self::UPGRADING, array_column($rows, 'kind'), true)) {
+                $this->adoptPreviousSystemId();
+            }
             $this->connection->exec('DROP TABLE ' . self::quote(self::STATE));
         } finally {
             $this->connection->exec('SET FOREIGN_KEY_CHECKS = 1');
@@ -272,18 +365,91 @@ final class LiveSchemaSetAside
         LoggerUtils::getAppLogger()->warning('Restore did not complete; the previous database was put back');
     }
 
-    private function finishAbandoned(): void
+    /**
+     * @return bool true when a restore that waited on its upgrade was put back
+     */
+    private function finishAbandoned(): bool
     {
         if (!$this->exists(self::STATE)) {
-            return;
+            return false;
         }
         if ($this->stateRows([self::COMMITTED]) !== []) {
             $this->dropCommitted();
 
-            return;
+            return false;
+        }
+        $upgrading = $this->stateRows([self::UPGRADING]);
+        if ($this->stateRows([self::PUTTING_BACK]) !== []) {
+            LoggerUtils::getAppLogger()->warning('Found a put-back that stopped part way; finishing it');
+            $this->putBack();
+
+            return $upgrading !== [];
+        }
+        if ($upgrading !== []) {
+            return $this->settleUpgrade((string) $upgrading[0]['definition']);
         }
         LoggerUtils::getAppLogger()->warning('Found a restore that stopped part way; putting the previous database back');
         $this->putBack();
+
+        return false;
+    }
+
+    /**
+     * @return bool true when the restored database was put back
+     */
+    private function settleUpgrade(string $restoredVersion): bool
+    {
+        $version = $this->exists('version_ver') ? (string) $this->connection->query('SELECT `ver_version` FROM `version_ver` ORDER BY `ver_id` DESC LIMIT 1')->fetchColumn() : '';
+        if ($version !== '' && version_compare($version, VersionUtils::getInstalledVersion(), '>=')) {
+            $sweepPhotos = $this->stateRows([self::SWEEP_PHOTOS]) !== [];
+            $this->discard();
+            if ($sweepPhotos) {
+                PhotoStorageService::removeUnreferencedGuidPhotos();
+            }
+
+            return false;
+        }
+        if (!$this->upgradeStopped($restoredVersion)) {
+            return false;
+        }
+        $this->putBackAfterUpgrade();
+
+        return true;
+    }
+
+    /**
+     * An upgrade file of this restore failed, or its request ended before the file finished.
+     * Rows for versions up to the restored one come with the backup.
+     */
+    private function upgradeStopped(string $restoredVersion): bool
+    {
+        if (!$this->exists('database_upgrade_progress')) {
+            return false;
+        }
+        foreach ($this->connection->query("SELECT `target_version` FROM `database_upgrade_progress` WHERE `status` <> 'complete'")->fetchAll(\PDO::FETCH_COLUMN) as $target) {
+            if (version_compare((string) $target, $restoredVersion, '>')) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private function putBackAfterUpgrade(): void
+    {
+        LoggerUtils::getAppLogger()->warning('The restored database did not upgrade; putting the previous database back');
+        $this->putBack();
+    }
+
+    /**
+     * The restored database ran under its own system ID; the previous one is back, and so is its ID.
+     */
+    private function adoptPreviousSystemId(): void
+    {
+        $systemId = $this->connection->query("SELECT `cfg_value` FROM `config_cfg` WHERE `cfg_name` = 'sSystemID'")->fetchColumn();
+        if (is_string($systemId)) {
+            SystemIdentity::adopt($systemId);
+        }
     }
 
     private function dropCommitted(): void
@@ -302,10 +468,75 @@ final class LiveSchemaSetAside
             } finally {
                 $this->connection->exec('SET FOREIGN_KEY_CHECKS = 1');
             }
+            foreach (array_column($this->stateRows([self::HELD_IMAGE]), 'definition') as $original) {
+                $held = self::heldPath($original);
+                if (is_file($held) && !unlink($held)) {
+                    throw new \RuntimeException('Could not delete held image ' . basename($original));
+                }
+                @rmdir(dirname($held));
+            }
             $this->connection->exec('DROP TABLE ' . self::quote(self::STATE));
         } catch (\Throwable $e) {
             // The restore is kept; the next page load drops what is left.
             LoggerUtils::getAppLogger()->warning('Could not drop the set-aside schema yet', ['exception' => $e]);
+        }
+    }
+
+    private static function heldPath(string $original): string
+    {
+        return dirname($original) . '/' . self::HELD_FOLDER . '/' . basename($original);
+    }
+
+    /**
+     * Remove the images the archive brought, then return the held ones to their places.
+     * Safe to run again: an image already returned has no held copy left.
+     */
+    private function putBackImages(array $rows): void
+    {
+        $originals = array_column(array_filter($rows, static fn (array $row): bool => $row['kind'] === self::HELD_IMAGE), 'definition');
+        foreach ($rows as $row) {
+            if ($row['kind'] === self::REPLACED_IMAGES) {
+                $this->removeArchiveImages($row['definition'], $originals);
+            }
+        }
+        foreach ($originals as $original) {
+            $held = self::heldPath($original);
+            if (!is_file($held)) {
+                continue;
+            }
+            if (!@rename($held, $original)) {
+                throw new \RuntimeException('Could not put back image ' . basename($original));
+            }
+            @rmdir(dirname($held));
+        }
+    }
+
+    /**
+     * @param string[] $originals
+     */
+    private function removeArchiveImages(string $dir, array $originals): void
+    {
+        if (!is_dir($dir)) {
+            return;
+        }
+        foreach (new \FilesystemIterator($dir) as $entry) {
+            $path = $entry->getPathname();
+            if (is_dir($path)) {
+                if ($entry->getFilename() !== self::HELD_FOLDER) {
+                    $this->removeArchiveImages($path, $originals);
+                }
+                continue;
+            }
+            if (!is_file($path) || !ImageSupportUtils::isAllowedExtension($entry->getExtension())) {
+                continue;
+            }
+            $file = realpath($path) ?: $path;
+            if (in_array($file, $originals, true) && !is_file(self::heldPath($file))) {
+                continue;
+            }
+            if (!@unlink($file)) {
+                throw new \RuntimeException('Could not remove restored image ' . basename($file));
+            }
         }
     }
 
@@ -319,7 +550,7 @@ final class LiveSchemaSetAside
 
     private function mark(string $kind): void
     {
-        $this->connection->prepare('INSERT INTO ' . self::quote(self::STATE) . ' (`kind`, `tbl`, `name`, `definition`) VALUES (?, \'\', \'\', \'\')')->execute([$kind]);
+        $this->connection->prepare('INSERT INTO ' . self::quote(self::STATE) . " (`kind`, `tbl`, `name`, `definition`) VALUES (?, '', '', '')")->execute([$kind]);
     }
 
     /**
@@ -623,7 +854,7 @@ final class LiveSchemaSetAside
      */
     private function stateRows(array $kinds): array
     {
-        $rows = $this->connection->query('SELECT `kind`, `tbl`, `name` FROM ' . self::quote(self::STATE) . ' ORDER BY `id`')->fetchAll(\PDO::FETCH_ASSOC);
+        $rows = $this->connection->query('SELECT `kind`, `tbl`, `name`, `definition` FROM ' . self::quote(self::STATE) . ' ORDER BY `id`')->fetchAll(\PDO::FETCH_ASSOC);
 
         return array_values(array_filter($rows, static fn (array $row): bool => in_array($row['kind'], $kinds, true)));
     }

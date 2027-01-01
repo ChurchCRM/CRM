@@ -318,7 +318,7 @@ $socialPlaceholders = [
                 </div>
                 <div class="card-body">
                     <p class="text-body-secondary mb-3">
-                        <?= gettext('Optional. Links to the church\'s own accounts, shown to members on pages such as the portal footer. Leave a field blank to hide that network.') ?>
+                        <?= gettext("Optional. Links to the church's own accounts, shown to members on pages such as the portal footer. Leave a field blank to hide that network.") ?>
                     </p>
                     <div class="row">
                         <?php foreach ($socialNetworks as $network): ?>
@@ -423,7 +423,7 @@ $socialPlaceholders = [
                             <i class="fa-solid fa-floppy-disk me-1"></i>
                             <?= gettext('Save Church Information') ?>
                         </button>
-                        <?php if (empty($churchInfo['sChurchName'])): ?>
+                        <?php if ($isFirstSetup ?? empty($churchInfo['sChurchName'])): ?>
                         <a href="<?= $sRootPath ?>/admin/setup" class="btn btn-secondary ms-2" id="church-info-back-to-setup">
                             <?= gettext('Back to Setup') ?>
                         </a>

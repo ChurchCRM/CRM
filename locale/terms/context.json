@@ -1,17 +1,23 @@
 {
-  "Email: Log": [
-    "src/ChurchCRM/Service/UserRoleService.php:292"
+  "Cannot manage other groups or events.": [
+    "src/ChurchCRM/Service/UserRoleService.php:341"
   ],
-  "If ChurchCRM was working before, the server is most likely restarting, and this page tries again on its own.": [
-    "src/ChurchCRM/Bootstrapper.php:491"
+  "Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class.": [
+    "src/ChurchCRM/Service/UserRoleService.php:341"
   ],
-  "If this keeps happening, ask your web host to check the database server.": [
-    "src/ChurchCRM/Bootstrapper.php:491"
+  "Deposit IDs": [
+    "src/finance/views/deposits/search.php:56"
   ],
-  "Reads every email ChurchCRM sent, whoever sent it.": [
-    "src/ChurchCRM/Service/UserRoleService.php:292"
+  "Enter your username or email address. A reset link will go to the email address on your account. If you share that email address with someone else, enter your username instead.": [
+    "src/session/templates/password/enter-username.php:26"
   ],
-  "The database server is not answering.": [
-    "src/ChurchCRM/Bootstrapper.php:491"
+  "For someone who coordinates the whole Sunday School program.": [
+    "src/ChurchCRM/Service/UserRoleService.php:341"
+  ],
+  "Russia": [
+    "webpack/date-format-preview.ts:227"
+  ],
+  "Shared email address? Enter your username so the reset link goes to your account.": [
+    "src/session/templates/password/enter-username.php:40"
   ]
 }

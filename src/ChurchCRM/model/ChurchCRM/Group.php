@@ -2,10 +2,12 @@
 
 namespace ChurchCRM\model\ChurchCRM;
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\Cart;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Base\Group as BaseGroup;
+use ChurchCRM\model\ChurchCRM\Map\GroupTableMap;
 use ChurchCRM\model\ChurchCRM\Map\ListOptionTableMap;
 use ChurchCRM\Service\AuthService;
 use ChurchCRM\Volunteer\Service\VolunteerClassLinkService;
@@ -66,12 +68,74 @@ class Group extends BaseGroup
             return;
         }
 
+        if ($this->isDefaultRoleOnlyChangeByGroupRolesEditor()) {
+            return;
+        }
+
+        if ($this->isWritableBySundaySchoolTeacher()) {
+            return;
+        }
+
         if (VolunteerPoolWriter::mayWriteMinistryGroup($this->getMinistryId() === null ? null : (int) $this->getMinistryId())) {
             return;
         }
 
         // Unchanged V1 behaviour, including the message and the 401 code.
         AuthService::requireUserGroupMembership('bManageGroups');
+    }
+
+    /**
+     * A login with sundayschool.manage (without groups.manage) may create, edit and delete
+     * Sunday School classes, and may never touch another group or change a group's type
+     * between Sunday School and another type.
+     */
+    private function isWritableBySundaySchoolTeacher(): bool
+    {
+        if (!$this->isSundaySchool()) {
+            return false;
+        }
+
+        try {
+            $user = AuthenticationManager::getCurrentUser();
+        } catch (\Throwable) {
+            return false;
+        }
+
+        if (!$user->canManageSundaySchool()) {
+            return false;
+        }
+
+        if (!$this->isNew() && $this->isColumnModified(GroupTableMap::COL_GRP_TYPE)) {
+            $storedType = GroupQuery::create()
+                ->filterById((int) $this->getId())
+                ->select(['Type'])
+                ->findOne();
+            if ((int) $storedType !== $this->typeSundaySchool) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * The Group Member Roles Editor (#13818) may change a group's default role and nothing
+     * else: an existing group whose only modified column is grp_DefaultRole, saved by an
+     * administrator or a login with groups.roles.manage. Every other change keeps the gate above.
+     */
+    private function isDefaultRoleOnlyChangeByGroupRolesEditor(): bool
+    {
+        if ($this->isNew() || $this->getModifiedColumns() !== [GroupTableMap::COL_GRP_DEFAULTROLE]) {
+            return false;
+        }
+
+        try {
+            $user = AuthenticationManager::getCurrentUser();
+        } catch (\Throwable) {
+            return false;
+        }
+
+        return $user->isAdmin() || $user->canManageGroupRoles();
     }
 
     public function preSave(?ConnectionInterface $con = null): bool
@@ -103,7 +167,7 @@ class Group extends BaseGroup
     {
         if ($this->getMinistryId() !== null && !VolunteerPoolWriter::isManagedWriteOpen()) {
             throw new Exception(
-                gettext('This group is a volunteer ministry\'s pool and is deleted with the ministry'),
+                gettext("This group is a volunteer ministry's pool and is deleted with the ministry"),
                 409
             );
         }
@@ -128,7 +192,12 @@ class Group extends BaseGroup
             $defaultRole = 2;
         }
         // List IDs 0-9 are reserved for permanent lists such as the grades (6).
-        $newListID = max(10, ListOptionQuery::create()->addAsColumn('newListId', 'MAX(' . ListOptionTableMap::COL_LST_ID . ')')->find($con)->getColumnValues('newListId')[0] + 1);
+        // Select only the aggregate so MySQL's ONLY_FULL_GROUP_BY accepts the query.
+        $maxListId = ListOptionQuery::create()
+            ->withColumn('MAX(' . ListOptionTableMap::COL_LST_ID . ')', 'newListId')
+            ->select(['newListId'])
+            ->findOne($con);
+        $newListID = max(10, (int) $maxListId + 1);
         $this->setRoleListId($newListID);
         $this->setDefaultRole($defaultRole);
         parent::preInsert($con);

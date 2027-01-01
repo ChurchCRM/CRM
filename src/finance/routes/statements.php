@@ -47,7 +47,7 @@ $app->get('/statements/settings', function (Request $request, Response $response
         'sGivingStatementPeriod' => gettext('Donors file taxes on the calendar year, so statements cover January 1 to December 31 by default. Choose the church fiscal year only if your donors need statements for it.')
             . ' ' . gettext('This applies to Year-End Giving, family statements, emailed statements and the Member Portal.'),
         'sCharityLegalName' => gettext('The name the charity is registered under. It can differ from the church name.'),
-        'sCharityRegisteredAddress' => gettext('The charity\'s registered address. Blank uses the address on Church Info.'),
+        'sCharityRegisteredAddress' => gettext("The charity's registered address. Blank uses the address on Church Info."),
         'sCharityRegistrationNumber' => gettext('The charity registration number printed on official receipts. Blank uses the Tax ID on Church Info.'),
         'sReceiptIssueLocality' => gettext('The place where receipts are issued. Blank uses the city on Church Info.'),
         'sReceiptClosing' => gettext('The closing phrase above the signer, for example Sincerely.'),

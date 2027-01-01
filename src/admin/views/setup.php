@@ -7,6 +7,7 @@ use ChurchCRM\Utils\InputUtils;
 include SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
 $root = SystemURLs::getRootPath();
+$canBackUp = AuthenticationManager::getCurrentUser()->isBackupRestoreEnabled();
 $state = $demoLoaded ? 'demo' : ($hasExistingData ? 'data' : 'new');
 
 $steps = [
@@ -25,9 +26,9 @@ $steps = [
     ['id' => 'stepTeam', 'done' => $hasTeam, 'title' => gettext('Invite your team'),
         'why' => gettext('Give each person their own sign-in, so everyone sees only what they need. Add your own email so you can reset your password.'),
         'buttons' => [[gettext('Users'), '/admin/system/users'], [gettext('Edit my details'), $adminContactUrl]]],
-    ['id' => 'stepBackup', 'title' => gettext('Make a backup'),
+    ...($canBackUp ? [['id' => 'stepBackup', 'title' => gettext('Make a backup'),
         'why' => gettext('Save a copy of everything you entered somewhere safe, like your computer or a cloud drive.'),
-        'buttons' => [[gettext('Backup'), '/admin/system/backup']]],
+        'buttons' => [[gettext('Backup'), '/admin/system/backup']]]] : []),
 ];
 
 $tuning = array_values(array_filter([
@@ -80,11 +81,17 @@ $renderButtons = function (array $buttons, bool $next = false) use ($root): void
                                 <?= gettext('Import failed. Please try again.') ?>
                             </div>
                         <?php endif; ?>
+                        <?php if ($demoPortalSignIn): ?>
+                            <p class="text-secondary"><?= gettext('To see what members see, open the Member Portal and sign in as a demo member. That signs you out of this account.') ?></p>
+                        <?php endif; ?>
                     <div class="btn-list">
                         <?php if ($givingIncomplete): ?>
                             <button type="button" class="btn btn-danger" id="retryDemoGiving"><?= gettext('Retry') ?></button>
                         <?php endif; ?>
                         <a href="<?= InputUtils::escapeAttribute($dashboardUrl) ?>" class="btn btn-primary" id="keepExploring"><?= gettext('Keep exploring') ?></a>
+                        <?php if ($demoPortalSignIn): ?>
+                            <a href="<?= $root ?>/portal/login" class="btn btn-outline-primary" id="tryMemberPortal"><?= gettext('Open the Member Portal') ?></a>
+                        <?php endif; ?>
                         <?php if ($windowOpen): ?>
                             <button type="button" class="btn btn-outline-danger js-start-fresh"><?= gettext('Start Fresh') ?></button>
                         <?php endif; ?>
@@ -121,6 +128,7 @@ $renderButtons = function (array $buttons, bool $next = false) use ($root): void
                         </div>
                     </div>
                 </div>
+                <?php if ($canBackUp): ?>
                 <div class="col-md-6">
                     <div class="card h-100" id="setupChoiceRestore">
                         <div class="card-body d-flex flex-column">
@@ -138,6 +146,7 @@ $renderButtons = function (array $buttons, bool $next = false) use ($root): void
                         </div>
                     </div>
                 </div>
+                <?php endif; ?>
             </div>
         <?php endif; ?>
     </div>

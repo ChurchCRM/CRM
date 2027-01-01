@@ -24,9 +24,11 @@ $isAdmin = AuthenticationManager::getCurrentUser()->isAdmin();
 
 $confirmCounts = array_map(static fn (array $list): int => $list['count'], $overview['toConfirm']);
 $toReview = $confirmCounts[GivingStatementService::CONFIRM_OPEN_DEPOSIT] + $confirmCounts[GivingStatementService::CONFIRM_NO_DEPOSIT];
+$anonymousToReview = $overview['toConfirm'][GivingStatementService::CONFIRM_OPEN_DEPOSIT]['anonymous'] + $overview['toConfirm'][GivingStatementService::CONFIRM_NO_DEPOSIT]['anonymous'];
 $confirmTexts = array_filter([
     $confirmCounts[GivingStatementService::CONFIRM_PROBLEM] > 0 ? sprintf(gettext('Left off statements as a problem: %d'), $confirmCounts[GivingStatementService::CONFIRM_PROBLEM]) : '',
-    $toReview > 0 ? sprintf(gettext('On statements, to confirm: %d'), $toReview) : '',
+    $toReview > $anonymousToReview ? sprintf(gettext('On statements, to confirm: %d'), $toReview - $anonymousToReview) : '',
+    $anonymousToReview > 0 ? sprintf(gettext('Anonymous, in the CSV, to confirm: %d'), $anonymousToReview) : '',
     $confirmCounts[GivingStatementService::CONFIRM_IMPORTED] > 0 ? sprintf(gettext('Imported, on no deposit: %d'), $confirmCounts[GivingStatementService::CONFIRM_IMPORTED]) : '',
 ]);
 
@@ -43,12 +45,13 @@ $steps = [
         'label' => gettext('Edit'),
     ],
     [
+        'id' => 'yearDeposits',
         'state' => $overview['openDeposits'] === 0 ? 'ok' : 'warn',
         'title' => gettext('Close All Deposits'),
         'text' => $overview['openDeposits'] === 0
             ? gettext('Every deposit dated in this year or holding its gifts is closed.')
             : sprintf(gettext('%d open deposits are dated in this year or hold its gifts. Close them so every gift is final before statements go out.'), $overview['openDeposits']),
-        'url' => $root . '/finance/deposit/search',
+        'url' => $root . '/finance/deposit/search?' . http_build_query(['fyid' => 0, 'closed' => 0, 'depositIds' => implode(',', $overview['openDepositIds'])]),
         'label' => gettext('View'),
     ],
     [
@@ -119,6 +122,11 @@ $icon = ['ok' => 'fa-check', 'warn' => 'fa-exclamation', 'info' => 'fa-info'];
             </div>
         <?php endforeach; ?>
     </div>
+    <?php if ($overview['statements']['giftsInKind']['gifts'] > 0) : ?>
+        <p class="text-body-secondary small mt-n2 mb-3" id="yearGiftsInKind">
+            <i class="fa-solid fa-box-open me-1"></i><?= InputUtils::escapeHTML(sprintf(ngettext('%1$d gift in kind, valued at %2$s by its giver, is not in the total.', '%1$d gifts in kind, valued at %2$s by their givers, are not in the total.', $overview['statements']['giftsInKind']['gifts']), $overview['statements']['giftsInKind']['gifts'], $overview['statements']['giftsInKind']['estimate'])) ?>
+        </p>
+    <?php endif; ?>
 
     <div class="row row-cards">
         <div class="col-lg-7">

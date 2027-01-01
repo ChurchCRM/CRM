@@ -11,8 +11,8 @@ use Propel\Runtime\Connection\ConnectionInterface;
 /** Roles a church defines itself. Their grants live in the database; built-in roles' grants live in code. */
 final class CustomRoles
 {
-    public const KIND = 'custom';
-    public const KEY_PREFIX = 'custom-';
+    public const string KIND = 'custom';
+    public const string KEY_PREFIX = 'custom-';
 
     /** @var array<string, array{id: int, name: string, grants: list<array{permission: string, scope: string}>}>|null */
     private static ?array $roles = null;
@@ -65,6 +65,19 @@ final class CustomRoles
         $grantQuery = RoleGrantQuery::create()->filterByRoleId(array_keys($keys))->orderById()->select(['RoleId', 'Permission', 'Scope']);
         foreach (($lockOn === null ? $grantQuery : $grantQuery->lockForShare())->find($lockOn) as $grant) {
             $roles[$keys[(int) $grant['RoleId']]]['grants'][] = ['permission' => $grant['Permission'], 'scope' => $grant['Scope']];
+        }
+
+        // Earlier 7.10 snapshots stored People: Edit before it had explicit register grants.
+        $registerPermissions = ['people.register.update', 'people.register.read'];
+        foreach ($roles as $key => $role) {
+            $grants = array_column($role['grants'], 'scope', 'permission');
+            if (($grants['people.update'] ?? null) === BuiltinRoles::SCOPE_ALL
+                && array_intersect($registerPermissions, array_keys($grants)) === []
+            ) {
+                foreach ($registerPermissions as $permission) {
+                    $roles[$key]['grants'][] = ['permission' => $permission, 'scope' => BuiltinRoles::SCOPE_ALL];
+                }
+            }
         }
 
         return $roles;

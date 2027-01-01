@@ -44,7 +44,8 @@ final readonly class PortalGivingHistoryService
      * member's statement nor, when the page offers it, the family's household statement names
      * the statement it is on in `statementElsewhere`. A gift flagged as a problem is on no
      * statement: it stays listed with `notOnStatement`, outside the subtotals and the total, so
-     * the total matches the statements.
+     * the total matches the statements. A gift in kind is listed with `giftInKind` and what was
+     * given, with no value, and stays outside the subtotals and the total as on the statement.
      *
      * @return array{rows: array<int, array<string, mixed>>, funds: array<int, array{name: string, total: float}>, total: float, dateStart: string, dateEnd: string}
      */
@@ -65,17 +66,20 @@ final readonly class PortalGivingHistoryService
             $amount = (float) $row->getAmount();
             $fund = $row->getDonationFund()?->getName() ?? gettext('Undesignated');
             $notOnStatement = $row->isPaymentFlagged();
+            $giftInKind = $row->isGiftInKind();
             $rows[] = [
                 'date'               => DateTimeUtils::formatDate($row->getDate('Y-m-d')),
                 'givenBy'            => $row->getDonor()?->getFullName() ?? gettext('Household'),
                 'fund'               => $fund,
                 'method'             => self::methodLabel($row->getMethod()),
-                'amount'             => $amount,
-                'refund'             => self::isRefund($amount),
+                'amount'             => $giftInKind ? 0.0 : $amount,
+                'refund'             => !$giftInKind && self::isRefund($amount),
+                'giftInKind'         => $giftInKind,
+                'description'        => $giftInKind ? trim((string) $row->getComment()) : '',
                 'statementElsewhere' => $elsewhere[(int) $row->getId()] ?? null,
                 'notOnStatement'     => $notOnStatement,
             ];
-            if ($notOnStatement) {
+            if ($notOnStatement || $giftInKind) {
                 continue;
             }
             $total += $amount;
@@ -205,6 +209,7 @@ final readonly class PortalGivingHistoryService
             'CREDITCARD' => gettext('Credit Card'),
             'BANKDRAFT'  => gettext('Bank Draft'),
             'TRANSFER'   => gettext('Bank Transfer'),
+            'NONCASH'    => gettext('Gift in kind'),
             default      => gettext('Other'),
         };
     }

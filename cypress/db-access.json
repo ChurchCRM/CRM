@@ -77,6 +77,10 @@
             "kind": "fixture",
             "reason": "Family and person statuses that disagree, written directly because the status routes reconcile them."
         },
+        "cypress/support/expense-fixtures.js": {
+            "kind": "fixture",
+            "reason": "Remove test expenses and their audit entries, which Finance retains even after cancellation, and set up an expense audit actor without a staff login for the person deletion guard."
+        },
         "cypress/support/receipt-fixtures.js": {
             "kind": "fixture",
             "reason": "A gift with no fund, from older releases, written directly because the payment routes require a fund."
@@ -148,6 +152,10 @@
         "cypress/support/owner-fixtures.js": {
             "kind": "fixture",
             "reason": "Sets or clears the Owner. The app never leaves a church without one again, so no route can return the seed to that state. Also sets the import ID of a seeded login."
+        },
+        "cypress/support/backup-permission-fixtures.js": {
+            "kind": "fixture",
+            "reason": "A custom role that administers without backup and restore (#14803). The role form builds custom roles from areas, and no area grants administration, so no route can make one yet."
         },
         "cypress/support/person-merge-fixtures.js": {
             "kind": "fixture",
@@ -235,6 +243,6 @@
         "cypress/e2e/ui/portal/member.portal-volunteer.spec.js": 46,
         "cypress/e2e/ui/portal/portal.e2e-member-week.spec.js": 42,
         "cypress/e2e/ui/portal/portal.e2e-team-leader.spec.js": 37,
-        "cypress/e2e/ui/session/session.empty-password.spec.js": 8
+        "cypress/e2e/ui-admin/admin.session.empty-password.spec.js": 8
     }
 }

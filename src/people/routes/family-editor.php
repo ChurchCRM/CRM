@@ -62,6 +62,7 @@ function familyEditorStoredForm(?Family $family): array
             'secondZip' => '', 'secondCountry' => '', 'secondIsMailing' => false,
             'homePhone' => '', 'noFormatHomePhone' => false, 'sendNewsletter' => true,
             'envelope' => '', 'weddingDate' => '', 'latitude' => 0.0, 'longitude' => 0.0,
+            'originalLatitude' => '', 'originalLongitude' => '', 'keepCoordinates' => false,
         ];
     }
 
@@ -89,6 +90,9 @@ function familyEditorStoredForm(?Family $family): array
         'weddingDate' => $family->getWeddingdate('Y-m-d') ?? '',
         'latitude' => $family->getLatitude(),
         'longitude' => $family->getLongitude(),
+        'originalLatitude' => $family->getLatitude() ? (string) $family->getLatitude() : '',
+        'originalLongitude' => $family->getLongitude() ? (string) $family->getLongitude() : '',
+        'keepCoordinates' => false,
     ];
 }
 
@@ -109,6 +113,7 @@ function familyEditorPostedForm(array $body, ?Family $family): array
 
         return is_numeric(trim((string) $body[$key])) ? InputUtils::filterFloat((string) $body[$key]) : null;
     };
+    $untouched = static fn (string $key): bool => trim((string) ($body[$key] ?? '')) === trim((string) ($body['Original' . $key] ?? ''));
     // The country lists are filled by script; a select it never filled posts nothing.
     $country = static fn (string $key, ?string $stored): string => array_key_exists($key, $body) || $family === null ? $text($key) : ($stored ?? '');
 
@@ -135,6 +140,10 @@ function familyEditorPostedForm(array $body, ?Family $family): array
         'weddingDate' => $text('WeddingDate'),
         'latitude' => $coordinate('Latitude'),
         'longitude' => $coordinate('Longitude'),
+        'originalLatitude' => $text('OriginalLatitude'),
+        'originalLongitude' => $text('OriginalLongitude'),
+        // Coordinates the editor did not change may have been looked up since the page opened.
+        'keepCoordinates' => $family !== null && $untouched('Latitude') && $untouched('Longitude'),
     ];
 
     // The second country select has no blank option, so it always posts a value. A block with
@@ -157,7 +166,7 @@ function familyEditorBlankMember(int $roleId = 0): array
     return [
         'personId' => 0, 'firstName' => '', 'middleName' => '', 'lastName' => '', 'suffix' => '',
         'gender' => null, 'roleId' => $roleId, 'birthMonth' => 0, 'birthDay' => 0, 'birthYear' => null,
-        'classificationId' => 0, 'gradeId' => null, 'deceased' => false,
+        'classificationId' => 0, 'gradeId' => null, 'deceased' => false, 'isGuardian' => false, 'isGuardianOriginal' => false,
     ];
 }
 
@@ -220,6 +229,10 @@ function familyEditor(Request $request, Response $response, array $args): Respon
                 'birthYear' => $birthYear === '' ? null : InputUtils::filterInt($birthYear),
                 'classificationId' => InputUtils::filterInt($body['Classification' . $row] ?? 0),
                 'gradeId' => GradeService::resolve($body['Grade' . $row] ?? null),
+                'isGuardian' => isset($body['IsGuardian' . $row]),
+                'isGuardianOriginal' => array_key_exists('IsGuardianOriginal' . $row, $body)
+                    ? ($body['IsGuardianOriginal' . $row] === '1')
+                    : null,
             ];
         }
 
@@ -318,6 +331,8 @@ function familyEditor(Request $request, Response $response, array $args): Respon
                     'classificationId' => (int) $member->getClsId(),
                     'gradeId' => GradeService::resolve($member->getGradeId()),
                     'deceased' => $member->isDeceased(),
+                    'isGuardian' => (bool) $member->getIsGuardian(),
+                    'isGuardianOriginal' => (bool) $member->getIsGuardian(),
                 ];
             }
             $customValues = $customFieldService->getFamilyValues($familyId);

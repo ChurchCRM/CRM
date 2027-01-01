@@ -59,7 +59,7 @@ $sendTestEmailForm = static function (string $label, string $icon, string $butto
                     </p>
                     <p class="text-body-secondary small mb-0">
                         <i class="fa fa-info-circle me-1"></i>
-                        <?= gettext('If the message doesn\'t arrive within a few minutes, check the spam/junk folder and the SMTP debug log below.') ?>
+                        <?= gettext("If the message doesn't arrive within a few minutes, check the spam/junk folder and the SMTP debug log below.") ?>
                     </p>
                 </div>
                 <?= $sendTestEmailForm(gettext('Send Again'), 'fa-rotate', 'btn-outline-primary') ?>

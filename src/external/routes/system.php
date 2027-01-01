@@ -4,6 +4,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\DatabaseVersionService;
 use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\TelemetryService;
+use ChurchCRM\Utils\RedirectUtils;
 use ChurchCRM\Utils\VersionUtils;
 use Slim\Routing\RouteCollectorProxy;
 use Slim\Views\PhpRenderer;
@@ -30,26 +31,29 @@ $app->get('/limited-access', function (Request $request, Response $response): Re
             @session_start();
         }
         $blockedMessage = $_SESSION['dbUpgradeBlocked'] ?? null;
+        if (!empty($_SESSION['dbUpgradeError'])) {
+            $errorMessage = $_SESSION['dbUpgradeError'];
+        }
         if (is_string($blockedMessage) && $blockedMessage !== '') {
-            try {
-                $dbVersion = VersionUtils::getDBVersion();
-            } catch (\Throwable) {
-                $dbVersion = '';
-            }
-            try {
-                $softwareVersion = VersionUtils::getInstalledVersion();
-            } catch (\Throwable) {
-                $softwareVersion = '';
-            }
-
             return $renderer->render($response, 'system-db-update.php', [
                 'sRootPath' => SystemURLs::getRootPath(),
                 'sPageTitle' => gettext('Database below the minimum'),
-                'dbVersion' => $dbVersion,
-                'softwareVersion' => $softwareVersion,
                 'errorMessage' => null,
                 'databaseNotice' => null,
                 'blockedMessage' => $blockedMessage,
+            ]);
+        }
+        if (!empty($_SESSION['dbRestoreUndone'])) {
+            if (RedirectUtils::isPageNavigation()) {
+                unset($_SESSION['dbRestoreUndone']);
+            }
+
+            return $renderer->render($response->withHeader('Cache-Control', 'no-store'), 'system-db-update.php', [
+                'sRootPath' => SystemURLs::getRootPath(),
+                'sPageTitle' => gettext('Restore Undone'),
+                'errorMessage' => null,
+                'databaseNotice' => null,
+                'restoreUndone' => true,
             ]);
         }
         if (!empty($_SESSION['dbUpgradeError'])) {
@@ -94,8 +98,6 @@ $app->get('/limited-access', function (Request $request, Response $response): Re
         $pageArgs = [
             'sRootPath' => SystemURLs::getRootPath(),
             'sPageTitle' => gettext('Version Mismatch'),
-            'dbVersion' => $dbVersion,
-            'softwareVersion' => $softwareVersion,
             'errorMessage' => $errorMessage,
             'databaseNotice' => $errorMessage ? DatabaseVersionService::getSecurityRiskMessage() : null,
         ];

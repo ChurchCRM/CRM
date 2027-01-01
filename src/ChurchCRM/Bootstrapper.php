@@ -15,6 +15,7 @@ use ChurchCRM\model\ChurchCRM\Version;
 use ChurchCRM\Portal\MemberLanguage;
 use ChurchCRM\Service\DatabaseBelowMinimumException;
 use ChurchCRM\Service\DatabaseVersionService;
+use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\SystemService;
 use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Service\PhotoStorageService;
@@ -54,6 +55,10 @@ class Bootstrapper
     private const int PROPEL_CONFIG_VERSION = 2; // Perpl ORM configuration version
     private const string LOCALHOST_IDENTIFIER = 'localhost';
     private const int REBUILD_RETRY_SECONDS = 5;
+
+    private const int INSTALL_STALLED_SECONDS = 60;
+
+    private const string INSTALL_WAIT_COOKIE = 'churchcrm_install_wait';
     private const int DATABASE_RETRY_SECONDS = 30;
     
     private static ?ConnectionManagerSingle $manager = null;
@@ -68,6 +73,7 @@ class Bootstrapper
     private static ?array $allowableURLs = null;
 
     private static ?Logger $bootStrapLogger = null;
+    private static bool $restoreUndone = false;
     private static ?ServiceContainerInterface $serviceContainer = null;
     private static bool $initialized = false;
 
@@ -160,6 +166,33 @@ class Bootstrapper
         }
     }
 
+    /**
+     * The waiting page reloads itself, so a short-lived cookie remembers when this browser
+     * started waiting. After a minute the message also says what to ask the host to check.
+     */
+    private static function installationWaitMessage(): string
+    {
+        $now = time();
+        $since = (int) ($_COOKIE[self::INSTALL_WAIT_COOKIE] ?? 0);
+        if ($since <= 0 || $since > $now) {
+            $since = $now;
+        }
+        // Each reload renews the cookie. It expires soon after the page stops reloading.
+        setcookie(self::INSTALL_WAIT_COOKIE, (string) $since, [
+            'expires' => $now + 120,
+            'path' => SystemURLs::getRootPath() . '/',
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
+
+        $message = InputUtils::escapeHTML(gettext('This takes a moment. This page will continue on its own.'));
+        if ($now - $since >= self::INSTALL_STALLED_SECONDS) {
+            $message .= '<p class="mt-2 mb-0">' . InputUtils::escapeHTML(gettext('Still waiting? Ask your host to check the ChurchCRM log and the database permissions.')) . '</p>';
+        }
+
+        return $message;
+    }
+
     private static function initFromDatabase(bool $installedByWizard, bool $schemaInstalled): void
     {
         // Initialize SystemConfig with database values only once during bootstrap
@@ -180,7 +213,7 @@ class Bootstrapper
                 self::gettingReadyIfRebuilding();
                 // Tables without a version row and nobody rebuilding: an install that never finished.
                 self::systemFailure(
-                    InputUtils::escapeHTML(gettext('This takes a moment. This page will continue on its own.')),
+                    self::installationWaitMessage(),
                     gettext('Installation in progress'),
                     refreshSeconds: self::REBUILD_RETRY_SECONDS
                 );
@@ -214,6 +247,7 @@ class Bootstrapper
                         }
                         self::$bootStrapLogger->info('Database auto-upgrade completed successfully');
                     } catch (DatabaseBelowMinimumException $e) {
+                        self::putBackRestoreThatCannotUpgrade();
                         self::stopForUnsupportedDatabase($e->getMessage());
 
                         return;
@@ -232,6 +266,7 @@ class Bootstrapper
                         // not expose SQL, table names, or filesystem paths.
                         // UpgradeService already reported this failure to telemetry.
                         self::$bootStrapLogger->error('Database auto-upgrade failed', ['exception' => $e, 'telemetry' => false]);
+                        self::putBackRestoreThatCannotUpgrade();
                         $_SESSION['dbUpgradeError'] = gettext('An automatic database upgrade was attempted but failed. Please check the server logs or contact your system administrator.');
                         RedirectUtils::redirect('external/system/db-upgrade');
                     }
@@ -246,6 +281,14 @@ class Bootstrapper
                     RedirectUtils::redirect('external/system/db-upgrade');
                 }
             }
+        }
+
+        if (self::$restoreUndone) {
+            self::markRestoreUndone();
+        }
+        if (!empty($_SESSION['dbRestoreUndone']) && RedirectUtils::isPageNavigation()
+            && parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) !== SystemURLs::getRootPath() . '/external/system/db-upgrade') {
+            RedirectUtils::redirect('external/system/db-upgrade');
         }
 
         // The system ID file is canonical: sSystemID mirrors it, and a lost file is rewritten from sSystemID.
@@ -411,9 +454,10 @@ class Bootstrapper
         }
     }
 
+    /** The church's locale, validated against the shipped catalog like LocaleInfo validates it. */
     public static function churchLocale(): string
     {
-        return (string) SystemConfig::getValue('sLanguage') ?: 'en_US';
+        return (new LocaleInfo((string) SystemConfig::getValue('sLanguage'), null))->getSystemLocale();
     }
 
     /** Builds text that belongs to the church, such as a PDF or an office email, in its language. */
@@ -444,7 +488,7 @@ class Bootstrapper
             $localeInfo->activate();
 
             // Get numeric and monetary locale settings
-            $aLocaleInfo = $localeInfo->getLocaleInfo();
+            $aLocaleInfo = LocaleInfo::normalizeLocaleStrings(localeconv());
 
             // This is needed to avoid some bugs in various libraries like fpdf
             // http://www.velanhotels.com/fpdf/FAQ.htm#6
@@ -519,7 +563,7 @@ class Bootstrapper
             $results = $statement->fetchAll(\PDO::FETCH_COLUMN);
             if (LiveSchemaSetAside::restoreRecorded($results)) {
                 try {
-                    $ready = LiveSchemaSetAside::recoverAbandoned();
+                    $ready = LiveSchemaSetAside::recoverAbandoned(self::$restoreUndone);
                 } catch (\Throwable $e) {
                     self::$bootStrapLogger->error('Could not finish an interrupted restore', ['exception' => $e]);
                     $ready = false;
@@ -597,6 +641,31 @@ class Bootstrapper
         if ($rebuilding) {
             self::gettingReady();
         }
+    }
+
+    /**
+     * A restored backup whose upgrade failed gives way to the database it replaced, which
+     * already runs on this version. Returns only when no restore was waiting on the upgrade.
+     */
+    private static function putBackRestoreThatCannotUpgrade(): void
+    {
+        try {
+            if (!LiveSchemaSetAside::putBackFailedUpgrade()) {
+                return;
+            }
+        } catch (\Throwable $e) {
+            self::$bootStrapLogger->error('Could not put the previous database back after the upgrade failed', ['exception' => $e]);
+
+            return;
+        }
+        self::markRestoreUndone();
+        RedirectUtils::redirect('external/system/db-upgrade');
+    }
+
+    private static function markRestoreUndone(): void
+    {
+        unset($_SESSION['dbUpgradePending'], $_SESSION['dbUpgradeError'], $_SESSION['dbUpgradeBlocked'], $_SESSION[InstallSetupService::CHURCHINFO_MOVE_SESSION_KEY]);
+        $_SESSION['dbRestoreUndone'] = true;
     }
 
     /**
@@ -784,9 +853,9 @@ class Bootstrapper
             'path'     => $cookiePath,
         ]);
 
-        // iSessionTimeout is enforced by the app but SystemConfig is not loaded yet; PHP's 1440s default
-        // would delete idle sessions first (#8959).
-        ini_set('session.gc_maxlifetime', (string) (7 * 24 * 3600));
+        // Keep the seven-day minimum before SystemConfig loads and honor longer PHP settings.
+        $configuredLifetime = ini_parse_quantity((string) ini_get('session.gc_maxlifetime'));
+        ini_set('session.gc_maxlifetime', (string) max(604800, $configuredLifetime));
 
         // Initialize the session
         $sessionName = self::SESSION_PREFIX . hash("md5", SystemURLs::getDocumentRoot());

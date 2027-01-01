@@ -1,12 +1,12 @@
 # RFC: ChurchCRM authorization, identity and sensitive-record access
 
-**Status:** Accepted — direction accepted 2026-10-27, proposed in this PR for final approval. Implementation is not approved until the F0 gate clears and phase 1 meets its parity gate.  
+**Status:** Building. Design accepted; the first release is merged for 7.10.0. The [RBAC architecture](../design/rbac-architecture.md) is the current contract, and this RFC is the record of why. Discussion: [#10643](https://github.com/ChurchCRM/CRM/discussions/10643).  
 **Audience:** Technical — maintainer only; no community discussion.
 **Date:** 2026-10-10  
 **Historical parent:** [#8591](https://github.com/ChurchCRM/CRM/issues/8591) (closed; not the live work queue) · **Design PR:** [#10511](https://github.com/ChurchCRM/CRM/pull/10511)  
 **Authority:** ChurchCRM/CRM code on the default branch; the [member sign-in](../design/member-sign-in.md) design ([#10464](https://github.com/ChurchCRM/CRM/pull/10464), shipped in 7.8.3) and the [RBAC architecture](../design/rbac-architecture.md) are its companions.
 
-> **What shipped (December 2026):** the first release runs roles beside the V1 switches, with five built-in roles, custom roles, an Owner and no second approver. The [RBAC architecture](../design/rbac-architecture.md) is the current contract; its §11 lists what is left. Where this RFC differs on role catalog (§3), assignment ceiling, approvals or phasing, the architecture document wins.
+> **What is built (December 2026, for 7.10.0):** the first release runs roles beside the V1 switches, with five built-in roles, custom roles, an Owner and no second approver. The [RBAC architecture](../design/rbac-architecture.md) is the current contract; its §11 lists what is left. Where this RFC differs on role catalog (§3), assignment ceiling, approvals or phasing, the architecture document wins.
 
 ## 1. Scope and terminology
 

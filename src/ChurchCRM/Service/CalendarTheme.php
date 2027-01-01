@@ -11,11 +11,11 @@ use ChurchCRM\dto\SystemConfig;
  */
 final class CalendarTheme
 {
-    public const DEFAULT_THEME = 'forma';
-    public const DEFAULT_COLOR = 'blue';
+    public const string DEFAULT_THEME = 'forma';
+    public const string DEFAULT_COLOR = 'blue';
 
     /** @var array<string, list<string>> */
-    public const PALETTES = [
+    public const array PALETTES = [
         'forma'   => ['blue', 'green', 'purple', 'red'],
         'breezy'  => ['amber', 'emerald', 'indigo', 'rose'],
         'monarch' => ['blue', 'green', 'purple', 'red', 'yellow'],

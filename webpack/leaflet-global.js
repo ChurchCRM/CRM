@@ -10,6 +10,9 @@ L.Icon.Default.mergeOptions({
   shadowUrl: markerShadow,
 });
 
+// OpenStreetMap blocks tile requests without a Referer; override a stricter server Referrer-Policy.
+L.TileLayer.mergeOptions({ referrerPolicy: "strict-origin-when-cross-origin" });
+
 window.L = L;
 
 export default L;

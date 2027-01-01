@@ -28,6 +28,7 @@ use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\LocaleService;
 
 $localeInfo = Bootstrapper::getCurrentLocale();
+$headerPageName = $issueReportPath ?? ($_SERVER['REQUEST_URI'] ?? '');
 
 // Turn ON output buffering
 ob_start();
@@ -88,7 +89,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
     <div class="modal-dialog">
       <div class="modal-content" id="bugForm">
         <form name="issueReport">
-          <input type="hidden" name="pageName" value="<?= InputUtils::escapeAttribute($_SERVER['REQUEST_URI'] ?? '') ?>"/>
+          <input type="hidden" name="pageName" value="<?= InputUtils::escapeAttribute($headerPageName) ?>"/>
           <div class="modal-header">
             <h5 class="modal-title"><i class="fa-solid fa-bug me-2"></i><?= gettext('Report an Issue') ?></h5>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= gettext('Close') ?>"></button>
@@ -131,14 +132,10 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
       window.CRM.applyPageConfig(<?= InputUtils::jsonEncodeForScript([
           'root' => SystemURLs::getRootPath(),
           'fullURL' => SystemURLs::getURL(),
-          'lang' => $localeInfo->getLanguageCode(),
-          'isRTL' => $localeInfo->isRTL(),
+          ...$localeInfo->getClientConfig(),
           'userId' => (string) $currentUser->getId(),
           'userName' => $currentUser->getPerson()?->getFullName() ?? '',
           'version' => $_SESSION['sSoftwareInstalledVersion'] ?? 'unknown',
-          'systemLocale' => $localeInfo->getSystemLocale(),
-          'locale' => $localeInfo->getLocale(),
-          'shortLocale' => $localeInfo->getShortLocale(),
           'timeZone' => SystemConfig::getValue('sTimeZone'),
           'timerJobsMinIntervalMinutes' => SystemService::getTimerJobsMinIntervalMinutes(),
           'maxUploadSize' => SystemService::getMaxUploadFileSize(true),
@@ -167,7 +164,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
               'exportPeopleLists' => $currentUser->canExportPeopleLists(),
           ],
           'personDeleteBlocked' => (object) PersonService::getLoginDeletionBlockedReasons(),
-          'PageName' => $_SERVER['REQUEST_URI'] ?? '',
+          'PageName' => $headerPageName,
           'telemetry' => [
               'level' => TelemetryService::getLevel(),
               'properties' => array_diff_key(TelemetryService::baseProperties(), ['$lib' => true]),

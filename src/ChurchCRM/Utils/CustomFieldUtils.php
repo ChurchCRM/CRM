@@ -2,6 +2,8 @@
 
 namespace ChurchCRM\Utils;
 
+use ChurchCRM\Bootstrapper;
+use ChurchCRM\dto\LocaleInfo;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
@@ -105,12 +107,11 @@ class CustomFieldUtils
 
             case 3:
             case 4:
+            case 5:
             case 6:
             case 8:
             case 10:
-                return $data;
-
-            case 5:
+            case 11:
                 return $data;
 
             case 7:
@@ -133,9 +134,6 @@ class CustomFieldUtils
                 }
 
                 return $personNameCache[$personId];
-
-            case 11:
-                return $data;
 
             case 12:
                 $optionId = (int) $data;
@@ -343,6 +341,7 @@ class CustomFieldUtils
     public static function validate($type, &$data, string $col_Name, ?array &$aErrors): bool
     {
         global $aLocaleInfo;
+        $localeInfo = is_array($aLocaleInfo ?? null) ? LocaleInfo::normalizeLocaleStrings($aLocaleInfo) : [];
         $bErrorFlag = false;
         $aErrors[$col_Name] = '';
 
@@ -373,7 +372,7 @@ class CustomFieldUtils
                 $data = trim((string) $data);
                 if ($data !== '') {
                     // Whole numbers only; the locale's thousands separator may only sit between groups of three digits.
-                    $separator = (string) ($aLocaleInfo['thousands_sep'] ?? '');
+                    $separator = (string) ($localeInfo['thousands_sep'] ?? '');
                     $grouped = $separator !== '' ? '|\d{1,3}(?:' . preg_quote($separator, '/') . '\d{3})+' : '';
                     $digits = $separator !== '' ? str_replace($separator, '', $data) : $data;
                     if (!preg_match('/^-?(?:\d+' . $grouped . ')$/u', $data)) {
@@ -391,7 +390,7 @@ class CustomFieldUtils
             case 10:
                 $data = trim((string) $data);
                 if ($data !== '') {
-                    $amount = self::parseMoney($data, $aLocaleInfo['mon_thousands_sep'] ?? '', $aLocaleInfo['mon_decimal_point'] ?? '.', $aLocaleInfo['mon_grouping'] ?? []);
+                    $amount = self::parseMoney($data, $localeInfo['mon_thousands_sep'] ?? '', $localeInfo['mon_decimal_point'] ?? '.', $localeInfo['mon_grouping'] ?? []);
                     if ($amount === null) {
                         $aErrors[$col_Name] = gettext('Invalid Number');
                         $bErrorFlag = true;
@@ -446,6 +445,30 @@ class CustomFieldUtils
         $integer = str_replace($thousands, '', $matches[1]);
 
         return isset($matches[2]) ? $integer . '.' . $matches[2] : $integer;
+    }
+
+    /**
+     * How the create wizards show dates and money on their review step and check money input.
+     *
+     * @return array{date: string, currencySymbol: string, currencyPosition: string, currencyThousandsSeparator: string, currencyDecimalSeparator: string, thousandsSeparator: string, decimalPoint: string, moneyGrouping: int[]}
+     */
+    public static function wizardFormats(): array
+    {
+        $moneyLocale = is_array($GLOBALS['aLocaleInfo'] ?? null) ? LocaleInfo::normalizeLocaleStrings($GLOBALS['aLocaleInfo']) : [];
+
+        return [
+            'date' => DateTimeUtils::datePickerFormat(),
+            'dateLocale' => str_replace('_', '-', Bootstrapper::churchLocale()),
+            'currencySymbol' => (string) SystemConfig::getValue('sCurrencySymbol'),
+            'currencyPosition' => (string) SystemConfig::getValue('sCurrencyPosition'),
+            // Display separators come from the currency settings, as in CurrencyFormatter.
+            'currencyThousandsSeparator' => (string) SystemConfig::getValue('sThousandsSeparator'),
+            'currencyDecimalSeparator' => (string) SystemConfig::getValue('sDecimalSeparator'),
+            // Save parses money with localeconv (parseMoney()), not the currency display separators.
+            'thousandsSeparator' => (string) ($moneyLocale['mon_thousands_sep'] ?? ''),
+            'decimalPoint' => (string) ($moneyLocale['mon_decimal_point'] ?? '.'),
+            'moneyGrouping' => $moneyLocale['mon_grouping'] ?? [],
+        ];
     }
 
     /**

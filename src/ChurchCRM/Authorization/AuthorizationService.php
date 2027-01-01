@@ -84,14 +84,21 @@ final class AuthorizationService
 
     /**
      * CSV and print of the people a login can already list. Before roles every staff login had it,
-     * so one not yet moved to roles keeps it.
+     * so one still on its permission switches keeps it until it moves to roles.
      */
     public function canExportPeopleLists(User $user): bool
     {
-        return $this->can($user, 'export.people')
-            || (!$user instanceof PortalMemberUser
-                && $this->legacyFallbackEnabled()
-                && ($this->assignedRoleKeys($user) === [] || $this->reliesOnLegacyPermissions($user)));
+        return $this->can($user, 'export.people') || $this->exportsPeopleListsOnlyBySwitches($user);
+    }
+
+    /** True when list export comes from permission switches, so Roles Only would take it away. */
+    public function exportsPeopleListsOnlyBySwitches(User $user): bool
+    {
+        return !$user instanceof PortalMemberUser
+            && $this->legacyFallbackEnabled()
+            && !$this->can($user, 'export.people', false)
+            && (($this->assignedRoleKeys($user) === [] && $this->legacySwitchRoleKeys($user) !== [])
+                || $this->reliesOnLegacyPermissions($user));
     }
 
     public function canUseSecuritySetting(User $user, string $name): bool
@@ -250,7 +257,7 @@ final class AuthorizationService
         ]));
     }
 
-    private static function hasRoleSchema(): bool
+    public static function hasRoleSchema(): bool
     {
         return self::$roleSchemaAvailable ??= version_compare(VersionUtils::getDBVersion(), '7.8.8', '>=');
     }

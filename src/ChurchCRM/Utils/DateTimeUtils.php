@@ -346,7 +346,7 @@ class DateTimeUtils
      */
     public static function formatDate($dDate, bool $bWithTime = false): string
     {
-        if ($dDate === '' || $dDate === '0000-00-00 00:00:00' || $dDate === '0000-00-00' || $dDate === null) {
+        if (in_array($dDate, ['', '0000-00-00 00:00:00', '0000-00-00', null], true)) {
             return '';
         }
 

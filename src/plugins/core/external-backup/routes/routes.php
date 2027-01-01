@@ -3,6 +3,7 @@
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Plugins\ExternalBackup\ExternalBackupPlugin;
 use ChurchCRM\Slim\Middleware\Request\Auth\AdminRoleAuthMiddleware;
+use ChurchCRM\Slim\Middleware\Request\Auth\BackupRestoreRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -47,7 +48,7 @@ $app->group('/external-backup/api', function (RouteCollectorProxy $group) use ($
         $statusCode = $result['success'] ? 200 : 400;
 
         return SlimUtils::renderJSON($response, $result, $statusCode);
-    });
+    })->add(new BackupRestoreRoleAuthMiddleware());
 
     // POST /plugins/external-backup/api/test - Test WebDAV connection
     $group->post('/test', function (Request $request, Response $response) use ($plugin): Response {

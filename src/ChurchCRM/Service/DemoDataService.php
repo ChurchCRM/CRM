@@ -18,6 +18,9 @@ use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\PropertyQuery;
+use ChurchCRM\model\ChurchCRM\RecordProperty;
+use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
 use ChurchCRM\model\ChurchCRM\FundRaiser;
 use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
 use ChurchCRM\model\ChurchCRM\Group;
@@ -159,12 +162,12 @@ class DemoDataService
 
             $reloadingDemo = InstallSetupService::isDemoDataLoaded();
 
-            // The demo sign-in code is public, and its setup replaces the portal audiences:
+            // Demo sign-in is public, and its setup replaces the portal audiences:
             // neither may happen to an install that already holds people.
             $isFreshInstall = PersonQuery::create()->count() === 1;
 
             // Load demo system configuration (if present) before importing data
-            $this->importSystemConfig();
+            $this->importSystemConfig($reloadingDemo);
             $canada = $profile === DemoCanadaService::PROFILE ? new DemoCanadaService() : null;
             $canada?->configure();
             $dateFixtures = $this->loadJsonFile('important-dates.json');
@@ -186,6 +189,7 @@ class DemoDataService
             $today = new DateTimeImmutable('today');
             $emailMap = $this->importCongregation($today, $reloadingDemo, $isFreshInstall);
             $this->personEmailToId = $emailMap;
+            $this->importProperties();
 
             $this->importImportantDates($dateFixtures, $connection);
             $this->importGroups($emailMap, $today);
@@ -258,7 +262,7 @@ class DemoDataService
      * Demo mode also turns on usage statistics (config.json);
      * the import dialog says so, and Start Fresh resets it with every other setting.
      */
-    private function importSystemConfig(): void
+    private function importSystemConfig(bool $reloadingDemo): void
     {
         $logger = LoggerUtils::getAppLogger();
         $filePath = self::DATA_PATH . '/config.json';
@@ -282,8 +286,9 @@ class DemoDataService
         }
 
         foreach ($json as $key => $value) {
-            // The toggles in DEMO_TOGGLES are switched on below.
-            if (in_array($key, self::DEMO_TOGGLES, true)) {
+            // The toggles in DEMO_TOGGLES are switched on below. A reload keeps the administrator's choice
+            // on member sign-in, which also opens the public demo sign-in.
+            if (in_array($key, self::DEMO_TOGGLES, true) || ($reloadingDemo && $key === 'bMemberSignIn')) {
                 continue;
             }
 
@@ -492,7 +497,7 @@ class DemoDataService
                             $person->setFlags(1); // Per Person::hideAge(): flag value 1 = hide age
                         }
                         if (!empty($m['createdAt'])) {
-                            try { $person->setDateEntered(new DateTime($m['createdAt'])); } catch (Exception $e) {}
+                            try { $person->setDateEntered(new DateTime($m['createdAt'])); } catch (Exception) {}
                         }
                         if ($familySelfRegistered) {
                             $person->setEnteredBy(Person::SELF_REGISTER);
@@ -518,7 +523,7 @@ class DemoDataService
                                 $note->setType($pn['type'] ?? null);
                                 $note->setText($pn['text'] ?? null);
                                 if (!empty($pn['date'])) {
-                                    try { $note->setDateEntered(new DateTime($pn['date'])); } catch (Exception $e) {}
+                                    try { $note->setDateEntered(new DateTime($pn['date'])); } catch (Exception) {}
                                 }
                                 $note->setPrivate(!empty($pn['private']) ? 1 : 0);
                                 $note->save();
@@ -543,7 +548,7 @@ class DemoDataService
                         $note->setType($fn['type'] ?? null);
                         $note->setText($fn['text'] ?? null);
                         if (!empty($fn['date'])) {
-                            try { $note->setDateEntered(new DateTime($fn['date'])); } catch (Exception $e) {}
+                            try { $note->setDateEntered(new DateTime($fn['date'])); } catch (Exception) {}
                         }
                         $note->setPrivate(!empty($fn['private']) ? 1 : 0);
                         $note->save();
@@ -613,7 +618,7 @@ class DemoDataService
                     $person->setFlags(1); // Per Person::hideAge(): flag value 1 = hide age
                 }
                 if (!empty($m['createdAt'])) {
-                    try { $person->setDateEntered(new DateTime($m['createdAt'])); } catch (Exception $e) {}
+                    try { $person->setDateEntered(new DateTime($m['createdAt'])); } catch (Exception) {}
                 }
                 if (!empty($m['selfRegistered'])) {
                     $person->setEnteredBy(Person::SELF_REGISTER);
@@ -634,7 +639,7 @@ class DemoDataService
                         $note->setType($pn['type'] ?? null);
                         $note->setText($pn['text'] ?? null);
                         if (!empty($pn['date'])) {
-                            try { $note->setDateEntered(new DateTime($pn['date'])); } catch (Exception $e) {}
+                            try { $note->setDateEntered(new DateTime($pn['date'])); } catch (Exception) {}
                         }
                         $note->setPrivate(!empty($pn['private']) ? 1 : 0);
                         $note->save();
@@ -664,12 +669,35 @@ class DemoDataService
                 if ($email !== '') {
                     $emailMap[$email] = (int)$pid;
                 }
-            } catch (Exception $e) {
+            } catch (Exception) {
                 // ignore
             }
         }
         
         return $emailMap;
+    }
+
+    /**
+     * Assign the starter properties to demo records. A property the church
+     * removed or renamed is skipped.
+     */
+    private function importProperties(): void
+    {
+        foreach ($this->loadJsonFile('properties.json') ?? [] as $row) {
+            $record = $this->congregationRecords[$row['externalId']] ?? null;
+            $property = $record === null ? null : PropertyQuery::create()
+                ->filterByProClass($record instanceof Family ? PropertyService::CLASS_FAMILY : PropertyService::CLASS_PERSON)
+                ->findOneByProName($row['property']);
+            if ($property === null || RecordPropertyQuery::create()->filterByPropertyId($property->getProId())->filterByRecordId($record->getId())->count() > 0) {
+                continue;
+            }
+
+            (new RecordProperty())
+                ->setPropertyId($property->getProId())
+                ->setRecordId($record->getId())
+                ->setPropertyValue($row['value'])
+                ->save();
+        }
     }
 
     private static function congregationKey(?string ...$parts): string

@@ -37,7 +37,7 @@ class UserService
     public const MAX_USERNAME_LENGTH = 50;
 
     /** Each permission switch and the built-in role that mirrors it. */
-    private const SWITCH_ROLE_KEYS = [
+    private const array SWITCH_ROLE_KEYS = [
         'admin' => 'legacy-administrator',
         'addRecords' => 'people.add',
         'editRecords' => 'people.edit',
@@ -143,7 +143,7 @@ class UserService
     }
 
     /**
-     * User names of the logins that would lose a permission in Roles Only mode.
+     * User names of the logins that would lose a permission or people-list export in Roles Only mode.
      *
      * @return array<int, string> user name by user id
      */
@@ -152,7 +152,9 @@ class UserService
         $authorization = new AuthorizationService();
         $userNames = [];
         foreach (UserQuery::create()->orderByUserName()->find() as $user) {
-            if ($user->canSignIn() && $authorization->reliesOnLegacyPermissions($user)) {
+            if ($user->canSignIn()
+                && ($authorization->reliesOnLegacyPermissions($user) || $authorization->exportsPeopleListsOnlyBySwitches($user))
+            ) {
                 $userNames[(int) $user->getId()] = $user->getUserName();
             }
         }
@@ -389,14 +391,6 @@ class UserService
             throw new \RuntimeException(gettext('A valid person must be selected.'));
         }
 
-        if (PersonQuery::create()->findPk($personId) === null) {
-            throw new \RuntimeException(gettext('The selected person was not found.'));
-        }
-
-        if (UserQuery::create()->findPk($personId) !== null) {
-            throw new \RuntimeException(gettext('This person already has a user account.'));
-        }
-
         if (strlen($userName) < 3) {
             throw new \RuntimeException(gettext('Login must be at least 3 characters!'));
         }
@@ -420,6 +414,15 @@ class UserService
         $con = \Propel\Runtime\Propel::getWriteConnection('default');
         $con->beginTransaction();
         try {
+            // Removing the person (an import batch, a delete) locks this row first, so a login
+            // created here is either in that removal's inventory or refused because the person is gone.
+            if (PersonQuery::create()->filterById($personId)->lockForUpdate()->findOne($con) === null) {
+                throw new \RuntimeException(gettext('The selected person was not found.'));
+            }
+            if (UserQuery::create()->findPk($personId, $con) !== null) {
+                throw new \RuntimeException(gettext('This person already has a user account.'));
+            }
+
             $newUser = new User();
             $newUser->setPersonId($personId)
                 ->setNeedPasswordChange(true)

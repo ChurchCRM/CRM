@@ -102,6 +102,7 @@ if (!$cartDirectory) {
               'bDirPersonalEmail'  => ['label' => gettext('Personal Email'), 'checked' => true],
               'bDirPersonalWorkEmail' => ['label' => gettext('Personal Work/Other Email'), 'checked' => true],
               'bDirPhoto'          => ['label' => gettext('Photos'), 'checked' => true],
+              'bDirClassification' => ['label' => gettext('Classification'), 'checked' => false],
           ];
           foreach ($checkFields as $name => $field) :
               $showKey = $showFieldMap[$name];
@@ -127,6 +128,12 @@ if (!$cartDirectory) {
             </div>
           <?php endforeach; ?>
         </div>
+      </div>
+
+      <div class="mb-3 col-12 col-sm-6 col-md-4">
+        <label class="form-label" for="sDirMemberFlag"><?= gettext('Member Flag') ?></label>
+        <input type="text" class="form-control" name="sDirMemberFlag" id="sDirMemberFlag" value=" *" maxlength="20" data-preset-default=" *">
+        <div class="form-text"><?= gettext('Appended after names of people classified as Member. Leave blank to hide.') ?></div>
       </div>
 
       <div class="mb-3">

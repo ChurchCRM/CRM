@@ -14,7 +14,7 @@ use Slim\Views\PhpRenderer;
 
 // Admin routes group - requires authentication and admin role
 $app->group('/admin', function (RouteCollectorProxy $group): void {
-    $handler = function (Request $request, Response $response) {
+    $handler = function (Request $request, Response $response): Response {
         $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
         $pageArgs = [

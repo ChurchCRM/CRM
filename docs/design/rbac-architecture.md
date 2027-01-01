@@ -10,7 +10,7 @@ Decided by George, October to December 2026.
 
 | ID | Decision |
 |---|---|
-| A1 | **Side by side.** `AuthorizationService` evaluates roles first, then the V1 switches. `sAuthorizationMode` is `roles-only` on a new church and on an upgraded one whose only login became the Owner (A12), and `both` on every other upgraded church. Roles only is one-way: a church on it cannot go back. |
+| A1 | **Side by side.** `AuthorizationService` evaluates roles first, then the V1 switches. `sAuthorizationMode` is `roles-only` on a new church and on one whose only login became the Owner (A12), and `both` on every other upgraded church. Roles only is one-way: a church on it cannot go back. |
 | A2 | **Nobody is converted, and nobody gets a V1 switch any more.** The upgrade seeds the role catalog and yesterday's switches keep working, read as role permissions. New logins get roles only. A notification asks administrators to move the others, and nothing is preselected for them. |
 | A3 | **V1 columns stay** until the cutover (§8). |
 | A4 | **Legacy Administrator** holds every permission. It stands in for the `usr_Admin` switch and is not offered as a role. |
@@ -21,7 +21,7 @@ Decided by George, October to December 2026.
 | A9 | **Admin-only split:** `export.people`, `communication.log.read` and `notes.private.read` are permissions of their own. |
 | A10 | **Five built-in roles** (§4.1). A login holds any number of them and gets the sum. A login with no role can view people, families and events. |
 | A11 | **No second approver.** With one or two administrators in most churches there is nobody to approve. |
-| A12 | **Owner on upgrade:** the only login, when it is an administrator, becomes the Owner without being asked, and the church moves to roles only. With more than one, an administrator chooses among the administrators, and a notification asks until one is chosen. |
+| A12 | **Owner at sign-in:** in a church with no Owner, the only login, when it is an administrator, becomes the Owner at sign-in without being asked (`OwnerService::claimForOnlyLogin()`), and the church moves to roles only. With more than one, an administrator chooses among the administrators, and a notification asks until one is chosen. This covers an upgraded church and one whose installer set only the old Admin switch. |
 | A13 | **The cutover is not an automatic upgrade** (§8). The side-by-side release upgrades automatically. |
 | A14 | **Custom roles** are built from access areas. A single permission is never given to a login; a church makes a role that includes it. |
 | A15 | **Any role can be disabled.** It cannot be given and gives nothing to the people who hold it. They keep it, so enabling it restores their access. |
@@ -128,7 +128,7 @@ In the order the pages show them, after the Owner. Every role in this table can 
 
 | Role | For | Can do |
 |---|---|---|
-| Church Administrator | The person who runs ChurchCRM | Users, roles, settings, system, people, groups, events, places, ministries, email, imports and exports, finance settings. Not giving, fundraisers or notes |
+| Church Administrator | The person who runs ChurchCRM | Users, roles, settings, system, backup and restore, people, groups, events, places, ministries, email, imports and exports, finance settings. Not giving, fundraisers or notes |
 | Office Staff | The church office | Add and edit people and families; groups, Sunday School, events, calendars, places, email, people CSV export |
 | Pastor | Pastors and care leaders | Everything Office Staff can do, plus reading and writing notes |
 | Finance Manager | Treasurer or bookkeeper | Deposits, pledges, finance reports, fundraisers, finance settings, statement wording, signature image, finance import |
@@ -138,17 +138,18 @@ Deleting people and families belongs to Church Administrator alone. Other people
 
 ### 4.2 Access areas
 
-What a custom role is built from. All but **People: Export**, **Email: Log**, **Finance: Settings**, **Notes: Read** and **Manage places** also stand in for a V1 switch.
+What a custom role is built from. All but **People: Export**, **Email: Log**, **Finance: Settings**, **Notes: Read**, **Manage places** and **Groups: Member Roles** also stand in for a V1 switch.
 
 | Area | Grants (scope `all` unless stated) |
 |---|---|
 | People: Add | `people.create`, `families.create`, `cart.to-family` |
-| People: Edit | `people.update`, `families.update`, `people.properties.assign`, `whycame.update`, `people.verify`, `groups.member-properties.update` |
+| People: Edit | `people.update`, `families.update`, `people.properties.assign`, `whycame.update`, `people.verify`, `groups.member-properties.update`, `people.register.update`, `people.register.read` |
 | People: Delete | `people.delete`, `families.delete` |
 | People: Export | `export.people` |
 | Notes: Read | `notes.read` |
 | Notes: Read and Write | `notes.read`, `notes.create` |
 | Groups: Manage | `groups.manage`, `groups.properties.manage`, `sundayschool.manage` |
+| Groups: Member Roles | `groups.roles.manage` |
 | Finance | `finance.deposits.manage`, `finance.pledges.manage`, `finance.reports.read` |
 | Finance: Settings | Finance, plus `finance.settings.manage` |
 | Fundraisers: Manage | `fundraisers.manage` |
@@ -180,15 +181,17 @@ A private note someone may not read is "not found", never "not allowed". An admi
 
 | Feature | Permission |
 |---|---|
-| Users, roles, settings, system, plugins, backups, upgrade, logs, people and attendance import, Login as Person, property types, option lists, custom fields | `system.admin` |
+| Users, roles, settings, system, plugins, upgrade, logs, people and attendance import, Login as Person, property types, option lists, custom fields | `system.admin` |
+| Back up, download and restore the database: the Backup and Restore pages, their API, and the upgrade wizard's backup step | `system.admin` and `system.backup`. Church Administrator and Legacy Administrator hold both |
 | Finance settings, statement settings, signature image | `finance.settings.manage` |
 | Finance import | `finance.settings.manage` and `finance.deposits.manage` |
 | CSV Export page, ChMeetings export | `export.people` |
 | CSV and Print on people lists, People Report CSV, label CSV | `export.people`, or a login not yet moved to roles (A2). Group, class and check-in rosters follow the permission of their page |
 | Other users' email log | `communication.log.read`. The mail server's error text and deleting the queue need `system.admin` |
 | Other users' private notes | `notes.private.read` |
+| Group Member Roles Editor (`/admin/system/options?mode=grproles`) and the writes to a group's role list | `groups.roles.manage`. Every other option list stays with `system.admin` |
 
-`AdminAppRoleAuthMiddleware` closes `/admin` to everyone but administrators. It opens the finance paths and setting names it lists to `finance.settings.manage`, and the export paths to `export.people`. A new admin page is administrators-only until it is added there. `FinanceAppRoleAuthMiddleware` closes `/finance` to everyone without `finance.deposits.manage`, except the statement settings page and its API, which open to `finance.settings.manage`. Folders on the server (signature storage, receipt archive) stay with administrators.
+`AdminAppRoleAuthMiddleware` closes `/admin` to everyone but administrators. It opens the finance paths and setting names it lists to `finance.settings.manage`, the export paths to `export.people`, and `/admin/system/options` to `groups.roles.manage`. A new admin page is administrators-only until it is added there. `BackupRestoreRoleAuthMiddleware` closes the backup and restore pages and their API to administrators without `system.backup`, and the admin pages hide their backup and restore links from them. `FinanceAppRoleAuthMiddleware` closes `/finance` to everyone without `finance.deposits.manage`, except the statement settings page and its API, which open to `finance.settings.manage`. Folders on the server (signature storage, receipt archive) stay with administrators.
 
 ## 5. Authorization service and the cutover seam
 
@@ -227,6 +230,7 @@ New code calls a `User` predicate or `can()`. It never reads a `usr_*` permissio
 - Nobody else can edit the Owner's login: its name, password, API key, two-factor settings and per-user settings. An administrator can still clear failed sign-ins.
 - An Owner who would lose administrator access by handing over, because Church Administrator is disabled, is asked to enable it first.
 - Only the Owner resets the database, or any administrator while there is no Owner.
+- A restore replaces every login, the Owner's included, so none of these safeguards covers it. Anyone with `system.backup` can restore, and until custom administrator roles exist that is every Church Administrator and Legacy Administrator as well as the Owner.
 - Login as Person never opens a staff account, so never the Owner's.
 
 ## 7. Data model
@@ -236,7 +240,7 @@ New code calls a `User` predicate or `can()`. It never reads a `usr_*` permissio
 | `role_rol` | `rol_ID`, `rol_Key` (unique), `rol_Name`, `rol_Kind` (`builtin`, `custom`), `rol_Version`, `rol_CopiedFrom`, `rol_Disabled` | Built-in rows seeded idempotently by key |
 | `role_grant_rgr` | `rgr_ID`, `rgr_rol_ID` FK, `rgr_Permission`, `rgr_Scope` | Unique (`rgr_rol_ID`, `rgr_Permission`, `rgr_Scope`) |
 | `user_role_uro` | `uro_usr_ID` FK, `uro_rol_ID` FK, `uro_AssignedBy_usr_ID`, `uro_ApprovedBy_usr_ID`, `uro_AssignedAt` | `uro_ApprovedBy_usr_ID` is unused (A11). Primary key (`uro_usr_ID`, `uro_rol_ID`); cascades on user delete |
-| `role_audit_rau` | `rau_ID`, `rau_Actor_usr_ID`, `rau_Subject_usr_ID`, `rau_Action`, `rau_Detail` JSON, `rau_Time` | `role.assigned`, `role.revoked`, `legacy.revoked`, `role.created`, `role.updated`, `role.deleted`, `role.disabled`, `role.enabled`, `owner.changed`. A reader treats a `rau_Detail` that is not JSON as the plain value it holds |
+| `role_audit_rau` | `rau_ID`, `rau_Actor_usr_ID`, `rau_Subject_usr_ID`, `rau_Action`, `rau_Detail` JSON, `rau_Time` | `role.assigned`, `role.revoked`, `legacy.revoked`, `role.created`, `role.updated`, `role.deleted`, `role.disabled`, `role.enabled`, `owner.changed`, `notes.private.read`. A read of another author's private note has `{"noteId": …}` as its detail. A reader treats a `rau_Detail` that is not JSON as the plain value it holds |
 | `user_usr.usr_IsOwner` | boolean, at most one true | Enforced in `OwnerService` and by the setup wizard |
 
 All access goes through Propel models and the service; no page writes these tables directly (same rule and lint pattern as custom fields).
@@ -268,6 +272,7 @@ The server enforces every rule below; the pages explain it.
 | Page | What it does |
 |---|---|
 | Users & Roles `/admin/system/access` | Counts, roles with how many hold each, the logins that still rely on V1 switches, and the button that turns the switches off for good |
+| Access History `/admin/system/access/history` | Administrators can filter and page through access changes and reads of someone else's private notes. The reader and time are visible to all administrators. The note number requires `notes.private.read` |
 | Roles `/admin/system/roles` | Owner first, then built-in, custom and disabled roles, with what each allows and who holds it. Copy, disable, enable; create, edit and delete custom roles |
 | Move to roles `/admin/system/access/migrate` | For each login on V1 switches: the closest roles, and what the person gains and loses |
 | Choose the Owner `/admin/system/owner` | Pick an administrator who can sign in |
@@ -303,13 +308,9 @@ The server enforces every rule below; the pages explain it.
 
 | Item | Issue | When |
 |---|---|---|
-| Release notes, upgrade guide, user manual | [#11725](https://github.com/ChurchCRM/CRM/issues/11725) | With the release |
-| Show who gave each role and when, read from `role_audit_rau` | [#11720](https://github.com/ChurchCRM/CRM/issues/11720) | Follow-up |
-| Record the Owner's reads of private notes; email the Owner when their password or 2FA changes | [#11722](https://github.com/ChurchCRM/CRM/issues/11722) | Follow-up |
 | Sunday School Teacher: manage Sunday School groups only | [#14410](https://github.com/ChurchCRM/CRM/issues/14410) | Follow-up |
 | Finance custom fields when Finance is off | [#12225](https://github.com/ChurchCRM/CRM/issues/12225) | Needs a decision |
 | Settings access per area (People, Groups, Ministries), as Finance has | not filed | Needs a decision: custom field security and member sign-in settings sit among them |
-| Backup and restore for the Owner only | not filed | Needs a decision |
 | Check the bundled keys of §5.2 on their own | not filed | When a church needs one apart from its area |
 | Cutover: convert, verify, drop the columns | [#11717](https://github.com/ChurchCRM/CRM/issues/11717), §8 | Later, no release set |
 

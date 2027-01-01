@@ -19,6 +19,7 @@ interface ConfirmPayment {
 interface ConfirmList {
   count: number;
   allocations: number;
+  anonymous: number;
   total: string;
   text: string;
   statements: { name: string; url: string; total: string; payments: ConfirmPayment[] }[];
@@ -40,6 +41,8 @@ interface PreviewSummary {
   gifts: number;
   allocations: number;
   total: string;
+  scope?: string;
+  scopeCombined?: boolean;
   anonymous?: {
     gifts: number;
     allocations: number;
@@ -48,6 +51,7 @@ interface PreviewSummary {
   csvGifts?: number;
   csvAllocations?: number;
   csvTotal?: string;
+  giftsInKind?: { gifts: number; estimate: string };
   recipients?: PreviewRecipient[];
   undepositedWarning?: string;
   paymentsToConfirm?: Record<string, ConfirmList>;
@@ -96,6 +100,12 @@ function confirmSection(category: string, list: ConfirmList, labels: DOMStringMa
   text.dataset.confirmText = "";
   head.append(element("div", "flex-grow-1"));
   head.lastElementChild?.append(text);
+  if (category === "noDeposit" && labels.undepositedUrl) {
+    const link = element("a", "small", labels.labelUndeposited ?? "");
+    link.href = labels.undepositedUrl;
+    link.dataset.confirmUndeposited = "";
+    head.lastElementChild?.append(link);
+  }
   section.append(head);
   if (list.statements.length === 0) {
     return section;
@@ -197,7 +207,8 @@ function showPreview(summary: PreviewSummary, filters: URLSearchParams): void {
   const anon = summary.anonymous;
   const hasAnon = (anon?.allocations ?? 0) > 0;
   document.getElementById("modalAnonymous")?.classList.toggle("d-none", !hasAnon);
-  document.getElementById("modalCsvReconcile")?.classList.toggle("d-none", !hasAnon);
+  const hasGiftsInKind = (summary.giftsInKind?.gifts ?? 0) > 0;
+  document.getElementById("modalCsvReconcile")?.classList.toggle("d-none", !hasAnon && !hasGiftsInKind);
   if (hasAnon && anon) {
     text(
       "modalAnonymousText",
@@ -208,6 +219,8 @@ function showPreview(summary: PreviewSummary, filters: URLSearchParams): void {
         interpolation: { escapeValue: false },
       }),
     );
+  }
+  if (hasAnon || hasGiftsInKind) {
     text(
       "modalCsvReconcile",
       i18next.t("CSV Total: {{total}} ({{gifts}} gifts, {{allocations}} allocations)", {
@@ -254,6 +267,14 @@ function showPreview(summary: PreviewSummary, filters: URLSearchParams): void {
     }
   }
   // A Deposit Date run leaves out payments on no deposit; say so before generation (#13186).
+  const modalScope = document.getElementById("modalScope");
+  if (modalScope) {
+    const scopeText = summary.scope ?? "";
+    modalScope.textContent = scopeText;
+    modalScope.classList.toggle("d-none", scopeText === "");
+    modalScope.classList.toggle("alert-warning", Boolean(summary.scopeCombined));
+    modalScope.classList.toggle("alert-info", !summary.scopeCombined);
+  }
   const undeposited = summary.undepositedWarning ?? "";
   document.getElementById("modalUndeposited")?.classList.toggle("d-none", undeposited === "");
   text("modalUndepositedText", undeposited);
@@ -343,10 +364,32 @@ function compactSelection(select: HTMLSelectElement): void {
   });
 }
 
+function wireScopeNotice(): void {
+  const notice = document.getElementById("givingScopeNotice");
+  const familySelect = document.getElementById("family") as HTMLSelectElement | null;
+  const donorSelect = document.getElementById("personId") as HTMLSelectElement | null;
+  if (!notice || !familySelect || !donorSelect) {
+    return;
+  }
+  const update = (): void => {
+    const hasFamilies = familySelect.selectedOptions.length > 0;
+    const hasDonor = Number(donorSelect.value || "0") > 0;
+    const key =
+      hasDonor && hasFamilies ? "scopeCombined" : hasDonor ? "scopeDonor" : hasFamilies ? "scopeFamilies" : "scopeAll";
+    notice.textContent = notice.dataset[key] ?? "";
+    notice.classList.toggle("alert-warning", hasDonor && hasFamilies);
+    notice.classList.toggle("alert-info", !(hasDonor && hasFamilies));
+  };
+  familySelect.addEventListener("change", update);
+  donorSelect.addEventListener("change", update);
+  update();
+}
+
 function wire(): void {
   document.querySelectorAll<HTMLSelectElement>("select[data-compact-selection]").forEach(compactSelection);
   document.querySelectorAll<HTMLSelectElement>("select[data-report-select]").forEach(enhance);
   document.querySelectorAll<HTMLFormElement>("form[data-preview-url]").forEach(wirePreview);
+  wireScopeNotice();
 }
 
 if (typeof window.CRM?.onLocalesReady === "function") {

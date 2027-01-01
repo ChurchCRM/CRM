@@ -159,6 +159,28 @@ class GivingStatementService
     }
 
     /**
+     * Human-readable summary of how the donor and family filters combine for preview and downloads.
+     *
+     * @param array<string, mixed> $criteria
+     */
+    public static function scopeDescription(array $criteria): string
+    {
+        $hasDonor = (int) ($criteria['personId'] ?? 0) > 0;
+        $hasFamilies = ($criteria['familyIds'] ?? []) !== [];
+        if ($hasDonor && $hasFamilies) {
+            return gettext("Scope: Selected donor's credited gifts plus all matching gifts in the selected families (combined OR filter).");
+        }
+        if ($hasDonor) {
+            return gettext('Scope: All gifts credited to the selected donor across all families (individual donor statement).');
+        }
+        if ($hasFamilies) {
+            return gettext('Scope: Matching gifts in the selected families (household statements).');
+        }
+
+        return gettext('Scope: All matching families and donors.');
+    }
+
+    /**
      * Who gets a statement (sGivingStatementMode): each household with all its gifts, each person
      * with their own, or both (a member who is not a head of household gets their own gifts).
      */
@@ -299,11 +321,13 @@ class GivingStatementService
             }
         }
 
-        // The minimum applies to a statement's total for the period, never to a single gift.
+        // The minimum applies to a statement's total for the period, never to a single gift. A
+        // statement with a gift of property always goes out: it is that gift's acknowledgment.
         if ($criteria['minimumCents'] > 0) {
             $groups = array_filter(
                 $groups,
                 static fn (array $payments): bool => self::totals($payments)['total'] >= $criteria['minimumCents']
+                    || array_filter($payments, static fn (Pledge $pledge): bool => $pledge->isGiftInKind()) !== []
             );
         }
 
@@ -524,7 +548,8 @@ class GivingStatementService
      * Which list a payment is named on before statements go out, or null for none. A payment
      * flagged as a problem is left off every statement. A credit card or bank draft in a deposit
      * that is not closed, and a payment on no deposit, stay on the statements for staff to
-     * confirm. An imported payment is never on a deposit, so it is only counted.
+     * confirm. An imported payment is never on a deposit, so it is only counted. A gift in kind is
+     * never listed: it is property, so no deposit has to clear it, and being on none is normal.
      *
      * @param ?bool $depositClosed null when the payment is on no deposit
      */
@@ -532,6 +557,9 @@ class GivingStatementService
     {
         if ($problem) {
             return self::CONFIRM_PROBLEM;
+        }
+        if ($method === Pledge::METHOD_GIFT_IN_KIND) {
+            return null;
         }
         if ($depositClosed === null) {
             return $imported ? self::CONFIRM_IMPORTED : self::CONFIRM_NO_DEPOSIT;
@@ -555,7 +583,7 @@ class GivingStatementService
      *
      * @param array<string, Pledge[]> $groups the run, as paymentsByStatement() returned it
      *
-     * @return array<string, array{count: int, allocations: int, total: string, text: string, statements: array<int, array{name: string, url: string, total: string, payments: array<int, array<string, string>>}>}>
+     * @return array<string, array{count: int, allocations: int, anonymous: int, total: string, text: string, statements: array<int, array{name: string, url: string, total: string, payments: array<int, array<string, string>>}>}>
      */
     public static function paymentsToConfirm(array $criteria, array $groups): array
     {
@@ -613,15 +641,16 @@ class GivingStatementService
     }
 
     /**
-     * Sorts payments into the payments-to-confirm lists. A flagged payment with no statement key
-     * is anonymous; any other payment with none is not in the run and is not listed.
+     * Sorts payments into the payments-to-confirm lists, an anonymous payment (no family, no
+     * person) under "Anonymous". Any other payment with no statement key is not in the run and is
+     * not listed.
      *
      * @param Pledge[] $payments
      * @param array<int, string> $statementOf statement key by payment id
      * @param array<int, bool> $depositClosed whether each deposit is closed, by deposit id
      * @param array<int, true> $imported ids of imported payments
      *
-     * @return array<string, array{count: int, allocations: int, total: string, text: string, statements: array<int, array{name: string, url: string, total: string, payments: array<int, array<string, string>>}>}>
+     * @return array<string, array{count: int, allocations: int, anonymous: int, total: string, text: string, statements: array<int, array{name: string, url: string, total: string, payments: array<int, array<string, string>>}>}>
      */
     public static function confirmLists(array $payments, array $statementOf, array $depositClosed, array $imported): array
     {
@@ -634,10 +663,9 @@ class GivingStatementService
                 $depositClosed[(int) $payment->getDepId()] ?? null,
                 isset($imported[$id])
             );
-            if ($category === self::CONFIRM_PROBLEM) {
-                $listed[$category][] = [$statementOf[$id] ?? 'anonymous', $payment];
-            } elseif ($category !== null && isset($statementOf[$id])) {
-                $listed[$category][] = [$statementOf[$id], $payment];
+            $key = $statementOf[$id] ?? ((int) $payment->getFamId() <= 0 && (int) $payment->getPerId() <= 0 ? 'anonymous' : null);
+            if ($category !== null && $key !== null) {
+                $listed[$category][] = [$key, $payment];
             }
         }
 
@@ -645,20 +673,65 @@ class GivingStatementService
     }
 
     /**
-     * One list: its gift and allocation counts, its total and sentence, and, except for imported
-     * payments, its payments by statement, each statement with its total.
+     * One list: its gift and allocation counts (anonymous gifts counted apart too), its total and
+     * sentence, and, except for imported payments, its payments by statement, each statement with
+     * its total. Outside the problem list an anonymous gift is in the CSV and on no statement, so
+     * it has a sentence of its own.
      *
      * @param array<int, array{0: string, 1: Pledge}> $entries statement key and payment
      *
-     * @return array{count: int, allocations: int, total: string, text: string, statements: array<int, array{name: string, url: string, total: string, payments: array<int, array<string, string>>}>}
+     * @return array{count: int, allocations: int, anonymous: int, total: string, text: string, statements: array<int, array{name: string, url: string, total: string, payments: array<int, array<string, string>>}>}
      */
     private static function confirmList(string $category, array $entries): array
     {
         $payments = array_column($entries, 1);
         $counts = self::countGiftsAndAllocations($payments);
-        $count = $counts['gifts'];
+        $anonymous = array_column(array_filter($entries, static fn (array $entry): bool => $entry[0] === 'anonymous'), 1);
+        $named = array_column(array_filter($entries, static fn (array $entry): bool => $entry[0] !== 'anonymous'), 1);
+        $text = $category === self::CONFIRM_PROBLEM
+            ? self::confirmText($category, $payments)
+            : trim(self::confirmText($category, $named) . ' ' . self::confirmAnonymousText($category, $anonymous));
+
+        $statements = [];
+        $cents = [];
+        foreach ($category === self::CONFIRM_IMPORTED ? [] : $entries as [$key, $payment]) {
+            $statements[$key] ??= ['name' => self::statementName($key, $payment), 'url' => self::statementUrl($key, $payment), 'total' => '', 'payments' => []];
+            $cents[$key] = ($cents[$key] ?? 0) + self::totals([$payment])['total'];
+            $statements[$key]['payments'][] = [
+                'url' => FinancialService::viewUrl((string) $payment->getGroupKey(), Pledge::TYPE_PAYMENT),
+                'date' => DateTimeUtils::formatDate($payment->getDate('Y-m-d')),
+                'method' => PortalGivingHistoryService::methodLabel($payment->getMethod()) . ($payment->getCheckNo() ? ' #' . $payment->getCheckNo() : ''),
+                'fund' => $payment->getDonationFund()?->getName() ?? gettext('Undesignated'),
+                'amount' => $payment->isGiftInKind()
+                    ? sprintf(gettext("%s (giver's estimate)"), CurrencyFormatter::format((float) $payment->getAmount()))
+                    : CurrencyFormatter::format((float) $payment->getAmount()),
+            ];
+        }
+        foreach ($statements as $key => $statement) {
+            $statements[$key]['total'] = CurrencyFormatter::format($cents[$key] / 100);
+        }
+
+        return [
+            'count' => $counts['gifts'],
+            'allocations' => $counts['allocations'],
+            'anonymous' => self::countGiftsAndAllocations($anonymous)['gifts'],
+            'total' => CurrencyFormatter::format(self::totals($payments)['total'] / 100),
+            'text' => $text,
+            'statements' => array_values($statements),
+        ];
+    }
+
+    /**
+     * A list's sentence for the given payments; empty when there are none.
+     *
+     * @param Pledge[] $payments
+     */
+    private static function confirmText(string $category, array $payments): string
+    {
+        $count = self::countGiftsAndAllocations($payments)['gifts'];
         $total = CurrencyFormatter::format(self::totals($payments)['total'] / 100);
-        $text = $count === 0 ? '' : sprintf(match ($category) {
+
+        return $count === 0 ? '' : sprintf(match ($category) {
             self::CONFIRM_PROBLEM => ngettext(
                 '%1$d payment (%2$s) is marked as a problem, so it is left off every statement and the CSV.',
                 '%1$d payments (%2$s) are marked as a problem, so they are left off every statement and the CSV.',
@@ -680,31 +753,35 @@ class GivingStatementService
                 $count
             ),
         }, $count, $total);
+    }
 
-        $statements = [];
-        $cents = [];
-        foreach ($category === self::CONFIRM_IMPORTED ? [] : $entries as [$key, $payment]) {
-            $statements[$key] ??= ['name' => self::statementName($key, $payment), 'url' => self::statementUrl($key, $payment), 'total' => '', 'payments' => []];
-            $cents[$key] = ($cents[$key] ?? 0) + self::totals([$payment])['total'];
-            $statements[$key]['payments'][] = [
-                'url' => FinancialService::viewUrl((string) $payment->getGroupKey(), Pledge::TYPE_PAYMENT),
-                'date' => DateTimeUtils::formatDate($payment->getDate('Y-m-d')),
-                'method' => PortalGivingHistoryService::methodLabel($payment->getMethod()) . ($payment->getCheckNo() ? ' #' . $payment->getCheckNo() : ''),
-                'fund' => $payment->getDonationFund()?->getName() ?? gettext('Undesignated'),
-                'amount' => CurrencyFormatter::format((float) $payment->getAmount()),
-            ];
-        }
-        foreach ($statements as $key => $statement) {
-            $statements[$key]['total'] = CurrencyFormatter::format($cents[$key] / 100);
-        }
+    /**
+     * The sentence for a list's anonymous payments; empty when there are none.
+     *
+     * @param Pledge[] $payments
+     */
+    private static function confirmAnonymousText(string $category, array $payments): string
+    {
+        $count = self::countGiftsAndAllocations($payments)['gifts'];
+        $total = CurrencyFormatter::format(self::totals($payments)['total'] / 100);
 
-        return [
-            'count' => $count,
-            'allocations' => $counts['allocations'],
-            'total' => $total,
-            'text' => $text,
-            'statements' => array_values($statements),
-        ];
+        return $count === 0 ? '' : sprintf(match ($category) {
+            self::CONFIRM_OPEN_DEPOSIT => ngettext(
+                '%1$d anonymous credit card or bank draft payment (%2$s) is in a deposit that is not closed yet. It is in the CSV and on no statement: confirm it cleared, then close the deposit.',
+                '%1$d anonymous credit card or bank draft payments (%2$s) are in deposits that are not closed yet. They are in the CSV and on no statement: confirm they cleared, then close the deposits.',
+                $count
+            ),
+            self::CONFIRM_NO_DEPOSIT => ngettext(
+                '%1$d anonymous payment (%2$s) is not on any deposit. It is in the CSV and on no statement: confirm it, or put it on a deposit.',
+                '%1$d anonymous payments (%2$s) are not on any deposit. They are in the CSV and on no statement: confirm them, or put them on a deposit.',
+                $count
+            ),
+            default => ngettext(
+                '%1$d anonymous imported payment (%2$s) is not on any deposit, as imported payments never are. It is in the CSV and on no statement.',
+                '%1$d anonymous imported payments (%2$s) are not on any deposit, as imported payments never are. They are in the CSV and on no statement.',
+                $count
+            ),
+        }, $count, $total);
     }
 
     /** The name a statement is addressed by in the payments-to-confirm lists. */
@@ -844,9 +921,15 @@ class GivingStatementService
             $giftCents = [];
             $giftByKey = [];
             $quidProQuo = [];
+            $property = [];
+            $household = gettext('Household');
             foreach ($payments as $pledge) {
                 $date = DateTimeUtils::formatDate($pledge->getDate('Y-m-d'));
                 $fund = $pledge->getDonationFund()?->getName() ?? gettext('Undesignated');
+                if ($pledge->isGiftInKind()) {
+                    $property[] = self::propertyGift($pledge, $date, $fund, $household);
+                    continue;
+                }
                 $cents = (int) round((float) $pledge->getAmount() * 100);
                 $part = ['fund' => $fund, 'amount' => CurrencyFormatter::format($cents / 100)];
                 $groupKey = (string) $pledge->getGroupKey();
@@ -864,7 +947,7 @@ class GivingStatementService
                         'date' => $date,
                         'fund' => $fund,
                         'method' => PortalGivingHistoryService::methodLabel($pledge->getMethod()) . ($pledge->getCheckNo() ? ' #' . $pledge->getCheckNo() : ''),
-                        'given_by' => $showGivenBy ? ($pledge->getDonor()?->getFullName() ?? gettext('Household')) : '',
+                        'given_by' => $showGivenBy ? ($pledge->getDonor()?->getFullName() ?? $household) : '',
                         'parts' => [$part],
                     ];
                 }
@@ -886,6 +969,9 @@ class GivingStatementService
 
             $termsSet = self::statementTermsSet();
             $usTerms = $termsSet === self::TERMS_US;
+            $disclosure = $usTerms
+                ? self::disclosure($totals['nonDeductible'] > 0, count($quidProQuo) < count($payments) - count($property))
+                : self::plainTerms();
 
             $families[] = [
                 'terms_set' => $termsSet,
@@ -896,11 +982,13 @@ class GivingStatementService
                 'total' => CurrencyFormatter::format($totals['total'] / 100),
                 'goods_services' => CurrencyFormatter::format($totals['nonDeductible'] / 100),
                 'deductible' => CurrencyFormatter::format(($totals['total'] - $totals['nonDeductible']) / 100),
-                'disclosure' => $usTerms
-                    ? self::disclosure($totals['nonDeductible'] > 0, count($quidProQuo) < count($payments))
-                    : self::plainTerms(),
+                'disclosure' => $disclosure,
                 'gifts' => $gifts,
                 'quid_pro_quo' => $usTerms ? $quidProQuo : [],
+                'property_gifts' => $property,
+                'property_note' => $property === [] ? '' : gettext('The church provided no goods or services in return.'),
+                // The US affirmation covers a gift of property too, so the note prints only where it does not.
+                'property_note_covered' => $usTerms && $disclosure !== '',
                 'quid_pro_quo_note' => !$usTerms || $quidProQuo === [] ? '' : gettext('Goods or services were provided in exchange for the gifts listed below.') . ' ' . gettext('The amount of each of these gifts that is deductible for federal income tax purposes is limited to the excess of the amount contributed over the value of the goods or services provided.') . ' ' . gettext('The value shown is our good-faith estimate.'),
             ];
         }
@@ -920,6 +1008,23 @@ class GivingStatementService
         }
 
         return $hasPureGifts ? gettext('No goods or services were provided in exchange for your other contributions on this statement, other than intangible religious benefits.') : '';
+    }
+
+    /**
+     * A gift of property as its acknowledgment lists it: the date and what was given, with no value.
+     * The giver sets the value of property (IRS Publication 1771), so the gift is in no total.
+     *
+     * @return array{date: string, description: string, given_by: string}
+     */
+    private static function propertyGift(Pledge $pledge, string $date, string $fund, string $household): array
+    {
+        $description = trim((string) $pledge->getComment());
+
+        return [
+            'date' => $date,
+            'description' => $description !== '' ? $description : $fund,
+            'given_by' => $pledge->getDonor()?->getFullName() ?? $household,
+        ];
     }
 
     /**
@@ -1125,7 +1230,7 @@ class GivingStatementService
      *
      * @param array<string, Pledge[]> $groups
      * @param Pledge[] $anonymous
-     * @return array{statements: int, inactive: int, gifts: int, allocations: int, total: string, anonymous: array{gifts: int, allocations: int, total: string}, csvGifts: int, csvAllocations: int, csvTotal: string, recipients: array<int, array{key: string, name: string, inactive: bool, deceased: bool, gifts: int, allocations: int, total: string}>}
+     * @return array{statements: int, inactive: int, gifts: int, allocations: int, total: string, anonymous: array{gifts: int, allocations: int, total: string}, csvGifts: int, csvAllocations: int, csvTotal: string, giftsInKind: array{gifts: int, estimate: string}, recipients: array<int, array{key: string, name: string, inactive: bool, deceased: bool, gifts: int, allocations: int, total: string}>}
      */
     public static function summary(array $groups, array $anonymous = []): array
     {
@@ -1182,6 +1287,9 @@ class GivingStatementService
 
         $anonCounts = self::countGiftsAndAllocations($anonymous);
         $anonCents = $anonymous !== [] ? self::totals($anonymous)['total'] : 0;
+        $inKind = array_values(array_filter(array_merge(...array_values($groups)), static fn (Pledge $pledge): bool => $pledge->isGiftInKind()));
+        $inKindCents = array_sum(array_map(static fn (Pledge $pledge): int => (int) round((float) $pledge->getAmount() * 100), $inKind));
+        $anonInKindCents = array_sum(array_map(static fn (Pledge $pledge): int => $pledge->isGiftInKind() ? (int) round((float) $pledge->getAmount() * 100) : 0, $anonymous));
 
         return [
             'statements' => count($groups),
@@ -1196,7 +1304,8 @@ class GivingStatementService
             ],
             'csvGifts' => $gifts + $anonCounts['gifts'],
             'csvAllocations' => $allocations + $anonCounts['allocations'],
-            'csvTotal' => CurrencyFormatter::format(($cents + $anonCents) / 100),
+            'csvTotal' => CurrencyFormatter::format(($cents + $anonCents + $inKindCents + $anonInKindCents) / 100),
+            'giftsInKind' => ['gifts' => self::countGiftsAndAllocations($inKind)['gifts'], 'estimate' => CurrencyFormatter::format($inKindCents / 100)],
             'recipients' => $recipients,
         ];
     }
@@ -1420,7 +1529,7 @@ class GivingStatementService
 
     /**
      * The selected families with everything the review step shows: the address,
-     * a suggested donor name, the gift count and total, and any problem that
+     * a suggested donor name, the money gift count and total (gifts in kind counted apart), and any problem that
      * would stop that family's receipt, receipts already in the register included,
      * and the family's issued annual receipt for the year, if it has one.
      * The date check waits for issuance.
@@ -1441,8 +1550,15 @@ class GivingStatementService
             }
             $payments = $groups[$id] ?? [];
             $cents = 0;
+            $inKindCents = 0;
+            $inKindGifts = 0;
             foreach ($payments as $payment) {
                 try {
+                    if ($payment->isGiftInKind()) {
+                        $inKindCents += self::exactCents($payment->getAmount());
+                        ++$inKindGifts;
+                        continue;
+                    }
                     $cents += self::exactCents($payment->getAmount());
                 } catch (InvalidArgumentException) {
                     // canadianFamilyProblems() reports the invalid amount.
@@ -1456,10 +1572,11 @@ class GivingStatementService
                 'snapshot' => self::canadianSnapshot($family, $payments),
                 'address' => $family->getMailingAddressLines(),
                 'suggestedName' => self::canadianSuggestedName($family),
-                'gifts' => count($payments),
+                'gifts' => count($payments) - $inKindGifts,
                 'giftRows' => self::canadianGiftRows($payments),
                 'cents' => $cents,
                 'total' => CurrencyFormatter::format($cents / 100),
+                'giftsInKind' => ['gifts' => $inKindGifts, 'estimate' => CurrencyFormatter::format($inKindCents / 100)],
                 'problems' => array_values(array_unique(array_merge(self::canadianFamilyProblems($family, $payments, null, $holders), $register))),
                 'registerProblems' => $register,
                 'issued' => $issued[$id] ?? null,
@@ -1483,7 +1600,9 @@ class GivingStatementService
             'method' => PortalGivingHistoryService::methodLabel($payment->getMethod()) . ($payment->getCheckNo() ? ' #' . $payment->getCheckNo() : ''),
             'fund' => $payment->getDonationFund()?->getName() ?? gettext('Undesignated'),
             'memo' => trim((string) $payment->getComment()),
-            'amount' => CurrencyFormatter::format($payment->getAmount()),
+            'amount' => $payment->isGiftInKind()
+                ? sprintf(gettext("%s (giver's estimate)"), CurrencyFormatter::format($payment->getAmount()))
+                : CurrencyFormatter::format($payment->getAmount()),
         ], $payments);
     }
 
@@ -1588,6 +1707,9 @@ class GivingStatementService
             }
             if ($advantage !== 0) {
                 $problems[] = gettext('A payment has a non-deductible amount. Canadian receipts here support gifts with no advantage only.');
+            }
+            if ($payment->isGiftInKind()) {
+                $problems[] = gettext('Gift of property: official receipts for gifts in kind are not supported yet.');
             }
             if ($payment->getProblem()) {
                 $problems[] = gettext('A payment is marked as a problem.');
@@ -1733,7 +1855,8 @@ class GivingStatementService
     }
 
     /**
-     * Amounts are summed in cents so a long list of gifts never drifts by a fraction of a cent.
+     * Amounts are summed in cents so a long list of gifts never drifts by a fraction of a cent. A gift
+     * in kind adds nothing: a statement describes it and gives it no value.
      *
      * @param Pledge[] $payments
      * @return array{total: int, nonDeductible: int}
@@ -1743,6 +1866,9 @@ class GivingStatementService
         $total = 0;
         $nonDeductible = 0;
         foreach ($payments as $pledge) {
+            if ($pledge->isGiftInKind()) {
+                continue;
+            }
             $total += (int) round((float) $pledge->getAmount() * 100);
             $nonDeductible += (int) round((float) $pledge->getNondeductible() * 100);
         }

@@ -88,6 +88,22 @@ class PledgeQuery extends BasePledgeQuery
             ->addUsingOperator($byPayment);
     }
 
+    /**
+     * The amount a row adds to a bank total: a gift in kind is property, never money in the bank.
+     */
+    public static function bankAmountSql(): string
+    {
+        return 'CASE WHEN ' . PledgeTableMap::COL_PLG_METHOD . " = '" . Pledge::METHOD_GIFT_IN_KIND . "' THEN 0 ELSE " . PledgeTableMap::COL_PLG_AMOUNT . ' END';
+    }
+
+    /** Rows that are money: every method but a gift in kind, and rows with no method. */
+    public function filterOutGiftsInKind(): self
+    {
+        return $this->condition('noMethod', PledgeTableMap::COL_PLG_METHOD . ' IS NULL')
+            ->condition('notInKind', PledgeTableMap::COL_PLG_METHOD . ' <> ?', Pledge::METHOD_GIFT_IN_KIND)
+            ->where(['noMethod', 'notInKind'], Criteria::LOGICAL_OR);
+    }
+
     public function filterByDepositPayments(int $depositId): self
     {
         return $this->filterByDepId($depositId)->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT);
@@ -151,7 +167,6 @@ class PledgeQuery extends BasePledgeQuery
         string $sort = 'deposit'
     ): self {
         $this->filterByPledgeOrPayment('Payment');
-        $this->addSelfSelectColumns(); // pin Pledge columns first before any leftJoinWithXxx()
 
         $this->filterByDateRange($dateStart, $dateEnd, $datetype === 'Deposit');
 

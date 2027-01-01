@@ -88,7 +88,7 @@ function getPortalCalendarFeed(Request $request, Response $response, array $args
     }
 
     $document = PortalCalendarFeed::build(
-        PortalCalendarSubscription::events($state),
+        PortalCalendarSubscription::events($state, $request->getUri()),
         PortalCalendarSubscription::title(),
         $request->getUri()->getHost()
     );

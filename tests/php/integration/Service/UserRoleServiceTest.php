@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use ChurchCRM\Authorization\AuthorizationService;
+use ChurchCRM\Authorization\CustomRoles;
 use ChurchCRM\Authorization\PermissionRegistry;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
@@ -92,7 +93,7 @@ try {
     $con->rollBack();
     foreach (['groups.manage', 'legacy-administrator'] as $piece) {
         Assert::exception(
-            static fn () => $con->transaction(fn () => (new UserRoleService())->saveRoles($user(1), $user(2), [$piece], null, $con)),
+            static fn () => $con->transaction(fn (): array => (new UserRoleService())->saveRoles($user(1), $user(2), [$piece], null, $con)),
             RuntimeException::class,
             '%a%: This cannot be given on its own. Make a role that includes it.',
         );
@@ -218,16 +219,26 @@ try {
         Assert::contains('export.people', $keys([$role]), $role);
     }
     Assert::contains('notes.private.read', $keys(['legacy-administrator']));
+    // #13818: the Group Member Roles Editor is its own access area, given to the office, the pastor and administrators.
+    foreach (['office-staff', 'pastor', 'administrator', 'legacy-administrator', 'groups.roles'] as $role) {
+        Assert::contains('groups.roles.manage', $keys([$role]), $role);
+    }
+    Assert::false(in_array('groups.roles.manage', $keys(['groups.manage']), true), 'Groups: Manage keeps exactly what it had');
     Assert::false(in_array('notes.private.read', $keys(['notes']), true));
 
     // A role the church defines: what it grants follows its areas, whatever the editor holds.
     $db->exec("INSERT INTO user_role_uro (uro_usr_ID, uro_rol_ID, uro_AssignedAt) SELECT 3, rol_ID, NOW() FROM role_rol WHERE rol_Key = 'administrator'");
     $editor = new RoleEditorService();
-    $key = $editor->save($user(1), null, ' Office ', ['groups.manage', 'places-manager', 'administrator']);
-    Assert::same(['groups.manage', 'places-manager'], (new UserRoleService())->areasOf($key), 'administrator access is never part of a custom role');
+    $key = $editor->save($user(1), null, ' Office ', ['groups.manage', 'places-manager', 'people.edit', 'administrator']);
+    $roleId = CustomRoles::all()[$key]['id'];
+    $db->exec("DELETE FROM role_grant_rgr WHERE rgr_rol_ID = $roleId AND rgr_Permission IN ('people.register.read', 'people.register.update')");
+    CustomRoles::forget();
+    Assert::same(['people.edit', 'groups.manage', 'places-manager'], (new UserRoleService())->areasOf($key), 'a stored People: Edit area remains selected and still excludes administrator access');
     (new UserRoleService())->saveRoles($user(1), $user(2), [$key], null, $con);
     $can = static fn (string $permission): bool => (new AuthorizationService())->can($user(2), $permission, false);
     Assert::true($can('groups.manage'));
+    Assert::true($can('people.register.read'));
+    Assert::true($can('people.register.update'));
     Assert::false($can('people.create'));
     Assert::false($user(2)->canExportPeopleLists(), 'once on roles, only export.people opens it');
     $refused = static fn (callable $change, string $message) => Assert::exception($change, RuntimeException::class, $message);
@@ -240,6 +251,8 @@ try {
 
     $editor->save($user(3), $key, 'Office', ['places-manager', 'finance']);
     Assert::false($can('groups.manage'), 'an edit changes what a holder can do');
+    Assert::false($can('people.register.read'));
+    Assert::false($can('people.register.update'));
     Assert::true($can('finance.reports.read'), 'an administrator adds access they do not hold');
     Assert::true($can('places.manage'));
     (new UserRoleService())->saveRoles($user(1), $user(3), ['administrator', $key], null, $con);
@@ -254,7 +267,7 @@ try {
     );
 
     // A disabled role is kept but gives nothing, cannot be given, and leaves the old permission of the same name alone.
-    $roles = static fn (int $id, array $keys) => (new UserRoleService())->saveRoles($user(1), $user($id), $keys, null, $con);
+    $roles = static fn (int $id, array $keys): array => (new UserRoleService())->saveRoles($user(1), $user($id), $keys, null, $con);
     $db->exec('UPDATE user_usr SET usr_Notes = 0, usr_Finance = 0, usr_ManageMyMinistries = 0, usr_AddRecords = 0 WHERE usr_per_ID IN (2, 3)');
     $roles(2, ['pastor', 'office-staff']);
     $editor->setDisabled($user(1), 'pastor', true);
@@ -311,7 +324,7 @@ try {
     Assert::true((bool) $target->getAdmin());
     $db->exec('UPDATE user_usr SET usr_Admin = 0 WHERE usr_per_ID = 3');
     Assert::exception(
-        static fn () => $con->transaction(fn () => (new UserRoleService())->saveRoles($user(1), $target, [], ['legacy-administrator'], $con)),
+        static fn () => $con->transaction(fn (): array => (new UserRoleService())->saveRoles($user(1), $target, [], ['legacy-administrator'], $con)),
         RuntimeException::class,
         "Can't remove administrator access from the only administrator who can sign in",
     );
@@ -352,7 +365,7 @@ try {
     $db->exec('UPDATE user_usr SET usr_Admin = 0 WHERE usr_per_ID = 3');
     $db->exec('DELETE FROM user_role_uro WHERE uro_usr_ID = 3');
     Assert::exception(
-        static fn () => $con->transaction(fn () => $users->createFromEditor(new UserRoleService(), $user(3), 4, 'nia.new', [], static fn () => null, $con)),
+        static fn () => $con->transaction(fn () => $users->createFromEditor(new UserRoleService(), $user(3), 4, 'nia.new', [], static fn (): null => null, $con)),
         RuntimeException::class,
         'User must be an Admin',
     );

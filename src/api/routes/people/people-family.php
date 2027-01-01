@@ -329,26 +329,47 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
     /**
      * @OA\Get(
      *     path="/family/{familyId}/geolocation",
-     *     summary="Get geolocation and driving distance from church for a family",
+     *     summary="Get geolocation and straight-line distance from church for a family",
+     *     description="distance is straight-line, in the sDistanceUnit unit, and null when either location is unknown. duration is always null.",
      *     tags={"Families"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Parameter(name="familyId", in="path", required=true, @OA\Schema(type="integer")),
-     *     @OA\Response(response=200, description="Latitude, longitude, and driving distance info from church address")
+     *     @OA\Response(response=200, description="Latitude, longitude, distance and duration"),
+     *     @OA\Response(response=403, description="Access denied")
      * )
      */
     $group->get('/geolocation', function (Request $request, Response $response, array $args): Response {
         /** @var Family $family */
         $family = $request->getAttribute('family');
 
-        $familyAddress = $family->getAddress();
-        $familyLatLong = GeoUtils::getLatLong($familyAddress, null, null, null, $family->getCountry());
-        $familyDrivingInfo = GeoUtils::drivingDistanceMatrix(
-            $familyAddress,
-            ChurchMetaData::getChurchAddress()
-        );
-        $geoLocationInfo = array_merge($familyDrivingInfo, $familyLatLong);
+        if (!AuthenticationManager::getCurrentUser()->canReadFamily((int) $family->getId())) {
+            return SlimUtils::renderErrorJSON($response, gettext('Access Denied'), [], 403);
+        }
 
-        return SlimUtils::renderJSON($response, $geoLocationInfo);
+        $lat = (float) $family->getLatitude();
+        $lng = (float) $family->getLongitude();
+        $familyAddress = $family->getAddress();
+        if (!$family->hasLatitudeAndLongitude() && $familyAddress !== '') {
+            $coordinates = GeoUtils::getLatLong($familyAddress, null, null, null, $family->getCountry());
+            $lat = $coordinates['Latitude'];
+            $lng = $coordinates['Longitude'];
+        }
+
+        $churchLat = (float) SystemConfig::getValue('iChurchLatitude');
+        $churchLng = (float) SystemConfig::getValue('iChurchLongitude');
+        if ($lat && $lng && !ChurchMetaData::hasChurchLocation()) {
+            $coordinates = GeoUtils::getLatLong(ChurchMetaData::getChurchFullAddress(), null, null, null, ChurchMetaData::getChurchCountry());
+            $churchLat = $coordinates['Latitude'];
+            $churchLng = $coordinates['Longitude'];
+        }
+        $known = $lat && $lng && ($churchLat || $churchLng);
+
+        return SlimUtils::renderJSON($response, [
+            'Latitude' => $lat,
+            'Longitude' => $lng,
+            'distance' => $known ? GeoUtils::latLonDistance($churchLat, $churchLng, $lat, $lng) : null,
+            'duration' => null,
+        ]);
     });
 
     /**
@@ -641,9 +662,14 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
                     $members->delete($con);
                 } else {
                     // Unlink members from the family
+                    $unlinkedIds = [];
                     foreach ($members as $member) {
+                        $unlinkedIds[] = (int) $member->getId();
                         $member->setFamId(null);
                         $member->save($con);
+                    }
+                    if ($unlinkedIds !== []) {
+                        PersonQuery::create()->filterById($unlinkedIds)->update(['IsGuardian' => false], $con);
                     }
                 }
 

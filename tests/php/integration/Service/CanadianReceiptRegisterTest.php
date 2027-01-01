@@ -9,6 +9,7 @@ use ChurchCRM\model\ChurchCRM\CanadianDonationReceiptEvent;
 use ChurchCRM\model\ChurchCRM\CanadianDonationReceiptEventQuery;
 use ChurchCRM\model\ChurchCRM\CanadianDonationReceiptQuery;
 use ChurchCRM\model\ChurchCRM\CanadianDonationReceiptSourceQuery;
+use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Service\CanadianDonationReceiptService;
 use ChurchCRM\Service\CanadianReceiptArchiveService;
@@ -263,7 +264,7 @@ try {
     Assert::contains('not in ChurchCRM', implode(' ', CanadianDonationReceiptService::reviewFlags([$outside])[$outside->getId()] ?? []));
     $refused(fn (): CanadianDonationReceipt => CanadianDonationReceiptService::matchGifts($outside->getId(), [], false), 'none of them');
     $refused(fn (): CanadianDonationReceipt => CanadianDonationReceiptService::matchGifts($outside->getId(), [4], false), 'Choose only payments');
-    Assert::same([6], array_map(static fn ($payment): int => (int) $payment->getId(), CanadianDonationReceiptService::unreceiptedPayments($outside)));
+    Assert::same([6], array_map(static fn (Pledge $payment): int => (int) $payment->getId(), CanadianDonationReceiptService::unreceiptedPayments($outside)));
     CanadianDonationReceiptService::matchGifts($outside->getId(), [6], false);
     Assert::false(CanadianDonationReceiptService::needsMatching($outside));
     Assert::same(['A payment is already on receipt No. OUT-1.'], CanadianDonationReceiptService::conflicts(60, 2023, [$gift]));

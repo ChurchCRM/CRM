@@ -43,12 +43,12 @@ describe("API response headers (#10211)", () => {
         cy.writeFile(FAMILY_PHOTO, familyPhoto, null);
     });
 
-    it("authenticated API responses are nosniff, uncached and carry the version", () => {
+    it("authenticated API responses are nosniff and uncached without a version header", () => {
         ["/api/persons/latest", "/admin/api/system/config/sTimeZone"].forEach((url) => {
             cy.makePrivateAdminAPICall("GET", url, null, 200).then((response) => {
                 expect(response.headers["x-content-type-options"]).to.eq("nosniff");
                 expect(response.headers["cache-control"]).to.include("no-store");
-                expect(response.headers["x-crm-version"]).to.be.a("string").and.not.be.empty;
+                expect(response.headers).to.not.have.property("x-crm-version");
             });
         });
     });
@@ -63,9 +63,10 @@ describe("API response headers (#10211)", () => {
         });
     });
 
-    it("person and family photos are cached privately", () => {
+    it("person and family photos are cached privately and nosniff", () => {
         ["/api/person/1/photo", "/api/family/42/photo"].forEach((url) => {
             cy.makePrivateAdminAPICall("GET", url, null, 200).then((response) => {
+                expect(response.headers["x-content-type-options"]).to.eq("nosniff");
                 expect(response.headers["cache-control"]).to.include("private");
                 expect(response.headers["cache-control"]).to.not.include("public");
             });

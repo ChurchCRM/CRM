@@ -38,6 +38,8 @@ interface Subscription {
   url: string | null;
   webcalUrl: string | null;
   choices: SubscriptionChoice[];
+  /** The member's own serving dates; null when volunteering is not offered to them. */
+  serving: { selected: boolean } | null;
 }
 
 interface SubscriptionConfig {
@@ -189,8 +191,25 @@ function renderAddress(subscription: Subscription): void {
   }
 }
 
+function renderServing(serving: Subscription["serving"]): void {
+  const group = element("portal-calendar-subscribe-serving");
+  const input = element<HTMLInputElement>("portal-calendar-subscribe-serving-input");
+  if (!group || !input) {
+    return;
+  }
+  group.hidden = serving === null;
+  input.checked = serving?.selected ?? false;
+}
+
+function servingTicked(): boolean {
+  const group = element("portal-calendar-subscribe-serving");
+  const input = element<HTMLInputElement>("portal-calendar-subscribe-serving-input");
+  return !!group && !group.hidden && !!input?.checked;
+}
+
 function render(subscription: Subscription): void {
   renderChoices(subscription.choices);
+  renderServing(subscription.serving);
   renderAddress(subscription);
 }
 
@@ -284,12 +303,13 @@ export function initCalendarSubscription(config: SubscriptionConfig): void {
     setError("");
 
     const calendars = checkedIds();
-    if (calendars.length === 0) {
+    const serving = servingTicked();
+    if (calendars.length === 0 && !serving) {
       setError(t("Choose at least one calendar to subscribe to."));
       return;
     }
 
-    void sendPortalJSON<Subscription>("PUT", config.subscriptionUrl, { calendars }, csrf()).then((result) => {
+    void sendPortalJSON<Subscription>("PUT", config.subscriptionUrl, { calendars, serving }, csrf()).then((result) => {
       if (!result.ok) {
         setError(failureMessage(result));
         return;
@@ -297,6 +317,7 @@ export function initCalendarSubscription(config: SubscriptionConfig): void {
       // A save after the first returns no address; keep the one this dialog already shows until it closes.
       if (result.data.url === null && element<HTMLInputElement>("portal-calendar-subscribe-url")?.value) {
         renderChoices(result.data.choices);
+        renderServing(result.data.serving);
       } else {
         render(result.data);
       }
