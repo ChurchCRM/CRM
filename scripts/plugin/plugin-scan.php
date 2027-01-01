@@ -96,9 +96,7 @@ const DANGEROUS_SINKS = [
             usage();
             exit(2);
         }
-        if ($pluginDir === null) {
-            $pluginDir = $arg;
-        }
+        $pluginDir ??= $arg;
     }
 
     if ($pluginDir === null) {

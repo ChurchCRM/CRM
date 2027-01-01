@@ -176,7 +176,7 @@ class UserService
             ->find()
             ->toArray();
 
-        return array_map('intval', UserQuery::create()
+        return array_map(intval(...), UserQuery::create()
             ->filterByPersonId($byConfig)
             ->_or()->filterByAdmin(true)
             ->_or()->filterByAddRecords(true)
