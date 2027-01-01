@@ -246,7 +246,7 @@ function postPeopleDirectory(Request $request, Response $response): Response
     }
 
     $ids = fn (string $key): array => array_values(array_map(
-        fn ($value): int => InputUtils::filterInt($value),
+        InputUtils::filterInt(...),
         array_filter((array) ($post[$key] ?? []), is_scalar(...))
     ));
     $flag = fn (string $key): bool => isset($post[$key]);

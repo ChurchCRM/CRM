@@ -2,7 +2,7 @@
 
 use ChurchCRM\Slim\RouteCache;
 use ChurchCRM\dto\SystemURLs;
-use ChurchCRM\Slim\Middleware\VersionMiddleware;
+use ChurchCRM\Slim\Middleware\SecurityHeadersMiddleware;
 use ChurchCRM\Slim\Middleware\CorsMiddleware;
 use ChurchCRM\Utils\SystemIdentity;
 use Psr\Http\Message\ServerRequestInterface;
@@ -176,7 +176,7 @@ $errorMiddleware->setDefaultErrorHandler(function (
 
 // CORS and version middleware
 
-$app->add(VersionMiddleware::class);
+$app->add(SecurityHeadersMiddleware::class);
 $app->add(new CorsMiddleware());
 
 require __DIR__ . '/routes/setup.php';

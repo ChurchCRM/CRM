@@ -195,7 +195,7 @@ class MpdfRenderer
         ));
         $data['church_logo'] = $this->churchLogo();
         $locale = new LocaleInfo(Bootstrapper::churchLocale(), null);
-        $localeCode = str_replace('_', '-', (string) $locale->getLocale());
+        $localeCode = $locale->getLanguageTag();
         $data['lang'] = str_starts_with($localeCode, 'zh') ? $localeCode : substr($localeCode, 0, 2);
         $data['text_dir'] = $locale->isRTL() ? 'rtl' : 'ltr';
         $data['generated_on'] = DateTimeUtils::formatDate(DateTimeUtils::getToday());

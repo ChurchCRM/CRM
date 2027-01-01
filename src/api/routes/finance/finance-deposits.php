@@ -40,7 +40,9 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
      *             @OA\Property(property="depositDate", type="string", format="date")
      *         )
      *     ),
-     *     @OA\Response(response=200, description="Newly created deposit object"),
+     *     @OA\Response(response=200, description="Newly created deposit object",
+     *         @OA\JsonContent(ref="#/components/schemas/Deposit")
+     *     ),
      *     @OA\Response(response=400, description="Invalid or missing deposit type, or depositDate is not an ISO date (YYYY-MM-DD)"),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Finance role required")
@@ -72,7 +74,9 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
      *     @OA\Parameter(name="from", in="query", required=false, description="ISO start date; with to, replaces days", @OA\Schema(type="string")),
      *     @OA\Parameter(name="to", in="query", required=false, description="ISO end date", @OA\Schema(type="string")),
      *     @OA\Parameter(name="all", in="query", required=false, description="Any value returns the whole history", @OA\Schema(type="string")),
-     *     @OA\Response(response=200, description="Array of deposits within the requested time range"),
+     *     @OA\Response(response=200, description="Array of deposits within the requested time range",
+     *         @OA\JsonContent(type="array", @OA\Items(ref="#/components/schemas/Deposit"))
+     *     ),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Finance role required")
      * )
@@ -146,7 +150,9 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
      *     tags={"Finance"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Parameter(name="fyid", in="query", required=false, description="Fiscal year ID to filter by deposit date; omit for all time", @OA\Schema(type="integer")),
-     *     @OA\Response(response=200, description="JSON array of deposits"),
+     *     @OA\Response(response=200, description="JSON array of deposits",
+     *         @OA\JsonContent(type="array", @OA\Items(ref="#/components/schemas/Deposit"))
+     *     ),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Finance role required")
      * )
@@ -172,7 +178,9 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
      *     tags={"Finance"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
-     *     @OA\Response(response=200, description="Deposit object"),
+     *     @OA\Response(response=200, description="Deposit object",
+     *         @OA\JsonContent(ref="#/components/schemas/Deposit")
+     *     ),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Finance role required")
      * )
@@ -196,7 +204,9 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
      *             @OA\Property(property="depositClosed", type="boolean")
      *         )
      *     ),
-     *     @OA\Response(response=200, description="Updated deposit object"),
+     *     @OA\Response(response=200, description="Updated deposit object",
+     *         @OA\JsonContent(ref="#/components/schemas/Deposit")
+     *     ),
      *     @OA\Response(response=400, description="Invalid or missing deposit type, or depositDate is not an ISO date (YYYY-MM-DD)"),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Finance role required"),
@@ -239,7 +249,9 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
      *             @OA\Property(property="reason", type="string")
      *         )
      *     ),
-     *     @OA\Response(response=200, description="Reopened deposit object"),
+     *     @OA\Response(response=200, description="Reopened deposit object",
+     *         @OA\JsonContent(ref="#/components/schemas/Deposit")
+     *     ),
      *     @OA\Response(response=400, description="Reason is missing or blank"),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Finance role required"),
@@ -447,7 +459,9 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
      *     tags={"Finance"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Parameter(name="id", in="path", required=true, @OA\Schema(type="integer")),
-     *     @OA\Response(response=200, description="Payment items associated with the deposit"),
+     *     @OA\Response(response=200, description="Payment items associated with the deposit",
+     *         @OA\JsonContent(type="array", @OA\Items(ref="#/components/schemas/DepositPaymentItem"))
+     *     ),
      *     @OA\Response(response=401, description="Unauthorized"),
      *     @OA\Response(response=403, description="Finance role required")
      * )

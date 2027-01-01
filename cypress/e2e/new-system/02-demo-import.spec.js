@@ -171,6 +171,52 @@ describe('02 - Demo Data Import', () => {
             });
         });
 
+        it('assigns the starter properties to demo people and families', () => {
+            const listsSomeone = (kind, name, url) => {
+                cy.request(`/api/people/properties/${kind}`).then(({ body }) => {
+                    const { ProId } = body.find((property) => property.ProName === name);
+                    cy.request(`${url}?Property=${ProId}`).its('body').then((html) => {
+                        expect(Cypress.$(html).find('tbody tr').length).to.be.greaterThan(0);
+                    });
+                });
+            };
+            listsSomeone('person', 'Allergies', '/people/list');
+            listsSomeone('family', 'Single Parent', '/people/family');
+        });
+
+        it('gives a named demo record each starter property and its prompt answer', () => {
+            const starters = [
+                ['person', 'Safeguarding Training Completed', 'Nancy Hernandez', 'March 2025'],
+                ['person', 'Allergies', 'Donna Williams', 'Peanuts'],
+                ['person', 'Disabled', 'Dorothy Johnson', 'Uses a wheelchair'],
+                ['family', 'Single Parent', 'Williams', ''],
+                ['family', 'Hosts a Home Group', 'Adams', 'Tuesday evenings'],
+                ['family', 'Foster Family', 'Thompson', ''],
+                ['family', 'Needs Transportation', 'Johnson', 'Ride to the 10:30 service'],
+                ['family', 'Blended Family', 'Nelson', ''],
+            ];
+            expect(starters.map(([, property]) => property)).to.have.length(8);
+            const linkPattern = { person: /\/people\/view\/(\d+)/, family: /\/people\/family\/(\d+)/ };
+            const listUrl = { person: '/people/list', family: '/people/family' };
+
+            starters.forEach(([kind, property, name, answer]) => {
+                cy.request(`/api/people/properties/${kind}`).then(({ body }) => {
+                    const { ProId } = body.find((definition) => definition.ProName === property);
+                    cy.request(`${listUrl[kind]}?Property=${ProId}&familyActiveStatus=all`).its('body').then((html) => {
+                        const link = Cypress.$(html).find('tbody a').filter((_, a) =>
+                            linkPattern[kind].test(a.getAttribute('href')) && a.textContent.replace(/\s+/g, ' ').includes(name)
+                        ).first();
+                        expect(link.length, `${name} listed under ${property}`).to.eq(1);
+                        const id = link.attr('href').match(linkPattern[kind])[1];
+                        cy.visit(`/people/${kind === 'person' ? 'view' : 'family'}/${id}`);
+                        cy.contains('.list-group-item strong', property)
+                            .closest('.list-group-item')
+                            .should('contain.text', answer);
+                    });
+                });
+            });
+        });
+
         it('prints a directory with addresses from the expanded congregation', () => {
             cy.downloadExport({
                 method: 'POST',

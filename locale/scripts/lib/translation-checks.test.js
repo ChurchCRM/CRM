@@ -28,6 +28,17 @@ test('rejects a positional index whose type does not match the source', () => {
     assert.match(problems[0], /does not match the source/);
 });
 
+test('accepts a positional placeholder repeated as in the source', () => {
+    const source = '%1$s marked %2$s as deceased. %2$s can no longer sign in, so talk to %1$s now.';
+    assert.deepEqual(validateTranslation(LATIN, source, '%1$s a marqué %2$s comme décédé. %2$s ne peut plus se connecter, parlez à %1$s.'), []);
+});
+
+test('rejects a repeated positional placeholder whose type does not match the source', () => {
+    const source = '%1$s marked %2$s as deceased. %2$s can no longer sign in, so talk to %1$s now.';
+    const problems = validateTranslation(LATIN, source, '%1$s a marqué %2$d comme décédé. %2$d ne peut plus se connecter, parlez à %1$s.');
+    assert.match(problems[0], /does not match the source/);
+});
+
 test('rejects mixed positional and plain placeholders', () => {
     const problems = validateTranslation(LATIN, STATEMENT, 'famille %1$s, %d, %s');
     assert.match(problems[0], /mixes positional/);

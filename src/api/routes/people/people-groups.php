@@ -27,6 +27,7 @@ use ChurchCRM\Slim\Middleware\Api\GroupMiddleware;
 use ChurchCRM\Slim\Middleware\Api\PersonMiddleware;
 use ChurchCRM\Slim\Middleware\InputSanitizationMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\EmailRoleAuthMiddleware;
+use ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Setting\SundaySchoolEnabledMiddleware;
 use ChurchCRM\Slim\SlimUtils;
@@ -141,7 +142,9 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
      *     summary="List all groups",
      *     tags={"Groups"},
      *     security={{"ApiKeyAuth":{}}},
-     *     @OA\Response(response=200, description="Array of all groups")
+     *     @OA\Response(response=200, description="Array of all groups",
+     *         @OA\JsonContent(type="array", @OA\Items(ref="#/components/schemas/Group"))
+     *     )
      * )
      */
     $group->get('/', function (Request $request, Response $response): Response {
@@ -225,9 +228,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
      */
     // get the group for the calendar, it's planned to only have the personan calendar and the calendar groups the user belongs to
     $group->get('/calendars', function (Request $request, Response $response, array $args): Response {
-        $groups = GroupQuery::create()
-            ->orderByName()
-            ->find();
+        $groups = GroupQuery::create()->orderByName()->find();
 
         $return = [];
         foreach ($groups as $group) {
@@ -270,7 +271,9 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
      *     tags={"Groups"},
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Parameter(name="groupID", in="path", required=true, @OA\Schema(type="integer")),
-     *     @OA\Response(response=200, description="Group object"),
+     *     @OA\Response(response=200, description="Group object",
+     *         @OA\JsonContent(ref="#/components/schemas/Group")
+     *     ),
      *     @OA\Response(response=404, description="Group not found")
      * )
      */
@@ -341,7 +344,25 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
         $members = Person2group2roleP2g2rQuery::create()
             ->joinWithPerson()
             ->findByGroupId($groupID);
-        return SlimUtils::renderJSON($response, $members->toArray());
+        $rows = $members->toArray();
+        // The collection dump carries each member's raw birth year; the members
+        // route above applies the Hide Age rule per viewer (GroupService::
+        // getGroupMemberDetails), and this twin must answer the same way.
+        $viewer = AuthenticationManager::getCurrentUser();
+        $visibleBirthYears = [];
+        foreach ($members as $membership) {
+            $person = $membership->getPerson();
+            if ($person !== null) {
+                $visibleBirthYears[(int) $person->getId()] = $person->getVisibleBirthYear($viewer);
+            }
+        }
+        foreach ($rows as &$row) {
+            if (isset($row['Person']['Id'], $row['Person']['BirthYear'])) {
+                $row['Person']['BirthYear'] = $visibleBirthYears[(int) $row['Person']['Id']] ?? $row['Person']['BirthYear'];
+            }
+        }
+        unset($row);
+        return SlimUtils::renderJSON($response, $rows);
     });
 
     /**
@@ -698,7 +719,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
      */
     $group->get('/sundayschool/export/classlist', function (Request $request, Response $response): Response {
         return (new ExportJobService())->accept($request, $response, AuthenticationManager::getCurrentUser(), ExportKind::GROUPS_SS_CLASSLIST, gettext('Class List Export'), []);
-    })->add(new SundaySchoolEnabledMiddleware())->add(ManageGroupRoleAuthMiddleware::class);
+    })->add(new SundaySchoolEnabledMiddleware())->add(ManageGroupOrSundaySchoolRoleAuthMiddleware::class);
 });
 
 $app->group('/groups', function (RouteCollectorProxy $group): void {
@@ -717,7 +738,9 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
      *             @OA\Property(property="groupType", type="integer")
      *         )
      *     ),
-     *     @OA\Response(response=200, description="Newly created group object"),
+     *     @OA\Response(response=200, description="Newly created group object",
+     *         @OA\JsonContent(ref="#/components/schemas/Group")
+     *     ),
      *     @OA\Response(response=403, description="ManageGroupRole role required")
      * )
      */
@@ -733,6 +756,9 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
         // This prevents overwriting types set by helper methods like makeSundaySchool().
         if (isset($groupSettings['groupType'])) {
             $group->setType($groupSettings['groupType']);
+        }
+        if (!AuthenticationManager::getCurrentUser()->canManageGroup($group)) {
+            return SlimUtils::renderErrorJSON($response, gettext('User must have ManageGroups permission'), [], 403);
         }
         $group->save();
         return SlimUtils::renderJSON($response, $group->toArray());
@@ -752,7 +778,9 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
      *             @OA\Property(property="description", type="string")
      *         )
      *     ),
-     *     @OA\Response(response=200, description="Updated group object"),
+     *     @OA\Response(response=200, description="Updated group object",
+     *         @OA\JsonContent(ref="#/components/schemas/Group")
+     *     ),
      *     @OA\Response(response=403, description="ManageGroupRole role required"),
      *     @OA\Response(response=409, description="The group is a volunteer ministry's pool and is managed from that ministry (Volunteer v2, D19), or is a Sunday School class linked to a volunteer team and would stop being one (D23)")
      * )
@@ -765,6 +793,9 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
             return $managed;
         }
         if (isset($input['groupType']) && (int) $input['groupType'] !== (int) $group->getType()) {
+            if (!AuthenticationManager::getCurrentUser()->isManageGroupsEnabled()) {
+                return SlimUtils::renderErrorJSON($response, gettext('User must have ManageGroups permission'), [], 403);
+            }
             $linked = _renderTeacherRoleConflict($response, VolunteerClassLinkService::findClassTypeLock((int) $group->getId()));
             if ($linked !== null) {
                 return $linked;
@@ -1146,7 +1177,8 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
                 $groupRole->save();
 
                 return SlimUtils::renderJSON($response, $groupRole->toArray());
-            } elseif (isset($input['groupRoleOrder'])) {
+            }
+            if (isset($input['groupRoleOrder'])) {
                 $groupRole = ListOptionQuery::create()->filterById($group->getRoleListId())->filterByOptionId($roleID)->findOne();
                 if ($groupRole === null) {
                     throw new HttpNotFoundException($request, gettext('Group role not found'));
@@ -1289,10 +1321,9 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
             if ($input['GroupSpecificPropertyStatus']) {
                 $groupService->enableGroupSpecificProperties($groupID);
                 return SlimUtils::renderJSON($response, ['status' => 'group specific properties enabled']);
-            } else {
-                $groupService->disableGroupSpecificProperties($groupID);
-                return SlimUtils::renderJSON($response, ['status' => 'group specific properties disabled']);
             }
+            $groupService->disableGroupSpecificProperties($groupID);
+            return SlimUtils::renderJSON($response, ['status' => 'group specific properties disabled']);
         } catch (\Throwable $e) {
             $status = $e->getCode() >= 400 && $e->getCode() < 600 ? $e->getCode() : 500;
             return SlimUtils::renderErrorJSON($response, gettext('Failed to update properties. Please try again.'), [], $status, $e, $request);
@@ -1318,9 +1349,8 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
             $group->setActive(filter_var($flag, FILTER_VALIDATE_BOOLEAN));
             $group->save();
             return SlimUtils::renderSuccessJSON($response);
-        } else {
-            throw new \Exception(gettext('Invalid status value'));
         }
+        throw new \Exception(gettext('Invalid status value'));
     })->add(GroupMiddleware::class);
 
     /**
@@ -1342,8 +1372,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
             $group->setIncludeInEmailExport(filter_var($flag, FILTER_VALIDATE_BOOLEAN));
             $group->save();
             return SlimUtils::renderSuccessJSON($response);
-        } else {
-            throw new \Exception(gettext('invalid export value'));
         }
+        throw new \Exception(gettext('invalid export value'));
     })->add(GroupMiddleware::class);
-})->add(ManageGroupRoleAuthMiddleware::class);
+})->add(ManageGroupOrSundaySchoolRoleAuthMiddleware::class);

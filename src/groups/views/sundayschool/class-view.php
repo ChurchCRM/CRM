@@ -188,10 +188,12 @@ if ($bCanManageGroups) {
                 <a class="dropdown-item" id="reportClassList" href="<?= $sRootPath ?>/groups/sundayschool/reports/class-list?GroupID=<?= $iGroupId ?>" target="_blank" rel="noopener">
                     <i class="fa-solid fa-list me-2"></i><?= gettext('Class List') ?>
                 </a>
+                <?php if ($bCanManageAllGroups): ?>
                 <a class="dropdown-item" id="reportPhotoBook" href="<?= $sRootPath ?>/groups/reports/photo-book?GroupID=<?= $iGroupId ?>" target="_blank" rel="noopener">
                     <i class="fa-solid fa-book me-2"></i><?= gettext('Photo Book') ?>
                 </a>
-                <?php if ($bCanManageGroups): ?>
+                <?php endif; ?>
+                <?php if ($bCanManageAllGroups): ?>
                 <form method="POST" action="<?= $sRootPath ?>/groups/reports">
                     <input type="hidden" name="GroupID" value="<?= (int) $iGroupId ?>">
                     <button type="submit" class="dropdown-item">
@@ -615,10 +617,13 @@ if ($bCanManageGroups) {
             <?php else: ?>
             <div class="list-group list-group-flush">
                 <?php foreach ($rsAssignedRows as $aRow): ?>
-                <div class="list-group-item">
+                <div class="list-group-item<?= $aRow['active'] ? '' : ' d-print-none' ?>">
                     <div class="d-flex align-items-start">
                         <div class="me-auto">
                             <div class="fw-bold"><?= InputUtils::escapeHTML(gettext($aRow['pro_Name'])) ?></div>
+                            <?php if (!$aRow['active']): ?>
+                            <span class="badge bg-secondary-lt text-secondary"><?= gettext('Inactive') ?></span>
+                            <?php endif; ?>
                             <span class="badge bg-secondary-lt text-secondary me-1"><?= InputUtils::escapeHTML($aRow['prt_Name']) ?></span>
                             <?php if (!empty($aRow['r2p_Value'])): ?>
                             <span class="text-body-secondary"><?= InputUtils::escapeHTML($aRow['r2p_Value']) ?></span>

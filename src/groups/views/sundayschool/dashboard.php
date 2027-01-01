@@ -193,16 +193,18 @@ include SystemURLs::getDocumentRoot() . '/Include/partials/dashboard-switch.php'
                     <i class="fa-solid fa-plus me-1"></i><?= gettext('Add New Class') ?>
                 </button>
             <?php } ?>
+            <?php if ($canManageAllGroups) { ?>
             <a href="<?= $sRootPath ?>/groups/reports/photo-book" target="_blank" rel="noopener" class="btn btn-outline-primary">
                 <i class="fa-solid fa-book me-1"></i><?= gettext('Photo Book') ?>
             </a>
+            <?php } ?>
             <a href="<?= $sRootPath ?>/groups/sundayschool/reports/class-list" target="_blank" rel="noopener" class="btn btn-outline-primary">
                 <i class="fa-solid fa-list me-1"></i><?= gettext('Class List') ?>
             </a>
             <a href="<?= $sRootPath ?>/groups/sundayschool/reports" class="btn btn-outline-primary">
                 <i class="fa-solid fa-clipboard-check me-1"></i><?= gettext('Attendance Sheet') ?>
             </a>
-            <?php if ($canManageGroups) { ?>
+            <?php if ($canManageAllGroups) { ?>
             <a href="<?= $sRootPath ?>/groups/reports" class="btn btn-outline-primary">
                 <i class="fa-solid fa-address-book me-1"></i><?= gettext('Group Directory') ?>
             </a>
@@ -210,9 +212,11 @@ include SystemURLs::getDocumentRoot() . '/Include/partials/dashboard-switch.php'
             <a href="<?= $sRootPath ?>/api/groups/sundayschool/export/classlist" data-export-start class="btn btn-outline-info">
                 <i class="fa-solid fa-file-csv me-1"></i><?= gettext('Class List Export') ?>
             </a>
+            <?php if ($canManageAllGroups) { ?>
             <a href="<?= $sRootPath ?>/api/groups/sundayschool/export/email" data-export-start class="btn btn-outline-info">
                 <i class="fa-solid fa-table me-1"></i><?= gettext('Email Export') ?>
             </a>
+            <?php } ?>
         </div>
     </div>
 </div>

@@ -9,13 +9,14 @@ use ChurchCRM\model\ChurchCRM\GroupPropMasterQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\Service\GroupReportService;
 use ChurchCRM\Utils\InputUtils;
+use ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupRoleAuthMiddleware;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\PhpRenderer;
 
 // Step 1 — Show group/role selector
-$app->get('/reports', function (Request $request, Response $response) {
+$app->get('/reports', function (Request $request, Response $response): Response {
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
     $groups = GroupQuery::create()->orderByName()->find();
@@ -33,7 +34,7 @@ $app->get('/reports', function (Request $request, Response $response) {
     ];
 
     return $renderer->render($response, 'reports.php', $pageArgs);
-});
+})->add(ManageGroupRoleAuthMiddleware::class);
 
 // Step 2 — Show field selector after group/role chosen
 $app->post('/reports', function (Request $request, Response $response) {
@@ -70,7 +71,7 @@ $app->post('/reports', function (Request $request, Response $response) {
     ];
 
     return $renderer->render($response, 'reports.php', $pageArgs);
-});
+})->add(ManageGroupRoleAuthMiddleware::class);
 
 // Step 3 — Group directory PDF. Needs the group-management role of this app.
 $app->post('/reports/group-directory', function (Request $request, Response $response) {
@@ -98,7 +99,7 @@ $app->post('/reports/group-directory', function (Request $request, Response $res
         'propertyIds' => $propertyIds,
         'cartIds' => !empty($body['OnlyCart']) ? array_values(array_map(intval(...), array_filter(explode(',', Cart::getCartIdString())))) : null,
     ]);
-});
+})->add(ManageGroupRoleAuthMiddleware::class);
 
 // Photo book: the members of each named group with their photos, or every Sunday School class when none is named.
 $app->get('/reports/photo-book', function (Request $request, Response $response): Response {
@@ -110,4 +111,4 @@ $app->get('/reports/photo-book', function (Request $request, Response $response)
     return (new ExportJobService())->accept($request, $response, AuthenticationManager::getCurrentUser(), ExportKind::GROUPS_PHOTO_BOOK, gettext('Photo Book'), [
         'groupIds' => $groupIds,
     ]);
-});
+})->add(ManageGroupRoleAuthMiddleware::class);

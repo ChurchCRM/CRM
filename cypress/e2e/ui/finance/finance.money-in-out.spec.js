@@ -1,0 +1,99 @@
+/// <reference types="cypress" />
+
+import { clearTestExpenses } from "../../../support/expense-fixtures";
+import { flagAsProblem } from "../../../support/problem-payment-fixtures";
+
+// The finance chair asks what came in and what was spent, and on what. A month no other data uses
+// keeps the category and grand totals exact.
+const report = "/finance/reports/money-in-out";
+const from = "2001-05-01";
+const to = "2001-05-31";
+const run = `${Date.now()}`.slice(-8);
+const fundName = `-Money ${run}`;
+const reference = `Money report ${run}`;
+
+describe("Money In and Out", () => {
+    const keys = {};
+    let fundId;
+
+    const gift = (name, amount) =>
+        cy
+            .makePrivateAdminAPICall("POST", "/api/payments/pledges", {
+                type: "Payment", iMethod: "CASH", FYID: 5, FamilyID: null, Date: "2001-05-10",
+                FundSplit: JSON.stringify([{ FundID: String(fundId), Amount: amount, NonDeductible: 0, Comment: "" }]),
+            }, 200)
+            .then(({ body }) => {
+                keys[name] = body.groupKey;
+            });
+    const bill = (categoryId, amount) =>
+        cy.makePrivateFinanceOnlyAPICall("POST", "/api/expenses", {
+            payee: "Sample Supplier", date: "2001-05-15", amount, categoryId, fundId, reference,
+        }, 201).its("body");
+
+    before(() => {
+        cy.makePrivateAdminAPICall("POST", "/finance/api/funds", { name: fundName }, 201).then(({ body }) => {
+            fundId = body.fund.id;
+            gift("kept", 50);
+            gift("flagged", 40);
+            bill(1, "30.00");
+            bill(1, "12.50");
+            bill(2, "20.00");
+            bill(2, "99.00").then(({ id }) =>
+                cy.makePrivateFinanceOnlyAPICall("POST", `/api/expenses/${id}/actions`, { action: "cancel", version: 1, reason: "Entered twice" }, 200));
+        });
+        cy.then(() => flagAsProblem(keys.flagged));
+    });
+
+    after(() => {
+        cy.then(() => Object.values(keys).forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404])));
+        clearTestExpenses(reference);
+        cy.then(() => fundId && cy.makePrivateAdminAPICall("DELETE", `/finance/api/funds/${fundId}`, null, 200));
+    });
+
+    it("refuses the page and the export without Finance", () => {
+        cy.setupNoFinanceSession();
+        for (const path of ["", "/export"]) {
+            cy.visit(`${report}${path}`, { failOnStatusCode: false });
+            cy.location("pathname").should("include", "/v2/access-denied");
+        }
+    });
+
+    it("totals gifts and paid expenses by fund and category, and opens the expenses behind an amount", () => {
+        cy.setupFinanceOnlySession();
+        cy.visit("/finance/reports");
+        cy.contains("#financeReports a", "Money In and Out").click();
+        cy.contains("This is not a bank balance.").should("be.visible");
+        cy.contains("flagged as a problem are not counted").should("be.visible");
+
+        cy.get("#money-from").type(from);
+        cy.get("#money-to").type(to);
+        cy.contains("button", "Show Dates").click();
+        cy.then(() => {
+            cy.get(`#money-funds tr[data-fund="${fundId}"] [data-col="received"]`).should("contain.text", "50.00");
+            cy.get(`#money-funds tr[data-fund="${fundId}"] [data-col="spent"]`).should("contain.text", "62.50");
+            cy.get(`#money-funds tr[data-fund="${fundId}"] [data-col="difference"]`).should("contain.text", "-12.50");
+        });
+        cy.get('#money-categories tr[data-category="1"] [data-col="spent"]').should("contain.text", "42.50");
+        cy.get('#money-categories tr[data-category="2"] [data-col="spent"]').should("contain.text", "20.00");
+        cy.get('#money-categories tfoot [data-col="spent"]').should("contain.text", "62.50");
+
+        cy.contains("a", "Export CSV").invoke("attr", "href").then((href) => {
+            cy.request(new URL(href, Cypress.config("baseUrl")).href).then(({ headers, body }) => {
+                expect(headers["content-type"]).to.include("text/csv");
+                expect(headers["content-disposition"]).to.include(`money-in-out-${from}-${to}.csv`);
+                const rows = body.trimEnd().split(/\r?\n/);
+                expect(rows).to.include(`"\t${fundName}",50.00,62.50,-12.50`);
+                expect(rows).to.include("Total,50.00,62.50,-12.50");
+            });
+        });
+
+        cy.get('#money-categories tr[data-category="1"] a').click();
+        cy.get("#expense-list tbody tr").should("have.length", 2);
+        cy.get("#expense-total").should("contain.text", "42.50");
+
+        cy.go("back");
+        cy.get('#money-funds tfoot [data-col="spent"] a').click();
+        cy.get("#expense-list tbody tr").should("have.length", 3);
+        cy.get("#expense-total").should("contain.text", "62.50");
+    });
+});

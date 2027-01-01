@@ -153,7 +153,10 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             </button>
             <?php else : ?>
             <a href="<?= InputUtils::escapeAttribute($addPaymentUrl) ?>" class="btn btn-success">
-              <i class="fa-solid fa-circle-plus me-1"></i><?= gettext('Add Payment') ?>
+              <i class="fa-solid fa-circle-plus me-1"></i><?= gettext('Record New Payment') ?>
+            </a>
+            <a href="<?= InputUtils::escapeAttribute($sRootPath . '/finance/payment/undeposited?depositId=' . $depositId) ?>" class="btn btn-outline-primary">
+              <?= gettext('Add Existing Payments') ?>
             </a>
             <?php endif; ?>
             <button type="button" class="btn btn-outline-secondary ms-auto" id="generateDepositReport" data-deposit-id="<?= $depositId ?>">
