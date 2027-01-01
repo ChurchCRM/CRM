@@ -453,6 +453,10 @@ class DemoDataService
                     try {
                         if ($existingPerson !== null) {
                             $this->backfillDemoExternalId($existingPerson, $m['externalId'] ?? null);
+                            if (!empty($m['isGuardian']) && !$existingPerson->getIsGuardian()) {
+                                $existingPerson->setIsGuardian(true);
+                                $existingPerson->save();
+                            }
                             $this->personMap[$existingPerson->getId()] = $existingPerson;
                             if (!empty($m['externalId'])) {
                                 $this->congregationRecords[$m['externalId']] = $existingPerson;
@@ -496,6 +500,7 @@ class DemoDataService
                         if (!empty($m['hideAge'])) {
                             $person->setFlags(1); // Per Person::hideAge(): flag value 1 = hide age
                         }
+                        $person->setIsGuardian(!empty($m['isGuardian']));
                         if (!empty($m['createdAt'])) {
                             try { $person->setDateEntered(new DateTime($m['createdAt'])); } catch (Exception) {}
                         }

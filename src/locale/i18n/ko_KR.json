@@ -8931,5 +8931,17 @@
   "Spent by Category": "카테고리별 지출",
   "Sunday School Coordinator": "주일학교 코디네이터",
   "Sunday School: Manage All Classes": "주일학교: 모든 반 관리",
-  "This is not a bank balance.": "이것은 은행 잔액이 아닙니다."
+  "This is not a bank balance.": "이것은 은행 잔액이 아닙니다.",
+  "Cannot manage other groups or events.": "다른 그룹이나 행사는 관리할 수 없습니다.",
+  "Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class.": "모든 반을 생성 및 편집하고, 전체 반의 학생과 교사를 관리하며, 모든 반의 출석을 기록합니다.",
+  "Deposit IDs": "입금 ID 목록",
+  "Enter your username or email address. A reset link will go to the email address on your account. If you share that email address with someone else, enter your username instead.": "사용자 이름 또는 이메일 주소를 입력하세요. 재설정 링크가 계정에 등록된 이메일 주소로 전송됩니다. 해당 이메일 주소를 다른 사람과 공유하는 경우 대신 사용자 이름을 입력하세요.",
+  "For someone who coordinates the whole Sunday School program.": "주일학교 전체 프로그램을 조율하는 담당자를 위한 역할입니다.",
+  "Please install the latest ChurchCRM release to continue.": "계속하려면 최신 ChurchCRM 릴리스를 설치하세요.",
+  "Russia": "러시아",
+  "Shared email address? Enter your username so the reset link goes to your account.": "공유 이메일 주소인가요? 재설정 링크가 내 계정으로 연결되도록 사용자 이름을 입력하세요.",
+  "System ID": "시스템 ID",
+  "Your database is a security risk: its vendor no longer ships security fixes for that version. ChurchCRM keeps working, but ask your host to move to MariaDB %1$s+ or MySQL %2$s+.": "사용 중인 데이터베이스에 보안 위험이 있습니다. 공급업체에서 해당 버전에 대한 보안 패치를 더 이상 제공하지 않습니다. ChurchCRM은 계속 작동하지만, 호스트에게 MariaDB %1$s+ 또는 MySQL %2$s+로 전환해 달라고 요청하세요.",
+  "Your database is older than ChurchCRM can install or upgrade. Move it to MySQL %1$s or newer, or MariaDB %2$s or newer, first. ChurchCRM left the database unchanged.": "사용 중인 데이터베이스가 ChurchCRM이 설치하거나 업그레이드할 수 있는 버전보다 오래되었습니다. 먼저 MySQL %1$s 이상 또는 MariaDB %2$s 이상으로 이전하세요. ChurchCRM은 데이터베이스를 변경하지 않았습니다.",
+  "Your database version is newer than the installed software. This usually means the software was rolled back to an older version. Please install the latest ChurchCRM release to continue.": "데이터베이스 버전이 설치된 소프트웨어보다 최신입니다. 이는 보통 소프트웨어가 이전 버전으로 되돌려졌음을 의미합니다. 계속하려면 최신 ChurchCRM 릴리스를 설치하세요."
 }

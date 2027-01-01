@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { restoreLocationIQApiKey, snapshotLocationIQApiKey } from "../../support/geocoder-fixtures";
+
 /**
  * Geocoding provider chain (#9848).
  *
@@ -26,6 +28,7 @@ describe("API Private Geocoder — provider chain (#9848)", () => {
     const TOLERANCE = 0.01; // ~1 km
 
     const original = {};
+    let previousLocationIQKey;
 
     const setConfig = (name, value) => cy.makePrivateAdminAPICall("POST", CONFIG(name), { value }, 200);
     const setCountries = (defaultCountry, churchCountry) => {
@@ -63,10 +66,16 @@ describe("API Private Geocoder — provider chain (#9848)", () => {
                 original[name] = value;
             });
         });
+        snapshotLocationIQApiKey().then((value) => {
+            previousLocationIQKey = value;
+        });
     });
 
     after(() => {
         SETTINGS.forEach((name) => cy.restoreSystemConfig(name, original[name]));
+        if (previousLocationIQKey !== undefined) {
+            restoreLocationIQApiKey(previousLocationIQKey);
+        }
     });
 
     it("starts from the test seed's blank ranking, which keeps geocoding off (#14031)", () => {
@@ -173,5 +182,12 @@ describe("API Private Geocoder — provider chain (#9848)", () => {
             expect(Math.abs(body.Latitude - 51.501009)).to.be.lessThan(TOLERANCE);
             expect(Math.abs(body.Longitude - -0.141588)).to.be.lessThan(TOLERANCE);
         });
+    });
+
+    it("skips LocationIQ when sLocationIQApiKey is empty", () => {
+        cy.makePrivateAdminAPICall("POST", CONFIG("sLocationIQApiKey"), { value: "", clear: true }, 200);
+        setConfig("sGeocoderProviders", "LocationIQ");
+        setCountries("US", "");
+        geocode().then((response) => expectNotFound(response.body));
     });
 });

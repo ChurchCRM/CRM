@@ -9000,5 +9000,17 @@
   "Spent by Category": "E shpenzuar sipas kategorisë",
   "Sunday School Coordinator": "Koordinator i Shkollës së Dielës",
   "Sunday School: Manage All Classes": "Shkolla e Dielës: Menaxho të gjitha klasat",
-  "This is not a bank balance.": "Ky nuk është një bilanc bankar."
+  "This is not a bank balance.": "Ky nuk është një bilanc bankar.",
+  "Cannot manage other groups or events.": "Nuk mund të menaxhojë grupe ose ngjarje të tjera.",
+  "Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class.": "Krijon dhe përpunon çdo klasë, menaxhon nxënësit dhe mësuesit e të gjitha klasave, dhe regjistron praninë në çdo klasë.",
+  "Deposit IDs": "ID-të e depozitave",
+  "Enter your username or email address. A reset link will go to the email address on your account. If you share that email address with someone else, enter your username instead.": "Shkruani emrin e përdoruesit ose adresën e emailit. Një lidhje rivendosjeje do të dërgohet në adresën e emailit të llogarisë suaj. Nëse e ndani atë adresë emaili me dikë tjetër, shkruani në vend të saj emrin e përdoruesit.",
+  "For someone who coordinates the whole Sunday School program.": "Për dikë që koordinon të gjithë programin e Shkollës së Dielës.",
+  "Please install the latest ChurchCRM release to continue.": "Ju lutemi instaloni versionin më të fundit të ChurchCRM për të vazhduar.",
+  "Russia": "Rusia",
+  "Shared email address? Enter your username so the reset link goes to your account.": "Adresë emaili e përbashkët? Shkruani emrin e përdoruesit në mënyrë që lidhja e rivendosjes të shkojë te llogaria juaj.",
+  "System ID": "ID e sistemit",
+  "Your database is a security risk: its vendor no longer ships security fixes for that version. ChurchCRM keeps working, but ask your host to move to MariaDB %1$s+ or MySQL %2$s+.": "Baza juaj e të dhënave përbën rrezik sigurie: prodhuesi i saj nuk ofron më përditësime sigurie për atë version. ChurchCRM vazhdon të punojë, por kërkojini serverit tuaj të kalojë në MariaDB %1$s+ ose MySQL %2$s+.",
+  "Your database is older than ChurchCRM can install or upgrade. Move it to MySQL %1$s or newer, or MariaDB %2$s or newer, first. ChurchCRM left the database unchanged.": "Baza juaj e të dhënave është më e vjetër seç mund të instalojë ose përditësojë ChurchCRM. Kalojeni fillimisht në MySQL %1$s ose më të ri, ose në MariaDB %2$s ose më të ri. ChurchCRM e la bazën e të dhënave të pandryshuar.",
+  "Your database version is newer than the installed software. This usually means the software was rolled back to an older version. Please install the latest ChurchCRM release to continue.": "Versioni i bazës suaj të të dhënave është më i ri se softueri i instaluar. Kjo zakonisht do të thotë se softueri u kthye në një version më të vjetër. Ju lutemi instaloni versionin më të fundit të ChurchCRM për të vazhduar."
 }

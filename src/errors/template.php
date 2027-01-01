@@ -535,13 +535,17 @@ function renderErrorPage($rootPath, $title, $icon, $variant, $content, $issueBod
  * The wait page shown while the database is being rebuilt. The church's language
  * lives in that database, so the text may be in English.
  *
- * @param string $rootPath       install root path ('' or '/churchcrm')
- * @param int    $refreshSeconds seconds between reloads
+ * @param string    $rootPath       install root path ('' or '/churchcrm')
+ * @param int       $refreshSeconds seconds between reloads
+ * @param bool|null $installStalled null during a rebuild; for an unfinished install,
+ *                                  whether the wait is long enough to offer help
  */
-function renderGettingReadyPage($rootPath, $refreshSeconds)
+function renderGettingReadyPage($rootPath, $refreshSeconds, $installStalled = null)
 {
-    $title = gettext('ChurchCRM is getting ready');
-    $message = gettext('This takes a moment. This page will continue on its own.');
+    $title = $installStalled === null ? gettext('ChurchCRM is getting ready') : gettext('Installation in progress');
+    $message = $installStalled
+        ? gettext('Still waiting? Ask your host to check the ChurchCRM log and the database permissions.')
+        : gettext('This takes a moment. This page will continue on its own.');
 
     renderStandaloneHeader($rootPath, $title, '', $refreshSeconds);
     ?>
@@ -554,7 +558,24 @@ function renderGettingReadyPage($rootPath, $refreshSeconds)
                     <div class="spinner-border text-primary mb-3" aria-hidden="true"></div>
                     <h1 class="h2"><?= standaloneEscape($title) ?></h1>
                     <p class="text-secondary mb-0"><?= standaloneEscape($message) ?></p>
+                    <?php if ($installStalled) { ?>
+                        <p class="mt-2 mb-0">
+                            <a href="<?= standaloneEscape(standaloneLoggingDocsUrl()) ?>" target="_blank" rel="noopener noreferrer"><?= standaloneEscape(gettext('How to find the log')) ?></a>
+                        </p>
+                    <?php } ?>
                 </div>
+                <?php if ($installStalled !== null) { ?>
+                    <div class="card-footer">
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a href="" id="refresh-page" class="btn btn-primary flex-grow-1"><?= standaloneEscape(gettext('Refresh')) ?></a>
+                            <?php if ($installStalled) {
+                                $issueUrl = 'https://github.com/ChurchCRM/CRM/issues/new?title=' . rawurlencode('[Error] ' . $title)
+                                    . '&body=' . rawurlencode(buildGitHubIssueBody($title, '### ' . $title)); ?>
+                                <a href="<?= standaloneEscape($issueUrl) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary flex-grow-1"><?= standaloneEscape(gettext('Report Issue')) ?></a>
+                            <?php } ?>
+                        </div>
+                    </div>
+                <?php } ?>
             </div>
         </div>
     </main>
