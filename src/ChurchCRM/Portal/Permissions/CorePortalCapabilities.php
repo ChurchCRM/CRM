@@ -8,6 +8,7 @@ use ChurchCRM\Portal\Auth\LoginAsPerson;
 use ChurchCRM\Portal\PortalCalendarService;
 use ChurchCRM\Portal\Permissions\Rules\DirectoryViewerRule;
 use ChurchCRM\Portal\Permissions\Rules\EveryoneRule;
+use ChurchCRM\Portal\Permissions\Rules\ExpenseApproverRule;
 use ChurchCRM\Portal\Permissions\Rules\FamilyAdultRule;
 use ChurchCRM\Portal\Permissions\Rules\HeadOfHouseholdRule;
 use ChurchCRM\Portal\Permissions\Rules\TeamLeaderRule;
@@ -32,6 +33,7 @@ final class CorePortalCapabilities
     public const string GIVING_PLEDGES = 'portal.giving.pledges';
     public const string GIVING_HOUSEHOLD = 'portal.giving.household';
     public const string EXPENSES_SUBMIT = 'portal.expenses.submit';
+    public const string EXPENSES_APPROVE = 'portal.expenses.approve';
 
     public static function register(): void
     {
@@ -56,6 +58,7 @@ final class CorePortalCapabilities
             new PortalCapability(self::GIVING_PLEDGES, gettext('Record my pledges'), gettext('See their pledges and the gifts toward them, and record, change or end a pledge.'), $core, Scope::NONE, 'bPortalShowGiving', $finance),
             new PortalCapability(self::GIVING_HOUSEHOLD, gettext('Pledge for the household'), gettext('See the pledges and gifts recorded to the whole family, and pledge for it.'), $core, Scope::FAMILY, 'bPortalShowGiving', $finance),
             new PortalCapability(self::EXPENSES_SUBMIT, gettext('Ask to be paid back'), gettext('Send a receipt for something they bought for the church, and follow or cancel the request.'), $core, Scope::NONE, 'bPortalShowExpenses', $expenses),
+            new PortalCapability(self::EXPENSES_APPROVE, gettext('Approve expenses'), gettext('Approve, send back or decline the requests in the expense categories they are responsible for.'), $core, Scope::NONE, 'bPortalShowExpenses', $expenses),
         ] as $capability) {
             PortalCapabilityRegistry::register($capability);
         }
@@ -65,5 +68,6 @@ final class CorePortalCapabilities
         PortalCapabilityRegistry::registerRule(new TeamLeaderRule());
         PortalCapabilityRegistry::registerRule(new DirectoryViewerRule());
         PortalCapabilityRegistry::registerRule(new HeadOfHouseholdRule());
+        PortalCapabilityRegistry::registerRule(new ExpenseApproverRule());
     }
 }
