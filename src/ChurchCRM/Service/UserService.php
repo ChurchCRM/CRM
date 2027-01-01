@@ -153,7 +153,7 @@ class UserService
         $userNames = [];
         foreach (UserQuery::create()->orderByUserName()->find() as $user) {
             if ($user->canSignIn()
-                && ($authorization->reliesOnLegacyPermissions($user) || $authorization->exportsPeopleListsOnlyBySwitches($user))
+                && $authorization->showsLegacyPermissions($user)
             ) {
                 $userNames[(int) $user->getId()] = $user->getUserName();
             }
