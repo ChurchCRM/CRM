@@ -4,10 +4,12 @@
   My Expenses — the member's own requests to be paid back, newest first.
 
   Variables: `expenses` (id, status, statusLabel, reason, dateText, amount_formatted,
-  category, description, paidDateText, method, canChange) and `readOnly` (Login as Person).
+  category, description, paidDateText, method, canChange), `readOnly` (Login as Person) and `canApprove`
+  (the member also approves a category, so the tabs show).
 #}
 
 {% block content %}
+{% if canApprove %}{% include 'expenses/partials/tabs.html.twig' %}{% endif %}
 <section class="portal-card" id="portal-expenses">
     <div class="portal-page-heading">
         <h1 class="portal-page-title">{{ gettext('My Expenses') }}</h1>

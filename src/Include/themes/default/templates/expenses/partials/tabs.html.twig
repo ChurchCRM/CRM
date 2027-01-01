@@ -1,0 +1,5 @@
+{# My Expenses tabs, for a member who also approves a category. `activeTab`: 'mine' or 'approve'. #}
+<nav class="portal-tabs" aria-label="{{ gettext('My Expenses') }}">
+    <a class="portal-tab{% if activeTab == 'mine' %} is-active{% endif %}" href="{{ url('/portal/expenses') }}"{% if activeTab == 'mine' %} aria-current="page"{% endif %} data-cy="expenses-mine-tab">{{ gettext('My Requests') }}</a>
+    <a class="portal-tab{% if activeTab == 'approve' %} is-active{% endif %}" href="{{ url('/portal/expenses/approvals') }}"{% if activeTab == 'approve' %} aria-current="page"{% endif %} data-cy="expenses-approve-tab">{{ gettext('To Approve') }}</a>
+</nav>
