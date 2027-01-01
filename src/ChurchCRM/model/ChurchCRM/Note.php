@@ -191,18 +191,16 @@ class Note extends BaseNote
     {
         if (!empty($this->getDateLastEdited())) {
             return $this->getDateLastEdited($format);
-        } else {
-            return $this->getDateEntered($format);
         }
+        return $this->getDateEntered($format);
     }
 
     public function getDisplayEditedBy(): int
     {
         if ($this->getEditedBy() !== 0) {
             return $this->getEditedBy();
-        } else {
-            return $this->getEnteredBy();
         }
+        return $this->getEnteredBy();
     }
 
     public function isPrivate(): bool

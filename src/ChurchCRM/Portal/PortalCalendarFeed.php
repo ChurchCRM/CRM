@@ -68,7 +68,7 @@ class PortalCalendarFeed
 
         $lines[] = 'END:VCALENDAR';
 
-        $folded = array_map(static fn (string $line): string => self::fold($line), $lines);
+        $folded = array_map(self::fold(...), $lines);
 
         return implode("\r\n", $folded) . "\r\n";
     }

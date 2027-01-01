@@ -232,44 +232,43 @@ class Bootstrapper
                     }
                     self::$initialized = true;
                     return;
-                } else {
-                    try {
-                        self::$bootStrapLogger->info("Auto-upgrading database from $dbVersion to $softwareVersion");
-                        if (!UpgradeService::upgradeDatabaseVersion(true)) {
-                            $_SESSION['dbUpgradePending'] = true;
-                            $upgradePath = SystemURLs::getRootPath() . '/external/system/db-upgrade';
-                            if (parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) !== $upgradePath) {
-                                RedirectUtils::redirect('external/system/db-upgrade');
-                            }
-                            // Keep requests away from application tables until the schema is current.
-                            self::$initialized = true;
-                            return;
+                }
+                try {
+                    self::$bootStrapLogger->info("Auto-upgrading database from $dbVersion to $softwareVersion");
+                    if (!UpgradeService::upgradeDatabaseVersion(true)) {
+                        $_SESSION['dbUpgradePending'] = true;
+                        $upgradePath = SystemURLs::getRootPath() . '/external/system/db-upgrade';
+                        if (parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) !== $upgradePath) {
+                            RedirectUtils::redirect('external/system/db-upgrade');
                         }
-                        self::$bootStrapLogger->info('Database auto-upgrade completed successfully');
-                    } catch (DatabaseBelowMinimumException $e) {
-                        self::putBackRestoreThatCannotUpgrade();
-                        self::stopForUnsupportedDatabase($e->getMessage());
-
+                        // Keep requests away from application tables until the schema is current.
+                        self::$initialized = true;
                         return;
-                    } catch (\Throwable $e) {
-                        if ($e->getCode() === 409) {
-                            $_SESSION['dbUpgradePending'] = true;
-                            $upgradePath = SystemURLs::getRootPath() . '/external/system/db-upgrade';
-                            if (parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) !== $upgradePath) {
-                                RedirectUtils::redirect('external/system/db-upgrade');
-                            }
-                            self::$initialized = true;
-                            return;
-                        }
-                        // Issue 2 fix: log the full exception detail but store only a generic
-                        // message in session — the error page is unauthenticated, so we must
-                        // not expose SQL, table names, or filesystem paths.
-                        // UpgradeService already reported this failure to telemetry.
-                        self::$bootStrapLogger->error('Database auto-upgrade failed', ['exception' => $e, 'telemetry' => false]);
-                        self::putBackRestoreThatCannotUpgrade();
-                        $_SESSION['dbUpgradeError'] = gettext('An automatic database upgrade was attempted but failed. Please check the server logs or contact your system administrator.');
-                        RedirectUtils::redirect('external/system/db-upgrade');
                     }
+                    self::$bootStrapLogger->info('Database auto-upgrade completed successfully');
+                } catch (DatabaseBelowMinimumException $e) {
+                    self::putBackRestoreThatCannotUpgrade();
+                    self::stopForUnsupportedDatabase($e->getMessage());
+
+                    return;
+                } catch (\Throwable $e) {
+                    if ($e->getCode() === 409) {
+                        $_SESSION['dbUpgradePending'] = true;
+                        $upgradePath = SystemURLs::getRootPath() . '/external/system/db-upgrade';
+                        if (parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) !== $upgradePath) {
+                            RedirectUtils::redirect('external/system/db-upgrade');
+                        }
+                        self::$initialized = true;
+                        return;
+                    }
+                    // Issue 2 fix: log the full exception detail but store only a generic
+                    // message in session — the error page is unauthenticated, so we must
+                    // not expose SQL, table names, or filesystem paths.
+                    // UpgradeService already reported this failure to telemetry.
+                    self::$bootStrapLogger->error('Database auto-upgrade failed', ['exception' => $e, 'telemetry' => false]);
+                    self::putBackRestoreThatCannotUpgrade();
+                    $_SESSION['dbUpgradeError'] = gettext('An automatic database upgrade was attempted but failed. Please check the server logs or contact your system administrator.');
+                    RedirectUtils::redirect('external/system/db-upgrade');
                 }
             } else {
                 // DB version is newer than software — user must upgrade the software
