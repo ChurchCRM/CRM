@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 00:38+0000\n"
+"POT-Creation-Date: 2027-01-01 20:13+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3755,10 +3755,17 @@ msgstr ""
 msgid "Canadian Official Receipt"
 msgstr ""
 
+msgid "Canadian donation receipts"
+msgstr ""
+
 msgid "Canadian official receipts require Canada as the church country on Church Info."
 msgstr ""
 
 msgid "Canadian receipt actions by the duplicate"
+msgstr ""
+
+#, php-format
+msgid "Canadian receipt serials moved: %s"
 msgstr ""
 
 msgid "Canadian receipts are reviewed and issued this many families at a time, from 1 to 100. Lower it if issuing a page takes too long on your server."
@@ -9065,6 +9072,12 @@ msgstr ""
 msgid "Family"
 msgstr ""
 
+#, php-format
+msgid "Family #%2$d was merged into family #%3$d: %1$d receipt moved to the kept family."
+msgid_plural "Family #%2$d was merged into family #%3$d: %1$d receipts moved to the kept family."
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Family Cell Phone"
 msgstr ""
 
@@ -13445,6 +13458,9 @@ msgstr ""
 msgid "Memory Limit"
 msgstr ""
 
+msgid "Men"
+msgstr ""
+
 msgid "Menu Links"
 msgstr ""
 
@@ -17111,6 +17127,9 @@ msgid "Pledges & Payments"
 msgstr ""
 
 msgid "Pledges and payments"
+msgstr ""
+
+msgid "Pledges and payments credited to this person"
 msgstr ""
 
 msgid "Pledges cannot be changed while you are signed in as another person."
@@ -26026,6 +26045,9 @@ msgid "Witness"
 msgstr ""
 
 msgid "Witnesses or sponsors"
+msgstr ""
+
+msgid "Women"
 msgstr ""
 
 msgid "Word before the name in letters and emails, for example Dear."
