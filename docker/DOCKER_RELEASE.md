@@ -95,10 +95,49 @@ entrypoint writes the configuration.
 The production `compose.yaml` shipped with 7.9.0 and 7.8.8 does not pass
 `CHURCHCRM_DB_HOST` or `CHURCHCRM_URL`, and `docker compose pull` never updates
 `compose.yaml`. On a stack created from one of those files, the upgraded
-container opens the setup wizard instead of the site. The data and photos are
-intact. Before upgrading, replace `compose.yaml` with the production file of the
-release you are moving to, and add the settings it requires to `.env`:
-`CHURCHCRM_URL` from 7.9.1, and `CHURCHCRM_VERSION` once the file pins it.
+container opens the setup wizard instead of the site. Those files also keep the
+church logo, letterhead, tax signature images and community plugins only inside
+the web container, so replacing the container loses them. The database and
+photos are on volumes and stay intact. To upgrade such a stack:
+
+1. Copy those files out of the running container:
+
+   ```bash
+   docker compose exec -T web tar -C /var/www/html -cf - --ignore-failed-read \
+     Images/church-logo.png Images/church-letterhead.png \
+     Images/TaxSignatures plugins/community > churchcrm-files.tar
+   ```
+
+2. Replace `compose.yaml` with the production file of the release you are moving
+   to, and add the settings it requires to `.env`: `CHURCHCRM_URL` from 7.9.1,
+   and `CHURCHCRM_VERSION` once the file pins it. The 7.9.1 to 7.9.3 files run
+   `churchcrm/crm:latest-php8-apache`: change `latest` to the release, for
+   example `7.9.3-php8-apache`, or the pull takes the newest release instead.
+   In the 7.9.3 file the scheduler uses the same `image:` line as `web`.
+3. Upgrade with `docker compose pull && docker compose up -d`.
+4. Put the files back and restart `web`, which moves the logo and letterhead
+   onto the `churchcrm-data` volume:
+
+   ```bash
+   docker compose exec -T web tar -C /var/www/html -xf - < churchcrm-files.tar
+   docker compose restart web
+   ```
+
+A custom Member Portal theme in `Include/themes/` is lost the same way. In
+step 1, also save each one, here `mytheme`:
+
+```bash
+docker compose exec -T web tar -C /var/www/html/Include/themes -cf - mytheme > theme.tar
+```
+
+In step 4, before the restart, put it where 7.9.1 and later keep custom themes:
+
+```bash
+docker compose exec -T web sh -c 'mkdir -p /var/lib/churchcrm/themes && tar -C /var/lib/churchcrm/themes -xf -' < theme.tar
+```
+
+A receipt archive inside the container needs the same care; see
+[Compose files from before the backup scripts](https://docs.churchcrm.io/installation/docker#compose-files-from-before-the-backup-scripts).
 
 One caveat remains: `read_only: true` silently breaks the setup wizard. The
 route returns HTTP 200 without checking whether `file_put_contents` succeeded,
