@@ -19,7 +19,7 @@ use Slim\Views\PhpRenderer;
 // /groups/* routes in src/groups/index.php via MvcAppFactory::create().
 // It enforces isManageGroupsEnabled() and returns HTTP 403 before any
 // closure runs when the user lacks the permission.
-$app->get('/cart/add', function (Request $request, Response $response) {
+$app->get('/cart/add', function (Request $request, Response $response): Response {
     // Collect cart people.
     $aPeopleInCart = [];
     $cartCount     = 0;

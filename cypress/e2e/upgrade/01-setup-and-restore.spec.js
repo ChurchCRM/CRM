@@ -151,7 +151,7 @@ describe('Upgrade via Restore', () => {
             cy.wait('@setupPost').its('response.body').should((body) => {
                 expect(body.correct).to.eq(false);
                 expect(body.reason).to.eq('database_below_minimum');
-                expect(body.message).to.match(/MySQL 5\.|MariaDB 10\.5/);
+                expect(body.message).to.include('Your database is older than ChurchCRM can install or upgrade. Move it to MySQL 8.0 or newer, or MariaDB 10.6 or newer, first.');
                 expect(body.message).to.include('MySQL 8.0');
                 expect(body.message).to.include('MariaDB 10.6');
                 expect(body.message).to.include('unchanged');
@@ -502,9 +502,16 @@ describe('Upgrade via Restore', () => {
             cy.expectStaffSignedIn({ timeout: 30000 });
         });
 
-        it('should report current software version and healthy API after upgrade', () => {
-            // VersionMiddleware stamps every /api response with the installed version.
-            // A non-empty X-CRM-Version header confirms the app is upgraded and serving.
+        it('should report the installed version to a signed-in admin', () => {
+            // The admin debug page prints the installed version; signed-out visitors never see it.
+            cy.request({ url: '/admin/system/debug' }).then((response) => {
+                expect(response.status).to.equal(200);
+                expect(response.body).to.match(/<td>\d+\.\d+\.\d+/);
+            });
+        });
+
+        it('should serve the API after upgrade', () => {
+            // A 200 JSON response from the API confirms the app is upgraded and serving.
             cy.request({
                 method: 'GET',
                 url: '/api/persons/latest',
@@ -512,10 +519,6 @@ describe('Upgrade via Restore', () => {
             }).then((response) => {
                 expect(response.status).to.equal(200);
                 expect(response.body).to.be.an('object');
-                const version = response.headers['x-crm-version'];
-                expect(version, 'X-CRM-Version header must be present').to.exist;
-                expect(String(version), 'X-CRM-Version must be non-empty').to.not.equal('');
-                cy.log(`Upgraded system reporting version: ${version}`);
             });
         });
 

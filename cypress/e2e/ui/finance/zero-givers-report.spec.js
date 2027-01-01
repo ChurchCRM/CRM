@@ -98,12 +98,28 @@ describe("Zero Givers report", () => {
         cy.get("#zeroGiversMessage").should("not.exist");
         cy.get("#letterheadaddress").should("be.checked");
 
-        const today = new Date().toISOString().slice(0, 10);
-        cy.get("#DateStart").invoke("val").then((start) => {
-            cy.get("#DateEnd").invoke("val").then((end) => {
-                expect(start).to.match(/^\d{4}-\d{2}-01$/);
-                expect(start <= today && today <= end, `${start} <= ${today} <= ${end}`).to.eq(true);
-            });
+        // The form opens on the fiscal year containing the church's today, not the
+        // browser's: near midnight the two can be a day apart, and a browser-clock
+        // today can fall outside the fiscal year the app picked.
+        cy.getSystemConfig("sTimeZone").then((zone) => {
+            const parts = new Intl.DateTimeFormat("en-US", {
+                timeZone: zone || undefined,
+                year: "numeric",
+                month: "2-digit",
+                day: "2-digit",
+            }).formatToParts(new Date());
+            const byType = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+            const today = `${byType.year}-${byType.month}-${byType.day}`;
+            cy.get("#DateStart")
+                .invoke("val")
+                .then((start) => {
+                    cy.get("#DateEnd")
+                        .invoke("val")
+                        .then((end) => {
+                            expect(start).to.match(/^\d{4}-\d{2}-01$/);
+                            expect(start <= today && today <= end, `${start} <= ${today} <= ${end}`).to.eq(true);
+                        });
+                });
         });
     });
 
