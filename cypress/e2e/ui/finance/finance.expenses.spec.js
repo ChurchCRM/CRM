@@ -95,4 +95,40 @@ describe("Recording and finding expenses", () => {
             payee, date: "2026-06-15", amount: "1.00", categoryId, fundId: 1, reference,
         }, 400)).its("body.errors").should("have.property", "categoryId");
     });
+
+    it("keeps stored values untranslated while translating headers in non-English CSV exports", () => {
+        const ref = `Expense Locale ${Date.now()}`;
+        const storedPayee = "Events";
+        let originalLanguage;
+
+        cy.getSystemConfig("sLanguage").then((value) => {
+            originalLanguage = value;
+        });
+        cy.setupFinanceOnlySession();
+        cy.then(() => cy.makePrivateFinanceOnlyAPICall("POST", "/api/expenses", {
+            payee: storedPayee,
+            date: "2026-06-15",
+            amount: "10.00",
+            categoryId: 1,
+            fundId: 1,
+            reference: ref,
+        }, 201));
+        cy.setSystemConfig("sLanguage", "fr_FR");
+
+        cy.request(`${base}/export?q=${encodeURIComponent(ref)}`).then(({ headers, body }) => {
+            expect(headers["content-type"]).to.include("text/csv");
+            const rows = body.trim().split(/\r?\n/);
+            expect(rows).to.have.length(2);
+            expect(rows[0]).to.include("Catégorie");
+            expect(rows[0]).to.include("Fonds");
+            expect(rows[0]).to.include("Montant");
+            expect(rows[1]).to.include(storedPayee);
+            expect(rows[1]).to.not.include("Evénements");
+        }).then(() => {
+            if (originalLanguage !== undefined) {
+                cy.restoreSystemConfig("sLanguage", originalLanguage);
+            }
+            clearTestExpenses(ref);
+        });
+    });
 });
