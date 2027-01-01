@@ -32,7 +32,7 @@ $plugin = new VonagePlugin('');
 // US local number resolves using the church's country (NANP) and gets +1.
 Assert::same('+13851415437', $plugin->formatPhoneNumberE164('3851415437', 'US'));
 Assert::same('+13851415437', $plugin->formatPhoneNumberE164('(385) 141-5437', 'US'));
-Assert::same('+15512345678', $plugin->formatPhoneNumberE164('5551234567', 'CA'));
+Assert::same('+15551234567', $plugin->formatPhoneNumberE164('5551234567', 'CA'));
 
 // A number stored with + keeps its country code.
 Assert::same('+4791234567', $plugin->formatPhoneNumberE164('+47 912 34 567', 'US'));
@@ -67,4 +67,4 @@ $testable->sendNotification('+15551234567', 'ChurchCRM', $cyrillicMessage);
 Assert::same('+15551234567', $testable->lastTo);
 Assert::same(160, mb_strlen($testable->lastMessage, 'UTF-8'));
 Assert::true(str_ends_with($testable->lastMessage, '...'));
-Assert::same(str_repeat('Б', 157 - mb_strlen('ChurchCRM: ', 'UTF-8')) . '...', $testable->lastMessage);
+Assert::same('ChurchCRM: ' . str_repeat('Б', 157 - mb_strlen('ChurchCRM: ', 'UTF-8')) . '...', $testable->lastMessage);
