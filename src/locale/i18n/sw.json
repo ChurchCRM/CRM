@@ -9000,5 +9000,17 @@
   "Spent by Category": "Imetumika kwa Kategoria",
   "Sunday School Coordinator": "Mratibu wa Shule ya Jumapili",
   "Sunday School: Manage All Classes": "Shule ya Jumapili: Simamia Madarasa Yote",
-  "This is not a bank balance.": "Hii si salio la benki."
+  "This is not a bank balance.": "Hii si salio la benki.",
+  "Cannot manage other groups or events.": "Hawezi kusimamia vikundi au matukio mengine.",
+  "Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class.": "Huunda na kuhariri kila darasa, husimamia wanafunzi na walimu wa madarasa yote, na huchukua mahudhurio katika darasa lolote.",
+  "Deposit IDs": "Vitambulisho vya Amana",
+  "Enter your username or email address. A reset link will go to the email address on your account. If you share that email address with someone else, enter your username instead.": "Ingiza jina lako la mtumiaji au anwani ya barua pepe. Kiungo cha kuweka upya nenosiri kitatumwa kwenye anwani ya barua pepe ya akaunti yako. Ikiwa unatumia anwani hiyo ya barua pepe pamoja na mtu mwingine, ingiza jina lako la mtumiaji badala yake.",
+  "For someone who coordinates the whole Sunday School program.": "Kwa mtu anayeratibu mpango mzima wa Shule ya Jumapili.",
+  "Please install the latest ChurchCRM release to continue.": "Tafadhali sakinisha toleo jipya zaidi la ChurchCRM ili kuendelea.",
+  "Russia": "Urusi",
+  "Shared email address? Enter your username so the reset link goes to your account.": "Anwani ya barua pepe ya pamoja? Ingiza jina lako la mtumiaji ili kiungo cha kuweka upya kiende kwenye akaunti yako.",
+  "System ID": "Kitambulisho cha Mfumo",
+  "Your database is a security risk: its vendor no longer ships security fixes for that version. ChurchCRM keeps working, but ask your host to move to MariaDB %1$s+ or MySQL %2$s+.": "Hifadhidata yako ni hatari ya kiusalama: mtengenezaji wake hatoi tena viraka vya usalama kwa toleo hilo. ChurchCRM inaendelea kufanya kazi, lakini mwombe mwenyeji wako ahamie MariaDB %1$s+ au MySQL %2$s+.",
+  "Your database is older than ChurchCRM can install or upgrade. Move it to MySQL %1$s or newer, or MariaDB %2$s or newer, first. ChurchCRM left the database unchanged.": "Hifadhidata yako ni ya zamani kuliko toleo ambalo ChurchCRM inaweza kusakinisha au kuboresha. Ihamishe kwanza kwenda MySQL %1$s au mpya zaidi, au MariaDB %2$s au mpya zaidi. ChurchCRM iliacha hifadhidata bila mabadiliko.",
+  "Your database version is newer than the installed software. This usually means the software was rolled back to an older version. Please install the latest ChurchCRM release to continue.": "Toleo la hifadhidata yako ni jipya zaidi kuliko programu iliyosakinishwa. Hii kwa kawaida inamaanisha programu ilirudishwa kwenye toleo la zamani. Tafadhali sakinisha toleo jipya zaidi la ChurchCRM ili kuendelea."
 }

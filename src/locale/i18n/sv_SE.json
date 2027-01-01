@@ -9000,5 +9000,17 @@
   "Spent by Category": "Spenderat per kategori",
   "Sunday School Coordinator": "Söndagsskolesamordnare",
   "Sunday School: Manage All Classes": "Söndagsskola: Hantera alla klasser",
-  "This is not a bank balance.": "Detta är inte ett banksaldo."
+  "This is not a bank balance.": "Detta är inte ett banksaldo.",
+  "Cannot manage other groups or events.": "Kan inte hantera andra grupper eller händelser.",
+  "Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class.": "Skapar och redigerar varje klass, hanterar eleverna och lärarna i alla klasser samt registrerar närvaro i valfri klass.",
+  "Deposit IDs": "Insättnings-ID:n",
+  "Enter your username or email address. A reset link will go to the email address on your account. If you share that email address with someone else, enter your username instead.": "Ange ditt användarnamn eller din e-postadress. En återställningslänk skickas till e-postadressen på ditt konto. Om du delar den e-postadressen med någon annan, ange ditt användarnamn i stället.",
+  "For someone who coordinates the whole Sunday School program.": "För någon som samordnar hela söndagsskoleprogrammet.",
+  "Please install the latest ChurchCRM release to continue.": "Installera den senaste versionen av ChurchCRM för att fortsätta.",
+  "Russia": "Ryssland",
+  "Shared email address? Enter your username so the reset link goes to your account.": "Delad e-postadress? Ange ditt användarnamn så att återställningslänken går till ditt konto.",
+  "System ID": "System-ID",
+  "Your database is a security risk: its vendor no longer ships security fixes for that version. ChurchCRM keeps working, but ask your host to move to MariaDB %1$s+ or MySQL %2$s+.": "Din databas utgör en säkerhetsrisk: leverantören ger inte längre ut säkerhetsuppdateringar för den versionen. ChurchCRM fortsätter att fungera, men be din värd att byta till MariaDB %1$s+ eller MySQL %2$s+.",
+  "Your database is older than ChurchCRM can install or upgrade. Move it to MySQL %1$s or newer, or MariaDB %2$s or newer, first. ChurchCRM left the database unchanged.": "Din databas är äldre än vad ChurchCRM kan installera eller uppgradera. Uppgradera den först till MySQL %1$s eller nyare, eller MariaDB %2$s eller nyare. ChurchCRM lämnade databasen oförändrad.",
+  "Your database version is newer than the installed software. This usually means the software was rolled back to an older version. Please install the latest ChurchCRM release to continue.": "Din databasversion är nyare än den installerade programvaran. Det betyder vanligtvis att programvaran har återställts till en äldre version. Installera den senaste versionen av ChurchCRM för att fortsätta."
 }

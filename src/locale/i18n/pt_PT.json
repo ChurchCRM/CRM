@@ -9000,5 +9000,17 @@
   "Spent by Category": "Gasto por categoria",
   "Sunday School Coordinator": "Coordenador da Escola Bíblica Dominical",
   "Sunday School: Manage All Classes": "Escola Bíblica Dominical: Gerir todas as aulas",
-  "This is not a bank balance.": "Isto não é um saldo bancário."
+  "This is not a bank balance.": "Isto não é um saldo bancário.",
+  "Cannot manage other groups or events.": "Não pode gerir outros grupos ou eventos.",
+  "Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class.": "Cria e edita todas as turmas, gere os alunos e professores de todas as turmas e regista a assiduidade em qualquer turma.",
+  "Deposit IDs": "IDs de depósito",
+  "Enter your username or email address. A reset link will go to the email address on your account. If you share that email address with someone else, enter your username instead.": "Introduza o seu nome de utilizador ou endereço de correio eletrónico. Será enviada uma ligação de redefinição para o endereço de correio eletrónico da sua conta. Se partilha esse endereço de correio eletrónico com outra pessoa, introduza antes o seu nome de utilizador.",
+  "For someone who coordinates the whole Sunday School program.": "Para alguém que coordena todo o programa da escola dominical.",
+  "Please install the latest ChurchCRM release to continue.": "Instale a versão mais recente do ChurchCRM para continuar.",
+  "Russia": "Rússia",
+  "Shared email address? Enter your username so the reset link goes to your account.": "Endereço de correio eletrónico partilhado? Introduza o seu nome de utilizador para que a ligação de redefinição seja associada à sua conta.",
+  "System ID": "ID do sistema",
+  "Your database is a security risk: its vendor no longer ships security fixes for that version. ChurchCRM keeps working, but ask your host to move to MariaDB %1$s+ or MySQL %2$s+.": "A sua base de dados representa um risco de segurança: o fornecedor já não disponibiliza correções de segurança para essa versão. O ChurchCRM continua a funcionar, mas peça ao seu fornecedor de alojamento para migrar para MariaDB %1$s+ ou MySQL %2$s+.",
+  "Your database is older than ChurchCRM can install or upgrade. Move it to MySQL %1$s or newer, or MariaDB %2$s or newer, first. ChurchCRM left the database unchanged.": "A sua base de dados é mais antiga do que o ChurchCRM consegue instalar ou atualizar. Migre-a primeiro para MySQL %1$s ou mais recente, ou MariaDB %2$s ou mais recente. O ChurchCRM manteve a base de dados inalterada.",
+  "Your database version is newer than the installed software. This usually means the software was rolled back to an older version. Please install the latest ChurchCRM release to continue.": "A versão da sua base de dados é mais recente do que o software instalado. Isto significa geralmente que o software foi revertido para uma versão anterior. Instale a versão mais recente do ChurchCRM para continuar."
 }
