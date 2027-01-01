@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\dto\ChurchMetaData;
+use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\CalendarTheme;
 use ChurchCRM\Utils\InputUtils;
