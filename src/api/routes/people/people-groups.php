@@ -342,7 +342,25 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
         $members = Person2group2roleP2g2rQuery::create()
             ->joinWithPerson()
             ->findByGroupId($groupID);
-        return SlimUtils::renderJSON($response, $members->toArray());
+        $rows = $members->toArray();
+        // The collection dump carries each member's raw birth year; the members
+        // route above applies the Hide Age rule per viewer (GroupService::
+        // getGroupMemberDetails), and this twin must answer the same way.
+        $viewer = AuthenticationManager::getCurrentUser();
+        $visibleBirthYears = [];
+        foreach ($members as $membership) {
+            $person = $membership->getPerson();
+            if ($person !== null) {
+                $visibleBirthYears[(int) $person->getId()] = $person->getVisibleBirthYear($viewer);
+            }
+        }
+        foreach ($rows as &$row) {
+            if (isset($row['Person']['Id'], $row['Person']['BirthYear'])) {
+                $row['Person']['BirthYear'] = $visibleBirthYears[(int) $row['Person']['Id']] ?? $row['Person']['BirthYear'];
+            }
+        }
+        unset($row);
+        return SlimUtils::renderJSON($response, $rows);
     });
 
     /**
@@ -1323,7 +1341,8 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
                 $groupRole->save();
 
                 return SlimUtils::renderJSON($response, $groupRole->toArray());
-            } elseif (isset($input['groupRoleOrder'])) {
+            }
+            if (isset($input['groupRoleOrder'])) {
                 $groupRole = ListOptionQuery::create()->filterById($group->getRoleListId())->filterByOptionId($roleID)->findOne();
                 if ($groupRole === null) {
                     throw new HttpNotFoundException($request, gettext('Group role not found'));
@@ -1466,10 +1485,9 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
             if ($input['GroupSpecificPropertyStatus']) {
                 $groupService->enableGroupSpecificProperties($groupID);
                 return SlimUtils::renderJSON($response, ['status' => 'group specific properties enabled']);
-            } else {
-                $groupService->disableGroupSpecificProperties($groupID);
-                return SlimUtils::renderJSON($response, ['status' => 'group specific properties disabled']);
             }
+            $groupService->disableGroupSpecificProperties($groupID);
+            return SlimUtils::renderJSON($response, ['status' => 'group specific properties disabled']);
         } catch (\Throwable $e) {
             $status = $e->getCode() >= 400 && $e->getCode() < 600 ? $e->getCode() : 500;
             return SlimUtils::renderErrorJSON($response, gettext('Failed to update properties. Please try again.'), [], $status, $e, $request);
@@ -1495,9 +1513,8 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
             $group->setActive(filter_var($flag, FILTER_VALIDATE_BOOLEAN));
             $group->save();
             return SlimUtils::renderSuccessJSON($response);
-        } else {
-            throw new \Exception(gettext('Invalid status value'));
         }
+        throw new \Exception(gettext('Invalid status value'));
     })->add(GroupMiddleware::class);
 
     /**
@@ -1519,8 +1536,7 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
             $group->setIncludeInEmailExport(filter_var($flag, FILTER_VALIDATE_BOOLEAN));
             $group->save();
             return SlimUtils::renderSuccessJSON($response);
-        } else {
-            throw new \Exception(gettext('invalid export value'));
         }
+        throw new \Exception(gettext('invalid export value'));
     })->add(GroupMiddleware::class);
 })->add(ManageGroupOrSundaySchoolRoleAuthMiddleware::class);

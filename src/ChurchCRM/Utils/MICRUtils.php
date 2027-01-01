@@ -20,22 +20,22 @@ class MICRUtils
         $firstChar = mb_substr($micr, 0, 1);
         if ($firstChar === 'o') {
             return $this->CHECKNO_FIRST;
-        } elseif ($firstChar === 't') {
+        }
+        if ($firstChar === 't') {
             $firstSmallO = strpos($micr, 'o');
             $secondSmallO = strrpos($micr, 'o');
             if ($firstSmallO === false) {
                 return $this->NOT_RECOGNIZED;
-            } elseif ($firstSmallO === $secondSmallO) {
+            }
+            if ($firstSmallO === $secondSmallO) {
                 // Only one 'o'
                 $len = strlen($micr);
                 if ($len - $firstSmallO > 12) {
                     return $this->NOT_RECOGNIZED;
-                } else {
-                    return $this->ROUTE_FIRST1;
                 }
-            } else {
-                return $this->ROUTE_FIRST2;
+                return $this->ROUTE_FIRST1;
             }
+            return $this->ROUTE_FIRST2;
         }
 
         throw new \InvalidArgumentException('Unknown format provided');
@@ -93,11 +93,13 @@ class MICRUtils
             $firstSmallT = strpos($micr, 't');
 
             return mb_substr($micr, $firstSmallT, strlen($micr) - $firstSmallT);
-        } elseif ($formatID === $this->ROUTE_FIRST1) {
+        }
+        if ($formatID === $this->ROUTE_FIRST1) {
             $firstSmallO = strpos($micr, 'o');
 
             return mb_substr($micr, 0, $firstSmallO);
-        } elseif ($formatID === $this->ROUTE_FIRST2) {
+        }
+        if ($formatID === $this->ROUTE_FIRST2) {
             // t000000000t0000o0000000000000o ROUTE_FIRST2
             // check number is in the middle, strip it out for family matching
             $routeNo = mb_substr($micr, 0, 10);
@@ -105,9 +107,8 @@ class MICRUtils
             $accountNo = mb_substr($micr, $firstSmallO, strlen($micr) - $firstSmallO);
 
             return $routeNo . $accountNo;
-        } else {
-            return '';
         }
+        return '';
     }
 
     public function findCheckNo(string $micr): string
@@ -118,17 +119,18 @@ class MICRUtils
             $secondSmallO = strpos($micrWithoutFirstO, 'o');
 
             return mb_substr($micrWithoutFirstO, 0, $secondSmallO);
-        } elseif ($formatID === $this->ROUTE_FIRST1) {
+        }
+        if ($formatID === $this->ROUTE_FIRST1) {
             $firstSmallO = strpos($micr, 'o');
 
             return mb_substr($micr, $firstSmallO + 1, strlen($micr) - $firstSmallO - 1);
-        } elseif ($formatID === $this->ROUTE_FIRST2) {
+        }
+        if ($formatID === $this->ROUTE_FIRST2) {
             $secondSmallt = strrpos($micr, 't');
             $firstSmallO = strpos($micr, 'o');
 
             return mb_substr($micr, $secondSmallt + 1, $firstSmallO - $secondSmallt - 1);
-        } else {
-            return '';
         }
+        return '';
     }
 }

@@ -406,7 +406,7 @@ try {
             ob_start();
             $response = $pages->handle((new ServerRequestFactory())->createServerRequest('GET', $path));
             return $response->getStatusCode() . ' ' . $response->getHeaderLine('Location') . "
-" . (string) $response->getBody() . (string) ob_get_clean();
+" . $response->getBody() . ob_get_clean();
         } finally {
             if (ob_get_level() > 0) {
                 ob_end_clean();
