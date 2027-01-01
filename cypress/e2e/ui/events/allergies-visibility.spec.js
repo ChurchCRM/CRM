@@ -23,8 +23,8 @@ describe("Allergies visibility on check-in, kiosk, and class rosters", () => {
         const suffix = Date.now();
         cy.makePrivateAdminAPICall(
             "POST",
-            "/api/groups",
-            { groupName: `Allergy Roster ${suffix}`, groupType: 4 },
+            "/api/groups/",
+            { groupName: `Allergy Roster ${suffix}`, isSundaySchool: true },
             200,
         ).then((groupRes) => {
             groupId = groupRes.body.Id;
