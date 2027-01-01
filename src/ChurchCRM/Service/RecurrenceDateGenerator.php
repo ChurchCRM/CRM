@@ -2,6 +2,8 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\Bootstrapper;
+use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Utils\DateTimeUtils;
 
 /**
@@ -24,6 +26,66 @@ class RecurrenceDateGenerator
     public const RECUR_MONTHLY_WEEKDAY = 'monthly-weekday';
 
     public const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+    public static function formatDayOfMonth(int $day, ?string $shortLocale = null): string
+    {
+        if ($shortLocale === null) {
+            $shortLocale = Bootstrapper::getCurrentLocale()->getShortLocale();
+        }
+
+        if ($shortLocale === 'en') {
+            return date('jS', mktime(0, 0, 0, 1, $day, 2000));
+        }
+
+        return (string) $day;
+    }
+
+    public static function formatRecurrenceSummary(
+        ?string $recurType,
+        ?string $dow,
+        int|string|null $dom,
+        mixed $doy,
+        ?string $shortLocale = null,
+        ?string $dateFormatNoYear = null
+    ): string {
+        switch ($recurType) {
+            case self::RECUR_WEEKLY:
+                $dayName = trim((string) $dow);
+
+                return $dayName !== '' ? sprintf(gettext('Weekly on %s'), gettext($dayName . 's')) : gettext('None');
+
+            case self::RECUR_MONTHLY:
+                $dayNum = (int) $dom;
+
+                return $dayNum >= 1 && $dayNum <= 31
+                    ? sprintf(gettext('Monthly on %s'), self::formatDayOfMonth($dayNum, $shortLocale))
+                    : gettext('None');
+
+            case self::RECUR_YEARLY:
+                $format = trim((string) ($dateFormatNoYear ?? SystemConfig::getValue('sDateFormatNoYear')));
+                if ($format === '') {
+                    $format = 'm-d';
+                }
+
+                $formatted = '';
+                if ($doy instanceof \DateTimeInterface) {
+                    $formatted = $doy->format($format);
+                } else {
+                    $raw = trim((string) $doy);
+                    if ($raw !== '') {
+                        $monthDay = strlen($raw) >= 10 ? substr($raw, 5, 5) : $raw;
+                        $dt = \DateTimeImmutable::createFromFormat('!Y-m-d', '2000-' . $monthDay)
+                            ?: \DateTimeImmutable::createFromFormat('!Y-m-d', $raw);
+                        $formatted = $dt ? $dt->format($format) : $monthDay;
+                    }
+                }
+
+                return $formatted !== '' ? sprintf(gettext('Yearly on %s'), $formatted) : gettext('None');
+
+            default:
+                return gettext('None');
+        }
+    }
 
     /**
      * Recurrence types this generator understands.

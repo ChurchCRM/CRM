@@ -8,6 +8,7 @@ use ChurchCRM\model\ChurchCRM\EventType;
 use ChurchCRM\model\ChurchCRM\EventTypeQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\Service\FlashService;
+use ChurchCRM\Service\RecurrenceDateGenerator;
 use ChurchCRM\Slim\Middleware\Request\Auth\AddEventsRoleAuthMiddleware;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\view\PageHeader;
@@ -31,21 +32,12 @@ $app->get('/types', function (Request $request, Response $response) {
             $displayTime = '';
         }
 
-        $recurType = $et->getDefRecurType();
-        switch ($recurType) {
-            case 'weekly':
-                $recurText = gettext('Weekly on') . ' ' . gettext($et->getDefRecurDOW() . 's');
-                break;
-            case 'monthly':
-                $recurText = gettext('Monthly on') . ' ' . date('jS', mktime(0, 0, 0, 1, (int) $et->getDefRecurDOM(), 2000));
-                break;
-            case 'yearly':
-                $doy = $et->getDefRecurDOY('Y-m-d');
-                $recurText = gettext('Yearly on') . ' ' . mb_substr((string) $doy, 5);
-                break;
-            default:
-                $recurText = gettext('None');
-        }
+        $recurText = RecurrenceDateGenerator::formatRecurrenceSummary(
+            $et->getDefRecurType(),
+            $et->getDefRecurDOW(),
+            $et->getDefRecurDOM(),
+            $et->getDefRecurDOY('Y-m-d')
+        );
 
         // Count names
         $countNames = EventCountNameQuery::create()
@@ -189,21 +181,12 @@ $app->get('/types/{id}', function (Request $request, Response $response, array $
         $startTimeDisplay = '9:00 AM';
     }
 
-    $recurType = $eventType->getDefRecurType();
-    switch ($recurType) {
-        case 'weekly':
-            $recurText = gettext('Weekly on') . ' ' . gettext($eventType->getDefRecurDOW() . 's');
-            break;
-        case 'monthly':
-            $recurText = gettext('Monthly on') . ' ' . date('jS', mktime(0, 0, 0, 1, (int) $eventType->getDefRecurDOM(), 2000));
-            break;
-        case 'yearly':
-            $doy = $eventType->getDefRecurDOY('Y-m-d');
-            $recurText = gettext('Yearly on') . ' ' . mb_substr((string) $doy, 5);
-            break;
-        default:
-            $recurText = gettext('None');
-    }
+    $recurText = RecurrenceDateGenerator::formatRecurrenceSummary(
+        $eventType->getDefRecurType(),
+        $eventType->getDefRecurDOW(),
+        $eventType->getDefRecurDOM(),
+        $eventType->getDefRecurDOY('Y-m-d')
+    );
 
     $counts = EventCountNameQuery::create()->filterByTypeId($tyid)->orderById()->find();
     $countsArray = [];

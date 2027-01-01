@@ -160,7 +160,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                                 <?= ($defRecurType !== 'monthly') ? 'disabled' : '' ?>>
                                 <?php for ($d = 1; $d <= 31; $d++): ?>
                                     <option value="<?= $d ?>" <?= ($defRecurDOM === $d) ? 'selected' : '' ?>>
-                                        <?= date('jS', mktime(0, 0, 0, 1, $d, 2000)) ?>
+                                        <?= \ChurchCRM\Service\RecurrenceDateGenerator::formatDayOfMonth($d) ?>
                                     </option>
                                 <?php endfor; ?>
                             </select>
