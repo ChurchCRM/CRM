@@ -180,7 +180,7 @@ class SlimUtils
      * Registers custom error, not found, and not allowed handlers on the Slim container
      * @deprecated Slim 3 only. Use Slim 4 error middleware instead.
      */
-    public static function registerCustomErrorHandlers($container)
+    public static function registerCustomErrorHandlers($container): void
     {
         // Error handler: returns JSON with sanitized error details (Slim3 compatibility)
         $container->set('errorHandler', fn ($container): \Closure => function ($request, $response, $exception) use ($container) {
@@ -257,7 +257,7 @@ class SlimUtils
     /**
      * Registers a default Slim4 error handler that returns JSON error details
      */
-    public static function registerDefaultJsonErrorHandler($errorMiddleware)
+    public static function registerDefaultJsonErrorHandler($errorMiddleware): void
     {
         $logger = LoggerUtils::getAppLogger();
         $errorMiddleware->setDefaultErrorHandler(function (

@@ -586,7 +586,6 @@ function setPersonRoleAPI(Request $request, Response $response, array $args): Re
     $person->setFmrId($role->getOptionId());
     if ($person->save()) {
         return SlimUtils::renderJSON($response, ['success' => true, 'msg' => gettext('The role is successfully assigned.')]);
-    } else {
-        return SlimUtils::renderErrorJSON($response, gettext('The role could not be assigned.'), [], 500);
     }
+    return SlimUtils::renderErrorJSON($response, gettext('The role could not be assigned.'), [], 500);
 }

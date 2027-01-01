@@ -7,6 +7,8 @@ namespace ChurchCRM\Authorization;
 /**
  * What a grant is held on (member sign-in design §8.1): a scope type and an
  * id. A capability with scope type `none` is held on `Scope::none()`.
+ *
+ * @phpstan-consistent-constructor
  */
 class Scope
 {
