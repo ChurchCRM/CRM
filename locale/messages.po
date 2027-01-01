@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 00:38+0000\n"
+"POT-Creation-Date: 2027-01-01 22:13+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1964,6 +1964,9 @@ msgstr ""
 msgid "Administrator"
 msgstr ""
 
+msgid "Administrator Password Required"
+msgstr ""
+
 msgid "Administrator permission required for this setting"
 msgstr ""
 
@@ -3755,10 +3758,17 @@ msgstr ""
 msgid "Canadian Official Receipt"
 msgstr ""
 
+msgid "Canadian donation receipts"
+msgstr ""
+
 msgid "Canadian official receipts require Canada as the church country on Church Info."
 msgstr ""
 
 msgid "Canadian receipt actions by the duplicate"
+msgstr ""
+
+#, php-format
+msgid "Canadian receipt serials moved: %s"
 msgstr ""
 
 msgid "Canadian receipts are reviewed and issued this many families at a time, from 1 to 100. Lower it if issuing a page takes too long on your server."
@@ -4967,6 +4977,10 @@ msgid "ChurchCRM tries an exact External Family ID first, then an envelope numbe
 msgstr ""
 
 msgid "ChurchCRM version, and the previous one after an upgrade"
+msgstr ""
+
+#, php-format
+msgid "ChurchCRM will not create the Admin account with the default password. Set %1$s to the first administrator password and restart ChurchCRM, or remove %2$s and run the setup wizard."
 msgstr ""
 
 msgid "City"
@@ -7852,6 +7866,9 @@ msgstr ""
 msgid "Enter a valid month and day"
 msgstr ""
 
+msgid "Enter a valid non-negative offering amount"
+msgstr ""
+
 msgid "Enter a valid review date between 1900 and 2200."
 msgstr ""
 
@@ -9065,6 +9082,12 @@ msgstr ""
 msgid "Family"
 msgstr ""
 
+#, php-format
+msgid "Family #%2$d was merged into family #%3$d: %1$d receipt moved to the kept family."
+msgid_plural "Family #%2$d was merged into family #%3$d: %1$d receipts moved to the kept family."
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Family Cell Phone"
 msgstr ""
 
@@ -9438,6 +9461,9 @@ msgid "Finance is turned off for this church"
 msgstr ""
 
 msgid "Finance permission required"
+msgstr ""
+
+msgid "Finance permission required to record offering amounts"
 msgstr ""
 
 msgid "Finance: Settings"
@@ -12631,6 +12657,15 @@ msgstr ""
 msgid "Location & Contact Information"
 msgstr ""
 
+msgid "LocationIQ (worldwide, API key), Nominatim as backup"
+msgstr ""
+
+msgid "LocationIQ (worldwide, requires an API key) and Nominatim work worldwide. US Census (United States) and Postcodes.io (United Kingdom) cover one country each, so Nominatim backs them up. LocationIQ is skipped when sLocationIQApiKey is empty. Choose None to turn geocoding off. Street addresses are sent to these services."
+msgstr ""
+
+msgid "LocationIQ API Key"
+msgstr ""
+
 msgid "Locked"
 msgstr ""
 
@@ -13445,6 +13480,9 @@ msgstr ""
 msgid "Memory Limit"
 msgstr ""
 
+msgid "Men"
+msgstr ""
+
 msgid "Menu Links"
 msgstr ""
 
@@ -13737,7 +13775,8 @@ msgstr ""
 msgid "Monthly Averages"
 msgstr ""
 
-msgid "Monthly on"
+#, php-format
+msgid "Monthly on %s"
 msgstr ""
 
 msgid "Monthly on the"
@@ -14940,9 +14979,6 @@ msgstr ""
 msgid "Nominatim (worldwide)"
 msgstr ""
 
-msgid "Nominatim works worldwide. US Census (United States) and Postcodes.io (United Kingdom) cover one country each, so Nominatim backs them up. Choose None to turn geocoding off. Street addresses are sent to these services."
-msgstr ""
-
 #. Context: list_lst
 msgid "Non Relative"
 msgstr ""
@@ -15432,6 +15468,12 @@ msgstr ""
 msgid "Offer to help"
 msgstr ""
 
+msgid "Offering"
+msgstr ""
+
+msgid "Offering amount"
+msgstr ""
+
 msgid "Office Staff"
 msgstr ""
 
@@ -15897,6 +15939,9 @@ msgstr ""
 msgid "Optional - only required if OpenLP authentication is enabled"
 msgstr ""
 
+msgid "Optional API key for LocationIQ forward geocoding (free tier at locationiq.com). Blank saves keep the stored key; remove LocationIQ from Geocoding service or clear the key via the config API (clear: true) to disable it."
+msgstr ""
+
 msgid "Optional Settings"
 msgstr ""
 
@@ -15907,6 +15952,9 @@ msgid "Optional detailed description of this property type"
 msgstr ""
 
 msgid "Optional family giving requirement"
+msgstr ""
+
+msgid "Optional offering collected at this event. Does not create a deposit or payment."
 msgstr ""
 
 msgid "Optional short summary shown as inbox preview text beside the subject line. Leave blank to let the email client auto-generate from the body. Per-email types (password reset, new member, verification) set their own preheader; this is a fallback."
@@ -17111,6 +17159,9 @@ msgid "Pledges & Payments"
 msgstr ""
 
 msgid "Pledges and payments"
+msgstr ""
+
+msgid "Pledges and payments credited to this person"
 msgstr ""
 
 msgid "Pledges cannot be changed while you are signed in as another person."
@@ -19386,6 +19437,9 @@ msgstr ""
 msgid "Search anyone on file. Each row says whether they may sign in to the Member Portal and, if not, why."
 msgstr ""
 
+msgid "Search by LocationIQ.com"
+msgstr ""
+
 msgid "Search by family name"
 msgstr ""
 
@@ -21659,6 +21713,10 @@ msgstr ""
 
 #, php-format
 msgid "The %1$s family wedding date was blank and is now %2$s."
+msgstr ""
+
+#, php-format
+msgid "The %s Family"
 msgstr ""
 
 #, php-format
@@ -25702,6 +25760,10 @@ msgstr ""
 msgid "Weekly on"
 msgstr ""
 
+#, php-format
+msgid "Weekly on %s"
+msgstr ""
+
 msgid "Weekly, monthly, quarterly, and one-time pledges have their own schedules. Other frequencies are recorded in the note."
 msgstr ""
 
@@ -26028,6 +26090,9 @@ msgstr ""
 msgid "Witnesses or sponsors"
 msgstr ""
 
+msgid "Women"
+msgstr ""
+
 msgid "Word before the name in letters and emails, for example Dear."
 msgstr ""
 
@@ -26098,6 +26163,10 @@ msgid "Yearly dates your church records on people and families, such as baptisms
 msgstr ""
 
 msgid "Yearly on"
+msgstr ""
+
+#, php-format
+msgid "Yearly on %s"
 msgstr ""
 
 msgid "Yellow"
