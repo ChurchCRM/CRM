@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
 import { inOwnCookieJar } from '../../support/cookie-jar';
+import { saveEditorRoles, setLegacySwitches } from '../../support/user-access';
 
 describe('Administrator diagnoses and manages another login', () => {
     let temporaryUserCreated = false;
@@ -82,5 +83,46 @@ describe('Administrator diagnoses and manages another login', () => {
         }).its('status').should('eq', 403);
         cy.visit('/admin/system/users/3', { failOnStatusCode: false });
         cy.location('pathname').should('include', '/v2/access-denied');
+    });
+
+    describe('legacy list-export access', () => {
+        // noperm.user (901) is roleless; with Finance off its only switch is Finance.
+        const STAFF_ID = 901;
+        const FINANCE = '/admin/api/system/config/bEnabledFinance';
+        let finance;
+
+        before(() => {
+            saveEditorRoles(STAFF_ID, []);
+            setLegacySwitches(STAFF_ID, { finance: true });
+            cy.personaAPICall('core-administrator', 'GET', FINANCE, null)
+                .its('body.value')
+                .then((value) => (finance = String(value)));
+            cy.personaAPICall('core-administrator', 'POST', FINANCE, { value: '0' });
+        });
+
+        after(() => {
+            setLegacySwitches(STAFF_ID, { finance: false });
+            cy.then(() => finance && cy.personaAPICall('core-administrator', 'POST', FINANCE, { value: finance }));
+        });
+
+        it('shows Legacy permissions on User Details for a roleless login whose only switch is Finance, with Finance off', () => {
+            cy.setupPersonaSession('core-administrator');
+            cy.visit(`/admin/system/users/${STAFF_ID}`);
+            cy.get('[data-cy="user-roles"]').should('contain.text', 'Legacy permissions').and('not.contain.text', 'View only');
+
+            cy.visit('/admin/system/users?access=legacy');
+            cy.contains('tr', 'noperm.user').find('[data-cy="user-roles"]').should('contain.text', 'Legacy permissions');
+
+            // The preflight lists the first 10 logins and links the rest to the legacy filter.
+            cy.visit('/admin/system/access');
+            cy.get('[data-cy="legacy-card"]').then(($card) => {
+                if ($card.find('a[href$="/users/901/edit"]').length > 0) {
+                    cy.wrap($card).contains('a[href$="/users/901/edit"]', 'noperm.user').should('exist');
+                } else {
+                    cy.wrap($card).find('a[href$="/admin/system/users?access=legacy"]').should('exist').click();
+                    cy.contains('tr', 'noperm.user').find('[data-cy="user-roles"]').should('contain.text', 'Legacy permissions');
+                }
+            });
+        });
     });
 });
