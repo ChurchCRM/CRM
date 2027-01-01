@@ -1,8 +1,7 @@
 <?php
 
-require_once __DIR__ . '/../Include/LoadConfigs.php';
-
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\Service\HealthCheckService;
 use ChurchCRM\Slim\RouteCache;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Plugin\PluginManager;
@@ -13,6 +12,19 @@ use ChurchCRM\Slim\Middleware\SecurityHeadersMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Volunteer\Middleware\VolunteerPortalMemberMiddleware;
 use Slim\Factory\AppFactory;
+
+// The health probe answers before the config loads: loading the config bootstraps the
+// app, and the bootstrap upgrades an out-of-date database and starts a session.
+$crmRequestPath = rtrim((string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH), '/');
+if (str_ends_with($crmRequestPath, '/api/public/health') && in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) {
+    define('CHURCHCRM_HEALTH_CHECK', true);
+    require_once __DIR__ . '/../vendor/autoload.php';
+    HealthCheckService::respond(__DIR__ . '/../Include/Config.php');
+
+    return;
+}
+
+require_once __DIR__ . '/../Include/LoadConfigs.php';
 
 // Get base path by combining $sRootPath from Config.php with /api endpoint
 // Examples: '' + '/api' = '/api' (root install)

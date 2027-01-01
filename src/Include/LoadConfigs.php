@@ -1,5 +1,11 @@
 <?php
 
+// The health check reads Config.php to learn the database settings. Config.php ends by
+// loading this file, which would bootstrap the app (and upgrade the database).
+if (defined('CHURCHCRM_HEALTH_CHECK')) {
+    return;
+}
+
 require_once __DIR__ . '/../vendor/autoload.php';
 
 use ChurchCRM\Bootstrapper;

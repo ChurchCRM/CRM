@@ -112,9 +112,11 @@ services:
       # Giving-statement signature image.
       - tax-signatures:/var/www/html/Images/TaxSignatures
     healthcheck:
-      # The image ships curl but no wget, and defines no HEALTHCHECK of its own.
-      # `GET /` answers 302 (to the login page); curl without -L treats a
-      # 302 as success.
+      # The image ships curl but no wget. Its own HEALTHCHECK probes GET / too.
+      # `GET /` answers 302 (to the login page); curl without -L treats a 302 as
+      # success. /api/public/health reports whether the config, the database and
+      # the schema are usable, but this file keeps GET /: it also runs older
+      # release images, which answer 404 there.
       test: ["CMD", "curl", "-fsS", "-o", "/dev/null", "http://127.0.0.1:8080/"]
       interval: 15s
       timeout: 5s
