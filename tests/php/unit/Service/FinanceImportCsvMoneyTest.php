@@ -31,9 +31,9 @@ foreach ([
 }
 
 foreach ([['1.234', '.'], ['1,50', '.'], ['25.00', ','], ['abc12', '.'], ['12 abc', '.'], ['ABC12', '.'], ['ABC$12', '.'], ['١٢', '.'], ['１２', '.'], ['1٢', '.'],['REF 12', '.'], ['12.30 EUR', '.'], ['--25', '.'], ['-$-25', '.'], ['1,000,000', '.'], ['(25.00)', '.'], ['25.001', '.']] as [$amount, $decimal]) {
-    Assert::exception(fn () => $cents($amount, $decimal), InvalidArgumentException::class, '%a%decimal separator.');
+    Assert::exception(fn (): int => $cents($amount, $decimal), InvalidArgumentException::class, '%a%decimal separator.');
 }
-Assert::exception(fn () => $cents('25', ';'), InvalidArgumentException::class, 'Choose the decimal separator used in your export.');
+Assert::exception(fn (): int => $cents('25', ';'), InvalidArgumentException::class, 'Choose the decimal separator used in your export.');
 
 $records = $map([['Hart', '2024-01-07', '10', 'Online'], ['Hart', '2024-01-07', '10', 'PayPal', '42'], ['Hart', '2024-01-07', '10', 'Cheque'], ['Hart', '2024-01-07', '-5'], ['Hart', '2024-01-07', '0']], '.');
 Assert::same([null, 'CHECK', 'CHECK', null, null], array_column($records, 'method'), 'Unknown methods are blank unless a check number says check');

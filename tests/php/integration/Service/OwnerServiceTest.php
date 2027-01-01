@@ -67,11 +67,11 @@ try {
     $emails = new SignInEmailPolicy();
     Assert::same("Only the Owner can change the Owner's login.", $emails->changeRefusal($owner, 'taken@example.com', $user(2)));
     Assert::null($emails->changeRefusal($owner, 'mine@example.com', $user(1)));
-    Assert::exception(static fn () => (new PersonSignInService())->disable($owner, $user(2), 'test'), DomainException::class, "Only the Owner can change the Owner's login.");
+    Assert::exception(static fn (): array => (new PersonSignInService())->disable($owner, $user(2), 'test'), DomainException::class, "Only the Owner can change the Owner's login.");
 
     // Another administrator's save of the user editor changes nothing on the Owner's login.
     $con = Propel::getWriteConnection('default');
-    $rename = static fn (int $actor) => $con->transaction(static fn () => (new UserService())->saveEditorChanges(new UserRoleService(), $user($actor), $user(1), 'renamed.owner', [], null, [], [], [], $con));
+    $rename = static fn (int $actor) => $con->transaction(static fn (): array => (new UserService())->saveEditorChanges(new UserRoleService(), $user($actor), $user(1), 'renamed.owner', [], null, [], [], [], $con));
     $ownerName = $user(1)->getUserName();
     $refused(static fn () => $rename(2), "Only the Owner can change the Owner's login.");
     Assert::same($ownerName, $user(1)->getUserName());
@@ -118,7 +118,7 @@ try {
     Assert::true($user(1)->isAdmin(), 'the previous Owner stays an administrator');
     Assert::same([1 => ['administrator']], (new UserRoleService())->rolesByUser());
     Assert::same([['owner.changed', '1', '2'], ['legacy.revoked', '1', '1'], ['legacy.revoked', '1', '1'], ['role.assigned', '1', '1']], array_map(
-        static fn (array $row): array => array_map('strval', $row),
+        static fn (array $row): array => array_map(strval(...), $row),
         $db->query('SELECT rau_Action, rau_Actor_usr_ID, rau_Subject_usr_ID FROM role_audit_rau')->fetchAll(PDO::FETCH_NUM),
     ));
 

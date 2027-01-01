@@ -177,4 +177,4 @@ Welcome back, @author. One short paragraph of what the PR does.
 - [minor item or note]
 ```
 
-If there is a hard block, post with "Request changes" event. Ask George in chat whether to post.
+If there is a hard block, post with "Request changes" event. Ask George in chat whether to post. Posting "Request changes" also moves the PR back to draft, and the review ends by asking the author to move it to Ready once the changes are pushed (see `pr-review.md` Phase 6).

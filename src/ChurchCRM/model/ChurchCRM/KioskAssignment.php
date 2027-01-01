@@ -61,9 +61,8 @@ class KioskAssignment extends BaseKioskAssignment
                 ->orderByLastName()
                 ->orderByFirstName()
                 ->find();
-        } else {
-            throw new \Exception('This kiosk does not support group attendance');
         }
+        throw new \Exception('This kiosk does not support group attendance');
     }
 
     /**

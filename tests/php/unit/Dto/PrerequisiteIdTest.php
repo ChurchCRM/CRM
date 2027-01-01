@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use ChurchCRM\Bootstrapper;
+use ChurchCRM\dto\Prerequisite;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\AppIntegrityService;
 use Tester\Assert;
@@ -13,7 +14,7 @@ SystemURLs::init('', [], APP_ROOT);
 
 // The setup page keys its rows and failed-check report by id, so each id must be unique and must not change with the language.
 $checks = array_merge(AppIntegrityService::getApplicationPrerequisites(), AppIntegrityService::getFilesystemPrerequisites());
-$ids = array_map(fn ($check): string => $check->getId(), $checks);
+$ids = array_map(fn (Prerequisite $check): string => $check->getId(), $checks);
 
 Assert::true(count($ids) > 20, 'the PHP, server and folder checks are listed');
 Assert::same(count($ids), count(array_unique($ids)), 'no two checks share an id');

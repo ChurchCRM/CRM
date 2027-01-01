@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\model\ChurchCRM;
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\model\ChurchCRM\Base\Person2group2roleP2g2r as BasePerson2group2roleP2g2r;
 use ChurchCRM\model\ChurchCRM\Map\Person2group2roleP2g2rTableMap;
 use ChurchCRM\Service\AuthService;
@@ -53,6 +54,16 @@ class Person2group2roleP2g2r extends BasePerson2group2roleP2g2r
 
         if ($group !== null && VolunteerPoolWriter::mayWriteLinkedClass((int) $group->getId())) {
             return;
+        }
+
+        if ($group !== null && $group->isSundaySchool()) {
+            try {
+                if (AuthenticationManager::getCurrentUser()->canManageSundaySchool()) {
+                    return;
+                }
+            } catch (\Throwable) {
+                // Fall through to the standard bManageGroups refusal.
+            }
         }
 
         // Unchanged V1 behaviour, including the message and the 401 code.

@@ -9,6 +9,7 @@ use ChurchCRM\Search\FinanceDepositSearchResultProvider;
 use ChurchCRM\Search\FinancePaymentSearchResultProvider;
 use ChurchCRM\Search\GroupSearchResultProvider;
 use ChurchCRM\Search\PersonSearchResultProvider;
+use ChurchCRM\Search\SearchResultGroup;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\PhpRenderer;
@@ -39,7 +40,7 @@ $app->get('/search', function (Request $request, Response $response): Response {
         }
     }
 
-    $totalResults = (int) array_sum(array_map(fn ($g): int => count($g->results), $groups));
+    $totalResults = (int) array_sum(array_map(fn (SearchResultGroup $g): int => count($g->results), $groups));
 
     $pageArgs = [
         'sRootPath'    => SystemURLs::getRootPath(),
