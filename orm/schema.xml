@@ -2668,11 +2668,15 @@
         <column name="ecat_Active" phpName="Active" type="BOOLEAN" required="true" defaultValue="true"/>
         <column name="ecat_Order" phpName="Order" type="INTEGER" required="true" defaultValue="0"/>
         <column name="ecat_fun_ID" phpName="FundId" type="TINYINT" size="3"/>
+        <column name="ecat_Approver_per_ID" phpName="ApproverId" type="INTEGER" sqlType="mediumint(9) unsigned"/>
         <unique name="expense_category_name_uidx">
             <unique-column name="ecat_Name"/>
         </unique>
         <index name="expense_category_fund_idx">
             <index-column name="ecat_fun_ID"/>
+        </index>
+        <index name="expense_category_approver_idx">
+            <index-column name="ecat_Approver_per_ID"/>
         </index>
         <foreign-key foreignTable="donationfund_fun" name="fk_expense_category_fund" onDelete="restrict">
             <reference local="ecat_fun_ID" foreign="fun_ID"/>
