@@ -1,4 +1,4 @@
-import { setOwner } from "../../../support/owner-fixtures";
+import { makeAdmin, setOwner } from "../../../support/owner-fixtures";
 import { totp } from "../../../support/totp";
 
 describe("Owner account security emails", () => {
@@ -76,6 +76,18 @@ describe("Owner account security emails", () => {
         login();
         changePassword();
         expectAlert("Your ChurchCRM password has been changed.", oldPassword, newPassword);
+    });
+
+    it("sends the Owner one email when they reset their own password by email", () => {
+        makeAdmin(personId);
+        setOwner(personId);
+        login();
+        cy.request("POST", `/admin/api/user/${personId}/password/reset`).its("status").should("eq", 200);
+        newMail().then((mail) => {
+            expect(mail).to.have.length(1);
+            expect(mail[0].Subject).not.to.equal(subject);
+            expect(mail[0].To.map(({ Address }) => Address)).to.deep.equal([email]);
+        });
     });
 
     it("emails the Owner after a reset link is used", () => {

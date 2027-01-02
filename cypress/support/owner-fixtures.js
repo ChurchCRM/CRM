@@ -4,6 +4,9 @@ const FILE = "cypress/support/owner-fixtures.js";
 export const setOwner = (userId) =>
     cy.dbQuery("UPDATE user_usr SET usr_IsOwner = (usr_per_ID = ?)", [userId], { fixture: FILE }).its("error").should("eq", null);
 
+export const makeAdmin = (userId) =>
+    cy.dbQuery("UPDATE user_usr SET usr_Admin = 1 WHERE usr_per_ID = ?", [userId], { fixture: FILE }).its("error").should("eq", null);
+
 /** The ID a CSV import matches an existing person by; only an import writes it. */
 export const setImportId = (personId, importId) =>
     cy.dbQuery("UPDATE person_per SET per_ExternalID = ? WHERE per_ID = ?", [importId, personId], { fixture: FILE }).its("error").should("eq", null);
