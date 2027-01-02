@@ -33,7 +33,7 @@ try {
     $reader = new ExportStorage($sharedRoot);
     $name = $writer->write('hello export');
 
-    $exportsDir = $sharedRoot . DIRECTORY_SEPARATOR . 'exports';
+    $exportsDir = $sharedRoot . DIRECTORY_SEPARATOR . 'exports-' . substr(hash('sha256', $docRoot), 0, 16);
     $filePath = $exportsDir . DIRECTORY_SEPARATOR . $name;
     Assert::true(is_dir($exportsDir));
     Assert::true(is_file($filePath));
@@ -51,6 +51,17 @@ try {
     Assert::false(file_exists($stalePath));
     Assert::true(file_exists($filePath));
 
+    // Another install with the same data root keeps its own folder, so its cleanup leaves this file alone.
+    $otherRoot = $tmpRoot . '/other-site';
+    mkdir($otherRoot, 0755);
+    SystemURLs::init('', [], $otherRoot);
+    $other = new ExportStorage($sharedRoot);
+    $other->delete($other->write('other site'));
+    touch($filePath, time() - 7200);
+    $other->deleteUnreferenced([]);
+    SystemURLs::init('', [], $docRoot);
+    Assert::true(file_exists($filePath));
+
     $reader->delete($name);
     Assert::false(file_exists($filePath));
 
@@ -59,7 +70,7 @@ try {
     mkdir($insideDocRoot, 0755);
     $fallback = new ExportStorage($insideDocRoot);
     $fallbackName = $fallback->write('outside web root');
-    Assert::false(is_dir($insideDocRoot . DIRECTORY_SEPARATOR . 'exports'));
+    Assert::same([], glob($insideDocRoot . '/exports*'));
     Assert::same('outside web root', $fallback->read($fallbackName));
     $fallback->delete($fallbackName);
 } finally {

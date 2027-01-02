@@ -7,8 +7,9 @@ use RuntimeException;
 
 /**
  * Export files stay outside the web root, mode 0700/0600, under an unguessable name.
- * Prefers the shared data directory (/var/lib/churchcrm/exports) when available so web
- * and scheduler containers share exports, else a sibling of the document root or a
+ * Prefers the shared data directory (/var/lib/churchcrm) when available so web and
+ * scheduler containers share exports, in a folder per install so cleanup for one site
+ * leaves another's files alone. Otherwise uses a sibling of the document root or a
  * private temp directory.
  */
 final class ExportStorage
@@ -113,7 +114,7 @@ final class ExportStorage
         if ($this->sharedRoot !== '' && !is_link($this->sharedRoot)) {
             $shared = realpath($this->sharedRoot);
             if ($shared !== false && is_dir($shared) && ($documentRoot === null || !$this->isInside($shared, $documentRoot))) {
-                $exports = $shared . DIRECTORY_SEPARATOR . 'exports';
+                $exports = $shared . DIRECTORY_SEPARATOR . 'exports-' . substr(hash('sha256', $documentRoot ?? 'unknown'), 0, 16);
                 if (is_dir($exports) || is_writable($shared)) {
                     $candidates[] = $exports;
                 }

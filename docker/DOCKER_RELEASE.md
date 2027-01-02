@@ -170,7 +170,7 @@ the result here.
 The production Compose file mounts volumes for photos, community plugins, the
 giving-statement signature and `/var/lib/churchcrm`, where the entrypoint keeps
 the church logo and letterhead. Exports waiting to be downloaded are in its
-`exports` folder, which the web and scheduler containers share; they expire after 24 hours and are not backed up. Anything else written into the image layer is
+`exports-<id>` folder, which the web and scheduler containers share; they expire after 24 hours and are not backed up. Anything else written into the image layer is
 replaced with the image. Published images through 7.8.8 predate these mounts.
 
 ## Release gate
