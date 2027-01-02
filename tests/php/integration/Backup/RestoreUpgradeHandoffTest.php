@@ -64,7 +64,7 @@ $restore = static function (string $file): RestoreJob {
     $job = (new ReflectionClass(RestoreJob::class))->newInstanceWithoutConstructor();
     (new ReflectionProperty(RestoreJob::class, 'BackupType'))->setValue($job, (string) BackupType::SQL);
     (new ReflectionMethod(RestoreJob::class, 'restoreSQLBackup'))->invoke($job, $file);
-    (new ReflectionMethod(RestoreJob::class, 'handOffToUpgrade'))->invoke($job);
+    (new ReflectionMethod(RestoreJob::class, 'keepRestoredData'))->invoke($job);
 
     return $job;
 };
@@ -75,7 +75,7 @@ $restoreArchive = static function (string $file, bool $handOff = true): void {
     (fn (): SplFileInfo => $this->RestoreFile = new SplFileInfo($file))->call($job);
     (new ReflectionMethod(RestoreJob::class, 'restoreFullBackup'))->invoke($job);
     if ($handOff) {
-        (new ReflectionMethod(RestoreJob::class, 'handOffToUpgrade'))->invoke($job);
+        (new ReflectionMethod(RestoreJob::class, 'keepRestoredData'))->invoke($job);
     }
 };
 $images = static function () use ($root): array {
@@ -301,6 +301,61 @@ try {
     Assert::same(['Restored', 'Archive only'], $families($db));
     Assert::same($archived, $images(), 'The kept restore drops the held images');
     Assert::true(is_link("$root/Images/Family"));
+
+    // A full archive from the running version keeps the previous data and images aside until its images are in place:
+    // an image copy that fails partway puts both back, and a complete copy keeps the archive (#14149).
+    $startOver();
+    foreach (array_keys($images()) as $name) {
+        unlink("$root/Images/$name");
+    }
+    $heldFolders = static fn (): array => array_merge(
+        glob("$root/Images/" . LiveSchemaSetAside::HELD_FOLDER) ?: [],
+        glob("$root/Images/*/" . LiveSchemaSetAside::HELD_FOLDER) ?: [],
+    );
+    $db->exec("INSERT INTO family_fam (fam_ID, fam_Name, fam_DateEntered) VALUES (13, 'Current archive', NOW())");
+    BackupJob::dumpDatabase($dsn . ';dbname=' . $schema, $user, $password, "$root/dumps/current.sql");
+    $db->exec('DELETE FROM family_fam WHERE fam_ID = 13');
+    $currentLive = ['Family/1.png' => $png(11), 'Person/1.png' => $png(12), 'Person/2.png' => $png(13), 'church-logo.png' => $png(14)];
+    $currentArchived = ['Family/1.png' => $png(21), 'Family/3.png' => $png(22), 'Person/1.png' => $png(23), 'Person/4.png' => $png(24), 'church-logo.png' => $png(25)];
+    foreach ($currentLive as $name => $bytes) {
+        file_put_contents("$root/Images/$name", $bytes);
+    }
+    $current = new PharData("$root/dumps/current-full.tar");
+    $current->addFile("$root/dumps/current.sql", 'ChurchCRM-Database.sql');
+    $currentBlocked = new PharData("$root/dumps/current-blocked.tar");
+    $currentBlocked->addFile("$root/dumps/current.sql", 'ChurchCRM-Database.sql');
+    foreach ($currentArchived as $name => $bytes) {
+        $current->addFromString("Images/$name", $bytes);
+        $currentBlocked->addFromString("Images/$name", $bytes);
+    }
+    $currentBlocked->addFromString('Images/Person/blocked.png', $png(26));
+    mkdir("$root/Images/Person/blocked.png");
+    set_error_handler(static fn (): bool => true, E_WARNING);
+    try {
+        Assert::exception(static fn () => $restoreArchive("$root/dumps/current-blocked.tar"), RestoreRolledBackException::class);
+    } finally {
+        restore_error_handler();
+        rmdir("$root/Images/Person/blocked.png");
+    }
+    Assert::same(['Previous'], $families($db));
+    Assert::same($currentLive, $images(), 'A failed image copy returns the previous images and removes the copied ones');
+    Assert::same([], $setAsideNames($db));
+    Assert::same([], $heldFolders());
+
+    $restoreArchive("$root/dumps/current-full.tar", false);
+    Assert::notSame([], $setAsideNames($db), 'The previous database waits until the images are in place');
+    Assert::true($recover($undone));
+    Assert::false($undone);
+    Assert::same(['Previous'], $families($db));
+    Assert::same($currentLive, $images(), 'A restore that stops before its images are kept is put back, images included');
+    Assert::same([], $setAsideNames($db));
+    Assert::same([], $heldFolders());
+
+    $restoreArchive("$root/dumps/current-full.tar");
+    Assert::same(['Previous', 'Current archive'], $families($db));
+    Assert::same($currentArchived, $images());
+    Assert::same([], $setAsideNames($db), 'A complete archive of the running version is kept at once');
+    Assert::same([], $heldFolders());
 
     // Real ChurchInfo and ChurchCRM backups still upgrade, one file per page load, and are kept at the end.
     SystemURLs::init('', [], APP_ROOT);
