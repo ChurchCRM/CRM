@@ -81,6 +81,10 @@
             "kind": "fixture",
             "reason": "Family and person statuses that disagree, written directly because the status routes reconcile them."
         },
+        "cypress/support/export-job-fixtures.js": {
+            "kind": "fixture",
+            "reason": "A crashed export worker and an export older than 24 hours, which no route writes."
+        },
         "cypress/support/expense-fixtures.js": {
             "kind": "fixture",
             "reason": "Remove test expenses and their audit entries, which Finance retains even after cancellation, and set up an expense audit actor without a staff login for the person deletion guard."

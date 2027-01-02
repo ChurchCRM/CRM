@@ -23,6 +23,13 @@ if (/ (exec|run) /.test(' ' + joined + ' ') && (/ mariadb (?!.* -e )/.test(joine
     }
 }
 fs.appendFileSync(env.FAKE_LOG, JSON.stringify({ args: joined, input: input.length }) + '\\n');
+if (env.FAKE_LOAD_STATUS && joined.includes('CREATE DATABASE \`churchcrm\`')) {
+    fs.chmodSync(env.FAKE_LOAD_STATUS, 0o400);
+}
+if (env.FAKE_BLOCK_STATUS_WRITE && args.includes('--defaults-extra-file=/tmp/churchcrm-restore.cnf') && args.at(-1) === 'churchcrm') {
+    fs.rmSync(env.FAKE_BLOCK_STATUS_WRITE, { force: true });
+    fs.mkdirSync(env.FAKE_BLOCK_STATUS_WRITE);
+}
 const setting = (live, backup) => (joined.includes('_restore_check') ? env[backup] : env[live]) || '';
 if (joined === 'compose ps --all --quiet web') {
     process.stdout.write('web-container\\n');
@@ -350,13 +357,49 @@ test('a failed live load never prints the value', { skip }, (t) => {
     assert.doesNotMatch(result.stdout + result.stderr, /synthetic/);
 });
 
-test('no file holds the value while a load is still running', { skip }, (t) => {
+function knownWorkDir(t) {
     const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'restore-work-'));
     t.after(() => fs.rmSync(temp, { recursive: true, force: true }));
     const work = path.join(temp, 'work');
+    fs.writeFileSync(
+        path.join(temp, 'mktemp'),
+        `#!/bin/sh\nif [ "\${1-}" = -d ]; then\n    mkdir "${work}" && echo "${work}"\nelse\n    command -p mktemp "$@"\nfi\n`,
+        { mode: 0o755 },
+    );
+    return { temp, work };
+}
+
+test('a read-only trial status cannot mask a failed live load', { skip }, (t) => {
+    const { temp, work } = knownWorkDir(t);
+    const { stack, run, backup } = fixture(t, {
+        PATH_PREFIX: temp, FAKE_LOAD_STATUS: path.join(work, 'load.status'),
+        FAKE_LIVE_IMPORT_FAIL: '1', FAKE_IMPORT_ERROR: duplicate,
+    });
+    const result = run('restore.sh', backup());
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, safeDuplicate);
+    assert.match(result.stderr, /stopped part-way/);
+    assert.doesNotMatch(result.stdout + result.stderr, /Restored|synthetic/);
+    assert.equal(index(result.calls, /xzf|^compose start web/), -1);
+    assert.ok(fs.existsSync(path.join(stack, '.restore.unfinished')));
+});
+
+test('a live load without a writable status fails even when the client succeeds', { skip }, (t) => {
+    const { temp, work } = knownWorkDir(t);
+    const { stack, run, backup } = fixture(t, {
+        PATH_PREFIX: temp, FAKE_BLOCK_STATUS_WRITE: path.join(work, 'load.status'),
+    });
+    const result = run('restore.sh', backup());
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /database did not load.*\n.*stopped part-way/);
+    assert.doesNotMatch(result.stdout, /Restored/);
+    assert.equal(index(result.calls, /xzf|^compose start web/), -1);
+    assert.ok(fs.existsSync(path.join(stack, '.restore.unfinished')));
+});
+
+test('no file holds the value while a load is still running', { skip }, (t) => {
+    const { temp, work } = knownWorkDir(t);
     const snapshot = path.join(temp, 'snapshot.json');
-    // A fake mktemp gives the script a work folder the test knows.
-    fs.writeFileSync(path.join(temp, 'mktemp'), `#!/bin/sh\nmkdir "${work}" && echo "${work}"\n`, { mode: 0o755 });
     const { run, backup } = fixture(t, {
         FAKE_IMPORT_FAIL: '1', FAKE_IMPORT_ERROR: duplicate, FAKE_WORK_DIR: work, FAKE_SNAPSHOT: snapshot,
         PATH_PREFIX: temp,

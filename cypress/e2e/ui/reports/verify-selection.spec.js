@@ -137,7 +137,7 @@ describe("Verify family data group and cart selection (#14680)", () => {
       expect(ids).to.not.include(unselectedFamily.id);
     });
 
-    cy.request({
+    cy.downloadExport({
       url: `/people/report/verify?groupIds[]=${createdGroupId}`,
       encoding: "binary",
     }).then((response) => {

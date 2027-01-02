@@ -27,7 +27,7 @@ describe("Confirm Report PDF", () => {
 
     it("church-admin downloads the letters for every family", () => {
         cy.setupPersonaSession("church-admin");
-        cy.request({ url: report, encoding: "binary", timeout: 60000 }).then((response) => {
+        cy.downloadExport({ url: report, encoding: "binary", timeout: 60000 }).then((response) => {
             expect(response.status).to.eq(200);
             expect(response.body.slice(0, 5)).to.eq("%PDF-");
         });

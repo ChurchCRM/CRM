@@ -45,7 +45,7 @@ describe("Cart - pending self-registrations", () => {
     });
 
     it("leaves a person awaiting review off cart mailing labels", () => {
-        cy.request(`/people/labels?${labelQuery}`).then((response) => {
+        cy.downloadExport(`/people/labels?${labelQuery}`).then((response) => {
             expect(response.headers["content-type"]).to.include("text/csv");
             expect(response.body).not.to.include(lastName);
         });
@@ -61,7 +61,7 @@ describe("Cart - pending self-registrations", () => {
             expect(body.recipients.map((recipient) => recipient.personId)).to.include(personId);
             expect(body.emails).to.include(email);
         });
-        cy.request(`/people/labels?${labelQuery}`).then((response) => {
+        cy.downloadExport(`/people/labels?${labelQuery}`).then((response) => {
             expect(response.headers["content-type"]).to.include("text/csv");
             expect(response.body).to.include(lastName);
         });

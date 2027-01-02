@@ -518,7 +518,7 @@ describe("Canadian reviewed receipts", () => {
                 });
             });
         });
-        cy.request({ url: `/people/report/verify?familyId=${familyId}`, encoding: "binary" })
+        cy.downloadExport({ url: `/people/report/verify?familyId=${familyId}`, encoding: "binary" })
             .then((response) => pdfText(response.body)).then((lines) => {
                 expect(lines.join(" ")).to.include("Confirmation Officer");
                 expect(lines.join(" ")).to.not.include("Authorized Treasurer");

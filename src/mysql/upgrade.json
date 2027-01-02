@@ -445,7 +445,8 @@
       "/mysql/upgrade/7.10.0-event-offering-amount.sql",
       "/mysql/upgrade/7.10.0-property-active.sql",
       "/mysql/upgrade/7.10.0-import-batch-restore.sql",
-      "/mysql/upgrade/7.10.0-canadian-gift-reviews.sql"
+      "/mysql/upgrade/7.10.0-canadian-gift-reviews.sql",
+      "/mysql/upgrade/7.10.0-export-jobs.sql"
     ],
     "dbVersion": "7.10.0"
   }

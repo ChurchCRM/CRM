@@ -56,7 +56,7 @@ describe("Directory report - page layout (#8958)", () => {
     });
 
     it("single pages layout still produces a portrait PDF", () => {
-        cy.request(directoryRequest("pages")).then((response) => {
+        cy.downloadExport(directoryRequest("pages")).then((response) => {
             expect(response.status).to.eq(200);
             expect(response.headers["content-type"]).to.include("application/pdf");
             expect(response.body.slice(0, 5)).to.eq("%PDF-");
@@ -70,7 +70,7 @@ describe("Directory report - page layout (#8958)", () => {
     });
 
     it("folded booklet layout produces landscape sheets in an even count", () => {
-        cy.request(directoryRequest("booklet")).then((response) => {
+        cy.downloadExport(directoryRequest("booklet")).then((response) => {
             expect(response.status).to.eq(200);
             expect(response.headers["content-type"]).to.include("application/pdf");
             expect(response.body.slice(0, 5)).to.eq("%PDF-");
@@ -86,7 +86,7 @@ describe("Directory report - page layout (#8958)", () => {
     });
 
     it("folded booklet respects the paper size (A4 gives A5 pages on an A4 landscape sheet)", () => {
-        cy.request(directoryRequest("booklet", { PageSize: "a4" })).then((response) => {
+        cy.downloadExport(directoryRequest("booklet", { PageSize: "a4" })).then((response) => {
             expect(response.status).to.eq(200);
             mediaBoxes(response.body).forEach(([w, h]) => {
                 expect(w).to.be.closeTo(841.89, 0.5);
@@ -96,7 +96,7 @@ describe("Directory report - page layout (#8958)", () => {
     });
 
     it("an unknown layout value falls back to single pages", () => {
-        cy.request(directoryRequest("<script>")).then((response) => {
+        cy.downloadExport(directoryRequest("<script>")).then((response) => {
             expect(response.status).to.eq(200);
             expect(response.headers["content-type"]).to.include("application/pdf");
             mediaBoxes(response.body).forEach(([w, h]) => {

@@ -3,6 +3,7 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\dto\Prerequisite;
+use ChurchCRM\Service\Export\ExportJobService;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\Config;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
@@ -159,6 +160,11 @@ class SystemService
         // plugin cannot block the others.
         self::runTimerJob('CRON_RUN hook', static function (): void {
             HookManager::doAction(Hooks::CRON_RUN);
+        });
+
+        // Last, so a long PDF does not delay mail. Recovery only requeues; the file is built after this response.
+        self::runTimerJob('ExportJobService', static function (): void {
+            (new ExportJobService())->recover();
         });
 
         LoggerUtils::getAppLogger()->debug('Finished background job processing');

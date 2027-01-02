@@ -13,18 +13,16 @@
  * so the default filters (pledges only, only families with unpaid pledges)
  * reach the letter-generation path that used to crash.
  *
- * cy.intercept in Cypress 15 does not buffer binary bodies, so the check is
- * the status and Content-Type the pre-fix 500 lacked.
  */
 describe("Reminder Report fund selection - Issue #9803", () => {
     // Fiscal year 23 is the only fiscal year with pledges in the Cypress seed.
     const fiscalYearId = "23";
 
     const expectPdfResponse = (interception) => {
-        const { statusCode, headers } = interception.response;
-
-        expect(statusCode, "HTTP status").to.equal(200);
-        expect(headers["content-type"] || "", "Content-Type").to.include("application/pdf");
+        cy.fileFromIntercept(interception, "binary").then(({ headers, body }) => {
+            expect(headers["content-type"], "Content-Type").to.include("application/pdf");
+            expect(body.slice(0, 5)).to.eq("%PDF-");
+        });
     };
 
     beforeEach(() => {
