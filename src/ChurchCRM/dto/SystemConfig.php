@@ -723,6 +723,12 @@ class   SystemConfig
     
 
 
+    /** Re-reads one setting from the database, so a request-local value that a rolled-back save changed matches what is stored. */
+    public static function reloadCommitted(string $name): void
+    {
+        self::$configs[$name]?->restoreCommitted(ConfigQuery::create()->findOneByName($name));
+    }
+
     public static function hasValidMailServerSettings(): bool
     {
         $hasValidSettings = true;

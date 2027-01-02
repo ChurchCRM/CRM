@@ -459,6 +459,18 @@ class CustomFieldService
     }
 
     /**
+     * Writes stored column values straight back to a person's row, with no field-security or type conversion.
+     *
+     * @param array<string, ?string> $values column => stored value
+     */
+    public function restorePersonColumns(int $personId, array $values, ConnectionInterface $con): void
+    {
+        if ($values !== []) {
+            $this->updateColumns('person_custom', 'per_ID', $personId, $values, $con);
+        }
+    }
+
+    /**
      * Names the submitted person fields whose values differ from the saved record.
      *
      * @param array<string, string> $submitted

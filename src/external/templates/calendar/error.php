@@ -6,7 +6,7 @@ use ChurchCRM\Utils\InputUtils;
 
 /** @var string $title   Short headline, already translated. */
 /** @var string $message Longer explanation, already translated. */
-/** @var string $icon    Optional Font Awesome icon class (e.g. 'fa-calendar-xmark'). */
+/** @var string|null $icon Optional Font Awesome icon class (e.g. 'fa-calendar-xmark'). */
 
 $sPageTitle = $title;
 $sBodyClass = 'antialiased d-flex flex-column';

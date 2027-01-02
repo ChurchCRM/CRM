@@ -52,7 +52,7 @@ function renderPreview(groups: PreviewGroup[]): string {
     .join("");
 }
 
-function initPreview(form: HTMLFormElement): void {
+function initPreview(form: HTMLFormElement, accessAreas = false): void {
   const body = document.getElementById("accessPreviewBody");
   if (!body) {
     return;
@@ -60,6 +60,9 @@ function initPreview(form: HTMLFormElement): void {
   let request = 0;
   const refresh = async (): Promise<void> => {
     const params = new URLSearchParams();
+    if (accessAreas) {
+      params.append("accessAreas", "1");
+    }
     const userId = form.dataset.userId ?? "0";
     if (userId !== "0") {
       params.append("userId", userId);
@@ -234,7 +237,7 @@ function init(): void {
   }
   const roleForm = document.getElementById("roleEditorForm") as HTMLFormElement | null;
   if (roleForm) {
-    initPreview(roleForm);
+    initPreview(roleForm, true);
   }
   const moveForm = document.getElementById("moveToRolesForm") as HTMLFormElement | null;
   if (moveForm) {

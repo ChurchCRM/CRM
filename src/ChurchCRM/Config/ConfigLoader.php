@@ -84,7 +84,7 @@ final class ConfigLoader
             $missing[] = '$URL[0] (PRIMARY_URL)';
         }
 
-        if (!empty($missing)) {
+        if ($missing !== []) {
             $errorMsg = 'Config.php missing required variables: ' . implode(', ', $missing);
             self::writeLog('ERROR', $errorMsg);
             throw new RuntimeException($errorMsg);

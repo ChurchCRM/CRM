@@ -1,6 +1,6 @@
 {
   "Administrator Password Required": [
-    "src/ChurchCRM/Bootstrapper.php:812"
+    "src/ChurchCRM/Bootstrapper.php:814"
   ],
   "Blank saves keep the stored key; remove LocationIQ from Geocoding service or clear the key via the config API (clear: true) to disable it.": [
     "src/ChurchCRM/dto/SystemConfig.php:211"
@@ -11,11 +11,14 @@
   "Canadian receipt serials moved: %s": [
     "src/ChurchCRM/Service/FamilyMergeService.php:898"
   ],
+  "Change ministry settings": [
+    "src/ChurchCRM/Authorization/PermissionRegistry.php:83"
+  ],
   "Choose None to turn geocoding off.": [
     "src/ChurchCRM/dto/SystemConfig.php:210"
   ],
   "ChurchCRM will not create the Admin account with the default password. Set %1$s to the first administrator password and restart ChurchCRM, or remove %2$s and run the setup wizard.": [
-    "src/ChurchCRM/Bootstrapper.php:800"
+    "src/ChurchCRM/Bootstrapper.php:802"
   ],
   "Enter a valid non-negative offering amount": [
     "src/ChurchCRM/Service/EventService.php:375",
@@ -31,6 +34,9 @@
   ],
   "First day of the week on calendars": [
     "src/ChurchCRM/dto/SystemConfig.php:196"
+  ],
+  "For someone who leads a ministry. Manages the teams and schedules of their own ministries and changes Ministry Settings.": [
+    "src/ChurchCRM/Service/UserRoleService.php:343"
   ],
   "Friday": [
     "src/ChurchCRM/dto/SystemConfig.php:86"
@@ -103,6 +109,9 @@
   ],
   "Weekly on %s": [
     "src/event/routes/types.php:22"
+  ],
+  "When a page is not found, the report keeps only the page path: numbers appear as {id}, other names as {other}. The query string, the host and the referring page are never sent.": [
+    "src/admin/views/debug.php:522"
   ],
   "Women": [
     "webpack/event-checkin.js:283"

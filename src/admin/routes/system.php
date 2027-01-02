@@ -131,9 +131,14 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         $customListId = (int) ($queryParams['ListID'] ?? 0);
         $currentUser = AuthenticationManager::getCurrentUser();
         $isAdmin = $currentUser->isAdmin();
-        // Only the Group Member Roles Editor opens to groups.roles.manage; every other list stays with administrators.
-        if (!$isAdmin && $mode !== 'grproles') {
-            return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/v2/access-denied?role=groups.roles.manage');
+        // The Group Member Roles Editor opens to groups.roles.manage and the Group Types Editor to groups.settings.manage; every other list stays with administrators.
+        $modePermission = match ($mode) {
+            'grproles' => 'groups.roles.manage',
+            'grptypes' => 'groups.settings.manage',
+            default => null,
+        };
+        if (!$isAdmin && ($modePermission === null || !(new AuthorizationService())->can($currentUser, $modePermission))) {
+            return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/v2/access-denied?role=' . ($modePermission ?? 'system.admin'));
         }
         if ($mode === 'grproles' && $customListId === 0) {
             $firstGroup = GroupQuery::create()->orderByName()->findOne();
@@ -184,8 +189,8 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         }
 
         $breadcrumbParent = match ($mode) {
-            'grproles' => $currentUser->isManageGroupsEnabled() ? [gettext('Groups'), '/groups/dashboard'] : [gettext('Groups')],
-            'grptypes', 'groupcustom' => [gettext('Groups'), '/groups/dashboard'],
+            'grproles', 'grptypes' => $currentUser->isManageGroupsEnabled() ? [gettext('Groups'), '/groups/dashboard'] : [gettext('Groups')],
+            'groupcustom' => [gettext('Groups'), '/groups/dashboard'],
             'famroles', 'famcustom', 'classes', 'custom', 'grades' => [gettext('People'), '/people/dashboard'],
             default => [gettext('Admin'), '/admin/'],
         };

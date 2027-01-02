@@ -314,6 +314,7 @@ $app->group('/api/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): 
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\Parameter(name="userId", in="query", required=false, @OA\Schema(type="integer")),
  *     @OA\Parameter(name="roles[]", in="query", required=false, @OA\Schema(type="array", @OA\Items(type="string"))),
+ *     @OA\Parameter(name="accessAreas", in="query", required=false, description="Preview custom role checkboxes", @OA\Schema(type="integer", enum={1})),
  *     @OA\Response(response=200, description="Permission rows grouped by area",
  *         @OA\JsonContent(@OA\Property(property="groups", type="array", @OA\Items(type="object")))
  *     ),
@@ -327,6 +328,6 @@ $app->get('/api/users/access-preview', function (Request $request, Response $res
     $roles = new UserRoleService();
 
     return SlimUtils::renderJSON($response, [
-        'groups' => $roles->preview($target, $roles->selection($params['roles'] ?? []), []),
+        'groups' => $roles->preview($target, $roles->selection($params['roles'] ?? []), [], accessAreas: ($params['accessAreas'] ?? null) === '1'),
     ]);
 })->add(AdminRoleAuthMiddleware::class);
