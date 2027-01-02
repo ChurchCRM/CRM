@@ -6,10 +6,13 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Emails\users\AccountDeletedEmail;
 use ChurchCRM\Emails\users\ResetPasswordEmail;
 use ChurchCRM\Emails\users\UnlockedEmail;
+use ChurchCRM\Exceptions\StaffPasskeyManagementBlockedException;
+use ChurchCRM\Exceptions\StaffPasskeyOwnerProtectedException;
 use ChurchCRM\model\ChurchCRM\UserConfigQuery;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Service\PersonSignInService;
+use ChurchCRM\Service\StaffPasskeyService;
 use ChurchCRM\Service\UserRoleService;
 use ChurchCRM\Service\UserService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
@@ -73,6 +76,8 @@ $app->group('/api/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): 
             // Password is already rotated in the DB and the user did not receive
             // it — they are effectively locked out. Surface a 500 to the admin
             // UI so it's clear the action failed and manual follow-up is needed.
+            // A staff passkey would otherwise still open a session.
+            StaffPasskeyService::containFailedPasswordReset($user);
             LoggerUtils::getAppLogger()->error('Password reset email failed', ['userId' => $user->getId(), 'error' => $email->getError()]);
             return SlimUtils::renderJSON(
                 $response->withStatus(500),
@@ -237,6 +242,62 @@ $app->group('/api/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): 
      *     @OA\Response(response=403, description="Admin role required")
      * )
      */
+    /**
+     * @OA\Get(
+     *     path="/api/user/{userId}/passkeys",
+     *     summary="List a user's staff passkeys (Admin role required)",
+     *     tags={"Admin"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\Parameter(name="userId", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Response(response=200, description="The user's staff passkeys")
+     * )
+     */
+    $group->get('/passkeys', function (Request $request, Response $response, array $args): Response {
+        $user = $request->getAttribute('user');
+
+        return SlimUtils::renderJSON($response, [
+            'passkeys' => (new StaffPasskeyService())->listForUser((int) $user->getId()),
+        ]);
+    });
+
+    /**
+     * @OA\Delete(
+     *     path="/api/user/{userId}/passkeys/{passkeyId}",
+     *     summary="Remove one staff passkey from a user (Admin role required)",
+     *     tags={"Admin"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\Parameter(name="userId", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Parameter(name="passkeyId", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Response(response=200, description="Passkey removed"),
+     *     @OA\Response(response=404, description="That passkey is not on this account")
+     * )
+     */
+    $group->delete('/passkeys/{passkeyId:[0-9]+}', function (Request $request, Response $response, array $args): Response {
+        $user = $request->getAttribute('user');
+        $actor = AuthenticationManager::getCurrentUser();
+        $ownerReason = OwnerService::protectedReason($user, $actor);
+        if ($ownerReason !== null) {
+            return SlimUtils::renderJSON($response, ['success' => false, 'message' => $ownerReason], 403);
+        }
+        $service = new StaffPasskeyService();
+        if ((int) $actor->getId() === (int) $user->getId()) {
+            $problem = $service->removeBlock($actor);
+            if ($problem !== null) {
+                return SlimUtils::renderJSON($response, ['success' => false, 'message' => $problem], 403);
+            }
+        }
+        try {
+            $removed = $service->remove((int) $user->getId(), (int) $args['passkeyId'], $actor);
+        } catch (StaffPasskeyManagementBlockedException | StaffPasskeyOwnerProtectedException $e) {
+            return SlimUtils::renderJSON($response, ['success' => false, 'message' => $e->getMessage()], 403);
+        }
+        if (!$removed) {
+            return SlimUtils::renderJSON($response, ['success' => false, 'message' => gettext('That passkey is not on this account.')], 404);
+        }
+
+        return SlimUtils::renderSuccessJSON($response);
+    })->add(new CSRFMiddleware());
+
     $group->get('/permissions', function (Request $request, Response $response, array $args): Response {
         $user = $request->getAttribute('user');
 

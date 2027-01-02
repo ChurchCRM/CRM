@@ -3,6 +3,7 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\Authentication\SignInThrottle;
+use ChurchCRM\Authentication\WebAuthn\StaffPasskeySite;
 use ChurchCRM\Authorization\AuthorizationService;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Emails\users\NewAccountEmail;
@@ -307,6 +308,7 @@ class UserService
             gettext('Two-Factor Authentication') => [
                 'bRequire2FA' => gettext('Require Two-Factor Authentication'),
                 'i2FAGracePeriodDays' => gettext('Grace Period (days)'),
+                'bStaffPasskeys' => gettext('Staff passkeys'),
             ],
         ];
 
@@ -317,6 +319,12 @@ class UserService
                 $setting['label'] = $labels[$setting['name']];
                 if ($setting['name'] === 'i2FAGracePeriodDays') {
                     $setting['dependsOn'] = 'bRequire2FA';
+                }
+                if ($setting['name'] === 'bStaffPasskeys') {
+                    $problem = StaffPasskeySite::configProblem();
+                    if ($problem !== null) {
+                        $setting['note'] = $problem;
+                    }
                 }
                 $settings[] = $setting;
             }

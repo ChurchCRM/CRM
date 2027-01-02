@@ -30,6 +30,7 @@ use ChurchCRM\model\ChurchCRM\PersonDeviceQuery;
 use ChurchCRM\model\ChurchCRM\PersonEmailChangeQuery;
 use ChurchCRM\model\ChurchCRM\PersonImportantDateQuery;
 use ChurchCRM\model\ChurchCRM\PersonPasskeyQuery;
+use ChurchCRM\model\ChurchCRM\UserPasskeyQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PersonSigninQuery;
 use ChurchCRM\model\ChurchCRM\PersonSigninRequestQuery;
@@ -234,6 +235,12 @@ final class PersonMergeService
                 PersonDeletionService::lockFamily($familyId, $con);
             }
             PersonDeletionService::lockPeople([$winnerId, $duplicateId, $actorId], $con);
+            // Lock sign-in rows before preview reads them. On MariaDB with snapshot
+            // isolation, a later lock of a row this transaction already read fails
+            // if Disable sign-in committed in between.
+            foreach ([$winnerId, $duplicateId] as $personId) {
+                PersonSigninQuery::create()->filterByPersonId($personId)->lockForUpdate()->findOne($con);
+            }
             $winner = PersonQuery::create()->findPk($winnerId, $con);
             $duplicate = PersonQuery::create()->findPk($duplicateId, $con);
             if ($winner === null || $duplicate === null) {
@@ -911,18 +918,22 @@ final class PersonMergeService
             // Rows keyed by the login's id hold foreign keys without ON UPDATE, so they are set
             // aside while the login row is re-keyed and written back under the winner's id. The
             // reads lock the rows so a concurrent User Editor commit is not overwritten.
+            UserQuery::create()->filterByPersonId($duplicateId)->lockForUpdate()->findOne($con);
             $settings = UserSettingQuery::create()->filterByUserId($duplicateId)->lockForUpdate()->find($con);
             $roles = UserRoleQuery::create()->filterByUserId($duplicateId)->lockForUpdate()->find($con);
             $configs = UserConfigQuery::create()->filterByPeronId($duplicateId)->lockForUpdate()->find($con);
             $presets = ReportPresetQuery::create()->filterByUserId($duplicateId)->lockForUpdate()->find($con);
+            $passkeys = UserPasskeyQuery::create()->filterByUserId($duplicateId)->orderById()->lockForUpdate()->find($con);
             $settingCopies = array_map(fn ($setting) => $setting->copy(), iterator_to_array($settings));
             $roleCopies = array_map(fn ($role) => $role->copy(), iterator_to_array($roles));
             $configCopies = array_map(fn ($config) => $config->copy(), iterator_to_array($configs));
             $presetCopies = array_map(fn ($preset) => $preset->copy(), iterator_to_array($presets));
+            $passkeyCopies = array_map(fn ($passkey) => $passkey->copy(), iterator_to_array($passkeys));
             UserSettingQuery::create()->filterByUserId($duplicateId)->delete($con);
             UserRoleQuery::create()->filterByUserId($duplicateId)->delete($con);
             UserConfigQuery::create()->filterByPeronId($duplicateId)->delete($con);
             ReportPresetQuery::create()->filterByUserId($duplicateId)->delete($con);
+            UserPasskeyQuery::create()->filterByUserId($duplicateId)->delete($con);
 
             UserQuery::create()->filterByPersonId($duplicateId)->update(['PersonId' => $winnerId], $con);
             foreach ($settingCopies as $setting) {
@@ -936,6 +947,22 @@ final class PersonMergeService
             }
             foreach ($presetCopies as $preset) {
                 $preset->setUserId($winnerId)->save($con);
+            }
+            // A kept person whose sign-in is already disabled must not inherit
+            // these keys: turning sign-in back on would revive them.
+            $turnedOff = Propel::disableInstancePooling();
+            try {
+                $winnerState = PersonSigninQuery::create()->filterByPersonId($winnerId)->lockForUpdate()->findOne($con);
+                $winnerSignInDisabled = $winnerState !== null && $winnerState->getSignInDisabled();
+            } finally {
+                if ($turnedOff) {
+                    Propel::enableInstancePooling();
+                }
+            }
+            if (!$winnerSignInDisabled) {
+                foreach ($passkeyCopies as $passkey) {
+                    $passkey->setUserId($winnerId)->save($con);
+                }
             }
         } else {
             UserConfigQuery::create()->filterByPeronId($duplicateId)->delete($con);

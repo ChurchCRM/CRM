@@ -25,6 +25,8 @@ export const addVirtualAuthenticator = () =>
 export const removeVirtualAuthenticator = (authenticatorId) =>
     devtools("WebAuthn.removeVirtualAuthenticator", { authenticatorId }).then(() => devtools("WebAuthn.disable"));
 
+export const clearVirtualCredentials = (authenticatorId) => devtools("WebAuthn.clearCredentials", { authenticatorId });
+
 export const authenticatorCredentials = (authenticatorId) =>
     devtools("WebAuthn.getCredentials", { authenticatorId }).its("credentials");
 

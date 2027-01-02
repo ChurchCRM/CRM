@@ -277,6 +277,12 @@ class Bootstrapper
             }
         }
 
+        // A database already stamped with this release never enters the upgrade runner.
+        // Create the staff passkey table if that stamp was written before the table existed.
+        if (self::isDBCurrent()) {
+            UpgradeService::ensureStaffPasskeyTable();
+        }
+
         if (self::$restoreUndone) {
             self::markRestoreUndone();
         }

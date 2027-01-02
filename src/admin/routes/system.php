@@ -27,6 +27,8 @@ use ChurchCRM\Service\LoginAsPersonHistoryService;
 use ChurchCRM\Service\PersonSignInService;
 use ChurchCRM\Service\UpgradeService;
 use ChurchCRM\Service\UserPermissionsService;
+use ChurchCRM\Authentication\WebAuthn\StaffPasskeySite;
+use ChurchCRM\Service\StaffPasskeyService;
 use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Service\UserRoleService;
 use ChurchCRM\Service\UserService;
@@ -1001,6 +1003,9 @@ function adminViewUserAccount(Request $request, Response $response, array $args)
         'roleAssignments' => $roleService->assignmentDetails($personId, array_keys($roles)),
         'reliesOnLegacyPermissions' => $authorization->showsLegacyPermissions($user),
         'permissionGroups' => (new UserPermissionsService())->getEffectivePermissions($user),
+        'staffPasskeys' => (new StaffPasskeyService())->listForUser($personId),
+        'staffPasskeysEnabled' => StaffPasskeySite::isTurnedOn(),
+        'csrfToken' => CSRFUtils::generateToken(),
         'loginAsPersonHistory' => (new LoginAsPersonHistoryService())->cardForUser($personId),
         'aBreadcrumbs' => PageHeader::breadcrumbs([
             [gettext('Admin'), '/admin/'],

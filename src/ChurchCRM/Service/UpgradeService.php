@@ -10,6 +10,7 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\UserPasskeyQuery;
 use ChurchCRM\model\ChurchCRM\Version;
 use ChurchCRM\Utils\SchemaRebuildLock;
 use ChurchCRM\Utils\SQLUtils;
@@ -80,6 +81,9 @@ class UpgradeService
             ]
         );
         if ($db_version === $installed_version) {
+            // A database already stamped 7.10.0 does not re-run that checkpoint.
+            // Create the staff passkey table if this install reached 7.10.0 before the table existed.
+            self::ensureStaffPasskeyTable();
             $logger->info('Database is already at current version, no upgrade needed');
             return true;
         }
@@ -225,6 +229,8 @@ class UpgradeService
                 // ignore session write failures - not critical
             }
 
+            self::ensureStaffPasskeyTable();
+
             return true;
         } catch (\Throwable $exc) {
             $databaseError = $exc instanceof SQLImportException ? $exc->getDatabaseError() : null;
@@ -250,6 +256,27 @@ class UpgradeService
             if ($locked) {
                 SchemaRebuildLock::release();
             }
+        }
+    }
+
+    /**
+     * Installs already stamped 7.10.0 skip the current checkpoint. Create the
+     * staff passkey table when that stamp was written before the table existed.
+     */
+    public static function ensureStaffPasskeyTable(): void
+    {
+        $script = SystemURLs::getDocumentRoot() . '/mysql/upgrade/7.10.0-staff-passkeys.sql';
+        // Synthetic upgrade tests use a temporary document root and an older version.
+        if (!is_file($script)) {
+            return;
+        }
+        try {
+            UserPasskeyQuery::create()->limit(1)->findOne();
+        } catch (\Throwable $e) {
+            if (!str_contains($e->getMessage(), 'user_passkey_upk')) {
+                throw $e;
+            }
+            SQLUtils::sqlImport($script, Propel::getConnection());
         }
     }
 

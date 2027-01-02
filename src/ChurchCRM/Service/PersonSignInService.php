@@ -12,6 +12,7 @@ use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PersonSignin;
 use ChurchCRM\model\ChurchCRM\PersonSigninQuery;
 use ChurchCRM\model\ChurchCRM\User;
+use ChurchCRM\model\ChurchCRM\UserPasskeyQuery;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Portal\Auth\MemberSignInRule;
 use ChurchCRM\Portal\Auth\SignInAudit;
@@ -75,6 +76,23 @@ final class PersonSignInService
         $connection = Propel::getWriteConnection(PersonSigninTableMap::DATABASE_NAME);
         $connection->beginTransaction();
         try {
+            $turnedOff = Propel::disableInstancePooling();
+            try {
+                $lockedUser = UserQuery::create()->filterByPersonId($personId)->lockForUpdate()->findOne($connection);
+                $ownerReason = OwnerService::protectedReason($lockedUser, $actor);
+                if ($ownerReason !== null) {
+                    throw new DomainException($ownerReason, 403);
+                }
+                $state = PersonSigninQuery::create()->filterByPersonId($personId)->lockForUpdate()->findOne($connection)
+                    ?? (new PersonSignin())->setPersonId($personId);
+            } finally {
+                if ($turnedOff) {
+                    Propel::enableInstancePooling();
+                }
+            }
+            if ($state->getSignInDisabled()) {
+                throw new DomainException(gettext('Sign-in is already disabled for this person.'), 409);
+            }
             $state->setSignInDisabled(true)
                 ->setDisabledByUserId((int) $actor->getPersonId())
                 ->setDisabledAt($this->now())
@@ -82,7 +100,8 @@ final class PersonSignInService
                 ->endAllSessions()
                 ->save($connection);
             $devicesRemoved = PersonDeviceQuery::create()->filterByPersonId($personId)->delete($connection);
-            $passkeysRemoved = PersonPasskeyQuery::create()->filterByPersonId($personId)->delete($connection);
+            $passkeysRemoved = PersonPasskeyQuery::create()->filterByPersonId($personId)->delete($connection)
+                + UserPasskeyQuery::create()->filterByUserId($personId)->delete($connection);
             $connection->commit();
         } catch (Throwable $e) {
             $connection->rollBack();

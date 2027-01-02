@@ -3,6 +3,7 @@
 namespace ChurchCRM\Authentication;
 
 use ChurchCRM\Authentication\Requests\LocalUsernamePasswordRequest;
+use ChurchCRM\Authentication\WebAuthn\StaffPasskeySite;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\InputUtils;
 use Psr\Http\Message\ResponseInterface;
@@ -17,15 +18,7 @@ final class StaffSignInPage
 {
     public static function handle(ServerRequestInterface $request, ResponseInterface $response): ResponseInterface
     {
-        // An explicit username may be passed in the query (the sign-in link in user emails).
-        $rawUserName = $request->getQueryParams()['username'] ?? '';
-
-        $pageArgs = [
-            'sRootPath'            => SystemURLs::getRootPath(),
-            'localAuthNextStepURL' => AuthenticationManager::getStaffSignInURL(),
-            'forgotPasswordURL'    => AuthenticationManager::getForgotPasswordURL(),
-            'prefilledUserName'    => InputUtils::sanitizeText(is_string($rawUserName) ? $rawUserName : ''),
-        ];
+        $pageArgs = self::pageArgs($request);
 
         if ($request->getMethod() === 'POST') {
             // A malformed form post can omit either field, and the request is strictly typed.
@@ -40,8 +33,37 @@ final class StaffSignInPage
             $pageArgs['sErrorText'] = $authenticationResult->message;
         }
 
+        return self::render($response, $pageArgs);
+    }
+
+    /**
+     * @param array<string, mixed> $pageArgs
+     */
+    public static function render(ResponseInterface $response, array $pageArgs): ResponseInterface
+    {
         $renderer = new PhpRenderer(SystemURLs::getDocumentRoot() . '/session/templates/');
 
         return $renderer->render($response, 'begin-session.php', $pageArgs);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public static function pageArgs(ServerRequestInterface $request, ?string $error = null): array
+    {
+        $rawUserName = $request->getQueryParams()['username'] ?? '';
+        $args = [
+            'sRootPath'            => SystemURLs::getRootPath(),
+            'localAuthNextStepURL' => AuthenticationManager::getStaffSignInURL(),
+            'forgotPasswordURL'    => AuthenticationManager::getForgotPasswordURL(),
+            'prefilledUserName'    => InputUtils::sanitizeText(is_string($rawUserName) ? $rawUserName : ''),
+            'staffPasskeys'        => StaffPasskeySite::isAvailable($request),
+            'staffPasskeyAutofill' => $error === null && !isset($request->getQueryParams()['manual']),
+        ];
+        if ($error !== null) {
+            $args['sErrorText'] = $error;
+        }
+
+        return $args;
     }
 }

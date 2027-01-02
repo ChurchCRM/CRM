@@ -2,7 +2,10 @@
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\Authentication\Exceptions\PasswordChangeException;
+use ChurchCRM\Authentication\WebAuthn\StaffPasskeySite;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\StaffPasskeyService;
+use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Portal\PortalAccountPages;
 use ChurchCRM\Service\LoginAsPersonHistoryService;
 use ChurchCRM\Service\UserPermissionsService;
@@ -34,9 +37,19 @@ function viewOwnAccount(Request $request, Response $response): Response
 
 function viewOwnTwoFactor(Request $request, Response $response): Response
 {
+    $user = AuthenticationManager::getCurrentUser();
+    $passkeys = new StaffPasskeyService();
+    $managementBlock = $passkeys->managementBlock($user);
+
     return (new PhpRenderer(__DIR__ . '/../views/'))->render($response, 'two-factor.php', [
         'sRootPath' => SystemURLs::getRootPath(),
-        'user' => AuthenticationManager::getCurrentUser(),
+        'user' => $user,
+        'staffPasskeysEnabled' => StaffPasskeySite::isTurnedOn(),
+        'staffPasskeys' => $passkeys->listForUser((int) $user->getId()),
+        'staffPasskeyProblem' => $managementBlock ?? StaffPasskeySite::requestProblem($request),
+        'staffPasskeyNeedsPassword' => $managementBlock === null && $passkeys->needsStepUp($user),
+        'staffPasskeyCanAdd' => $managementBlock === null && StaffPasskeySite::isAvailable($request),
+        'csrfToken' => CSRFUtils::generateToken(),
     ]);
 }
 
