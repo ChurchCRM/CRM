@@ -102,6 +102,8 @@ export default defineConfig({
         ...devices['Desktop Chrome'],
         channel: browserChannel,
         viewport: { width: 1440, height: 900 },
+        // captureStill() PNGs must be 2x, like the screenshots project.
+        deviceScaleFactor: 2,
         video: { mode: 'on', size: { width: 1440, height: 900 } },
       },
     },

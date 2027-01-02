@@ -230,7 +230,11 @@ function adminMoveToRoles(Request $request, Response $response): Response
     ]);
 }
 
-/** Create (no key) or edit a custom role. `?from=<key>` starts a new role with another role's access. */
+/**
+ * Create (no key) or edit a custom role. `?from=<key>` starts a new role with another role's access.
+ *
+ * @param array<string, string> $args
+ */
 function adminRoleEditor(Request $request, Response $response, array $args): Response
 {
     $key = $args['key'] ?? null;
@@ -278,7 +282,7 @@ function renderRoleEditor(Response $response, ?string $key, string $name, array 
         'holders' => $key === null ? 0 : count(array_filter($roleService->rolesByUser(), static fn (array $keys): bool => in_array($key, $keys, true))),
         'refusal' => $roleService->editRefusal($actor, $key),
         'roleGroups' => $roleService->areaCards($actor, $key, $selected),
-        'preview' => $roleService->preview(null, $selected, []),
+        'preview' => $roleService->preview(null, $selected, [], accessAreas: true),
         'sErrorText' => $error,
     ]);
 }

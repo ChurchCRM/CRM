@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
 
 use ChurchCRM\Utils\InputUtils;
@@ -49,6 +50,7 @@ window.CRM.eventEditorPage = <?= InputUtils::jsonEncodeForScript([
     'eventId'      => $eventId > 0 ? (int) $eventId : 0,
     'typeId'       => $iTypeID > 0 ? (int) $iTypeID : 0,
     'eventExists'  => (bool) $eventExists,
+    'canEditOffering' => AuthenticationManager::getCurrentUser()->isFinanceEnabled(),
     'redirectUrl'  => $sRootPath . '/event/dashboard',
 ]) ?>;
 </script>

@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 namespace ChurchCRM\Tests\Unit\Plugins\Holidays;
 
+use ChurchCRM\Plugins\Holidays\Provider\Eritrea;
+use ChurchCRM\Plugins\Holidays\Provider\Ethiopia;
+use ChurchCRM\Plugins\Holidays\Provider\Ghana;
+use ChurchCRM\Plugins\Holidays\Provider\Namibia;
+use ChurchCRM\Plugins\Holidays\Provider\Zambia;
+use ChurchCRM\Plugins\Holidays\Provider\Zimbabwe;
 use Composer\Autoload\ClassLoader;
 use Tester\Assert;
 use Yasumi\Holiday;
@@ -59,29 +65,29 @@ Assert::true(count($saHolidays) > 0, 'Native Yasumi SouthAfrica provider generat
 
 // Specific regression tests:
 // 1. Zimbabwe: Defence Forces Day is day after Heroes' Day (second Monday of August)
-$zim2023 = new \ChurchCRM\Plugins\Holidays\Provider\Zimbabwe(2023);
+$zim2023 = new Zimbabwe(2023);
 $zimHolidays2023 = $zim2023->getHolidays();
 Assert::same('2023-08-14', $zimHolidays2023['heroesDay']->format('Y-m-d'));
 Assert::same('2023-08-15', $zimHolidays2023['defenceForcesDay']->format('Y-m-d'));
 
 // 2. Zambia: Unity Day is day after Heroes' Day (first Monday of July)
-$zam2025 = new \ChurchCRM\Plugins\Holidays\Provider\Zambia(2025);
+$zam2025 = new Zambia(2025);
 $zamHolidays2025 = $zam2025->getHolidays();
 Assert::same('2025-07-07', $zamHolidays2025['heroesDay']->format('Y-m-d'));
 Assert::same('2025-07-08', $zamHolidays2025['unityDay']->format('Y-m-d'));
 
 // 3. Namibia: Genocide Remembrance Day from 2025
-$nam2024 = new \ChurchCRM\Plugins\Holidays\Provider\Namibia(2024);
+$nam2024 = new Namibia(2024);
 Assert::false(isset($nam2024->getHolidays()['genocideRemembranceDay']));
-$nam2025 = new \ChurchCRM\Plugins\Holidays\Provider\Namibia(2025);
+$nam2025 = new Namibia(2025);
 Assert::same('2025-05-28', $nam2025->getHolidays()['genocideRemembranceDay']->format('Y-m-d'));
 
 // 4. Ghana: Republic Day status and Founders' Day post-2025
-$gha2024 = new \ChurchCRM\Plugins\Holidays\Provider\Ghana(2024);
+$gha2024 = new Ghana(2024);
 Assert::same(Holiday::TYPE_OTHER, $gha2024->getHolidays()['republicDay']->getType());
 Assert::same('2024-08-04', $gha2024->getHolidays()['foundersDay']->format('Y-m-d'));
 
-$gha2025 = new \ChurchCRM\Plugins\Holidays\Provider\Ghana(2025);
+$gha2025 = new Ghana(2025);
 Assert::same(Holiday::TYPE_OFFICIAL, $gha2025->getHolidays()['republicDay']->getType());
 Assert::same('2025-09-21', $gha2025->getHolidays()['foundersDay']->format('Y-m-d'));
 
@@ -91,8 +97,8 @@ foreach (['Ethiopia', 'Eritrea', 'Egypt'] as $country) {
     $h = (new $class(2026))->getHolidays();
     Assert::same('2026-04-13', $h['easterMonday']->format('Y-m-d'), "{$country} Easter Monday follows Orthodox Easter");
 }
-Assert::same('2026-04-10', (new \ChurchCRM\Plugins\Holidays\Provider\Ethiopia(2026))->getHolidays()['goodFriday']->format('Y-m-d'));
-Assert::same('2026-04-10', (new \ChurchCRM\Plugins\Holidays\Provider\Eritrea(2026))->getHolidays()['goodFriday']->format('Y-m-d'));
+Assert::same('2026-04-10', (new Ethiopia(2026))->getHolidays()['goodFriday']->format('Y-m-d'));
+Assert::same('2026-04-10', (new Eritrea(2026))->getHolidays()['goodFriday']->format('Y-m-d'));
 
 // Enkutatash, Geez New Year, and Meskel move one day later in the year before a Gregorian leap year.
 $geezSeptember = [
@@ -102,11 +108,11 @@ $geezSeptember = [
     2031 => ['09-12', '09-28'],
 ];
 foreach ($geezSeptember as $year => [$newYear, $meskel]) {
-    $ethiopia = (new \ChurchCRM\Plugins\Holidays\Provider\Ethiopia($year))->getHolidays();
+    $ethiopia = (new Ethiopia($year))->getHolidays();
     Assert::same("{$year}-{$newYear}", $ethiopia['enkutatash']->format('Y-m-d'), "Ethiopia Enkutatash {$year}");
     Assert::same("{$year}-{$meskel}", $ethiopia['meskel']->format('Y-m-d'), "Ethiopia Meskel {$year}");
 
-    $eritrea = (new \ChurchCRM\Plugins\Holidays\Provider\Eritrea($year))->getHolidays();
+    $eritrea = (new Eritrea($year))->getHolidays();
     Assert::same("{$year}-{$newYear}", $eritrea['geezNewYear']->format('Y-m-d'), "Eritrea Geez New Year {$year}");
     Assert::same("{$year}-{$meskel}", $eritrea['meskel']->format('Y-m-d'), "Eritrea Meskel {$year}");
 }

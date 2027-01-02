@@ -36,6 +36,7 @@ $app->get('/calendars', function (Request $request, Response $response): Respons
         'countCalendarAccessTokens'  => CalendarQuery::create()->filterByAccessToken(null, Criteria::NOT_EQUAL)->count(),
         'bEnableExternalCalendarAPI' => SystemConfig::getBooleanValue('bEnableExternalCalendarAPI'),
         'sTimeZone'                  => SystemConfig::getValue('sTimeZone'),
+        'firstDay'                   => SystemConfig::getValue('sCalendarFirstDay'),
         'theme'                      => $calendarTheme['theme'],
         'printView'                  => SystemConfig::getValue('sCalendarPrintView'),
         'printStyle'                 => SystemConfig::getValue('sCalendarPrintStyle'),
@@ -106,6 +107,7 @@ $app->get('/calendars/print', function (Request $request, Response $response): R
             'view'      => $view,
             'theme'     => $calendarTheme['theme'],
             'timeZone'  => DateTimeUtils::getConfiguredTimezone()->getName(),
+            'firstDay'  => SystemConfig::getValue('sCalendarFirstDay'),
             'strict'    => SystemConfig::getBooleanValue('bCalendarStrictPrint'),
         ],
     ]);

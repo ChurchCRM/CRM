@@ -21,7 +21,10 @@ x-logging: &logging
 
 services:
   db:
-    image: mariadb:11.4.5
+    # Follows the 11.4 line (MariaDB's long-term-support release), so a pull brings
+    # in its patch releases. Back up first and check the data afterwards: see
+    # "Updating the database image" in docker/DOCKERHUB-README.md.
+    image: mariadb:11.4
     restart: unless-stopped
     logging: *logging
     # InnoDB needs longer than Docker's 10 seconds to shut down cleanly.

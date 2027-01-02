@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\dto;
 
+use ChurchCRM\Service\CalendarTheme;
 use ChurchCRM\Service\LocaleService;
 use ChurchCRM\data\Countries;
 use ChurchCRM\model\ChurchCRM\Config;
@@ -74,6 +75,18 @@ class   SystemConfig
     private static function getGradePromotionMonthChoices(): array
     {
         return ['Choices' => array_merge([gettext('Off') . ':0'], self::getMonthChoices()['Choices'])];
+    }
+
+    private static function getFirstDayOfWeekChoices(): array
+    {
+        return [
+            'Choices' => [
+                gettext('Same as the language') . ':locale',
+                gettext('Sunday') . ':0', gettext('Monday') . ':1', gettext('Tuesday') . ':2',
+                gettext('Wednesday') . ':3', gettext('Thursday') . ':4', gettext('Friday') . ':5',
+                gettext('Saturday') . ':6',
+            ],
+        ];
     }
 
     private static function getMapZoomChoices(): array
@@ -180,8 +193,9 @@ class   SystemConfig
             'iMapZoom'                             => new ConfigItem('iMapZoom', 'choice', '10', gettext('Initial zoom level when opening the map'), '', json_encode(SystemConfig::getMapZoomChoices())),
             'sCalendarDefaultView'                 => new ConfigItem('sCalendarDefaultView', 'choice', 'dayGridMonth', gettext('Default calendar view on desktop'), '', $calendarViews),
             'sCalendarMobileDefaultView'            => new ConfigItem('sCalendarMobileDefaultView', 'choice', 'listMonth', gettext('Default calendar view on phones'), '', $calendarViews),
+            'sCalendarFirstDay'                    => new ConfigItem('sCalendarFirstDay', 'choice', 'locale', gettext('First day of the week on calendars'), '', json_encode(SystemConfig::getFirstDayOfWeekChoices())),
             'sCalendarTheme'                       => new ConfigItem('sCalendarTheme', 'choice', 'forma', gettext('Calendar Style'), '', json_encode(['Choices' => [gettext('Forma') . ':forma', gettext('Classic') . ':classic', gettext('Breezy') . ':breezy', gettext('Monarch') . ':monarch', gettext('Pulse') . ':pulse']])),
-            'sCalendarColor'                       => new ConfigItem('sCalendarColor', 'choice', 'blue', gettext('Color'), '', json_encode(\ChurchCRM\Service\CalendarTheme::colorChoices())),
+            'sCalendarColor'                       => new ConfigItem('sCalendarColor', 'choice', 'blue', gettext('Color'), '', json_encode(CalendarTheme::colorChoices())),
             'sCalendarPrintView'                   => new ConfigItem('sCalendarPrintView', 'choice', 'current', gettext('View used when printing the calendar'), '', json_encode(['Choices' => [gettext('Current View') . ':current', gettext('Month') . ':dayGridMonth', gettext('Week') . ':timeGridWeek', gettext('Agenda') . ':listMonth']])),
             'sCalendarPrintStyle'                  => new ConfigItem('sCalendarPrintStyle', 'choice', 'standard', gettext('Print layout density'), '', json_encode(['Choices' => [gettext('Standard') . ':standard', gettext('Compact') . ':compact']])),
             'iChurchLatitude'                      => new ConfigItem('iChurchLatitude', 'number', '', ''),
@@ -193,7 +207,8 @@ class   SystemConfig
             'bHideWeddingDate'                     => new ConfigItem('bHideWeddingDate', 'boolean', '0', gettext('Hide the Wedding Date field in the Family Editor.')),
             'bHideLatLon'                          => new ConfigItem('bHideLatLon', 'boolean', '0', gettext('When enabled, hides the latitude/longitude fields in the Family Editor. Geocoding still runs in the background.')),
             'bSuggestAddressCorrections'           => new ConfigItem('bSuggestAddressCorrections', 'boolean', '1', gettext('When geocoding matches an address that differs from the stored one, show the difference for a person to accept or dismiss. Addresses are never changed automatically.')),
-            'sGeocoderProviders'                   => new ConfigItem('sGeocoderProviders', 'choice', 'Nominatim', gettext('Nominatim works worldwide. US Census (United States) and Postcodes.io (United Kingdom) cover one country each, so Nominatim backs them up. Choose None to turn geocoding off. Street addresses are sent to these services.')),
+            'sGeocoderProviders'                   => new ConfigItem('sGeocoderProviders', 'choice', 'Nominatim', gettext('LocationIQ (worldwide, requires an API key) and Nominatim work worldwide.') . ' ' . gettext('US Census (United States) and Postcodes.io (United Kingdom) cover one country each, so Nominatim backs them up.') . ' ' . gettext('LocationIQ is skipped when sLocationIQApiKey is empty.') . ' ' . gettext('Choose None to turn geocoding off.') . ' ' . gettext('Street addresses are sent to these services.')),
+            'sLocationIQApiKey'                    => new ConfigItem('sLocationIQApiKey', 'password', '', gettext('Optional API key for LocationIQ forward geocoding (free tier at locationiq.com).') . ' ' . gettext('Blank saves keep the stored key; remove LocationIQ from Geocoding service or clear the key via the config API (clear: true) to disable it.')),
             'sMapTileUrl'                          => new ConfigItem('sMapTileUrl', 'text', MapTiles::DEFAULT_URL, gettext('Where map images come from. Use an OpenStreetMap-based tile server address containing {z}, {x} and {y}.')),
             'bUseDonationEnvelopes'                => new ConfigItem('bUseDonationEnvelopes', 'boolean', '0', gettext('Enable the use of numbered donation envelopes for tracking contributions')),
             'bPersonEnvelopeNumbers'               => new ConfigItem('bPersonEnvelopeNumbers', 'boolean', '0', gettext("Give each person their own donation envelope number, separate from the family envelope. A person's number cannot match another person's, or a family's.")),
@@ -546,7 +561,7 @@ class   SystemConfig
         if (!isset(self::$configs[$name])) {
             // For dynamic config keys (like plugin.*), query the database directly
             if (str_starts_with($name, 'plugin.')) {
-                $dbConfig = \ChurchCRM\model\ChurchCRM\ConfigQuery::create()->findOneByName($name);
+                $dbConfig = ConfigQuery::create()->findOneByName($name);
                 return $dbConfig ? $dbConfig->getValue() : '';
             }
             throw new \Exception(gettext('An invalid configuration name has been requested') . ': ' . $name);

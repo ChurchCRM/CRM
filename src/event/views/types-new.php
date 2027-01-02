@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Utils\DateTimeUtils;
 
 $sRootPath ??= SystemURLs::getRootPath();
 
@@ -79,7 +80,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <label class="form-check-label me-2" for="recurMonthly"><?= gettext('Monthly on the') ?></label>
             <select name="newEvtRecurDOM" class="form-select form-select-sm field-w-100" disabled>
               <?php for ($k = 1; $k <= 31; $k++): ?>
-                <option value="<?= $k ?>"><?= date('jS', mktime(0, 0, 0, 1, $k, 2000)) ?></option>
+                <option value="<?= $k ?>"><?= DateTimeUtils::formatDayOfMonth($k) ?></option>
               <?php endfor; ?>
             </select>
           </div>
