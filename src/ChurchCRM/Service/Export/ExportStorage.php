@@ -7,12 +7,18 @@ use RuntimeException;
 
 /**
  * Export files stay outside the web root, mode 0700/0600, under an unguessable name.
- * A path inside the document root, or one this process cannot keep private, falls back
- * to the same kind of private temp directory PDF rendering uses.
+ * Prefers the shared data directory (/var/lib/churchcrm/exports) when available so web
+ * and scheduler containers share exports, else a sibling of the document root or a
+ * private temp directory.
  */
 final class ExportStorage
 {
     private const ORPHAN_SECONDS = 3600;
+
+    public function __construct(
+        private readonly string $sharedRoot = '/var/lib/churchcrm',
+    ) {
+    }
 
     public function write(string $bytes): string
     {
@@ -76,46 +82,56 @@ final class ExportStorage
 
     private function directory(): string
     {
-        $documentRoot = realpath((string) SystemURLs::getDocumentRoot());
-        if ($documentRoot !== false) {
-            $candidate = dirname($documentRoot) . DIRECTORY_SEPARATOR . 'churchcrm-exports-' . substr(hash('sha256', $documentRoot), 0, 16);
-            if (!$this->isInside($candidate, $documentRoot) && $this->prepare($candidate)) {
+        $root = realpath((string) SystemURLs::getDocumentRoot());
+        foreach ($this->candidates($root !== false ? $root : null) as $candidate) {
+            if ($this->prepare($candidate)) {
                 return $candidate;
             }
         }
 
-        $temp = realpath(sys_get_temp_dir());
-        if ($temp === false) {
-            throw new RuntimeException('Cannot create private export storage.');
-        }
-        $account = function_exists('posix_geteuid') ? (string) posix_geteuid() : get_current_user();
-        $fallback = $temp . DIRECTORY_SEPARATOR . 'churchcrm-exports-' . substr(hash('sha256', ($documentRoot ?: 'unknown') . "\0" . $account), 0, 16);
-        if (!$this->prepare($fallback)) {
-            throw new RuntimeException('Cannot create private export storage.');
-        }
-
-        return $fallback;
+        throw new RuntimeException('Cannot create private export storage.');
     }
 
     private function existingDirectory(): ?string
     {
-        $documentRoot = realpath((string) SystemURLs::getDocumentRoot());
-        $candidates = [];
-        if ($documentRoot !== false) {
-            $candidates[] = dirname($documentRoot) . DIRECTORY_SEPARATOR . 'churchcrm-exports-' . substr(hash('sha256', $documentRoot), 0, 16);
-        }
-        $temp = realpath(sys_get_temp_dir());
-        if ($temp !== false) {
-            $account = function_exists('posix_geteuid') ? (string) posix_geteuid() : get_current_user();
-            $candidates[] = $temp . DIRECTORY_SEPARATOR . 'churchcrm-exports-' . substr(hash('sha256', ($documentRoot ?: 'unknown') . "\0" . $account), 0, 16);
-        }
-        foreach ($candidates as $candidate) {
-            if (is_dir($candidate) && !is_link($candidate)) {
+        $root = realpath((string) SystemURLs::getDocumentRoot());
+        foreach ($this->candidates($root !== false ? $root : null) as $candidate) {
+            if (is_dir($candidate) && !is_link($candidate) && is_writable($candidate)) {
                 return $candidate;
             }
         }
 
         return null;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function candidates(?string $documentRoot): array
+    {
+        $candidates = [];
+        if ($this->sharedRoot !== '' && !is_link($this->sharedRoot)) {
+            $shared = realpath($this->sharedRoot);
+            if ($shared !== false && is_dir($shared) && ($documentRoot === null || !$this->isInside($shared, $documentRoot))) {
+                $exports = $shared . DIRECTORY_SEPARATOR . 'exports';
+                if (is_dir($exports) || is_writable($shared)) {
+                    $candidates[] = $exports;
+                }
+            }
+        }
+        if ($documentRoot !== null) {
+            $candidate = dirname($documentRoot) . DIRECTORY_SEPARATOR . 'churchcrm-exports-' . substr(hash('sha256', $documentRoot), 0, 16);
+            if (!$this->isInside($candidate, $documentRoot)) {
+                $candidates[] = $candidate;
+            }
+        }
+        $temp = realpath(sys_get_temp_dir());
+        if ($temp !== false) {
+            $account = function_exists('posix_geteuid') ? (string) posix_geteuid() : get_current_user();
+            $candidates[] = $temp . DIRECTORY_SEPARATOR . 'churchcrm-exports-' . substr(hash('sha256', ($documentRoot ?? 'unknown') . "\0" . $account), 0, 16);
+        }
+
+        return $candidates;
     }
 
     private function prepare(string $directory): bool
