@@ -38,6 +38,7 @@
   "US Census (United States) and Postcodes.io (United Kingdom) cover one country each, so Nominatim backs them up.": "",
   "Wednesday": "",
   "Weekly on %s": "",
+  "When a page is not found, the report keeps only the page path: numbers appear as {id}, other names as {other}. The query string, the host and the referring page are never sent.": "",
   "Women": "",
   "Yearly on %s": ""
 }
