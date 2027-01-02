@@ -26,12 +26,12 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Portal\Auth\PortalSessionStore;
 use ChurchCRM\Service\MemberSignInSettingsService;
+use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\PathUtils;
 use ChurchCRM\Utils\RedirectUtils;
 use ChurchCRM\Utils\VersionUtils;
 use ChurchCRM\Service\DashboardLandingService;
-use ChurchCRM\Service\TelemetryService;
 
 // Get required PHP version from composer.json (single source of truth)
 // Throws RuntimeException if system state cannot be determined
