@@ -14544,7 +14544,7 @@ paths:
               schema:
                 properties:
                   hasCustomLogo: { type: boolean, example: true }
-                  url: { type: string, example: '/Images/church-logo.png?v=3f2a9c1e8b7d6a54' }
+                  url: { type: string, example: '/Images/Church/church-logo.png?v=3f2a9c1e8b7d6a54' }
                 type: object
         '401':
           description: Unauthorized
@@ -14557,7 +14557,7 @@ paths:
       tags:
         - Admin
       summary: 'Upload the church logo (base64 encoded)'
-      description: 'Accepts a base64 data URI (JPEG, PNG, GIF or WebP), downscales it to fit 1200x400 and stores it as Images/church-logo.png.'
+      description: 'Accepts a base64 data URI (JPEG, PNG, GIF or WebP), downscales it to fit 1200x400 and stores it as Images/Church/church-logo.png.'
       operationId: uploadChurchLogo
       requestBody:
         required: true
@@ -14578,7 +14578,7 @@ paths:
                 properties:
                   success: { type: boolean, example: true }
                   hasCustomLogo: { type: boolean, example: true }
-                  url: { type: string, example: '/Images/church-logo.png?v=3f2a9c1e8b7d6a54' }
+                  url: { type: string, example: '/Images/Church/church-logo.png?v=3f2a9c1e8b7d6a54' }
                 type: object
         '400':
           description: 'Missing or unsupported image data'
@@ -14595,7 +14595,7 @@ paths:
       tags:
         - Admin
       summary: 'Remove the uploaded church logo'
-      description: 'Deletes Images/church-logo.png. Idempotent — succeeds even when no logo is stored.'
+      description: 'Deletes Images/Church/church-logo.png. Idempotent — succeeds even when no logo is stored.'
       operationId: deleteChurchLogo
       responses:
         '200':
@@ -14953,7 +14953,7 @@ paths:
               schema:
                 properties:
                   hasLetterhead: { type: boolean, example: true }
-                  url: { type: string, example: '/Images/church-letterhead.png?v=3f2a9c1e8b7d6a54', nullable: true }
+                  url: { type: string, example: '/Images/Church/church-letterhead.png?v=3f2a9c1e8b7d6a54', nullable: true }
                 type: object
         '401':
           description: Unauthorized
@@ -14966,7 +14966,7 @@ paths:
       tags:
         - Admin
       summary: 'Upload the letterhead image (base64 encoded)'
-      description: 'Accepts a base64 data URI (JPEG, PNG, GIF or WebP), downscales it to fit 2400x600 and stores it as Images/church-letterhead.png.'
+      description: 'Accepts a base64 data URI (JPEG, PNG, GIF or WebP), downscales it to fit 2400x600 and stores it as Images/Church/church-letterhead.png.'
       operationId: uploadLetterhead
       requestBody:
         required: true
@@ -14987,7 +14987,7 @@ paths:
                 properties:
                   success: { type: boolean, example: true }
                   hasLetterhead: { type: boolean, example: true }
-                  url: { type: string, example: '/Images/church-letterhead.png?v=3f2a9c1e8b7d6a54' }
+                  url: { type: string, example: '/Images/Church/church-letterhead.png?v=3f2a9c1e8b7d6a54' }
                 type: object
         '400':
           description: 'Missing or unsupported image data'
@@ -15004,7 +15004,7 @@ paths:
       tags:
         - Admin
       summary: 'Remove the uploaded letterhead'
-      description: 'Deletes Images/church-letterhead.png. Idempotent: succeeds even when none is stored.'
+      description: 'Deletes Images/Church/church-letterhead.png. Idempotent: succeeds even when none is stored.'
       operationId: deleteLetterhead
       responses:
         '200':

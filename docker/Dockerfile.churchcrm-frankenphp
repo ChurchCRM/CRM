@@ -76,8 +76,8 @@ ENV CHURCHCRM_CONTAINER=1
 
 # Copy ChurchCRM release code root-owned so the web user cannot rewrite it.
 COPY . /var/www/html/
-RUN cd /var/www/html && mkdir -p Include/cache && \
-    chown www:www Images/Person Images/Family Images/TaxSignatures plugins/community logs Include/cache && \
+RUN cd /var/www/html && mkdir -p Include/cache Images/Church && \
+    chown www:www Images/Person Images/Family Images/TaxSignatures Images/Church plugins/community logs Include/cache && \
     chgrp www Include Images Include/themes plugins && \
     chmod 3775 Include Images Include/themes plugins && \
     chown www:www Images/*.png Images/*.svg

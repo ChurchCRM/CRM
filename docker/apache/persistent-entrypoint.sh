@@ -4,15 +4,30 @@ set -eu
 app=/var/www/html
 data=/var/lib/churchcrm
 
-# The church logo and letterhead are single files, so a volume cannot hold
-# them in place: they live on the data disk behind a link.
+# A church file left at the old Images/ location moves to the data disk folder;
+# an old link to the disk is dropped (the file it named moved already).
+legacy_church_file() {
+    old="$app/Images/$1"
+    if [ -L "$old" ]; then
+        rm -f "$old"
+    elif [ -e "$old" ]; then
+        mv -f "$old" "$data/Church/$1"
+    fi
+}
+
+# Outside persistent mode the logo and letterhead are single files, so a volume
+# cannot hold the folder: each lives on the data disk behind a link.
 link_church_file() {
-    live="$app/Images/$1"
+    live="$app/Images/Church/$1"
+    mkdir -p "$app/Images/Church"
     if [ ! -L "$live" ]; then
         # A regular file here is newer than the copy on the disk.
         if [ -e "$live" ]; then
             mv -f "$live" "$data/$1"
+        elif [ -e "$app/Images/$1" ] && [ ! -L "$app/Images/$1" ]; then
+            mv -f "$app/Images/$1" "$data/$1"
         fi
+        rm -f "$app/Images/$1"
         ln -s "$data/$1" "$live"
     fi
 }
@@ -23,11 +38,19 @@ if [ "${CHURCHCRM_PERSISTENT_DATA:-0}" = 1 ]; then
         echo 'ChurchCRM: /var/lib/churchcrm must be writable by UID 33.' >&2
         exit 1
     fi
-    mkdir -p "$data/Person" "$data/Family" "$data/TaxSignatures" "$data/plugins" "$data/themes"
+    mkdir -p "$data/Person" "$data/Family" "$data/TaxSignatures" "$data/Church" "$data/plugins" "$data/themes"
     # Railway mounts volumes as root and supports a root bootstrap via RUN_UID.
     if [ "$(id -u)" = 0 ]; then
-        chown 33:33 "$data" "$data/Person" "$data/Family" "$data/TaxSignatures" "$data/plugins" "$data/themes"
+        chown 33:33 "$data" "$data/Person" "$data/Family" "$data/TaxSignatures" "$data/Church" "$data/plugins" "$data/themes"
     fi
+
+    # A disk from before Images/Church holds the files at its root.
+    for file in church-logo.png church-letterhead.png; do
+        if [ -f "$data/$file" ] && [ ! -e "$data/Church/$file" ]; then
+            mv "$data/$file" "$data/Church/$file"
+        fi
+        legacy_church_file "$file"
+    done
 
     # Refuse migration in place: existing installations need a backup and restore.
     if [ -f "$app/Include/Config.php" ] && [ ! -L "$app/Include/Config.php" ]; then
@@ -37,7 +60,7 @@ if [ "${CHURCHCRM_PERSISTENT_DATA:-0}" = 1 ]; then
     ln -sfn "$data/Config.php" "$app/Include/Config.php"
     # Config.php resolves its bootstrap relative to its real location on disk.
     ln -sfn "$app/Include/LoadConfigs.php" "$data/LoadConfigs.php"
-    for dir in Images/Person:Person Images/Family:Family Images/TaxSignatures:TaxSignatures plugins/community:plugins; do
+    for dir in Images/Person:Person Images/Family:Family Images/TaxSignatures:TaxSignatures Images/Church:Church plugins/community:plugins; do
         source="$app/${dir%%:*}"
         kind=${dir#*:}
         if [ ! -L "$source" ]; then
@@ -59,8 +82,6 @@ if [ "${CHURCHCRM_PERSISTENT_DATA:-0}" = 1 ]; then
             ln -s "$data/$kind" "$source"
         fi
     done
-    link_church_file church-logo.png
-    link_church_file church-letterhead.png
 elif [ -d "$data" ] && [ -w "$data" ] && [ -w "$app/Images" ]; then
     # The production Compose stack mounts a volume on /var/lib/churchcrm, so
     # the logo and letterhead survive container replacement there too.

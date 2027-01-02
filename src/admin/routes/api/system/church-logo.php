@@ -20,7 +20,7 @@ use Slim\Routing\RouteCollectorProxy;
  *     @OA\Response(response=200, description="Church logo status",
  *         @OA\JsonContent(
  *             @OA\Property(property="hasCustomLogo", type="boolean", example=true),
- *             @OA\Property(property="url", type="string", example="/Images/church-logo.png?v=3f2a9c1e8b7d6a54")
+ *             @OA\Property(property="url", type="string", example="/Images/Church/church-logo.png?v=3f2a9c1e8b7d6a54")
  *         )
  *     ),
  *     @OA\Response(response=401, description="Unauthorized"),
@@ -30,7 +30,7 @@ use Slim\Routing\RouteCollectorProxy;
  *     path="/admin/api/system/church-logo",
  *     operationId="uploadChurchLogo",
  *     summary="Upload the church logo (base64 encoded)",
- *     description="Accepts a base64 data URI (JPEG, PNG, GIF or WebP), downscales it to fit 1200x400 and stores it as Images/church-logo.png.",
+ *     description="Accepts a base64 data URI (JPEG, PNG, GIF or WebP), downscales it to fit 1200x400 and stores it as Images/Church/church-logo.png.",
  *     tags={"Admin"},
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\RequestBody(required=true,
@@ -42,7 +42,7 @@ use Slim\Routing\RouteCollectorProxy;
  *         @OA\JsonContent(
  *             @OA\Property(property="success", type="boolean", example=true),
  *             @OA\Property(property="hasCustomLogo", type="boolean", example=true),
- *             @OA\Property(property="url", type="string", example="/Images/church-logo.png?v=3f2a9c1e8b7d6a54")
+ *             @OA\Property(property="url", type="string", example="/Images/Church/church-logo.png?v=3f2a9c1e8b7d6a54")
  *         )
  *     ),
  *     @OA\Response(response=400, description="Missing or unsupported image data"),
@@ -54,7 +54,7 @@ use Slim\Routing\RouteCollectorProxy;
  *     path="/admin/api/system/church-logo",
  *     operationId="deleteChurchLogo",
  *     summary="Remove the uploaded church logo",
- *     description="Deletes Images/church-logo.png. Idempotent — succeeds even when no logo is stored.",
+ *     description="Deletes Images/Church/church-logo.png. Idempotent — succeeds even when no logo is stored.",
  *     tags={"Admin"},
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\Response(response=200, description="Logo removed",

@@ -175,7 +175,7 @@ try {
     check('person and family photos kept',
         webExec('cat Images/Person/upgrade.jpg Images/Family/upgrade.jpg') === 'personfamily');
     if (persistent) {
-        check('church logo kept', webExec('cat Images/church-logo.png') === 'letterhead');
+        check('church logo kept', webExec('cat Images/Church/church-logo.png') === 'letterhead');
         check('community plugin kept', webExec('cat plugins/community/upgrade-demo/plugin.json') === 'plugin');
     }
     check('Config.php untouched', webExec('sha256sum < Include/Config.php') === configHash);

@@ -22,7 +22,7 @@ function fixture(t) {
     fs.mkdirSync(path.join(app, 'Include'), { recursive: true });
     fs.mkdirSync(data);
     fs.mkdirSync(bin);
-    for (const kind of ['Person', 'Family', 'TaxSignatures']) {
+    for (const kind of ['Person', 'Family', 'TaxSignatures', 'Church']) {
         fs.mkdirSync(path.join(app, 'Images', kind), { recursive: true });
         fs.writeFileSync(path.join(app, 'Images', kind, '.htaccess'), 'Require all denied\n');
         fs.writeFileSync(path.join(app, 'Images', kind, '.gitkeep'), '');
@@ -46,16 +46,16 @@ test('fresh setup writes config and photos to disk across container replacement'
     fs.writeFileSync(path.join(app, 'Include', 'Config.php'), '<?php // wizard config');
     fs.writeFileSync(path.join(app, 'Images', 'Person', 'photo.jpg'), 'person photo');
     fs.writeFileSync(path.join(app, 'Images', 'Family', 'photo.jpg'), 'family photo');
-    fs.writeFileSync(path.join(app, 'Images', 'church-logo.png'), 'church logo');
-    fs.writeFileSync(path.join(app, 'Images', 'church-letterhead.png'), 'letterhead');
+    fs.writeFileSync(path.join(app, 'Images', 'Church', 'church-logo.png'), 'church logo');
+    fs.writeFileSync(path.join(app, 'Images', 'Church', 'church-letterhead.png'), 'letterhead');
     fs.writeFileSync(path.join(app, 'Images', 'TaxSignatures', 'sig.png'), 'signature');
     fs.mkdirSync(path.join(app, 'plugins', 'community', 'demo'));
     fs.writeFileSync(path.join(app, 'plugins', 'community', 'demo', 'plugin.json'), 'plugin');
-    for (const relative of ['Include/Config.php', 'Images/Person', 'Images/Family', 'Images/church-logo.png', 'Images/church-letterhead.png', 'Images/TaxSignatures', 'plugins/community']) {
+    for (const relative of ['Include/Config.php', 'Images/Person', 'Images/Family', 'Images/Church', 'Images/TaxSignatures', 'plugins/community']) {
         fs.unlinkSync(path.join(app, relative));
     }
     shipPlugins(app);
-    for (const kind of ['Person', 'Family', 'TaxSignatures']) {
+    for (const kind of ['Person', 'Family', 'TaxSignatures', 'Church']) {
         fs.mkdirSync(path.join(app, 'Images', kind));
         fs.writeFileSync(path.join(app, 'Images', kind, '.htaccess'), 'Require all denied\n# refreshed');
     }
@@ -63,8 +63,8 @@ test('fresh setup writes config and photos to disk across container replacement'
     assert.equal(fs.readFileSync(path.join(data, 'Config.php'), 'utf8'), '<?php // wizard config');
     assert.equal(fs.readFileSync(path.join(app, 'Images/Person/photo.jpg'), 'utf8'), 'person photo');
     assert.equal(fs.readFileSync(path.join(app, 'Images/Family/photo.jpg'), 'utf8'), 'family photo');
-    assert.equal(fs.readFileSync(path.join(app, 'Images/church-logo.png'), 'utf8'), 'church logo');
-    assert.equal(fs.readFileSync(path.join(app, 'Images/church-letterhead.png'), 'utf8'), 'letterhead');
+    assert.equal(fs.readFileSync(path.join(app, 'Images/Church/church-logo.png'), 'utf8'), 'church logo');
+    assert.equal(fs.readFileSync(path.join(app, 'Images/Church/church-letterhead.png'), 'utf8'), 'letterhead');
     assert.equal(fs.readFileSync(path.join(app, 'Images/TaxSignatures/sig.png'), 'utf8'), 'signature');
     assert.equal(fs.readFileSync(path.join(app, 'plugins/community/demo/plugin.json'), 'utf8'), 'plugin');
     assert.match(fs.readFileSync(path.join(data, 'Person/.htaccess'), 'utf8'), /refreshed/);
@@ -385,14 +385,15 @@ test('a Kubernetes tcp:// service-link port names the variable and the fix', { s
     assert.match(result.stderr, /3306/);
 });
 
-test('a restored church logo moves to the persistent disk', { skip }, (t) => {
+test('a church logo left at the old Images location moves to the persistent disk', { skip }, (t) => {
     const { app, data, run } = fixture(t);
+    fs.writeFileSync(path.join(data, 'church-letterhead.png'), 'old disk letterhead');
+    fs.writeFileSync(path.join(app, 'Images/church-logo.png'), 'old logo');
     assert.equal(run().status, 0);
-    fs.unlinkSync(path.join(app, 'Images/church-logo.png'));
-    fs.writeFileSync(path.join(app, 'Images/church-logo.png'), 'restored logo');
-    assert.equal(run().status, 0);
-    assert.equal(fs.lstatSync(path.join(app, 'Images/church-logo.png')).isSymbolicLink(), true);
-    assert.equal(fs.readFileSync(path.join(data, 'church-logo.png'), 'utf8'), 'restored logo');
+    assert.equal(fs.existsSync(path.join(app, 'Images/church-logo.png')), false);
+    assert.equal(fs.readFileSync(path.join(data, 'Church/church-logo.png'), 'utf8'), 'old logo');
+    assert.equal(fs.readFileSync(path.join(data, 'Church/church-letterhead.png'), 'utf8'), 'old disk letterhead');
+    assert.equal(fs.readFileSync(path.join(app, 'Images/Church/church-logo.png'), 'utf8'), 'old logo');
 });
 
 test('custom portal themes on the disk are linked beside the shipped themes', { skip }, (t) => {
@@ -448,17 +449,17 @@ test('a custom theme named like a shipped theme is refused', { skip }, (t) => {
 
 test('the logo and letterhead live on the data disk without persistent-data mode', { skip }, (t) => {
     const { app, data, run } = fixture(t);
-    fs.writeFileSync(path.join(app, 'Images', 'church-logo.png'), 'church logo');
+    fs.writeFileSync(path.join(app, 'Images', 'Church', 'church-logo.png'), 'church logo');
     assert.equal(run('0').status, 0);
     assert.equal(fs.readFileSync(path.join(data, 'church-logo.png'), 'utf8'), 'church logo');
-    fs.writeFileSync(path.join(app, 'Images', 'church-letterhead.png'), 'letterhead');
+    fs.writeFileSync(path.join(app, 'Images', 'Church', 'church-letterhead.png'), 'letterhead');
     assert.equal(fs.readFileSync(path.join(data, 'church-letterhead.png'), 'utf8'), 'letterhead');
     for (const file of ['church-logo.png', 'church-letterhead.png']) {
-        fs.unlinkSync(path.join(app, 'Images', file));
+        fs.unlinkSync(path.join(app, 'Images', 'Church', file));
     }
     assert.equal(run('0').status, 0, 'a replaced container links the files already on the disk');
-    assert.equal(fs.readFileSync(path.join(app, 'Images', 'church-logo.png'), 'utf8'), 'church logo');
-    assert.equal(fs.readFileSync(path.join(app, 'Images', 'church-letterhead.png'), 'utf8'), 'letterhead');
+    assert.equal(fs.readFileSync(path.join(app, 'Images', 'Church', 'church-logo.png'), 'utf8'), 'church logo');
+    assert.equal(fs.readFileSync(path.join(app, 'Images', 'Church', 'church-letterhead.png'), 'utf8'), 'letterhead');
     assert.equal(fs.lstatSync(path.join(app, 'Images', 'Person')).isSymbolicLink(), false, 'photo volumes stay as they are');
 });
 

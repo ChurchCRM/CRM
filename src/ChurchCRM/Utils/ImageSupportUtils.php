@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Utils;
 
+use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Exceptions\ImageStorageException;
 use ChurchCRM\Exceptions\PhotoSizeException;
 use ChurchCRM\Service\SystemService;
@@ -327,6 +328,36 @@ class ImageSupportUtils
         }
 
         return $resizedImage;
+    }
+
+    /**
+     * Path of a church upload inside `Images/Church/`. The folder is created on
+     * demand, and a file left at the old `Images/<name>` location moves in on
+     * first use. A link to the persistent disk moves as a link.
+     */
+    public static function churchUploadPath(string $filename): string
+    {
+        $imagesRoot = SystemURLs::getImagesRoot();
+        $directory = $imagesRoot . '/Church';
+        $target = $directory . '/' . $filename;
+
+        if (!is_dir($directory)) {
+            @mkdir($directory, 0755, true);
+        }
+
+        $legacy = $imagesRoot . '/' . $filename;
+        if ((is_file($legacy) || is_link($legacy)) && !is_file($target) && !is_link($target)) {
+            if (!@rename($legacy, $target)) {
+                LoggerUtils::getAppLogger()->warning('Could not move church upload into Images/Church', ['file' => $filename]);
+
+                return $legacy;
+            }
+        }
+
+        // Write through a symlink so the atomic rename keeps the link.
+        $linked = is_link($target) ? readlink($target) : false;
+
+        return is_string($linked) && str_starts_with($linked, '/') ? $linked : $target;
     }
 
     /**

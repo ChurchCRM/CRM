@@ -2,7 +2,6 @@
 
 namespace ChurchCRM\Service;
 
-use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Exceptions\PhotoSizeException;
 use ChurchCRM\Utils\ImageSupportUtils;
 use ChurchCRM\Utils\LoggerUtils;
@@ -15,7 +14,7 @@ use ChurchCRM\Utils\LoggerUtils;
  */
 class LetterheadService
 {
-    /** File name of the uploaded letterhead, relative to the Images directory. */
+    /** File name of the uploaded letterhead, relative to Images/Church. */
     public const FILENAME = 'church-letterhead.png';
 
     /** Uploads are scaled down to fit this box; smaller images are never upscaled. */
@@ -24,11 +23,7 @@ class LetterheadService
 
     public static function getPath(): string
     {
-        $path = SystemURLs::getImagesRoot() . '/' . self::FILENAME;
-        // Write through a symlink so the atomic rename keeps the link.
-        $target = is_link($path) ? readlink($path) : false;
-
-        return is_string($target) && str_starts_with($target, '/') ? $target : $path;
+        return ImageSupportUtils::churchUploadPath(self::FILENAME);
     }
 
     public static function hasUploaded(): bool
@@ -41,7 +36,7 @@ class LetterheadService
     {
         $hash = self::hasUploaded() ? hash_file('xxh3', self::getPath()) : false;
 
-        return $hash === false ? null : '/Images/' . self::FILENAME . '?v=' . $hash;
+        return $hash === false ? null : '/Images/Church/' . self::FILENAME . '?v=' . $hash;
     }
 
     /**
@@ -50,11 +45,6 @@ class LetterheadService
      */
     public static function setImageFromBase64(string $base64): void
     {
-        $imagesRoot = SystemURLs::getImagesRoot();
-        if (!is_dir($imagesRoot)) {
-            @mkdir($imagesRoot, 0755, true);
-        }
-
         $image = ImageSupportUtils::createResizedImage(
             ImageSupportUtils::decodeBase64Image($base64),
             self::MAX_WIDTH,
