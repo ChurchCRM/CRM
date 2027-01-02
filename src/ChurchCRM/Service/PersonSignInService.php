@@ -23,7 +23,9 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use DomainException;
 use InvalidArgumentException;
+use RuntimeException;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 use Throwable;
 
@@ -45,7 +47,7 @@ final class PersonSignInService
      * @throws InvalidArgumentException when the reason is missing or too long
      * @throws DomainException          403 for yourself or the last administrator who can sign in, 409 when already disabled
      */
-    public function disable(Person $person, User $actor, string $reason): array
+    public function disable(Person $person, User $actor, string $reason, ?ConnectionInterface $connection = null): array
     {
         $reason = trim($reason);
         if ($reason === '') {
@@ -59,22 +61,33 @@ final class PersonSignInService
         if ($personId === (int) $actor->getPersonId()) {
             throw new DomainException(gettext("You can't disable your own sign-in."), 403);
         }
-        $ownerReason = OwnerService::protectedReason(UserQuery::create()->findPk($personId), $actor);
-        if ($ownerReason !== null) {
-            throw new DomainException($ownerReason, 403);
+        $target = UserQuery::create()->findPk($personId);
+        $connection ??= Propel::getWriteConnection(PersonSigninTableMap::DATABASE_NAME);
+        $ownTransaction = !$connection->inTransaction();
+        if ($ownTransaction) {
+            $connection->beginTransaction();
         }
-        if ((new UserService())->isLastSignInCapableAdmin($personId)) {
-            throw new DomainException(gettext("Can't disable sign-in for the only administrator who can sign in."), 403);
-        }
-
-        $state = $this->stateFor($personId);
-        if ($state->getSignInDisabled()) {
-            throw new DomainException(gettext('Sign-in is already disabled for this person.'), 409);
-        }
-
-        $connection = Propel::getWriteConnection(PersonSigninTableMap::DATABASE_NAME);
-        $connection->beginTransaction();
         try {
+            // Serialize with administrator role saves and other disables: lock the
+            // administrator role row before any plain read in this transaction,
+            // then re-check actor authority and the safeguard from locking reads.
+            $roleService = new UserRoleService();
+            $locked = $roleService->lockSignInCapableAdministrators($actor, $target, $connection);
+            try {
+                $roleService->assertAdministrator($actor);
+            } catch (RuntimeException $e) {
+                throw new DomainException($e->getMessage(), 403, $e);
+            }
+            if ($locked['targetOwner']) {
+                throw new DomainException(gettext("Only the Owner can change the Owner's login."), 403);
+            }
+            if ($locked['adminIds'] === [$personId]) {
+                throw new DomainException(gettext("Can't disable sign-in for the only administrator who can sign in."), 403);
+            }
+            $state = $this->stateFor($personId, $connection);
+            if ($state->getSignInDisabled()) {
+                throw new DomainException(gettext('Sign-in is already disabled for this person.'), 409);
+            }
             $state->setSignInDisabled(true)
                 ->setDisabledByUserId((int) $actor->getPersonId())
                 ->setDisabledAt($this->now())
@@ -83,9 +96,13 @@ final class PersonSignInService
                 ->save($connection);
             $devicesRemoved = PersonDeviceQuery::create()->filterByPersonId($personId)->delete($connection);
             $passkeysRemoved = PersonPasskeyQuery::create()->filterByPersonId($personId)->delete($connection);
-            $connection->commit();
+            if ($ownTransaction) {
+                $connection->commit();
+            }
         } catch (Throwable $e) {
-            $connection->rollBack();
+            if ($ownTransaction) {
+                $connection->rollBack();
+            }
 
             throw $e;
         }
@@ -241,9 +258,14 @@ final class PersonSignInService
         ];
     }
 
-    private function stateFor(int $personId): PersonSignin
+    private function stateFor(int $personId, ?ConnectionInterface $connection = null): PersonSignin
     {
-        return PersonSigninQuery::create()->findPk($personId) ?? (new PersonSignin())->setPersonId($personId);
+        $query = PersonSigninQuery::create();
+        if ($connection !== null) {
+            $query->lockForUpdate();
+        }
+
+        return $query->findPk($personId, $connection) ?? (new PersonSignin())->setPersonId($personId);
     }
 
     private function now(): DateTimeImmutable
