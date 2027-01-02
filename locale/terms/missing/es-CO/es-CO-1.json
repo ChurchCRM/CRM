@@ -5,6 +5,7 @@
   "Changes Groups settings, such as group types.": "",
   "Existing people whose earlier details will be put back: %d": "",
   "Groups: Settings": "",
+  "If you did not make this change, contact your ChurchCRM administrator immediately.": "",
   "Import batch removed. %1$d imported value stayed on an existing person: %2$s": {
     "one": "",
     "many": "",
@@ -27,5 +28,6 @@
   "The start date must not be after the end date.": "",
   "Undo the import of %s?": "",
   "You have no exports.": "",
+  "Your ChurchCRM password has been changed.": "",
   "Your export is ready.": ""
 }

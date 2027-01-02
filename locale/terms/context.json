@@ -18,6 +18,9 @@
   "Groups: Settings": [
     "src/ChurchCRM/Service/UserRoleService.php:353"
   ],
+  "If you did not make this change, contact your ChurchCRM administrator immediately.": [
+    "src/ChurchCRM/Emails/users/PasswordChangedEmail.php:26"
+  ],
   "Import batch removed. %1$d imported value stayed on an existing person: %2$s": [
     "src/admin/routes/import.php:64"
   ],
@@ -79,6 +82,9 @@
   ],
   "You have no exports.": [
     "src/account/views/exports.php:38"
+  ],
+  "Your ChurchCRM password has been changed.": [
+    "src/ChurchCRM/Emails/users/PasswordChangedEmail.php:26"
   ],
   "Your export is ready.": [
     "webpack/common/export-notices.ts:31"

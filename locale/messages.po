@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 15:27+0000\n"
+"POT-Creation-Date: 2027-01-02 16:28+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -11223,6 +11223,9 @@ msgid "If you can no longer make it, please decline on your volunteer schedule a
 msgstr ""
 
 msgid "If you can read this message in your inbox, your SMTP configuration is working correctly."
+msgstr ""
+
+msgid "If you did not make this change, contact your ChurchCRM administrator immediately."
 msgstr ""
 
 msgid "If you did not make this change, contact your ChurchCRM support team immediately."
@@ -26607,6 +26610,9 @@ msgid "Your ChurchCRM is running version %1$s. The current release is %2$s."
 msgstr ""
 
 msgid "Your ChurchCRM password has been changed"
+msgstr ""
+
+msgid "Your ChurchCRM password has been changed."
 msgstr ""
 
 msgid "Your ChurchCRM roles changed"
