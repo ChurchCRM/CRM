@@ -98,8 +98,9 @@ function poll(): void {
     })
     .fail((xhr: JQuery.jqXHR) => {
       const status = xhr?.status ?? 0;
-      if (status === 401 || status === 403 || status === 0 || status >= 500) {
-        return;
+      // A dropped connection or a server error may pass while the export still runs.
+      if (status === 0 || status >= 500) {
+        schedule(15000);
       }
     })
     .always(() => {

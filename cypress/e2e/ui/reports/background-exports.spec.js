@@ -68,6 +68,37 @@ describe("Background exports", () => {
             });
     });
 
+    it("still shows the ready notice after one failed check", () => {
+        cy.setupAdminSession();
+        cy.visit("/admin/export");
+        cy.intercept({ method: "GET", url: "**/api/exports/notices", times: 1 }, { statusCode: 503, body: {} }).as("failedCheck");
+        cy.intercept("GET", "**/people/export/chmeetings").as("start");
+        cy.get("#exportChMeetingsBtn").click();
+        cy.wait("@failedCheck");
+        cy.get("#crm-toasts", { timeout: 40000 }).should("contain", "Your export is ready.");
+        cy.get("@start")
+            .its("response.body.exportId")
+            .then((id) => {
+                cy.request({ method: "DELETE", url: `/api/exports/${id}` });
+            });
+    });
+
+    it("does not start an export from another site's link", () => {
+        cy.setupAdminSession();
+        const exportIds = () => cy.request("/api/exports").then(({ body }) => body.exports.map((row) => row.id));
+        exportIds().then((before) => {
+            cy.request({
+                url: "/groups/reports/photo-book?GroupID=1",
+                headers: { "Sec-Fetch-Site": "cross-site" },
+                followRedirect: false,
+                failOnStatusCode: false,
+            })
+                .its("status")
+                .should("eq", 403);
+            exportIds().should("deep.equal", before);
+        });
+    });
+
     it("marks a job whose worker died as failed and offers Try again", () => {
         cy.setupAdminSession();
         cy.visit("/people/dashboard");

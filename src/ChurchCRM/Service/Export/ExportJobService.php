@@ -53,6 +53,12 @@ final class ExportJobService
         if (strtoupper($request->getMethod()) === 'HEAD') {
             return $response->withStatus(200);
         }
+        // Exports start from plain links, and SameSite=Lax sends the session with a link from another site.
+        if ($request->getHeaderLine('Sec-Fetch-Site') === 'cross-site') {
+            $response->getBody()->write(gettext('Access Denied'));
+
+            return $response->withStatus(403)->withHeader('Content-Type', 'text/plain; charset=UTF-8');
+        }
         if (!$this->catalog->supports($kind) || !$this->catalog->allows($kind, $user, $payload)) {
             $response->getBody()->write(gettext('Access Denied'));
 
