@@ -15,6 +15,7 @@ Run `node scripts/dev/pr-review-prepass.js <PR>` first (Token discipline, rule 4
 - Draft in chat first. Do not post until a maintainer says to post.
 - Do not approve. Do not merge.
 - Hard blocks → Request changes. Everything else → Comment.
+- Request changes → the PR goes back to draft (`gh pr ready <PR> --undo`), and the review asks the author to move it to Ready once the changes are pushed. Comment leaves the draft state alone.
 - Every draft includes the church-user impact line from `pr-review.md` Phase 6.
 - UI changes: require a tablet/mobile manual pass. Ask for screenshots if they exist. Do not block only because shots are missing.
 - UI changes: check `playwright/` for anything the diff removes or renames (ids, routes, settings, labels). Request changes if a spec or video would break; a missing new capture is only a follow-up.

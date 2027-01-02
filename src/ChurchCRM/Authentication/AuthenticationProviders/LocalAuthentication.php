@@ -418,7 +418,8 @@ class LocalAuthentication implements IAuthenticationProvider
                 $authenticationResult->isAuthenticated = false;
 
                 return $authenticationResult;
-            } elseif ($updateLastOperationTimestamp) {
+            }
+            if ($updateLastOperationTimestamp) {
                 $this->tLastOperationTimestamp = time();
             }
         }

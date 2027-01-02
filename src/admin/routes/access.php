@@ -171,7 +171,7 @@ function adminMoveToRoles(Request $request, Response $response): Response
         $body = (array) $request->getParsedBody();
         $submitted = $body['users'] ?? [];
         $confirmed = is_array($body['confirmed'] ?? null) ? $body['confirmed'] : [];
-        $chosen = array_intersect($ids, is_array($submitted) ? array_map('intval', $submitted) : []);
+        $chosen = array_intersect($ids, is_array($submitted) ? array_map(intval(...), $submitted) : []);
         $moved = 0;
         foreach ($chosen as $id) {
             $user = UserQuery::create()->findPk($id);
@@ -230,7 +230,11 @@ function adminMoveToRoles(Request $request, Response $response): Response
     ]);
 }
 
-/** Create (no key) or edit a custom role. `?from=<key>` starts a new role with another role's access. */
+/**
+ * Create (no key) or edit a custom role. `?from=<key>` starts a new role with another role's access.
+ *
+ * @param array<string, string> $args
+ */
 function adminRoleEditor(Request $request, Response $response, array $args): Response
 {
     $key = $args['key'] ?? null;

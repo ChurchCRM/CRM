@@ -63,9 +63,8 @@ class AuthenticationManager
             $_SESSION['AuthenticationProvider'] instanceof IAuthenticationProvider
         ) {
             return $_SESSION['AuthenticationProvider'];
-        } else {
-            throw new \Exception('No active authentication provider');
         }
+        throw new \Exception('No active authentication provider');
     }
 
     /**

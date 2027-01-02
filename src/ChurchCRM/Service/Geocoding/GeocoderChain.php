@@ -44,6 +44,7 @@ class GeocoderChain
 
     /** Registry of providers that ship with ChurchCRM, keyed by lower-case name. */
     private const array PROVIDERS = [
+        'locationiq' => LocationIQProvider::class,
         'nominatim' => NominatimGeocoder::class,
         'us census' => CensusGeocoder::class,
         'postcodes.io' => PostcodesIoProvider::class,

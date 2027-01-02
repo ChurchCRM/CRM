@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Authentication\SignInThrottle;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\Person;
@@ -50,7 +51,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     <div>
         <strong><?= gettext('Account Locked') ?></strong>
         <div class="small"><?= gettext('This account is locked because of too many failed login attempts.') ?></div>
-        <div class="small" data-cy="lockout-minutes-left"><?= sprintf(gettext('Minutes until it unlocks by itself: %d'), \ChurchCRM\Authentication\SignInThrottle::minutesUntilUnlock($user)) ?></div>
+        <div class="small" data-cy="lockout-minutes-left"><?= sprintf(gettext('Minutes until it unlocks by itself: %d'), SignInThrottle::minutesUntilUnlock($user)) ?></div>
     </div>
 </div>
 <?php endif; ?>

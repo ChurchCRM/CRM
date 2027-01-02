@@ -10,6 +10,7 @@ use ChurchCRM\Authentication\WebAuthn\StaffPasskeySite;
 use ChurchCRM\Authentication\WebAuthn\WebAuthnClient;
 use ChurchCRM\Emails\users\StaffPasskeyChangedEmail;
 use ChurchCRM\Exceptions\StaffPasskeyManagementBlockedException;
+use ChurchCRM\Exceptions\StaffPasskeyOwnerProtectedException;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserPasskey;
 use ChurchCRM\model\ChurchCRM\UserPasskeyQuery;
@@ -499,7 +500,7 @@ final class StaffPasskeyService
                 $ownerReason = OwnerService::protectedReason($locked, $actor);
                 if ($ownerReason !== null) {
                     $connection->rollBack();
-                    throw new \ChurchCRM\Exceptions\StaffPasskeyOwnerProtectedException($ownerReason);
+                    throw new StaffPasskeyOwnerProtectedException($ownerReason);
                 }
             }
             if ((int) $actor->getId() === $userId) {

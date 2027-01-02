@@ -9,6 +9,7 @@ use ChurchCRM\dto\Photo;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
+use ChurchCRM\model\ChurchCRM\Group;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
@@ -23,6 +24,7 @@ use ChurchCRM\Portal\Auth\EmailChangeChannel;
 use ChurchCRM\Portal\Auth\SignInEmailPolicy;
 use ChurchCRM\Utils\EmailAddress;
 use ChurchCRM\Utils\LoggerUtils;
+use ChurchCRM\Utils\SurnameUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
 
@@ -343,7 +345,7 @@ class PersonService
      * @param \ChurchCRM\model\ChurchCRM\Group $group The Group object (already loaded by GroupMiddleware)
      * @return array{emails: string[], byRole: array<string, string[]>, recipients: list<array{personId: int, familyId: null, name: string, email: string}>}
      */
-    public function getGroupMailingEmails(\ChurchCRM\model\ChurchCRM\Group $group): array
+    public function getGroupMailingEmails(Group $group): array
     {
         $groupId = (int) $group->getId();
         $memberships = Person2group2roleP2g2rQuery::create()
@@ -721,7 +723,7 @@ class PersonService
                     $family = (new Family())
                         ->setDirectoryHideAddress($hidden['address'])
                         ->setDirectoryHideHomePhone($hidden['homePhone'])
-                        ->setName($fields['lastName'])
+                        ->setName(SurnameUtils::familyName((string) $fields['lastName']))
                         ->setAddress1($fields['address1'])
                         ->setAddress2($fields['address2'])
                         ->setCity($fields['city'])

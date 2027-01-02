@@ -26,7 +26,7 @@ const STABLE = /^\d+\.\d+\.\d+$/;
 
 const OPENAPI = [
     ['public-api.yaml', 'openapi-public-info.php', ['api/routes/public/']],
-    ['private-api.yaml', 'openapi-private-info.php', ['--exclude=api/routes/public', 'api/routes/', 'admin/routes/api/', 'finance/routes/api/', 'kiosk/routes/api/', 'plugins/routes/api/']],
+    ['private-api.yaml', 'openapi-private-info.php', ['--exclude=api/routes/public', 'api/routes/', 'admin/routes/api/', 'finance/routes/api/', 'finance/routes/money-in-out.php', 'kiosk/routes/api/', 'plugins/routes/api/']],
 ];
 
 /** Never rejects: { code, out } so a failing command is data. */

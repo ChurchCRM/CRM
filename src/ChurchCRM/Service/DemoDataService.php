@@ -453,6 +453,10 @@ class DemoDataService
                     try {
                         if ($existingPerson !== null) {
                             $this->backfillDemoExternalId($existingPerson, $m['externalId'] ?? null);
+                            if (!empty($m['isGuardian']) && !$existingPerson->getIsGuardian()) {
+                                $existingPerson->setIsGuardian(true);
+                                $existingPerson->save();
+                            }
                             $this->personMap[$existingPerson->getId()] = $existingPerson;
                             if (!empty($m['externalId'])) {
                                 $this->congregationRecords[$m['externalId']] = $existingPerson;
@@ -496,6 +500,7 @@ class DemoDataService
                         if (!empty($m['hideAge'])) {
                             $person->setFlags(1); // Per Person::hideAge(): flag value 1 = hide age
                         }
+                        $person->setIsGuardian(!empty($m['isGuardian']));
                         if (!empty($m['createdAt'])) {
                             try { $person->setDateEntered(new DateTime($m['createdAt'])); } catch (Exception) {}
                         }
@@ -679,15 +684,19 @@ class DemoDataService
 
     /**
      * Assign the starter properties to demo records. A property the church
-     * removed or renamed is skipped.
+     * removed, renamed or duplicated by name is skipped.
      */
     private function importProperties(): void
     {
         foreach ($this->loadJsonFile('properties.json') ?? [] as $row) {
             $record = $this->congregationRecords[$row['externalId']] ?? null;
-            $property = $record === null ? null : PropertyQuery::create()
-                ->filterByProClass($record instanceof Family ? PropertyService::CLASS_FAMILY : PropertyService::CLASS_PERSON)
-                ->findOneByProName($row['property']);
+            $property = $record === null ? null : self::uniqueProperty(
+                PropertyQuery::create()
+                    ->filterByProClass($record instanceof Family ? PropertyService::CLASS_FAMILY : PropertyService::CLASS_PERSON)
+                    ->filterByProName($row['property'])
+                    ->find()
+                    ->getArrayCopy(),
+            );
             if ($property === null || RecordPropertyQuery::create()->filterByPropertyId($property->getProId())->filterByRecordId($record->getId())->count() > 0) {
                 continue;
             }
@@ -698,6 +707,19 @@ class DemoDataService
                 ->setPropertyValue($row['value'])
                 ->save();
         }
+    }
+
+    /**
+     * A starter property is identified by class and name. When the church has
+     * two properties sharing that name, the match is ambiguous and none is used.
+     *
+     * @template T
+     * @param list<T> $matches
+     * @return T|null
+     */
+    public static function uniqueProperty(array $matches)
+    {
+        return count($matches) === 1 ? $matches[0] : null;
     }
 
     private static function congregationKey(?string ...$parts): string

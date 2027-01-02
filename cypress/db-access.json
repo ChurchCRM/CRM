@@ -5,6 +5,10 @@
             "kind": "fixture",
             "reason": "Seed a legacy one-event cap that the preset dropdown no longer offers."
         },
+        "cypress/support/geocoder-fixtures.js": {
+            "kind": "fixture",
+            "reason": "Snapshots and restores password-masked sLocationIQApiKey in config_cfg because GET /admin/api/system/config/sLocationIQApiKey masks stored secret values."
+        },
         "cypress/configs/_shared.ts": {
             "kind": "fixture",
             "reason": "Defines the db:query task behind cy.dbQuery(), and the rebuild:* tasks that pause a database rebuild."

@@ -5,7 +5,8 @@ intent: How to add UI strings. New terms land with the code: run locale:build an
 
 # i18n
 
-Locale list: `src/locale/locales.json`.
+Locale list: `src/locale/locales.json`. Country list: `src/ChurchCRM/data/countries.json`, read through `Countries` and `Country`; `LocaleInfo::getCountry()` links a locale to its country. Correcting a country: [docs/contributing/country-data.md](../../../docs/contributing/country-data.md).
+The country decides phone formats, dialing code, currency, time zone, distance unit and postal rules. The locale decides words and grammar, family-name plurals included. Key a regional format to the country and a word rule to the locale, never to the alphabet.
 Locale loop: [docs/maintainers/locale-pipeline.md](../../../docs/maintainers/locale-pipeline.md). Design: [docs/maintainers/locale-design.md](../../../docs/maintainers/locale-design.md).
 Translation-agent rules: [Locale Translation](./locale-translation-workflow.md).
 Feature localization guidance: `locale/README.md`.
