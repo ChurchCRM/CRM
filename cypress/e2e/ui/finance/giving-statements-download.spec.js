@@ -524,6 +524,24 @@ describe("Canadian reviewed receipts", () => {
                 expect(lines.join(" ")).to.not.include("Authorized Treasurer");
             });
     });
+    it("saves advantage reviews beyond PHP's default form-field limit", () => {
+        const split = Array.from({ length: 205 }, () => ({ FundID: "1", Amount: 1, NonDeductible: 0 }));
+        addPayment({ Date: "2025-08-01" }, split);
+        cy.adminRequestLogin();
+        cy.then(() => cy.visit(giftReviewUrl(familyId, 2025)));
+        cy.get('[name="giftAction"][value="organize"]').click();
+        cy.get("[data-gift-group]").should(($groups) => expect($groups.length).to.be.at.least(205)).then(($groups) => {
+            $groups.find("select").val("none");
+            const last = $groups.last();
+            last.find("select").val("known");
+            last.find('[name$="[amount]"]').val("0.25");
+            last.find('[name$="[description]"]').val("Small benefit");
+            last.find('[name$="[evidence]"]').val("Demo valuation record");
+        });
+        cy.get('[name="giftAction"][value="save"]').click();
+        cy.get("[data-gift-review-saved]").should("be.visible");
+        cy.get("[data-reviewed-gifts]").should("contain", "Small benefit");
+    });
     it("reviews a split gift once and prints its advantage separately from the fund schedule", () => {
         const baseKey = baseKeys[1];
         cy.makePrivateAdminAPICall("PUT", `/api/payments/${baseKey}`, {
@@ -561,7 +579,7 @@ describe("Canadian reviewed receipts", () => {
         receipt().then(({ body: pdf }) => pdfTextFlow(pdf)).then((text) => {
             expect(text).to.include("Repas-bénéfice <dîner>").and.include("Dernier mot.");
             expect(text).to.include("150.00").and.include("20.00").and.include("130.00");
-            expect(text).to.include("Fund").and.include("Memo").and.include("Advantage Description");
+            expect(text).to.include("DATE RECEIVED FUND MEMO AMOUNT").and.include("DATE RECEIVED ADVANTAGE DESCRIPTION AMOUNT");
         });
     });
 });

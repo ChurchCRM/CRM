@@ -283,7 +283,9 @@ function showPreview(summary: PreviewSummary, filters: URLSearchParams): void {
   if (download) {
     download.classList.toggle("d-none", !has);
     document.getElementById("modalPdf")?.classList.toggle("d-none", summary.statements === 0);
-    download.querySelectorAll("input[data-filter]").forEach((input) => input.remove());
+    download.querySelectorAll("input[data-filter]").forEach((input) => {
+      input.remove();
+    });
     filters.forEach((value, key) => {
       const input = document.createElement("input");
       input.type = "hidden";
@@ -364,6 +366,29 @@ function compactSelection(select: HTMLSelectElement): void {
   });
 }
 
+function compactGiftReview(form: HTMLFormElement): void {
+  form.addEventListener("formdata", ({ formData }) => {
+    const groups: Record<string, string> = {};
+    const details: Record<string, Record<string, string>> = {};
+    for (const [name, value] of [...formData.entries()]) {
+      if (typeof value !== "string") {
+        continue;
+      }
+      const group = /^groups\[(\d+)\]$/.exec(name);
+      const detail = /^details\[(\d+)\]\[(state|amount|description|evidence)\]$/.exec(name);
+      if (group) {
+        groups[group[1]] = value;
+        formData.delete(name);
+      } else if (detail) {
+        details[detail[1]] ??= {};
+        details[detail[1]][detail[2]] = value;
+        formData.delete(name);
+      }
+    }
+    formData.set("giftReviewPayload", JSON.stringify({ groups, details }));
+  });
+}
+
 function wireScopeNotice(): void {
   const notice = document.getElementById("givingScopeNotice");
   const familySelect = document.getElementById("family") as HTMLSelectElement | null;
@@ -391,6 +416,8 @@ function wire(): void {
   document.querySelectorAll<HTMLFormElement>("form[data-preview-url]").forEach(wirePreview);
   wireScopeNotice();
 }
+
+document.querySelectorAll<HTMLFormElement>("form[data-compact-gift-review]").forEach(compactGiftReview);
 
 if (typeof window.CRM?.onLocalesReady === "function") {
   window.CRM.onLocalesReady(wire);

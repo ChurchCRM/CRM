@@ -137,6 +137,9 @@ final class DemoCanadaService
             if (!CanadianDonationReceiptService::isYearReconciled($year)) {
                 CanadianDonationReceiptService::reconcileYear($year, 'Demo data: no receipts were made outside the register.');
             }
+            foreach ($pending as $familyId) {
+                $this->reviewDemoGifts($families[$familyId], $donorIndex[$familyId], $year);
+            }
             $input = $this->receiptInput($year, $pending);
             foreach (CanadianDonationReceiptService::issue($input, hash('sha256', "demo canada issue|$year")) as $result) {
                 if (!$result['ok']) {
@@ -163,6 +166,7 @@ final class DemoCanadaService
         if (!$this->lateGiftAlreadyPaid($family, $donorIndex, $year)) {
             $this->pay($family, $deposit, $funds, [self::FUNDS[0] => 7500], $year, 12, $lateKey);
         }
+        $this->reviewDemoGifts($family, $donorIndex, $year, true);
         $input = $this->receiptInput($year, [$familyId], (int) $receipt->getId()) + ['reason' => self::REPLACEMENT_REASON];
         $result = CanadianDonationReceiptService::replace((int) $receipt->getId(), $input, hash('sha256', "demo canada replace|$year|$familyId"));
         if (!$result['ok']) {
@@ -170,6 +174,59 @@ final class DemoCanadaService
         }
 
         return 1;
+    }
+
+    private function reviewDemoGifts(Family $family, int $index, int $year, bool $includeLate = false): void
+    {
+        $id = (int) $family->getId();
+        $externalId = (string) $family->getExternalId();
+        $envelope = (int) $family->getEnvelope();
+        $standardEnvelope = self::ENVELOPE_BASE + $index;
+        $payments = CanadianGiftReviewService::payments($id, $year);
+        $review = CanadianGiftReviewService::reviewed($id, $year, $payments);
+        if ($review['problems'] === []) {
+            return;
+        }
+
+        if (!$review['can_confirm_separate_zero']) {
+            throw new RuntimeException('The Canada demo leaves existing benefit reviews for Finance to confirm.');
+        }
+
+        $dates = [];
+        foreach (array_keys($this->gifts($family)) as $month) {
+            $date = $this->giftDate($year, $month);
+            $dates[self::giftGroupKey($externalId, $id, $year, $month)] = $date;
+            $dates[self::previousGiftGroupKey($externalId, $year, $month)] = $date;
+            $dates[self::legacyGiftGroupKey($envelope, $year, $month)] = $date;
+            $dates[self::legacyGiftGroupKey($standardEnvelope, $year, $month)] = $date;
+        }
+        if ($includeLate) {
+            $date = $this->giftDate($year, 12);
+            $dates[self::lateGiftGroupKey($externalId, $id, $year)] = $date;
+            $dates[self::previousLateGiftGroupKey($externalId, $year)] = $date;
+            $dates[self::legacyLateGiftGroupKey($envelope, $year)] = $date;
+            $dates[self::legacyLateGiftGroupKey($standardEnvelope, $year)] = $date;
+        }
+
+        $deposits = DepositQuery::create()->filterByComment(self::DEPOSIT_COMMENT)
+            ->filterByDate(['min' => "$year-01-01", 'max' => "$year-12-31"])->find();
+        $demoDeposits = array_fill_keys($deposits->getPrimaryKeys(false), true);
+        $anchors = [];
+        $assignments = [];
+        $details = [];
+        foreach ($payments as $payment) {
+            $key = (string) $payment->getGroupKey();
+            if (!isset($dates[$key]) || $dates[$key] !== $payment->getDate('Y-m-d')
+                || $payment->getMethod() !== 'CHECK' || GivingStatementService::cents($payment->getNondeductible()) !== 0
+                || !isset($demoDeposits[(int) $payment->getDepId()])) {
+                throw new RuntimeException('The Canada demo can only verify payments created by its synthetic donation fixtures.');
+            }
+            $paymentId = (int) $payment->getId();
+            $anchor = $anchors[$key] ??= $paymentId;
+            $assignments[$paymentId] = $anchor;
+            $details[$anchor] = ['state' => 'none', 'evidence' => 'Synthetic Canada demo gift'];
+        }
+        CanadianGiftReviewService::save($id, $year, $review['token'], $assignments, $details);
     }
 
     /**

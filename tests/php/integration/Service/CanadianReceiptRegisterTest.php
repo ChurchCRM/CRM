@@ -14,6 +14,7 @@ use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Service\CanadianDonationReceiptService;
 use ChurchCRM\Service\CanadianReceiptArchiveService;
 use ChurchCRM\Service\CanadianGiftReviewService;
+use ChurchCRM\Service\DemoCanadaService;
 use ChurchCRM\Service\GivingStatementService;
 use ChurchCRM\Service\TaxSignatureService;
 use ChurchCRM\Utils\SQLUtils;
@@ -338,6 +339,22 @@ try {
     Assert::null($kept->getFamId());
     Assert::same(1, CanadianDonationReceiptSourceQuery::create()->filterByReceiptId($kept->getId())->count());
     Assert::same($bytes, CanadianDonationReceiptService::original($kept->getId())['bytes']);
+
+    $db->exec("INSERT INTO donationfund_fun (fun_ID, fun_Active, fun_Name, fun_Description) VALUES
+        (2, 'true', 'Missions & Outreach', ''), (3, 'true', 'Building Fund', '')");
+    $demo = new DemoCanadaService();
+    $demoDate = new DateTimeImmutable('2026-02-18');
+    $demoCounts = $demo->importDonors($demoDate);
+    Assert::same([9, 1, []], [$demoCounts['receipts'], $demoCounts['replacements'], $demoCounts['warnings']]);
+    $demoReceipts = CanadianDonationReceiptQuery::create()->filterByYear(2025)->find();
+    Assert::count(10, $demoReceipts);
+    foreach ($demoReceipts as $demoReceipt) {
+        $snapshot = $demoReceipt->getSnapshotData();
+        Assert::true($snapshot['actual_gifts'] !== []);
+        Assert::same(0, $snapshot['totals']['advantage_cents']);
+    }
+    $reload = $demo->importDonors($demoDate);
+    Assert::same([0, 0, 0, []], [$reload['canadianPayments'], $reload['receipts'], $reload['replacements'], $reload['warnings']]);
 } finally {
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");
     foreach ([$archive, $archive . '-signature', $archive . '-locale'] as $folder) {

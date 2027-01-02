@@ -1548,6 +1548,7 @@ class GivingStatementService
         $found = self::canadianFamilies($options['familyIds']);
         $holders = self::envelopeHolders($found);
         $issued = CanadianDonationReceiptService::issuedAnnualReceipts($options['familyIds'], $options['year'], $ignoreReceiptId);
+        $giftReviews = CanadianGiftReviewService::reviewedFamilies($options['year'], $groups + array_fill_keys($options['familyIds'], []));
         $families = [];
         foreach ($options['familyIds'] as $id) {
             $family = $found[$id] ?? null;
@@ -1571,7 +1572,7 @@ class GivingStatementService
                 }
             }
             $register = CanadianDonationReceiptService::conflicts($id, $options['year'], $payments, $ignoreReceiptId);
-            $giftReview = CanadianGiftReviewService::reviewed($id, $options['year'], $payments);
+            $giftReview = $giftReviews[$id];
             $families[] = [
                 'id' => $id,
                 'name' => $family->getName(),

@@ -21,7 +21,7 @@ $attr = InputUtils::escapeAttribute(...);
 <?php endforeach; ?>
 <p><?= gettext('ChurchCRM subtracts every recorded advantage, including small benefits. It does not apply the optional de minimis concession.') ?></p>
 <?php if ($rows !== []) : ?>
-<form method="post" action="<?= $attr($url) ?>" class="card mb-3">
+<form method="post" action="<?= $attr($url) ?>" class="card mb-3" data-compact-gift-review>
     <div class="card-body">
         <?= CSRFUtils::getTokenInputField() ?>
         <input type="hidden" name="giftToken" value="<?= $attr($giftReview['token']) ?>">
@@ -86,4 +86,5 @@ $attr = InputUtils::escapeAttribute(...);
 <p><?= gettext('There are no payments in the selected calendar year.') ?></p>
 <?php endif; ?>
 <?php require __DIR__ . '/_reviewed-gifts.php'; ?>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/finance-report-options.min.js') ?>" nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
 <?php require SystemURLs::getDocumentRoot() . '/Include/Footer.php'; ?>

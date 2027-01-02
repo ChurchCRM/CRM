@@ -188,6 +188,17 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
                 return SlimUtils::renderErrorJSON($response, gettext('Invalid or missing CSRF token'), [], 403);
             }
             try {
+                if (array_key_exists('giftReviewPayload', $input)) {
+                    $payload = is_string($input['giftReviewPayload']) ? json_decode($input['giftReviewPayload'], true, 8) : null;
+                    if (!is_array($payload['groups'] ?? null) || !is_array($payload['details'] ?? null)) {
+                        throw new InvalidArgumentException(gettext('Invalid request data'));
+                    }
+                    $assignments = $payload['groups'];
+                    $details = $payload['details'];
+                }
+                if (!in_array($action, ['organize', 'save', 'separate-zero'], true)) {
+                    throw new InvalidArgumentException(gettext('Invalid request data'));
+                }
                 if (($input['giftToken'] ?? null) !== $review['token']) {
                     $assignments = $details = [];
                     throw new InvalidArgumentException(gettext('The payments changed. Review the current payments before saving.'));

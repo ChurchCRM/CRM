@@ -80,14 +80,16 @@ class CanadianGiftReviewService
      */
     public static function reviewed(int $familyId, int $year, array $payments, ?ConnectionInterface $con = null): array
     {
-        $current = [];
-        foreach ($payments as $payment) {
-            $current[(int) $payment->getId()] = $payment;
-        }
-        $gifts = [];
-        $covered = [];
-        $unknown = false;
-        $reviewQuery = CanadianGiftReviewQuery::create()->filterByFamilyId($familyId)->filterByYear($year)->orderById();
+        return self::reviewedFamilies($year, [$familyId => $payments], $con)[$familyId];
+    }
+
+    /**
+     * @param array<int, list<Pledge>> $paymentsByFamily
+     * @return array<int, array>
+     */
+    public static function reviewedFamilies(int $year, array $paymentsByFamily, ?ConnectionInterface $con = null): array
+    {
+        $reviewQuery = CanadianGiftReviewQuery::create()->filterByFamilyId(array_keys($paymentsByFamily))->filterByYear($year)->orderById();
         $sourceQuery = CanadianGiftSourceQuery::create()->orderByPaymentId();
         if ($con !== null) {
             CanadianGiftReviewTableMap::clearInstancePool();
@@ -96,11 +98,36 @@ class CanadianGiftReviewService
             $sourceQuery->lockForUpdate();
         }
         $reviews = $reviewQuery->find($con);
-        $sources = $sourceQuery->filterByGiftId($reviews->getPrimaryKeys(false))->find($con);
+        $byFamily = [];
+        foreach ($reviews as $review) {
+            $byFamily[(int) $review->getFamilyId()][] = $review;
+        }
         $byGift = [];
-        foreach ($sources as $source) {
+        foreach ($sourceQuery->filterByGiftId($reviews->getPrimaryKeys(false))->find($con) as $source) {
             $byGift[$source->getGiftId()][] = $source;
         }
+        $result = [];
+        foreach ($paymentsByFamily as $familyId => $payments) {
+            $result[$familyId] = self::evaluate($familyId, $payments, $byFamily[$familyId] ?? [], $byGift);
+        }
+
+        return $result;
+    }
+
+    /**
+     * @param list<Pledge> $payments
+     * @param list<CanadianGiftReview> $reviews
+     * @param array<int, list<CanadianGiftSource>> $byGift
+     */
+    private static function evaluate(int $familyId, array $payments, array $reviews, array $byGift): array
+    {
+        $current = [];
+        foreach ($payments as $payment) {
+            $current[(int) $payment->getId()] = $payment;
+        }
+        $gifts = [];
+        $covered = [];
+        $unknown = false;
         foreach ($reviews as $review) {
             $rows = [];
             foreach ($byGift[$review->getId()] ?? [] as $source) {
@@ -150,9 +177,9 @@ class CanadianGiftReviewService
             $problems[] = gettext('A receipt must have a positive eligible amount.');
         }
 
-        return ['gifts' => $gifts, 'problems' => $problems, 'can_confirm_separate_zero' => !array_any(iterator_to_array($reviews),
+        return ['gifts' => $gifts, 'problems' => $problems, 'can_confirm_separate_zero' => !array_any($reviews,
                 static fn (CanadianGiftReview $review): bool => $review->getAdvantageCents() === null || (int) $review->getAdvantageCents() !== 0),
-            'token' => hash('sha256', self::sourceToken($payments) . ':' . implode(',', $reviews->getPrimaryKeys(false)))];
+            'token' => hash('sha256', self::sourceToken($payments) . ':' . implode(',', array_map(static fn (CanadianGiftReview $review): int => (int) $review->getId(), $reviews)))];
     }
 
     public static function fingerprint(Pledge $payment): string
