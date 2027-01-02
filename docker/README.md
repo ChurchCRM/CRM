@@ -173,7 +173,9 @@ CI / Parallel Testing (GitHub Actions)
 
 The automated test suite runs in parallel with 3 separate test scenarios (root path, subdirectory, new-system setup wizard), each with its own database to avoid conflicts.
 
-Uses: `docker-compose.yaml` + `docker-compose.parallel.yaml` with `--profile ci-root`, `--profile ci-subdir`, `--profile ci-new-system`
+Uses: `docker-compose.yaml` + `docker-compose.parallel.yaml` with `--profile ci-root`, `--profile ci-subdir`, `--profile ci-new-system`.
+The MariaDB 12.3 smoke job layers `docker-compose.mariadb.yaml` and the
+smoke-only `docker-compose.smoke.yaml` seed override onto the `ci-new-system` profile.
 
 See `.github/workflows/build-test-package.yml` for the full workflow.
 
