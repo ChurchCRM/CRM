@@ -40,7 +40,7 @@ import "./avatar-loader";
 import { deletePhoto, showPhotoLightbox } from "./photo-utils";
 
 // Import form utilities (phone mask toggles, etc.)
-import "../src/skin/js/form-utils.js";
+import "./utils/phone-input";
 
 import { notifyAPIError } from "./api-utils";
 import { alertAction, confirmAction, promptAction } from "./common/confirm-action";

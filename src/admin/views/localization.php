@@ -443,7 +443,7 @@ $sGlobalMessageClass ??= 'success';
     <!-- Phone Number Formats -->
     <div class="row">
         <div class="col-12">
-            <div class="card admin-scroll-anchor" id="section-phone">
+            <div class="card admin-scroll-anchor" id="section-phone" data-church-country="<?= InputUtils::escapeAttribute($localeSettings['churchCountryCode']) ?>">
                 <div class="card-header">
                     <h3 class="card-title"><i class="fa-solid fa-phone me-2"></i><?= gettext('Phone Number Formats') ?></h3>
                 </div>

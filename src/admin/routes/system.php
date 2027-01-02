@@ -721,6 +721,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         $sGlobalMessageClass = $flash['class'] ?? 'success';
 
         $localeSettings = [
+            'churchCountryCode'      => Countries::toISO((string) SystemConfig::getValue('sChurchCountry')),
             'sLanguage'              => SystemConfig::getValue('sLanguage'),
             'sTimeZone'              => SystemConfig::getValue('sTimeZone'),
             'sDistanceUnit'          => SystemConfig::getValue('sDistanceUnit') ?: 'miles',
