@@ -32,6 +32,11 @@ class Note extends BaseNote
     public const DELETED_FROM_GROUP = 'Deleted from group: %s';
     public const NOTE_DELETED = 'Note by %s deleted';
     public const EDITED_IN_MEMBER_PORTAL = 'Edited via the Member Portal: %s';
+    public const EMAIL_CHANGED_BY_ADMIN = 'Email changed by an administrator from %1$s to %2$s';
+    public const EMAIL_CHANGED = 'Email changed from %1$s to %2$s';
+    public const EMAIL_CHANGED_IN_MEMBER_PORTAL = 'Email changed via the Member Portal from %1$s to %2$s';
+    public const EMAIL_ADDED = 'Email added: %s';
+    public const EMAIL_REMOVED = 'Email removed: %s';
     public const DIRECTORY_LISTED = 'Directory: Listed';
     public const DIRECTORY_NOT_LISTED = 'Directory: Not listed';
     public const DIRECTORY_LISTED_HIDES = 'Directory: Listed; hides %s';
@@ -125,6 +130,11 @@ class Note extends BaseNote
             self::DELETED_FROM_GROUP => gettext('Deleted from group') . ': %s',
             self::NOTE_DELETED => gettext('Note by %s deleted'),
             self::EDITED_IN_MEMBER_PORTAL => gettext('Edited via the Member Portal: %s'),
+            self::EMAIL_CHANGED_BY_ADMIN => gettext('Email changed by an administrator from %1$s to %2$s'),
+            self::EMAIL_CHANGED => gettext('Email changed from %1$s to %2$s'),
+            self::EMAIL_CHANGED_IN_MEMBER_PORTAL => gettext('Email changed via the Member Portal from %1$s to %2$s'),
+            self::EMAIL_ADDED => gettext('Email added: %s'),
+            self::EMAIL_REMOVED => gettext('Email removed: %s'),
             self::DIRECTORY_LISTED => gettext('Directory: Listed'),
             self::DIRECTORY_NOT_LISTED => gettext('Directory: Not listed'),
             self::DIRECTORY_LISTED_HIDES => gettext('Directory: Listed; hides %s'),

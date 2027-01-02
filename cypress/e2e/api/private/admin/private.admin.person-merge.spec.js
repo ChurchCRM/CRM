@@ -246,6 +246,12 @@ describe("API — Merge a duplicate person into the record that is kept", () => 
             expect(merges[0].text).to.contain(`Jordan${suffix}`);
             expect(merges[0].text).to.contain(`#${ids.duplicate}`);
             expect(merges[0].text).to.contain("Attendance and check-ins: 2");
+            const edits = Object.values(body.timeline)
+                .filter((item) => item.type === "edit")
+                .map((item) => item.text);
+            expect(edits).to.include(
+                `Email changed by an administrator from jordan.keep${suffix}@example.test to jordan.dup${suffix}@example.test`,
+            );
         });
     });
 });

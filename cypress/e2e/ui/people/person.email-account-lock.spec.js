@@ -40,9 +40,29 @@ describe("Email of a person who has a staff account", () => {
                 });
         });
 
-        it("can still edit the email of a person without an account", () => {
-            cy.visit("/people/person/10/edit");
-            cy.get("#Email").should("not.have.attr", "readonly");
+        describe("person without an account", () => {
+            let memberOriginal = "";
+
+            it("can still edit the email of a person without an account, and the timeline records it", () => {
+                const memberChanged = `member.${stamp}@example.com`;
+                cy.visit("/people/person/10/edit");
+                cy.get("#Email").should("not.have.attr", "readonly");
+                cy.get("#Email")
+                    .invoke("val")
+                    .then((before) => {
+                        memberOriginal = before;
+                        saveEmail(10, memberChanged);
+                        cy.visit("/people/view/10");
+                        cy.contains(`Email changed from ${before} to ${memberChanged}`).should("exist");
+                    });
+            });
+
+            after(() => {
+                if (memberOriginal) {
+                    cy.setupStandardSession();
+                    saveEmail(10, memberOriginal);
+                }
+            });
         });
     });
 
