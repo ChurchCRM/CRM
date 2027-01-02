@@ -349,23 +349,18 @@ class Menu
 
     private static function getMinistriesMenu(User $currentUser, bool $isCoordinator): MenuItem
     {
-        $ministriesMenu = new MenuItem(gettext('Ministries'), '', $isCoordinator, 'fa-sitemap');
-        if (!$isCoordinator) {
-            // Every /ministries route is behind
-            // VolunteerCoordinatorRoleAuthMiddleware; skip the lookup entirely.
-            return $ministriesMenu;
+        $canManageSettings = $currentUser->canManageMinistrySettings();
+        $ministriesMenu = new MenuItem(gettext('Ministries'), '', $isCoordinator || $canManageSettings, 'fa-sitemap');
+        if ($isCoordinator) {
+            $ministriesMenu->addSubMenu(new MenuItem(gettext('Dashboard'), 'ministries/dashboard', true, 'fa-gauge'));
+            self::addMinistryEntries($ministriesMenu, $currentUser, true);
+            foreach ((new VolunteerAuthorizationService())->getTeamLedMinistries($currentUser) as $ministryId => $name) {
+                $ministriesMenu->addSubMenu(new MenuItem($name, 'ministries/' . $ministryId, true, 'fa-people-group'));
+            }
+            $ministriesMenu->addSubMenu(self::getDeactivatedMinistriesMenu($currentUser));
         }
 
-        $ministriesMenu->addSubMenu(new MenuItem(gettext('Dashboard'), 'ministries/dashboard', true, 'fa-gauge'));
-        self::addMinistryEntries($ministriesMenu, $currentUser, true);
-        foreach ((new VolunteerAuthorizationService())->getTeamLedMinistries($currentUser) as $ministryId => $name) {
-            $ministriesMenu->addSubMenu(new MenuItem($name, 'ministries/' . $ministryId, true, 'fa-people-group'));
-        }
-        // The nested Deactivated Ministries group, which MenuItem::isVisible() drops
-        // whenever it would be empty.
-        $ministriesMenu->addSubMenu(self::getDeactivatedMinistriesMenu($currentUser));
-
-        if ($currentUser->isAdmin()) {
+        if ($canManageSettings) {
             $adminMenu = new MenuItem(gettext('Admin'), '', true, 'fa-screwdriver-wrench');
             $adminMenu->addSubMenu(new MenuItem(gettext('Ministry Settings'), 'admin/ministry-settings', true, 'fa-sliders'));
             $ministriesMenu->addSubMenu($adminMenu);

@@ -282,7 +282,7 @@ function renderRoleEditor(Response $response, ?string $key, string $name, array 
         'holders' => $key === null ? 0 : count(array_filter($roleService->rolesByUser(), static fn (array $keys): bool => in_array($key, $keys, true))),
         'refusal' => $roleService->editRefusal($actor, $key),
         'roleGroups' => $roleService->areaCards($actor, $key, $selected),
-        'preview' => $roleService->preview(null, $selected, []),
+        'preview' => $roleService->preview(null, $selected, [], accessAreas: true),
         'sErrorText' => $error,
     ]);
 }

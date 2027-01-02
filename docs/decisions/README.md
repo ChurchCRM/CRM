@@ -18,10 +18,10 @@ Where each RFC stands. The RFC's `Status:` line holds the detail; change it and 
 | [0005](0005-online-payments.md) | Online payments and payment gateways | Accepted | [#10641](https://github.com/ChurchCRM/CRM/discussions/10641), [#10642](https://github.com/ChurchCRM/CRM/discussions/10642) |
 | [0008](0008-email-newsletters.md) | Email newsletters on Mailchimp and other providers | Accepted with changes | [#11652](https://github.com/ChurchCRM/CRM/discussions/11652) |
 | [0024](0024-member-mobile-app.md) | Member mobile app | Accepted | [#13037](https://github.com/ChurchCRM/CRM/discussions/13037) |
+| [0009](0009-sms-text-messaging.md) | Messaging people by SMS, WhatsApp and other channels | Proposed | [#10716](https://github.com/ChurchCRM/CRM/discussions/10716) |
 | [0022](0022-docker-hardened-php.md) | Evaluate Docker Hardened Images for production PHP | Proposed | — |
 | [0023](0023-mcp-server.md) | An MCP server for ChurchCRM | Proposed | — |
 | [0027](0027-listmonk-newsletter-provider.md) | Listmonk as a self-hosted newsletter provider | Proposed | [#11652](https://github.com/ChurchCRM/CRM/discussions/11652) |
-| [0009](0009-sms-text-messaging.md) | SMS and text messaging | Draft | [#10716](https://github.com/ChurchCRM/CRM/discussions/10716) |
 | [0010](0010-organisations-as-contacts.md) | Organisations as contacts | Draft | [#11653](https://github.com/ChurchCRM/CRM/discussions/11653) |
 | [0011](0011-contact-sync.md) | Contact sync to external systems and mobile phones | Draft | — |
 | [0013](0013-external-resource-links.md) | External resource links with visibility | Draft | [#11655](https://github.com/ChurchCRM/CRM/discussions/11655) |
