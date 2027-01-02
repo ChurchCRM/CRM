@@ -802,7 +802,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
                                     <?php } ?>
                                 </div>
                                 <?php if ($canEditRecords && $prop->getProActive() && !empty($prop->getProPrompt())) { ?>
-                                    <button type="button" class="btn btn-sm btn-ghost-secondary edit-property-btn" data-property_id="<?= (int) $prop->getProId() ?>" data-property_name="<?= InputUtils::escapeAttribute(gettext($prop->getProName())) ?>" data-prompt="<?= InputUtils::escapeAttribute($prop->getProPrompt()) ?>" data-value="<?= InputUtils::escapeAttribute((string) $value) ?>" title="<?= gettext('Edit') ?>">
+                                    <button type="button" class="btn btn-sm btn-ghost-secondary edit-property-btn" data-property_id="<?= (int) $prop->getProId() ?>" data-property_name="<?= InputUtils::escapeAttribute(gettext($prop->getProName())) ?>" data-prompt="<?= InputUtils::escapeAttribute($prop->getTranslatedPrompt()) ?>" data-value="<?= InputUtils::escapeAttribute((string) $value) ?>" title="<?= gettext('Edit') ?>">
                                         <i class="fa-solid fa-pen"></i>
                                     </button>
                                 <?php } ?>
@@ -975,7 +975,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
                                         $pid = (int) $prop->getProId();
                                         if (array_key_exists($pid, $valueByPropId)) { continue; }
                                         $attrs = 'value="' . $pid . '"';
-                                        $prompt = $prop->getProPrompt();
+                                        $prompt = $prop->getTranslatedPrompt();
                                         if (!empty($prompt)) {
                                             $attrs .= ' data-pro_Prompt="' . InputUtils::escapeAttribute($prompt) . '"';
                                         }

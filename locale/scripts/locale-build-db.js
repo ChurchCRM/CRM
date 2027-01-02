@@ -229,6 +229,14 @@ msgstr ""
                 END AS cntx
             FROM property_pro
             WHERE pro_Name != "" AND pro_Class IN ('p', 'f', 'g')
+            UNION
+            SELECT DISTINCT pro_Prompt AS term, 'property_prompt' AS cntx
+            FROM property_pro
+            WHERE pro_Prompt IS NOT NULL AND pro_Prompt != "" AND pro_Class IN ('p', 'f', 'g')
+            UNION
+            SELECT DISTINCT pro_Description AS term, 'property_description' AS cntx
+            FROM property_pro
+            WHERE pro_Description != "" AND pro_Class IN ('p', 'f', 'g')
         `;
     }
 }

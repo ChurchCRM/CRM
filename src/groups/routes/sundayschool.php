@@ -214,7 +214,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
                 'pro_ID'     => $rec->getPropertyId(),
                 'pro_Name'   => $propDef->getProName(),
                 'r2p_Value'  => $rec->getPropertyValue(),
-                'pro_Prompt' => (string) $propDef->getProPrompt(),
+                'pro_Prompt' => $propDef->getTranslatedPrompt(),
                 'active'     => $propDef->getProActive(),
                 'prt_Name'   => $propType ? $propType->getPrtName() : '',
                 'pro_prt_ID' => $propDef->getProPrtId(),

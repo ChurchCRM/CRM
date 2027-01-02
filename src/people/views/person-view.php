@@ -502,7 +502,7 @@ if ($person->isMale()) {
                                         $pro_ID = $prop->getProId();
                                         if (in_array($pro_ID, $assignedPropertyIds)) { continue; }
                                         $attributes = "value=\"{$pro_ID}\"";
-                                        $pro_Prompt = $prop->getProPrompt() ?? '';
+                                        $pro_Prompt = $prop->getTranslatedPrompt();
                                         if (!empty($pro_Prompt)) {
                                             $attributes .= ' data-pro_Prompt="' . InputUtils::escapeAttribute($pro_Prompt) . '"';
                                         }
@@ -632,7 +632,7 @@ if ($person->isMale()) {
                                     <?php } ?>
                                 </div>
                                 <?php if ($bOkToEdit && $prop->getProActive() && !empty($prop->getProPrompt())) { ?>
-                                    <button type="button" class="btn btn-sm btn-ghost-secondary edit-property-btn" data-property_id="<?= (int) $rp->getPropertyId() ?>" data-property_name="<?= InputUtils::escapeAttribute(gettext($prop->getProName())) ?>" data-prompt="<?= InputUtils::escapeAttribute($prop->getProPrompt()) ?>" data-value="<?= InputUtils::escapeAttribute((string) $value) ?>" title="<?= gettext('Edit') ?>">
+                                    <button type="button" class="btn btn-sm btn-ghost-secondary edit-property-btn" data-property_id="<?= (int) $rp->getPropertyId() ?>" data-property_name="<?= InputUtils::escapeAttribute(gettext($prop->getProName())) ?>" data-prompt="<?= InputUtils::escapeAttribute($prop->getTranslatedPrompt()) ?>" data-value="<?= InputUtils::escapeAttribute((string) $value) ?>" title="<?= gettext('Edit') ?>">
                                         <i class="fa-solid fa-pen"></i>
                                     </button>
                                 <?php } ?>

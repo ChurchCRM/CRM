@@ -101,7 +101,7 @@ function listFamilies(Request $request, Response $response, array $args): Respon
             ->findOneByProId(InputUtils::filterInt($queryParams['Property']));
         if ($property !== null) {
             $filterPropertyId = $property->getProId();
-            $filterPropertyName = $property->getProName();
+            $filterPropertyName = $property->getTranslatedName();
             if (!$property->getProActive()) {
                 $filterPropertyName .= ' (' . gettext('Inactive') . ')';
             }
