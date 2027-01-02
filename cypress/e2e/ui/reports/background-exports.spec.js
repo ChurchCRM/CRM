@@ -18,10 +18,12 @@ describe("Background exports", () => {
         cy.get("#downloadCsv").click();
         cy.location("pathname").should("match", /\/account\/exports$/);
         cy.location("search").should("include", "started=1");
-        cy.get("#my-exports").should("contain", "Preparing your export. You can keep working.");
         cy.get("#crm-toasts", { timeout: 30000 }).should("contain", "Your export is ready.");
         cy.location("search").then((search) => {
             const id = new URLSearchParams(search).get("export");
+            // The open page catches up without a reload.
+            cy.get(`#my-exports [data-export-id="${id}"] a`).should("contain", "Download");
+            cy.get("#my-exports [role=status]").should("not.exist");
             cy.exportFile(id).then((file) => {
                 expect(file.status).to.eq(200);
                 expect(file.headers["content-type"]).to.include("text/csv");
@@ -33,6 +35,37 @@ describe("Background exports", () => {
             cy.get(`#my-exports [data-export-id="${id}"] button`).contains("Delete").click();
             cy.get(`#my-exports [data-export-id="${id}"]`).should("not.exist");
         });
+    });
+
+    it("updates an open My Exports page when an export finishes", () => {
+        cy.setupAdminSession();
+        cy.visit("/people/dashboard");
+        cy.window()
+            .its("CRM.userId")
+            .then((userId) => insertStoppedExport(Number(userId), 1))
+            .then((id) => {
+                cy.visit("/account/exports?started=1");
+                cy.get(`#my-exports [data-export-id="${id}"]`).should("contain", "Preparing");
+                cy.get("#my-exports [role=status]").should("contain", "Preparing your export. You can keep working.");
+                cy.request("POST", "/api/background/timerjobs", { force: true });
+                cy.get(`#my-exports [data-export-id="${id}"] a`, { timeout: 30000 }).should("contain", "Download");
+                cy.get("#my-exports [role=status]").should("not.exist");
+                cy.get(`#my-exports [data-export-id="${id}"] button`).contains("Delete").click();
+                cy.get(`#my-exports [data-export-id="${id}"]`).should("not.exist");
+            });
+    });
+
+    it("tells an administrator on the Export page that the ChMeetings file is ready", () => {
+        cy.setupAdminSession();
+        cy.visit("/admin/export");
+        cy.intercept("GET", "**/people/export/chmeetings").as("start");
+        cy.get("#exportChMeetingsBtn").click();
+        cy.get("#crm-toasts", { timeout: 30000 }).should("contain", "Your export is ready.");
+        cy.get("@start")
+            .its("response.body.exportId")
+            .then((id) => {
+                cy.request({ method: "DELETE", url: `/api/exports/${id}` });
+            });
     });
 
     it("marks a job whose worker died as failed and offers Try again", () => {

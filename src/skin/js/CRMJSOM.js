@@ -44,6 +44,7 @@ window.CRM.VerifyThenLoadAPIContent = async (url, { preview = false } = {}) => {
         ),
         { type: "info", delay: 4000 },
       );
+      window.CRM.watchExports?.();
       return;
     }
 

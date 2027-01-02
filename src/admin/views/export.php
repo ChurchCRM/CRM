@@ -102,6 +102,7 @@ document.getElementById('exportChMeetingsBtn').addEventListener('click', functio
             btn.disabled = false;
             btn.innerHTML = originalHtml;
             window.CRM.notify(window.CRM.escapeHtml(body.message || i18next.t('Preparing your export. You can keep working.')), { type: 'info', delay: 4000 });
+            window.CRM.watchExports?.();
         })
         .catch(function (err) {
             console.error('ChMeetings export failed:', err);

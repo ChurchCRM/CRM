@@ -43,6 +43,33 @@ function showNotice(notice: ExportNotice): void {
   });
 }
 
+// My Exports lists the same jobs, so a finished one updates its row and the page's message.
+async function refreshMyExports(): Promise<void> {
+  const card = document.getElementById("my-exports");
+  if (!card) {
+    return;
+  }
+  const response = await fetch(window.location.href);
+  if (!response.ok) {
+    return;
+  }
+  const fresh = new DOMParser().parseFromString(await response.text(), "text/html").getElementById("my-exports");
+  if (!fresh) {
+    return;
+  }
+  for (const row of card.querySelectorAll<HTMLElement>("[data-export-id]")) {
+    const next = fresh.querySelector(`[data-export-id="${row.dataset.exportId}"]`);
+    const status = (element: Element) =>
+      element.querySelector("[data-export-status]")?.getAttribute("data-export-status");
+    if (next && status(next) !== status(row)) {
+      row.replaceWith(next);
+    }
+  }
+  if (!fresh.querySelector('[role="status"]')) {
+    card.querySelector('[role="status"]')?.remove();
+  }
+}
+
 function poll(): void {
   if (polling || !window.CRM?.userId) {
     return;
@@ -61,6 +88,9 @@ function poll(): void {
     .done((data: ExportNotices) => {
       for (const notice of data.notices ?? []) {
         showNotice(notice);
+      }
+      if (data.notices?.length) {
+        refreshMyExports().catch(() => undefined);
       }
       if (data.inProgress) {
         schedule(3000);
@@ -143,6 +173,11 @@ document.addEventListener("click", (event) => {
       });
     });
 });
+
+if (window.CRM) {
+  // Call after starting an export without leaving the page.
+  window.CRM.watchExports = () => schedule(3000);
+}
 
 window.CRM?.onLocalesReady?.(() => {
   if (window.CRM?.userId) {
