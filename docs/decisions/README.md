@@ -22,6 +22,7 @@ Where each RFC stands. The RFC's `Status:` line holds the detail; change it and 
 | [0022](0022-docker-hardened-php.md) | Evaluate Docker Hardened Images for production PHP | Proposed | — |
 | [0023](0023-mcp-server.md) | An MCP server for ChurchCRM | Proposed | — |
 | [0027](0027-listmonk-newsletter-provider.md) | Listmonk as a self-hosted newsletter provider | Proposed | [#11652](https://github.com/ChurchCRM/CRM/discussions/11652) |
+| [0028](0028-member-portal-assistants.md) | Members' own AI assistants in the Member Portal | Proposed | — |
 | [0010](0010-organisations-as-contacts.md) | Organisations as contacts | Draft | [#11653](https://github.com/ChurchCRM/CRM/discussions/11653) |
 | [0011](0011-contact-sync.md) | Contact sync to external systems and mobile phones | Draft | — |
 | [0013](0013-external-resource-links.md) | External resource links with visibility | Draft | [#11655](https://github.com/ChurchCRM/CRM/discussions/11655) |
