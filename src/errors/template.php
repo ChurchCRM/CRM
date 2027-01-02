@@ -290,6 +290,29 @@ function standaloneEscape($text)
 }
 
 /**
+ * Content-Security-Policy and framing headers for a standalone page. The layout loads only its own
+ * scripts, styles and images, so the policy is fixed: no autoloader, configuration or plugins needed.
+ * Skipped when a header is already on the response.
+ */
+function standaloneSendSecurityHeaders($rootPath)
+{
+    if (headers_sent()) {
+        return;
+    }
+    foreach (headers_list() as $sent) {
+        if (stripos($sent, 'Content-Security-Policy') === 0) {
+            return;
+        }
+    }
+    header('Content-Security-Policy: default-src \'self\'; script-src \'self\'; object-src \'none\'; style-src \'self\'; '
+        . 'img-src \'self\' data:; font-src \'self\' data:; base-uri \'self\'; form-action \'self\'; frame-ancestors \'self\'; '
+        . 'report-uri ' . $rootPath . '/api/public/csp-report');
+    header('X-Frame-Options: SAMEORIGIN');
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: strict-origin-when-cross-origin');
+}
+
+/**
  * Install root path ('' or '/churchcrm') for a page served from a first-level
  * folder such as /errors, /setup or /session.
  */
@@ -411,6 +434,7 @@ function buildGitHubIssueBody($title, $customSections = '', $includeServerInfo =
 function renderStandaloneHeader($rootPath, $title, $bodyClass = '', $refreshSeconds = 0)
 {
     $skin = $rootPath . '/skin/v2/';
+    standaloneSendSecurityHeaders($rootPath);
     global $localeInfo, $standaloneLocale;
     $language = isset($standaloneLocale) ? $standaloneLocale['locale'] : (isset($localeInfo) ? $localeInfo->getLocale() : 'en_US');
     $rtl = isset($standaloneLocale) ? $standaloneLocale['isRTL'] : (isset($localeInfo) && $localeInfo->isRTL());

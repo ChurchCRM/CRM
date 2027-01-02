@@ -6,6 +6,7 @@ use ChurchCRM\Bootstrapper;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Portal\Permissions\PortalPluginRoutes;
+use ChurchCRM\Utils\ContentSecurityPolicy;
 use ChurchCRM\Utils\LoggerUtils;
 use Slim\Routing\RouteCollectorProxy;
 
@@ -576,6 +577,24 @@ class PluginManager
         }
 
         return $dependents;
+    }
+
+    /**
+     * CSP origins declared by the enabled plugins, merged per directive.
+     *
+     * @return array<string, array<int, string>>
+     */
+    public static function getCspOrigins(): array
+    {
+        $declared = [];
+        foreach (array_keys(self::$loadedPlugins) as $pluginId) {
+            $metadata = self::$discoveredPlugins[$pluginId] ?? null;
+            if ($metadata !== null) {
+                $declared[] = $metadata->getCspOrigins();
+            }
+        }
+
+        return ContentSecurityPolicy::mergePluginOrigins($declared);
     }
 
     /**
