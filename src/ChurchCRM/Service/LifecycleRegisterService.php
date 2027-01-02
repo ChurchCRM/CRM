@@ -29,7 +29,7 @@ use Propel\Runtime\Propel;
  */
 class LifecycleRegisterService
 {
-    private const TEXT_LIMITS = [
+    private const array TEXT_LIMITS = [
         'partnerName' => 150,
         'officiantName' => 150,
         'witnesses' => 500,

@@ -7,7 +7,6 @@ namespace ChurchCRM\Service;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use Slim\Factory\AppFactory;
-use Slim\Psr7\Factory\ServerRequestFactory;
 use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
@@ -23,7 +22,7 @@ function curl_getinfo(object $handle, int $option): int { return 200; }
 
 putenv('CHURCHCRM_DISABLE_POSTHOG_TELEMETRY');
 putenv('PHP_TEST_DISPOSABLE_DB');
-(new \ReflectionProperty(\ChurchCRM\Service\TelemetryService::class, 'gitCheckoutOverride'))->setValue(null, false);
+(new \ReflectionProperty(TelemetryService::class, 'gitCheckoutOverride'))->setValue(null, false);
 $value = static fn (string $value): object => new class($value) {
     public function __construct(private string $value) {}
     public function getValue(): string { return $this->value; }

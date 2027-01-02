@@ -13,6 +13,7 @@ use ChurchCRM\model\ChurchCRM\FamilyEmailMoveQuery;
 use ChurchCRM\model\ChurchCRM\FamilyImportantDateQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\FinanceAuditQuery;
+use ChurchCRM\model\ChurchCRM\ExpenseQuery;
 use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\LifecycleRecordQuery;
@@ -149,6 +150,7 @@ final class PersonMergeService
         $stored = [
             'custom' => [$customFields->getPersonValues((int) $winner->getId()), $customFields->getPersonValues((int) $duplicate->getId())],
             'groupprop' => [],
+            'personGiving' => $this->personGivingFingerprint((int) $duplicate->getId(), $con),
         ];
         foreach ($this->duplicateGroupsWithProperties((int) $duplicate->getId(), $con) as $groupId => $groupName) {
             $stored['groupprop'][$groupId] = $customFields->getGroupPropertyValues($groupId, [(int) $winner->getId(), (int) $duplicate->getId()]);
@@ -273,6 +275,7 @@ final class PersonMergeService
             $this->moveGroups($winnerId, $duplicateId, $taken, $con);
             $this->moveProperties($winnerId, $duplicateId, $taken, $con);
             $this->moveHistory($winnerId, $duplicateId, $con);
+            (new GivingAttributionService($actorId))->movePersonDonations($duplicateId, $winnerId, $con);
             $this->moveVolunteering($winnerId, $duplicateId, $con);
             $this->moveAccount($winnerId, $duplicateId, $winnerUser, $duplicateUser, $con);
             $this->movePortal($winnerId, $duplicateId, $winnerUser !== null && $duplicateUser !== null, $con);
@@ -620,6 +623,7 @@ final class PersonMergeService
             gettext('Event contacts') => $count(EventQuery::create()->filterByPrimaryContactPersonId($id)->_or()->filterBySecondaryContactPersonId($id)),
             gettext('Email History') => $count(EmailLogQuery::create()->filterByPerId($id)),
             gettext('Church register entries') => $count(LifecycleRecordQuery::create()->filterByPersonId($id)->_or()->filterByPartnerPersonId($id)->_or()->filterByOfficiantPersonId($id)),
+            self::personGivingLabel() => $count(PledgeQuery::create()->filterByPerId($id)),
             self::financeChangesLabel() => $count(FinanceAuditQuery::create()->filterByActorPerId($id)),
             self::receiptActionsLabel() => CanadianDonationReceiptService::actorCount($id, $con),
             gettext('Properties') => $count(RecordPropertyQuery::create()->filterByRecordId($id)->usePropertyQuery()->filterByProClass('p')->endUse()),
@@ -999,6 +1003,7 @@ final class PersonMergeService
             [DepositQuery::class, ['Enteredby']],
             [DonatedItemQuery::class, ['Enteredby']],
             [FundRaiserQuery::class, ['EnteredBy']],
+            [ExpenseQuery::class, ['EnteredBy']],
             [EventAttendQuery::class, ['CheckinId', 'CheckoutId']],
             [VolunteerMinistryQuery::class, ['CreatedByPersonId']],
             [VolunteerQualificationQuery::class, ['GrantedByPersonId']],
@@ -1023,6 +1028,34 @@ final class PersonMergeService
         return gettext('Finance changes recorded by the duplicate');
     }
 
+    /** The preview's count of pledges and payments credited to the duplicate person. */
+    private static function personGivingLabel(): string
+    {
+        return gettext('Pledges and payments credited to this person');
+    }
+
+    /**
+     * Underlying row ids and attribution behind the person-credited giving count, so
+     * adding, removing or re-crediting a gift between preview and confirmation invalidates the plan.
+     *
+     * @return list<array{0: int, 1: ?int, 2: ?int, 3: string, 4: string}>
+     */
+    private function personGivingFingerprint(int $personId, ?ConnectionInterface $con): array
+    {
+        $rows = [];
+        foreach (PledgeQuery::create()->filterByPerId($personId)->orderById()->find($con) as $row) {
+            $rows[] = [
+                (int) $row->getId(),
+                $row->getFamId() === null ? null : (int) $row->getFamId(),
+                $row->getPerId() === null ? null : (int) $row->getPerId(),
+                (string) $row->getGroupKey(),
+                (string) $row->getPledgeOrPayment(),
+            ];
+        }
+
+        return $rows;
+    }
+
     /** The preview's count of receipt register actions by the duplicate. Like finance history, it stays out of the merge note. */
     private static function receiptActionsLabel(): string
     {
@@ -1034,7 +1067,13 @@ final class PersonMergeService
      */
     private function writeAuditNote(int $winnerId, Person $duplicate, array $moves, ?string $duplicateUserName, bool $loginRemoved, int $actorId, ConnectionInterface $con): void
     {
-        $moves = array_filter($moves, static fn (array $move): bool => !in_array($move['label'], [self::financeChangesLabel(), self::receiptActionsLabel()], true));
+        $givingCount = null;
+        foreach ($moves as $move) {
+            if ($move['label'] === self::personGivingLabel()) {
+                $givingCount = $move['count'];
+            }
+        }
+        $moves = array_filter($moves, static fn (array $move): bool => !in_array($move['label'], [self::financeChangesLabel(), self::receiptActionsLabel(), self::personGivingLabel()], true));
         $actor = PersonQuery::create()->findPk($actorId, $con);
         $lines = [sprintf(
             gettext('%1$s merged the duplicate record %2$s (#%3$d) into this person.'),
@@ -1049,7 +1088,7 @@ final class PersonMergeService
             $lines[] = sprintf('%s: %d', $move['label'], $move['count']);
         }
         if ($loginRemoved && $duplicateUserName !== null) {
-            $lines[] = sprintf(gettext('The duplicate\'s login %s was removed.'), $duplicateUserName);
+            $lines[] = sprintf(gettext("The duplicate's login %s was removed."), $duplicateUserName);
         }
 
         $note = new Note();
@@ -1059,5 +1098,15 @@ final class PersonMergeService
         $note->setText(implode('<br>', array_map(InputUtils::escapeHTML(...), $lines)));
         $note->setEntered($actorId);
         $note->save($con);
+
+        if ($givingCount !== null && $givingCount > 0) {
+            $private = new Note();
+            $private->setPerId($winnerId);
+            $private->setType(self::NOTE_TYPE);
+            $private->setPrivate($actorId);
+            $private->setText(InputUtils::escapeHTML(sprintf('%s: %d', self::personGivingLabel(), $givingCount)));
+            $private->setEntered($actorId);
+            $private->save($con);
+        }
     }
 }

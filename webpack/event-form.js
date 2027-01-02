@@ -17,6 +17,7 @@
 
 import DOMPurify from "dompurify";
 import { initializeQuillEditor } from "./quill-editor.js";
+import { appLocale } from "./utils/app-locale";
 import { escapeAttribute, escapeHtml } from "./utils/escape-html";
 
 const t = (key) => (window.i18next ? window.i18next.t(key) : key);
@@ -143,13 +144,13 @@ function formatDateForDisplay(value, allDay) {
     mi ? parseInt(mi, 10) : 0,
   );
   if (allDay || hh === undefined) {
-    return localDate.toLocaleDateString(undefined, {
+    return localDate.toLocaleDateString(appLocale(), {
       year: "numeric",
       month: "long",
       day: "numeric",
     });
   }
-  return localDate.toLocaleString(undefined, {
+  return localDate.toLocaleString(appLocale(), {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -300,7 +301,26 @@ function loadEventPlaces(event) {
     .catch(() => {});
 }
 
-function renderAdvancedSection(event, groups) {
+function renderOfferingField(offeringState) {
+  if (!offeringState?.show) {
+    return "";
+  }
+  const symbol = window.CRM?.currency?.symbol || "";
+  const position = window.CRM?.currency?.position === "after" ? "after" : "before";
+  const addon = symbol ? `<span class="input-group-text">${escapeHtml(symbol)}</span>` : "";
+  const input = `<input id="eventOfferingAmountInput" type="number" step="0.01" min="0" class="form-control"
+              value="${escapeAttribute(offeringState.initial)}" placeholder="0.00">`;
+  const control = addon
+    ? `<div class="input-group">${position === "before" ? `${addon}${input}` : `${input}${addon}`}</div>`
+    : input;
+  return `<div class="mb-3">
+            <label class="form-label" for="eventOfferingAmountInput">${t("Offering amount")}</label>
+            ${control}
+            <small class="form-text text-secondary">${t("Optional offering collected at this event. Does not create a deposit or payment.")}</small>
+          </div>`;
+}
+
+function renderAdvancedSection(event, groups, offeringState) {
   const inactive = Number(event.InActive || 0) === 1;
   const linkedGroupId = Number(event.LinkedGroupId || 0);
 
@@ -391,13 +411,15 @@ function renderAdvancedSection(event, groups) {
             <small class="form-text text-secondary">${t("Lets that ministry's coordinators schedule volunteers for this event — and edit the event itself.")}</small>
           </div>
 
+          ${renderOfferingField(offeringState)}
+
           ${countsMarkup}
         </div>
       </div>
     </div>`;
 }
 
-function renderEditorFields(event, calendars, eventTypes, groups, allDay) {
+function renderEditorFields(event, calendars, eventTypes, groups, allDay, offeringState) {
   const calOptions = calendars
     .map(
       (c) =>
@@ -495,7 +517,7 @@ function renderEditorFields(event, calendars, eventTypes, groups, allDay) {
       <div id="quill-Text" class="quill-editor-container" data-editor-size="compact"></div>
     </div>
 
-    ${renderAdvancedSection(event, groups)}
+    ${renderAdvancedSection(event, groups, offeringState)}
   `;
 }
 
@@ -645,7 +667,14 @@ export function renderEventEditor(container, event, calendars, eventTypes, optio
   const { titleHost = null, onValidityChange = null, groups = [] } = options;
 
   const allDay = isAllDay(event);
-  const fieldsMarkup = renderEditorFields(event, calendars, eventTypes, groups, allDay);
+  const offeringState = {
+    show: window.CRM?.eventEditorPage?.canEditOffering === true || Object.hasOwn(event, "OfferingAmount"),
+    initial: event.OfferingAmount ?? "",
+    invalid: false,
+  };
+  // Keep OfferingAmount off the outgoing payload until the user explicitly edits the input.
+  delete event.OfferingAmount;
+  const fieldsMarkup = renderEditorFields(event, calendars, eventTypes, groups, allDay, offeringState);
 
   if (titleHost) {
     titleHost.innerHTML = renderTitleFieldInHeader(event);
@@ -672,7 +701,9 @@ export function renderEventEditor(container, event, calendars, eventTypes, optio
   // calendar view). The empty state surfaces as a warning hint below the
   // select, not as a block on save.
   function validate() {
-    return Boolean(event.Title && event.Title.length > 0 && event.Start != null && event.End != null);
+    return Boolean(
+      event.Title && event.Title.length > 0 && event.Start != null && event.End != null && !offeringState.invalid,
+    );
   }
 
   function updateCalendarsEmptyHint() {
@@ -709,6 +740,7 @@ export function renderEventEditor(container, event, calendars, eventTypes, optio
     });
   }
 
+  let pinnableInitialized = false;
   // --- Event Type (TomSelect) ---
   const eventTypeEl = document.getElementById("eventTypeSelect");
   tsEventType = new window.TomSelect(eventTypeEl, {
@@ -717,6 +749,9 @@ export function renderEventEditor(container, event, calendars, eventTypes, optio
   });
   tsEventType.on("change", (value) => {
     event.Type = value ? Number.parseInt(value, 10) : undefined;
+    if (pinnableInitialized && !Number(event.LinkedGroupId || 0)) {
+      loadPinnableCalendars(Number(event.MinistryId || 0) || null);
+    }
   });
 
   // --- Pinned Calendars (TomSelect multi) ---
@@ -784,7 +819,12 @@ export function renderEventEditor(container, event, calendars, eventTypes, optio
 
   function loadPinnableCalendars(ministryId) {
     const request = ++pinnableRequest;
-    const query = ministryId ? `?ministryId=${encodeURIComponent(ministryId)}` : "";
+    const params = new URLSearchParams();
+    if (ministryId) params.set("ministryId", String(ministryId));
+    params.set("linkedGroupId", String(Number(event.LinkedGroupId || 0)));
+    params.set("eventTypeId", String(Number(event.Type || 0)));
+    if (Number(event.Id || 0) > 0) params.set("eventId", String(event.Id));
+    const query = "?" + params.toString();
     return fetch(`${window.CRM?.root ?? ""}/api/calendars/pinnable${query}`, { credentials: "include" })
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => {
@@ -795,6 +835,7 @@ export function renderEventEditor(container, event, calendars, eventTypes, optio
   }
 
   loadPinnableCalendars(Number(event.MinistryId || 0) || null);
+  pinnableInitialized = true;
 
   // --- Timed / All-Day toggle ---
   const dayTypeRadios = document.querySelectorAll('input[name="eventDayType"]');
@@ -925,6 +966,22 @@ export function renderEventEditor(container, event, calendars, eventTypes, optio
   if (linkedGroupEl) {
     linkedGroupEl.addEventListener("change", () => {
       event.LinkedGroupId = Number.parseInt(linkedGroupEl.value, 10) || 0;
+      loadPinnableCalendars(Number(event.MinistryId || 0) || null);
+    });
+  }
+
+  const offeringEl = document.getElementById("eventOfferingAmountInput");
+  if (offeringEl) {
+    offeringEl.addEventListener("input", () => {
+      const invalid = !offeringEl.checkValidity() || offeringEl.validity?.badInput === true;
+      offeringState.invalid = invalid;
+      if (invalid) {
+        delete event.OfferingAmount;
+      } else {
+        const val = offeringEl.value.trim();
+        event.OfferingAmount = val === "" ? null : val;
+      }
+      fireValidity();
     });
   }
 

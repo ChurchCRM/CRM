@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Plugin;
 
+use ChurchCRM\Bootstrapper;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Portal\Permissions\PortalPluginRoutes;
@@ -315,7 +316,7 @@ class PluginManager
         try {
             $reason = SystemConfig::getValue("plugin.{$pluginId}.quarantined");
 
-            return $reason !== '' && $reason !== null && $reason !== '0';
+            return !in_array($reason, ['', null, '0'], true);
         } catch (\Throwable) {
             return false;
         }
@@ -834,6 +835,28 @@ class PluginManager
     }
 
     /**
+     * A plugin may refuse one setting before it is written.
+     * Null means the value may be saved.
+     */
+    public static function rejectSettingValue(string $pluginId, string $settingKey, string $value): ?string
+    {
+        $metadata = self::$discoveredPlugins[$pluginId] ?? null;
+        if ($metadata === null || self::isPluginQuarantined($pluginId)) {
+            return null;
+        }
+
+        self::registerPluginAutoloader($metadata);
+        $class = $metadata->getMainClass();
+        if ($class === '' || !method_exists($class, 'rejectSettingValue')) {
+            return null;
+        }
+
+        $rejection = $class::rejectSettingValue($settingKey, $value);
+
+        return is_string($rejection) && $rejection !== '' ? $rejection : null;
+    }
+
+    /**
      * Update a plugin setting value in SystemConfig.
      *
      * The setting key is automatically prefixed with plugin.{pluginId}.
@@ -955,9 +978,9 @@ class PluginManager
         // Resources end up at window.CRM.plugins.{pluginId}.i18n — the
         // frontend does NOT need any changes to locale-loader.js.
         try {
-            $localeInfo = \ChurchCRM\Bootstrapper::getCurrentLocale();
-            $currentLocale = $localeInfo->getLocale() ?: 'en_US';
-        } catch (\Throwable $e) {
+            $localeInfo = Bootstrapper::getCurrentLocale();
+            $currentLocale = $localeInfo->getLocale();
+        } catch (\Throwable) {
             $currentLocale = 'en_US';
         }
 

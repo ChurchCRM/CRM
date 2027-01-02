@@ -104,17 +104,19 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <p class="text-body-secondary mb-3" id="ministry-topup-hint">
               <?= InputUtils::escapeHTML(sprintf(
                   ngettext(
-                      'Once a day every active schedule gets occurrences for the events it follows, up to %d week ahead, and each position\'s default volunteer is assigned on the new ones while they stay qualified.',
-                      'Once a day every active schedule gets occurrences for the events it follows, up to %d weeks ahead, and each position\'s default volunteer is assigned on the new ones while they stay qualified.',
+                      "Once a day every active schedule gets occurrences for the events it follows, up to %d week ahead, and each position's default volunteer is assigned on the new ones while they stay qualified.",
+                      "Once a day every active schedule gets occurrences for the events it follows, up to %d weeks ahead, and each position's default volunteer is assigned on the new ones while they stay qualified.",
                       $iHorizonWeeks
                   ),
                   $iHorizonWeeks
               )) ?>
             </p>
+          <?php if ($bCanRunJobs): ?>
             <button type="button" class="btn btn-outline-primary" id="ministry-run-jobs-btn">
               <i class="fa-solid fa-play me-1"></i><?= gettext('Run background jobs now') ?>
             </button>
             <div class="form-text mt-2"><?= gettext('Tops up every schedule, sends whatever is queued and closes out finished occurrences, without waiting for the next scheduled run.') ?></div>
+          <?php endif; ?>
           </div>
           <div class="border-top pt-3 text-body-secondary" id="ministry-cron-hint">
             <i class="fa-solid fa-clock me-1"></i>
@@ -199,7 +201,7 @@ $(document).ready(function () {
                 name: 'iVolunteerDefaultEventTypeId',
                 type: 'choice',
                 label: <?= InputUtils::jsonEncodeForScript(gettext('Default event type for ministry events')) ?>,
-                tooltip: <?= InputUtils::jsonEncodeForScript(gettext('The type a new event on a ministry\'s Calendar tab starts with. It can still be changed for each event, for example for a class that needs headcount categories.')) ?>,
+                tooltip: <?= InputUtils::jsonEncodeForScript(gettext("The type a new event on a ministry's Calendar tab starts with. It can still be changed for each event, for example for a class that needs headcount categories.")) ?>,
                 choices: <?= InputUtils::jsonEncodeForScript($aEventTypeChoices) ?>
             }
         ],

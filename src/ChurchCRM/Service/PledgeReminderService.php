@@ -77,7 +77,7 @@ class PledgeReminderService
             'letterhead' => $graphic !== null ? 'graphic' : 'address',
             'letterhead_image' => $graphic,
             'opening' => trim(rtrim((string) SystemConfig::getValue('sReminder1')) . ' ' . FiscalYearUtils::formatFiscalYearLabel($criteria['fiscalYearId']) . $fundClause . '.'),
-            'no_pledge' => trim((string) SystemConfig::getValue('sReminderNoPledge') . ($fundClause !== '' ? ' (' . trim($fundClause) . ')' : '')),
+            'no_pledge' => trim(SystemConfig::getValue('sReminderNoPledge') . ($fundClause !== '' ? ' (' . trim($fundClause) . ')' : '')),
             'no_payments' => (string) SystemConfig::getValue('sReminderNoPayments'),
             'sincerely' => (string) SystemConfig::getValue('sConfirmSincerely'),
             'signer' => (string) SystemConfig::getValue('sReminderSigner'),
@@ -210,9 +210,14 @@ class PledgeReminderService
                 'method' => self::methodLabel((string) $payment->getMethod()),
                 'fund' => $fundName($payment->getFundId()),
                 'memo' => (string) $payment->getComment(),
-                'amount' => CurrencyFormatter::format($payment->getAmount()),
+                'amount' => $payment->isGiftInKind()
+                    ? sprintf(gettext("%s (giver's estimate)"), CurrencyFormatter::format($payment->getAmount()))
+                    : CurrencyFormatter::format($payment->getAmount()),
             ], $payments),
-            'payment_total' => count($payments) > 1 ? CurrencyFormatter::format(array_sum($paidByFund) / 100) : '',
+            'payment_total' => count($payments) > 1 ? sprintf(
+                array_any($payments, static fn ($payment): bool => $payment->isGiftInKind()) ? gettext("%s (includes the giver's estimates)") : '%s',
+                CurrencyFormatter::format(array_sum($paidByFund) / 100)
+            ) : '',
             'due' => $due,
         ];
     }
@@ -256,6 +261,7 @@ class PledgeReminderService
             'CREDITCARD' => gettext('Credit Card'),
             'BANKDRAFT' => gettext('Bank Draft'),
             'TRANSFER'   => gettext('Bank Transfer'),
+            'NONCASH'    => gettext('Gift in kind'),
             default => $method,
         };
     }

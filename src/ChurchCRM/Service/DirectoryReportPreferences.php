@@ -91,7 +91,6 @@ class DirectoryReportPreferences
     public function save(User $user, array $options): void
     {
         $classifications = $options['classifications'] ?? [];
-        $classifications ??= [];
 
         $this->assertIdListWithinLimit($classifications);
         $this->assertIdListWithinLimit($options['groups'] ?? []);

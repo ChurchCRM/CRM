@@ -150,9 +150,7 @@ class InputSanitizationMiddleware implements MiddlewareInterface
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        $body = $request->getParsedBody();
-
-        $body ??= [];
+        $body = $request->getParsedBody() ?? [];
 
         if (is_array($body)) {
             foreach ($this->fieldSpecs as $field => $spec) {
@@ -172,7 +170,7 @@ class InputSanitizationMiddleware implements MiddlewareInterface
                     continue;
                 }
 
-                if ($kind === self::KIND_DATE || $kind === self::KIND_DATETIME || $kind === self::KIND_ENUM) {
+                if (in_array($kind, [self::KIND_DATE, self::KIND_DATETIME, self::KIND_ENUM], true)) {
                     $value = $body[$field] ?? null;
                     if (!array_key_exists($field, $body) || $value === null || $value === '') {
                         // The optional form leaves an unsupplied value exactly as it is:

@@ -2,7 +2,10 @@
 
 namespace ChurchCRM\dto;
 
+use ChurchCRM\data\Countries;
+use ChurchCRM\data\Country;
 use ChurchCRM\model\ChurchCRM\UserSetting;
+use ChurchCRM\Service\LocaleService;
 
 class LocaleInfo
 {
@@ -29,30 +32,26 @@ class LocaleInfo
      */
     public function __construct($locale, $userLocale)
     {
-        $this->systemLocale = $locale;
-        $this->locale = $locale;
         if ($userLocale instanceof UserSetting) {
             $userLocale = $userLocale->getValue();
         }
-        if (is_string($userLocale) && $userLocale !== '') {
-            $this->locale = $userLocale;
+
+        $catalog = [];
+        foreach (LocaleService::getSupportedLocales() as $name => $config) {
+            $catalog[$config['locale']] = ['name' => $name] + $config;
         }
-        
-        // Load locales.json - throw exception if missing (broken installation)
-        $localesPath = SystemURLs::getDocumentRoot() . '/locale/locales.json';
-        $localesFile = file_get_contents($localesPath);
-        $locales = json_decode($localesFile, true, 512);
-        
-        foreach ($locales as $key => $value) {
-            if ($value['locale'] == $this->locale) {
-                $this->name = $key;
-                $this->language = $value['languageCode'];
-                $this->country = $value['countryCode'];
-                $this->dataTables = $value['dataTables'] ?? null;
-                $this->localeCode = $value['localeCode'];
-                $this->localeConfig = $value;
-            }
-        }
+
+        $this->systemLocale = isset($catalog[(string) $locale]) ? (string) $locale : LocaleService::DEFAULT_LOCALE;
+        $this->locale = isset($catalog[(string) $userLocale]) ? (string) $userLocale : $this->systemLocale;
+
+        $config = $catalog[$this->locale];
+        $this->name = $config['name'];
+        unset($config['name']);
+        $this->language = $config['languageCode'];
+        $this->country = $config['countryCode'];
+        $this->dataTables = $config['dataTables'] ?? null;
+        $this->localeCode = $config['localeCode'];
+        $this->localeConfig = $config;
     }
 
     /**
@@ -65,7 +64,7 @@ class LocaleInfo
     public function activate(): string|false
     {
         putenv('LANGUAGE=' . $this->locale);
-        $set = setlocale(LC_ALL, $this->locale, $this->locale . '.UTF-8', $this->locale . '.utf8');
+        $set = setlocale(LC_ALL, $this->locale . '.UTF-8', $this->locale . '.utf8', $this->locale);
         if ($set === false) {
             setlocale(LC_MESSAGES, ...self::MESSAGES_FALLBACK);
         }
@@ -127,48 +126,47 @@ class LocaleInfo
         return $this->language;
     }
 
-    public function getCountryCode()
-    {
-        return $this->country;
-    }
-
     public function getDataTables()
     {
         return $this->dataTables;
     }
 
-    public function getThousandSeparator(): string
+    /** BCP 47 tag (`en-US`), for `Intl`-style APIs, mPDF and the `lang` attribute. */
+    public function getLanguageTag(): string
     {
-        $sep = ',';
-        if ($this->language == 'it_IT') {
-            $sep = '.';
-        }
-
-        return $sep;
-    }
-
-    public function getLocaleArray(): array
-    {
-        $utfList = ['.utf8', '.UTF8', '.utf-8', '.UTF-8'];
-        $localArray = [];
-        $localArray[] = $this->getLanguageCode();
-        foreach ($utfList as $item) {
-            $localArray[] = $this->getLanguageCode() . $item;
-        }
-
-        return $localArray;
+        return str_replace('_', '-', $this->locale);
     }
 
     /**
-     * @return array<string, string>
+     * The locale keys every page shell hands to `window.CRM`.
+     *
+     * @return array<string, mixed>
      */
-    public function getLocaleInfo(): array
+    public function getClientConfig(): array
     {
-        $localeInfo = localeconv();
-        // patch some missing data for Italian.  This shouldn't be necessary!
-        if ($this->language == 'it_IT') {
-            $localeInfo['thousands_sep'] = '.';
-            $localeInfo['frac_digits'] = '2';
+        return [
+            'lang' => $this->getLanguageCode(),
+            'isRTL' => $this->isRTL(),
+            'systemLocale' => $this->getSystemLocale(),
+            'locale' => $this->getLocale(),
+            'shortLocale' => $this->getShortLocale(),
+        ];
+    }
+
+    /**
+     * Convert ISO-8859-1 bytes returned by localeconv() on non-UTF-8 OS locales
+     * (for example, 0xA0 non-breaking space in fr_FR) into valid UTF-8 so JSON
+     * serialization and input validation stay consistent.
+     *
+     * @param array<string, mixed> $localeInfo
+     * @return array<string, mixed>
+     */
+    public static function normalizeLocaleStrings(array $localeInfo): array
+    {
+        foreach ($localeInfo as $key => $value) {
+            if (is_string($value) && $value !== '' && !mb_check_encoding($value, 'UTF-8')) {
+                $localeInfo[$key] = mb_convert_encoding($value, 'UTF-8', 'ISO-8859-1');
+            }
         }
 
         return $localeInfo;
@@ -181,6 +179,12 @@ class LocaleInfo
     public function getLocaleConfigArray(): array
     {
         return $this->localeConfig ?? [];
+    }
+
+    /** The country this locale is written for (de_AT is Austria), or null when its code is not in the country list. */
+    public function getCountry(): ?Country
+    {
+        return Countries::getAll()[$this->country] ?? null;
     }
 
     /**

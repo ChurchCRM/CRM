@@ -346,7 +346,8 @@ class CustomFieldDefinitionService
             }
         }
 
-        (new CustomFieldService())->addFieldColumn($table, $newColumn, (int) $definition->getTypeId());
+        $customFieldService = new CustomFieldService();
+        $customFieldService->addFieldColumn($table, $newColumn, (int) $definition->getTypeId());
         try {
             if ($oldPhysical !== null) {
                 $quotedOld = '`' . str_replace('`', '``', $oldPhysical) . '`';
@@ -355,7 +356,7 @@ class CustomFieldDefinitionService
             $statement = $connection->prepare('UPDATE `' . $masterTable . '` SET `' . $fieldColumn . '` = ? WHERE `' . $fieldColumn . '` = ?'); // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
             $statement->execute([$newColumn, $oldColumn]);
         } catch (\Throwable $e) {
-            $connection->exec('ALTER TABLE `' . $table . '` DROP COLUMN `' . $newColumn . '`'); // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
+            $customFieldService->dropFieldColumn($table, $newColumn);
             throw $e;
         }
         $definitionMap::removeInstanceFromPool($definition);
@@ -364,44 +365,20 @@ class CustomFieldDefinitionService
     }
 
     /**
-     * Removes a field: its list options (custom drop-down fields), its value column with all
-     * stored values, and its definition. The fields after it move up one place.
+     * Removes a field: its value column with all stored values, its list options (custom drop-down
+     * fields), and its definition. The fields after it move up one place.
      */
     public function delete(PersonCustomMaster|FamilyCustomMaster $definition): void
     {
-        $column = (string) $definition->getPrimaryKey();
-        if (preg_match('/^c\d+$/', $column) !== 1) {
-            throw new \InvalidArgumentException('Invalid custom field column: ' . $column);
-        }
+        // MySQL commits DDL implicitly, so the column goes first: a failed drop leaves the list
+        // options and the definition in place, and the delete can be tried again.
+        $tableMap = $this->valuesTableMap($definition);
+        (new CustomFieldService())->dropFieldColumn($tableMap::TABLE_NAME, (string) $definition->getPrimaryKey());
 
+        $connection = Propel::getWriteConnection($tableMap::DATABASE_NAME);
         if ((int) $definition->getTypeId() === self::CUSTOM_LIST_TYPE_ID) {
             $listId = $definition instanceof PersonCustomMaster ? $definition->getSpecial() : $definition->getCustomSpecial();
             ListOptionQuery::create()->filterById((int) $listId)->delete();
-        }
-
-        // MySQL commits DDL implicitly, so the column goes first: a failed DROP leaves the
-        // definition in place rather than a column of values no definition points to.
-        $tableMap = $this->valuesTableMap($definition);
-        $connection = Propel::getWriteConnection($tableMap::DATABASE_NAME);
-        // `DROP ... IF EXISTS` for a column is MariaDB-only syntax: MySQL rejects it
-        // with a 1064 syntax error. Check information_schema first, then issue
-        // a plain DROP COLUMN, which both servers accept. The table name is a class
-        // constant and $column is validated against /^c\d+$/ above.
-        $tableExists = (int) $connection->query(
-            "SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '" . $tableMap::TABLE_NAME . "'" // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
-        )->fetchColumn();
-        if ($tableExists === 0) {
-            // A missing value table is a failure, not an already-dropped column:
-            // throwing here leaves the definition in place (the DROP-first ordering
-            // above), instead of silently deleting a definition whose values were
-            // never dropped. A missing column on an existing table stays a no-op.
-            throw new \RuntimeException('Custom field value table does not exist: ' . $tableMap::TABLE_NAME);
-        }
-        $columnExists = (int) $connection->query(
-            "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = '" . $tableMap::TABLE_NAME . "' AND COLUMN_NAME = '" . $column . "'" // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
-        )->fetchColumn();
-        if ($columnExists > 0) {
-            $connection->exec('ALTER TABLE `' . $tableMap::TABLE_NAME . '` DROP COLUMN `' . $column . '`'); // nosemgrep: php.lang.security.injection.tainted-sql-string.tainted-sql-string
         }
 
         $order = (int) $definition->getOrder();

@@ -36,6 +36,7 @@ $catalog = [
     ['groups.manage', null, 'ordinary'],
     ['groups.properties.manage', null, 'ordinary'],
     ['sundayschool.manage', null, 'ordinary'],
+    ['sundayschool.events.manage', 'bEnabledEvents', 'ordinary'],
     ['finance.deposits.manage', 'bEnabledFinance', 'sensitive'],
     ['finance.pledges.manage', 'bEnabledFinance', 'sensitive'],
     ['finance.reports.read', 'bEnabledFinance', 'sensitive'],
@@ -43,6 +44,7 @@ $catalog = [
     ['fundraisers.manage', 'bEnabledFundraiser', 'ordinary'],
     ['ministries.access', null, 'ordinary'],
     ['ministries.manage', null, 'ordinary'],
+    ['ministries.settings.manage', null, 'ordinary'],
     ['notes.read', null, 'ordinary'],
     ['notes.create', null, 'ordinary'],
     ['events.read', 'bEnabledEvents', 'ordinary'],
@@ -51,11 +53,15 @@ $catalog = [
     ['places.manage', null, 'ordinary'],
     ['email.mailto', null, 'ordinary'],
     ['system.admin', null, 'ordinary'],
+    ['system.backup', null, 'sensitive'],
     ['roles.assign', null, 'ordinary'],
     ['export.people', null, 'sensitive'],
     ['communication.log.read', null, 'sensitive'],
     ['notes.private.read', null, 'sensitive'],
     ['groups.roles.manage', null, 'ordinary'],
+    ['groups.settings.manage', null, 'ordinary'],
+    ['people.register.update', null, 'ordinary'],
+    ['people.register.read', null, 'sensitive'],
 ];
 
 $keys = [];
@@ -65,7 +71,7 @@ foreach ($catalog as [$key, $module, $sensitivity]) {
     Assert::same($key, $definition->key, $key);
     Assert::same($module, $definition->module, $key);
     Assert::same($sensitivity, $definition->sensitivity, $key);
-    Assert::same('7.9.0', $definition->since, $key);
+    Assert::same(in_array($key, ['system.backup', 'sundayschool.events.manage', 'ministries.settings.manage'], true) ? '7.10.0' : '7.9.0', $definition->since, $key);
     $keys[] = $key;
 }
 
@@ -79,7 +85,7 @@ Assert::null(PermissionRegistry::get('People.Create'));
 // V1 predicate => the built-in role and the registry keys that stand in for it.
 $v1 = [
     'isAddRecordsEnabled' => ['people.add', ['people.create', 'families.create', 'cart.to-family']],
-    'isEditRecordsEnabled' => ['people.edit', ['people.update', 'families.update', 'people.properties.assign', 'whycame.update', 'people.verify', 'groups.member-properties.update']],
+    'isEditRecordsEnabled' => ['people.edit', ['people.update', 'families.update', 'people.properties.assign', 'whycame.update', 'people.verify', 'groups.member-properties.update', 'people.register.update', 'people.register.read']],
     'isDeleteRecordsEnabled' => ['people.delete', ['people.delete', 'families.delete']],
     'isManageGroupsEnabled' => ['groups.manage', ['groups.manage', 'groups.properties.manage', 'sundayschool.manage']],
     'isFinanceEnabled' => ['finance', ['finance.deposits.manage', 'finance.pledges.manage', 'finance.reports.read']],
@@ -95,13 +101,14 @@ foreach ($v1 as $predicate => [$role, $permissions]) {
     foreach ($permissions as $permission) {
         Assert::notNull(PermissionRegistry::get($permission), $predicate . ' ' . $permission);
     }
-    Assert::same($permissions, array_column(BuiltinRoles::grants($role), 'permission'), $predicate);
+    Assert::same($permissions, array_column(BuiltinRoles::areaGrants($role), 'permission'), $predicate);
 }
 
 Assert::same(
     [
         ['permission' => 'ministries.access', 'scope' => 'all'],
         ['permission' => 'ministries.manage', 'scope' => 'my-ministries'],
+        ['permission' => 'ministries.settings.manage', 'scope' => 'all'],
     ],
     BuiltinRoles::grants('ministries.manage-mine'),
 );
@@ -119,7 +126,7 @@ Assert::same(PermissionRegistry::keys(), array_column(BuiltinRoles::grants('lega
 
 $held = static fn (string $role): array => array_column(BuiltinRoles::grants($role), 'permission');
 foreach (['office-staff', 'pastor'] as $job) {
-    foreach (['system.admin', 'roles.assign', 'notes.private.read', 'finance.deposits.manage', 'people.delete'] as $permission) {
+    foreach (['system.admin', 'system.backup', 'roles.assign', 'notes.private.read', 'finance.deposits.manage', 'people.delete'] as $permission) {
         Assert::notContains($permission, $held($job), $job);
     }
 }
@@ -129,6 +136,8 @@ Assert::same(
     'an administrator does everything except money and notes',
 );
 Assert::contains('finance.settings.manage', $held('finance-manager'));
+Assert::same(['ministries.settings.manage'], $held('ministries.settings'));
+Assert::notContains('ministries.settings.manage', $held('ministries.manage-all'));
 Assert::notContains('finance.settings.manage', $held('finance'));
 Assert::contains('export.people', $held('office-staff'));
 Assert::contains('export.people', $held('pastor'));
@@ -137,6 +146,11 @@ Assert::same(['notes.read'], $held('notes.view'));
 Assert::same([], array_diff($held('office-staff'), $held('pastor')), 'in a small church the pastor also runs the office');
 Assert::same(['notes.read', 'notes.create'], array_values(array_diff($held('pastor'), $held('office-staff'))));
 Assert::same(['places.manage'], array_column(BuiltinRoles::grants(BuiltinRoles::PLACES_MANAGER), 'permission'));
+foreach (array_keys(BuiltinRoles::all()) as $role) {
+    $editsPeople = in_array('people.update', $held($role), true);
+    Assert::same($editsPeople, in_array('people.register.update', $held($role), true), $role . ' records register entries exactly when it edits people');
+    Assert::same($editsPeople, in_array('people.register.read', $held($role), true), $role . ' opens the register exactly when it edits people');
+}
 
 $scope = new PortalScope(Scope::TEAM, 8);
 Assert::same(Scope::TEAM, $scope->type);

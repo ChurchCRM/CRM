@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\dto\Photo;
+use ChurchCRM\Exceptions\PhotoSizeException;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\Portal\Auth\PortalContext;
 use ChurchCRM\Portal\Auth\PortalSessionMiddleware;
@@ -330,7 +331,7 @@ $app->group('/portal', function (RouteCollectorProxy $group) use (
             PortalSelfService::updatePhoto($actor, (string) $body['imgBase64']);
         } catch (PortalSelfServiceException $e) {
             return $portalError($response, $e);
-        } catch (\ChurchCRM\Exceptions\PhotoSizeException $e) {
+        } catch (PhotoSizeException $e) {
             return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 413, $e, $request);
         } catch (\Throwable $e) {
             return SlimUtils::renderErrorJSON($response, gettext('That photo could not be saved.'), [], 400, $e, $request);

@@ -171,7 +171,7 @@ function adminMoveToRoles(Request $request, Response $response): Response
         $body = (array) $request->getParsedBody();
         $submitted = $body['users'] ?? [];
         $confirmed = is_array($body['confirmed'] ?? null) ? $body['confirmed'] : [];
-        $chosen = array_intersect($ids, is_array($submitted) ? array_map('intval', $submitted) : []);
+        $chosen = array_intersect($ids, is_array($submitted) ? array_map(intval(...), $submitted) : []);
         $moved = 0;
         foreach ($chosen as $id) {
             $user = UserQuery::create()->findPk($id);
@@ -230,7 +230,11 @@ function adminMoveToRoles(Request $request, Response $response): Response
     ]);
 }
 
-/** Create (no key) or edit a custom role. `?from=<key>` starts a new role with another role's access. */
+/**
+ * Create (no key) or edit a custom role. `?from=<key>` starts a new role with another role's access.
+ *
+ * @param array<string, string> $args
+ */
 function adminRoleEditor(Request $request, Response $response, array $args): Response
 {
     $key = $args['key'] ?? null;
@@ -278,7 +282,7 @@ function renderRoleEditor(Response $response, ?string $key, string $name, array 
         'holders' => $key === null ? 0 : count(array_filter($roleService->rolesByUser(), static fn (array $keys): bool => in_array($key, $keys, true))),
         'refusal' => $roleService->editRefusal($actor, $key),
         'roleGroups' => $roleService->areaCards($actor, $key, $selected),
-        'preview' => $roleService->preview(null, $selected, []),
+        'preview' => $roleService->preview(null, $selected, [], accessAreas: true),
         'sErrorText' => $error,
     ]);
 }
@@ -289,7 +293,8 @@ function renderRoles(Response $response, string $error = ''): Response
     $actor = AuthenticationManager::getCurrentUser();
     $holders = array_count_values(array_merge([], ...array_values($roleService->rolesByUser())));
     $ownerService = new OwnerService();
-    $customRoles = $disabledRoles = [];
+    $customRoles = [];
+    $disabledRoles = [];
     $builtinRoles = [UserRoleService::ownerRole() + [
         'key' => 'owner',
         'custom' => false,

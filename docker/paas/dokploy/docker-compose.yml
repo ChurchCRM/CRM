@@ -4,6 +4,14 @@ services:
     restart: unless-stopped
     environment:
       CHURCHCRM_PERSISTENT_DATA: '1'
+      CHURCHCRM_ADMIN_PASSWORD: ${CHURCHCRM_ADMIN_PASSWORD:?set CHURCHCRM_ADMIN_PASSWORD}
+      # The image writes Include/Config.php from these on every start, so the
+      # install never opens the setup wizard on its public address.
+      CHURCHCRM_DB_HOST: mariadb
+      CHURCHCRM_DB_NAME: churchcrm
+      CHURCHCRM_DB_USER: churchcrm
+      CHURCHCRM_DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+      CHURCHCRM_URL: ${CHURCHCRM_URL:?set CHURCHCRM_URL}
     expose:
       - 8080
     volumes:
@@ -18,7 +26,7 @@ services:
       retries: 5
 
   mariadb:
-    image: mariadb:11.4.5
+    image: mariadb:11.4
     restart: unless-stopped
     environment:
       MARIADB_DATABASE: churchcrm

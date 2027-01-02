@@ -3,6 +3,8 @@
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\InputUtils;
 
+/** @var array<string, mixed> $query */
+
 $base = $sRootPath . '/finance/reports/deposits';
 $advanced = $criteria['classIds'] !== [] || $criteria['familyIds'] !== [] || $criteria['fundIds'] !== []
     || $criteria['methods'] !== [] || $criteria['sort'] !== 'deposit' || $criteria['detail'] !== 'detail';
@@ -133,7 +135,7 @@ require SystemURLs::getDocumentRoot() . '/Include/ReportPresets.php';
             <div class="mb-0">
                 <label class="form-label" for="method"><?= gettext('Filter by Payment Type') ?></label>
                 <select class="form-select" multiple name="method[]" id="method" data-report-select>
-                    <?php foreach (['CHECK' => gettext('Check Payment'), 'CASH' => gettext('Cash'), 'CREDITCARD' => gettext('Credit Card'), 'BANKDRAFT' => gettext('Bank Draft'), 'TRANSFER' => gettext('Bank Transfer')] as $key => $label) : ?>
+                    <?php foreach (['CHECK' => gettext('Check Payment'), 'CASH' => gettext('Cash'), 'CREDITCARD' => gettext('Credit Card'), 'BANKDRAFT' => gettext('Bank Draft'), 'TRANSFER' => gettext('Bank Transfer'), 'NONCASH' => gettext('Gift in kind')] as $key => $label) : ?>
                     <option value="<?= $key ?>" <?= in_array($key, $criteria['methods'], true) ? 'selected' : '' ?>><?= InputUtils::escapeHTML($label) ?></option>
                     <?php endforeach; ?>
                 </select>

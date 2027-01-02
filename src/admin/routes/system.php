@@ -2,6 +2,7 @@
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\Authentication\Exceptions\PasswordChangeException;
+use ChurchCRM\Authentication\SignInThrottle;
 use ChurchCRM\Authorization\AuthorizationService;
 use ChurchCRM\data\Countries;
 use ChurchCRM\data\GradePresets;
@@ -23,6 +24,7 @@ use ChurchCRM\Service\GradeService;
 use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Service\LoginAsPersonHistoryService;
+use ChurchCRM\Service\PersonSignInService;
 use ChurchCRM\Service\UpgradeService;
 use ChurchCRM\Service\UserPermissionsService;
 use ChurchCRM\Service\OwnerService;
@@ -30,6 +32,7 @@ use ChurchCRM\Service\UserRoleService;
 use ChurchCRM\Service\UserService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\InputSanitizationMiddleware;
+use ChurchCRM\Slim\Middleware\Request\Auth\BackupRestoreRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\AnnualDate;
 use ChurchCRM\Utils\ChurchCRMReleaseManager;
@@ -37,6 +40,7 @@ use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\GeoUtils;
 use ChurchCRM\Utils\InputUtils;
+use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\VersionUtils;
 use ChurchCRM\view\PageHeader;
 use Propel\Runtime\Propel;
@@ -66,7 +70,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         ];
         
         return $renderer->render($response, 'backup.php', $pageArgs);
-    });
+    })->add(new BackupRestoreRoleAuthMiddleware());
 
     // Users page
     $group->get('/users', function (Request $request, Response $response): Response {
@@ -125,9 +129,14 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         $customListId = (int) ($queryParams['ListID'] ?? 0);
         $currentUser = AuthenticationManager::getCurrentUser();
         $isAdmin = $currentUser->isAdmin();
-        // Only the Group Member Roles Editor opens to groups.roles.manage; every other list stays with administrators.
-        if (!$isAdmin && $mode !== 'grproles') {
-            return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/v2/access-denied?role=groups.roles.manage');
+        // The Group Member Roles Editor opens to groups.roles.manage and the Group Types Editor to groups.settings.manage; every other list stays with administrators.
+        $modePermission = match ($mode) {
+            'grproles' => 'groups.roles.manage',
+            'grptypes' => 'groups.settings.manage',
+            default => null,
+        };
+        if (!$isAdmin && ($modePermission === null || !(new AuthorizationService())->can($currentUser, $modePermission))) {
+            return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/v2/access-denied?role=' . ($modePermission ?? 'system.admin'));
         }
         if ($mode === 'grproles' && $customListId === 0) {
             $firstGroup = GroupQuery::create()->orderByName()->findOne();
@@ -163,7 +172,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         }
 
         // Load options server-side for initial render
-        $optionRows = \ChurchCRM\model\ChurchCRM\ListOptionQuery::create()
+        $optionRows = ListOptionQuery::create()
             ->filterById($listConfig['listId'])
             ->orderByOptionSequence()
             ->find();
@@ -178,8 +187,8 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         }
 
         $breadcrumbParent = match ($mode) {
-            'grproles' => $currentUser->isManageGroupsEnabled() ? [gettext('Groups'), '/groups/dashboard'] : [gettext('Groups')],
-            'grptypes', 'groupcustom' => [gettext('Groups'), '/groups/dashboard'],
+            'grproles', 'grptypes' => $currentUser->isManageGroupsEnabled() ? [gettext('Groups'), '/groups/dashboard'] : [gettext('Groups')],
+            'groupcustom' => [gettext('Groups'), '/groups/dashboard'],
             'famroles', 'famcustom', 'classes', 'custom', 'grades' => [gettext('People'), '/people/dashboard'],
             default => [gettext('Admin'), '/admin/'],
         };
@@ -242,7 +251,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         ];
         
         return $renderer->render($response, 'restore.php', $pageArgs);
-    });
+    })->add(new BackupRestoreRoleAuthMiddleware());
 
     $group->get('/reset', function (Request $request, Response $response): Response {
         $renderer = new PhpRenderer(__DIR__ . '/../views/');
@@ -270,7 +279,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         if (is_dir($logsDir)) {
             $files = scandir($logsDir, SCANDIR_SORT_DESCENDING);
             foreach ($files as $file) {
-                if ($file !== '.' && $file !== '..' && $file !== '.htaccess' && pathinfo($file, PATHINFO_EXTENSION) === 'log') {
+                if (!in_array($file, ['.', '..', '.htaccess'], true) && pathinfo($file, PATHINFO_EXTENSION) === 'log') {
                     $logFiles[] = [
                         'name' => $file,
                         'path' => $logsDir . '/' . $file,
@@ -750,7 +759,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         try {
             $availableSystem = LocaleService::getAvailableSystemLocales();
             $availableNormalized = array_unique(array_map(
-                static fn (string $l) => preg_replace('/(\.[^.]*)?(@.*)?$/', '', $l),
+                static fn (string $l): ?string => preg_replace('/(\.[^.]*)?(@.*)?$/', '', $l),
                 $availableSystem
             ));
         } catch (\Throwable) {
@@ -825,8 +834,8 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         $body = $request->getParsedBody();
 
         $supportedLocaleCodes = array_column(LocaleService::getSupportedLocales(), 'locale');
-        $lang = $body['sLanguage'] ?? 'en_US';
-        SystemConfig::setValue('sLanguage', in_array($lang, $supportedLocaleCodes, true) ? $lang : 'en_US');
+        $lang = $body['sLanguage'] ?? LocaleService::DEFAULT_LOCALE;
+        SystemConfig::setValue('sLanguage', in_array($lang, $supportedLocaleCodes, true) ? $lang : LocaleService::DEFAULT_LOCALE);
         $tz = trim((string)($body['sTimeZone'] ?? ''));
         SystemConfig::setValue('sTimeZone', in_array($tz, timezone_identifiers_list(), true) ? $tz : date_default_timezone_get());
         $distanceUnit = $body['sDistanceUnit'] ?? 'miles';
@@ -962,10 +971,10 @@ function adminViewUserAccount(Request $request, Response $response, array $args)
         ['label' => gettext('Two-factor authentication enrolled'), 'value' => $user->is2FactorAuthEnabled() ? gettext('Yes') : gettext('No')],
     ];
     if ($isLocked) {
-        $statusRows[] = ['label' => gettext('Minutes until automatic unlock'), 'value' => (string) \ChurchCRM\Authentication\SignInThrottle::minutesUntilUnlock($user)];
+        $statusRows[] = ['label' => gettext('Minutes until automatic unlock'), 'value' => (string) SignInThrottle::minutesUntilUnlock($user)];
     }
     if ($user->getPerson() !== null) {
-        $portalStatus = (new \ChurchCRM\Service\PersonSignInService())->statusFor($user->getPerson(), $canAdminister);
+        $portalStatus = (new PersonSignInService())->statusFor($user->getPerson(), $canAdminister);
         $statusRows[] = ['label' => gettext('Portal sign-in'), 'value' => $portalStatus['reasonLabel'] ?? gettext('Enabled')];
         if ($portalStatus['signInDisabled']) {
             $statusRows[] = ['label' => gettext('Reason'), 'value' => $portalStatus['disabledReason'] ?? gettext('Not set')];
@@ -990,7 +999,7 @@ function adminViewUserAccount(Request $request, Response $response, array $args)
         'canResetPassword' => $canAdminister && SystemConfig::isEmailEnabled() && !empty($user->getEmail()),
         'roles' => $roles,
         'roleAssignments' => $roleService->assignmentDetails($personId, array_keys($roles)),
-        'reliesOnLegacyPermissions' => $authorization->reliesOnLegacyPermissions($user),
+        'reliesOnLegacyPermissions' => $authorization->showsLegacyPermissions($user),
         'permissionGroups' => (new UserPermissionsService())->getEffectivePermissions($user),
         'loginAsPersonHistory' => (new LoginAsPersonHistoryService())->cardForUser($personId),
         'aBreadcrumbs' => PageHeader::breadcrumbs([
@@ -1165,7 +1174,7 @@ function adminUserEditorNew(Request $request, Response $response): Response
             $roleService->notify($actor, $newUser, $changes);
             return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/system/users');
         } catch (\Throwable $e) {
-            \ChurchCRM\Utils\LoggerUtils::getAppLogger()->error('createUser failed', [
+            LoggerUtils::getAppLogger()->error('createUser failed', [
                 'error' => $e->getMessage(),
                 'personId'  => $personId,
                 'userName'  => $userName,

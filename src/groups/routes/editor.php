@@ -1,9 +1,11 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\Service\GroupService;
+use ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\view\PageHeader;
@@ -27,6 +29,10 @@ $app->get('/editor/{groupID:[0-9]+}', function (Request $request, Response $resp
     $thisGroup = GroupQuery::create()->findOneById($iGroupID);
     if ($thisGroup === null) {
         return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/groups/dashboard');
+    }
+
+    if (!AuthenticationManager::getCurrentUser()->canManageGroup($thisGroup)) {
+        return ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
     }
 
     // Volunteer v2 (D19): a ministry's volunteer pool group is renamed and retyped from

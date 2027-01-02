@@ -262,6 +262,19 @@ $group->post('/plugins/{pluginId}/settings', function (Request $request, Respons
             );
         }
 
+        foreach ($settings as $key => $value) {
+            if (!is_scalar($value)) {
+                continue;
+            }
+            $rejection = PluginManager::rejectSettingValue($pluginId, (string) $key, (string) $value);
+            if ($rejection !== null) {
+                return SlimUtils::renderJSON($response, [
+                    'success' => false,
+                    'message' => $rejection,
+                ], 400);
+            }
+        }
+
         $updated = [];
         $failed = [];
 

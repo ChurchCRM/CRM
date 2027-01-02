@@ -27,7 +27,7 @@ use RuntimeException;
  */
 final class RoleEditorService
 {
-    public const MAX_NAME_LENGTH = 64;
+    public const int MAX_NAME_LENGTH = 64;
 
     /**
      * @param string|null  $key   null creates a role
@@ -60,7 +60,7 @@ final class RoleEditorService
 
             $grants = [];
             foreach ($areas as $area) {
-                foreach (BuiltinRoles::grants($area) as $grant) {
+                foreach (BuiltinRoles::areaGrants($area) as $grant) {
                     $grants[$grant['permission'] . '@' . $grant['scope']] = $grant;
                 }
             }

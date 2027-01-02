@@ -488,28 +488,6 @@ class Photo
         $this->photoURI = $fileName;
         $this->hasUploadedPhoto = true;
     }
-    
-    /**
-     * Parse size string (e.g., "8M", "2G") to bytes
-     */
-    private function parseSize(string $size): int
-    {
-        $unit = strtolower(substr($size, -1));
-        $value = (int)$size;
-        
-        switch ($unit) {
-            case 'g':
-                $value *= 1024;
-                // fallthrough
-            case 'm':
-                $value *= 1024;
-                // fallthrough
-            case 'k':
-                $value *= 1024;
-        }
-        
-        return $value;
-    }
 
     /**
      * Delete the uploaded photo under both its GUID and legacy id names (any case), and any legacy

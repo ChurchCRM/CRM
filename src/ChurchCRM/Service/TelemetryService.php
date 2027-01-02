@@ -3,10 +3,8 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\data\Countries;
-use ChurchCRM\dto\Prerequisite;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
-use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\UserQuery;
@@ -49,6 +47,7 @@ class TelemetryService
     /** @var (\Closure(): ?string)|null */
     private static ?\Closure $containerResolver = null;
     private static ?bool $gitCheckoutOverride = null;
+    private static ?string $captureEndpointOverride = null;
     /** @var list<callable(): void> */
     private static array $deferredQueue = [];
     private static bool $shutdownRegistered = false;
@@ -359,6 +358,22 @@ class TelemetryService
         }
     }
 
+    /** Most page_not_found events one install sends in a UTC day. */
+    private const int NOT_FOUND_DAILY_CAP = 50;
+
+    /** Segments of a missing page's path that are kept; deeper ones are dropped. */
+    private const int NOT_FOUND_MAX_SEGMENTS = 6;
+
+    /**
+     * The only path segments a missing page's path keeps as they are: the app's own route folders. Anything else
+     * (a surname, a phone number, a record name) becomes {other}, so a church's data cannot reach telemetry.
+     */
+    private const array NOT_FOUND_KNOWN_SEGMENTS = [
+        'account', 'admin', 'api', 'cli', 'errors', 'event', 'external', 'finance', 'fundraiser', 'groups',
+        'kiosk', 'locale', 'locations', 'logs', 'ministries', 'people', 'plugins', 'portal', 'session', 'setup',
+        'skin', 'templates', 'v2',
+    ];
+
     /** Fixed codes only: a free-text reason could carry details of a church's installation. */
     private const array INSTALL_FAILURE_REASONS = [
         'schema_import_failed',
@@ -416,6 +431,80 @@ class TelemetryService
             // The wizard may know the server version of a connection that is gone by now.
             self::databaseProperties((string) $serverVersion),
         ));
+    }
+
+    /**
+     * A request for a page that does not exist, signed in or out. Sent once per cleaned path, church-side referrer
+     * flag and UTC day, and at most NOT_FOUND_DAILY_CAP times per install and day, so a bot scan cannot flood events.
+     * The referrer itself is never sent: only whether it names this install's host.
+     */
+    public static function captureNotFound(string $rawPath, string $referer = ''): void
+    {
+        try {
+            if (!self::isEnabled()) {
+                return;
+            }
+            $installId = self::installId();
+            if ($installId === null) {
+                return;
+            }
+            // Slots are claimed in order, so the last one exists only once the whole day's budget is spent. Checking
+            // it first stops a flood of new paths from creating a marker and a directory scan on every request.
+            if (self::claimedToday($installId, 'page_not_found|budget|' . (self::NOT_FOUND_DAILY_CAP - 1))) {
+                return;
+            }
+
+            $path = self::cleanNotFoundPath($rawPath);
+            $refererHost = strtolower((string) parse_url($referer, PHP_URL_HOST));
+            $serverHost = strtolower(explode(':', (string) ($_SERVER['HTTP_HOST'] ?? ''), 2)[0]);
+            $fromSameInstall = $refererHost !== '' && $refererHost === $serverHost;
+
+            $marker = self::claimToday($installId, 'page_not_found|' . $path . '|' . ($fromSameInstall ? 'same' : 'other'));
+            if ($marker === null) {
+                return;
+            }
+            // Each daily slot is claimed once; the slots are the install's budget for the day.
+            $withinBudget = false;
+            for ($slot = 0; $slot < self::NOT_FOUND_DAILY_CAP; $slot++) {
+                $slotMarker = self::claimToday($installId, 'page_not_found|budget|' . $slot);
+                if ($slotMarker !== null) {
+                    @file_put_contents($slotMarker, '1');
+                    $withinBudget = true;
+                    break;
+                }
+            }
+            if (!$withinBudget) {
+                return;
+            }
+
+            self::capture('page_not_found', static fn (): array => array_merge(self::baseProperties(), [
+                'path' => $path,
+                'from_same_install' => $fromSameInstall,
+            ]), $installId, marker: $marker);
+        } catch (\Throwable $e) {
+            error_log('TelemetryService::captureNotFound failed: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * A request path made safe to send: no scheme, host, query string or fragment; a number becomes {id}; any
+     * segment that is not one of the app's own route folders becomes {other}. At most six segments are kept.
+     */
+    public static function cleanNotFoundPath(string $rawPath): string
+    {
+        $path = (string) preg_replace('#^[a-z][a-z0-9+.-]*://[^/]*#i', '', $rawPath);
+        $path = explode('?', explode('#', $path, 2)[0], 2)[0];
+        $segments = array_values(array_filter(explode('/', $path), static fn (string $s): bool => $s !== ''));
+        $clean = [];
+        foreach (array_slice($segments, 0, self::NOT_FOUND_MAX_SEGMENTS) as $segment) {
+            $clean[] = match (true) {
+                ctype_digit($segment) => '{id}',
+                in_array($segment, self::NOT_FOUND_KNOWN_SEGMENTS, true) => $segment,
+                default => '{other}',
+            };
+        }
+
+        return '/' . implode('/', $clean);
     }
 
     /** Report a completed setup that proceeded past failed system checks, by their fixed English names. */
@@ -850,13 +939,37 @@ class TelemetryService
      * send succeeds, so a failed send is tried again after an hour, and a new release starts afresh.
      * When no file can be made, nothing is sent.
      */
-    private static function claimToday(string $installId, string $key): ?string
+    /** Whether today's marker for this key already exists, without claiming it. */
+    private static function claimedToday(string $installId, string $key): bool
     {
-        $name = sha1(implode('|', [gmdate('Y-m-d'), $installId, VersionUtils::getInstalledVersion(), $key]));
-        $directories = [
+        $name = self::markerName($installId, $key);
+        foreach (self::markerDirectories() as $directory) {
+            if (@file_exists($directory . '/' . $name)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /** @return list<string> */
+    private static function markerDirectories(): array
+    {
+        return [
             self::$logDedupeDirectory ??= sys_get_temp_dir() . '/churchcrm-telemetry',
             self::$fallbackMarkerDirectory ??= dirname(__DIR__, 2) . '/Include/cache/telemetry',
         ];
+    }
+
+    private static function markerName(string $installId, string $key): string
+    {
+        return sha1(implode('|', [gmdate('Y-m-d'), $installId, VersionUtils::getInstalledVersion(), $key]));
+    }
+
+    private static function claimToday(string $installId, string $key): ?string
+    {
+        $name = self::markerName($installId, $key);
+        $directories = self::markerDirectories();
         foreach ($directories as $directory) {
             $marker = $directory . '/' . $name;
             if (@file_exists($marker)) {
@@ -1329,7 +1442,7 @@ class TelemetryService
         bool $isPageView = false,
         ?string $marker = null
     ): bool {
-        if (in_array(self::installProfile(), ['test'], true)) {
+        if (self::installProfile() === 'test') {
             return true;
         }
 
@@ -1359,30 +1472,100 @@ class TelemetryService
         }
 
         try {
-            $ch = curl_init(self::POSTHOG_CAPTURE_ENDPOINT . '?ip=0'); // ip=0: PostHog must not store this server's address
-            if ($ch === false) {
-                return false;
+            if (!function_exists('curl_init')) {
+                return self::postCaptureWithStreams($payload, $isPageView);
             }
-            curl_setopt_array($ch, [
-                CURLOPT_POST           => true,
-                CURLOPT_POSTFIELDS     => $payload,
-                CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
-                CURLOPT_RETURNTRANSFER => true,
-                CURLOPT_TIMEOUT        => self::captureTimeoutSeconds($isPageView),
-                CURLOPT_NOSIGNAL       => 1,
-            ]);
-            $response = curl_exec($ch);
-            $httpStatus = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
-            $acknowledged = self::receivedCaptureAcknowledgement($response, $httpStatus);
-            if (!$acknowledged) {
-                $error = $response === false ? curl_error($ch) : 'HTTP ' . $httpStatus;
-                error_log('TelemetryService::capture failed: ' . $error);
-            }
-            return $acknowledged;
+
+            return self::postCaptureWithCurl($payload, $isPageView);
         } catch (\Throwable $e) {
             error_log('TelemetryService::capture failed: ' . $e->getMessage());
             return false;
         }
+    }
+
+    private static function captureRequestUrl(): string
+    {
+        // ip=0: PostHog must not store this server's address
+        return (self::$captureEndpointOverride ?? self::POSTHOG_CAPTURE_ENDPOINT) . '?ip=0';
+    }
+
+    private static function postCaptureWithCurl(string $payload, bool $isPageView): bool
+    {
+        $ch = curl_init(self::captureRequestUrl());
+        if ($ch === false) {
+            return false;
+        }
+        curl_setopt_array($ch, [
+            CURLOPT_POST           => true,
+            CURLOPT_POSTFIELDS     => $payload,
+            CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT        => self::captureTimeoutSeconds($isPageView),
+            CURLOPT_NOSIGNAL       => 1,
+        ]);
+        $response = curl_exec($ch);
+        $httpStatus = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        $acknowledged = self::receivedCaptureAcknowledgement($response, $httpStatus);
+        if (!$acknowledged) {
+            $error = $response === false ? curl_error($ch) : 'HTTP ' . $httpStatus;
+            error_log('TelemetryService::capture failed: ' . $error);
+        }
+
+        return $acknowledged;
+    }
+
+    private static function postCaptureWithStreams(string $payload, bool $isPageView): bool
+    {
+        // A URL fetch warns, and can stall the request, when this is off.
+        if (!filter_var(ini_get('allow_url_fopen'), FILTER_VALIDATE_BOOLEAN)) {
+            return false;
+        }
+
+        $timeout = self::captureTimeoutSeconds($isPageView);
+        $context = stream_context_create(self::streamCaptureContext($payload, $timeout));
+        $response = @file_get_contents(self::captureRequestUrl(), false, $context);
+        $httpStatus = self::httpStatusFromHeaders($http_response_header ?? []);
+        $acknowledged = self::receivedCaptureAcknowledgement($response, $httpStatus);
+        if (!$acknowledged) {
+            $error = $response === false ? 'request failed' : 'HTTP ' . $httpStatus;
+            error_log('TelemetryService::capture failed: ' . $error);
+        }
+
+        return $acknowledged;
+    }
+
+    /**
+     * cURL leaves redirects unfollowed unless asked. This path does the same.
+     *
+     * @return array{http: array<string, mixed>}
+     */
+    private static function streamCaptureContext(string $payload, int $timeout): array
+    {
+        return [
+            'http' => [
+                'method' => 'POST',
+                'header' => "Content-Type: application/json\r\n",
+                'content' => $payload,
+                'timeout' => $timeout,
+                'ignore_errors' => true,
+                'follow_location' => 0,
+            ],
+        ];
+    }
+
+    /**
+     * @param string[] $responseHeaders
+     */
+    private static function httpStatusFromHeaders(array $responseHeaders): int
+    {
+        $status = 0;
+        foreach ($responseHeaders as $line) {
+            if (preg_match('#^HTTP/\S+\s+(\d{3})#', $line, $matches) === 1) {
+                $status = (int) $matches[1];
+            }
+        }
+
+        return $status;
     }
 
     private static function receivedCaptureAcknowledgement(string|false $response, int $httpStatus): bool

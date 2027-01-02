@@ -72,7 +72,7 @@ final class PledgeGroupInput
             date: (string) ($payment->Date ?? ''),
             funds: $funds,
             fyId: ($payment->FYID ?? '') === '' ? null : (int) $payment->FYID,
-            method: empty($payment->iMethod) ? null : (string) $payment->iMethod,
+            method: empty($payment->iMethod) ? null : strtoupper((string) $payment->iMethod),
             schedule: empty($payment->schedule) ? null : (string) $payment->schedule,
             checkNo: empty($payment->iCheckNo) ? null : (string) $payment->iCheckNo,
             scanString: empty($payment->tScanString) ? null : (string) $payment->tScanString,

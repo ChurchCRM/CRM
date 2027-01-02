@@ -6,7 +6,13 @@ use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\Utils\InputUtils;
 
 $sRootPath ??= SystemURLs::getRootPath();
-$canWriteEvents = AuthenticationManager::getCurrentUser()->canWriteEvents();
+$currentUser = AuthenticationManager::getCurrentUser();
+$canWriteEvents = $currentUser->canWriteEvents();
+$canEditThisEvent = $event !== null && (
+    $currentUser->canManageEvents()
+    || ($currentUser->canManageSundaySchoolEvents() && $event->isSundaySchoolClassEvent())
+    || ($currentUser->canWriteEvents() && $currentUser->isVolunteerCoordinatorEnabled())
+);
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
@@ -35,7 +41,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <a href="<?= $sRootPath ?>/event/view/<?= $eventId ?>" class="btn btn-sm btn-outline-secondary">
                     <i class="fa-solid fa-eye me-1"></i><?= gettext('View Event') ?>
                 </a>
-                <?php if ($canWriteEvents): ?>
+                <?php if ($canEditThisEvent): ?>
                 <a href="<?= $sRootPath ?>/event/editor/<?= $eventId ?>" class="btn btn-sm btn-outline-secondary">
                     <i class="fa-solid fa-pencil me-1"></i><?= gettext('Edit Event') ?>
                 </a>
@@ -117,6 +123,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 </div>
             </div>
         </div>
+        <div class="px-3 py-2 border-bottom bg-body-tertiary d-flex flex-wrap align-items-center gap-2 small" id="rosterDemographics" aria-live="polite"></div>
         <div class="card-body p-0">
             <div id="rosterLoading" class="text-center py-4">
                 <div class="spinner-border text-primary" role="status"></div>

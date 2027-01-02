@@ -63,9 +63,8 @@ class AuthenticationManager
             $_SESSION['AuthenticationProvider'] instanceof IAuthenticationProvider
         ) {
             return $_SESSION['AuthenticationProvider'];
-        } else {
-            throw new \Exception('No active authentication provider');
         }
+        throw new \Exception('No active authentication provider');
     }
 
     /**
@@ -135,7 +134,7 @@ class AuthenticationManager
 
         try {
             $currentSessionUserName = self::getCurrentUser()->getName();
-        } catch (\Exception $e) {
+        } catch (\Exception) {
             //unable to get name of user logging out. Don't really care.
         }
         $logCtx = ['username' => $currentSessionUserName];

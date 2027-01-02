@@ -24,7 +24,7 @@ class MenuItem
         $this->icon = $icon;
     }
 
-    public function addSubMenu(MenuItem $menuItem): void
+    public function addSubMenu(self $menuItem): void
     {
         if (empty($menuItem->getIcon())) {
             $menuItem->setIcon('fa-angles-right');
@@ -105,11 +105,7 @@ class MenuItem
 
     public function isVisible(): bool
     {
-        if ($this->hasPermission && (!empty($this->uri) || $this->hasVisibleSubMenus())) {
-            return true;
-        }
-
-        return false;
+        return $this->hasPermission && (!empty($this->uri) || $this->hasVisibleSubMenus());
     }
 
     public function openMenu(): bool

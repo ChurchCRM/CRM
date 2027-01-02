@@ -43,8 +43,6 @@ use ChurchCRM\Utils\InputUtils;
 /** @var string $sOffsetNote */
 /** @var array{recorded: bool, total: int, counts: array<int, array{name: string, count: int}>, editPath: ?string, roster: ?array{checkedIn: int, members: int}}|null $aHeadcount */
 
-$sRootPath ??= SystemURLs::getRootPath();
-
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
 
@@ -211,7 +209,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     </div>
     <div class="card-body">
       <p class="text-body-secondary">
-        <?= gettext('These people are still assigned, but the position they hold is no longer part of this occurrence\'s staffing plan.') ?>
+        <?= gettext("These people are still assigned, but the position they hold is no longer part of this occurrence's staffing plan.") ?>
       </p>
       <div class="table-clip-x">
         <table class="table table-vcenter" id="other-assignments-table">
@@ -363,7 +361,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
       </div>
       <div class="modal-footer justify-content-between">
         <button type="button" class="btn btn-link text-danger d-none" id="needs-form-reset">
-          <i class="fa-solid fa-rotate-left me-1"></i><?= gettext('Use the schedule\'s needs') ?>
+          <i class="fa-solid fa-rotate-left me-1"></i><?= gettext("Use the schedule's needs") ?>
         </button>
         <div class="d-flex gap-2 ms-auto">
           <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal"><?= gettext('Cancel') ?></button>

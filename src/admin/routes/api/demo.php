@@ -44,7 +44,7 @@ $app->group('/api/demo', function (RouteCollectorProxy $group): void {
         $logger = LoggerUtils::getAppLogger();
 
         $body = $request->getParsedBody();
-        $force = isset($body['force']) ? (bool)$body['force'] : false;
+        $force = isset($body['force']) && (bool)$body['force'];
         $profile = ($body['profile'] ?? '') === DemoCanadaService::PROFILE ? DemoCanadaService::PROFILE : '';
 
         // Retrying a failed giving import re-runs the idempotent demo import on the loaded demo.
@@ -77,7 +77,7 @@ $app->group('/api/demo', function (RouteCollectorProxy $group): void {
                 'imported' => $result['imported'],
                 'warnings' => $result['warnings'],
                 'errors' => $result['errors'],
-                'elapsedSeconds' => isset($duration) ? round($duration, 2) : null
+                'elapsedSeconds' => round($duration, 2)
             ];
 
             // Log final counts for visibility (groups + sunday_schools plus other counters)

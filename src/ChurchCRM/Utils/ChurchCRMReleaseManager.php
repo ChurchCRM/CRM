@@ -6,13 +6,10 @@ use ChurchCRM\dto\ChurchCRMRelease;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Remote\CentralServices;
-use ChurchCRM\Utils\FileSystemUtils;
 use ChurchCRM\Service\AppIntegrityService;
 use ChurchCRM\Service\ReleaseEmailService;
 use ChurchCRM\Service\TelemetryService;
-use ChurchCRM\Utils\ExecutionTime;
-use ChurchCRM\Utils\LoggerUtils;
-use ChurchCRM\Utils\VersionUtils;
+use ChurchCRM\Service\UpgradeService;
 use Github\Client;
 use Github\ResultPager;
 use Http\Adapter\Guzzle7\Client as GuzzleAdapter;
@@ -447,7 +444,7 @@ class ChurchCRMReleaseManager
                 $error ??= 'Empty response';
                 if ($attempt === $maxAttempts) {
                     $logger->error('Failed to download release file', ['url' => $url, 'error' => $error]);
-                    throw new \RuntimeException(gettext('Failed to download the release file from GitHub after multiple attempts. Please check your server\'s internet connection and try again.') . ' Error: ' . $error);
+                    throw new \RuntimeException(gettext("Failed to download the release file from GitHub after multiple attempts. Please check your server's internet connection and try again.") . ' Error: ' . $error);
                 }
                 $logger->warning('Download attempt failed, retrying', ['attempt' => $attempt, 'url' => $url, 'error' => $error]);
                 sleep($attempt);
@@ -631,7 +628,7 @@ class ChurchCRMReleaseManager
      */
     public static function doUpgrade(string $zipFilename, string $chosenVersion): void
     {
-        if (\ChurchCRM\Service\UpgradeService::isContainerInstall()) {
+        if (UpgradeService::isContainerInstall()) {
             throw new \RuntimeException(gettext('This installation runs in a container. Pull the new image instead of upgrading in place.'));
         }
         self::$isUpgradeInProgress = true;
@@ -959,7 +956,7 @@ class ChurchCRMReleaseManager
      */
     public static function getUpgradePreviewData(): array
     {
-        $installedVersionStr = \ChurchCRM\Utils\VersionUtils::getInstalledVersion();
+        $installedVersionStr = VersionUtils::getInstalledVersion();
         $installedRelease = new ChurchCRMRelease(['name' => $installedVersionStr]);
 
         $nextRelease = self::getNextReleaseStep($installedRelease);

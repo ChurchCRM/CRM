@@ -13,7 +13,6 @@ use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
 use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Service\DashboardLandingService;
-use ChurchCRM\Service\FundRaiserService;
 use ChurchCRM\Service\ReportCatalog;
 use ChurchCRM\Volunteer\Service\VolunteerAuthorizationService;
 
@@ -48,8 +47,8 @@ class Menu
             'Dashboard'    => new MenuItem(gettext('Dashboard'), DashboardLandingService::ENTRY_PATH, true, 'fa-gauge'),
             'Calendar'     => self::getCalendarMenu($canViewEvents),
             'People'       => self::getPeopleMenu($isAdmin, $currentUser->isAddRecordsEnabled(), $currentUser->canExportPeople()),
-            'Groups'       => self::getGroupMenu($isAdmin, $isManageGroups, $currentUser->canManageGroupRoles()),
-            'SundaySchool' => self::getSundaySchoolMenu($isManageGroups),
+            'Groups'       => self::getGroupMenu($isAdmin, $isManageGroups, $currentUser->canManageGroupRoles(), $currentUser->canManageGroupSettings()),
+            'SundaySchool' => self::getSundaySchoolMenu($currentUser->canManageSundaySchool()),
             'Communication' => self::getCommunicationMenu($currentUser->isEmailEnabled(), $isAdmin, $currentUser->canReadCommunicationLog()),
             'Events'       => self::getEventsMenu($currentUser->isAddEventEnabled(), $canViewEvents, $currentUser->canWriteEvents(), $isAdmin),
             'Places'       => new MenuItem(gettext('Places'), 'locations/', $currentUser->isManagePlacesEnabled(), 'fa-location-dot'),
@@ -117,7 +116,7 @@ class Menu
         $peopleMenu->addSubMenu(new MenuItem(gettext('Family Listing'), 'people/family', true, 'fa-people-roof'));
         $peopleMenu->addSubMenu(new MenuItem(gettext('Family Map'), 'people/map', true, 'fa-map'));
         $peopleMenu->addSubMenu(new MenuItem(gettext('Important Dates'), 'people/important-dates', true, 'fa-calendar-day'));
-        $peopleMenu->addSubMenu(new MenuItem(gettext('Church Register'), 'people/register', AuthenticationManager::getCurrentUser()->isEditRecordsEnabled(), 'fa-book-bible'));
+        $peopleMenu->addSubMenu(new MenuItem(gettext('Church Register'), 'people/register', AuthenticationManager::getCurrentUser()->canReadChurchRegister(), 'fa-book-bible'));
         $selfRegisterItem = new MenuItem(gettext('Self Registrations'), 'people/self-register', true, 'fa-user-clock');
         // Count loads from the API after page load in Footer.js so the menu adds no query.
         $selfRegisterItem->addCounter(new MenuCounter('selfRegisterPending', 'bg-warning text-dark d-none', 0, gettext('Pending review')));
@@ -144,15 +143,20 @@ class Menu
         return $peopleMenu;
     }
 
-    private static function getGroupMenu(bool $isAdmin, bool $isManageGroups, bool $canManageGroupRoles): MenuItem
+    private static function getGroupMenu(bool $isAdmin, bool $isManageGroups, bool $canManageGroupRoles, bool $canManageGroupSettings): MenuItem
     {
         $groupMenu = new MenuItem(gettext('Groups'), '', $isManageGroups, 'fa-users');
         if (!$isManageGroups) {
             // Every /groups route is behind ManageGroupRoleAuthMiddleware; skip the lookups.
             // A login with only groups.roles.manage (#13818) gets the Group Member Roles Editor and nothing else.
-            if (!$isAdmin && $canManageGroupRoles) {
+            if (!$isAdmin && ($canManageGroupRoles || $canManageGroupSettings)) {
                 $rolesMenu = new MenuItem(gettext('Groups'), '', true, 'fa-users');
-                $rolesMenu->addSubMenu(new MenuItem(gettext('Group Member Roles'), 'admin/system/options?mode=grproles', true, 'fa-user-tag'));
+                if ($canManageGroupRoles) {
+                    $rolesMenu->addSubMenu(new MenuItem(gettext('Group Member Roles'), 'admin/system/options?mode=grproles', true, 'fa-user-tag'));
+                }
+                if ($canManageGroupSettings) {
+                    $rolesMenu->addSubMenu(new MenuItem(gettext('Group Types'), 'admin/system/options?mode=grptypes', true, 'fa-tags'));
+                }
 
                 return $rolesMenu;
             }
@@ -209,11 +213,11 @@ class Menu
             $groupMenu->addSubMenu($tmpMenu);
         }
 
-        // Each entry mirrors its route's permission: group properties and group types
-        // require Admin, the kiosk manager requires ManageGroups.
+        // Each entry mirrors its route's permission: group properties require Admin, group types
+        // require Admin or groups.settings.manage, the kiosk manager requires ManageGroups.
         $adminMenu = new MenuItem(gettext('Admin'), '', true, 'fa-screwdriver-wrench');
         $adminMenu->addSubMenu(new MenuItem(gettext('Group Properties'), 'people/properties/g', $isAdmin, 'fa-users'));
-        $adminMenu->addSubMenu(new MenuItem(gettext('Group Types'), 'admin/system/options?mode=grptypes', $isAdmin, 'fa-tags'));
+        $adminMenu->addSubMenu(new MenuItem(gettext('Group Types'), 'admin/system/options?mode=grptypes', $isAdmin || $canManageGroupSettings, 'fa-tags'));
         $adminMenu->addSubMenu(new MenuItem(gettext('Kiosk Manager'), 'kiosk/admin', $isManageGroups, 'fa-desktop'));
         $groupMenu->addSubMenu($adminMenu);
 
@@ -350,23 +354,18 @@ class Menu
 
     private static function getMinistriesMenu(User $currentUser, bool $isCoordinator): MenuItem
     {
-        $ministriesMenu = new MenuItem(gettext('Ministries'), '', $isCoordinator, 'fa-sitemap');
-        if (!$isCoordinator) {
-            // Every /ministries route is behind
-            // VolunteerCoordinatorRoleAuthMiddleware; skip the lookup entirely.
-            return $ministriesMenu;
+        $canManageSettings = $currentUser->canManageMinistrySettings();
+        $ministriesMenu = new MenuItem(gettext('Ministries'), '', $isCoordinator || $canManageSettings, 'fa-sitemap');
+        if ($isCoordinator) {
+            $ministriesMenu->addSubMenu(new MenuItem(gettext('Dashboard'), 'ministries/dashboard', true, 'fa-gauge'));
+            self::addMinistryEntries($ministriesMenu, $currentUser, true);
+            foreach ((new VolunteerAuthorizationService())->getTeamLedMinistries($currentUser) as $ministryId => $name) {
+                $ministriesMenu->addSubMenu(new MenuItem($name, 'ministries/' . $ministryId, true, 'fa-people-group'));
+            }
+            $ministriesMenu->addSubMenu(self::getDeactivatedMinistriesMenu($currentUser));
         }
 
-        $ministriesMenu->addSubMenu(new MenuItem(gettext('Dashboard'), 'ministries/dashboard', true, 'fa-gauge'));
-        self::addMinistryEntries($ministriesMenu, $currentUser, true);
-        foreach ((new VolunteerAuthorizationService())->getTeamLedMinistries($currentUser) as $ministryId => $name) {
-            $ministriesMenu->addSubMenu(new MenuItem($name, 'ministries/' . $ministryId, true, 'fa-people-group'));
-        }
-        // The nested Deactivated Ministries group, which MenuItem::isVisible() drops
-        // whenever it would be empty.
-        $ministriesMenu->addSubMenu(self::getDeactivatedMinistriesMenu($currentUser));
-
-        if ($currentUser->isAdmin()) {
+        if ($canManageSettings) {
             $adminMenu = new MenuItem(gettext('Admin'), '', true, 'fa-screwdriver-wrench');
             $adminMenu->addSubMenu(new MenuItem(gettext('Ministry Settings'), 'admin/ministry-settings', true, 'fa-sliders'));
             $ministriesMenu->addSubMenu($adminMenu);
@@ -463,6 +462,8 @@ class Menu
 
         $depositsMenu->addSubMenu(new MenuItem(gettext('Dashboard'), 'finance/', $isFinanceEnabled, 'fa-gauge'));
         $depositsMenu->addSubMenu(new MenuItem(gettext('View All Deposits'), 'finance/deposit/search', $isFinanceEnabled, 'fa-list'));
+        $depositsMenu->addSubMenu(new MenuItem(gettext('Undeposited Payments'), 'finance/payment/undeposited', $isFinanceEnabled, 'fa-circle-question'));
+        $depositsMenu->addSubMenu(new MenuItem(gettext('Expenses'), 'finance/expenses', $isFinanceEnabled, 'fa-receipt'));
         $depositsMenu->addSubMenu(new MenuItem(gettext('Pledge Dashboard'), 'finance/pledge/dashboard', $isFinanceEnabled, 'fa-handshake'));
         $depositsMenu->addSubMenu(new MenuItem(gettext('Financial Reports'), 'finance/reports', $isFinanceEnabled, 'fa-file-invoice-dollar'));
         $depositsMenu->addSubMenu(new MenuItem(gettext('Year-End Giving'), 'finance/reports/year-end', $isFinanceEnabled, 'fa-calendar-check'));

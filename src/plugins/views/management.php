@@ -4,6 +4,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 
 use ChurchCRM\Utils\InputUtils;
+use ChurchCRM\Utils\PhpCurl;
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
 /**
@@ -32,7 +33,6 @@ function renderPluginCard(array $plugin, string $rootPath, string $nonce): void 
     // Verification, risk, quarantine state surfaced by PluginManager.
     $isCommunity = ($plugin['type'] ?? 'community') === 'community';
     $isVerified = !empty($plugin['verified']);
-    $verificationSource = $plugin['verificationSource'] ?? 'unknown';
     $verificationReason = $plugin['verificationReason'] ?? null;
     $isQuarantined = !empty($plugin['quarantined']);
     $quarantineReason = $plugin['quarantineReason'] ?? null;
@@ -214,6 +214,11 @@ function renderPluginCard(array $plugin, string $rootPath, string $nonce): void 
             <?php if ($hasSettings): ?>
                 <hr>
                 <form class="plugin-settings-form" data-plugin-id="<?= $pluginId ?>">
+                    <?php if (($plugin['id'] ?? '') === 'external-backup' && !PhpCurl::available()): ?>
+                        <div class="alert alert-warning" role="alert" id="external-backup-curl-required">
+                            <?= htmlspecialchars(PhpCurl::requiredMessage(), ENT_QUOTES, 'UTF-8') ?>
+                        </div>
+                    <?php endif; ?>
                     <?php foreach ($plugin['settings'] as $setting): 
                         $settingKey = htmlspecialchars($setting['key'] ?? '');
                         $settingLabel = htmlspecialchars($setting['label'] ?? $settingKey);

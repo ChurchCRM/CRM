@@ -1,6 +1,5 @@
 <?php
 
-use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\InputUtils;
 
 ?>

@@ -113,7 +113,7 @@ class ReportPresetService
             throw new InvalidArgumentException(gettext('There are no report options to save.'));
         }
         if ($report === 'voting-members') {
-            VotingMembersService::criteria(array_filter($options, static fn ($value): bool => $value !== ''));
+            VotingMembersService::criteria(array_filter($options, static fn (string|array $value): bool => $value !== ''));
         }
 
         return $options;
@@ -144,6 +144,9 @@ class ReportPresetService
         }
         if (!is_scalar($value)) {
             return null;
+        }
+        if ($type === 'marker') {
+            return mb_substr((string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F]/', '', (string) $value), 0, 20);
         }
         $value = trim((string) $value);
 
@@ -211,7 +214,7 @@ class ReportPresetService
                 'output' => ['choice', ['pdf', 'csv']],
                 'sort' => ['choice', ['deposit', 'fund', 'family']],
                 'detail_level' => ['choice', ['detail', 'medium', 'summary']],
-                'method' => ['choices', ['CHECK', 'CASH', 'CREDITCARD', 'BANKDRAFT', 'TRANSFER']],
+                'method' => ['choices', ['CHECK', 'CASH', 'CREDITCARD', 'BANKDRAFT', 'TRANSFER', 'NONCASH']],
             ],
             'directory' => $this->directoryFields(),
             'letters-and-labels' => [
@@ -245,6 +248,7 @@ class ReportPresetService
             'NumCols' => ['choice', [1, 2, 3]],
             'PageSize' => ['choice', ['letter', 'legal', 'a4']],
             'FSize' => ['choice', [6, 8, 10, 12, 14, 16]],
+            'sDirMemberFlag' => ['marker'],
         ];
         foreach (['bExcludeInactive', 'bDirAddress', 'bDirMailingAddress', 'bDirWedding', 'bDirBirthday', 'bDirFamilyPhone',
             'bDirFamilyWork', 'bDirFamilyCell', 'bDirPersonalPhone', 'bDirPersonalWork', 'bDirPersonalCell',

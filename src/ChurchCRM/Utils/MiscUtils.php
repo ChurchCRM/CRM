@@ -244,6 +244,14 @@ class MiscUtils
         return $sText . $State;
     }
 
+    public static function formatPhoneForTel(?string $phone): string
+    {
+        $phone = trim($phone ?? '');
+        $digits = preg_replace('/\D+/', '', $phone) ?? '';
+
+        return $digits === '' ? '' : (str_starts_with($phone, '+') ? '+' : '') . $digits;
+    }
+
     /**
      * Converts a font filename to a human-readable font name with style modifiers.
      * Migrated from FilenameToFontname() in Functions.php.
@@ -252,17 +260,14 @@ class MiscUtils
     {
         if ($filename == $family) {
             return ucfirst($family);
-        } else {
-            if (strlen($filename) - strlen($family) === 2) {
-                return ucfirst($family) . ' Bold Italic';
-            } else {
-                if (mb_substr($filename, strlen($filename) - 1) === 'i') {
-                    return ucfirst($family) . ' Italic';
-                } else {
-                    return ucfirst($family) . ' Bold';
-                }
-            }
         }
+        if (strlen($filename) - strlen($family) === 2) {
+            return ucfirst($family) . ' Bold Italic';
+        }
+        if (mb_substr($filename, strlen($filename) - 1) === 'i') {
+            return ucfirst($family) . ' Italic';
+        }
+        return ucfirst($family) . ' Bold';
     }
 
     /**

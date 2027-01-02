@@ -5,9 +5,11 @@ import { Calendar } from "fullcalendar/all";
 import "fullcalendar/skeleton.css";
 import { alertAction, confirmAction } from "./common/confirm-action";
 import { copyText } from "./common/copy-to-clipboard";
+import { firstDayOptions } from "./common/fc-first-day";
 import { applyFcLocale } from "./common/fc-locale";
 import { calendarPrintSettings, strictMonthOptions } from "./common/fc-strict-month";
 import { calendarView, resolveFcTheme } from "./common/fc-theme";
+import { appLocale } from "./utils/app-locale";
 import { escapeHtml } from "./utils/escape-html";
 
 // Source toggle handlers live outside initializeCalendar, so keep their print-state callbacks here.
@@ -47,7 +49,7 @@ window.moveEventModal = {
     "</div></div>" +
     "</div>",
   applyMove: () => {
-    const evt = window.moveEventModal.event;
+    const { event: evt, revertFunc } = window.moveEventModal;
     // Storage convention: wall-clock-in-sTimeZone (matches all existing
     // events). FullCalendar's `startStr`/`endStr` already carry the time
     // in the calendar's configured tz (sTimeZone). Strip any trailing Z
@@ -60,28 +62,27 @@ window.moveEventModal = {
       path: `events/${evt.id}/time`,
       data: JSON.stringify({
         startTime: evt.allDay ? evt.startStr : stripTz(evt.startStr),
-        endTime: evt.end ? stripTz(evt.endStr) : null,
+        endTime: evt.endStr ? stripTz(evt.endStr) : evt.allDay ? evt.startStr : null,
       }),
-    });
+    }).fail(revertFunc);
   },
   // Format a FullCalendar event Date for display in the church's wall-clock.
-  // FullCalendar uses "marker" Dates: a JS Date whose UTC components encode
-  // the wall-clock time in the calendar's configured timezone (so a 10 PM
-  // Detroit event has start.getUTCHours() === 22, regardless of browser tz).
-  // Read those UTC components verbatim with `timeZone: "UTC"` so the modal
-  // mirrors the time the calendar grid displays. Using `timeZone: sTimeZone`
-  // would re-apply the offset and shift the display by the church's UTC
-  // offset (e.g. 10 PM → 6 PM on EDT calendars).
-  formatChurchDate: (date) => {
-    if (!(date instanceof Date)) return "";
-    return new Intl.DateTimeFormat(undefined, {
-      timeZone: "UTC",
+  // With a named time zone, FullCalendar returns Dates that are real instants,
+  // so format them in the church's zone to match the calendar grid. An empty
+  // sTimeZone falls back to the browser's zone, as the calendar itself does.
+  // The church's sDateTimeFormat decides between a 12 and 24 hour clock
+  // (it arrives in moment syntax, where "H" is the 24 hour token).
+  formatChurchDate: (date, dateString, allDay) => {
+    if (allDay && dateString) return new Date(dateString).toLocaleDateString(appLocale(), { timeZone: "UTC" });
+    if (!(date instanceof Date)) return dateString;
+    return new Intl.DateTimeFormat(appLocale(), {
+      timeZone: window.CRM.calendarJSArgs.sTimeZone || undefined,
       year: "numeric",
       month: "numeric",
       day: "numeric",
       hour: "numeric",
       minute: "2-digit",
-      hour12: true,
+      hourCycle: window.CRM.systemConfigs?.sDateTimeFormat?.includes("H") ? "h23" : "h12",
     }).format(date);
   },
   handleEventDrop: (info) => {
@@ -95,8 +96,8 @@ window.moveEventModal = {
       return;
     }
     const fmt = window.moveEventModal.formatChurchDate;
-    const originalStart = info.oldEvent.start ? fmt(info.oldEvent.start) : info.oldEvent.startStr;
-    const newStart = event.start ? fmt(event.start) : event.startStr;
+    const originalStart = fmt(info.oldEvent.start, info.oldEvent.startStr, info.oldEvent.allDay);
+    const newStart = fmt(event.start, event.startStr, event.allDay);
     window.moveEventModal.revertFunc = revertFunc;
     window.moveEventModal.event = event;
     confirmAction(
@@ -114,8 +115,8 @@ window.moveEventModal = {
       return;
     }
     const fmt = window.moveEventModal.formatChurchDate;
-    const originalEnd = info.oldEvent.end ? fmt(info.oldEvent.end) : info.oldEvent.endStr || info.oldEvent.startStr;
-    const newEnd = event.end ? fmt(event.end) : event.endStr || event.startStr;
+    const originalEnd = fmt(info.oldEvent.end, info.oldEvent.endStr || info.oldEvent.startStr, info.oldEvent.allDay);
+    const newEnd = fmt(event.end, event.endStr || event.startStr, event.allDay);
     window.moveEventModal.revertFunc = revertFunc;
     window.moveEventModal.event = event;
     confirmAction(
@@ -680,6 +681,7 @@ function initializeCalendar() {
     ...printSettings.callbacks,
     plugins: [activeTheme],
     ...strictMonthOptions(window.CRM.calendarJSArgs.strictMonth),
+    ...firstDayOptions(window.CRM.calendarJSArgs.firstDay),
     locale: window.CRM.lang || "en",
     timeZone: window.CRM.calendarJSArgs.sTimeZone || "local",
     now: churchNow,
@@ -731,7 +733,7 @@ function initializeCalendar() {
     eventResize: window.moveEventModal.handleEventResize,
     selectMirror: true,
     select: window.showNewEventForm,
-    eventClassNames: () => ["crm-calendar-print-event"],
+    eventClass: () => "crm-calendar-print-event",
     eventClick: (info) => {
       const eventData = info.event;
       const jsEvent = info.jsEvent;

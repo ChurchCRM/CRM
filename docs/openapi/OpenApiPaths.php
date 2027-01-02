@@ -21,15 +21,16 @@ use OpenApi\Undefined;
 final class OpenApiPaths
 {
     /** Path fragment inside src/ => Slim base path for that app. */
-    private const MOUNTS = [
+    private const array MOUNTS = [
         '/api/routes/' => '/api',
         '/admin/routes/api/' => '/admin',
         '/finance/routes/api/' => '/finance',
+        '/finance/routes/money-in-out.php' => '/finance',
         '/kiosk/routes/api/' => '/kiosk',
         '/plugins/routes/api/' => '/plugins',
     ];
 
-    private const METHODS = [
+    private const array METHODS = [
         'get' => 'GET',
         'post' => 'POST',
         'put' => 'PUT',
@@ -117,9 +118,7 @@ final class OpenApiPaths
                     $items[$site] = $item;
                     continue;
                 }
-                if (!isset($items[$site])) {
-                    $items[$site] = new PathItem(['path' => $site]);
-                }
+                $items[$site] ??= new PathItem(['path' => $site]);
                 foreach ($operations as $property => $operation) {
                     $existing = $items[$site]->{$property};
                     if ($existing instanceof Operation) {

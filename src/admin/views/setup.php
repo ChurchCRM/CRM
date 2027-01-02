@@ -7,6 +7,7 @@ use ChurchCRM\Utils\InputUtils;
 include SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
 $root = SystemURLs::getRootPath();
+$canBackUp = AuthenticationManager::getCurrentUser()->isBackupRestoreEnabled();
 $state = $demoLoaded ? 'demo' : ($hasExistingData ? 'data' : 'new');
 
 $steps = [
@@ -25,9 +26,9 @@ $steps = [
     ['id' => 'stepTeam', 'done' => $hasTeam, 'title' => gettext('Invite your team'),
         'why' => gettext('Give each person their own sign-in, so everyone sees only what they need. Add your own email so you can reset your password.'),
         'buttons' => [[gettext('Users'), '/admin/system/users'], [gettext('Edit my details'), $adminContactUrl]]],
-    ['id' => 'stepBackup', 'title' => gettext('Make a backup'),
+    ...($canBackUp ? [['id' => 'stepBackup', 'title' => gettext('Make a backup'),
         'why' => gettext('Save a copy of everything you entered somewhere safe, like your computer or a cloud drive.'),
-        'buttons' => [[gettext('Backup'), '/admin/system/backup']]],
+        'buttons' => [[gettext('Backup'), '/admin/system/backup']]]] : []),
 ];
 
 $tuning = array_values(array_filter([
@@ -127,6 +128,7 @@ $renderButtons = function (array $buttons, bool $next = false) use ($root): void
                         </div>
                     </div>
                 </div>
+                <?php if ($canBackUp): ?>
                 <div class="col-md-6">
                     <div class="card h-100" id="setupChoiceRestore">
                         <div class="card-body d-flex flex-column">
@@ -144,6 +146,7 @@ $renderButtons = function (array $buttons, bool $next = false) use ($root): void
                         </div>
                     </div>
                 </div>
+                <?php endif; ?>
             </div>
         <?php endif; ?>
     </div>

@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Authentication\SignInThrottle;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\Person;
@@ -40,7 +41,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     <i class="fa-solid fa-user-slash me-2 flex-shrink-0 fs-3"></i>
     <div>
         <strong><?= InputUtils::escapeHTML($signInBlockedLabel) ?></strong>
-        <div class="small"><?= gettext('Sign-in, sessions and the API key are blocked until this is resolved on the linked person\'s record.') ?></div>
+        <div class="small"><?= gettext("Sign-in, sessions and the API key are blocked until this is resolved on the linked person's record.") ?></div>
     </div>
 </div>
 <?php endif; ?>
@@ -50,7 +51,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     <div>
         <strong><?= gettext('Account Locked') ?></strong>
         <div class="small"><?= gettext('This account is locked because of too many failed login attempts.') ?></div>
-        <div class="small" data-cy="lockout-minutes-left"><?= sprintf(gettext('Minutes until it unlocks by itself: %d'), \ChurchCRM\Authentication\SignInThrottle::minutesUntilUnlock($user)) ?></div>
+        <div class="small" data-cy="lockout-minutes-left"><?= sprintf(gettext('Minutes until it unlocks by itself: %d'), SignInThrottle::minutesUntilUnlock($user)) ?></div>
     </div>
 </div>
 <?php endif; ?>

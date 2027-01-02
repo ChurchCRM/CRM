@@ -7,6 +7,7 @@ export interface CheckinByPerson {
   FirstName: string;
   LastName: string;
   hasPhoto: boolean;
+  isGuardian?: boolean;
 }
 
 export interface ClassMember {

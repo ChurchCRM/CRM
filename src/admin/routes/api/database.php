@@ -9,6 +9,7 @@ use ChurchCRM\Authentication\AuthenticationProviders\LocalAuthentication;
 use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Plugins\ExternalBackup\ExternalBackupPlugin;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
+use ChurchCRM\Slim\Middleware\Request\Auth\BackupRestoreRoleAuthMiddleware;
 use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\SchemaRebuildLock;
@@ -87,7 +88,7 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
             $status = $e->getCode() >= 400 && $e->getCode() < 600 ? $e->getCode() : 500;
             return SlimUtils::renderErrorJSON($response, $status === 409 ? gettext('Another database rebuild is already running. Try again shortly.') : gettext('Backup failed'), [], $status, $e, $request);
         }
-    });
+    })->add(new BackupRestoreRoleAuthMiddleware());
 
     $group->post('/backupRemote', function (Request $request, Response $response, array $args): Response {
         if (!PluginManager::isPluginActive('external-backup')) {
@@ -111,7 +112,7 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
             $status = $e->getCode() >= 400 && $e->getCode() < 600 ? $e->getCode() : 500;
             return SlimUtils::renderErrorJSON($response, gettext('Remote backup failed'), [], $status, $e, $request);
         }
-    });
+    })->add(new BackupRestoreRoleAuthMiddleware());
 
     $restore = function (Request $request, Response $response): Response {
         $isChurchInfoMove = $request->getAttribute('churchInfoMove', false);
@@ -188,12 +189,13 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
             return SlimUtils::renderErrorJSON($response, $message, $extra, $status, $e, $request);
         }
     };
-    $group->post('/restore', $restore);
+    $group->post('/restore', $restore)->add(new BackupRestoreRoleAuthMiddleware());
     $group->post('/restore/churchinfo', $restore)
         ->add(function (Request $request, RequestHandlerInterface $handler): Response {
             return $handler->handle($request->withAttribute('churchInfoMove', true));
         })
-        ->add(new CSRFMiddleware());
+        ->add(new CSRFMiddleware())
+        ->add(new BackupRestoreRoleAuthMiddleware());
 
     $group->post('/download/{filename}', function (Request $request, Response $response, array $args): Response {
         $filename = $args['filename'];
@@ -204,7 +206,7 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
             $status = $e->getCode() >= 400 && $e->getCode() < 600 ? $e->getCode() : 500;
             return SlimUtils::renderErrorJSON($response, gettext('Download failed'), [], $status, $e, $request);
         }
-    })->add(new CSRFMiddleware());
+    })->add(new CSRFMiddleware())->add(new BackupRestoreRoleAuthMiddleware());
 
     $group->delete('/reset', function (Request $request, Response $response): Response {
         $connection = Propel::getConnection();

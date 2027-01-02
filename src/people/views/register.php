@@ -79,7 +79,7 @@ $showPartner = $rows !== [] && array_filter($rows, static fn (array $row): bool 
             </thead>
             <tbody>
                 <?php if ($rows === []) : ?>
-                    <tr><td colspan="9" class="text-body-secondary" id="register-empty"><?= gettext('No register entries for this year. Record them on each person\'s profile.') ?></td></tr>
+                    <tr><td colspan="9" class="text-body-secondary" id="register-empty"><?= gettext("No register entries for this year. Record them on each person's profile.") ?></td></tr>
                 <?php endif; ?>
                 <?php foreach ($rows as $row) : ?>
                     <tr data-entry-id="<?= (int) $row['id'] ?>">

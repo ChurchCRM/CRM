@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { churchToday } from "../../../support/statement-period";
+
 /**
  * Row action menus — markup contract and attribute-context escaping.
  *
@@ -141,25 +143,29 @@ describe("Row action menus — markup and attribute escaping (#9820)", () => {
         // ── API setup first, browser login afterwards (never the other way round).
         deleteLeftovers();
 
-        const year = new Date().getFullYear();
-        cy.makePrivateAdminAPICall(
-            "POST",
-            "/api/events",
-            {
-                Title: EVENT_TITLE,
-                Type: 1,
-                Desc: "",
-                Text: "",
-                // 31 December of the current year: inside the events dashboard's
-                // default view and still in the future, so the row lands in the
-                // always-visible "current events" tbody rather than the collapsed
-                // past-events one (#9795).
-                Start: `${year}-12-31 23:00:00`,
-                End: `${year}-12-31 23:59:00`,
-                PinnedCalendars: [],
-            },
-            200,
-        );
+        // Derive the year from the church's time zone (sTimeZone), matching the
+        // dashboard's DateTimeUtils::getCurrentYear() instead of the browser clock.
+        cy.getSystemConfig("sTimeZone").then((timeZone) => {
+            const year = churchToday(timeZone).slice(0, 4);
+            cy.makePrivateAdminAPICall(
+                "POST",
+                "/api/events",
+                {
+                    Title: EVENT_TITLE,
+                    Type: 1,
+                    Desc: "",
+                    Text: "",
+                    // 31 December of the current year: inside the events dashboard's
+                    // default view and still in the future, so the row lands in the
+                    // always-visible "current events" tbody rather than the collapsed
+                    // past-events one (#9795).
+                    Start: `${year}-12-31 23:00:00`,
+                    End: `${year}-12-31 23:59:00`,
+                    PinnedCalendars: [],
+                },
+                200,
+            );
+        });
         cy.makePrivateAdminAPICall("GET", "/api/events", null, 200).then((resp) => {
             const matches = resp.body.Events.filter((evt) => evt.Title === EVENT_TITLE);
             // Fail loudly here rather than in an assertion below if a server-side

@@ -1,7 +1,6 @@
 <?php
 
 use ChurchCRM\dto\SystemURLs;
-use ChurchCRM\Utils\InputUtils;
 
 /**
  * S1 — the coordinator dashboard (#9711, design §5.2).
@@ -29,8 +28,6 @@ use ChurchCRM\Utils\InputUtils;
 /** @var bool $bIsAdmin */
 /** @var bool $bIsManager */
 /** @var int $iDays */
-
-$sRootPath ??= SystemURLs::getRootPath();
 ?>
 <?php require SystemURLs::getDocumentRoot() . '/Include/Header.php'; ?>
 
@@ -273,7 +270,7 @@ $sRootPath ??= SystemURLs::getRootPath();
             <span class="badge bg-secondary-lt me-1" id="volunteer-failed-count">0</span>
             <span id="volunteer-failed-label"><?= gettext('messages could not be delivered') ?></span>
           </p>
-          <?php if ($bIsAdmin): ?>
+          <?php if ($bCanManageSettings): ?>
             <a class="btn btn-sm btn-outline-secondary" id="volunteer-settings-link" href="<?= $sRootPath ?>/admin/ministry-settings">
               <i class="fa-solid fa-sliders me-1"></i><?= gettext('Ministry Settings') ?>
             </a>

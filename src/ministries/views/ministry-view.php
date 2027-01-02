@@ -52,7 +52,6 @@ use ChurchCRM\Utils\InputUtils;
 /** @var array<int, array{id: int, name: string}> $aTeams the teams of this ministry the team leader runs */
 /** @var bool $bSundaySchool the ministry provides teachers for Sunday School (D29) */
 
-$sRootPath ??= SystemURLs::getRootPath();
 $bShowTeamFilters = !$bTeamView || count($aTeams) > 1;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
@@ -479,7 +478,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <div class="empty-icon"><i class="fa-solid fa-repeat fa-2x text-muted"></i></div>
         <p class="empty-title"><?= gettext('No schedules yet') ?></p>
         <p class="empty-subtitle text-body-secondary">
-          <?= gettext('A schedule says which calendar events a team staffs: a type of church service, a class\'s meetings, or this ministry\'s own events. Add one and generate its occurrences.') ?>
+          <?= gettext("A schedule says which calendar events a team staffs: a type of church service, a class's meetings, or this ministry's own events. Add one and generate its occurrences.") ?>
         </p>
       </div>
       <div class="table-clip-x d-none" id="schedules-table-wrapper">
@@ -637,7 +636,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         <div id="ministry-events-empty-upcoming">
           <p class="empty-title"><?= gettext('No upcoming events') ?></p>
           <p class="empty-subtitle text-body-secondary">
-            <?= gettext('Add this ministry\'s events here: a workday, a class that meets every Sunday. They go on the church calendar, and once they are created you are asked whether to staff them.') ?>
+            <?= gettext("Add this ministry's events here: a workday, a class that meets every Sunday. They go on the church calendar, and once they are created you are asked whether to staff them.") ?>
           </p>
         </div>
         <div class="d-none" id="ministry-events-empty-past">
@@ -1020,7 +1019,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
       </div>
       <div class="modal-body">
         <p class="text-body-secondary mb-0">
-          <?= gettext('Everyone in the cart joins this ministry\'s volunteers. Check their positions afterward.') ?>
+          <?= gettext("Everyone in the cart joins this ministry's volunteers. Check their positions afterward.") ?>
         </p>
         <div class="alert alert-danger d-none mt-3" role="alert" id="add-from-cart-form-error">
           <i class="fa-solid fa-circle-exclamation me-1"></i><span class="volunteer-error-text"></span>
@@ -1345,7 +1344,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
           <div class="form-label"><?= gettext('Calendars') ?></div>
           <div id="ministry-event-form-calendars"></div>
           <div class="form-text" id="ministry-event-form-calendars-hint"><?= $bCanPinAnyCalendar
-              ? gettext('You may add events to every calendar, so all of them are listed. This ministry\'s own calendar is checked to start with.')
+              ? gettext("You may add events to every calendar, so all of them are listed. This ministry's own calendar is checked to start with.")
               : gettext('Only the calendars this ministry may add events to are listed. Its own calendar is checked to start with.') ?></div>
         </div>
         <div class="alert alert-danger d-none mt-3" role="alert" id="ministry-event-form-error">
