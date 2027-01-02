@@ -178,6 +178,7 @@ final class ExpenseReceiptService
         ExpenseTableMap::clearInstancePool();
         $expense = ExpenseQuery::create()->filterById($expenseId)->lockForUpdate()->findOne($con)
             ?? throw new \OutOfBoundsException(gettext('Expense not found.'));
+        $expense->reload(false, $con);
         $status = ExpenseStatus::from($expense->getStatus());
         if (!$status->acceptsReceipts(ExpenseService::isRequest($expense))) {
             throw ExpenseService::notAllowed($status);
