@@ -498,7 +498,8 @@ jobs:
   # required check and never gates a build; the only job that writes issues.
   shard-projection:
     needs: [changes, cypress, test-summary]
-    if: ${{ needs.changes.outputs.tier == 'quick' && github.ref == 'refs/heads/master' && needs.cypress.result == 'success' && needs.test-summary.result == 'success' }}
+    # Override the implicit success() check because quick runs skip full-only.
+    if: ${{ !cancelled() && needs.changes.outputs.tier == 'quick' && github.ref == 'refs/heads/master' && needs.cypress.result == 'success' && needs.test-summary.result == 'success' }}
     runs-on: ubuntu-24.04
     continue-on-error: true
     permissions:
