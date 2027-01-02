@@ -346,7 +346,7 @@ final class FinanceImportService
      *
      * @param array<string, mixed> $approved
      * @param array<string, mixed> $current
-     * @return array{records: int[], approvedCount: int, currentCount: int, approvedCents: int, currentCents: int}|null
+     * @return array{records: int[], approvedCount: int, currentCount: int, approvedCents: int, currentCents: int, fiscalYearChanged: bool}|null
      */
     public static function previewDifference(array $approved, array $current): ?array
     {
@@ -370,7 +370,10 @@ final class FinanceImportService
         $currentCents = self::previewCents($current);
         $countsChanged = ($approved['matched'] ?? null) !== ($current['matched'] ?? null)
             || ($approved['unmatched'] ?? null) !== ($current['unmatched'] ?? null);
-        if ($changed === [] && $approvedCents === $currentCents && !$countsChanged) {
+        // The fiscal-year start month is a setting, so the same records and grand total can
+        // land in a different fiscal year at commit time than the preview showed.
+        $fiscalYearChanged = self::fiscalYearTotals($approved) !== self::fiscalYearTotals($current);
+        if ($changed === [] && $approvedCents === $currentCents && !$countsChanged && !$fiscalYearChanged) {
             return null;
         }
         $changed = array_values(array_unique($changed));
@@ -382,11 +385,33 @@ final class FinanceImportService
             'currentCount' => count($current['included'] ?? []),
             'approvedCents' => $approvedCents,
             'currentCents' => $currentCents,
+            'fiscalYearChanged' => $fiscalYearChanged,
         ];
     }
 
     /**
-     * @param array{records: int[], approvedCount: int, currentCount: int, approvedCents: int, currentCents: int} $difference
+     * Fiscal-year allocation as type => fiscal-year ID => cents, ignoring labels so a
+     * relabelled year alone does not ask for a fresh confirmation.
+     *
+     * @param array<string, mixed> $preview
+     * @return array<string, array<string, int>>
+     */
+    private static function fiscalYearTotals(array $preview): array
+    {
+        $totals = [];
+        foreach ($preview['byFiscalYear'] ?? [] as $type => $years) {
+            foreach ($years as $fiscalYearId => $total) {
+                $totals[$type][(string) $fiscalYearId] = (int) ($total['cents'] ?? 0);
+            }
+            ksort($totals[$type]);
+        }
+        ksort($totals);
+
+        return $totals;
+    }
+
+    /**
+     * @param array{records: int[], approvedCount: int, currentCount: int, approvedCents: int, currentCents: int, fiscalYearChanged: bool} $difference
      */
     private static function previewChangedMessage(array $difference): string
     {
@@ -397,6 +422,9 @@ final class FinanceImportService
             CurrencyFormatter::format($difference['approvedCents'] / 100),
             CurrencyFormatter::format($difference['currentCents'] / 100),
         );
+        if ($difference['fiscalYearChanged']) {
+            $message .= ' ' . gettext('Fiscal-year totals changed.');
+        }
         if ($difference['records'] !== []) {
             $shown = array_slice($difference['records'], 0, 10);
             $message .= ' ' . sprintf(

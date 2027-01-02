@@ -7,7 +7,7 @@ use Tester\Assert;
 
 require dirname(__DIR__, 3) . '/bootstrap.php';
 
-$preview = static fn (array $included, array $matches = [], array $skipped = [], int $cents = 10000): array => [
+$preview = static fn (array $included, array $matches = [], array $skipped = [], int $cents = 10000, int $fiscalYearId = 2022): array => [
     'matched' => 2,
     'unmatched' => 0,
     'imported' => count($included),
@@ -15,6 +15,7 @@ $preview = static fn (array $included, array $matches = [], array $skipped = [],
     'matches' => $matches,
     'skipped' => $skipped,
     'byFund' => ['Payment' => ['id:1' => ['label' => 'General Fund', 'count' => count($included), 'cents' => $cents]]],
+    'byFiscalYear' => ['Payment' => [$fiscalYearId => ['label' => (string) $fiscalYearId, 'count' => count($included), 'cents' => $cents]]],
 ];
 $duplicate = ['reason' => 'duplicate', 'record' => 0, 'payments' => [9], 'check' => null];
 
@@ -49,3 +50,16 @@ $difference = FinanceImportService::previewDifference($preview([2], cents: 5000)
 Assert::same([], $difference['records']);
 Assert::same(5000, $difference['approvedCents']);
 Assert::same(4500, $difference['currentCents']);
+
+// Only the fiscal-year allocation moves (start month changed between preview and commit):
+// same records, count and grand total, still a change.
+$difference = FinanceImportService::previewDifference(
+    $preview([2], cents: 5000, fiscalYearId: 2022),
+    $preview([2], cents: 5000, fiscalYearId: 2023),
+);
+Assert::same([], $difference['records']);
+Assert::same(1, $difference['approvedCount']);
+Assert::same(1, $difference['currentCount']);
+Assert::same(5000, $difference['approvedCents']);
+Assert::same(5000, $difference['currentCents']);
+Assert::true($difference['fiscalYearChanged']);
