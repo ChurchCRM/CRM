@@ -176,6 +176,7 @@ final class ExpenseReceiptService
         FinanceAuditService::lockActor($actorId, $con);
         $expense = ExpenseQuery::create()->filterById($expenseId)->lockForUpdate()->findOne($con)
             ?? throw new \OutOfBoundsException(gettext('Expense not found.'));
+        $expense->reload(false, $con);
         if (!ExpenseStatus::from($expense->getStatus())->acceptsReceipts()) {
             throw new \DomainException(gettext('This expense has already been canceled.'));
         }
