@@ -251,6 +251,11 @@ $bEmailEnabled = SystemConfig::isEmailEnabled();
                                                 <i class="fa-solid fa-shield-halved me-2"></i><?= gettext('Disable 2FA') ?>
                                             </a>
                                         <?php } ?>
+                                        <?php if (!$ownerProtected && $user->getApiKeyPrefix() !== null && $user->getApiKeyPrefix() !== '') { ?>
+                                            <a class="dropdown-item js-revoke-api-key" href="#" data-user_id="<?= (int) $user->getId() ?>" data-user_name="<?= InputUtils::escapeAttribute($user->getPerson()->getFullName()) ?>">
+                                                <i class="fa-solid fa-ban me-2"></i><?= gettext('Revoke API Key') ?>
+                                            </a>
+                                        <?php } ?>
                                         <?php if (!$ownerProtected && $user->getId() != AuthenticationManager::getCurrentUser()->getId()) { ?>
                                             <?php if ($user->getSignInBlockedReason() === User::SIGN_IN_BLOCKED_DISABLED) { ?>
                                             <a class="dropdown-item js-enable-sign-in" href="#" data-person_id="<?= (int) $user->getPersonId() ?>" data-user_name="<?= InputUtils::escapeAttribute($user->getPerson()->getFullName()) ?>">
@@ -280,6 +285,7 @@ $bEmailEnabled = SystemConfig::isEmailEnabled();
 <!-- /.box -->
 
 <script src="<?= SystemURLs::assetVersioned('/skin/js/users.js') ?>"></script>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/admin-user-api-key.min.js') ?>"></script>
 </div>
 <?php
 require SystemURLs::getDocumentRoot() . '/Include/Footer.php';

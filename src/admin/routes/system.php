@@ -962,6 +962,15 @@ function adminViewUserAccount(Request $request, Response $response, array $args)
 
     $isLocked = $user->isLocked();
     $canAdminister = AuthenticationManager::getCurrentUser()->isAdmin();
+    $hasApiKey = $user->getApiKeyPrefix() !== null && $user->getApiKeyPrefix() !== '';
+    $apiKeySummary = $hasApiKey
+        ? $user->getApiKeyPrefix() . '…' . ($user->isApiKeyExpired() ? ' (' . gettext('Expired') . ')' : '')
+        : gettext('None');
+    $apiKeyExpires = $hasApiKey
+        ? ($user->getApiKeyExpiresAt(SystemConfig::getValue('sDatePickerFormat')) ?: gettext('Never'))
+        : '—';
+    $apiKeyLastUsed = $user->getApiKeyLastUsedAt(SystemConfig::getValue('sDateTimeFormat')) ?: gettext('Never');
+
     $statusRows = [
         ['label' => gettext('Sign-in status'), 'value' => $user->getSignInBlockedLabel() ?? gettext('Enabled')],
         ['label' => gettext('Last successful login'), 'value' => $user->getLastLogin(SystemConfig::getValue('sDateTimeFormat')) ?: gettext('Never')],
@@ -969,6 +978,9 @@ function adminViewUserAccount(Request $request, Response $response, array $args)
         ['label' => gettext('Lockout state'), 'value' => $isLocked ? gettext('Locked') : gettext('Not locked')],
         ['label' => gettext('Password change required at next login'), 'value' => $user->getNeedPasswordChange() ? gettext('Yes') : gettext('No')],
         ['label' => gettext('Two-factor authentication enrolled'), 'value' => $user->is2FactorAuthEnabled() ? gettext('Yes') : gettext('No')],
+        ['label' => gettext('API key'), 'value' => $apiKeySummary],
+        ['label' => gettext('API key expires'), 'value' => $apiKeyExpires],
+        ['label' => gettext('API key last used'), 'value' => $apiKeyLastUsed],
     ];
     if ($isLocked) {
         $statusRows[] = ['label' => gettext('Minutes until automatic unlock'), 'value' => (string) SignInThrottle::minutesUntilUnlock($user)];

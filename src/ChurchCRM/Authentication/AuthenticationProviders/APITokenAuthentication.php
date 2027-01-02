@@ -48,6 +48,13 @@ class APITokenAuthentication implements IAuthenticationProvider
             $this->currentUser = null;
         }
 
+        if ($this->currentUser !== null && $this->currentUser->isApiKeyExpired()) {
+            LoggerUtils::getAuthLogger()->warning('API Key authentication refused: key expired', [
+                'username' => $this->currentUser->getUserName(),
+            ]);
+            $this->currentUser = null;
+        }
+
         $blockedReason = $this->currentUser?->getSignInBlockedReason();
         if ($blockedReason !== null) {
             LoggerUtils::getAuthLogger()->warning('API Key authentication refused: account cannot sign in', [
@@ -68,6 +75,7 @@ class APITokenAuthentication implements IAuthenticationProvider
         }
 
         if (!empty($this->currentUser)) {
+            $this->currentUser->recordApiKeyLastUsed();
             LoggerUtils::getAuthLogger()->debug(sprintf(gettext('User authenticated via API Key: %s'), $this->currentUser->getName()));
             $authenticationResult->isAuthenticated = true;
         } else {

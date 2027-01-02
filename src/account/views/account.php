@@ -7,6 +7,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\DashboardLandingService;
 use ChurchCRM\Service\FirstWalkService;
+use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\TablePageSize;
 use ChurchCRM\view\PageHeader;
@@ -475,17 +476,53 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <h3 class="card-title"><?= gettext("API Access") ?></h3>
             <p class="text-body-secondary"><?= gettext("Manage your API key for external integrations") ?></p>
 
+            <?php
+            $hasApiKey = $user->getApiKeyPrefix() !== null && $user->getApiKeyPrefix() !== '';
+            $apiKeyExpired = $hasApiKey && $user->isApiKeyExpired();
+            $apiKeyExpiresDate = $user->getApiKeyExpiresAt('Y-m-d');
+            $apiKeyExpiresDisplay = $hasApiKey
+                ? ($user->getApiKeyExpiresAt(SystemConfig::getValue('sDatePickerFormat')) ?: gettext('Never'))
+                : '—';
+            $apiKeyLastUsedDisplay = $user->getApiKeyLastUsedAt(SystemConfig::getValue('sDateTimeFormat')) ?: gettext('Never');
+            ?>
+
             <div class="row mb-3">
-              <label class="col-sm-3 col-form-label"><?= gettext("API Key") ?></label>
+              <label class="col-sm-3 col-form-label" for="apiKey"><?= gettext("API Key") ?></label>
               <div class="col-sm-9">
                 <div class="input-group">
-                  <input id="apiKey" type="text" class="form-control font-monospace" value="<?= InputUtils::escapeAttribute($user->getApiKeyPrefix() ? $user->getApiKeyPrefix() . '…' : gettext('No API key')) ?>" readonly>
+                  <input id="apiKey" type="text" class="form-control font-monospace" value="<?= InputUtils::escapeAttribute($hasApiKey ? $user->getApiKeyPrefix() . '…' : gettext('No API key')) ?>" readonly>
                   <button id="regenApiKey" class="btn btn-warning" type="button" title="<?= gettext("Regenerate") ?>">
                     <i class="fa-solid fa-arrows-rotate me-1"></i><?= gettext("Regenerate") ?>
+                  </button>
+                  <button id="revokeApiKey" class="btn btn-outline-danger" type="button"<?= $hasApiKey ? '' : ' disabled' ?>>
+                    <i class="fa-solid fa-ban me-1"></i><?= gettext("Revoke") ?>
                   </button>
                 </div>
                 <small class="form-text"><?= gettext("Use this key to authenticate API requests. Regenerating will invalidate the current key.") ?> <?= gettext("The full key is shown only once, when it is generated.") ?></small>
               </div>
+            </div>
+
+            <div class="row mb-3">
+              <label class="col-sm-3 col-form-label" for="apiKeyExpiresAt"><?= gettext("Expiry Date") ?></label>
+              <div class="col-sm-9">
+                <input id="apiKeyExpiresAt" type="date" class="form-control" min="<?= InputUtils::escapeAttribute(DateTimeUtils::getTodayDate()) ?>" value="<?= InputUtils::escapeAttribute($apiKeyExpiresDate ?? '') ?>">
+                <small class="form-text"><?= gettext("Optional. Leave blank for a key that does not expire. Applied when you click Regenerate.") ?></small>
+              </div>
+            </div>
+
+            <div class="row mb-2">
+              <div class="col-sm-3 text-body-secondary"><?= gettext("Expires") ?></div>
+              <div class="col-sm-9">
+                <span id="apiKeyExpiryStatus"><?= InputUtils::escapeHTML($apiKeyExpiresDisplay) ?></span>
+                <?php if ($apiKeyExpired): ?>
+                <span class="badge bg-danger-lt text-danger ms-2" data-cy="api-key-expired-badge"><?= gettext("Expired") ?></span>
+                <?php endif; ?>
+              </div>
+            </div>
+
+            <div class="row mb-3">
+              <div class="col-sm-3 text-body-secondary"><?= gettext("Last used") ?></div>
+              <div class="col-sm-9" id="apiKeyLastUsed"><?= InputUtils::escapeHTML($apiKeyLastUsedDisplay) ?></div>
             </div>
 
             <hr>
@@ -569,5 +606,6 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     window.CRM.viewIsOwnProfile = <?= $isOwnProfile ? 'true' : 'false' ?>;
 </script>
 <script src="<?= SystemURLs::assetVersioned('/skin/js/user.js') ?>"></script>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/account-api-key.min.js') ?>"></script>
 <?php
 require SystemURLs::getDocumentRoot() . '/Include/Footer.php';

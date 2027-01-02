@@ -392,11 +392,7 @@ class User extends BaseUser
 
         $this->setPassword($this->hashPassword($password));
         // Revoke rather than reissue: a key nobody was shown would only clutter the account page.
-        $this->setApiKey(null);
-        $this->setApiKeyPrefix(null);
-        // A null setter on a keyless loaded user is a no-op; force the columns into the UPDATE so a key issued since load is still revoked.
-        $this->modifiedColumns[UserTableMap::COL_USR_APIKEY] = true;
-        $this->modifiedColumns[UserTableMap::COL_USR_APIKEYPREFIX] = true;
+        $this->revokeApiKey();
     }
 
     /**
@@ -569,11 +565,13 @@ class User extends BaseUser
      * Generate a new API key, store only its hash plus a display prefix, and return the plain key.
      * Callers must save() and show the returned key once; it cannot be recovered later.
      */
-    public function issueApiKey(): string
+    public function issueApiKey(?\DateTimeInterface $expiresAt = null): string
     {
         $key = self::randomApiKey();
         $this->setApiKey(self::hashApiKey($key));
         $this->setApiKeyPrefix(substr($key, 0, 8));
+        $this->setApiKeyExpiresAt($expiresAt);
+        $this->setApiKeyLastUsedAt(null);
 
         return $key;
     }
@@ -583,15 +581,61 @@ class User extends BaseUser
      * so a login checked before a password reset cannot issue a key after it.
      * Returns null when the password changed since this user was loaded.
      */
-    public function issueApiKeyForVerifiedPassword(): ?string
+    public function issueApiKeyForVerifiedPassword(?\DateTimeInterface $expiresAt = null): ?string
     {
         $key = self::randomApiKey();
         $issued = UserQuery::create()
             ->filterByPersonId($this->getPersonId())
             ->filterByPassword($this->getPassword())
-            ->update(['ApiKey' => self::hashApiKey($key), 'ApiKeyPrefix' => substr($key, 0, 8)]);
+            ->update([
+                'ApiKey' => self::hashApiKey($key),
+                'ApiKeyPrefix' => substr($key, 0, 8),
+                'ApiKeyExpiresAt' => $expiresAt,
+                'ApiKeyLastUsedAt' => null,
+            ]);
 
         return $issued === 1 ? $key : null;
+    }
+
+    /**
+     * Clear the stored API key and its metadata without changing the account password.
+     * Callers must save() to persist.
+     */
+    public function revokeApiKey(): void
+    {
+        $this->setApiKey(null);
+        $this->setApiKeyPrefix(null);
+        $this->setApiKeyExpiresAt(null);
+        $this->setApiKeyLastUsedAt(null);
+        // A null setter on a keyless loaded user is a no-op; force the columns into the UPDATE so a key issued since load is still revoked.
+        $this->modifiedColumns[UserTableMap::COL_USR_APIKEY] = true;
+        $this->modifiedColumns[UserTableMap::COL_USR_APIKEYPREFIX] = true;
+        $this->modifiedColumns[UserTableMap::COL_USR_APIKEYEXPIRESAT] = true;
+        $this->modifiedColumns[UserTableMap::COL_USR_APIKEYLASTUSEDAT] = true;
+    }
+
+    public function isApiKeyExpired(?\DateTimeInterface $now = null): bool
+    {
+        $expiresAt = $this->getApiKeyExpiresAt();
+        if ($expiresAt === null) {
+            return false;
+        }
+
+        return $expiresAt <= ($now ?? DateTimeUtils::getToday());
+    }
+
+    public function recordApiKeyLastUsed(?\DateTimeInterface $usedAt = null): void
+    {
+        $now = $usedAt ?? DateTimeUtils::getToday();
+        $storedHash = $this->getApiKey();
+        if ($storedHash !== null && $this->getPersonId() > 0) {
+            UserQuery::create()
+                ->filterByPersonId($this->getPersonId())
+                ->filterByApiKey($storedHash)
+                ->update(['ApiKeyLastUsedAt' => $now]);
+        }
+        $this->setApiKeyLastUsedAt($now);
+        $this->resetModified(UserTableMap::COL_USR_APIKEYLASTUSEDAT);
     }
 
     public function postInsert(?ConnectionInterface $con = null): void
@@ -629,6 +673,7 @@ class User extends BaseUser
             'password-changed-admin' => gettext('system user password changed by admin'),
             'login-reset' => gettext('system user login reset'),
             'api-key-regen' => gettext('system user API key regenerated'),
+            'api-key-revoked' => gettext('system user API key revoked'),
             '2fa-enrolled' => gettext('system user turned on two-factor authentication'),
             '2fa-removed' => gettext('system user turned off two-factor authentication'),
             '2fa-disabled' => gettext('system user two-factor authentication disabled by admin'),
