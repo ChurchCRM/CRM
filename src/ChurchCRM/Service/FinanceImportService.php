@@ -3,12 +3,15 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Exceptions\FinanceImportPreviewChangedException;
+use ChurchCRM\Exceptions\FinanceImportRepairException;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\FinanceImportReceipt;
 use ChurchCRM\model\ChurchCRM\FinanceImportReceiptQuery;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
+use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\LoggerUtils;
@@ -249,7 +252,12 @@ final class FinanceImportService
         return $result;
     }
 
-    public function commit(string $id, array $records, array $matches, array $funds, array $overrides, array $reviewed, string $filename): array
+    /**
+     * @param array<string, mixed> $approvedPreview the preview snapshot the treasurer approved; when its
+     *                                              matches or totals no longer hold at commit time, nothing
+     *                                              is written and a fresh confirmation is asked for instead
+     */
+    public function commit(string $id, array $records, array $matches, array $funds, array $overrides, array $reviewed, array $approvedPreview, string $filename): array
     {
         AuthService::requireUserGroupMembership('financeSettings');
         AuthService::requireUserGroupMembership('bFinance');
@@ -259,7 +267,7 @@ final class FinanceImportService
         try {
             $familyIds = array_values(array_unique(array_filter($matches)));
             if ($familyIds !== [] && FamilyQuery::create()->filterById($familyIds)->orderById()->lockForUpdate()->select(['Id'])->find($connection)->count() !== count($familyIds)) {
-                throw new InvalidArgumentException(gettext('A matched family was removed. Match the families again before importing.'));
+                throw new FinanceImportRepairException(4, gettext('A matched family was removed. Match the families again before importing.'));
             }
 
             $existing = $this->receipt($id, $userId, $connection);
@@ -271,9 +279,13 @@ final class FinanceImportService
 
             $fundIds = array_values(array_unique(array_filter(array_column($funds, 'id'))));
             if ($fundIds !== [] && DonationFundQuery::create()->filterById($fundIds)->orderById()->lockForUpdate()->select(['Id'])->find($connection)->count() !== count($fundIds)) {
-                throw new InvalidArgumentException(gettext('A selected fund was removed. Map the funds again before importing.'));
+                throw new FinanceImportRepairException(5, gettext('A selected fund was removed. Map the funds again before importing.'));
             }
             $result = $this->preview($records, $matches, $funds, $overrides, $connection, $reviewed);
+            $difference = self::previewDifference($approvedPreview, $result);
+            if ($difference !== null) {
+                throw new FinanceImportPreviewChangedException($result, self::previewChangedMessage($difference));
+            }
             $fundService = new DonationFundService();
             $financialService = new FinancialService();
             $batchId = ImportBatchService::start($filename, $connection);
@@ -328,9 +340,91 @@ final class FinanceImportService
     }
 
     /**
+     * How a preview recomputed at commit time differs from the approved snapshot, or null when the
+     * treasurer would be saving exactly what they approved. A snapshot without an included list (a
+     * draft from before snapshots were stored) cannot be compared and returns null.
+     *
+     * @param array<string, mixed> $approved
+     * @param array<string, mixed> $current
+     * @return array{records: int[], approvedCount: int, currentCount: int, approvedCents: int, currentCents: int}|null
+     */
+    public static function previewDifference(array $approved, array $current): ?array
+    {
+        if (!isset($approved['included']) || !is_array($approved['included'])) {
+            return null;
+        }
+        $changed = [];
+        foreach (array_unique([...$approved['included'], ...($current['included'] ?? [])]) as $number) {
+            if (in_array($number, $approved['included'], true) !== in_array($number, $current['included'] ?? [], true)) {
+                $changed[] = (int) $number;
+            }
+        }
+        foreach (['matches', 'skipped'] as $key) {
+            foreach (array_unique([...array_keys($approved[$key] ?? []), ...array_keys($current[$key] ?? [])]) as $number) {
+                if (($approved[$key][$number] ?? null) != ($current[$key][$number] ?? null)) {
+                    $changed[] = (int) $number;
+                }
+            }
+        }
+        $approvedCents = self::previewCents($approved);
+        $currentCents = self::previewCents($current);
+        $countsChanged = ($approved['matched'] ?? null) !== ($current['matched'] ?? null)
+            || ($approved['unmatched'] ?? null) !== ($current['unmatched'] ?? null);
+        if ($changed === [] && $approvedCents === $currentCents && !$countsChanged) {
+            return null;
+        }
+        $changed = array_values(array_unique($changed));
+        sort($changed);
+
+        return [
+            'records' => $changed,
+            'approvedCount' => count($approved['included']),
+            'currentCount' => count($current['included'] ?? []),
+            'approvedCents' => $approvedCents,
+            'currentCents' => $currentCents,
+        ];
+    }
+
+    /**
+     * @param array{records: int[], approvedCount: int, currentCount: int, approvedCents: int, currentCents: int} $difference
+     */
+    private static function previewChangedMessage(array $difference): string
+    {
+        $message = sprintf(
+            gettext('Matches or totals changed since you approved the preview: records to import from %1$d to %2$d, total from %3$s to %4$s.'),
+            $difference['approvedCount'],
+            $difference['currentCount'],
+            CurrencyFormatter::format($difference['approvedCents'] / 100),
+            CurrencyFormatter::format($difference['currentCents'] / 100),
+        );
+        if ($difference['records'] !== []) {
+            $shown = array_slice($difference['records'], 0, 10);
+            $message .= ' ' . sprintf(
+                ngettext('CSV record %s changed.', 'CSV records %s changed.', count($difference['records'])),
+                implode(', ', $shown) . (count($difference['records']) > count($shown) ? ', …' : ''),
+            );
+        }
+
+        return $message . ' ' . gettext('Review the updated preview and commit again to confirm the new numbers.');
+    }
+
+    /**
      * @param array<string, mixed> $preview
      */
-    public function recordRefusal(array $preview, string $reason): string
+    private static function previewCents(array $preview): int
+    {
+        $cents = 0;
+        foreach ($preview['byFund'] ?? [] as $totals) {
+            $cents += array_sum(array_column($totals, 'cents'));
+        }
+
+        return $cents;
+    }
+
+    /**
+     * @param array<string, mixed> $preview
+     */
+    public function recordRefusal(array $preview, string $reason, ?int $repairStep = null, ?string $draftId = null): string
     {
         $id = bin2hex(random_bytes(16));
         $userId = AuthenticationManager::getCurrentUser()->getId();
@@ -347,6 +441,8 @@ final class FinanceImportService
             'byFiscalYear' => [],
             'byYear' => [],
             'refusal' => $reason,
+            ...($repairStep === null ? [] : ['repairStep' => $repairStep]),
+            ...($draftId === null ? [] : ['draftId' => $draftId]),
         ]);
 
         return $id;

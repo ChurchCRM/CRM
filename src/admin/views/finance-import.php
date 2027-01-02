@@ -520,6 +520,14 @@ $revision = $draft['revision'] ?? '';
                         <?php if (isset($result['batchId']) && AuthenticationManager::getCurrentUser()->isAdmin()): ?>
                             <a class="btn btn-primary" id="finance-import-check" href="<?= $attr(SystemURLs::getRootPath() . '/admin/import/batches/' . (int) $result['batchId']) ?>"><?= gettext('Check Import') ?></a>
                         <?php endif; ?>
+                        <?php if (!empty($repairRevision) && in_array($result['repairStep'] ?? null, [4, 5], true)): ?>
+                            <form method="post" action="<?= $attr($url) ?>">
+                                <?= CSRFUtils::getTokenInputField() ?>
+                                <input type="hidden" name="revision" value="<?= $attr($repairRevision) ?>">
+                                <input type="hidden" name="repairStep" value="<?= (int) $result['repairStep'] ?>">
+                                <button type="submit" name="action" value="repair" class="btn btn-primary" id="finance-import-repair"><?= $headings[$result['repairStep']] ?></button>
+                            </form>
+                        <?php endif; ?>
                         <a class="btn" href="<?= $attr($url) ?>"><?= gettext('Close Summary') ?></a>
                     </div>
                 <?php endif; ?>

@@ -214,7 +214,7 @@ describe("Admin finance CSV import", () => {
         for (const key of apiGroupKeys) {
             cy.request("DELETE", "/api/payments/" + encodeURIComponent(key));
         }
-        for (const marker of ["Check original", "Check repeat", "File check first", "File check second", "Pledge check gift", "Race original", "Race repeat", "Source first", "Source second", "Identity repeat", "Gift check repeat", "Keep first", "Keep second", "Revive repeat", "Refresh first", "Refresh second", "Added repeat", "Both repeat"]) {
+        for (const marker of ["Check original", "Check repeat", "File check first", "File check second", "Pledge check gift", "Race original", "Race repeat", "Source first", "Source second", "Identity repeat", "Gift check repeat", "Keep first", "Keep second", "Revive repeat", "Refresh first", "Refresh second", "Added repeat", "Both repeat", "Changed first", "Changed second"]) {
             deleteRecords(2, marker);
         }
         deleteRecords(3, "File check other");
@@ -746,6 +746,54 @@ describe("Admin finance CSV import", () => {
                 expect(batchDoc.querySelector('#importBatchNotes [data-reason="includedDuplicateCheck"]')?.textContent?.trim()).to.eq("1");
             });
         });
+    });
+
+    it("asks for a fresh confirmation when a matching gift is recorded between preview and commit", () => {
+        runImportToPreview([
+            "Family Name,Date,Amount,Fund,Check Number,Note",
+            "Hart,2022-12-17,61,General Fund,,Changed first",
+            "Hart,2022-12-18,62,General Fund,,Changed second",
+        ].join("\n")).then(({ doc }) => {
+            expect(docCount(doc, "imported")).to.eq("2");
+            postGift("Payment", "2022-12-17", 61, "Changed twin");
+        });
+        submitPreviewOrCommit("commit").then(({ doc, location }) => {
+            expect(location).to.not.include("/summary/");
+            expect(doc.querySelector('[role="alert"]')?.textContent)
+                .to.include("changed since you approved the preview")
+                .and.to.include("records to import from 2 to 1");
+            expect(docCount(doc, "imported")).to.eq("1");
+        });
+        readRecords(2, "Changed first").should("be.empty");
+        readRecords(2, "Changed second").should("be.empty");
+        submitPreviewOrCommit("commit").then(({ doc, location }) => {
+            expect(location).to.include("/summary/");
+            expect(docCount(doc, "imported")).to.eq("1");
+        });
+        readRecords(2, "Changed first").should("be.empty");
+        readRecords(2, "Changed second").should("have.length", 1);
+    });
+
+    it("links a refused commit back to Map funds when the selected fund was removed", () => {
+        cy.request("POST", "/finance/api/funds", { name: `Repair Fund ${Date.now() % 100000}`, active: true }).then(({ body }) => {
+            const fundId = body.fund.id;
+            runImportToPreview(
+                ["Family Name,Date,Amount,Fund,Check Number,Note", "Hart,2022-12-19,63,Repair Source,,Repair gift"].join("\n"),
+                { fundChoices: { "fund[0]": String(fundId) } },
+            ).then(({ doc }) => {
+                expect(docCount(doc, "imported")).to.eq("1");
+                cy.request("DELETE", `/finance/api/funds/${fundId}`);
+            });
+        });
+        submitPreviewOrCommit("commit").then(({ doc, location }) => {
+            expect(doc.querySelector('[role="alert"]')?.textContent).to.include("A selected fund was removed");
+            expect(doc.querySelector("#finance-import-repair")?.textContent?.trim()).to.eq("Map funds");
+            cy.visit(location);
+        });
+        cy.get("#finance-import-repair").click();
+        cy.wait("@financeImport").its("response.statusCode").should("eq", 303);
+        cy.get("#finance-fund-0").should("exist");
+        submit("cancel");
     });
 
     it("reads decimal commas and currency symbols, blanks unknown methods, and skips refunds and zero amounts", () => {
