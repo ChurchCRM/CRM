@@ -564,7 +564,30 @@ $(document).ready(() => {
   });
   $("#edit-roster-matches").on("click", () => {
     latestPreviewRequestId++;
+    // A person changed on the roster preview updates rosterResolutions but
+    // not the matching control built earlier, so returning here would still
+    // show the old person (#14754). Capture the preview's current person
+    // (id and display name) per line before its rows are cleared, then
+    // populate each matching control from that latest selection.
+    const latestPreviewPeople = {};
+    for (const select of $("#preview-roster-rows select")) {
+      const selected = select.selectedOptions?.[0];
+      if (select.value && selected) {
+        latestPreviewPeople[select.dataset.line] = { id: select.value, name: selected.textContent };
+      }
+    }
     clearRosterPreviewRows();
+    for (const select of $("#roster-match-rows select")) {
+      const latest = latestPreviewPeople[select.dataset.line];
+      if (!latest || String(rosterResolutions[select.dataset.line] ?? "") !== String(latest.id)) continue;
+      if (select.value === String(latest.id)) continue;
+      if (select.tomselect) {
+        select.tomselect.addOption({ objid: latest.id, text: latest.name });
+        select.tomselect.setValue(latest.id, true);
+      } else {
+        $(select).append($("<option>").val(String(latest.id)).text(latest.name)).val(String(latest.id));
+      }
+    }
     $("#group-preview-card").addClass("d-none");
     $("#roster-match-card").removeClass("d-none");
   });

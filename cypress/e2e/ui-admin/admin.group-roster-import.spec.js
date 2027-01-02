@@ -101,6 +101,32 @@ describe("Import a season of group rosters", () => {
             cy.get("#preview-unmatched-people").should("contain.text", "6");
             cy.get("#preview-unmatched-people").should("contain.text", "7");
             cy.get("#preview-roster-groups tr").should("have.length", 2);
+
+            // Change row 5's person on the roster preview (Jordan -> Casey),
+            // then return to People Matching: it must show Casey, not the
+            // stale Jordan selection, and staff can clear and re-select
+            // there (#14754).
+            cy.get('#preview-roster-rows select[data-line="5"]').siblings(".ts-wrapper").find("input").type(suffix);
+            cy.wait("@personSearch");
+            cy.contains(".ts-dropdown .option", `Casey ${suffix}`).click();
+            cy.wait("@preview").its("response.statusCode").should("eq", 200);
+            cy.get('#preview-roster-rows select[data-line="5"]').siblings(".ts-wrapper")
+                .should("contain.text", `Casey ${suffix}`);
+            cy.get("#edit-roster-matches").click();
+            cy.get("#roster-match-card").should("be.visible");
+            cy.get('#roster-match-rows select[data-line="5"]').siblings(".ts-wrapper")
+                .should("contain.text", `Casey ${suffix}`)
+                .and("not.contain.text", `Jordan ${suffix}`);
+            cy.get('#roster-match-rows select[data-line="5"]').siblings(".ts-wrapper").find(".clear-button").click();
+            cy.get('#roster-match-rows select[data-line="5"]').should("have.value", "");
+            cy.get('#roster-match-rows select[data-line="5"]').siblings(".ts-wrapper").find("input").type(suffix);
+            cy.wait("@personSearch");
+            cy.contains(".ts-dropdown .option", `Jordan ${suffix}`).click();
+            cy.get("#preview-resolved-roster").click();
+            cy.wait("@preview").its("response.statusCode").should("eq", 200);
+            cy.get("#group-preview-card").should("be.visible");
+            cy.get('#preview-roster-rows select[data-line="5"]').siblings(".ts-wrapper")
+                .should("contain.text", `Jordan ${suffix}`);
         };
 
         const execute = () => {
