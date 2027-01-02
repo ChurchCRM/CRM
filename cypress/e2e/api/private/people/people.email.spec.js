@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 import { createPersonInEditor, savePersonEditor } from "../../../../support/person-editor";
 import { absoluteUrl } from "../../../../support/urls";
+import { expireEmailClaims } from "../../../../support/email-queue-fixtures";
 
 // people.email-log.spec.js
 {
@@ -284,6 +285,22 @@ after(() => {
 });
 
 describe("Composer email is queued, then sent outside the request", () => {
+    it("recovers expired claims according to their remaining attempts", () => {
+        const subject = `crm-15013-recovery-${Date.now()}`;
+        queue([2], `${subject}-retry`).then((retry) => {
+            expireEmailClaims(retry.batch, 1);
+            queue([3], `${subject}-failed`).then((failed) => {
+                expireEmailClaims(failed.batch, 3);
+                queue([4], `${subject}-trigger`).then((trigger) => {
+                    cy.makePrivateAdminAPICall("POST", `${batchUrl(trigger.batch)}/send`);
+                    cy.makePrivateAdminAPICall("GET", batchUrl(retry.batch)).its("body").should("include", { queued: 1, sending: 0 });
+                    cy.makePrivateAdminAPICall("GET", batchUrl(failed.batch)).its("body").should("include", { failed: 1, sending: 0 });
+                    cy.makePrivateAdminAPICall("POST", `${batchUrl(retry.batch)}/send`);
+                });
+            });
+        });
+    });
+
     it("queues one row per recipient and sends nothing inside the request", () => {
         const subject = `crm-10356-queued-${Date.now()}`;
         queue([2, 3], subject).then((sent) => {

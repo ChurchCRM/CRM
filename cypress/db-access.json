@@ -1,6 +1,10 @@
 {
     "$comment": "Who may use raw SQL / cy.dbQuery() under cypress/ (#10377). approved: a dedicated schema spec or a fixture/reset utility, never an ordinary behavior spec. baseline: what each existing spec used when the guard arrived; it only goes down. Checked by npm run lint.",
     "approved": {
+        "cypress/support/email-queue-fixtures.js": {
+            "kind": "fixture",
+            "reason": "Creates expired sending claims with specific attempt counts, a state the email API cannot create."
+        },
         "cypress/support/calendar-feed.js": {
             "kind": "fixture",
             "reason": "Seed a legacy one-event cap that the preset dropdown no longer offers."
