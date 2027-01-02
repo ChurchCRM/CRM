@@ -1,5 +1,6 @@
 /// <reference types="cypress" />
 
+import { ALL_EVENTS } from "../../../support/event-list";
 import { churchToday } from "../../../support/statement-period";
 
 /**
@@ -40,7 +41,7 @@ const EXPECTED_DELETE_ATTRS = ["type", "class", "data-event_id", "data-event_tit
  * @returns {Cypress.Chainable<number[]>} matching event ids
  */
 function findFixtureEventIds() {
-    return cy.makePrivateAdminAPICall("GET", "/api/events", null, [200, 404]).then((resp) => {
+    return cy.makePrivateAdminAPICall("GET", ALL_EVENTS, null, [200, 404]).then((resp) => {
         if (resp.status !== 200) {
             return [];
         }

@@ -113,6 +113,7 @@ foreach ($financeEditors as $slug => [$panelId, $title, $icon, $labels]) {
             'panelTitle'   => $title,
             'panelIcon'    => $icon,
             'settings'     => $settings,
+            'csrfToken'    => CSRFUtils::generateToken(),
         ]);
     });
 }

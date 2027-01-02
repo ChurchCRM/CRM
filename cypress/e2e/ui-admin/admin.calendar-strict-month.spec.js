@@ -1,4 +1,5 @@
 /// <reference types="cypress" />
+import { ALL_EVENTS } from "../../support/event-list";
 
 /**
  * Strict month settings: the Month view and the printed calendar show only their month's days.
@@ -97,7 +98,7 @@ describe("Administrator keeps each calendar month on its own sheet", () => {
 
     after(() => {
         SETTINGS.forEach((name) => cy.restoreSystemConfig(name, original[name]));
-        cy.makePrivateAdminAPICall("GET", "/api/events", null, 200).then(({ body }) => {
+        cy.makePrivateAdminAPICall("GET", ALL_EVENTS, null, 200).then(({ body }) => {
             cy.cleanupEvents(body.Events.filter((event) => eventTitles.includes(event.Title)).map((event) => event.Id));
         });
     });

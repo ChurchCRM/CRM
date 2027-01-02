@@ -57,7 +57,7 @@ describe("Mailing address on mailed reports", () => {
     /** Fetches a PDF report over the browser's session and returns its text lines. */
     const fetchPdfLines = (path) =>
         cy
-            .request({ url: path, encoding: "binary", failOnStatusCode: false })
+            .downloadExport({ url: path, encoding: "binary", failOnStatusCode: false })
             .then((response) => {
                 expect(response.status, "no server error").to.equal(200);
                 expect(response.headers["content-type"] || "").to.include("application/pdf");
@@ -75,7 +75,7 @@ describe("Mailing address on mailed reports", () => {
     /** The rows of the /people/labels CSV output, header dropped. */
     const fetchLabelRows = (query) =>
         cy
-            .request(
+            .downloadExport(
                 `/people/labels?${query}&labeltype=5160&labelfont=Helvetica&labelfontsize=10&startrow=1&startcol=1&filetype=CSV`,
             )
             .then((response) => {
@@ -263,7 +263,7 @@ describe("Mailing address on mailed reports", () => {
         const submitDirectoryForm = () =>
             cy.get('form[action$="/people/reports/directory"]').then(($form) =>
                 cy
-                    .request({
+                    .downloadExport({
                         method: "POST",
                         url: "people/reports/directory",
                         headers: { "content-type": "application/x-www-form-urlencoded" },

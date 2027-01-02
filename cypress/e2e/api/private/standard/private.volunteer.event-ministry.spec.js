@@ -1,4 +1,5 @@
 /// <reference types="cypress" />
+import { ALL_EVENTS } from "../../../../support/event-list";
 
 /**
  * Volunteer v2 — Event and Calendar integration (#9713, epic #9701).
@@ -991,7 +992,7 @@ describe("Volunteer v2 — event ministry ownership and calendar integration (#9
             api(
                 "plainauth.api.key",
                 "POST",
-                "/api/events",
+                ALL_EVENTS,
                 eventBody({ Title: `${FIXTURE_PREFIX} Plain Auth` }),
                 403,
             );

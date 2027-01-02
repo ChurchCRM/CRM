@@ -349,6 +349,8 @@ interface CRMNamespace {
   avatarLoader?: unknown;
   APIRequest?: (options: CRMAPIRequestOptions) => JQuery.jqXHR;
   notify?: (message: string | object, options?: Record<string, unknown>) => void;
+  /** Start checking for a finished export after one starts without a page load. */
+  watchExports?: () => void;
   /**
    * Copy text to the clipboard: success toast, manual-copy dialog when every
    * mechanism failed. Installed by webpack/skin-core.js (#11458).

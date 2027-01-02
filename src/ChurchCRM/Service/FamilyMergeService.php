@@ -632,8 +632,8 @@ final class FamilyMergeService
     {
         // Giving is keyed to the family: statements, envelopes and pledge reports follow the winner.
         (new GivingAttributionService($actorId))->moveFamilyDonations($duplicateId, $winnerId, $con);
-        $movedReceiptSerials = CanadianDonationReceiptService::mergeFamilyReceipts($duplicateId, $winnerId, $actorId, $con);
         ExpenseQuery::create()->filterByFamId($duplicateId)->update(['FamId' => $winnerId], $con);
+        $movedReceiptSerials = CanadianDonationReceiptService::mergeFamilyReceipts($duplicateId, $winnerId, $actorId, $con);
         NoteQuery::create()->filterByFamId($duplicateId)->update(['FamId' => $winnerId], $con);
         FamilyImportantDateQuery::create()->filterByFamilyId($duplicateId)->update(['FamilyId' => $winnerId], $con);
         // eml_fam_ID cascades on delete: re-pointing keeps the history.

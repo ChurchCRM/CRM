@@ -141,7 +141,7 @@ describe('06 - Explore demo data, start fresh, restore a backup', () => {
         cy.request('/api/persons/latest').its('body.people').should('have.length.lessThan', 2);
         cy.request('/api/families/latest').its('body.families').should('have.length', 0);
         cy.request('/api/groups/').its('body').should('have.length', 0);
-        cy.request('/api/deposits').its('body.Deposits').should('have.length', 0);
+        cy.request('/api/deposits?fyid=0').its('body.Deposits').should('have.length', 0);
     });
 
     it('stays signed in when a ChurchInfo backup is damaged so another file can be chosen', () => {

@@ -32,7 +32,7 @@ class PasswordResetService
             throw $error;
         }
 
-        OwnerService::notifySecurityChange($user, gettext('Your ChurchCRM password has been changed') . '.');
+        OwnerService::notifyPasswordChanged($user);
         $user->createTimeLineNote('password-reset-self');
 
         return true;
