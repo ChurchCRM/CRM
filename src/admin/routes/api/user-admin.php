@@ -66,10 +66,11 @@ $app->group('/api/user/{userId:[0-9]+}', function (RouteCollectorProxy $group): 
         $user = $request->getAttribute('user');
         $password = $user->resetPasswordToRandom();
         $user->save();
-        OwnerService::notifySecurityChange($user, gettext('Your ChurchCRM password has been changed') . '.');
         $user->createTimeLineNote('password-reset');
         $email = new ResetPasswordEmail($user, $password);
         if (!$email->send()) {
+            // A delivered reset email already tells the Owner; alert them only when it fails.
+            OwnerService::notifySecurityChange($user, gettext('Your ChurchCRM password has been changed') . '.');
             // Password is already rotated in the DB and the user did not receive
             // it — they are effectively locked out. Surface a 500 to the admin
             // UI so it's clear the action failed and manual follow-up is needed.
