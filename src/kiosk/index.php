@@ -26,6 +26,7 @@ $requestPath = (string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
 $isAdminRoute = str_starts_with($requestPath, $basePath . '/admin') || str_starts_with($requestPath, $basePath . '/api');
 
 // For device routes, handle kiosk device initialization
+$Kiosk = null;
 if (!$isAdminRoute) {
     $registrationOpen = new \DateTimeImmutable(SystemConfig::getValue('sKioskVisibilityTimestamp')) > new \DateTimeImmutable()
         && KioskDeviceQuery::create()->filterByAccepted(false)->count() < KioskDevice::MAX_PENDING;
@@ -83,7 +84,7 @@ if (!$isAdminRoute) {
 // Helper function to retrieve kiosk device from cookie (instead of container)
 // Captures the already-initialized $Kiosk to handle newly created devices in the current request
 $getKioskFromCookie = function () use ($Kiosk): ?KioskDevice {
-    return $Kiosk ?? null;
+    return $Kiosk;
 };
 
 // Create app (no container needed - Slim 4 works fine without one)
