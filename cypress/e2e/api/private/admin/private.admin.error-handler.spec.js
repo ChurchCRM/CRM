@@ -75,7 +75,8 @@ describe('Error Handler — /external (public register API)', () => {
 
 const mvcApps = [
   { prefix: '/admin',   label: '/admin' },
-  { prefix: '/v2',      label: '/v2' },
+  { prefix: '/system',  label: '/system' },
+  { prefix: '/search',  label: '/search' },
   { prefix: '/people',  label: '/people' },
   { prefix: '/groups',  label: '/groups' },
   { prefix: '/finance', label: '/finance' },

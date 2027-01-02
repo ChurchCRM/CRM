@@ -12,7 +12,7 @@
  */
 use ChurchCRM\Utils\InputUtils;
 
-require_once dirname(__DIR__, 2) . '/errors/template.php';
+require_once dirname(__DIR__, 2) . '/system/template.php';
 
 if (!empty($blockedMessage)) {
     $title = gettext('Database below the minimum');

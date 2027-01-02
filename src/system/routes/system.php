@@ -17,7 +17,7 @@ $app->post('/releases/dismiss-update-notice', 'dismissUpdateNotice')->add(new CS
 
 function viewAccessDenied(Request $request, Response $response, array $args): Response
 {
-    $renderer = new PhpRenderer('templates/common/');
+    $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
     $role = $request->getQueryParams()['role'] ?? '';
     $role = is_string($role) ? $role : '';
@@ -46,7 +46,7 @@ function viewAccessDenied(Request $request, Response $response, array $args): Re
     };
 
     $rootPath = SystemURLs::getRootPath();
-    $issueReportPath = $rootPath . '/v2/access-denied';
+    $issueReportPath = $rootPath . '/system/access-denied';
     if ($permissionDescription !== null) {
         $issueReportPath .= '?role=' . rawurlencode($role);
     }
@@ -63,7 +63,7 @@ function viewAccessDenied(Request $request, Response $response, array $args): Re
 
 function viewCommunityFeedback(Request $request, Response $response, array $args): Response
 {
-    $renderer = new PhpRenderer('templates/root/');
+    $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
     $pageArgs = [
         'sRootPath'       => SystemURLs::getRootPath(),
@@ -84,7 +84,7 @@ function viewCommunityFeedback(Request $request, Response $response, array $args
  */
 function viewReleases(Request $request, Response $response, array $args): Response
 {
-    $renderer = new PhpRenderer('templates/root/');
+    $renderer = new PhpRenderer(__DIR__ . '/../views/');
     try {
         $preview = UpgradeAPIService::getUpgradePreview();
     } catch (\Throwable $e) {

@@ -4,7 +4,8 @@
 // /portal/email/confirm are public.
 
 export const MVC_PAGES = {
-    v2: ["/v2/search"],
+    search: ["/search/"],
+    system: ["/system/releases", "/system/community-feedback", "/system/access-denied"],
     account: ["/account", "/account/password", "/account/2fa", "/account/exports"],
     people: [
         "/people/",

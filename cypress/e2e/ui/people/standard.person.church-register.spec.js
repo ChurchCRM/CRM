@@ -112,7 +112,7 @@ describe("Church register without the register permissions", () => {
 
     it("refuses the register page and offers no way to add an entry", () => {
         cy.visit("people/register");
-        cy.url().should("match", /\/v2\/access-denied\?role=people\.register\.read$/);
+        cy.url().should("match", /\/system\/access-denied\?role=people\.register\.read$/);
         cy.contains("Open and print the church register").should("be.visible");
         cy.get("a[href$='people/register']").should("not.exist");
         cy.visit("people/view/1");

@@ -62,7 +62,7 @@ const openEditor = (allowed) => {
             expect(headers.location).to.contain("mode=grproles").and.contain("ListID=");
         } else {
             expect(code).to.eq(302);
-            expect(headers.location).to.contain("/v2/access-denied");
+            expect(headers.location).to.contain("/system/access-denied");
         }
     });
     if (allowed) {
@@ -71,7 +71,7 @@ const openEditor = (allowed) => {
         cy.contains("Group Member Roles Editor").should("be.visible");
     } else {
         cy.visit(EDITOR, { failOnStatusCode: false });
-        cy.location("pathname").should("contain", "/v2/access-denied");
+        cy.location("pathname").should("contain", "/system/access-denied");
     }
 };
 
@@ -92,7 +92,7 @@ describe("Who can open the Group Member Roles Editor", () => {
         // Other option lists stay with administrators.
         cy.request({ url: "/admin/system/options?mode=grptypes", followRedirect: false }).then(({ status: code, headers }) => {
             expect(code).to.eq(302);
-            expect(headers.location).to.contain("/v2/access-denied");
+            expect(headers.location).to.contain("/system/access-denied");
         });
         status({ url: "/admin/system/users" }).should("eq", 302);
         cy.visit("/dashboard");

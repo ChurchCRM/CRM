@@ -136,7 +136,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
             default => null,
         };
         if (!$isAdmin && ($modePermission === null || !(new AuthorizationService())->can($currentUser, $modePermission))) {
-            return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/v2/access-denied?role=' . ($modePermission ?? 'system.admin'));
+            return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/system/access-denied?role=' . ($modePermission ?? 'system.admin'));
         }
         if ($mode === 'grproles' && $customListId === 0) {
             $firstGroup = GroupQuery::create()->orderByName()->findOne();

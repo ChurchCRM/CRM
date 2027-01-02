@@ -8,9 +8,9 @@ require dirname(__DIR__, 2) . '/bootstrap.php';
 
 $directory = sys_get_temp_dir() . '/crm-requirements-' . bin2hex(random_bytes(6));
 mkdir($directory . '/Include', 0700, true);
-mkdir($directory . '/errors', 0700, true);
+mkdir($directory . '/system', 0700, true);
 symlink(APP_ROOT . '/vendor', $directory . '/vendor');
-$files = ['Include/LoadConfigs.php', 'Include/CheckRequirements.php', 'errors/system-requirements.php', 'errors/template.php', 'composer.json'];
+$files = ['Include/LoadConfigs.php', 'Include/CheckRequirements.php', 'system/system-requirements.php', 'system/template.php', 'composer.json'];
 foreach ($files as $file) {
     copy(APP_ROOT . '/' . $file, $directory . '/' . $file);
 }
@@ -131,7 +131,7 @@ try {
             unlink($directory . '/' . $file);
         }
     }
-    rmdir($directory . '/errors');
+    rmdir($directory . '/system');
     rmdir($directory . '/Include');
     rmdir($directory);
 }

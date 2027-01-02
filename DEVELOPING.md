@@ -324,7 +324,7 @@ Use the smallest relevant test while developing, then run the broader required c
 | `src/` | PHP application and runtime assets |
 | `src/ChurchCRM/` | Domain models, services, utilities, and generated Propel classes |
 | `src/api/` | API application and routes |
-| `src/v2/` | MVC routes and templates |
+| `src/<module>/` | MVC modules (`admin`, `people`, `system`, …): `index.php`, `routes/`, `views/` |
 | `orm/schema.xml` | Propel database schema source |
 | `cypress/e2e/` | End-to-end API and UI tests |
 | `docker/` | Development, test, and CI container definitions |

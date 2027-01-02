@@ -56,7 +56,7 @@ const giveCustomRole = (area) => {
 const denied = (options) =>
     cy.request({ followRedirect: false, failOnStatusCode: false, ...options }).then(({ status: code, headers }) => {
         if (code === 302) {
-            expect(headers.location).to.contain("/v2/access-denied");
+            expect(headers.location).to.contain("/system/access-denied");
         } else {
             expect(code).to.eq(403);
         }

@@ -3,9 +3,9 @@ import { basePath } from "../../../support/urls";
 
 describe("API Public - Standalone error pages", () => {
     const pages = [
-        { url: "/errors/php-error.php", status: 503, title: "PHP Version Not Supported" },
-        { url: "/errors/config-error.php", status: 503, title: "Configuration Error" },
-        { url: "/errors/not-found.php?path=old-page.php", status: 404, title: "Page Not Found" },
+        { url: "/system/php-error.php", status: 503, title: "PHP Version Not Supported" },
+        { url: "/system/config-error.php", status: 503, title: "Configuration Error" },
+        { url: "/system/not-found.php?path=old-page.php", status: 404, title: "Page Not Found" },
     ];
 
     pages.forEach(({ url, status, title }) => {
@@ -28,7 +28,7 @@ describe("API Public - Standalone error pages", () => {
         { preference: "zz-ZZ", lang: "en", dir: "ltr", title: "Page Not Found", guidance: "The page you requested could not be found." },
     ].forEach(({ preference, lang, dir, title, guidance }) => {
         it(`renders direct 404 guidance for ${preference}`, () => {
-            cy.visit("/errors/not-found.php?path=old-page.php", {
+            cy.visit("/system/not-found.php?path=old-page.php", {
                 failOnStatusCode: false,
                 headers: { "Accept-Language": preference },
             });
@@ -41,7 +41,7 @@ describe("API Public - Standalone error pages", () => {
 
     it("config error page ignores a message supplied in the URL", () => {
         const crafted = "Call 555-0100 to restore your account";
-        cy.request({ url: `/errors/config-error.php?error=${encodeURIComponent(crafted)}`, failOnStatusCode: false }).then((response) => {
+        cy.request({ url: `/system/config-error.php?error=${encodeURIComponent(crafted)}`, failOnStatusCode: false }).then((response) => {
             expect(response.status).to.equal(503);
             expect(response.body).to.not.include(crafted);
             expect(response.body).to.include("ChurchCRM could not read its configuration file.");
@@ -50,7 +50,7 @@ describe("API Public - Standalone error pages", () => {
 
     it("follows a dark browser theme and fits a phone screen", () => {
         cy.viewport(390, 844);
-        cy.visit("/errors/not-found.php?path=old-page.php", {
+        cy.visit("/system/not-found.php?path=old-page.php", {
             failOnStatusCode: false,
             onBeforeLoad(win) {
                 cy.stub(win, "matchMedia").callsFake((query) => ({

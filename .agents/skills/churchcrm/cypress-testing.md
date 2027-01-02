@@ -278,7 +278,7 @@ A permission test says which persona can or cannot reach a surface. It names no 
 4. List the file in `COVERAGE` (`gates/coverage.js`) with `rows: [...]`, an existing `spec`, or a `pending` reason. A `pending` entry counts against `MAX_PENDING`; give a gate a row before raising the cap.
 5. Run the persona specs and `gate-coverage.spec.js` on the test stack.
 
-A denial is a 403 JSON body with `success: false` for the API, or a redirect to `/v2/access-denied` for a page. Only the access-denied page's own spec asserts the role text.
+A denial is a 403 JSON body with `success: false` for the API, or a redirect to `/system/access-denied` for a page. Only the access-denied page's own spec asserts the role text.
 
 ### Add a persona
 

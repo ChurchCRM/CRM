@@ -68,9 +68,9 @@ $group->get('', function (Request $request, Response $response): Response {
 - Admin API groups use `$app->group('/api/database', ...)` and a bare `require` in `index.php`; the module middleware already gates them
 - Admin API paths are kebab-case with clear verbs: `/admin/api/orphaned-files/delete-all`
 
-## V2 template conventions
+## MVC template conventions
 
-V2 pages live in `src/v2/templates/` and render through `Slim\Views\PhpRenderer`. Inline all content in the main template. Every v2 route passes:
+MVC pages live in `src/<module>/views/` and render through `Slim\Views\PhpRenderer`. Inline all content in the main template. Every MVC route passes:
 
 ```php
 $pageArgs = [
@@ -115,7 +115,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
 
 ### Role middleware
 
-Role middlewares live in `src/ChurchCRM/Slim/Middleware/Request/Auth/` and extend `BaseAuthRoleMiddleware`, which resolves the user, redirects browsers to `/v2/access-denied`, and returns a JSON 403 to API clients. A subclass supplies three methods:
+Role middlewares live in `src/ChurchCRM/Slim/Middleware/Request/Auth/` and extend `BaseAuthRoleMiddleware`, which resolves the user, redirects browsers to `/system/access-denied`, and returns a JSON 403 to API clients. A subclass supplies three methods:
 
 ```php
 class FinanceRoleAuthMiddleware extends BaseAuthRoleMiddleware

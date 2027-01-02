@@ -18,7 +18,7 @@ class ManageMinistriesRoleAuthMiddleware extends BaseAuthRoleMiddleware
 
     protected function getRoleName(): string
     {
-        // Must stay in the allow-list at src/v2/routes/root.php or the access-denied
+        // Must stay in the allow-list at src/system/routes/system.php or the access-denied
         // page renders no reason at all (design A10).
         return 'ManageMinistries';
     }

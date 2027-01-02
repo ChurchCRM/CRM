@@ -114,7 +114,7 @@ reviews:
         mode: error
         instructions: |
           Fail if the PR modifies QueryView.php or QueryList.php, or adds query_qry
-          rows. New reports belong in src/v2/ or a plugin.
+          rows. New reports belong in an MVC module or a plugin.
       - name: Injection and escaping
         mode: error
         instructions: |

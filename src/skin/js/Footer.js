@@ -99,7 +99,7 @@ function initializeApp() {
         '<div class="dropdown-divider"></div>' +
         '<a href="' +
         window.CRM.root +
-        "/v2/search?q=" +
+        "/search/?q=" +
         term +
         '" class="dropdown-item">' +
         '<i class="fa-solid fa-arrow-right me-1"></i>' +
@@ -145,7 +145,7 @@ function initializeApp() {
         if (highlighted >= 0 && currentItems[highlighted]) {
           window.location.href = currentItems[highlighted].uri;
         } else if (input.value.length > 0) {
-          window.location.href = window.CRM.root + "/v2/search?q=" + encodeURIComponent(input.value);
+          window.location.href = window.CRM.root + "/search/?q=" + encodeURIComponent(input.value);
         }
       } else if (e.key === "Escape") {
         hideDropdown();
@@ -231,7 +231,7 @@ function initializeApp() {
       }
       if (alert?.dataset.notificationId === "system-update-available") {
         // This notice is session-only; do not persist its user setting.
-        fetch(`${window.CRM.root}/v2/releases/dismiss-update-notice`, {
+        fetch(`${window.CRM.root}/system/releases/dismiss-update-notice`, {
           method: "POST",
           credentials: "same-origin",
           headers: { "X-CSRF-Token": btn.dataset.csrfToken || "" },

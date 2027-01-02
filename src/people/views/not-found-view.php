@@ -36,6 +36,6 @@ if ($lowerType === 'person' || $lowerType === 'people') {
     $code = 404;
 }
 
-require SystemURLs::getDocumentRoot() . '/v2/templates/common/error-page.php';
+require SystemURLs::getDocumentRoot() . '/system/views/error-page.php';
 
 require SystemURLs::getDocumentRoot() . '/Include/Footer.php';

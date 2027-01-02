@@ -484,7 +484,7 @@ describe("Member Portal — #9869 scenario 2, \"a team leader on a member login\
             cy.get(".portal-shell", { timeout: 10000 }).should("exist");
             cy.get("#portal-team").should("not.exist");
             assertNoAdminShell();
-            cy.url().should("not.include", "/v2/access-denied");
+            cy.url().should("not.include", "/system/access-denied");
         });
 
         it("is refused the admin ministry page the coordinator uses", () => {

@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test';
 
 /**
  * Hides the system-update banner for the rest of this staff session.
- * Dismissal is session-only (POST /v2/releases/dismiss-update-notice).
+ * Dismissal is session-only (POST /system/releases/dismiss-update-notice).
  */
 export async function dismissSystemNotifications(page: Page): Promise<void> {
   await page.evaluate(async () => {
@@ -13,7 +13,7 @@ export async function dismissSystemNotifications(page: Page): Promise<void> {
       return;
     }
     const root = window.CRM?.root ?? '';
-    await fetch(`${root}/v2/releases/dismiss-update-notice`, {
+    await fetch(`${root}/system/releases/dismiss-update-notice`, {
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'X-CSRF-Token': button.dataset.csrfToken ?? '' },

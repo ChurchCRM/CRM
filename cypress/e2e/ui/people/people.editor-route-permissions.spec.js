@@ -122,7 +122,7 @@ describe("Person and family editor routes", () => {
         setOwenRights({ add: false, edit: true });
 
         expectRedirect("/people/person/new", /\/people\/dashboard$/);
-        expectRedirect("/people/family/new", /\/v2\/access-denied\?role=AddRecords$/);
+        expectRedirect("/people/family/new", /\/system\/access-denied\?role=AddRecords$/);
 
         // A post with a valid token is turned away too, and saves nothing.
         readForm(`/people/person/${personId}/edit`, "#personEditor").then((fields) => {
@@ -142,7 +142,7 @@ describe("Person and family editor routes", () => {
         setOwenRights({ add: true, edit: false });
 
         expectRedirect(`/people/person/${personId}/edit`, /\/people\/dashboard$/);
-        expectRedirect(`/people/family/${familyId}/edit`, /\/v2\/access-denied\?role=EditRecords$/);
+        expectRedirect(`/people/family/${familyId}/edit`, /\/system\/access-denied\?role=EditRecords$/);
 
         get("/people/person/new").its("status").should("eq", 200);
         get("/people/family/new").its("status").should("eq", 200);

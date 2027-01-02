@@ -37,7 +37,7 @@ class ManageGroupOrSundaySchoolRoleAuthMiddleware extends BaseAuthRoleMiddleware
     {
         return $response
             ->withStatus(302)
-            ->withHeader('Location', SystemURLs::getRootPath() . '/v2/access-denied?role=ManageGroups');
+            ->withHeader('Location', SystemURLs::getRootPath() . '/system/access-denied?role=ManageGroups');
     }
 
     public function hasRole(): bool

@@ -14,7 +14,7 @@ if ($_idx_root === '/' || $_idx_root === '.') {
 // Show a friendly page instead of a blank fatal when the upload is missing vendor/.
 if (!is_file(__DIR__ . '/vendor/autoload.php')) {
     $errorRootPath = $_idx_root;
-    require __DIR__ . '/errors/missing-vendor.php';
+    require __DIR__ . '/system/missing-vendor.php';
     exit;
 }
 
@@ -39,15 +39,15 @@ try {
     $requiredPhp = VersionUtils::getRequiredPhpVersion();
 } catch (\RuntimeException $e) {
     error_log('ChurchCRM configuration error: ' . $e->getMessage());
-    require_once __DIR__ . '/errors/template.php';
+    require_once __DIR__ . '/system/template.php';
     standaloneReportInstallFailure('config_invalid');
-    header("Location: {$_idx_root}/errors/config-error.php");
+    header("Location: {$_idx_root}/system/config-error.php");
     exit;
 }
 
 $phpVersion = phpversion();
 if (version_compare($phpVersion, $requiredPhp, '<')) {
-    header("Location: {$_idx_root}/errors/php-error.php");
+    header("Location: {$_idx_root}/system/php-error.php");
     exit;
 }
 
@@ -124,10 +124,10 @@ if ($_idx_isWebRoot) {
     $code = 404;
     $title = gettext('Page Not Found');
     $message = SlimUtils::notFoundMessage();
-    require __DIR__ . '/v2/templates/common/error-page.php';
+    require __DIR__ . '/system/views/error-page.php';
     require __DIR__ . '/Include/Footer.php';
 } else {
     // Signed out: the self-contained page needs no Header/Footer or session/DB state.
     TelemetryService::captureNotFound('/' . $shortName, (string) ($_SERVER['HTTP_REFERER'] ?? ''));
-    RedirectUtils::redirect('errors/not-found.php?path=' . rawurlencode($shortName));
+    RedirectUtils::redirect('system/not-found.php?path=' . rawurlencode($shortName));
 }

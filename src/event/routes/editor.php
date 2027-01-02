@@ -44,7 +44,7 @@ $app->get('/editor[/{id}]', function (Request $request, Response $response, arra
         if (!$canEditEvent) {
             return $response
                 ->withStatus(302)
-                ->withHeader('Location', SystemURLs::getRootPath() . '/v2/access-denied?role=AddEvent');
+                ->withHeader('Location', SystemURLs::getRootPath() . '/system/access-denied?role=AddEvent');
         }
         $eventExists = true;
         $sEventTitle = (string) $event->getTitle();

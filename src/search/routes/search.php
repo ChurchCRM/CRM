@@ -14,8 +14,8 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\PhpRenderer;
 
-$app->get('/search', function (Request $request, Response $response): Response {
-    $renderer = new PhpRenderer('templates/search/');
+$app->get('[/]', function (Request $request, Response $response): Response {
+    $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
     $query  = trim($request->getQueryParams()['q'] ?? '');
     $groups = [];

@@ -32,7 +32,7 @@ $bStandalone ??= false;
 // this page (e.g. this partial rendered without Header.php) — a prefilled
 // GitHub issue, not SystemURLs::getSupportURL()'s generic docs site, since a
 // crash report belongs on the tracker, not in user documentation. Mirrors the
-// pattern already used by src/errors/template.php.
+// pattern already used by src/system/template.php.
 $sIssueBody = "**Error:** $message\n"
     . '**Page:** ' . ($issueReportPath ?? ($_SERVER['REQUEST_URI'] ?? 'Unknown')) . "\n"
     . '**PHP Version:** ' . phpversion();

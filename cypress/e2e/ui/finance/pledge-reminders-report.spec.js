@@ -103,7 +103,7 @@ describe("Pledge Reminders report", () => {
         ["/finance/reports/pledge-reminders", "/finance/reports/pledge-reminders/download?FYID=23"].forEach((url) => {
             cy.request({ url, failOnStatusCode: false, followRedirect: false }).then((response) => {
                 expect(response.status).to.eq(302);
-                expect(response.headers.location).to.include("v2/access-denied?role=Finance");
+                expect(response.headers.location).to.include("system/access-denied?role=Finance");
             });
         });
     });

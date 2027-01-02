@@ -57,7 +57,7 @@ $app->group('', function (RouteCollectorProxy $group): void {
         if (!$authz->canManageOccurrence($currentUser, $occurrence)) {
             return SlimUtils::renderRedirect(
                 $response,
-                SystemURLs::getRootPath() . '/v2/access-denied?role=VolunteerCoordinator'
+                SystemURLs::getRootPath() . '/system/access-denied?role=VolunteerCoordinator'
             );
         }
 

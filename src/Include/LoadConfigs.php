@@ -42,9 +42,9 @@ try {
     $URL = $config->getUrls();
 } catch (RuntimeException $e) {
     error_log('ChurchCRM configuration error: ' . $e->getMessage());
-    require_once __DIR__ . '/../errors/template.php';
+    require_once __DIR__ . '/../system/template.php';
     standaloneReportInstallFailure('config_invalid');
-    header("Location: {$_crm_root}/errors/config-error.php");
+    header("Location: {$_crm_root}/system/config-error.php");
     exit;
 }
 

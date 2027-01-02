@@ -81,7 +81,7 @@ try {
 
     $user->admin = false;
     $staff = $noticeFor([]);
-    Assert::same('/crm/v2/releases', $staff['url']);
+    Assert::same('/crm/system/releases', $staff['url']);
     Assert::contains('Please ask your administrator to upgrade your installation.', $staff['message']);
     Assert::contains($support, $staff['message']);
 

@@ -23,7 +23,7 @@ $app->get('/view/{groupID}', 'viewGroup');
 
 function viewGroupNotFound(Request $request, Response $response, array $args): Response
 {
-    $renderer = new PhpRenderer(SystemURLs::getDocumentRoot() . '/v2/templates/common/');
+    $renderer = new PhpRenderer(SystemURLs::getDocumentRoot() . '/system/views/');
 
     $pageArgs = [
         'sRootPath'  => SystemURLs::getRootPath(),

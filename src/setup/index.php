@@ -65,7 +65,7 @@ if (file_exists(__DIR__ . '/../Include/Config.php')) {
 // Show a friendly page instead of a blank fatal when the upload is missing vendor/.
 if (!is_file(__DIR__ . '/../vendor/autoload.php')) {
     $errorRootPath = $rootPath;
-    require __DIR__ . '/../errors/missing-vendor.php';
+    require __DIR__ . '/../system/missing-vendor.php';
     exit;
 }
 

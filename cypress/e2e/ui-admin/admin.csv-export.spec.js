@@ -403,7 +403,7 @@ describe("CSV Export Authorization — Standard Users", () => {
         cy.visit("/admin/export/csv", { failOnStatusCode: false });
 
         // Should be redirected to access-denied page
-        cy.url().should("include", "/v2/access-denied");
+        cy.url().should("include", "/system/access-denied");
     });
 
     it("should deny non-admin users POST to the CSV export endpoint", () => {

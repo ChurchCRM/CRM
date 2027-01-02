@@ -1,0 +1,16 @@
+# System pages for every signed-in user (routes/, views/) and the standalone
+# error pages (*.php here), which must be served even when the app cannot boot.
+
+Options -Indexes
+RewriteEngine On
+
+# Block direct access to PHP files in views/ (must go through index.php Slim app)
+RewriteRule ^views/.*\.php(/|$) - [F,L]
+
+# Serve real files directly. The positive -f form, because LiteSpeed resolves
+# %{REQUEST_FILENAME} differently in nested directories and a negative test
+# would route the standalone error pages into the app.
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^ - [L]
+
+RewriteRule ^ index.php [QSA,L]

@@ -61,7 +61,7 @@ describe("Deleted deposits: payments removed with a deposit", () => {
         cy.setupNoFinanceSession();
         cy.request({ url: "/finance/deposit/deleted", followRedirect: false, failOnStatusCode: false }).then((response) => {
             expect(response.status).to.eq(302);
-            expect(response.headers.location).to.include("v2/access-denied?role=Finance");
+            expect(response.headers.location).to.include("system/access-denied?role=Finance");
         });
     });
 });

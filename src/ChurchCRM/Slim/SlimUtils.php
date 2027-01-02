@@ -338,7 +338,7 @@ class SlimUtils
 
                 ob_start();
                 // Include the shared error partial (path relative to src/ChurchCRM/Slim)
-                require __DIR__ . '/../../v2/templates/common/error-page.php';
+                require __DIR__ . '/../../system/views/error-page.php';
                 $html = ob_get_clean();
 
                 $response->getBody()->write($html);
@@ -485,7 +485,7 @@ class SlimUtils
 
                 ob_start();
                 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
-                require SystemURLs::getDocumentRoot() . '/v2/templates/common/error-page.php';
+                require SystemURLs::getDocumentRoot() . '/system/views/error-page.php';
                 require SystemURLs::getDocumentRoot() . '/Include/Footer.php';
                 $html = ob_get_clean();
 

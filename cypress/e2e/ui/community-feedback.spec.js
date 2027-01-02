@@ -4,7 +4,7 @@ describe("Community Feedback", () => {
     beforeEach(() => cy.setupAdminSession());
 
     it("asks for a vote and links the church registration form", () => {
-        cy.visit("/v2/community-feedback");
+        cy.visit("/system/community-feedback");
         cy.contains("Open an idea. Vote with");
         cy.contains("What we are building comes first.");
         cy.contains("What this page is for").should("not.exist");
@@ -12,13 +12,13 @@ describe("Community Feedback", () => {
     });
 
     it("shows an icon in the top nav and a link in the Support menu", () => {
-        cy.visit("/v2/community-feedback");
+        cy.visit("/system/community-feedback");
         cy.contains("Help shape ChurchCRM").should("not.exist");
         cy.get('a[title="Review what we are considering"]').should("be.visible");
         cy.get("#supportMenu").click();
         cy.get("#supportMenu")
             .parent()
-            .find('a[href*="/v2/community-feedback"]')
+            .find('a[href*="/system/community-feedback"]')
             .should("be.visible");
     });
 
@@ -39,7 +39,7 @@ describe("Community Feedback", () => {
                 ],
             },
         }).as("feedback");
-        cy.visit("/v2/community-feedback");
+        cy.visit("/system/community-feedback");
         cy.wait("@feedback");
         cy.get("#communityFeedbackCount").should("contain", "1");
         cy.contains("Sample topic");
@@ -95,7 +95,7 @@ describe("Community Feedback", () => {
                 ],
             },
         }).as("feedback");
-        cy.visit("/v2/community-feedback");
+        cy.visit("/system/community-feedback");
         cy.wait("@feedback");
         cy.get("#communityFeedbackList .community-feedback-section")
             .should("have.length", 2)

@@ -11,7 +11,7 @@ require_once __DIR__ . '/../ChurchCRM/Utils/PhpRequirement.php';
 try {
     $requiredPhpVersion = PhpRequirement::fromManifest();
 } catch (\RuntimeException $e) {
-    header('Location: ' . $errorRootPath . '/errors/config-error.php');
+    header('Location: ' . $errorRootPath . '/system/config-error.php');
     exit;
 }
 

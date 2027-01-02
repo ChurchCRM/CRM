@@ -17,8 +17,8 @@ const SKIP_DIR_NAMES = new Set(['node_modules', 'vendor', 'Base', 'Map']);
 
 // Specific trees, matched by their path relative to the repo root. These are
 // deliberately *not* matched by bare name: `src/skin/v2/` is webpack build
-// output and must be skipped, while the application's own `src/v2/` source
-// tree must be scanned (the Pro-only `fa-house-plus` in #9753 lived there).
+// output and must be skipped, while application source such as `src/system/`
+// must be scanned (the Pro-only `fa-house-plus` in #9753 lived in page source).
 const SKIP_DIR_PATHS = new Set([
     path.join('src', 'skin', 'external'), // vendored front-end libraries
     path.join('src', 'skin', 'v2'), // webpack build output

@@ -6,7 +6,7 @@
  * cypress/support/gates/fundraiser.js and finance.js.
  */
 
-const ACCESS_DENIED = "/v2/access-denied";
+const ACCESS_DENIED = "/system/access-denied";
 
 // Fundraiser pages gated on isManageFundraisersEnabled().
 const READABLE_FUNDRAISER_PAGES = [

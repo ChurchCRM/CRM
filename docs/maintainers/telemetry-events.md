@@ -1,6 +1,6 @@
 # Telemetry event catalogue
 
-Source of truth for what an install sends to PostHog. Code: `src/ChurchCRM/Service/TelemetryService.php` and `src/errors/template.php` (standalone error pages), browser: `webpack/telemetry.js`. Change this file in the same PR as any change to an event name, property, level or dedupe rule. The rules a change must follow are in [`telemetry.md`](../../.agents/skills/churchcrm/telemetry.md).
+Source of truth for what an install sends to PostHog. Code: `src/ChurchCRM/Service/TelemetryService.php` and `src/system/template.php` (standalone error pages), browser: `webpack/telemetry.js`. Change this file in the same PR as any change to an event name, property, level or dedupe rule. The rules a change must follow are in [`telemetry.md`](../../.agents/skills/churchcrm/telemetry.md).
 
 ## Where data goes
 
@@ -90,7 +90,7 @@ The fleet scripts live outside this repository and follow these rules.
 
 ## Standalone error pages
 
-`php-error.php`, a broken config, and `Bootstrapper::systemFailure()` send through `standaloneReportInstallFailure()` in `src/errors/template.php`. A reason that starts with `database_` is `database_failed`; every other reason is `install_failed`. The page cannot load configuration, so the payload is the context on disk and in the process:
+`php-error.php`, a broken config, and `Bootstrapper::systemFailure()` send through `standaloneReportInstallFailure()` in `src/system/template.php`. A reason that starts with `database_` is `database_failed`; every other reason is `install_failed`. The page cannot load configuration, so the payload is the context on disk and in the process:
 
 `failure_reason`, `php_version`, `crm_version` (from `composer.json`), `install_profile`, `$lib`, `$geoip_disable`, `$process_person_profile`.
 

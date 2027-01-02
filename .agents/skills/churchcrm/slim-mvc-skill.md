@@ -14,7 +14,7 @@ Inventory of the Slim apps under `src/`, what each serves, and the security rule
 
 | Kind | Bootstrap | Prefixes |
 |------|-----------|----------|
-| MVC (HTML) modules | `MvcAppFactory::create('/<prefix>', [...])` | `/account`, `/admin`, `/event`, `/finance`, `/fundraiser`, `/groups`, `/ministries`, `/people`, `/portal`, `/v2` |
+| MVC (HTML) modules | `MvcAppFactory::create('/<prefix>', [...])` | `/account`, `/admin`, `/event`, `/finance`, `/fundraiser`, `/groups`, `/ministries`, `/people`, `/portal`, `/search`, `/system` |
 | Bespoke apps | `AppFactory::create()` + `SlimUtils::getBasePath('/<prefix>')` in their own `index.php` | `/api`, `/external`, `/kiosk`, `/plugins`, `/session`, `/setup` |
 
 `/setup` computes its base path from `$_SERVER['SCRIPT_NAME']` because `SlimUtils::getBasePath()` needs `Config.php`, which does not exist while the installer runs.
@@ -55,7 +55,8 @@ Each module's entry point is `src/<module>/index.php` and its routes live in `sr
 | `/ministries` | none at module level; gates per route group | Group carries `CSRFMiddleware`. |
 | `/people` | none at module level | Per-route permission checks. |
 | `/portal` | none at module level; `PortalSessionMiddleware` + `PortalAccessMiddleware` gate the page group | Member Portal. Twig-rendered from `Include/themes/`. `GET /portal/theme/{name}/{path}`, `/portal/login`, optional `/portal/register` and `/portal/email/confirm/{token}` are public (`AuthMiddleware::isPublicPath()`); everything else needs a portal session (a staff session opening the portal becomes one) and refuses API keys. See [`routing-architecture.md`](./routing-architecture.md) and [`member-portal-design.md`](./member-portal-design.md). |
-| `/v2` | none at module level | Server-rendered initial state for the JS/TS frontend. |
+| `/search` | none at module level | Search results page (`/search?q=`) for every signed-in user. Each result provider filters by permission. |
+| `/system` | none at module level | System pages for every signed-in user: `/system/access-denied`, `/system/releases` (What's New), `/system/community-feedback`. No admin gate. The folder also holds the standalone error pages (`config-error.php`, `php-error.php`, `not-found.php`, `missing-vendor.php`, `system-requirements.php`, `template.php`), served directly because they render when the app cannot boot. Shared page templates: `views/error-page.php`, `views/access-denied.php`, `views/not-found-view.php`. |
 
 ## Bespoke apps
 
@@ -78,7 +79,7 @@ Each module's entry point is `src/<module>/index.php` and its routes live in `sr
 ## Security and operations
 
 - When a route moves between apps, carry its middleware and permission checks along. Role middlewares live in `src/ChurchCRM/Slim/Middleware/Request/Auth/`.
-- Keep `/api` and `/v2` routes stable; external clients and the frontend call them.
+- Keep `/api` routes stable; external clients and the frontend call them.
 - Wrap new UI strings in `gettext()` / `i18next.t()` and commit only the source change. Term extraction and `locale/terms/messages.po` are owned by automation (see `i18n-localization.md`).
 - Add or update Cypress tests for new endpoints.
 - Plugins register routes and menu items. A change to core route namespaces needs a plugin compatibility path.

@@ -50,7 +50,7 @@ describe("Sunday School class attendance sheet", () => {
         cy.setupPersonaSession("finance-only");
         cy.downloadExport({ url: attendance(`GroupID=${ANGELS_CLASS_GROUP_ID}&${dates}`), followRedirect: false, failOnStatusCode: false }).then((response) => {
             expect(response.status).to.eq(302);
-            expect(response.headers.location).to.include("v2/access-denied");
+            expect(response.headers.location).to.include("system/access-denied");
         });
     });
 });

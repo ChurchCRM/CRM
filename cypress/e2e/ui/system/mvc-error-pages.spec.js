@@ -3,7 +3,7 @@
 /**
  * MVC Error Pages (404, 403, 500) — Tabler-styled layout validation
  *
- * Verifies that visiting unknown or unauthorized routes in the admin and v2
+ * Verifies that visiting unknown or unauthorized routes in the admin and system
  * route groups renders proper Tabler-styled error pages with nav shell and
  * no raw stack traces exposed to the browser.
  */
@@ -48,28 +48,28 @@ describe('MVC Error Pages — HTML (admin)', () => {
   });
 });
 
-describe('MVC Error Pages — HTML (v2)', () => {
+describe('MVC Error Pages — HTML (system)', () => {
   beforeEach(() => {
     cy.setupAdminSession();
   });
 
-  describe('v2 404 — unknown route', () => {
+  describe('system 404 — unknown route', () => {
     // NOTE: the pure-API 404 status assertion lives in
     // cypress/e2e/api/private/admin/private.admin.mvc-error-pages.spec.js.
 
     it('should display the 404 code and Page Not Found title', () => {
-      cy.visit('/v2/this-route-does-not-exist', { failOnStatusCode: false });
+      cy.visit('/system/this-route-does-not-exist', { failOnStatusCode: false });
       cy.get('.card-body').contains('404').should('be.visible');
       cy.get('.card-body').contains('Page Not Found').should('be.visible');
     });
 
     it('should display a Return to Dashboard button', () => {
-      cy.visit('/v2/this-route-does-not-exist', { failOnStatusCode: false });
+      cy.visit('/system/this-route-does-not-exist', { failOnStatusCode: false });
       cy.get('a.btn').contains('Return to Dashboard').should('be.visible');
     });
 
     it('should NOT expose stack trace in the page body', () => {
-      cy.visit('/v2/this-route-does-not-exist', { failOnStatusCode: false });
+      cy.visit('/system/this-route-does-not-exist', { failOnStatusCode: false });
       cy.get('body').invoke('text').then((text) => {
         expect(text).to.not.match(/Slim\\Exception/i);
         expect(text).to.not.match(/Stack trace/i);
@@ -78,24 +78,24 @@ describe('MVC Error Pages — HTML (v2)', () => {
     });
 
     it('should include the standard nav shell (header)', () => {
-      cy.visit('/v2/this-route-does-not-exist', { failOnStatusCode: false });
+      cy.visit('/system/this-route-does-not-exist', { failOnStatusCode: false });
       cy.get('.navbar, .navbar-vertical, .page').should('exist');
     });
   });
 
-  describe('v2 403 — access denied page', () => {
+  describe('system 403 — access denied page', () => {
     it('should display the Permission Required page', () => {
-      cy.visit('/v2/access-denied', { failOnStatusCode: false });
+      cy.visit('/system/access-denied', { failOnStatusCode: false });
       cy.contains('Permission Required').should('be.visible');
     });
 
     it('should display a Go to Dashboard button', () => {
-      cy.visit('/v2/access-denied', { failOnStatusCode: false });
+      cy.visit('/system/access-denied', { failOnStatusCode: false });
       cy.get('a.btn').contains('Go to Dashboard').should('be.visible');
     });
 
     it('should include the nav shell', () => {
-      cy.visit('/v2/access-denied', { failOnStatusCode: false });
+      cy.visit('/system/access-denied', { failOnStatusCode: false });
       cy.get('.navbar, .navbar-vertical, .page').should('exist');
     });
   });

@@ -45,7 +45,7 @@ export function runStaffSmoke(persona) {
         if (walled) {
             it(`is refused ${walled}`, () => {
                 cy.visit(walled, { failOnStatusCode: false });
-                cy.location("pathname").should("include", "/v2/access-denied");
+                cy.location("pathname").should("include", "/system/access-denied");
             });
         }
     });

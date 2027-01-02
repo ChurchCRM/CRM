@@ -7,7 +7,7 @@ standaloneActivateLocale();
 
 $errorRootPath = isset($errorRootPath) ? $errorRootPath : standaloneRootPath();
 
-// $_GET['path'] is set by index.php's redirect: errors/not-found.php?path=<shortName>.
+// $_GET['path'] is set by index.php's redirect: system/not-found.php?path=<shortName>.
 // Fall back to REQUEST_URI only when this page is visited directly (no ?path= query param);
 // in that case show a sanitised path (leading slash + no query string) so it is readable.
 $_rawPath = $_GET['path'] ?? null;

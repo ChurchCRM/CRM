@@ -134,7 +134,7 @@ class NotificationService
             self::dismissalSettingKey($id),
             gettext('System Update Available'),
             $message,
-            SystemURLs::getRootPath() . ($isAdmin ? '/admin/system/upgrade' : '/v2/releases'),
+            SystemURLs::getRootPath() . ($isAdmin ? '/admin/system/upgrade' : '/system/releases'),
             'warning',
             'refresh',
             details: $details,

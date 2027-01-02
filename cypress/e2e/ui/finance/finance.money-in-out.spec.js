@@ -54,7 +54,7 @@ describe("Money In and Out", () => {
         cy.setupNoFinanceSession();
         for (const path of ["", "/export"]) {
             cy.visit(`${report}${path}`, { failOnStatusCode: false });
-            cy.location("pathname").should("include", "/v2/access-denied");
+            cy.location("pathname").should("include", "/system/access-denied");
         }
     });
 

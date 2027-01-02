@@ -8,7 +8,7 @@ use ChurchCRM\dto\SystemURLs;
 use Tester\Assert;
 
 require dirname(__DIR__, 2) . '/bootstrap.php';
-require APP_ROOT . '/errors/template.php';
+require APP_ROOT . '/system/template.php';
 
 Assert::same(\POSTHOG_PROJECT_KEY, TelemetryService::POSTHOG_KEY);
 Assert::same(\POSTHOG_PROJECT_HOST, TelemetryService::POSTHOG_ENDPOINT);
@@ -55,9 +55,9 @@ $previousScriptFile = $_SERVER['SCRIPT_FILENAME'] ?? null;
 $previousRequestUri = $_SERVER['REQUEST_URI'] ?? null;
 SystemURLs::init('/churchcrm', [], APP_ROOT);
 foreach ([
-    ['/churchcrm/errors/index.php', APP_ROOT . '/errors/index.php', '/churchcrm/errors/index.php'],
+    ['/churchcrm/system/index.php', APP_ROOT . '/system/index.php', '/churchcrm/system/index.php'],
     ['/churchcrm/index.php', APP_ROOT . '/index.php', '/churchcrm/index.php'],
-    ['/errors/index.php', APP_ROOT . '/errors/index.php', '/churchcrm/errors/index.php'],
+    ['/system/index.php', APP_ROOT . '/system/index.php', '/churchcrm/system/index.php'],
     ['/index.php', APP_ROOT . '/index.php', '/churchcrm/index.php'],
 ] as [$scriptName, $scriptFile, $requestUri]) {
     $_SERVER['SCRIPT_NAME'] = $scriptName;

@@ -195,7 +195,7 @@ try {
     };
     $denied = static function ($response): bool {
         return $response->getStatusCode() === 403
-            || ($response->getStatusCode() === 302 && str_contains($response->getHeaderLine('Location'), '/v2/access-denied'));
+            || ($response->getStatusCode() === 302 && str_contains($response->getHeaderLine('Location'), '/system/access-denied'));
     };
 
     $req = static function (string $method, string $path, ?array $body = null) use ($app) {

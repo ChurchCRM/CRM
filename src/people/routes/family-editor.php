@@ -43,7 +43,7 @@ function familyEditorDenied(Response $response, string $role): Response
 {
     LoggerUtils::getAppLogger()->warning('Security redirect: the user lacks a role', ['role' => $role]);
 
-    return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/v2/access-denied?role=' . urlencode($role));
+    return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/system/access-denied?role=' . urlencode($role));
 }
 
 /**

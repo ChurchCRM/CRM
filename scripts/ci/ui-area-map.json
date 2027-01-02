@@ -9,7 +9,7 @@
     "src/ChurchCRM/**",
     "src/plugins/**",
     "src/session/**",
-    "src/errors/**",
+    "src/system/**",
     "src/Include/**",
     "src/mysql/**",
     "src/composer.json",
@@ -77,9 +77,8 @@
     "src/Include/**",
     "src/skin/**",
     "src/templates/**",
-    "src/v2/**",
     "src/mysql/**",
-    "src/errors/**",
+    "src/system/**",
     "src/cli/**",
     "src/index.php",
     "src/.htaccess",
@@ -130,6 +129,7 @@
     "people": {
       "staff": [
         "src/people/**",
+        "src/search/**",
         "src/api/routes/people/**",
         "src/api/routes/cart.php",
         "src/api/routes/map.php",

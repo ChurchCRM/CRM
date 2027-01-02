@@ -42,7 +42,7 @@ class AddEventsOrMinistryRoleAuthMiddleware extends BaseAuthRoleMiddleware
     protected function getRoleName(): string
     {
         // Same access-denied role name as AddEventsRoleAuthMiddleware: to a user who is
-        // turned away the missing capability is still "Add Event", and src/v2/routes/root.php
+        // turned away the missing capability is still "Add Event", and src/system/routes/system.php
         // already knows how to explain that one.
         return 'AddEvent';
     }

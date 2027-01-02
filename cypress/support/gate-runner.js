@@ -51,9 +51,9 @@ export function runPageGates(persona, audience = "standard") {
                 cy.visit(row.page, { failOnStatusCode: false });
                 if (allowed) {
                     cy.location("pathname").should("include", row.page.replace(/\/$/, ""));
-                    cy.location("pathname").should("not.include", "/v2/access-denied");
+                    cy.location("pathname").should("not.include", "/system/access-denied");
                 } else {
-                    cy.url().should("include", "/v2/access-denied");
+                    cy.url().should("include", "/system/access-denied");
                 }
             });
         });

@@ -71,7 +71,7 @@ $app->group('', function (RouteCollectorProxy $group): void {
         if (!$bIsMinistryCoordinator && $aTeams === []) {
             return SlimUtils::renderRedirect(
                 $response,
-                SystemURLs::getRootPath() . '/v2/access-denied?role=VolunteerCoordinator'
+                SystemURLs::getRootPath() . '/system/access-denied?role=VolunteerCoordinator'
             );
         }
 

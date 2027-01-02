@@ -20,7 +20,7 @@ A permission test proves one thing: **a persona can or cannot reach a surface**.
 2. **Every surface has an allowed persona.** A fail-closed evaluator that denies everyone passes every denial test. Each surface names at least one persona that must succeed.
 3. **Deny with the nearest neighbor.** A surface is probed with a persona that holds the adjacent grants but not this one (finance without fundraisers, groups without finance), plus the zero-permission persona. A route gated by the wrong flag fails only the first.
 4. **Personas, not flags.** Specs ask for `office-staff`, never for `makePrivateNoFinanceAPICall`. Renaming a seed user or retiring a flag is a one-place change (`cypress/support/personas-data.js`).
-5. **Assert the outcome.** A denial is a 403 JSON body with `success: false`, or a redirect to `/v2/access-denied`. Only the access-denied page's own spec asserts the `role=` text, which becomes a capability under RBAC.
+5. **Assert the outcome.** A denial is a 403 JSON body with `success: false`, or a redirect to `/system/access-denied`. Only the access-denied page's own spec asserts the `role=` text, which becomes a capability under RBAC.
 6. **One audience per spec** (`cypress-testing.md`). Admin-only surfaces are probed from the admin folders.
 7. **Principals are not all staff.** The matrix names the principal type: staff, portal, device (kiosk) or service (API token). A portal member has no `user_usr` row after the member sign-in cutover, so a portal persona signs in by session, not by API key.
 

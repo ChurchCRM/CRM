@@ -49,7 +49,7 @@ $app->group('/reports/voting-members', function (RouteCollectorProxy $group): vo
     }
     if (!AuthenticationManager::getCurrentUser()->isFinanceEnabled()) {
         return (new \Laminas\Diactoros\Response())->withStatus(302)
-            ->withHeader('Location', SystemURLs::getRootPath() . '/v2/access-denied?role=Finance');
+            ->withHeader('Location', SystemURLs::getRootPath() . '/system/access-denied?role=Finance');
     }
 
     return $handler->handle($request);

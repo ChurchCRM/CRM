@@ -216,11 +216,11 @@ describe("Zero Givers report", () => {
         cy.setupPersonaSession("office-staff");
         zeroGivers("pdf").then((response) => {
             expect(response.status).to.eq(302);
-            expect(response.headers.location).to.include("v2/access-denied?role=Finance");
+            expect(response.headers.location).to.include("system/access-denied?role=Finance");
         });
         cy.request({ url: "/finance/reports/zero-givers", failOnStatusCode: false, followRedirect: false }).then((response) => {
             expect(response.status).to.eq(302);
-            expect(response.headers.location).to.include("v2/access-denied?role=Finance");
+            expect(response.headers.location).to.include("system/access-denied?role=Finance");
         });
     });
 });

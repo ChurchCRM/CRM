@@ -34,7 +34,7 @@ describe("Group directory report", () => {
         cy.setupPersonaSession("finance-only");
         cy.downloadExport(groupDirectory({ GroupID: SEEDED_GROUP_ID, EmailEnable: "1" })).then((response) => {
             expect(response.status).to.eq(302);
-            expect(response.headers.location).to.include("v2/access-denied");
+            expect(response.headers.location).to.include("system/access-denied");
         });
     });
 });

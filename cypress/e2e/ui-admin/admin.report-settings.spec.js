@@ -148,7 +148,7 @@ describe("Admin - Report Settings page", () => {
     it("sends a user without the admin role to access denied", () => {
         cy.setupPersonaSession("finance-only");
         cy.visit("/admin/system/report-settings", { failOnStatusCode: false });
-        cy.url().should("include", "/v2/access-denied");
+        cy.url().should("include", "/system/access-denied");
     });
 });
 

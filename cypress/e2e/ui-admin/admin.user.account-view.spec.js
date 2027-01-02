@@ -52,6 +52,6 @@ describe("Admin view of another user's account (/admin/system/users/{personId})"
             .its("status")
             .should("eq", 403);
         cy.visit(`/admin/system/users/${ADMIN}`, { failOnStatusCode: false });
-        cy.location("pathname").should("include", "/v2/access-denied");
+        cy.location("pathname").should("include", "/system/access-denied");
     });
 });

@@ -26,7 +26,7 @@ parameters:
                 - src/*/views/*
                 - src/*/templates/*
                 - src/Include/*
-                - src/errors/*
+                - src/system/*
 
         # created in the index.php that loads the routes
         -

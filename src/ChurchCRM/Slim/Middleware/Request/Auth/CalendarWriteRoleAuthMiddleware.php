@@ -89,7 +89,7 @@ class CalendarWriteRoleAuthMiddleware implements MiddlewareInterface
         if ($this->isBrowserRequest($request)) {
             return (new Response())
                 ->withStatus(302)
-                ->withHeader('Location', SystemURLs::getRootPath() . '/v2/access-denied?role=' . urlencode($role));
+                ->withHeader('Location', SystemURLs::getRootPath() . '/system/access-denied?role=' . urlencode($role));
         }
 
         $response = new Response();

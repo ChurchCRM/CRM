@@ -1,6 +1,6 @@
 /* JS for People List moved from template
    This file contains the initialization and filter wiring previously inline
-   in src/v2/templates/people/person-list.php
+   in src/people/views/person-list.php
 */
 import $ from "jquery";
 import "tom-select/dist/css/tom-select.bootstrap5.css";

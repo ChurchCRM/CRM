@@ -17,7 +17,7 @@ describe("Recording and finding expenses", () => {
         cy.get('a[href$="/finance/expenses"]').should("not.exist");
         for (const path of ["", "/new", "/categories", "/1", "/1/edit", "/export"]) {
             cy.visit(`${base}${path}`, { failOnStatusCode: false });
-            cy.location("pathname").should("include", "/v2/access-denied");
+            cy.location("pathname").should("include", "/system/access-denied");
         }
     });
 

@@ -369,9 +369,9 @@ class TelemetryService
      * (a surname, a phone number, a record name) becomes {other}, so a church's data cannot reach telemetry.
      */
     private const array NOT_FOUND_KNOWN_SEGMENTS = [
-        'account', 'admin', 'api', 'cli', 'errors', 'event', 'external', 'finance', 'fundraiser', 'groups',
-        'kiosk', 'locale', 'locations', 'logs', 'ministries', 'people', 'plugins', 'portal', 'session', 'setup',
-        'skin', 'templates', 'v2',
+        'account', 'admin', 'api', 'cli', 'event', 'external', 'finance', 'fundraiser', 'groups',
+        'kiosk', 'locale', 'locations', 'logs', 'ministries', 'people', 'plugins', 'portal', 'search', 'session', 'setup',
+        'skin', 'system', 'templates', 'v2',
     ];
 
     /** Fixed codes only: a free-text reason could carry details of a church's installation. */

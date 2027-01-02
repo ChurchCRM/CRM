@@ -16,9 +16,9 @@
  */
 describe("Outage fallback refresh", () => {
     const nonRefreshingErrorPages = [
-        { url: "/errors/not-found.php?path=old-page.php", status: 404 },
-        { url: "/errors/config-error.php", status: 503 },
-        { url: "/errors/php-error.php", status: 503 },
+        { url: "/system/not-found.php?path=old-page.php", status: 404 },
+        { url: "/system/config-error.php", status: 503 },
+        { url: "/system/php-error.php", status: 503 },
     ];
 
     nonRefreshingErrorPages.forEach(({ url, status }) => {
@@ -31,7 +31,7 @@ describe("Outage fallback refresh", () => {
     });
 
     it("renders no meta refresh tag in the browser for a non-refreshing error page", () => {
-        cy.visit("/errors/not-found.php?path=old-page.php", { failOnStatusCode: false });
+        cy.visit("/system/not-found.php?path=old-page.php", { failOnStatusCode: false });
         cy.get('meta[http-equiv="refresh"]').should("not.exist");
     });
 });

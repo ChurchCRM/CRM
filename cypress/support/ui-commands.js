@@ -44,7 +44,7 @@ Cypress.Commands.add('dismissSystemNotifications', () => {
             aliases.push(...Array($persistent.length).fill('@dismissNotification'));
         }
         if ($session.length > 0) {
-            cy.intercept('POST', '**/v2/releases/dismiss-update-notice').as('dismissUpdateNotice');
+            cy.intercept('POST', '**/system/releases/dismiss-update-notice').as('dismissUpdateNotice');
             aliases.push(...Array($session.length).fill('@dismissUpdateNotice'));
         }
         // The buttons sit in the closed notification-center dropdown.

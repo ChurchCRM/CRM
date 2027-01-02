@@ -334,7 +334,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
 
         <!-- RFC feedback: icon only, count from /api/community-feedback -->
         <div class="nav-item ms-1">
-          <a class="nav-link px-0 position-relative" href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/v2/community-feedback') ?>"
+          <a class="nav-link px-0 position-relative" href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/system/community-feedback') ?>"
              title="<?= gettext('Review what we are considering') ?>">
             <i class="fa-solid fa-comments"></i>
             <span class="badge bg-primary position-absolute top-0 end-0 small d-none" id="communityFeedbackCount">0</span>
@@ -369,7 +369,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
                title="<?= gettext('Discord Chat') ?>">
               <i class="fa-brands fa-discord me-2"></i><?= gettext('Discord Chat') ?>
             </a>
-            <a href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/v2/community-feedback') ?>" class="dropdown-item"
+            <a href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/system/community-feedback') ?>" class="dropdown-item"
                title="<?= gettext('Review what we are considering') ?>">
               <i class="fa-solid fa-comments me-2"></i><?= gettext('Review what we are considering') ?>
             </a>

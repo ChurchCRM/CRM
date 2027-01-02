@@ -51,13 +51,13 @@ describe("Zero-Permission User (all flags 0)", () => {
         it("Can view the person listing", () => {
             cy.visit("people/list");
             cy.url().should("include", "/people/list");
-            cy.url().should("not.include", "/v2/access-denied");
+            cy.url().should("not.include", "/system/access-denied");
         });
 
         it("Can view the family listing", () => {
             cy.visit("people/family");
             cy.url().should("include", "/people/family");
-            cy.url().should("not.include", "/v2/access-denied");
+            cy.url().should("not.include", "/system/access-denied");
         });
 
         it("Session-based person API read succeeds", () => {
@@ -84,7 +84,7 @@ describe("Zero-Permission User (all flags 0)", () => {
 
         it("FamilyEditor (add/edit family) is denied", () => {
             cy.visit("/people/family/1/edit", { failOnStatusCode: false });
-            cy.url().should("include", "/v2/access-denied");
+            cy.url().should("include", "/system/access-denied");
         });
 
         // Letters and labels follow ordinary report access, like the directory.
@@ -95,12 +95,12 @@ describe("Zero-Permission User (all flags 0)", () => {
 
         it("People Verify page is denied (EditRecords)", () => {
             cy.visit("people/verify", { failOnStatusCode: false });
-            cy.url().should("include", "/v2/access-denied");
+            cy.url().should("include", "/system/access-denied");
         });
 
         it("Verify report download is denied (EditRecords)", () => {
             cy.visit("people/report/verify", { failOnStatusCode: false });
-            cy.url().should("include", "/v2/access-denied");
+            cy.url().should("include", "/system/access-denied");
         });
 
         it("Why Came API is denied (EditRecords)", () => {
@@ -116,7 +116,7 @@ describe("Zero-Permission User (all flags 0)", () => {
         // Finance=0 — the finance module stays closed.
         it("Finance dashboard is denied", () => {
             cy.visit("finance/", { failOnStatusCode: false });
-            cy.url().should("include", "/v2/access-denied");
+            cy.url().should("include", "/system/access-denied");
         });
 
         // Notes=0 — note routes are wrapped in NotesRoleAuthMiddleware.
@@ -133,23 +133,23 @@ describe("Zero-Permission User (all flags 0)", () => {
         // ManageGroups=0 — the whole /groups app is behind ManageGroupRoleAuthMiddleware.
         it("Groups dashboard is denied", () => {
             cy.visit("groups/dashboard", { failOnStatusCode: false });
-            cy.url().should("include", "/v2/access-denied");
+            cy.url().should("include", "/system/access-denied");
         });
 
         it("Sunday School dashboard is denied", () => {
             cy.visit("groups/sundayschool/dashboard", { failOnStatusCode: false });
-            cy.url().should("include", "/v2/access-denied");
+            cy.url().should("include", "/system/access-denied");
         });
 
         // EmailMailto=0 — /people/email and /people/text are behind EmailRoleAuthMiddleware.
         it("Email dashboard is denied", () => {
             cy.visit("people/email", { failOnStatusCode: false });
-            cy.url().should("include", "/v2/access-denied");
+            cy.url().should("include", "/system/access-denied");
         });
 
         it("Text dashboard is denied", () => {
             cy.visit("people/text", { failOnStatusCode: false });
-            cy.url().should("include", "/v2/access-denied");
+            cy.url().should("include", "/system/access-denied");
         });
     });
 

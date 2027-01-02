@@ -37,6 +37,6 @@ describe('Plugin menu visibility', () => {
     it('refuses the plugin route to a non-admin even though the menu entry is hidden', () => {
         cy.setupStandardSession();
         cy.visit(`/${MANAGE_LINKS_HREF}`);
-        cy.url().should('include', '/v2/access-denied');
+        cy.url().should('include', '/system/access-denied');
     });
 });

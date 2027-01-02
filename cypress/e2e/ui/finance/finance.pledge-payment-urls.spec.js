@@ -111,7 +111,7 @@ describe("Pledges and payments have their own URLs", () => {
                 open(url).then((response) => {
                     expect(response.status, url).to.eq(302);
                     const location = new URL(response.headers.location, Cypress.config("baseUrl"));
-                    expect(location.pathname, url).to.eq(`${basePath()}/v2/access-denied`);
+                    expect(location.pathname, url).to.eq(`${basePath()}/system/access-denied`);
                     expect(location.search, url).to.eq("?role=Finance");
                 });
             });

@@ -82,7 +82,7 @@ describe('Administrator diagnoses and manages another login', () => {
             failOnStatusCode: false,
         }).its('status').should('eq', 403);
         cy.visit('/admin/system/users/3', { failOnStatusCode: false });
-        cy.location('pathname').should('include', '/v2/access-denied');
+        cy.location('pathname').should('include', '/system/access-denied');
     });
 
     describe('legacy list-export access', () => {

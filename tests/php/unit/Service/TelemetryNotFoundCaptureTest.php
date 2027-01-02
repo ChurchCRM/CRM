@@ -81,7 +81,7 @@ Assert::true($same[0]['properties']['from_same_install']);
 
 // The daily cap: 50 events per install and day, however many distinct paths are requested.
 // Paths are only distinct when their folders are known ones, so pair them up: 100 distinct cleaned paths.
-$folders = ['account', 'admin', 'api', 'cli', 'errors', 'event', 'external', 'finance', 'fundraiser', 'groups'];
+$folders = ['account', 'admin', 'api', 'cli', 'event', 'external', 'finance', 'fundraiser', 'groups', 'system'];
 foreach ($folders as $first) {
     foreach ($folders as $second) {
         $notFound('/' . $first . '/' . $second);

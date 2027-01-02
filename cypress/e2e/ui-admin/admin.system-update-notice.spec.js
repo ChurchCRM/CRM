@@ -32,7 +32,7 @@ const updateNotice = '[data-notification-id="system-update-available"]';
 // link are rendered.
 const expectReleasesPageToMatchPreview = (preview) => {
     const expectedVersions = [...(preview.upgradePath ?? [])].map((release) => release.version).reverse();
-    cy.visit("/v2/releases");
+    cy.visit("/system/releases");
     cy.get("#releases-page").should("be.visible");
     cy.contains(`Installed version: ${preview.installedVersion}`);
     if (expectedVersions.length === 0) {
@@ -75,14 +75,14 @@ describe("System update notice for all staff", () => {
         // The route is CSRF-protected: a tokenless POST is rejected.
         cy.request({
             method: "POST",
-            url: "/v2/releases/dismiss-update-notice",
+            url: "/system/releases/dismiss-update-notice",
             body: {},
             failOnStatusCode: false,
         }).its("status").should("eq", 403);
         cy.request("/admin/system/users").then(({ body }) => {
             cy.request({
                 method: "POST",
-                url: "/v2/releases/dismiss-update-notice",
+                url: "/system/releases/dismiss-update-notice",
                 headers: { "X-CSRF-Token": csrfFrom(body) },
                 body: {},
             }).its("status").should("eq", 204);

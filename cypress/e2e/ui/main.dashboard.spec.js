@@ -28,7 +28,7 @@ describe("Main Dashboard", () => {
  *      This is defense-in-depth at the JS layer so a stale finance UI
  *      can never leak a finance API call.
  *
- *   2. src/v2/templates/root/dashboard.php — only render the deposit
+ *   2. src/people/views/dashboard.php — only render the deposit
  *      tracking row at all when $depositEnabled = isFinanceEnabled() is
  *      true. This removes the noisy "No Deposit Tracking / You do not
  *      have finance permissions" empty state from every non-finance

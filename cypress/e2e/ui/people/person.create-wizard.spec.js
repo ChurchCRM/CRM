@@ -184,7 +184,7 @@ describe("Add Person wizard", () => {
         it("sends the user to the access-denied page", () => {
             cy.setupPersonaSession("zero-permission-staff");
             cy.visit("/people/person/wizard", { failOnStatusCode: false });
-            cy.location("pathname").should("match", /\/v2\/access-denied$/);
+            cy.location("pathname").should("match", /\/system\/access-denied$/);
         });
     });
 });

@@ -24,7 +24,7 @@ describe("Sunday School photo book", () => {
         cy.setupPersonaSession("finance-only");
         cy.downloadExport({ url: photoBook(ANGELS_CLASS_GROUP_ID), followRedirect: false, failOnStatusCode: false }).then((response) => {
             expect(response.status).to.eq(302);
-            expect(response.headers.location).to.include("v2/access-denied");
+            expect(response.headers.location).to.include("system/access-denied");
         });
     });
 

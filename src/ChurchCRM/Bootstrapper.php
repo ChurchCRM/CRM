@@ -353,7 +353,7 @@ class Bootstrapper
             ]);
         }
         
-        require_once __DIR__ . '/../errors/template.php';
+        require_once __DIR__ . '/../system/template.php';
         standaloneActivateLocale();
         self::systemFailure(gettext('ChurchCRM could not start. The ChurchCRM log has the details.'), gettext('ChurchCRM could not start'));
     }
@@ -521,7 +521,7 @@ class Bootstrapper
         }
         LoggerUtils::getAppLogger()->error('Database connection failed', ['host' => self::$databaseServerName, 'port' => $portDisplay, 'user' => self::$databaseUser, 'error' => $error]);
         $reason = TelemetryService::databaseFailureReason($errorCode);
-        require_once __DIR__ . '/../errors/template.php';
+        require_once __DIR__ . '/../system/template.php';
         standaloneActivateLocale();
         // A configured install passed the setup connection test, so an unreachable server is most often a host outage.
         $unreachable = $reason === 'database_host_unreachable';
@@ -586,7 +586,7 @@ class Bootstrapper
             self::connectionFailure($cause->getMessage(), TelemetryService::databaseErrorCode($e));
         } catch (\PDOException $e) {
             self::$bootStrapLogger->error('Database check failed', ['exception' => $e]);
-            require_once __DIR__ . '/../errors/template.php';
+            require_once __DIR__ . '/../system/template.php';
             standaloneActivateLocale();
             self::systemFailure(InputUtils::escapeHTML(gettext('ChurchCRM could not read the database. Check the database name and user permissions with your web host.')), gettext('Database Access Failed'), 'database_access_failed');
             return true; // This line won't be reached due to systemFailure() calling exit()
@@ -726,7 +726,7 @@ class Bootstrapper
         http_response_code(503);
         header('Retry-After: ' . self::REBUILD_RETRY_SECONDS);
         header('Cache-Control: no-store');
-        require_once __DIR__ . '/../errors/template.php';
+        require_once __DIR__ . '/../system/template.php';
         if (!isset($GLOBALS['localeInfo'])) {
             standaloneActivateLocale();
         }
@@ -796,7 +796,7 @@ class Bootstrapper
      */
     private static function adminPasswordRequired(): never
     {
-        require_once __DIR__ . '/../errors/template.php';
+        require_once __DIR__ . '/../system/template.php';
         standaloneActivateLocale();
         $message = sprintf(
             gettext('ChurchCRM will not create the Admin account with the default password. Set %1$s to the first administrator password and restart ChurchCRM, or remove %2$s and run the setup wizard.'),
@@ -991,7 +991,7 @@ class Bootstrapper
         }
 
         try {
-            require_once __DIR__ . '/../errors/template.php';
+            require_once __DIR__ . '/../system/template.php';
             if ($reportReason !== null) {
                 standaloneReportInstallFailure($reportReason, $reportErrorCode);
             }

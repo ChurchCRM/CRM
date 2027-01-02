@@ -15,7 +15,7 @@ SystemURLs::init('', [], $documentRoot);
 
 $render = function (array $preview): string {
     ob_start();
-    require APP_ROOT . '/v2/templates/root/releases.php';
+    require APP_ROOT . '/system/views/releases.php';
 
     return (string) ob_get_clean();
 };

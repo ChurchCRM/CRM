@@ -41,6 +41,6 @@ if ($failedRequirements !== []) {
         ));
         exit;
     }
-    require __DIR__ . '/../errors/system-requirements.php';
+    require __DIR__ . '/../system/system-requirements.php';
     exit;
 }

@@ -42,7 +42,7 @@ test('warns on behavior without a spec and accepts a covering spec', () => {
 
 test('requires a Cypress spec for route, page, template and webpack changes', () => {
     const phpTest = 'tests/php/unit/Service/ExampleTest.php';
-    for (const file of ['src/people/routes/people.php', 'src/people/views/list.php', 'src/FamilyEditor.php', 'src/v2/templates/a.twig', 'webpack/event-checkin.js']) {
+    for (const file of ['src/people/routes/people.php', 'src/people/views/list.php', 'src/FamilyEditor.php', 'src/system/views/a.php', 'webpack/event-checkin.js']) {
         assert.equal(gates([file, phpTest]).warn.some((m) => m.startsWith('Behavior changed') && m.includes('Cypress spec')), true, file);
         assert.equal(gates([file, 'tests/tooling/a.test.js']).warn.some((m) => m.startsWith('Behavior changed')), true, file);
         assert.equal(gates([file, 'cypress/e2e/ui/x.spec.js']).warn.some((m) => m.startsWith('Behavior changed')), false, file);
@@ -81,7 +81,7 @@ test('recognizes discovered PHP suites as behavior coverage', () => {
 });
 
 test('reminds about the UI pass for skin, webpack and template files', () => {
-    ['src/skin/scss/_x.scss', 'webpack/a.js', 'src/v2/templates/a.twig'].forEach((file) =>
+    ['src/skin/scss/_x.scss', 'webpack/a.js', 'src/system/views/a.php'].forEach((file) =>
         assert.equal(gates([file]).warn.some((m) => m.startsWith('UI files')), true, file),
     );
 });

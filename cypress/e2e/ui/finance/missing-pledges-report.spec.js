@@ -143,7 +143,7 @@ describe("Missing Pledges report", () => {
         cy.setupPersonaSession("office-staff");
         missingPledges({ pledgedFY: 23, missingFY: 22 }).then((response) => {
             expect(response.status).to.eq(302);
-            expect(response.headers.location).to.include("v2/access-denied?role=Finance");
+            expect(response.headers.location).to.include("system/access-denied?role=Finance");
         });
     });
 });

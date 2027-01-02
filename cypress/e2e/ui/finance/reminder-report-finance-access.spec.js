@@ -19,7 +19,7 @@ describe("Pledge Reminder report - Finance access", () => {
         cy.setupPersonaSession("office-staff");
         reminderRequest().then((response) => {
             expect(response.status).to.eq(302);
-            expect(response.headers.location).to.include("v2/access-denied?role=Finance");
+            expect(response.headers.location).to.include("system/access-denied?role=Finance");
         });
     });
 

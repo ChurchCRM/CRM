@@ -190,7 +190,7 @@ test("nginx protects metadata inside every ^~ application prefix", () => {
   assert.ok(rule, "server-level metadata rule missing");
   const rootPrefixes = [...nginx.matchAll(/^    location \^~ (\/[^\s{]+) \{$/gm)].map((m) => m[1]);
   assert.deepEqual(rootPrefixes, [
-    "/session", "/api", "/v2", "/admin", "/finance", "/kiosk", "/plugins",
+    "/session", "/api", "/system", "/search", "/admin", "/finance", "/kiosk", "/plugins",
     "/external", "/setup", "/people", "/groups", "/event", "/fundraiser",
     "/ministries", "/locations", "/account", "/portal", "/Images/",
   ]);

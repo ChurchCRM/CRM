@@ -198,7 +198,7 @@ describe("Sign-in pages", () => {
             cy.visit("/admin/");
             cy.location("pathname").should("match", /\/people\/dashboard$/);
             cy.visit("/admin/system/users");
-            cy.location("pathname").should("match", /\/v2\/access-denied$/);
+            cy.location("pathname").should("match", /\/system\/access-denied$/);
             cy.request({ url: "/admin/api/member-portal/sign-in", failOnStatusCode: false }).its("status").should("eq", 403);
         });
 

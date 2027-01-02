@@ -47,7 +47,7 @@ class RedirectUtils
     public static function securityRedirect(string $missingRole): never
     {
         LoggerUtils::getAppLogger()->warning('Security redirect: the user lacks a role', ['role' => $missingRole]);
-        self::redirect('v2/access-denied?role=' . urlencode($missingRole));
+        self::redirect('system/access-denied?role=' . urlencode($missingRole));
     }
 
     /**

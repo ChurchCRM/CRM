@@ -11,7 +11,7 @@ describe("Fundraiser buyer statements", () => {
         cy.setupPersonaSession("finance-no-fundraisers");
         cy.request({ url: AUCTION_STATEMENT, followRedirect: false, failOnStatusCode: false }).then((response) => {
             expect(response.status).to.eq(302);
-            expect(response.headers.location).to.include("v2/access-denied?role=ManageFundraisers");
+            expect(response.headers.location).to.include("system/access-denied?role=ManageFundraisers");
         });
     });
 

@@ -33,11 +33,11 @@ describe("Pledge Family Summary report", () => {
         cy.setupPersonaSession("office-staff");
         reportRequest().then((response) => {
             expect(response.status).to.eq(302);
-            expect(response.headers.location).to.include("v2/access-denied?role=Finance");
+            expect(response.headers.location).to.include("system/access-denied?role=Finance");
         });
         cy.request({ url: "/finance/reports/family-pledge-summary", failOnStatusCode: false, followRedirect: false }).then((response) => {
             expect(response.status).to.eq(302);
-            expect(response.headers.location).to.include("v2/access-denied?role=Finance");
+            expect(response.headers.location).to.include("system/access-denied?role=Finance");
         });
     });
 

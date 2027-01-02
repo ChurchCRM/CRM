@@ -97,7 +97,7 @@ try {
     $expectedLanguage = trim((string) shell_exec(sprintf(
         '%s -r %s',
         escapeshellarg(PHP_BINARY),
-        escapeshellarg('$_SERVER["HTTP_ACCEPT_LANGUAGE"] = "fr-FR"; require ' . var_export($root . '/vendor/autoload.php', true) . '; require ' . var_export($root . '/errors/template.php', true) . '; standaloneActivateLocale(); echo $GLOBALS["standaloneLocale"]["locale"] === "en_US" ? "en" : "fr-FR";')
+        escapeshellarg('$_SERVER["HTTP_ACCEPT_LANGUAGE"] = "fr-FR"; require ' . var_export($root . '/vendor/autoload.php', true) . '; require ' . var_export($root . '/system/template.php', true) . '; standaloneActivateLocale(); echo $GLOBALS["standaloneLocale"]["locale"] === "en_US" ? "en" : "fr-FR";')
     )));
     [, $body] = $serve(null, false, 'fr-FR');
     Assert::contains('<html lang="' . $expectedLanguage . '"', $body, 'the page speaks the language of the browser');

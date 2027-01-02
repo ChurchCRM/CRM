@@ -95,7 +95,7 @@ $app->get('/view/{personID:[0-9]+}', function (Request $request, Response $respo
 
     // GHSA-fcw7-mmfh-7vjm: Prevent IDOR - verify user has permission to view this person
     if (!$currentUser->canReadPerson($iPersonID)) {
-        return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/v2/access-denied?role=PersonView');
+        return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/system/access-denied?role=PersonView');
     }
 
     // ── Page header ─────────────────────────────────────────────────────────
@@ -453,7 +453,7 @@ $app->get('/view/{personID:[0-9]+}/emails', function (Request $request, Response
         return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/people/person/not-found?id=' . $iPersonID);
     }
     if (!$currentUser->canReadPerson($iPersonID)) {
-        return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/v2/access-denied?role=PersonView');
+        return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/system/access-denied?role=PersonView');
     }
 
     $page = max(1, (int) ($request->getQueryParams()['page'] ?? 1));

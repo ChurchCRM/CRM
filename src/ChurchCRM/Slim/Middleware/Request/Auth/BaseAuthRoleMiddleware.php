@@ -103,7 +103,7 @@ abstract class BaseAuthRoleMiddleware implements MiddlewareInterface
     protected function redirectToAccessDenied(string $role): ResponseInterface
     {
         $response = new Response();
-        $redirectUrl = SystemURLs::getRootPath() . '/v2/access-denied?role=' . urlencode($role);
+        $redirectUrl = SystemURLs::getRootPath() . '/system/access-denied?role=' . urlencode($role);
         return $response->withStatus(302)->withHeader('Location', $redirectUrl);
     }
 

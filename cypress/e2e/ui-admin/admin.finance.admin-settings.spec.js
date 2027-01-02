@@ -185,7 +185,7 @@ describe("Finance Settings hub", () => {
             cy.setupStandardSession();
             for (const path of paths) {
                 cy.visit(path);
-                cy.location("pathname").should("match", /\/v2\/access-denied$/);
+                cy.location("pathname").should("match", /\/system\/access-denied$/);
                 cy.location("search").should("include", "role=Admin");
             }
         });
@@ -202,14 +202,14 @@ describe("Finance Settings hub", () => {
                 cy.personaAPICall("core-administrator", "POST", wording, { value: body.value }, 200);
             });
             cy.visit("/finance/reports/giving-statements");
-            cy.location("pathname").should("match", /\/v2\/access-denied$/);
+            cy.location("pathname").should("match", /\/system\/access-denied$/);
         });
 
         it("denies a finance-only user", () => {
             cy.setupFinanceOnlySession();
             for (const path of paths) {
                 cy.visit(path);
-                cy.location("pathname").should("match", /\/v2\/access-denied$/);
+                cy.location("pathname").should("match", /\/system\/access-denied$/);
                 cy.location("search").should("include", "role=Admin");
             }
         });
@@ -267,7 +267,7 @@ describe("Finance Settings hub", () => {
             cy.setupPersonaSession(persona, { forceLogin: true });
             for (const path of ["/admin/system/users", "/admin/system/roles", "/admin/system/access/history", "/admin/system/backup", "/admin/import", "/admin/people"]) {
                 cy.visit(path);
-                cy.location("pathname").should("match", /\/v2\/access-denied$/);
+                cy.location("pathname").should("match", /\/system\/access-denied$/);
             }
         });
     });

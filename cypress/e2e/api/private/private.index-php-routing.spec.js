@@ -8,7 +8,7 @@
  * the /index.php -> /people/dashboard redirect, and the 404 flow for paths that
  * don't resolve to a real .php file under the doc root (bare 404 for
  * js/css-looking paths, the in-app 404 for a signed-in user; a signed-out
- * visitor gets the standalone errors/not-found.php page).
+ * visitor gets the standalone system/not-found.php page).
  */
 describe("API Private - index.php Routing", () => {
     beforeEach(() => {

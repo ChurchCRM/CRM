@@ -500,7 +500,7 @@ describe("Member Portal (MP7, #9868) — My Teams", () => {
                 cy.visit(`${TEAMS_URL}/${teamOther}`, { failOnStatusCode: false });
 
                 cy.get(".portal-error-404").should("exist");
-                cy.url().should("not.include", "/v2/access-denied");
+                cy.url().should("not.include", "/system/access-denied");
                 cy.get("#sidebar").should("not.exist");
             });
 

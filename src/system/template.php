@@ -291,11 +291,11 @@ function standaloneEscape($text)
 
 /**
  * Install root path ('' or '/churchcrm') for a page served from a first-level
- * folder such as /errors, /setup or /session.
+ * folder such as /system, /setup or /session.
  */
 function standaloneRootPath()
 {
-    $scriptName = str_replace('\\', '/', isset($_SERVER['SCRIPT_NAME']) ? $_SERVER['SCRIPT_NAME'] : '/errors/index.php');
+    $scriptName = str_replace('\\', '/', isset($_SERVER['SCRIPT_NAME']) ? $_SERVER['SCRIPT_NAME'] : '/system/index.php');
     $rootPath = rtrim(str_replace('\\', '/', dirname(dirname($scriptName))), '/.');
     if ($rootPath !== '') {
         return $rootPath;

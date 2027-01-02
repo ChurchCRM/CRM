@@ -45,7 +45,7 @@ describe('Backup and restore need their own permission', () => {
     const pageRefused = (url) =>
         cy.request({ url, followRedirect: false, failOnStatusCode: false }).then(({ status, headers }) => {
             expect(status, url).to.eq(302);
-            expect(headers.location, url).to.contain('/v2/access-denied');
+            expect(headers.location, url).to.contain('/system/access-denied');
         });
     const apiRefused = (url) =>
         cy.request({ method: 'POST', url, failOnStatusCode: false }).then(({ status, body }) => {

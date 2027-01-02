@@ -17,7 +17,7 @@ $groupIcons = [
 ];
 ?>
 
-<form method="get" action="<?= SystemURLs::getRootPath() ?>/v2/search" class="mb-4">
+<form method="get" action="<?= SystemURLs::getRootPath() ?>/search/" class="mb-4">
   <div class="input-icon search-input-wrap">
     <span class="input-icon-addon">
       <i class="fa-solid fa-search"></i>

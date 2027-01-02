@@ -146,7 +146,7 @@ describe("Who can export people", () => {
         checkLists(true);
         checkBulkExport(true);
         cy.visit("/admin/system/access/history");
-        cy.location("pathname").should("match", /\/v2\/access-denied$/);
+        cy.location("pathname").should("match", /\/system\/access-denied$/);
     });
 
     it("keeps group rosters exportable by group managers", () => {

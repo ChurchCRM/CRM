@@ -18,10 +18,10 @@ describe('Direct requests to MVC view files', () => {
   [
     '/admin/views/dashboard.php',
     '/finance/views/dashboard.php',
-    '/v2/templates/root/dashboard.php',
+    '/system/views/releases.php',
     '/admin/views/dashboard.php/extra',
     '/finance/views/dashboard.php/extra',
-    '/v2/templates/root/dashboard.php/extra',
+    '/system/views/releases.php/extra',
     '/admin/views/partials/member-portal-members.php',
     '/people/views/partials/portal-signin-card.php',
     '/people/views/sign-in-email.php',
@@ -151,7 +151,7 @@ describe('API Public PHP Error Page', () => {
     // The error page should be directly accessible and return 503 Service Unavailable (hard error)
     cy.request({
       method: 'GET',
-      url: '/errors/php-error.php',
+      url: '/system/php-error.php',
       failOnStatusCode: false
     }).then((response) => {
       // Page should return 503 Service Unavailable (hard blocking error)
@@ -164,7 +164,7 @@ describe('API Public PHP Error Page', () => {
     // Simulate triggering the error page by checking index.php redirect
     cy.request({
       method: 'GET',
-      url: '/errors/php-error.php',
+      url: '/system/php-error.php',
       failOnStatusCode: false
     }).then((response) => {
       // Check for dynamic version requirement text (reads from composer.json)
@@ -178,7 +178,7 @@ describe('API Public PHP Error Page', () => {
   it('should state the PHP version required by composer.json', () => {
     cy.readFile('src/composer.json').then((composer) => {
       const required = composer.config.platform.php;
-      cy.request({ method: 'GET', url: '/errors/php-error.php', failOnStatusCode: false }).then((response) => {
+      cy.request({ method: 'GET', url: '/system/php-error.php', failOnStatusCode: false }).then((response) => {
         expect(response.body).to.include(`PHP ${required} or later`);
       });
     });

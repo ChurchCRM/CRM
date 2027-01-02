@@ -362,7 +362,7 @@ describe("Delegated Ministry Settings", () => {
                 cy.visit("/dashboard");
                 cy.get(MENU_LINK).should("not.exist");
                 cy.visit(PAGE_URL, { failOnStatusCode: false });
-                cy.location("pathname").should("include", "/v2/access-denied");
+                cy.location("pathname").should("include", "/system/access-denied");
                 for (const [url, value] of SETTING_VALUES) {
                     cy.personaAPICall("office-staff", "GET", url, null, 403);
                     cy.personaAPICall("office-staff", "POST", url, { value }, 403);
@@ -389,9 +389,9 @@ describe("Delegated Ministry Settings", () => {
                 cy.get(leadInput).should("have.value", newLead);
 
                 cy.visit("/admin/system/users", { failOnStatusCode: false });
-                cy.location("pathname").should("include", "/v2/access-denied");
+                cy.location("pathname").should("include", "/system/access-denied");
                 cy.visit("/admin/finance", { failOnStatusCode: false });
-                cy.location("pathname").should("include", "/v2/access-denied");
+                cy.location("pathname").should("include", "/system/access-denied");
                 cy.personaAPICall(SETTINGS_ONLY_PERSONA, "POST", "/admin/api/system/config/sChurchName", { value: "Forbidden" }, 403);
                 cy.personaAPICall(SETTINGS_ONLY_PERSONA, "POST", "/admin/api/system/config/iFYMonth", { value: "1" }, 403);
                 for (const [url, value] of SETTING_VALUES) {

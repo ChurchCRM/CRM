@@ -2,15 +2,12 @@
 
 require_once __DIR__ . '/../Include/LoadConfigs.php';
 
-use ChurchCRM\Slim\RouteCache;
 use ChurchCRM\Slim\MvcAppFactory;
+use ChurchCRM\Slim\RouteCache;
 
-$app = MvcAppFactory::create('/v2');
+$app = MvcAppFactory::create('/search');
 
-// Register routes
-require __DIR__ . '/routes/common/mvc-helper.php';
 require __DIR__ . '/routes/search.php';
-require __DIR__ . '/routes/root.php';
 
 RouteCache::configure($app);
 $app->run();

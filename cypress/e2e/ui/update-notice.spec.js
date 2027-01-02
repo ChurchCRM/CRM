@@ -111,7 +111,7 @@ describe("Shared update notice and header icon", () => {
         cy.contains('[data-notification-id="system-update-available"]', "Version 99.0.1 is available").should("be.visible");
         cy.get('[data-notification-id="system-update-available"] a')
             .should("have.attr", "href")
-            .and("match", /\/v2\/releases$/);
+            .and("match", /\/system\/releases$/);
         cy.get('a[href$="/admin/system/upgrade"]').should("not.exist");
     });
 
@@ -121,7 +121,7 @@ describe("Shared update notice and header icon", () => {
             cy.document().then((doc) => {
                 cy.request({
                     method: "POST",
-                    url: "/v2/releases/dismiss-update-notice",
+                    url: "/system/releases/dismiss-update-notice",
                     headers: { "X-CSRF-Token": csrfFrom(doc.documentElement.outerHTML) },
                     body: {},
                 }).its("status").should("eq", 204);
