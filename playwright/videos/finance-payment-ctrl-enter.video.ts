@@ -61,7 +61,7 @@ test('finance-payment-ctrl-enter', async ({ page }, testInfo) => {
   await expect(page.locator('#paymentsTable')).toBeAttached({ timeout: 15000 });
   await humanPause(page, 1500);
 
-  await humanClick(page.locator(`a.btn[href*="depositId=${depositId}"]`));
+  await humanClick(page.locator(`a.btn[href$="${addPaymentUrl(depositId)}"]`));
   await page.waitForURL(/\/finance\/payment\/new/, { timeout: 15000 });
   await expect(page.locator('#saveShortcutHint')).toBeVisible();
 

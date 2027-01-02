@@ -88,7 +88,7 @@ export async function captureScreen(page: Page, testInfo: TestInfo, opts: Captur
   // standalone recorded workflow like the self-registration video) capture
   // once at their configured viewport — no viewport-resize loop, no PNG.
   if (VIDEO_ONLY_PROJECTS.has(testInfo.project.name)) {
-    await captureAtViewport(page, testInfo, opts, testInfo.project.name);
+    await captureAtViewport(page, opts, testInfo.project.name);
     return;
   }
 
@@ -100,8 +100,20 @@ export async function captureScreen(page: Page, testInfo: TestInfo, opts: Captur
     if (viewportScale > 1) {
       await page.waitForTimeout(800);
     }
-    await captureAtViewport(page, testInfo, opts, vp.device, vp);
+    await captureAtViewport(page, opts, vp.device, vp);
   }
+}
+
+/**
+ * Desktop still taken inside a video-only test (the setup wizard runs once on a
+ * fresh install, so its screens cannot be re-driven by a screenshots spec).
+ * The name is independent of the test title.
+ */
+export async function captureStill(page: Page, opts: CaptureOptions): Promise<void> {
+  if (LOCALE !== 'en' && opts.locales !== 'all') {
+    return;
+  }
+  await captureAtViewport(page, opts, VIEWPORTS[0].device, VIEWPORTS[0]);
 }
 
 // Leaflet only adds .leaflet-tile-loaded to tiles that loaded successfully,
@@ -135,7 +147,6 @@ async function waitForMapTiles(page: Page, name: string): Promise<void> {
 
 async function captureAtViewport(
   page: Page,
-  testInfo: TestInfo,
   opts: CaptureOptions,
   device: string,
   logicalViewport?: ViewportConfig

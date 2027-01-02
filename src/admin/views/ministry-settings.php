@@ -111,10 +111,12 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                   $iHorizonWeeks
               )) ?>
             </p>
+          <?php if ($bCanRunJobs): ?>
             <button type="button" class="btn btn-outline-primary" id="ministry-run-jobs-btn">
               <i class="fa-solid fa-play me-1"></i><?= gettext('Run background jobs now') ?>
             </button>
             <div class="form-text mt-2"><?= gettext('Tops up every schedule, sends whatever is queued and closes out finished occurrences, without waiting for the next scheduled run.') ?></div>
+          <?php endif; ?>
           </div>
           <div class="border-top pt-3 text-body-secondary" id="ministry-cron-hint">
             <i class="fa-solid fa-clock me-1"></i>

@@ -53,7 +53,7 @@ Moving to a new MariaDB major version is a separate change and is announced in t
 - `CHURCHCRM_INSTALL_SOURCE` names the install channel shown under Admin → System → Debug. The images set `docker`; a hosting provider can set its own name before the first start. The first recorded value is kept.
 - Application logs (app, sign-in, Slim and CSP) go to the container's stderr as well as to the files behind Admin → System → Logs, so `docker compose logs web` shows them. Files inside the container are lost when it is replaced; the stream is not, if your platform keeps container logs. Failed sign-in lines include the username that was typed, so redact them or restrict who can read the logs before sending them to a third party.
 - The Compose stack binds to loopback by default. For remote access, put a TLS reverse proxy in front of it.
-- `CHURCHCRM_ADMIN_PASSWORD` becomes the password of the `Admin` account each time the schema is installed (first start or a system reset), replacing the public default `changeme`. A stack that writes `Include/Config.php` from the environment installs nothing until it is set to another value; the first request shows what to set instead.
+- `CHURCHCRM_ADMIN_PASSWORD` becomes the password of the `Admin` account when the first start installs the schema, replacing the public default `changeme`. After a database reset, the Owner who ran it signs in with their own account instead. A stack that writes `Include/Config.php` from the environment installs nothing until it is set to another value; the first request shows what to set instead.
 
 ## Links
 

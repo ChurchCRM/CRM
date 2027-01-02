@@ -11,7 +11,7 @@ use Psr\Http\Server\RequestHandlerInterface;
 /**
  * The gate of the whole /admin app. Administrators pass everywhere. Finance settings also open to
  * whoever may change them, the people exports to export.people, the email log to communication.log.read and
- * the Group Member Roles Editor to groups.roles.manage,
+ * the Group Member Roles Editor to groups.roles.manage, the Group Types Editor to groups.settings.manage,
  * by exact path, so a new page is
  * administrators-only until it is listed here.
  */
@@ -31,16 +31,26 @@ class AdminAppRoleAuthMiddleware extends AdminRoleAuthMiddleware
         '/api/system/tax-signature/image',
     ];
 
-    /** Path => the one permission that opens it. */
+    /** Path => the permissions that open it; holding any one passes the gate and the route narrows it. */
     private const array PERMISSION_PATHS = [
-        '/export/csv' => 'export.people',
-        '/api/database/people/export/chmeetings' => 'export.people',
-        '/email/log' => 'communication.log.read',
-        '/system/options' => 'groups.roles.manage',
+        '/export/csv' => ['export.people'],
+        '/api/database/people/export/chmeetings' => ['export.people'],
+        '/email/log' => ['communication.log.read'],
+        '/system/options' => ['groups.roles.manage', 'groups.settings.manage'],
+        '/ministry-settings' => ['ministries.settings.manage'],
+        '/ministry-settings/' => ['ministries.settings.manage'],
     ];
 
-    /** Writes of the option lists, which the route opens to groups.roles.manage only for a group's role list. */
+    /** Writes of the option lists, which the route opens to groups.roles.manage only for a group's role list and to groups.settings.manage only for the group types. */
     private const string OPTIONS_WRITE_PATH = '#^/api/options/[0-9]+(?:/[0-9]+(?:/(?:reorder|default))?)?\z#';
+
+    private const array MINISTRY_SETTINGS = [
+        'iVolunteerReminderLeadHours',
+        'iVolunteerGapAlertLeadHours',
+        'sVolunteerGapAlertBatchTime',
+        'iVolunteerSchedulingHorizonWeeks',
+        'iVolunteerDefaultEventTypeId',
+    ];
 
     public const array FINANCE_SETTINGS = [
         'sReminder1',
@@ -64,7 +74,8 @@ class AdminAppRoleAuthMiddleware extends AdminRoleAuthMiddleware
 
     private bool $financeSettingsRequest = false;
 
-    private ?string $pathPermission = null;
+    /** @var list<string>|null */
+    private ?array $pathPermissions = null;
 
     public function process(Request $request, RequestHandlerInterface $handler): ResponseInterface
     {
@@ -72,19 +83,25 @@ class AdminAppRoleAuthMiddleware extends AdminRoleAuthMiddleware
         $path = rawurldecode($request->getUri()->getPath());
         $basePath = SlimUtils::getBasePath('/admin');
         $this->financeSettingsRequest = self::isFinanceSettingsPath($path, $basePath);
-        $this->pathPermission = self::permissionForPath($path, $basePath, $request->getMethod());
+        $this->pathPermissions = self::permissionsForPath($path, $basePath, $request->getMethod());
 
         return parent::process($request, $handler);
     }
 
-    public static function permissionForPath(string $path, string $basePath, string $method = 'GET'): ?string
+    /** @return list<string>|null */
+    public static function permissionsForPath(string $path, string $basePath, string $method = 'GET'): ?array
     {
         if (!str_starts_with($path, $basePath . '/')) {
             return null;
         }
         $path = substr($path, strlen($basePath));
         if (in_array(strtoupper($method), ['POST', 'PATCH', 'DELETE'], true) && preg_match(self::OPTIONS_WRITE_PATH, $path) === 1) {
-            return 'groups.roles.manage';
+            return ['groups.roles.manage', 'groups.settings.manage'];
+        }
+
+        if (preg_match('#^/api/system/config/([A-Za-z0-9]+)/?\z#', $path, $match) === 1
+            && in_array($match[1], self::MINISTRY_SETTINGS, true)) {
+            return ['ministries.settings.manage'];
         }
 
         return self::PERMISSION_PATHS[$path] ?? null;
@@ -106,8 +123,15 @@ class AdminAppRoleAuthMiddleware extends AdminRoleAuthMiddleware
 
     protected function hasRole(): bool
     {
-        if ($this->pathPermission !== null) {
-            return (new AuthorizationService())->can($this->user, $this->pathPermission);
+        if ($this->pathPermissions !== null) {
+            $authorization = new AuthorizationService();
+            foreach ($this->pathPermissions as $permission) {
+                if ($authorization->can($this->user, $permission)) {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         return parent::hasRole() || ($this->financeSettingsRequest && $this->user->isManageFinanceSettingsEnabled());
@@ -115,11 +139,11 @@ class AdminAppRoleAuthMiddleware extends AdminRoleAuthMiddleware
 
     protected function noRoleMessage(): string
     {
-        return $this->pathPermission === null ? parent::noRoleMessage() : gettext('Access Denied');
+        return $this->pathPermissions === null ? parent::noRoleMessage() : gettext('Access Denied');
     }
 
     protected function getRoleName(): string
     {
-        return $this->pathPermission ?? parent::getRoleName();
+        return $this->pathPermissions === null ? parent::getRoleName() : implode(' ', $this->pathPermissions);
     }
 }
