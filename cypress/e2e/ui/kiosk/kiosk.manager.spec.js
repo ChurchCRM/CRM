@@ -157,3 +157,39 @@ describe("Kiosk Manager name escaping", () => {
         cy.get(`button[data-kiosk-action='delete'][data-kiosk-id='${kioskId}']`).should("have.attr", "data-kiosk-name", quotedName);
     });
 });
+
+describe("Kiosk Manager events overview", () => {
+    const title = "Kiosk overview event two years out";
+    let eventId = null;
+
+    before(() => {
+        const day = new Date();
+        day.setFullYear(day.getFullYear() + 2);
+        const date = [
+            day.getFullYear(),
+            String(day.getMonth() + 1).padStart(2, "0"),
+            String(day.getDate()).padStart(2, "0"),
+        ].join("-");
+        // Group 1 (Angels class) makes it an event a kiosk can check in to.
+        cy.makePrivateAdminAPICall(
+            "POST",
+            "/api/events",
+            { Title: title, Type: 1, Start: `${date}T10:00:00`, End: `${date}T11:00:00`, LinkedGroupId: 1 },
+            200,
+        ).then((response) => {
+            eventId = response.body.eventId;
+        });
+    });
+
+    after(() => {
+        if (eventId) {
+            cy.cleanupEvents([eventId]);
+        }
+    });
+
+    it("lists a group event that starts more than a year from now", () => {
+        cy.setupAdminSession();
+        cy.visit("/kiosk/admin");
+        cy.get("#eventsOverviewBody", { timeout: 10000 }).should("contain", title);
+    });
+});
