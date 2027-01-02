@@ -3,8 +3,8 @@
   "items": [
     {
       "id": "texting-rfc-0009",
-      "title": "Send a text from ChurchCRM to people and groups",
-      "summary": "Today staff text members from their personal phones, so messages are scattered and there is no record of who was reached. Texting from ChurchCRM would let staff send one message to a person, a group, or the whole congregation from a single place. Vote if this should be built next, and comment with what your church texts about most.",
+      "title": "Message people and groups by text, WhatsApp and other apps",
+      "summary": "Today staff text members from their personal phones, so messages are scattered and there is no record of who was reached. Messaging from ChurchCRM would let staff send one message to a person or a group and see who got it. Each church would add a plugin for the service it uses, such as text messages, WhatsApp or Telegram. Vote if this should be built next, and comment with your country and the app your members answer.",
       "category": "Feature Proposal",
       "discussionUrl": "https://github.com/ChurchCRM/CRM/discussions/10716",
       "expiresAt": null
