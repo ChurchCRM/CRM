@@ -1,0 +1,86 @@
+{
+  "A custom field was changed or replaced after the import.": [
+    "src/ChurchCRM/Service/ImportBatchService.php:435"
+  ],
+  "An export is removed 24 hours after it finishes.": [
+    "src/account/views/exports.php:36"
+  ],
+  "Change Groups settings, such as group types": [
+    "src/ChurchCRM/Authorization/PermissionRegistry.php:98"
+  ],
+  "Changes Groups settings, such as group types.": [
+    "src/ChurchCRM/Service/UserRoleService.php:353"
+  ],
+  "Existing people whose earlier details will be put back: %d": [
+    "src/admin/views/import-batches.php:220",
+    "src/admin/views/import-batches.php:280"
+  ],
+  "Groups: Settings": [
+    "src/ChurchCRM/Service/UserRoleService.php:353"
+  ],
+  "Import batch removed. %1$d imported value stayed on an existing person: %2$s": [
+    "src/admin/routes/import.php:64"
+  ],
+  "Look for it in the family list before you try again.": [
+    "webpack/people/family-wizard.ts:577"
+  ],
+  "Mailing Labels": [
+    "src/people/routes/labels.php:93"
+  ],
+  "My Exports": [
+    "src/Include/Header.php:578",
+    "src/account/views/exports.php:10",
+    "src/account/views/exports.php:13"
+  ],
+  "Name Tags": [
+    "src/people/routes/labels.php:113"
+  ],
+  "Only someone with Finance permission can change an envelope number.": [
+    "src/ChurchCRM/Service/ImportBatchService.php:468"
+  ],
+  "Open the family list": [
+    "webpack/people/family-wizard.ts:578"
+  ],
+  "Preparing": [
+    "src/account/views/exports.php:22"
+  ],
+  "Preparing your export. You can keep working.": [
+    "src/account/views/exports.php:33",
+    "src/admin/views/export.php:104",
+    "src/api/routes/system/exports.php:158"
+  ],
+  "Removing an import batch deletes the records it created and puts back the details it changed on existing people. Details edited after the import stay as they are.": [
+    "src/admin/views/csv-import.php:420",
+    "src/admin/views/import-batches.php:217",
+    "src/admin/views/import-batches.php:297"
+  ],
+  "The earlier email address is not valid.": [
+    "src/ChurchCRM/Service/ImportBatchService.php:459"
+  ],
+  "The earlier envelope number is now assigned to someone else.": [
+    "src/ChurchCRM/Service/ImportBatchService.php:474"
+  ],
+  "The export could not be created. Try again.": [
+    "src/ChurchCRM/Service/Export/ExportJobService.php:501",
+    "webpack/common/export-notices.ts:35",
+    "webpack/common/export-notices.ts:122"
+  ],
+  "The export stopped before it finished.": [
+    "src/ChurchCRM/Service/Export/ExportJobService.php:502"
+  ],
+  "The server did not confirm whether this family was saved.": [
+    "webpack/people/family-wizard.ts:576"
+  ],
+  "The start date must not be after the end date.": [
+    "src/ChurchCRM/Service/EventListWindow.php:40"
+  ],
+  "Undo the import of %s?": [
+    "src/admin/views/import-batches.php:282"
+  ],
+  "You have no exports.": [
+    "src/account/views/exports.php:38"
+  ],
+  "Your export is ready.": [
+    "webpack/common/export-notices.ts:31"
+  ]
+}
