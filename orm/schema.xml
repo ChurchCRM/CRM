@@ -2451,6 +2451,41 @@
         </vendor>
     </table>
 
+    <table name="canadian_gift_review_cgr" idMethod="native" phpName="CanadianGiftReview">
+        <column name="cgr_ID" phpName="Id" type="INTEGER" sqlType="int unsigned" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="cgr_FamID" phpName="FamilyId" type="INTEGER" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="cgr_Year" phpName="Year" type="SMALLINT" required="true"/>
+        <column name="cgr_ReceivedOn" phpName="ReceivedOn" type="DATE" required="true"/>
+        <column name="cgr_GrossCents" phpName="GrossCents" type="BIGINT" required="true"/>
+        <column name="cgr_AdvantageCents" phpName="AdvantageCents" type="BIGINT" description="NULL means the advantage is unknown; zero means explicitly confirmed as none"/>
+        <column name="cgr_Description" phpName="Description" type="VARCHAR" size="500" required="true"/>
+        <column name="cgr_Evidence" phpName="Evidence" type="VARCHAR" size="500" required="true"/>
+        <column name="cgr_VerifiedBy" phpName="VerifiedBy" type="INTEGER" required="true"/>
+        <column name="cgr_VerifiedAt" phpName="VerifiedAt" type="TIMESTAMP" sqlType="datetime" required="true"/>
+        <foreign-key foreignTable="family_fam" phpName="Family" onDelete="cascade">
+            <reference local="cgr_FamID" foreign="fam_ID"/>
+        </foreign-key>
+        <index name="cgr_FamYear_idx">
+            <index-column name="cgr_FamID"/>
+            <index-column name="cgr_Year"/>
+        </index>
+    </table>
+
+    <table name="canadian_gift_source_cgs" idMethod="none" phpName="CanadianGiftSource">
+        <column name="cgs_PlgID" phpName="PaymentId" type="INTEGER" sqlType="mediumint(9)" primaryKey="true" required="true"/>
+        <column name="cgs_GiftID" phpName="GiftId" type="INTEGER" sqlType="int unsigned" required="true"/>
+        <column name="cgs_Fingerprint" phpName="Fingerprint" type="CHAR" size="64" required="true"/>
+        <foreign-key foreignTable="canadian_gift_review_cgr" phpName="Gift" refPhpName="Source" onDelete="cascade">
+            <reference local="cgs_GiftID" foreign="cgr_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="pledge_plg" phpName="Payment" onDelete="cascade">
+            <reference local="cgs_PlgID" foreign="plg_plgID"/>
+        </foreign-key>
+        <index name="cgs_GiftID_idx">
+            <index-column name="cgs_GiftID"/>
+        </index>
+    </table>
+
     <table name="canadian_receipt_cdr" idMethod="native" phpName="CanadianDonationReceipt" description="Canadian official donation receipt register: one row per serial ever reserved, issued, imported or cancelled. The snapshot, amounts, serial and retained-PDF hash never change once written; only issue and cancel transitions update a row, and nothing deletes one.">
         <column name="cdr_ID" phpName="Id" type="INTEGER" sqlType="int(11) unsigned" primaryKey="true" autoIncrement="true" required="true"/>
         <column name="cdr_Serial" phpName="Serial" type="VARCHAR" size="40" required="true" description="Globally unique receipt number, kept for ever, cancelled serials included"/>

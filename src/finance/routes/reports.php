@@ -7,6 +7,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\Service\CanadianDonationReceiptService;
+use ChurchCRM\Service\CanadianGiftReviewService;
 use ChurchCRM\Service\FinanceReportOptions;
 use ChurchCRM\Service\FinanceSessionService;
 use ChurchCRM\Service\MpdfRenderer;
@@ -158,6 +159,101 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         }
 
         return $renderStatements($response, $query);
+    });
+
+    $group->map(['GET', 'POST'], '/giving-statements/gifts/{familyId:[0-9]+}/{year:[0-9]+}', function (Request $request, Response $response, array $args): Response {
+        $id = (int) $args['familyId'];
+        $year = (int) $args['year'];
+        try {
+            GivingStatementService::canadianOptions(['calendarYear' => (string) $year, 'family' => [(string) $id]]);
+        } catch (InvalidArgumentException $error) {
+            return SlimUtils::renderErrorJSON($response, $error->getMessage(), [], 400);
+        }
+        $family = FamilyQuery::create()->findPk($id);
+        if ($family === null) {
+            return SlimUtils::renderErrorJSON($response, gettext('A selected family no longer exists.'), [], 404);
+        }
+        $payments = CanadianGiftReviewService::payments($id, $year);
+        $review = CanadianGiftReviewService::reviewed($id, $year, $payments);
+        $input = (array) $request->getParsedBody();
+        $action = $input['giftAction'] ?? '';
+        $assignments = is_array($input['groups'] ?? null) ? $input['groups'] : [];
+        $details = is_array($input['details'] ?? null) ? $input['details'] : [];
+        $groups = [];
+        $grossByGroup = [];
+        $error = '';
+        $url = SystemURLs::getRootPath() . "/finance/reports/giving-statements/gifts/$id/$year";
+        if ($request->getMethod() === 'POST') {
+            if (!CSRFUtils::verifyRequest($input)) {
+                return SlimUtils::renderErrorJSON($response, gettext('Invalid or missing CSRF token'), [], 403);
+            }
+            try {
+                if (array_key_exists('giftReviewPayload', $input)) {
+                    $payload = is_string($input['giftReviewPayload']) ? json_decode($input['giftReviewPayload'], true, 8) : null;
+                    if (!is_array($payload['groups'] ?? null) || !is_array($payload['details'] ?? null)) {
+                        throw new InvalidArgumentException(gettext('Invalid request data'));
+                    }
+                    $assignments = $payload['groups'];
+                    $details = $payload['details'];
+                }
+                if (!in_array($action, ['organize', 'save', 'separate-zero'], true)) {
+                    throw new InvalidArgumentException(gettext('Invalid request data'));
+                }
+                if (($input['giftToken'] ?? null) !== $review['token']) {
+                    $assignments = $details = [];
+                    throw new InvalidArgumentException(gettext('The payments changed. Review the current payments before saving.'));
+                }
+                if (in_array($action, ['save', 'separate-zero'], true)) {
+                    CanadianGiftReviewService::save($id, $year, $review['token'], $assignments, $details, $action === 'separate-zero');
+
+                    return $response->withHeader('Location', $url . '?saved=1')->withStatus(303);
+                }
+            } catch (InvalidArgumentException | UnexpectedValueException $failure) {
+                $error = $failure->getMessage();
+            }
+            if (in_array($action, ['organize', 'save'], true) && $assignments !== []) {
+                try {
+                    $groups = CanadianGiftReviewService::groups($payments, $assignments);
+                    foreach ($groups as $anchor => $rows) {
+                        $grossByGroup[$anchor] = CanadianGiftReviewService::groupGross($rows, $rows[$anchor]->getDate('Y-m-d'));
+                    }
+                } catch (InvalidArgumentException $failure) {
+                    $error = $failure->getMessage();
+                    $groups = [];
+                }
+            }
+        }
+        $saved = [];
+        foreach ($review['gifts'] as $gift) {
+            $saved[implode(',', array_keys($gift['source_cents']))] = $gift;
+        }
+        if ($assignments === []) {
+            foreach ($review['gifts'] as $gift) {
+                $ids = array_keys($gift['source_cents']);
+                foreach ($ids as $paymentId) {
+                    $assignments[$paymentId] = $ids[0];
+                }
+            }
+        }
+
+        return (new PhpRenderer(__DIR__ . '/../views/'))->render($response->withStatus($error === '' ? 200 : 400), 'receipts/review-gifts.php', [
+            'sPageTitle' => gettext('Review Gifts and Advantages'),
+            'sPageSubtitle' => $family->getName() . ' — ' . $year,
+            'aBreadcrumbs' => PageHeader::breadcrumbs([
+                [gettext('Giving Statements'), '/finance/reports/giving-statements?template=canadian'],
+                [gettext('Review Gifts and Advantages')],
+            ]),
+            'url' => $url,
+            'rows' => array_column(GivingStatementService::canadianGiftRows($payments), null, 'id'),
+            'assignments' => $assignments,
+            'details' => $details,
+            'groups' => $groups,
+            'grossByGroup' => $grossByGroup,
+            'savedGifts' => $saved,
+            'giftReview' => $review,
+            'saved' => ($request->getQueryParams()['saved'] ?? '') === '1',
+            'error' => $error,
+        ]);
     });
 
     // The preview popup: the same summary as ?preview=1. The filters arrive in a POST body so a long family selection does not hit a URL length limit.

@@ -51,7 +51,7 @@ use ZipArchive;
  */
 class CanadianDonationReceiptService
 {
-    public const TEMPLATE_VERSION = 'ca-receipt-2';
+    public const TEMPLATE_VERSION = 'ca-receipt-3';
 
     private const string KEY_PATTERN = '/^[A-Za-z0-9-]{16,64}$/D';
     private const int EVENT_DETAIL_LIMIT = 500;
@@ -1132,7 +1132,12 @@ class CanadianDonationReceiptService
 
     public static function formatCents(int $cents): string
     {
-        return CurrencyFormatter::format($cents / 100);
+        return self::money($cents, ['currency' => [
+            'symbol' => CurrencyFormatter::symbol(),
+            'position' => CurrencyFormatter::position(),
+            'thousands' => (string) SystemConfig::getValue('sThousandsSeparator'),
+            'decimal' => (string) SystemConfig::getValue('sDecimalSeparator'),
+        ]]);
     }
 
     /**
@@ -1189,7 +1194,13 @@ class CanadianDonationReceiptService
     {
         $active = $replaces === null;
         $family = $batch['families'][$familyId];
-        $cents = self::scheduleCents($snapshot);
+        $current = CanadianGiftReviewService::payments($familyId, $batch['year'], $con);
+        $review = CanadianGiftReviewService::reviewed($familyId, $batch['year'], $current, $con);
+        if (CanadianGiftReviewService::sourceToken($current) !== CanadianGiftReviewService::sourceToken($family['payments'])
+            || $review['problems'] !== [] || $review['gifts'] !== $snapshot['actual_gifts']) {
+            throw new InvalidArgumentException(gettext('The payments or gift review changed. Check the current gifts before issuing a receipt.'));
+        }
+        $totals = $snapshot['totals'];
         $base = $batch['year'] . '-' . ($family['envelope'] > 0 ? $family['envelope'] : 'F' . $familyId);
         $receipt = (new CanadianDonationReceipt())
             ->setSerial(self::nextSerial($base, $con))
@@ -1204,9 +1215,9 @@ class CanadianDonationReceiptService
             ->setActiveAnnualKey($active ? self::annualKey($familyId, $batch['year']) : null)
             ->setDonorName($family['name'])
             ->setSnapshot(json_encode($snapshot, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE))
-            ->setGrossCents($cents)
-            ->setAdvantageCents(0)
-            ->setEligibleCents($cents)
+            ->setGrossCents($totals['gross_cents'])
+            ->setAdvantageCents($totals['advantage_cents'])
+            ->setEligibleCents($totals['eligible_cents'])
             ->setIssueDate($batch['issueDate'])
             ->setSigner($batch['legal']['signer'])
             ->setSignatureSha256(hash('sha256', $batch['signature']))
@@ -1432,6 +1443,8 @@ class CanadianDonationReceiptService
             ],
             'donor' => ['name' => $family['name'], 'address' => $family['address']],
             'schedule' => array_map(static fn (Pledge $payment): array => self::scheduleRow($payment, $batch['includeMemo']), $family['payments']),
+            'actual_gifts' => $family['gifts'],
+            'totals' => CanadianGiftReviewService::totals($family['gifts']),
             'closing' => $batch['closing'],
             'questions' => $batch['questions'],
             'sincerely' => $batch['sincerely'],
@@ -1499,6 +1512,13 @@ class CanadianDonationReceiptService
                 'address' => $snapshot['donor']['address'],
                 'replaces' => $snapshot['replaces'] ?? '',
                 'total' => self::money($entry['grossCents'], $snapshot),
+                'eligible' => self::money($snapshot['totals']['eligible_cents'] ?? $entry['grossCents'], $snapshot),
+                'advantage' => self::money($snapshot['totals']['advantage_cents'] ?? 0, $snapshot),
+                'advantages' => array_values(array_map(static fn (array $gift): array => [
+                    'date' => DateTimeUtils::formatDate($gift['received_on']),
+                    'description' => $gift['description'],
+                    'amount' => self::money($gift['advantage_cents'], $snapshot),
+                ], array_filter($snapshot['actual_gifts'] ?? [], static fn (array $gift): bool => $gift['advantage_cents'] > 0))),
                 'gifts' => array_map(static fn (array $row): array => [
                     'date' => DateTimeUtils::formatDate($row['date']),
                     'fund' => $row['fund'],
@@ -1523,7 +1543,6 @@ class CanadianDonationReceiptService
             'locality' => $first['charity']['locality'],
             'gift_year' => $first['year'],
             'issue_date' => DateTimeUtils::formatDate($entries[0]['issueDate']),
-            'advantage' => self::money(0, $first),
             'closing' => $first['closing'],
             'questions' => $first['questions'],
             'sincerely' => $first['sincerely'],
@@ -1545,7 +1564,10 @@ class CanadianDonationReceiptService
         if (!is_array($currency)) {
             return self::formatCents($cents);
         }
-        $number = number_format($cents / 100, 2, (string) $currency['decimal'], (string) $currency['thousands']);
+        $whole = (string) abs(intdiv($cents, 100));
+        $groups = array_map(strrev(...), str_split(strrev($whole), 3));
+        $number = ($cents < 0 ? '-' : '') . implode($currency['thousands'], array_reverse($groups))
+            . $currency['decimal'] . sprintf('%02d', abs($cents % 100));
 
         return $currency['position'] === 'after' ? $number . "\u{00A0}" . $currency['symbol'] : $currency['symbol'] . "\u{00A0}" . $number;
     }

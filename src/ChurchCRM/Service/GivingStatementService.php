@@ -1540,9 +1540,15 @@ class GivingStatementService
     public static function canadianReview(array $options, ?int $ignoreReceiptId = null): array
     {
         $groups = self::canadianPayments($options['year'], $options['familyIds']);
+        return self::reviewCanadianFamilies($options, $groups, $ignoreReceiptId);
+    }
+
+    private static function reviewCanadianFamilies(array $options, array $groups, ?int $ignoreReceiptId): array
+    {
         $found = self::canadianFamilies($options['familyIds']);
         $holders = self::envelopeHolders($found);
         $issued = CanadianDonationReceiptService::issuedAnnualReceipts($options['familyIds'], $options['year'], $ignoreReceiptId);
+        $giftReviews = CanadianGiftReviewService::reviewedFamilies($options['year'], $groups + array_fill_keys($options['familyIds'], []));
         $families = [];
         foreach ($options['familyIds'] as $id) {
             $family = $found[$id] ?? null;
@@ -1566,19 +1572,21 @@ class GivingStatementService
                 }
             }
             $register = CanadianDonationReceiptService::conflicts($id, $options['year'], $payments, $ignoreReceiptId);
+            $giftReview = $giftReviews[$id];
             $families[] = [
                 'id' => $id,
                 'name' => $family->getName(),
                 'inactive' => !$family->isActive(),
-                'snapshot' => self::canadianSnapshot($family, $payments),
+                'snapshot' => self::canadianSnapshot($family, $payments, $giftReview['gifts']),
+                'giftReview' => $giftReview,
                 'address' => $family->getMailingAddressLines(),
                 'suggestedName' => self::canadianSuggestedName($family),
-                'gifts' => count($payments) - $inKindGifts,
+                'gifts' => $giftReview['problems'] === [] ? count($giftReview['gifts']) : count($payments) - $inKindGifts,
                 'giftRows' => self::canadianGiftRows($payments),
                 'cents' => $cents,
-                'total' => CurrencyFormatter::format($cents / 100),
+                'total' => CanadianDonationReceiptService::formatCents($cents),
                 'giftsInKind' => ['gifts' => $inKindGifts, 'estimate' => CurrencyFormatter::format($inKindCents / 100)],
-                'problems' => array_values(array_unique(array_merge(self::canadianFamilyProblems($family, $payments, null, $holders), $register))),
+                'problems' => array_values(array_unique(array_merge(self::canadianFamilyProblems($family, $payments, null, $holders), $register, $giftReview['problems']))),
                 'registerProblems' => $register,
                 'issued' => $issued[$id] ?? null,
             ];
@@ -1591,11 +1599,14 @@ class GivingStatementService
      *
      * @param Pledge[] $payments
      *
-     * @return list<array{url: string, date: string, method: string, fund: string, memo: string, amount: string}>
+     * @return list<array{id: int, groupKey: string, candidate: string, url: string, date: string, method: string, fund: string, memo: string, amount: string}>
      */
-    private static function canadianGiftRows(array $payments): array
+    public static function canadianGiftRows(array $payments): array
     {
         return array_map(static fn (Pledge $payment): array => [
+            'id' => (int) $payment->getId(),
+            'groupKey' => (string) $payment->getGroupKey(),
+            'candidate' => (string) $payment->getNondeductible(),
             'url' => FinancialService::viewUrl((string) $payment->getGroupKey(), Pledge::TYPE_PAYMENT),
             'date' => DateTimeUtils::formatDate($payment->getDate('Y-m-d')),
             'method' => PortalGivingHistoryService::methodLabel($payment->getMethod()) . ($payment->getCheckNo() ? ' #' . $payment->getCheckNo() : ''),
@@ -1645,11 +1656,12 @@ class GivingStatementService
      *
      * @param Pledge[] $payments
      */
-    private static function canadianSnapshot(Family $family, array $payments): string
+    private static function canadianSnapshot(Family $family, array $payments, array $gifts): string
     {
         return hash('sha256', json_encode([
             $family->getMailingAddressLines(),
-            array_map(static fn (Pledge $payment): array => [$payment->getId(), $payment->getAmount(), $payment->getNondeductible(), $payment->getDate('Y-m-d'), $payment->getComment(), $payment->getMethod(), $payment->getCheckNo(), $payment->getFundId()], $payments),
+            CanadianGiftReviewService::sourceToken($payments),
+            $gifts,
         ], JSON_THROW_ON_ERROR));
     }
 
@@ -1695,19 +1707,19 @@ class GivingStatementService
         if ($envelope > 0 && $holders > 1) {
             $problems[] = gettext('Shared-envelope conflict: another family currently has this envelope number.');
         }
+        $donors = array_filter(array_unique(array_map(static fn (Pledge $payment): int => (int) $payment->getPerId(), $payments)));
+        if (count($donors) > 1) {
+            $problems[] = gettext('The payments are credited to different individual donors. Mixed-donor payment sets must be handled outside this feature.');
+        }
         foreach ($payments as $payment) {
             try {
                 $cents = self::exactCents($payment->getAmount());
-                $advantage = self::exactCents($payment->getNondeductible());
             } catch (InvalidArgumentException $error) {
                 $problems[] = $error->getMessage();
                 continue;
             }
             if ($cents <= 0) {
                 $problems[] = gettext('A payment is zero or negative.');
-            }
-            if ($advantage !== 0) {
-                $problems[] = gettext('A payment has a non-deductible amount. Canadian receipts here support gifts with no advantage only.');
             }
             if ($payment->isGiftInKind()) {
                 $problems[] = gettext('Gift of property: official receipts for gifts in kind are not supported yet.');
@@ -1747,7 +1759,7 @@ class GivingStatementService
     private static function canadianPayments(int $year, array $familyIds): array
     {
         $groups = [];
-        foreach (PledgeQuery::create()->filterForTaxReport("$year-01-01", "$year-12-31", [], $familyIds)->find() as $payment) {
+        foreach (PledgeQuery::create()->filterForCanadianGiftReview($year, $familyIds)->leftJoinWithDonationFund()->orderByDate()->orderById()->find() as $payment) {
             $groups[(int) $payment->getFamId()][] = $payment;
         }
         return $groups;
@@ -1759,7 +1771,7 @@ class GivingStatementService
      * address, envelope and the year's payments. Any problem with any family
      * stops the whole run, so nothing is issued from a partly valid selection.
      *
-     * @return array{year: int, issueDate: string, legal: array<string, string>, closing: string, questions: string, sincerely: string, signature: string, includeMemo: bool, families: array<int, array{family: Family, name: string, address: string, envelope: int, payments: Pledge[]}>}
+     * @return array{year: int, issueDate: string, legal: array<string, string>, closing: string, questions: string, sincerely: string, signature: string, includeMemo: bool, families: array<int, array{family: Family, name: string, address: string, envelope: int, payments: Pledge[], gifts: list<array>}>}
      */
     public static function canadianBatch(array $input, ?int $ignoreReceiptId = null): array
     {
@@ -1797,7 +1809,7 @@ class GivingStatementService
         $found = self::canadianFamilies($options['familyIds']);
         $holders = self::envelopeHolders($found);
         $families = [];
-        foreach (self::canadianReview($options, $ignoreReceiptId) as $review) {
+        foreach (self::reviewCanadianFamilies($options, $groups, $ignoreReceiptId) as $review) {
             $id = $review['id'];
             $name = trim(self::scalar($input['donorNames'][$id] ?? ''));
             if (!mb_check_encoding($name, 'UTF-8') || mb_strlen($name) < 1 || mb_strlen($name) > 300
@@ -1809,11 +1821,14 @@ class GivingStatementService
             if (!is_array($input['snapshot'] ?? null) || ($input['snapshot'][$id] ?? null) !== $review['snapshot']) {
                 throw new InvalidArgumentException(sprintf(gettext('%s: the gifts or mailing address changed since the review. Choose Check Again and confirm the donor again.'), $review['name']));
             }
-            $problems = array_merge(self::canadianFamilyProblems($family, $payments, $issueDate, $holders), $review['registerProblems']);
+            $problems = array_merge(self::canadianFamilyProblems($family, $payments, $issueDate, $holders), $review['registerProblems'], $review['giftReview']['problems']);
             if ($problems !== []) {
                 throw new InvalidArgumentException(sprintf(gettext('%s: %s No receipt was generated.'), $review['name'], implode(' ', array_unique($problems))));
             }
-            $families[$id] = ['family' => $family, 'name' => $name, 'address' => $review['address'], 'envelope' => (int) $family->getEnvelope(), 'payments' => $payments];
+            $families[$id] = [
+                'family' => $family, 'name' => $name, 'address' => $review['address'],
+                'envelope' => (int) $family->getEnvelope(), 'payments' => $payments, 'gifts' => $review['giftReview']['gifts'],
+            ];
         }
 
         [$closing, $questions, $sincerely] = Bootstrapper::inChurchLocale(static fn (): array => [

@@ -98,6 +98,10 @@ $chosen = array_map(strval(...), $canadianPage !== null ? $canadianPage['selecti
             <?php if ($changed) : ?><div class="alert alert-warning" role="status"><?= gettext('The gifts or mailing address changed since you last checked. Review them and confirm the donor again.') ?></div><?php endif; ?>
             <p><?= nl2br(InputUtils::escapeHTML($review['address'])) ?></p>
             <?php $giftListOpen = $changed; require __DIR__ . '/../receipts/_gift-list.php'; ?>
+            <?php $giftReview = $review['giftReview']; require __DIR__ . '/../receipts/_reviewed-gifts.php'; ?>
+            <?php if ($review['giftRows'] !== []) : ?>
+            <p><a class="btn btn-outline-secondary" data-review-gifts href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/finance/reports/giving-statements/gifts/' . $id . '/' . (int) $query['calendarYear']) ?>" target="_blank" rel="noopener"><?= gettext('Review Gifts and Advantages') ?></a></p>
+            <?php endif; ?>
             <?php if (!$ok) : ?>
             <div class="alert alert-danger" role="alert">
                 <strong><?= gettext('No receipt can be generated for this family yet') ?>:</strong>
@@ -122,8 +126,8 @@ $chosen = array_map(strval(...), $canadianPage !== null ? $canadianPage['selecti
                 gettext('Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.'),
             ],
             'monetaryOnly' => [
-                gettext('Every gift listed for the included families is a monetary gift with no advantage.'),
-                gettext('An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.') . ' ' . gettext('Leave this unticked if any gift came with one, or was goods, shares or services rather than money.'),
+                gettext('Every included gift is a monetary gift received in Canadian dollars.'),
+                gettext('An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.') . ' ' . gettext('Record each advantage in the gift review. Gifts of property, services and foreign currency require separate handling.'),
             ],
             'receivedDatesVerified' => [
                 gettext('Payment dates reflect gift-received dates, including documented mailed-check postmark treatment.'),
