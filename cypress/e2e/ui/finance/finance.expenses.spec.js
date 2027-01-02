@@ -1,4 +1,5 @@
 import { clearTestExpenses } from "../../../support/expense-fixtures";
+import { stripBasePath } from "../../../support/urls";
 
 const base = "/finance/expenses";
 const reference = `Expense UI ${Date.now()}`;
@@ -60,7 +61,7 @@ describe("Recording and finding expenses", () => {
         cy.location("pathname").should("match", /\/finance\/expenses\/\d+$/);
         cy.get("#expense-receipts img").should(($img) => expect($img[0].naturalHeight).to.equal(1600));
         cy.get("#expense-receipts img").invoke("attr", "src").then((src) => {
-            cy.request({ url: src, encoding: "binary" }).then(({ body, headers }) => {
+            cy.request({ url: stripBasePath(src), encoding: "binary" }).then(({ body, headers }) => {
                 expect(headers["content-type"]).to.include("image/jpeg");
                 expect(headers["cache-control"]).to.equal("private, no-store");
                 expect(body.length).to.be.lessThan(2 * 1024 * 1024);
@@ -74,7 +75,7 @@ describe("Recording and finding expenses", () => {
         });
         cy.contains("button", "Add Receipt").click();
         cy.get("#expense-receipts").contains("a", "invoice.pdf").invoke("attr", "href").then((href) => {
-            cy.request(href).its("headers.content-type").should("include", "application/pdf");
+            cy.request(stripBasePath(href)).its("headers.content-type").should("include", "application/pdf");
         });
         cy.get("#expense-history").should("contain.text", "Receipt added").and("contain.text", "invoice.pdf");
 
@@ -154,7 +155,7 @@ describe("Recording and finding expenses", () => {
         cy.get("#expense-total").should("contain.text", "14.50");
         cy.get("#expense-list tbody tr").should("have.length", 1).and("contain.text", payee);
         cy.contains("a", "Export CSV").invoke("prop", "href").then((href) => {
-            cy.request(href).then(({ headers, body }) => {
+            cy.downloadExport(href).then(({ headers, body }) => {
                 expect(headers["content-type"]).to.include("text/csv");
                 const rows = body.trim().split(/\r?\n/);
                 expect(rows).to.have.length(2);

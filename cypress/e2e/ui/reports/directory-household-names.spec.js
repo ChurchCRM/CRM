@@ -25,7 +25,7 @@ describe("Directory report - household names", () => {
     });
 
     it("names the head once when the head and spouse roles are the same", () => {
-        cy.request({
+        cy.downloadExport({
             method: "POST",
             url: "/people/reports/directory",
             form: true,

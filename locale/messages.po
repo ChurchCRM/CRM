@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-02 02:39+0000\n"
+"POT-Creation-Date: 2027-01-02 15:27+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -969,6 +969,9 @@ msgid "A credit card or bank draft payment is in a deposit that is not closed ye
 msgstr ""
 
 msgid "A custom field could not be loaded and is not shown here. Its saved values are unchanged."
+msgstr ""
+
+msgid "A custom field was changed or replaced after the import."
 msgstr ""
 
 msgid "A database restore is running or could not be finished yet. This page tries again in a few seconds."
@@ -2436,6 +2439,9 @@ msgid "An event type that no longer exists"
 msgstr ""
 
 msgid "An expense category with this name already exists."
+msgstr ""
+
+msgid "An export is removed 24 hours after it finishes."
 msgstr ""
 
 msgid "An invalid configuration name has been requested"
@@ -4004,9 +4010,6 @@ msgstr ""
 msgid "ChMeetings Export"
 msgstr ""
 
-msgid "ChMeetings export completed successfully"
-msgstr ""
-
 msgid "ChMeetings-compatible column format"
 msgstr ""
 
@@ -4024,6 +4027,9 @@ msgid "Change Family Role"
 msgstr ""
 
 msgid "Change Grade Names"
+msgstr ""
+
+msgid "Change Groups settings, such as group types"
 msgstr ""
 
 msgid "Change Password"
@@ -4096,6 +4102,9 @@ msgid "Changed the Owner"
 msgstr ""
 
 msgid "Changed through the API after the person signed in"
+msgstr ""
+
+msgid "Changes Groups settings, such as group types."
 msgstr ""
 
 msgid "Changes are turned off during Login as Person."
@@ -8470,6 +8479,10 @@ msgstr ""
 msgid "Existing Records"
 msgstr ""
 
+#, php-format
+msgid "Existing people whose earlier details will be put back: %d"
+msgstr ""
+
 msgid "Existing pledges keep their recorded totals. Choose amount per installment only when entering each scheduled gift."
 msgstr ""
 
@@ -10696,6 +10709,9 @@ msgstr ""
 msgid "Groups: Member Roles"
 msgstr ""
 
+msgid "Groups: Settings"
+msgstr ""
+
 #. Context: countries
 msgid "Guadeloupe"
 msgstr ""
@@ -11321,6 +11337,12 @@ msgstr ""
 
 msgid "Import batch removed."
 msgstr ""
+
+#, php-format
+msgid "Import batch removed. %1$d imported value stayed on an existing person: %2$s"
+msgid_plural "Import batch removed. %1$d imported values stayed on existing people: %2$s"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Import batches to remove first"
 msgstr ""
@@ -12785,6 +12807,9 @@ msgstr ""
 msgid "Longitude must be a number between -180 and 180."
 msgstr ""
 
+msgid "Look for it in the family list before you try again."
+msgstr ""
+
 msgid "Look for them in the people list before you try again."
 msgstr ""
 
@@ -12866,6 +12891,9 @@ msgid "Mailing Address"
 msgstr ""
 
 msgid "Mailing Address if Different"
+msgstr ""
+
+msgid "Mailing Labels"
 msgstr ""
 
 msgid "Mailing labels for the people in this report. A person with no address of their own is addressed at their family address."
@@ -13954,6 +13982,9 @@ msgstr ""
 msgid "My Address"
 msgstr ""
 
+msgid "My Exports"
+msgstr ""
+
 msgid "My Family"
 msgstr ""
 
@@ -14016,6 +14047,9 @@ msgid "Name & Identity"
 msgstr ""
 
 msgid "Name Format"
+msgstr ""
+
+msgid "Name Tags"
 msgstr ""
 
 msgid "Name already in ChurchCRM. A new person will be added."
@@ -15754,6 +15788,9 @@ msgstr ""
 msgid "Only roles grant access."
 msgstr ""
 
+msgid "Only someone with Finance permission can change an envelope number."
+msgstr ""
+
 msgid "Only the Owner can change the Owner's login."
 msgstr ""
 
@@ -15884,6 +15921,9 @@ msgid "Open the Receipt Register"
 msgstr ""
 
 msgid "Open the email debug tester"
+msgstr ""
+
+msgid "Open the family list"
 msgstr ""
 
 msgid "Open the ministry"
@@ -17384,7 +17424,13 @@ msgstr ""
 msgid "Prepared, not issued"
 msgstr ""
 
+msgid "Preparing"
+msgstr ""
+
 msgid "Preparing the calendar for printing…"
+msgstr ""
+
+msgid "Preparing your export. You can keep working."
 msgstr ""
 
 msgid "Prerequisites"
@@ -18412,6 +18458,9 @@ msgstr ""
 
 #, php-format
 msgid "Removed: %s"
+msgstr ""
+
+msgid "Removing an import batch deletes the records it created and puts back the details it changed on existing people. Details edited after the import stay as they are."
 msgstr ""
 
 msgid "Removing an import batch deletes the records it created. Changes to existing records stay in place."
@@ -22125,6 +22174,12 @@ msgstr ""
 msgid "The duplicate's login is the owner of this install, and the kept record's login is not. Keep the owner's record instead."
 msgstr ""
 
+msgid "The earlier email address is not valid."
+msgstr ""
+
+msgid "The earlier envelope number is now assigned to someone else."
+msgstr ""
+
 #, php-format
 msgid "The email address %2$s was removed from your record at %1$s. You have been signed out of the Member Portal on every device."
 msgstr ""
@@ -22194,6 +22249,12 @@ msgid "The events could not be deleted"
 msgstr ""
 
 msgid "The events could not be staffed"
+msgstr ""
+
+msgid "The export could not be created. Try again."
+msgstr ""
+
+msgid "The export stopped before it finished."
 msgstr ""
 
 msgid "The family could not be created."
@@ -22736,6 +22797,9 @@ msgstr ""
 msgid "The server address from your web host."
 msgstr ""
 
+msgid "The server did not confirm whether this family was saved."
+msgstr ""
+
 msgid "The server did not confirm whether this person was saved."
 msgstr ""
 
@@ -22788,6 +22852,9 @@ msgid "The start date must be in the pledge's fiscal year."
 msgstr ""
 
 msgid "The start date must be in this fiscal year or the next."
+msgstr ""
+
+msgid "The start date must not be after the end date."
 msgstr ""
 
 msgid "The start of the range is not a date."
@@ -24575,6 +24642,10 @@ msgid "Undo"
 msgstr ""
 
 msgid "Undo failed. Please try again."
+msgstr ""
+
+#, php-format
+msgid "Undo the import of %s?"
 msgstr ""
 
 msgid "Unexpected Person ID"
@@ -26412,6 +26483,9 @@ msgstr ""
 msgid "You have no contact details or dates to show or hide."
 msgstr ""
 
+msgid "You have no exports."
+msgstr ""
+
 msgid "You have no items in your cart."
 msgstr ""
 
@@ -26668,6 +26742,9 @@ msgid "Your email address is confirmed"
 msgstr ""
 
 msgid "Your email address was changed"
+msgstr ""
+
+msgid "Your export is ready."
 msgstr ""
 
 msgid "Your family details have been saved."

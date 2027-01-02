@@ -72,9 +72,12 @@ async function prepareReceipts(input: HTMLInputElement): Promise<void> {
   const kept = new DataTransfer();
   const problems: string[] = [];
   let total = 0;
+  const chosen = [...(input.files ?? [])];
   for (const button of buttons) button.disabled = true;
+  // A second choice while photos are still shrinking would be overwritten by the first.
+  input.disabled = true;
 
-  for (let file of input.files ?? []) {
+  for (let file of chosen) {
     if (file.type.startsWith("image/")) {
       try {
         const jpeg = await shrinkToBox(file, 1600, 1600, true);
@@ -102,6 +105,7 @@ async function prepareReceipts(input: HTMLInputElement): Promise<void> {
   input.files = kept.files;
   input.classList.toggle("is-invalid", problems.length > 0);
   if (feedback) feedback.textContent = problems.join(" ");
+  input.disabled = false;
   for (const button of buttons) button.disabled = false;
 }
 

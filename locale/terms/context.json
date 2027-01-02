@@ -1,122 +1,86 @@
 {
-  "Administrator Password Required": [
-    "src/ChurchCRM/Bootstrapper.php:814"
+  "A custom field was changed or replaced after the import.": [
+    "src/ChurchCRM/Service/ImportBatchService.php:435"
   ],
-  "Blank saves keep the stored key; remove LocationIQ from Geocoding service or clear the key via the config API (clear: true) to disable it.": [
-    "src/ChurchCRM/dto/SystemConfig.php:211"
+  "An export is removed 24 hours after it finishes.": [
+    "src/account/views/exports.php:36"
   ],
-  "Canadian donation receipts": [
-    "src/ChurchCRM/Service/FamilyMergeService.php:912"
+  "Change Groups settings, such as group types": [
+    "src/ChurchCRM/Authorization/PermissionRegistry.php:98"
   ],
-  "Canadian receipt serials moved: %s": [
-    "src/ChurchCRM/Service/FamilyMergeService.php:898"
+  "Changes Groups settings, such as group types.": [
+    "src/ChurchCRM/Service/UserRoleService.php:353"
   ],
-  "Change ministry settings": [
-    "src/ChurchCRM/Authorization/PermissionRegistry.php:83"
+  "Existing people whose earlier details will be put back: %d": [
+    "src/admin/views/import-batches.php:220",
+    "src/admin/views/import-batches.php:280"
   ],
-  "Choose None to turn geocoding off.": [
-    "src/ChurchCRM/dto/SystemConfig.php:210"
+  "Groups: Settings": [
+    "src/ChurchCRM/Service/UserRoleService.php:353"
   ],
-  "ChurchCRM will not create the Admin account with the default password. Set %1$s to the first administrator password and restart ChurchCRM, or remove %2$s and run the setup wizard.": [
-    "src/ChurchCRM/Bootstrapper.php:802"
+  "Import batch removed. %1$d imported value stayed on an existing person: %2$s": [
+    "src/admin/routes/import.php:64"
   ],
-  "Enter a valid non-negative offering amount": [
-    "src/ChurchCRM/Service/EventService.php:375",
-    "src/ChurchCRM/Service/EventService.php:382",
-    "src/ChurchCRM/Service/EventService.php:386"
+  "Look for it in the family list before you try again.": [
+    "webpack/people/family-wizard.ts:577"
   ],
-  "Family #%2$d was merged into family #%3$d: %1$d receipt moved to the kept family.": [
-    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:1616"
+  "Mailing Labels": [
+    "src/people/routes/labels.php:93"
   ],
-  "Finance permission required to record offering amounts": [
-    "src/api/routes/calendar/events.php:849",
-    "src/api/routes/calendar/events.php:1061"
+  "My Exports": [
+    "src/Include/Header.php:578",
+    "src/account/views/exports.php:10",
+    "src/account/views/exports.php:13"
   ],
-  "First day of the week on calendars": [
-    "src/ChurchCRM/dto/SystemConfig.php:196"
+  "Name Tags": [
+    "src/people/routes/labels.php:113"
   ],
-  "For someone who leads a ministry. Manages the teams and schedules of their own ministries and changes Ministry Settings.": [
-    "src/ChurchCRM/Service/UserRoleService.php:343"
+  "Only someone with Finance permission can change an envelope number.": [
+    "src/ChurchCRM/Service/ImportBatchService.php:468"
   ],
-  "Friday": [
-    "src/ChurchCRM/dto/SystemConfig.php:86"
+  "Open the family list": [
+    "webpack/people/family-wizard.ts:578"
   ],
-  "LocationIQ (worldwide, API key), Nominatim as backup": [
-    "src/admin/routes/people.php:118"
+  "Preparing": [
+    "src/account/views/exports.php:22"
   ],
-  "LocationIQ (worldwide, requires an API key) and Nominatim work worldwide.": [
-    "src/ChurchCRM/dto/SystemConfig.php:210"
+  "Preparing your export. You can keep working.": [
+    "src/account/views/exports.php:33",
+    "src/admin/views/export.php:104",
+    "src/api/routes/system/exports.php:158"
   ],
-  "LocationIQ API Key": [
-    "src/admin/routes/people.php:73"
+  "Removing an import batch deletes the records it created and puts back the details it changed on existing people. Details edited after the import stay as they are.": [
+    "src/admin/views/csv-import.php:420",
+    "src/admin/views/import-batches.php:217",
+    "src/admin/views/import-batches.php:297"
   ],
-  "LocationIQ is skipped when sLocationIQApiKey is empty.": [
-    "src/ChurchCRM/dto/SystemConfig.php:210"
+  "The earlier email address is not valid.": [
+    "src/ChurchCRM/Service/ImportBatchService.php:459"
   ],
-  "Men": [
-    "webpack/event-checkin.js:282"
+  "The earlier envelope number is now assigned to someone else.": [
+    "src/ChurchCRM/Service/ImportBatchService.php:474"
   ],
-  "Monday": [
-    "src/ChurchCRM/dto/SystemConfig.php:85"
+  "The export could not be created. Try again.": [
+    "src/ChurchCRM/Service/Export/ExportJobService.php:501",
+    "webpack/common/export-notices.ts:35",
+    "webpack/common/export-notices.ts:122"
   ],
-  "Monthly on %s": [
-    "src/event/routes/types.php:24"
+  "The export stopped before it finished.": [
+    "src/ChurchCRM/Service/Export/ExportJobService.php:502"
   ],
-  "Offering": [
-    "src/event/views/view.php:65"
+  "The server did not confirm whether this family was saved.": [
+    "webpack/people/family-wizard.ts:576"
   ],
-  "Offering amount": [
-    "webpack/event-form.js:317"
+  "The start date must not be after the end date.": [
+    "src/ChurchCRM/Service/EventListWindow.php:40"
   ],
-  "Optional API key for LocationIQ forward geocoding (free tier at locationiq.com).": [
-    "src/ChurchCRM/dto/SystemConfig.php:211"
+  "Undo the import of %s?": [
+    "src/admin/views/import-batches.php:282"
   ],
-  "Optional offering collected at this event. Does not create a deposit or payment.": [
-    "webpack/event-form.js:319"
+  "You have no exports.": [
+    "src/account/views/exports.php:38"
   ],
-  "Pledges and payments credited to this person": [
-    "src/ChurchCRM/Service/PersonMergeService.php:1034"
-  ],
-  "Same as the language": [
-    "src/ChurchCRM/dto/SystemConfig.php:84"
-  ],
-  "Saturday": [
-    "src/ChurchCRM/dto/SystemConfig.php:87"
-  ],
-  "Search by LocationIQ.com": [
-    "src/people/views/partials/address-suggestion-banner.php:20"
-  ],
-  "Street addresses are sent to these services.": [
-    "src/ChurchCRM/dto/SystemConfig.php:210"
-  ],
-  "Sunday": [
-    "src/ChurchCRM/dto/SystemConfig.php:85"
-  ],
-  "The %s Family": [
-    "src/ChurchCRM/Service/MailingLabelService.php:427"
-  ],
-  "Thursday": [
-    "src/ChurchCRM/dto/SystemConfig.php:86"
-  ],
-  "Tuesday": [
-    "src/ChurchCRM/dto/SystemConfig.php:85"
-  ],
-  "US Census (United States) and Postcodes.io (United Kingdom) cover one country each, so Nominatim backs them up.": [
-    "src/ChurchCRM/dto/SystemConfig.php:210"
-  ],
-  "Wednesday": [
-    "src/ChurchCRM/dto/SystemConfig.php:86"
-  ],
-  "Weekly on %s": [
-    "src/event/routes/types.php:22"
-  ],
-  "When a page is not found, the report keeps only the page path: numbers appear as {id}, other names as {other}. The query string, the host and the referring page are never sent.": [
-    "src/admin/views/debug.php:522"
-  ],
-  "Women": [
-    "webpack/event-checkin.js:283"
-  ],
-  "Yearly on %s": [
-    "src/event/routes/types.php:26"
+  "Your export is ready.": [
+    "webpack/common/export-notices.ts:31"
   ]
 }

@@ -10,8 +10,6 @@ const REPORT_CSV = "/people/reports/birthdays/csv?month=7";
 const LABELS_CSV =
     "/people/labels?report=birthdays&month=7&labeltype=5160&labelfont=Helvetica&labelfontsize=10&startrow=1&startcol=1&filetype=CSV";
 
-const status = (options) => cy.request({ followRedirect: false, failOnStatusCode: false, ...options }).its("status");
-
 const checkLists = (allowed) => {
     cy.setupPersonaSession(STAFF);
     for (const [page, table] of [
@@ -28,14 +26,37 @@ const checkLists = (allowed) => {
     cy.get("#downloadCsv").should(allowed ? "be.visible" : "not.exist");
     cy.get("#filetype option[value=PDF]").should("exist");
     cy.get("#filetype option[value=CSV]").should(allowed ? "exist" : "not.exist");
-    status({ url: REPORT_CSV }).should("eq", allowed ? 200 : 403);
-    status({ url: LABELS_CSV }).should("eq", allowed ? 200 : 403);
-    status({ url: LABELS_CSV.replace("CSV", "PDF") }).should("eq", 200);
+    const fileOrDenied = (options, contentType) => {
+        cy.downloadExport({ failOnStatusCode: false, ...options }).then((response) => {
+            if (allowed) {
+                expect(response.status).to.eq(200);
+                expect(response.headers["content-type"]).to.include(contentType);
+            } else {
+                expect(response.status).to.eq(403);
+            }
+        });
+    };
+    fileOrDenied({ url: REPORT_CSV }, "text/csv");
+    fileOrDenied({ url: LABELS_CSV }, "text/csv");
+    cy.downloadExport({ url: LABELS_CSV.replace("CSV", "PDF"), encoding: "binary" }).then((response) => {
+        expect(response.status).to.eq(200);
+        expect(response.headers["content-type"]).to.include("application/pdf");
+    });
 };
 
 const checkBulkExport = (allowed) => {
     cy.setupPersonaSession(STAFF);
-    status({ method: "POST", url: "/admin/export/csv", form: true, body: { Source: "filters", Format: "Default" } }).should("eq", allowed ? 200 : 302);
+    cy.request({
+        method: "POST",
+        url: "/admin/export/csv",
+        form: true,
+        body: { Source: "filters", Format: "Default" },
+        followRedirect: false,
+        failOnStatusCode: false,
+    }).then((response) => {
+        expect(response.status).to.eq(302);
+        expect(response.headers.location || "").to.include(allowed ? "/account/exports" : "access-denied");
+    });
     cy.personaAPICall(STAFF, "GET", "/admin/api/database/people/export/chmeetings", null, allowed ? 200 : 403);
     // The export permission opens the exports and nothing else under /admin.
     cy.personaAPICall(STAFF, "GET", "/admin/api/system/config/sChurchName", null, 403);
@@ -140,7 +161,7 @@ describe("Who can export people", () => {
         cy.setupPersonaSession("core-administrator");
         const fields = { Source: "filters", c5: "1", c8: "1" };
         for (const Format of ["Default", "Rollup"]) {
-            cy.request({ method: "POST", url: "/admin/export/csv", form: true, body: { ...fields, Format } }).then(({ body }) => {
+            cy.downloadExport({ method: "POST", url: "/admin/export/csv", form: true, body: { ...fields, Format } }).then(({ body }) => {
                 expect(body).to.contain("Family Since Year");
                 expect(body).not.to.contain("Envelope Audit Note");
                 expect(body).not.to.contain("Envelope audit 2026");

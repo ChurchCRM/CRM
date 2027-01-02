@@ -405,7 +405,17 @@ describe("Session Password Reset", () => {
             cy.contains("Password Reset Successful").should("be.visible");
             cy.task("mail:list").then((result) => {
                 expect(result.ok).to.equal(true);
-                expect(result.body.messages.map((message) => message.ID)).to.deep.equal(mailIds);
+                const followUp = result.body.messages.filter((message) => !mailIds.includes(message.ID));
+                expect(followUp).to.have.length(1);
+                expect(followUp[0].Subject).to.equal("Your ChurchCRM password has been changed");
+                expect(followUp[0].To.some((to) => to.Address === "tony.wade@example.com")).to.equal(true);
+                return cy.task("mail:get", { id: followUp[0].ID });
+            }).then((result) => {
+                expect(result.ok).to.equal(true);
+                expect(result.body.Text).not.to.include(password);
+                expect(result.body.HTML).not.to.include(password);
+                expect(result.body.Text).not.to.include(token);
+                expect(result.body.HTML).not.to.include(token);
             });
         });
 

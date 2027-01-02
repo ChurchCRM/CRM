@@ -80,7 +80,7 @@ describe("Cart mailing labels", () => {
     });
 
     it("addresses a person with no address of their own at the family address (CSV)", () => {
-        cy.request(`/people/labels?${labelQuery}&filetype=CSV`).then((response) => {
+        cy.downloadExport(`/people/labels?${labelQuery}&filetype=CSV`).then((response) => {
             expect(response.status).to.equal(200);
             expect(response.headers["content-type"] || "").to.include("text/csv");
 
@@ -129,7 +129,7 @@ describe("Cart mailing labels", () => {
                 cart("POST", { Family: householdId });
 
                 const familyQuery = labelQuery.replace("groupbymode=indiv", "groupbymode=fam");
-                cy.request(`/people/labels?${familyQuery}&filetype=CSV`).then((response) => {
+                cy.downloadExport(`/people/labels?${familyQuery}&filetype=CSV`).then((response) => {
                     expect(response.status).to.equal(200);
                     const rows = String(response.body)
                         .split("\n")
@@ -148,7 +148,7 @@ describe("Cart mailing labels", () => {
     });
 
     it("generates the PDF without a server error", () => {
-        cy.request({
+        cy.downloadExport({
             url: `/people/labels?${labelQuery}&filetype=PDF`,
             encoding: "binary",
         }).then((response) => {

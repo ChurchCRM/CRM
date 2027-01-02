@@ -4,7 +4,7 @@ import { pdfText } from "../../../support/pdf-text";
 
 // Seed: family 9 (Diaz) has two unpaid pledges in fiscal year 23 and no pledge in any other year.
 const reminders = (body) =>
-    cy.request({
+    cy.downloadExport({
         method: "POST",
         url: "/finance/reports/pledge-reminders/download",
         form: true,
@@ -52,9 +52,12 @@ describe("Pledge Reminders report", () => {
             expect(body.get("only_owe")).to.eq("yes");
         }).as("download");
         cy.get("#downloadPledgeReminders").click();
-        cy.wait("@download").then(({ response }) => {
-            expect(response.statusCode).to.eq(200);
-            expect(response.headers["content-type"]).to.include("application/pdf");
+        cy.wait("@download").then((interception) => {
+            expect(interception.response.statusCode).to.eq(302);
+            expect(interception.response.headers.location).to.include("/account/exports");
+            cy.fileFromIntercept(interception, "binary").then((response) => {
+                expect(response.headers["content-type"]).to.include("application/pdf");
+            });
         });
         reminders({ FYID: "23", "family[]": "9" }).then((response) => {
             expect(response.headers["content-type"]).to.include("application/pdf");

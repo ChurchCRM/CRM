@@ -22,11 +22,6 @@ interface CalendarFetchRange {
   end: number;
 }
 
-interface SourceFetch {
-  range: CalendarFetchRange;
-  failed: boolean;
-}
-
 interface PrintSourceState {
   /** Record a feed request as it starts; report its outcome through the returned callbacks. */
   sourceFetchStarted(id: string, range: CalendarFetchRange): { loaded(): void; failed(): void };
@@ -44,7 +39,8 @@ export function calendarPrintSettings(grid: HTMLElement, settings: StrictSetting
   const print = Boolean(settings.strictPrint);
   const preloadPrintGrid = screen && !print;
   let loading = false;
-  const sourceFetches = new Map<string, SourceFetch[]>();
+  const latestFetches = new Map<string, CalendarFetchRange>();
+  const failedRanges = new Map<string, CalendarFetchRange[]>();
   let untrackedFailure = false;
   let schedulePreload: (() => void) | undefined;
   let refreshStatus: () => void = () => {};
@@ -56,37 +52,51 @@ export function calendarPrintSettings(grid: HTMLElement, settings: StrictSetting
   };
   const hasFailedSources = () =>
     untrackedFailure ||
-    [...sourceFetches.values()].flat().some(({ range, failed }) => {
+    [...failedRanges.values()].flat().some((range) => {
       const part = printedPart(range);
-      return failed && part.start < part.end;
+      return part.start < part.end;
     });
   const sourceState: PrintSourceState = {
     sourceFetchStarted(id, range) {
-      const started: SourceFetch = { range, failed: false };
-      sourceFetches.set(id, [...(sourceFetches.get(id) ?? []), started]);
+      // FullCalendar accepts only the latest request's outcome for each source, regardless of its range.
+      const started = { ...range };
+      latestFetches.set(id, started);
+      const accept = () => {
+        if (latestFetches.get(id) !== started) {
+          return false;
+        }
+        latestFetches.delete(id);
+        return true;
+      };
       return {
         loaded() {
-          const fetches = sourceFetches.get(id) ?? [];
-          const position = fetches.indexOf(started);
-          // Only a success that covers what an older fetch would print replaces it, whatever order they finish in.
-          const remaining = fetches.filter((fetch, index) => {
-            const part = printedPart(fetch.range);
-            return (
-              index > position ||
-              (fetch !== started && part.start < part.end && (range.start > part.start || range.end < part.end))
-            );
+          if (!accept()) {
+            return;
+          }
+          // Retain failures for print dates that this accepted response does not cover.
+          const remaining = (failedRanges.get(id) ?? []).filter((failed) => {
+            const part = printedPart(failed);
+            return part.start < part.end && (range.start > part.start || range.end < part.end);
           });
-          sourceFetches.set(id, remaining);
+          if (remaining.length) {
+            failedRanges.set(id, remaining);
+          } else {
+            failedRanges.delete(id);
+          }
           refreshStatus();
         },
         failed() {
-          started.failed = true;
+          if (!accept()) {
+            return;
+          }
+          failedRanges.set(id, [...(failedRanges.get(id) ?? []), started]);
           refreshStatus();
         },
       };
     },
     sourceRemoved(id) {
-      sourceFetches.delete(id);
+      latestFetches.delete(id);
+      failedRanges.delete(id);
       refreshStatus();
     },
   };

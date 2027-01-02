@@ -69,7 +69,7 @@ describe("Treasurer reviews giving by person for a fund", () => {
         cy.get("#showGivingByPerson").click();
         shown().its("length").should("eq", 3);
 
-        cy.request(`/finance/reports/giving-by-person/download?fyid=${fyId}`).then((response) => {
+        cy.downloadExport(`/finance/reports/giving-by-person/download?fyid=${fyId}`).then((response) => {
             expect(response.headers["content-type"]).to.include("text/csv");
             expect(response.headers["cache-control"]).to.include("no-store");
             expect(response.headers["content-disposition"]).to.eq(`attachment; filename="GivingByPerson-${fyId}.csv"`);
@@ -103,7 +103,7 @@ describe("Treasurer reviews giving by person for a fund", () => {
                     .should("contain", "Deceased");
                 cy.get('#givingByPerson tbody tr[data-person-id="44"] [data-cy="giving-by-person-deceased"]').should("not.exist");
 
-                cy.request(`/finance/reports/giving-by-person/download?fyid=${fyId}&fund=2`).then((response) => {
+                cy.downloadExport(`/finance/reports/giving-by-person/download?fyid=${fyId}&fund=2`).then((response) => {
                     const lines = response.body.split(/\r?\n/);
                     expect(lines[0]).to.contain("Deceased");
                     expect(lines.find((line) => line.includes(lastName))).to.match(/25\.00,.*Yes$/);

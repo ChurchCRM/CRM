@@ -1,4 +1,5 @@
 /// <reference types="cypress" />
+import { ALL_EVENTS } from "../../../../support/event-list";
 
 /**
  * Regression test for #9736 — `events_event` was utf8mb3, so any 4-byte
@@ -28,7 +29,7 @@ describe("API Private Calendar Events — utf8mb4 titles (#9736)", () => {
      * POST /api/events answers {"success":true} without the new id.
      */
     const findEventIdByTitle = (title) =>
-        cy.makePrivateAdminAPICall("GET", "/api/events", null, 200).then((response) => {
+        cy.makePrivateAdminAPICall("GET", ALL_EVENTS, null, 200).then((response) => {
             const matches = response.body.Events.filter((event) => event.Title === title);
             expect(matches, `exactly one event titled "${title}"`).to.have.length(1);
             createdIds.push(matches[0].Id);
@@ -38,7 +39,7 @@ describe("API Private Calendar Events — utf8mb4 titles (#9736)", () => {
     before(() => {
         // Clear anything an interrupted earlier run left behind, so the
         // "exactly one" lookups below stay deterministic.
-        cy.makePrivateAdminAPICall("GET", "/api/events", null, 200).then((response) => {
+        cy.makePrivateAdminAPICall("GET", ALL_EVENTS, null, 200).then((response) => {
             response.body.Events.filter(
                 (event) => event.Title === EMOJI_TITLE || event.Title === BMP_TITLE,
             ).forEach((event) => {

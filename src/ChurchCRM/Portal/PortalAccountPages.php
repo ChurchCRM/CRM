@@ -95,7 +95,7 @@ class PortalAccountPages
         if ($provider instanceof LocalAuthentication && $provider->getCurrentUser()?->getId() === $user->getId()) {
             $provider->rememberPassword($user);
         }
-        OwnerService::notifySecurityChange($user, gettext('Your ChurchCRM password has been changed') . '.');
+        OwnerService::notifyPasswordChanged($user);
     }
 
     /**

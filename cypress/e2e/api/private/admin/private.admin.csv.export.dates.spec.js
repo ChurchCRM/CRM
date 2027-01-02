@@ -18,7 +18,7 @@ describe("API Private Admin — CSV export date filters", () => {
 
     const exportRows = (format, enterFrom) =>
         cy
-            .request({
+            .downloadExport({
                 method: "POST",
                 url: "/admin/export/csv",
                 form: true,

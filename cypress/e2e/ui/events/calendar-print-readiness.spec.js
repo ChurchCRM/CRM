@@ -156,6 +156,72 @@ describe("Calendar print readiness", () => {
         cy.get(PRINT_STATUS).should("contain.text", FAILED_MESSAGE).and("not.contain.text", READY_MESSAGE);
     });
 
+    it("keeps a wider failure when the accepted response covers only the strict month", () => {
+        let requests = 0;
+        let releaseHeld;
+        const held = new Promise((resolve) => {
+            releaseHeld = resolve;
+        });
+        const event = (id) => [{ id, title: id, start: `${MONTH}-15` }];
+
+        openCalendar((request) => {
+            requests += 1;
+            if (requests === 1) {
+                request.alias = "failedPrintPreload";
+                request.reply({ statusCode: 500 });
+                return;
+            }
+            if (requests === 2) {
+                request.alias = "heldWideRetry";
+                return held.then(() => request.reply({ statusCode: 200, body: event("discarded-wide") }));
+            }
+            request.alias = "freshWideRetry";
+            request.reply({ statusCode: 200, body: event("accepted-wide") });
+        });
+
+        showFailedMonth();
+        cy.window().then((win) => win.CRM.fullcalendar.refetchEvents());
+        cy.wrap(null).should(() => expect(requests, "wide retry in flight").to.eq(2));
+
+        cy.intercept(
+            {
+                method: "GET",
+                pathname: "**/api/calendars/1/fullcalendar",
+                query: { start: `${MONTH}-01*`, end: "2031-04-01*" },
+            },
+            { statusCode: 200, body: event("accepted-narrow") },
+        ).as("narrowRetry");
+
+        // Pause the automatic print preload while the chosen responses arrive. Explicit refetches
+        // still go through FullCalendar's real event-source lifecycle and acceptance rules.
+        cy.window().then((win) => {
+            cy.stub(win.CRM.fullcalendar, "batchRendering").as("pausedPreload");
+            win.CRM.fullcalendar.refetchEvents();
+        });
+        cy.wait("@narrowRetry").its("response.statusCode").should("eq", 200);
+        cy.window().its("CRM.isCalendarLoading").should("eq", false);
+        cy.get(PRINT_STATUS).should("contain.text", FAILED_MESSAGE).and("not.contain.text", READY_MESSAGE);
+
+        cy.then(() => releaseHeld());
+        cy.wait("@heldWideRetry").its("response.statusCode").should("eq", 200);
+        // Wait for the superseded response callback, as in the same-range race tests above.
+        cy.wait(500);
+        cy.window().should((win) => {
+            expect(win.CRM.fullcalendar.getEventById("accepted-narrow"), "accepted narrow events").to.exist;
+            expect(win.CRM.fullcalendar.getEventById("discarded-wide"), "discarded wider events").not.to.exist;
+        });
+        cy.get(PRINT_STATUS).should("contain.text", FAILED_MESSAGE).and("not.contain.text", READY_MESSAGE);
+        cy.wrap(null).should(() => expect(requests, "no automatic wider retry").to.eq(2));
+
+        cy.get("@pausedPreload").then((stub) => stub.restore());
+        cy.window().then((win) => win.CRM.fullcalendar.refetchEvents());
+        cy.wait("@freshWideRetry").its("response.statusCode").should("eq", 200);
+        cy.window().should((win) => {
+            expect(win.CRM.fullcalendar.getEventById("accepted-wide"), "fresh covering events").to.exist;
+        });
+        cy.get(PRINT_STATUS).should("contain.text", READY_MESSAGE).and("not.contain.text", FAILED_MESSAGE);
+    });
+
     it("ignores an older request that fails after a newer one covered its range", () => {
         let requests = 0;
         let newerLoaded = false;

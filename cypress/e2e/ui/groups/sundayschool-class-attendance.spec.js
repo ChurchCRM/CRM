@@ -12,7 +12,7 @@ const dates = "FirstSunday=2026-09-06&LastSunday=2026-12-27&NoSchool1=2026-11-29
 describe("Sunday School class attendance sheet", () => {
     it("a group manager gets the PDF", () => {
         cy.setupAdminSession();
-        cy.request({ url: attendance(`GroupID=${ANGELS_CLASS_GROUP_ID}&FYID=&AllRoles=&pictures=&${dates}`), encoding: "binary" }).then((response) => {
+        cy.downloadExport({ url: attendance(`GroupID=${ANGELS_CLASS_GROUP_ID}&FYID=&AllRoles=&pictures=&${dates}`), encoding: "binary" }).then((response) => {
             expect(response.headers["content-type"]).to.include("application/pdf");
             expect(response.body.slice(0, 5)).to.eq("%PDF-");
         });
@@ -21,7 +21,7 @@ describe("Sunday School class attendance sheet", () => {
     it("prints the church header on every class's page", () => {
         cy.setupAdminSession();
         cy.request("/admin/api/system/config/sChurchName").its("body.value").then((churchName) => {
-            cy.request({ url: attendance(`GroupID=1,2,3,4&FYID=&AllRoles=&pictures=&${dates}`), encoding: "binary" })
+            cy.downloadExport({ url: attendance(`GroupID=1,2,3,4&FYID=&AllRoles=&pictures=&${dates}`), encoding: "binary" })
                 .then((response) => pdfText(response.body))
                 .then((lines) => {
                     const classes = CLASS_NAMES.filter((name) => lines.some((line) => line.includes(name)));
@@ -33,14 +33,14 @@ describe("Sunday School class attendance sheet", () => {
 
     it("an unknown class still returns a PDF instead of an error", () => {
         cy.setupAdminSession();
-        cy.request({ url: attendance(`GroupID=999999&${dates}`), encoding: "binary" }).then((response) => {
+        cy.downloadExport({ url: attendance(`GroupID=999999&${dates}`), encoding: "binary" }).then((response) => {
             expect(response.headers["content-type"]).to.include("application/pdf");
         });
     });
 
     it("missing dates send the user back to the report form", () => {
         cy.setupAdminSession();
-        cy.request({ url: attendance(`GroupID=${ANGELS_CLASS_GROUP_ID}&FirstSunday=&LastSunday=`), followRedirect: false }).then((response) => {
+        cy.downloadExport({ url: attendance(`GroupID=${ANGELS_CLASS_GROUP_ID}&FirstSunday=&LastSunday=`), followRedirect: false }).then((response) => {
             expect(response.status).to.eq(302);
             expect(response.headers.location).to.include("groups/sundayschool/reports?error=dates");
         });
@@ -48,7 +48,7 @@ describe("Sunday School class attendance sheet", () => {
 
     it("a user without group management is sent to access denied", () => {
         cy.setupPersonaSession("finance-only");
-        cy.request({ url: attendance(`GroupID=${ANGELS_CLASS_GROUP_ID}&${dates}`), followRedirect: false, failOnStatusCode: false }).then((response) => {
+        cy.downloadExport({ url: attendance(`GroupID=${ANGELS_CLASS_GROUP_ID}&${dates}`), followRedirect: false, failOnStatusCode: false }).then((response) => {
             expect(response.status).to.eq(302);
             expect(response.headers.location).to.include("v2/access-denied");
         });
@@ -60,7 +60,7 @@ describe("Attendance sheet for a class that does not meet on Sunday (#5314)", ()
     const CLOSED_SHADE = "0.784 0.784 0.784";
     // 1 September 2026 is a Tuesday, 30 September 2026 a Wednesday.
     const range = "FirstSunday=2026-09-01&LastSunday=2026-09-30";
-    const sheet = (query) => cy.request({ url: attendance(`GroupID=${ANGELS_CLASS_GROUP_ID}&${range}${query}`), encoding: "binary" });
+    const sheet = (query) => cy.downloadExport({ url: attendance(`GroupID=${ANGELS_CLASS_GROUP_ID}&${range}${query}`), encoding: "binary" });
     const columns = (query, count) => sheet(query)
         .then((response) => pdfDrawing(response.body))
         .then((drawing) => {
@@ -116,7 +116,7 @@ describe("Attendance month headings follow the church's language", () => {
         inOwnCookieJar(() => cy.makePrivateAPICall(Cypress.testEnv("admin.api.key"), "POST", url, { value }, 200));
     const setChurchLocale = (value) => post("/admin/api/system/config/sLanguage", value);
     const setUserLocale = (value) => post("/api/user/1/setting/ui.locale", value);
-    const sheet = (noSchool) => cy.request({
+    const sheet = (noSchool) => cy.downloadExport({
         url: attendance(`GroupID=${ANGELS_CLASS_GROUP_ID}&${range}${noSchool}`), encoding: "binary",
     });
 
@@ -149,7 +149,7 @@ describe("Attendance month headings follow the church's language", () => {
     it("fr_FR church: Juin and Juillet each head their own Sundays", () => {
         setChurchLocale("fr_FR");
         setUserLocale("en_US");
-        cy.request({
+        cy.downloadExport({
             url: attendance(`GroupID=${ANGELS_CLASS_GROUP_ID}&FirstSunday=2027-06-06&LastSunday=2027-07-25&NoSchool1=2027-07-04`),
             encoding: "binary",
         })
@@ -175,7 +175,7 @@ describe("Attendance portraits and configured initials", () => {
     const marker = `Attendance${Date.now()}`;
     let originalStyle;
     let originalNameStyle;
-    const sheet = (pictures) => cy.request({
+    const sheet = (pictures) => cy.downloadExport({
         url: attendance(`GroupID=1&pictures=${pictures}&${dates}`), encoding: "binary",
     });
 
