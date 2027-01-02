@@ -35,6 +35,8 @@ async function saveCellPhone(page: Page, personId: string, cellPhone: string): P
 
 async function openActionsMenu(page: Page, personId: string): Promise<void> {
   await page.goto(`/people/view/${personId}`);
+  // The Add Person / Add Family buttons (Footer.js initializeFAB) show for the first five seconds.
+  await expect(page.locator('#fab-container .fab-button:visible')).toHaveCount(0, { timeout: 15000 });
   await settle(page, 800);
   await humanClick(page.locator('#person-actions-dropdown'));
   await expect(page.locator('#person-directory-edit')).toBeVisible();
@@ -71,6 +73,8 @@ test.describe('Person Directory Listing', () => {
       window.addEventListener('resize', reveal);
       reveal();
     });
+    // The pointer is still over the menu and would leave one item highlighted.
+    await page.mouse.move(0, 0);
 
     await captureScreen(page, testInfo, menuCapture);
   });
