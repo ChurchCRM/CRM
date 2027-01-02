@@ -4,13 +4,17 @@ namespace ChurchCRM\Service;
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\model\ChurchCRM\EmailLogQuery;
-use Propel\Runtime\ActiveQuery\Criteria;
 use ChurchCRM\model\ChurchCRM\EventAttendQuery;
 use ChurchCRM\model\ChurchCRM\Note;
 use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\RoleAudit;
+use ChurchCRM\model\ChurchCRM\TimelineEvent;
+use ChurchCRM\model\ChurchCRM\TimelineEventQuery;
 use ChurchCRM\model\ChurchCRM\User;
+use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Connection\ConnectionInterface;
 
 class TimelineService
 {
@@ -22,20 +26,89 @@ class TimelineService
     }
 
     /**
-     * @return array<string, array<string, mixed>>
+     * Records an append-only timeline audit event.
+     *
+     * @param array<string, mixed>|null $payload
+     */
+    public static function record(
+        string $type,
+        int $actorId,
+        string $text,
+        ?int $personId = null,
+        ?int $familyId = null,
+        bool $restricted = false,
+        ?array $payload = null,
+        ?\DateTimeInterface $occurredAt = null,
+        ?ConnectionInterface $con = null,
+    ): TimelineEvent {
+        $event = new TimelineEvent();
+        if ($personId !== null && $personId > 0) {
+            $event->setPerId($personId);
+        }
+        if ($familyId !== null && $familyId > 0) {
+            $event->setFamId($familyId);
+        }
+        $event->setType($type);
+        $event->setActorId($actorId);
+        $event->setRestricted($restricted);
+        $event->setText($text);
+        if ($payload !== null) {
+            $event->setPayload(json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
+        }
+        $event->setOccurredAt($occurredAt ?? new \DateTimeImmutable());
+        $event->save($con);
+
+        return $event;
+    }
+
+    /**
+     * Records a system timeline event whose English sentence and values are
+     * stored as JSON and translated in each reader's language.
+     *
+     * @param list<string|list<string>> $values
+     * @param array<string, mixed>|null $payload
+     */
+    public static function recordSystem(
+        string $type,
+        int $actorId,
+        string $sentence,
+        array $values = [],
+        ?int $personId = null,
+        ?int $familyId = null,
+        bool $restricted = false,
+        ?array $payload = null,
+        ?\DateTimeInterface $occurredAt = null,
+        ?ConnectionInterface $con = null,
+    ): TimelineEvent {
+        $event = new TimelineEvent();
+        if ($personId !== null && $personId > 0) {
+            $event->setPerId($personId);
+        }
+        if ($familyId !== null && $familyId > 0) {
+            $event->setFamId($familyId);
+        }
+        $event->setType($type);
+        $event->setActorId($actorId);
+        $event->setRestricted($restricted);
+        $event->setSystemText($sentence, ...$values);
+        if ($payload !== null) {
+            $event->setPayload(json_encode($payload, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE));
+        }
+        $event->setOccurredAt($occurredAt ?? new \DateTimeImmutable());
+        $event->save($con);
+
+        return $event;
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
      */
     public function getForFamily(int $familyID): array
     {
-        $timeline = [];
-
-        // The table holds notes and system entries; Note::isVisibleTo() decides which ones this user sees.
-        $familyNotes = NoteQuery::create()->findByFamId($familyID);
-        foreach ($familyNotes as $dbNote) {
-            $item = $this->noteToTimelineItem($dbNote);
-            if ($item !== null) {
-                $timeline[$item['key']] = $item;
-            }
-        }
+        $timeline = array_merge(
+            $this->notesForFamily($familyID),
+            $this->timelineEventsForFamily($familyID)
+        );
 
         return $this->sortTimeline($timeline);
     }
@@ -87,16 +160,11 @@ class TimelineService
     /**
      * @return array<string, array<string, mixed>>
      */
-    private function notesForPerson(int $personID, ?string $noteType = null): array
+    private function notesForPerson(int $personID): array
     {
         $timeline = [];
 
-        $personQuery = NoteQuery::create()
-            ->filterByPerId($personID);
-        if ($noteType !== null) {
-            $personQuery->filterByType($noteType);
-        }
-        foreach ($personQuery->find() as $dbNote) {
+        foreach (NoteQuery::create()->filterByPerId($personID)->find() as $dbNote) {
             $item = $this->noteToTimelineItem($dbNote);
             if ($item !== null) {
                 $timeline[$item['key']] = $item;
@@ -107,7 +175,58 @@ class TimelineService
     }
 
     /**
-     * @return array<string, mixed>[]
+     * @return array<string, array<string, mixed>>
+     */
+    private function notesForFamily(int $familyID): array
+    {
+        $timeline = [];
+
+        foreach (NoteQuery::create()->findByFamId($familyID) as $dbNote) {
+            $item = $this->noteToTimelineItem($dbNote);
+            if ($item !== null) {
+                $timeline[$item['key']] = $item;
+            }
+        }
+
+        return $timeline;
+    }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    private function timelineEventsForPerson(int $personID): array
+    {
+        $timeline = [];
+
+        foreach (TimelineEventQuery::create()->filterByPerId($personID)->find() as $event) {
+            $item = $this->eventToTimelineItem($event);
+            if ($item !== null) {
+                $timeline[$item['key']] = $item;
+            }
+        }
+
+        return $timeline;
+    }
+
+    /**
+     * @return array<string, array<string, mixed>>
+     */
+    private function timelineEventsForFamily(int $familyID): array
+    {
+        $timeline = [];
+
+        foreach (TimelineEventQuery::create()->filterByFamId($familyID)->find() as $event) {
+            $item = $this->eventToTimelineItem($event);
+            if ($item !== null) {
+                $timeline[$item['key']] = $item;
+            }
+        }
+
+        return $timeline;
+    }
+
+    /**
+     * @return array<int, array<string, mixed>>
      */
     private function sortTimeline(array $timeline): array
     {
@@ -123,7 +242,7 @@ class TimelineService
 
     public function getNotesForPerson(int $personID): array
     {
-        $timeline = $this->notesForPerson($personID, 'note');
+        $timeline = $this->notesForPerson($personID);
 
         return $this->sortTimeline($timeline);
     }
@@ -131,7 +250,8 @@ class TimelineService
     public function getForPerson(int $personID): array
     {
         $timeline = array_merge(
-            $this->notesForPerson($personID, null),
+            $this->notesForPerson($personID),
+            $this->timelineEventsForPerson($personID),
             $this->eventsForPerson($personID),
             $this->emailsForPerson($personID)
         );
@@ -195,8 +315,8 @@ class TimelineService
     }
 
     /**
-     * A row as a timeline item, or null when this user may not see it. There is no
-     * placeholder: a hidden note is absent. The links follow what the user may do.
+     * A user note row as a timeline item, or null when this user may not see it.
+     * There is no placeholder: a hidden note is absent.
      *
      * @return array<string, mixed>|null
      */
@@ -216,8 +336,8 @@ class TimelineService
         $deleteLink = $dbNote->canBeDeletedBy($this->currentUser) ? 'api-delete-note-' . $dbNote->getId() : '';
 
         $item = $this->createTimeLineItem(
-            $dbNote->getId(),
-            $dbNote->getType(),
+            (string) $dbNote->getId(),
+            $dbNote->getType() ?: 'note',
             $dbNote->getDisplayEditedDate(),
             $dbNote->getDisplayEditedDate('Y'),
             $byline,
@@ -238,6 +358,53 @@ class TimelineService
         $item['noteId'] = $dbNote->getId();
 
         return $item;
+    }
+
+    /**
+     * A timeline audit event as a timeline item, or null when this user may not see it.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function eventToTimelineItem(TimelineEvent $event): ?array
+    {
+        if (!$event->isVisibleTo($this->currentUser)) {
+            return null;
+        }
+
+        self::recordRestrictedRead($event, $this->currentUser);
+
+        $byline = gettext('by') . ' ' . $this->resolveName((int) $event->getActorId());
+        $item = $this->createTimeLineItem(
+            'event-' . $event->getId(),
+            (string) $event->getType(),
+            (string) $event->getOccurredAt('Y-m-d h:i:s'),
+            (string) $event->getOccurredAt('Y'),
+            $byline,
+            '',
+            $event->getDisplayText(),
+        );
+
+        $item['key'] = $event->getOccurredAt('Y-m-d H:i:s') . '-event-' . $event->getId();
+
+        if ($event->isRestricted()) {
+            $item['isPrivate'] = true;
+        }
+
+        return $item;
+    }
+
+    private static function recordRestrictedRead(TimelineEvent $event, User $viewer): void
+    {
+        if (!$event->isRestricted() || $event->getActorId() === $viewer->getId()) {
+            return;
+        }
+
+        (new RoleAudit())
+            ->setActorUserId($viewer->getId())
+            ->setAction('notes.private.read')
+            ->setDetail(json_encode(['timelineEventId' => $event->getId()], JSON_THROW_ON_ERROR))
+            ->setTime(new \DateTimeImmutable())
+            ->save();
     }
 
     private function resolveName(int $personId): string
@@ -293,7 +460,7 @@ class TimelineService
      */
     public static function categoryForType($type): string
     {
-        return self::TYPE_CATEGORIES[(string)$type] ?? 'notes';
+        return self::TYPE_CATEGORIES[(string) $type] ?? 'notes';
     }
 
     public function createTimeLineItem(string $id, $type, string $datetime, $year, $header, $headerLink, $text, $editLink = '', $deleteLink = '')

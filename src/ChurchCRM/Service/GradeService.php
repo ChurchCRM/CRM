@@ -7,7 +7,6 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\ListOption;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Map\ListOptionTableMap;
-use ChurchCRM\model\ChurchCRM\Note;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\LoggerUtils;
@@ -277,12 +276,7 @@ class GradeService
 
     public static function addNote(int $personId, string $text, int $authorId, $con = null): void
     {
-        $note = new Note();
-        $note->setPerId($personId);
-        $note->setType(self::NOTE_TYPE);
-        $note->setText($text);
-        $note->setEntered($authorId);
-        $note->save($con);
+        TimelineService::record(self::NOTE_TYPE, $authorId, $text, personId: $personId, con: $con);
     }
 
     /**

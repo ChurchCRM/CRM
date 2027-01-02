@@ -6,9 +6,9 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Exceptions\CreateRefusedException;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Map\FamilyTableMap;
-use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\TimelineEventQuery;
 use ChurchCRM\Service\ConfirmReportService;
 use ChurchCRM\Service\FamilyCreateService;
 use ChurchCRM\Service\FinancialService;
@@ -225,17 +225,19 @@ $app->group('/families', function (RouteCollectorProxy $group): void {
      * )
      */
     $group->get('/self-verify', function (Request $request, Response $response, array $args): Response {
-        $verificationNotes = NoteQuery::create()
-            ->filterByEnteredBy(Person::SELF_VERIFY)
-            ->orderByDateEntered(Criteria::DESC)
+        $verificationEvents = TimelineEventQuery::create()
+            ->filterByActorId(Person::SELF_VERIFY)
+            ->orderByOccurredAt(Criteria::DESC)
             ->joinWithFamily()
             ->limit(100)
             ->find();
 
-        $rows = array_values($verificationNotes->toArray());
-        foreach ($verificationNotes as $i => $note) {
-            $rows[$i]['DateEnteredDisplay'] = DateTimeUtils::formatDate($note->getDateEntered('Y-m-d H:i:s'));
-            $rows[$i]['Text'] = $note->getDisplayText();
+        $rows = array_values($verificationEvents->toArray());
+        foreach ($verificationEvents as $i => $event) {
+            $dateEntered = $event->getOccurredAt('Y-m-d H:i:s');
+            $rows[$i]['DateEntered'] = $dateEntered;
+            $rows[$i]['DateEnteredDisplay'] = DateTimeUtils::formatDate($dateEntered);
+            $rows[$i]['Text'] = $event->getDisplayText();
         }
 
         return SlimUtils::renderJSON($response, ['families' => $rows]);

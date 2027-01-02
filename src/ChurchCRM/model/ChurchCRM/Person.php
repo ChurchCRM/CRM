@@ -23,6 +23,7 @@ use ChurchCRM\Service\GroupService;
 use ChurchCRM\Service\PersonDeletionService;
 use ChurchCRM\Service\PropertyService;
 use ChurchCRM\Service\OwnerService;
+use ChurchCRM\Service\TimelineService;
 use ChurchCRM\Service\UserService;
 use ChurchCRM\Utils\AnnualDate;
 use ChurchCRM\Utils\CustomFieldUtils;
@@ -404,7 +405,7 @@ class Person extends BasePerson implements PhotoInterface
 
     public function postInsert(?ConnectionInterface $con = null): void
     {
-        $this->createTimeLineNote('create');
+        $this->createTimeLineNote('create', $con);
 
         if (!$this->createAnnouncementHeld) {
             $this->announceCreate();
@@ -464,34 +465,37 @@ class Person extends BasePerson implements PhotoInterface
         $this->assignMissingGuid($con);
 
         if (!empty($this->getDateLastEdited()) && !$this->skipPostUpdateNote) {
-            $this->createTimeLineNote('edit');
+            $this->createTimeLineNote('edit', $con);
         }
 
         HookManager::doAction(Hooks::PERSON_UPDATED, $this, $this->hookDataSnapshot ?? []);
         $this->hookDataSnapshot = null;
     }
 
-    private function createTimeLineNote(string $type): void
+    private function createTimeLineNote(string $type, ?ConnectionInterface $con = null): void
     {
-        $note = new Note();
-        $note->setPerId($this->getId());
-        $note->setType($type);
-        $note->setDateEntered(new DateTime());
-
         switch ($type) {
             case 'create':
-                $note->setText(Note::CREATED);
-                $note->setEnteredBy($this->getEnteredBy());
-                $note->setDateEntered($this->getDateEntered());
+                TimelineService::record(
+                    'create',
+                    (int) $this->getEnteredBy(),
+                    TimelineEvent::CREATED,
+                    personId: (int) $this->getId(),
+                    occurredAt: $this->getDateEntered() ?: new DateTime(),
+                    con: $con,
+                );
                 break;
             case 'edit':
-                $note->setText(Note::UPDATED);
-                $note->setEnteredBy($this->getEditedBy());
-                $note->setDateEntered($this->getDateLastEdited());
+                TimelineService::record(
+                    'edit',
+                    (int) $this->getEditedBy(),
+                    TimelineEvent::UPDATED,
+                    personId: (int) $this->getId(),
+                    occurredAt: $this->getDateLastEdited() ?: new DateTime(),
+                    con: $con,
+                );
                 break;
         }
-
-        $note->save();
     }
 
     public function isUser(): bool
@@ -720,12 +724,12 @@ class Person extends BasePerson implements PhotoInterface
     {
         if (AuthenticationManager::getCurrentUser()->isDeleteRecordsEnabled()) {
             if ($this->getPhoto()->delete()) {
-                $note = new Note();
-                $note->setText(Note::PROFILE_IMAGE_DELETED);
-                $note->setType('photo');
-                $note->setEntered(AuthenticationManager::getCurrentUser()->getId());
-                $note->setPerId($this->getId());
-                $note->save();
+                TimelineService::record(
+                    'photo',
+                    (int) AuthenticationManager::getCurrentUser()->getId(),
+                    TimelineEvent::PROFILE_IMAGE_DELETED,
+                    personId: (int) $this->getId(),
+                );
 
                 return true;
             }
@@ -766,13 +770,13 @@ class Person extends BasePerson implements PhotoInterface
     public function setImageFromBase64($base64, ?int $editorId = null): void
     {
         $editorId ??= AuthenticationManager::getCurrentUser()->getId();
-        $note = new Note();
-        $note->setText(Note::PROFILE_IMAGE_UPLOADED);
-        $note->setType('photo');
-        $note->setEntered($editorId);
         $this->getPhoto()->setImageFromBase64($base64);
-        $note->setPerId($this->getId());
-        $note->save();
+        TimelineService::record(
+            'photo',
+            (int) $editorId,
+            TimelineEvent::PROFILE_IMAGE_UPLOADED,
+            personId: (int) $this->getId(),
+        );
 
         $this->setDateLastEdited(new \DateTime());
         $this->setEditedBy($editorId);
@@ -1007,6 +1011,7 @@ class Person extends BasePerson implements PhotoInterface
         PropertyService::deleteAssignments(PropertyService::CLASS_PERSON, (int) $this->getId(), $con ?? Propel::getWriteConnection(PersonTableMap::DATABASE_NAME));
 
         NoteQuery::create()->filterByPerson($this)->delete($con);
+        TimelineEventQuery::create()->filterByPerId($this->getId())->delete($con);
 
         (new GivingAttributionService(FinanceAuditService::currentActorId()))
             ->releaseDeletedPerson((int) $this->getId(), $con ?? Propel::getWriteConnection(PledgeTableMap::DATABASE_NAME));

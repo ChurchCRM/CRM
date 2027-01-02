@@ -5,7 +5,6 @@ namespace ChurchCRM\Service;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Map\FamilyTableMap;
-use ChurchCRM\model\ChurchCRM\Note;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\User;
@@ -195,12 +194,7 @@ class FamilyStatusService
         $now = DateTimeUtils::getNowDateTime();
         $family->setDateDeactivated($active ? null : $now);
 
-        $note = new Note();
-        $note->setFamId($family->getId());
-        $note->setText($noteText);
-        $note->setType('edit');
-        $note->setEntered($editorId);
-        $note->save();
+        TimelineService::record('edit', $editorId, $noteText, familyId: (int) $family->getId());
 
         $family->setDateLastEdited($now);
         $family->setEditedBy($editorId);
@@ -212,12 +206,12 @@ class FamilyStatusService
         $today = DateTimeUtils::getToday();
         $person->setDateDeactivated($active ? null : $today);
 
-        $note = new Note();
-        $note->setPerId($person->getId());
-        $note->setText($active ? gettext('Marked the Person as Active with the family') : gettext('Marked the Person as Inactive with the family'));
-        $note->setType('edit');
-        $note->setEntered($editorId);
-        $note->save();
+        TimelineService::record(
+            'edit',
+            $editorId,
+            $active ? gettext('Marked the Person as Active with the family') : gettext('Marked the Person as Inactive with the family'),
+            personId: (int) $person->getId(),
+        );
 
         $person->setDateLastEdited($today);
         $person->setEditedBy($editorId);

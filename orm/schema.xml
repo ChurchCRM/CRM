@@ -2721,4 +2721,44 @@
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
     </table>
+
+    <table name="timeline_event" idMethod="native" phpName="TimelineEvent"
+           description="Append-only person and family timeline audit events, separated from user notes in note_nte">
+        <column name="tev_ID" phpName="Id" type="INTEGER" sqlType="int unsigned" primaryKey="true"
+                autoIncrement="true" required="true"/>
+        <column name="tev_per_ID" phpName="PerId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="tev_fam_ID" phpName="FamId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned"/>
+        <column name="tev_Type" phpName="Type" type="VARCHAR" size="50" required="true"/>
+        <column name="tev_Actor" phpName="ActorId" type="INTEGER" sqlType="mediumint(8)"
+                required="true" defaultValue="0"/>
+        <column name="tev_Restricted" phpName="Restricted" type="BOOLEAN" size="1"
+                sqlType="tinyint(1) unsigned" required="true" defaultValue="0"/>
+        <column name="tev_Text" phpName="Text" type="LONGVARCHAR"/>
+        <column name="tev_Payload" phpName="Payload" type="LONGVARCHAR"/>
+        <column name="tev_OccurredAt" phpName="OccurredAt" type="TIMESTAMP" required="true"/>
+        <index name="tev_person_time_idx">
+            <index-column name="tev_per_ID"/>
+            <index-column name="tev_OccurredAt"/>
+        </index>
+        <index name="tev_family_time_idx">
+            <index-column name="tev_fam_ID"/>
+            <index-column name="tev_OccurredAt"/>
+        </index>
+        <index name="tev_actor_idx">
+            <index-column name="tev_Actor"/>
+        </index>
+        <index name="tev_type_time_idx">
+            <index-column name="tev_Type"/>
+            <index-column name="tev_OccurredAt"/>
+        </index>
+        <foreign-key foreignTable="person_per" name="fk_tev_person" onDelete="restrict">
+            <reference local="tev_per_ID" foreign="per_ID"/>
+        </foreign-key>
+        <foreign-key foreignTable="family_fam" name="fk_tev_family" onDelete="restrict">
+            <reference local="tev_fam_ID" foreign="fam_ID"/>
+        </foreign-key>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
 </database>

@@ -115,6 +115,11 @@ final class AccessHistoryService
         $decoded = json_decode($raw, true);
         $detail = json_last_error() === JSON_ERROR_NONE ? $decoded : $raw;
         if ($privateRead) {
+            if (is_array($detail) && isset($detail['timelineEventId'])) {
+                $eventId = filter_var($detail['timelineEventId'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+
+                return $eventId !== false ? sprintf('#%d', $eventId) : '';
+            }
             $number = is_array($detail) ? ($detail['noteId'] ?? null) : $detail;
             if (!is_int($number) && !is_string($number)) {
                 return '';

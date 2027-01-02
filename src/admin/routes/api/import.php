@@ -6,14 +6,14 @@ use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyCustomMasterQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
-use ChurchCRM\model\ChurchCRM\Note;
-use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonCustomMasterQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\model\ChurchCRM\RecordProperty;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
+use ChurchCRM\model\ChurchCRM\TimelineEvent;
+use ChurchCRM\model\ChurchCRM\TimelineEventQuery;
 use ChurchCRM\Portal\Auth\EmailChangeChannel;
 use ChurchCRM\Portal\Auth\SignInEmailPolicy;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
@@ -418,26 +418,26 @@ function writeProperties(ConnectionInterface $con, int $recordId, array $assignm
 }
 
 /**
- * Person::postInsert and Family::postInsert automatically write a timeline note
+ * Person::postInsert and Family::postInsert automatically write a timeline event
  * of type 'create' with text "Created" whenever a new record is saved. Rewrite
- * that note's text to "Imported from CSV" so the timeline makes the provenance
- * of imported records explicit, without duplicating the note.
+ * that event's text to "Imported from CSV" so the timeline makes the provenance
+ * of imported records explicit, without duplicating the event.
  */
 function markCreateNoteAsImported(ConnectionInterface $con, ?int $personId = null, ?int $familyId = null): void
 {
-    $query = NoteQuery::create()->filterByType('create');
+    $query = TimelineEventQuery::create()->filterByType('create');
     if ($personId !== null) {
         $query->filterByPerId($personId);
     }
     if ($familyId !== null) {
         $query->filterByFamId($familyId);
     }
-    $note = $query->orderByDateEntered('DESC')->findOne($con);
-    if ($note === null) {
+    $event = $query->orderByOccurredAt('DESC')->findOne($con);
+    if ($event === null) {
         return;
     }
-    $note->setText(Note::IMPORTED_FROM_CSV);
-    $note->save($con);
+    $event->setText(TimelineEvent::IMPORTED_FROM_CSV);
+    $event->save($con);
 }
 
 /**

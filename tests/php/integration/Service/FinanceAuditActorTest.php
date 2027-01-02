@@ -8,8 +8,8 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Exceptions\PersonDeletionBlockedException;
 use ChurchCRM\Exceptions\PersonMergeBlockedException;
 use ChurchCRM\dto\PledgeGroupInput;
-use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\TimelineEventQuery;
 use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
 use ChurchCRM\Service\FinanceAuditService;
@@ -113,8 +113,8 @@ try {
     Assert::false($exists(21));
     Assert::same(['id' => 20, 'name' => PersonQuery::create()->findPk(20)->getFullName()], $actor('merged-actor'));
 
-    // The merge note on the kept person is not private: the finance count stays in the preview only.
-    $mergeNote = (string) NoteQuery::create()->filterByPerId(20)->filterByType(PersonMergeService::NOTE_TYPE)->findOne()?->getText();
+    // The merge event on the kept person is not restricted: the finance count stays in the preview only.
+    $mergeNote = (string) TimelineEventQuery::create()->filterByPerId(20)->filterByType(PersonMergeService::NOTE_TYPE)->findOne()?->getText();
     Assert::contains('merged the duplicate record', $mergeNote);
     Assert::notContains('Finance changes', $mergeNote);
 

@@ -14,8 +14,8 @@ use ChurchCRM\model\ChurchCRM\CanadianDonationReceiptQuery;
 use ChurchCRM\model\ChurchCRM\CanadianDonationReceiptSourceQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\FinanceAuditQuery;
-use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
+use ChurchCRM\model\ChurchCRM\TimelineEventQuery;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Service\CanadianDonationReceiptService;
@@ -281,9 +281,9 @@ try {
     Assert::contains('Family #11 was merged into family #10', $eventText);
     Assert::contains('5 receipts moved', $eventText);
 
-    // Notes: moved serials and receipt count are in the PRIVATE note only, never the public note.
-    $publicNote = NoteQuery::create()->filterByFamId(10)->filterByType(FamilyMergeService::NOTE_TYPE)->filterByPrivate(0)->findOne();
-    $privateNote = NoteQuery::create()->filterByFamId(10)->filterByType(FamilyMergeService::NOTE_TYPE)->filterByPrivate(1)->findOne();
+    // Events: moved serials and receipt count are in the RESTRICTED event only, never the public event.
+    $publicNote = TimelineEventQuery::create()->filterByFamId(10)->filterByType(FamilyMergeService::NOTE_TYPE)->filterByRestricted(false)->findOne();
+    $privateNote = TimelineEventQuery::create()->filterByFamId(10)->filterByType(FamilyMergeService::NOTE_TYPE)->filterByRestricted(true)->findOne();
     Assert::notNull($publicNote);
     Assert::notNull($privateNote);
     Assert::notContains('Canadian donation receipts', (string) $publicNote->getText());
@@ -389,7 +389,7 @@ try {
     Assert::same('41:2024', CanadianDonationReceiptQuery::create()->findPk($rbReceipt['receiptId'])->getActiveAnnualKey());
     Assert::same(0, FinanceAuditQuery::create()->filterByEntityId('fam41-rollback')->count());
     Assert::same($eventsBeforeRb, CanadianDonationReceiptEventQuery::create()->filterByAction('family_merge')->count());
-    Assert::same(0, NoteQuery::create()->filterByFamId(40)->filterByType(FamilyMergeService::NOTE_TYPE)->count());
+    Assert::same(0, TimelineEventQuery::create()->filterByFamId(40)->filterByType(FamilyMergeService::NOTE_TYPE)->count());
 
     // RBAC in BOTH modes: merges remain admin-only (admin passes, non-admin finance user is refused).
     $db->exec("UPDATE user_usr SET usr_Admin = 1 WHERE usr_per_ID = 1");

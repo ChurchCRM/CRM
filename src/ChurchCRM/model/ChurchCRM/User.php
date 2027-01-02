@@ -10,6 +10,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Utils\KeyManagerUtils;
 use ChurchCRM\model\ChurchCRM\Base\User as BaseUser;
 use ChurchCRM\model\ChurchCRM\Map\UserTableMap;
+use ChurchCRM\Service\TimelineService;
 use ChurchCRM\Volunteer\Service\VolunteerAuthorizationService;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\MiscUtils;
@@ -629,12 +630,12 @@ class User extends BaseUser
             return;
         }
 
-        $note = new Note();
-        $note->setPerId($this->getPersonId());
-        $note->setEntered($type === 'login' ? (int) $this->getId() : self::timelineAuthorId((int) $this->getId()));
-        $note->setType($type === 'login' ? self::NOTE_TYPE_LOGIN : self::NOTE_TYPE_ACCOUNT);
-        $note->setText($text);
-        $note->save();
+        TimelineService::record(
+            $type === 'login' ? self::NOTE_TYPE_LOGIN : self::NOTE_TYPE_ACCOUNT,
+            $type === 'login' ? (int) $this->getId() : self::timelineAuthorId((int) $this->getId()),
+            $text,
+            personId: (int) $this->getPersonId(),
+        );
     }
 
     /** The signed-in user's id, or $fallbackId when nobody is signed in. */

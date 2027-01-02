@@ -21,7 +21,6 @@ use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\LoginAsPersonSessionQuery;
 use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use ChurchCRM\model\ChurchCRM\MultibuyQuery;
-use ChurchCRM\model\ChurchCRM\Note;
 use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\PaddleNumQuery;
 use ChurchCRM\model\ChurchCRM\Person;
@@ -38,6 +37,7 @@ use ChurchCRM\model\ChurchCRM\PortalGrantQuery;
 use ChurchCRM\model\ChurchCRM\PortalSigninAuditQuery;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
 use ChurchCRM\model\ChurchCRM\ReportPresetQuery;
+use ChurchCRM\model\ChurchCRM\TimelineEventQuery;
 use ChurchCRM\model\ChurchCRM\TokenQuery;
 use ChurchCRM\model\ChurchCRM\Token;
 use ChurchCRM\model\ChurchCRM\User;
@@ -471,9 +471,10 @@ final class PersonMergeService
         if ($ownerReason !== null) {
             $blockers[] = $ownerReason;
         }
-        // Authorship moves with the merge, so the kept login would read private notes the duplicate wrote.
+        // Authorship moves with the merge, so the kept login would read private notes or restricted events the duplicate wrote.
         if ($winnerUser !== null && !$actor?->canReadPrivateNotes()
-            && NoteQuery::create()->filterByEnteredBy((int) $duplicate->getId())->filterByPrivate(0, Criteria::NOT_EQUAL)->exists($con)
+            && (NoteQuery::create()->filterByEnteredBy((int) $duplicate->getId())->filterByPrivate(0, Criteria::NOT_EQUAL)->exists($con)
+                || TimelineEventQuery::create()->filterByActorId((int) $duplicate->getId())->filterByRestricted(true)->exists($con))
         ) {
             $blockers[] = gettext("The duplicate wrote private notes, and the kept record's login would be able to read them. Ask the Owner to merge these records.");
         }
@@ -808,6 +809,7 @@ final class PersonMergeService
     private function moveHistory(int $winnerId, int $duplicateId, ConnectionInterface $con): void
     {
         NoteQuery::create()->filterByPerId($duplicateId)->update(['PerId' => $winnerId], $con);
+        TimelineEventQuery::create()->filterByPerId($duplicateId)->update(['PerId' => $winnerId], $con);
         PersonImportantDateQuery::create()->filterByPersonId($duplicateId)->update(['PersonId' => $winnerId], $con);
         FamilyEmailMoveQuery::create()->filterByPersonId($duplicateId)->update(['PersonId' => $winnerId], $con);
 
@@ -998,6 +1000,7 @@ final class PersonMergeService
             [PersonQuery::class, ['EnteredBy', 'EditedBy']],
             [FamilyQuery::class, ['EnteredBy', 'EditedBy']],
             [NoteQuery::class, ['EnteredBy', 'EditedBy']],
+            [TimelineEventQuery::class, ['ActorId']],
             [LifecycleRecordQuery::class, ['EnteredBy', 'EditedBy']],
             [PledgeQuery::class, ['EditedBy']],
             [DepositQuery::class, ['Enteredby']],
@@ -1091,22 +1094,24 @@ final class PersonMergeService
             $lines[] = sprintf(gettext("The duplicate's login %s was removed."), $duplicateUserName);
         }
 
-        $note = new Note();
-        $note->setPerId($winnerId);
-        $note->setType(self::NOTE_TYPE);
-        $note->setPrivate(0);
-        $note->setText(implode('<br>', array_map(InputUtils::escapeHTML(...), $lines)));
-        $note->setEntered($actorId);
-        $note->save($con);
+        TimelineService::record(
+            self::NOTE_TYPE,
+            $actorId,
+            implode('<br>', array_map(InputUtils::escapeHTML(...), $lines)),
+            personId: $winnerId,
+            restricted: false,
+            con: $con,
+        );
 
         if ($givingCount !== null && $givingCount > 0) {
-            $private = new Note();
-            $private->setPerId($winnerId);
-            $private->setType(self::NOTE_TYPE);
-            $private->setPrivate($actorId);
-            $private->setText(InputUtils::escapeHTML(sprintf('%s: %d', self::personGivingLabel(), $givingCount)));
-            $private->setEntered($actorId);
-            $private->save($con);
+            TimelineService::record(
+                self::NOTE_TYPE,
+                $actorId,
+                InputUtils::escapeHTML(sprintf('%s: %d', self::personGivingLabel(), $givingCount)),
+                personId: $winnerId,
+                restricted: true,
+                con: $con,
+            );
         }
     }
 }

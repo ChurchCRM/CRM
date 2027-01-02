@@ -3,10 +3,10 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\model\ChurchCRM\Family;
-use ChurchCRM\model\ChurchCRM\Note;
-use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonSigninQuery;
+use ChurchCRM\model\ChurchCRM\TimelineEvent;
+use ChurchCRM\model\ChurchCRM\TimelineEventQuery;
 use ChurchCRM\Utils\DateTimeUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
 
@@ -21,25 +21,25 @@ class FamilyVerificationStatusService
      */
     public function forFamily(Family $family): array
     {
-        $verified = $this->latestNote($family, 'verify');
-        $invited = $this->latestNote($family, 'verify-link');
+        $verified = $this->latestEvent($family, 'verify');
+        $invited = $this->latestEvent($family, 'verify-link');
 
         return [
             'verified' => $verified === null ? null : [
                 'date' => $this->display($verified),
-                'byFamily' => (int) $verified->getEnteredBy() === Person::SELF_VERIFY,
+                'byFamily' => (int) $verified->getActorId() === Person::SELF_VERIFY,
             ],
             'invited' => $invited === null ? null : $this->display($invited),
             'lastSignIn' => $this->lastSignIn($family),
         ];
     }
 
-    private function latestNote(Family $family, string $type): ?Note
+    private function latestEvent(Family $family, string $type): ?TimelineEvent
     {
-        return NoteQuery::create()
+        return TimelineEventQuery::create()
             ->filterByFamId($family->getId())
             ->filterByType($type)
-            ->orderByDateEntered(Criteria::DESC)
+            ->orderByOccurredAt(Criteria::DESC)
             ->findOne();
     }
 
@@ -62,8 +62,8 @@ class FamilyVerificationStatusService
         return $state === null ? null : DateTimeUtils::formatDate($state->getLastSignIn('Y-m-d H:i:s'), true);
     }
 
-    private function display(Note $note): string
+    private function display(TimelineEvent $event): string
     {
-        return DateTimeUtils::formatDate($note->getDateEntered('Y-m-d H:i:s'));
+        return DateTimeUtils::formatDate($event->getOccurredAt('Y-m-d H:i:s'));
     }
 }

@@ -443,7 +443,8 @@
       "/mysql/upgrade/7.10.0-gift-in-kind.sql",
       "/mysql/upgrade/7.10.0-expenses.sql",
       "/mysql/upgrade/7.10.0-event-offering-amount.sql",
-      "/mysql/upgrade/7.10.0-property-active.sql"
+      "/mysql/upgrade/7.10.0-property-active.sql",
+      "/mysql/upgrade/7.10.0-timeline-event.sql"
     ],
     "dbVersion": "7.10.0"
   }

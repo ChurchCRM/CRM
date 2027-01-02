@@ -1,5 +1,6 @@
 /// <reference types="cypress" />
 
+import { buildBlankPng } from "../../../../support/synthetic-png";
 import {
     cleanupDeletionFixture,
     clearPersonHistory,
@@ -265,6 +266,17 @@ describe("Person deletion preserves recorded history", () => {
         return recordOnboardingParticipation(personId)
             .then(() => cy.makePrivateAdminAPICall("DELETE", `/api/person/${personId}`, null, 403))
             .then((response) => expect(response.body.message).to.include("recorded activities"))
+            .then(() => cy.makePrivateAdminAPICall("GET", `/api/person/${personId}`, null, 200));
+    });
+
+    it("blocks deletion when the person's only recorded history is a photo timeline event", () => {
+        return cy.wrap(buildBlankPng(16, 16))
+            .then((imgBase64) => cy.makePrivateAdminAPICall("POST", `/api/person/${personId}/photo`, { imgBase64 }, 200))
+            .then(() => cy.makePrivateAdminAPICall("DELETE", `/api/person/${personId}`, null, 403))
+            .then((response) => {
+                expect(response.body.message).to.include("notes");
+                expect(response.body.message).to.include("Set the person inactive instead");
+            })
             .then(() => cy.makePrivateAdminAPICall("GET", `/api/person/${personId}`, null, 200));
     });
 

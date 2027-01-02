@@ -7,9 +7,9 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Exceptions\PersonDeletionBlockedException;
 use ChurchCRM\Exceptions\PersonMergeBlockedException;
 use ChurchCRM\model\ChurchCRM\FinanceAuditQuery;
-use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
+use ChurchCRM\model\ChurchCRM\TimelineEventQuery;
 use ChurchCRM\Service\FinanceAuditService;
 use ChurchCRM\Service\GivingAttributionService;
 use ChurchCRM\Service\GivingStatementService;
@@ -167,11 +167,11 @@ try {
     }
     Assert::same(['grp-fam' => 1, 'grp-nofam-pay' => 1, 'grp-nofam-pledge' => 1, 'grp-split' => 2], array_replace(['grp-fam' => 0, 'grp-nofam-pay' => 0, 'grp-nofam-pledge' => 0, 'grp-split' => 0], $auditedGroups));
 
-    // Audit note on winner records the moved count without exposing monetary amounts.
-    $mergeNote = NoteQuery::create()->filterByPerId(20)->filterByType(PersonMergeService::NOTE_TYPE)->filterByPrivate(0)->findOne();
+    // Audit events on winner record the moved count without exposing monetary amounts.
+    $mergeNote = TimelineEventQuery::create()->filterByPerId(20)->filterByType(PersonMergeService::NOTE_TYPE)->filterByRestricted(false)->findOne();
     Assert::notNull($mergeNote);
     Assert::notContains('Pledges and payments credited to this person', (string) $mergeNote->getText());
-    $privateNote = NoteQuery::create()->filterByPerId(20)->filterByType(PersonMergeService::NOTE_TYPE)->filterByPrivate(0, Criteria::NOT_EQUAL)->findOne();
+    $privateNote = TimelineEventQuery::create()->filterByPerId(20)->filterByType(PersonMergeService::NOTE_TYPE)->filterByRestricted(true)->findOne();
     Assert::notNull($privateNote);
     Assert::contains('Pledges and payments credited to this person: 5', (string) $privateNote->getText());
     Assert::notContains('120.00', (string) $mergeNote->getText());
@@ -195,7 +195,7 @@ try {
     Assert::true(PersonQuery::create()->filterById(31)->exists());
     Assert::same(31, (int) PledgeQuery::create()->findPk(201)->getPerId());
     Assert::same(0, FinanceAuditQuery::create()->filterByEntityId('grp-rollback')->count());
-    Assert::same(0, NoteQuery::create()->filterByPerId(30)->filterByType(PersonMergeService::NOTE_TYPE)->count());
+    Assert::same(0, TimelineEventQuery::create()->filterByPerId(30)->filterByType(PersonMergeService::NOTE_TYPE)->count());
 
     // Ordinary person deletion outside a merge retains existing behavior:
     // 1) Payment with no family blocks deletion.

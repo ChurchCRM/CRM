@@ -9,9 +9,9 @@ use ChurchCRM\model\ChurchCRM\Group;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\Map\GroupTableMap;
 use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
-use ChurchCRM\model\ChurchCRM\Note;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
+use ChurchCRM\model\ChurchCRM\TimelineEvent;
 use ChurchCRM\model\ChurchCRM\VolunteerMinistryQuery;
 use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
@@ -21,6 +21,7 @@ use ChurchCRM\Service\GroupService;
 use ChurchCRM\Service\CustomFieldService;
 use ChurchCRM\Service\PersonService;
 use ChurchCRM\Service\SundaySchoolService;
+use ChurchCRM\Service\TimelineService;
 use ChurchCRM\Slim\Middleware\Api\GroupMiddleware;
 use ChurchCRM\Slim\Middleware\Api\PersonMiddleware;
 use ChurchCRM\Slim\Middleware\InputSanitizationMiddleware;
@@ -1051,12 +1052,13 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
         if ($roleId !== null) {
             (new GroupService())->removeUserFromGroup($groupId, $personId);
             HookManager::doAction(Hooks::GROUP_MEMBER_REMOVED, $personId, $group);
-            $note = new Note();
-            $note->setSystemText(Note::DELETED_FROM_GROUP, (string) $group->getName());
-            $note->setType('group');
-            $note->setEntered(AuthenticationManager::getCurrentUser()->getId());
-            $note->setPerId($personId);
-            $note->save();
+            TimelineService::recordSystem(
+                'group',
+                (int) AuthenticationManager::getCurrentUser()->getId(),
+                TimelineEvent::DELETED_FROM_GROUP,
+                [(string) $group->getName()],
+                personId: (int) $personId,
+            );
         }
         return SlimUtils::renderSuccessJSON($response);
     })->add(new PersonMiddleware('userID'))->add(GroupMiddleware::class);
@@ -1133,12 +1135,13 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
             if ($membership !== null) {
                 HookManager::doAction(Hooks::GROUP_MEMBER_ADDED, $membership, $group, $person);
 
-                $note = new Note();
-                $note->setSystemText(Note::ADDED_TO_GROUP, (string) $group->getName());
-                $note->setType('group');
-                $note->setEntered(AuthenticationManager::getCurrentUser()->getId());
-                $note->setPerId($person->getId());
-                $note->save();
+                TimelineService::recordSystem(
+                    'group',
+                    (int) AuthenticationManager::getCurrentUser()->getId(),
+                    TimelineEvent::ADDED_TO_GROUP,
+                    [(string) $group->getName()],
+                    personId: (int) $person->getId(),
+                );
             }
         }
         $members = Person2group2roleP2g2rQuery::create()

@@ -1,7 +1,8 @@
 /// <reference types="cypress" />
 
-// Issue #10681: text-only updates must not disclose private notes; system
-// timeline/audit rows must not be editable or erasable through notes CRUD.
+// Issue #10681 & #13010: text-only updates must not disclose private notes;
+// system timeline/audit events live in timeline_event and are never exposed
+// or mutable through notes CRUD.
 describe("Notes privacy and audit immutability", () => {
     it("keeps an author's private note private on text-only update", () => {
         cy.makePrivateAdminAPICall("POST", "/api/person/2/note",
@@ -25,20 +26,20 @@ describe("Notes privacy and audit immutability", () => {
             });
     });
 
-    it("rejects updating or deleting a seeded system audit note without changing it", () => {
-        // The seeded first timeline row is a system 'create' note, not
-        // an ordinary user note. It is read-only even to administrators.
-        cy.makePrivateAdminAPICall("GET", "/api/note/1", null, 200).then(({ body }) => {
-            const original = body.note;
-            expect(original.type).to.not.equal("note");
-            cy.makePrivateAdminAPICall("PUT", "/api/note/1",
-                { text: "<p>Do not rewrite historical audit evidence</p>", private: false }, 403);
-            cy.makePrivateAdminAPICall("DELETE", "/api/note/1", null, 403);
-            cy.makePrivateAdminAPICall("GET", "/api/note/1", null, 200)
-                .then(({ body: after }) => {
-                    expect(after.note.type).to.equal(original.type);
-                    expect(after.note.text).to.equal(original.text);
-                });
+    it("keeps system timeline audit events out of notes CRUD endpoints", () => {
+        // Seeded family 1 has a 'create' event in timeline_event, not note_nte.
+        cy.makePrivateAdminAPICall("GET", "/api/timeline/family/1", null, 200).then(({ body }) => {
+            const createEvent = body.timeline.find((item) => item.type === "create");
+            expect(createEvent, "seeded create event on timeline").to.exist;
+            expect(createEvent.id).to.match(/^event-\d+$/);
+            const numericId = createEvent.id.replace("event-", "");
+            cy.makePrivateAdminAPICall("GET", `/api/note/${numericId}`, null, 404);
+            cy.makePrivateAdminAPICall("PUT", `/api/note/${numericId}`,
+                { text: "<p>Do not rewrite historical audit evidence</p>", private: false }, 404);
+            cy.makePrivateAdminAPICall("DELETE", `/api/note/${numericId}`, null, 404);
+        });
+        cy.makePrivateAdminAPICall("GET", "/api/family/1/notes", null, 200).then(({ body }) => {
+            expect(body.notes.filter((note) => note.type !== "note")).to.have.length(0);
         });
     });
 });

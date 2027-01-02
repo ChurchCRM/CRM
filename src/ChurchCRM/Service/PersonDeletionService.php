@@ -14,6 +14,8 @@ use ChurchCRM\model\ChurchCRM\PaddleNumQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
+use ChurchCRM\model\ChurchCRM\TimelineEvent;
+use ChurchCRM\model\ChurchCRM\TimelineEventQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerAssignmentQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerResponseQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerSwapQuery;
@@ -71,6 +73,8 @@ final class PersonDeletionService
         if (self::hasSubstantiveNotes(NoteQuery::create()->filterByPerId($personId), $connection)
             || self::hasSubstantiveNotes(NoteQuery::create()->filterByEnteredBy($personId), $connection)
             || self::hasSubstantiveNotes(NoteQuery::create()->filterByEditedBy($personId), $connection)
+            || self::hasSubstantiveTimelineEvents(TimelineEventQuery::create()->filterByPerId($personId), $connection)
+            || self::hasSubstantiveTimelineEvents(TimelineEventQuery::create()->filterByActorId($personId), $connection)
         ) {
             $categories[] = gettext('notes');
         }
@@ -129,7 +133,9 @@ final class PersonDeletionService
      */
     public static function assertFamilyNotesCanBeDeleted(int $familyId, ?ConnectionInterface $connection = null): void
     {
-        if (self::hasSubstantiveNotes(NoteQuery::create()->filterByFamId($familyId), $connection)) {
+        if (self::hasSubstantiveNotes(NoteQuery::create()->filterByFamId($familyId), $connection)
+            || self::hasSubstantiveTimelineEvents(TimelineEventQuery::create()->filterByFamId($familyId), $connection)
+        ) {
             throw new PersonDeletionBlockedException(gettext("This family can't be deleted because it has notes. Set the family inactive instead to preserve its history."));
         }
     }
@@ -203,14 +209,13 @@ final class PersonDeletionService
 
     private static function hasSubstantiveNotes(NoteQuery $query, ?ConnectionInterface $connection): bool
     {
-        // Every note type except the automatic 'create'/'edit' entries is
-        // recorded history; legacy rows with no type predate the taxonomy and
-        // count too.
-        $typedNotes = clone $query;
-        if ($typedNotes->filterByType(['create', 'edit'], Criteria::NOT_IN)->exists($connection)) {
-            return true;
-        }
+        return $query->exists($connection);
+    }
 
-        return $query->filterByType(null, Criteria::ISNULL)->exists($connection);
+    private static function hasSubstantiveTimelineEvents(TimelineEventQuery $query, ?ConnectionInterface $connection): bool
+    {
+        // Every timeline event type except the automatic 'create'/'edit' entries is
+        // recorded history that blocks hard deletion (#13011).
+        return $query->filterByType(TimelineEvent::NON_SUBSTANTIVE_TYPES, Criteria::NOT_IN)->exists($connection);
     }
 }

@@ -52,6 +52,7 @@ const path = require('path');
 export const GUARDED_TABLES = [
   'events_event',
   'note_nte',
+  'timeline_event',
   'event_attend',
   'calendar_events',
   'person_per',
@@ -73,7 +74,7 @@ export const GUARDED_TABLES = [
  * the note hangs off. Failing on it would mean an allowance in most of the
  * suite, which is noise rather than a signal.
  */
-export const SOFT_TABLES = ['note_nte'];
+export const SOFT_TABLES = ['note_nte', 'timeline_event'];
 
 const isTruthy = (value: string | undefined): boolean =>
   value !== undefined && ['1', 'true', 'yes', 'on'].includes(value.trim().toLowerCase());

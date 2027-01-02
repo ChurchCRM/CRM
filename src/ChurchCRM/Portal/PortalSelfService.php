@@ -9,8 +9,8 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
-use ChurchCRM\model\ChurchCRM\Note;
 use ChurchCRM\model\ChurchCRM\Person;
+use ChurchCRM\model\ChurchCRM\TimelineEvent;
 use ChurchCRM\Exceptions\DirectoryChoiceConflictException;
 use ChurchCRM\Portal\Auth\EmailChangeRefusedException;
 use ChurchCRM\Portal\Auth\LoginAsPerson;
@@ -22,6 +22,7 @@ use ChurchCRM\Portal\Permissions\CorePortalCapabilities;
 use ChurchCRM\Portal\Permissions\PortalAuthorizationService;
 use ChurchCRM\Portal\Permissions\Rules\FamilyAdultRule;
 use ChurchCRM\Service\DirectoryListingService;
+use ChurchCRM\Service\TimelineService;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\ORMUtils;
 use DateTime;
@@ -433,24 +434,25 @@ class PortalSelfService
             throw new PortalSelfServiceException(gettext('Please tell us what needs changing.'));
         }
 
-        $note = new Note();
-        $note->setFamily($family);
-        $note->setType(self::VERIFY_NOTE_TYPE);
-        $note->setEntered(Person::SELF_VERIFY);
-        $note->setText(Note::NO_CHANGES);
-        if ($result === self::CONFIRM_CHANGE_NEEDED) {
-            $note->setText(InputUtils::escapeHTML($comment));
-        }
-
+        $event = null;
         $principal = PortalContext::principal();
         SignInAudit::withChange(
-            static fn (): int => $note->save(),
+            static function () use ($family, $result, $comment, &$event): int {
+                $event = TimelineService::record(
+                    self::VERIFY_NOTE_TYPE,
+                    Person::SELF_VERIFY,
+                    $result === self::CONFIRM_CHANGE_NEEDED ? InputUtils::escapeHTML($comment) : TimelineEvent::NO_CHANGES,
+                    familyId: (int) $family->getId(),
+                );
+
+                return 1;
+            },
             static fn (): ?int => SignInAudit::record(
                 SignInAuditEvent::FAMILY_CONFIRMED,
                 (int) $actor->getId(),
                 $principal?->method,
                 actorUserId: $principal?->actorUserId,
-                detail: sprintf('family=%d; note=%d; result=%s', (int) $family->getId(), (int) $note->getId(), $result),
+                detail: sprintf('family=%d; note=%d; result=%s', (int) $family->getId(), (int) $event?->getId(), $result),
             ),
         );
     }
@@ -495,15 +497,15 @@ class PortalSelfService
 
         $person->save();
 
-        $note = new Note();
-        $note->setFamily($family);
-        $note->setType(self::PORTAL_NOTE_TYPE);
-        $note->setEntered((int) $actor->getId());
-        $note->setText(sprintf(
-            gettext('Added through the Member Portal and waiting for review: %s'),
-            InputUtils::escapeHTML(sprintf('%s (%s)', $person->getFullName(), $person->getFamilyRoleName()))
-        ));
-        $note->save();
+        TimelineService::record(
+            self::PORTAL_NOTE_TYPE,
+            (int) $actor->getId(),
+            sprintf(
+                gettext('Added through the Member Portal and waiting for review: %s'),
+                InputUtils::escapeHTML(sprintf('%s (%s)', $person->getFullName(), $person->getFamilyRoleName()))
+            ),
+            familyId: (int) $family->getId(),
+        );
 
         return $person;
     }
@@ -615,17 +617,14 @@ class PortalSelfService
             $names[] = $labels[$field] ?? $field;
         }
 
-        $note = new Note();
-        if ($person !== null) {
-            $note->setPerson($person);
-        }
-        if ($family !== null) {
-            $note->setFamily($family);
-        }
-        $note->setType(self::PORTAL_NOTE_TYPE);
-        $note->setEntered((int) $actor->getId());
-        $note->setSystemText(Note::EDITED_IN_MEMBER_PORTAL, $names);
-        $note->save();
+        TimelineService::recordSystem(
+            self::PORTAL_NOTE_TYPE,
+            (int) $actor->getId(),
+            TimelineEvent::EDITED_IN_MEMBER_PORTAL,
+            [$names],
+            personId: $person !== null ? (int) $person->getId() : null,
+            familyId: $family !== null ? (int) $family->getId() : null,
+        );
     }
 
     /**

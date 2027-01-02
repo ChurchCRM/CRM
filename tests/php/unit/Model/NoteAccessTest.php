@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use ChurchCRM\model\ChurchCRM\Note;
+use ChurchCRM\model\ChurchCRM\TimelineEvent;
 use ChurchCRM\model\ChurchCRM\User;
 use Tester\Assert;
 
@@ -57,6 +58,16 @@ function note(bool $private, ?string $type = 'note'): Note
     return $note;
 }
 
+function timelineEvent(string $type, bool $restricted = false): TimelineEvent
+{
+    $event = new TimelineEvent();
+    $event->setActorId(AUTHOR);
+    $event->setType($type);
+    $event->setRestricted($restricted);
+
+    return $event;
+}
+
 // [viewer, edit shared, delete shared, edit private, delete private, change privacy]
 $cases = [
     'author' => [viewer(AUTHOR, true), true, true, true, true, true],
@@ -76,17 +87,23 @@ foreach ($cases as $who => [$user, $editShared, $deleteShared, $editPrivate, $de
     Assert::same($privacy, note(true)->canHavePrivacyChangedBy($user), "$who shares a private note");
 }
 
+// User notes in note_nte always require notes access.
 $noAccess = viewer(OTHER, false);
 $noAccess->read = false;
 foreach ([null, '', 'note'] as $type) {
     Assert::false(note(false, $type)->isVisibleTo($noAccess), 'Notes need notes access');
     Assert::true(note(false, $type)->isVisibleTo(viewer(OTHER, false)));
-    Assert::true(note(false, $type)->isUserNote(), 'A row with no type is a note, not a system entry');
 }
-foreach (['create', 'verify', 'delete-note'] as $type) {
-    Assert::true(note(false, $type)->isVisibleTo($noAccess), "Any staff login sees a $type entry");
-    Assert::false(note(true, $type)->isVisibleTo($noAccess), "A private $type entry stays private");
-    Assert::false(note(false, $type)->isUserNote());
-    Assert::false(note(false, $type)->canBeEditedBy(viewer(AUTHOR, true, true, true)), "Nobody edits a $type entry");
-    Assert::false(note(false, $type)->canBeDeletedBy(viewer(AUTHOR, true, true, true)), "Nobody deletes a $type entry");
+
+// Timeline events in timeline_event: standard events are visible to any authenticated viewer;
+// restricted events (e.g. private merge details, #13010) stay restricted to the actor and
+// users who may read private notes.
+foreach (['create', 'verify', 'delete-note', 'merge'] as $type) {
+    Assert::true(timelineEvent($type, false)->isVisibleTo($noAccess), "Any staff login sees a public $type event");
+    Assert::true(timelineEvent($type, false)->isVisibleTo(viewer(OTHER, true)), "Notes user sees a public $type event");
+    Assert::false(timelineEvent($type, true)->isVisibleTo($noAccess), "Restricted $type event hidden from non-notes user");
+    Assert::false(timelineEvent($type, true)->isVisibleTo(viewer(OTHER, true)), "Restricted $type event hidden from non-author notes user");
+    Assert::false(timelineEvent($type, true)->isVisibleTo(viewer(OTHER, true, admin: true)), "Restricted $type event hidden from non-owner admin");
+    Assert::true(timelineEvent($type, true)->isVisibleTo(viewer(AUTHOR, false)), "Restricted $type event visible to its actor");
+    Assert::true(timelineEvent($type, true)->isVisibleTo(viewer(OTHER, false, admin: true, readPrivate: true)), "Restricted $type event visible to private-note reader");
 }

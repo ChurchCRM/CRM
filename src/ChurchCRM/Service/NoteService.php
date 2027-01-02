@@ -43,7 +43,6 @@ class NoteService
         }
 
         $query = NoteQuery::create()
-            ->filterByType('note')
             ->leftJoinWithPerson()
             ->leftJoinWithFamily()
             ->orderByDateEntered(Criteria::DESC)

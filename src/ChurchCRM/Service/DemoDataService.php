@@ -20,6 +20,7 @@ use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\model\ChurchCRM\RecordProperty;
+use ChurchCRM\model\ChurchCRM\TimelineEvent;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
 use ChurchCRM\model\ChurchCRM\FundRaiser;
 use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
@@ -1217,6 +1218,21 @@ class DemoDataService
                 $validTypes = ['prayer', 'service', 'counsel', 'contact', 'create', 'visit', 'counseling', 'member', 'edit', 'verify'];
                 if (!empty($noteData['nte_Type']) && !in_array($noteData['nte_Type'], $validTypes)) {
                     $this->importResult['warnings'][] = "Note: Invalid type '{$noteData['nte_Type']}', skipping";
+                    continue;
+                }
+
+                $noteType = (string) ($noteData['nte_Type'] ?? '');
+                if ($noteType !== '' && in_array($noteType, TimelineEvent::AUDIT_TYPES, true)) {
+                    $occurredAt = !empty($noteData['nte_DateEntered']) ? new DateTime($noteData['nte_DateEntered']) : null;
+                    TimelineService::record(
+                        $noteType,
+                        !empty($noteData['nte_EnteredBy']) ? (int) $noteData['nte_EnteredBy'] : 0,
+                        (string) ($noteData['nte_Text'] ?? ''),
+                        personId: $targetIsPerson ? (int) $this->personMap[$jsonPersonId]->getId() : null,
+                        familyId: $targetIsFamily ? (int) $this->familyMap[$jsonFamilyId]->getId() : null,
+                        occurredAt: $occurredAt,
+                    );
+                    $this->importResult['imported']['notes']++;
                     continue;
                 }
 

@@ -6,7 +6,9 @@ use ChurchCRM\model\ChurchCRM\Note;
 use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\TimelineEvent;
 use ChurchCRM\Service\NoteService;
+use ChurchCRM\Service\TimelineService;
 use ChurchCRM\Slim\Middleware\Api\FamilyMiddleware;
 use ChurchCRM\Slim\Middleware\Api\NoteMiddleware;
 use ChurchCRM\Slim\Middleware\Api\PersonMiddleware;
@@ -76,7 +78,6 @@ $app->group('/person/{personId:[0-9]+}', function (RouteCollectorProxy $group): 
 
         $notes = NoteQuery::create()
             ->filterByPerId($person->getId())
-            ->filterByType('note')
             ->orderByDateEntered('DESC')
             ->find();
 
@@ -189,7 +190,6 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
 
         $notes = NoteQuery::create()
             ->filterByFamId($family->getId())
-            ->filterByType('note')
             ->orderByDateEntered('DESC')
             ->find();
 
@@ -318,12 +318,6 @@ $app->group('/note/{noteId:[0-9]+}', function (RouteCollectorProxy $group): void
         $note = $request->getAttribute('note');
         $currentUser = AuthenticationManager::getCurrentUser();
 
-        // Only user-authored notes may be edited. System timeline rows
-        // (create/edit/delete-note/etc.) are immutable audit evidence, even for admins.
-        if (!$note->isUserNote()) {
-            return SlimUtils::renderErrorJSON($response, gettext('System timeline entries cannot be edited'), [], 403);
-        }
-
         if (!$note->canBeEditedBy($currentUser)) {
             return SlimUtils::renderErrorJSON($response, gettext('You do not have permission to edit this note.'), [], 403);
         }
@@ -374,17 +368,12 @@ $app->group('/note/{noteId:[0-9]+}', function (RouteCollectorProxy $group): void
         $note = $request->getAttribute('note');
         $currentUser = AuthenticationManager::getCurrentUser();
 
-        // System/audit entries are not user notes and must not be deleted
-        // through this API. Otherwise an admin could erase the audit trail.
-        if (!$note->isUserNote()) {
-            return SlimUtils::renderErrorJSON($response, gettext('System timeline entries cannot be deleted'), [], 403);
-        }
-
         if (!$note->canBeDeletedBy($currentUser)) {
             return SlimUtils::renderErrorJSON($response, gettext('Only the note author or an admin may delete this note'), [], 403);
         }
 
         // Capture before deletion
+        $deletedNoteId = (int) $note->getId();
         $perId    = (int) $note->getPerId();
         $famId    = (int) $note->getFamId();
         $authorId = $note->getEnteredBy();
@@ -395,18 +384,16 @@ $app->group('/note/{noteId:[0-9]+}', function (RouteCollectorProxy $group): void
         try {
             $note->delete();
 
-            // Write a system timeline entry so the deletion is auditable
-            $audit = new Note();
-            if ($perId > 0) {
-                $audit->setPerId($perId);
-            }
-            if ($famId > 0) {
-                $audit->setFamId($famId);
-            }
-            $audit->setType('delete-note');
-            $audit->setSystemText(Note::NOTE_DELETED, $authorName);
-            $audit->setEntered($currentUser->getId());
-            $audit->save();
+            // Write a system timeline event so the deletion is auditable
+            TimelineService::recordSystem(
+                'delete-note',
+                (int) $currentUser->getId(),
+                TimelineEvent::NOTE_DELETED,
+                [$authorName],
+                personId: $perId > 0 ? $perId : null,
+                familyId: $famId > 0 ? $famId : null,
+                payload: ['deletedNoteId' => $deletedNoteId],
+            );
 
             return SlimUtils::renderJSON($response, ['success' => true]);
         } catch (\Throwable $e) {

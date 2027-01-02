@@ -14,6 +14,6 @@ const db = (sql, params = []) =>
  * in the reader's language, never the stored English.
  */
 export const storedDirectoryNotes = (personId) =>
-    db("SELECT nte_Text FROM note_nte WHERE nte_per_ID = ? AND nte_Type = 'directory' ORDER BY nte_ID", [personId]).then((rows) =>
-        rows.map((row) => JSON.parse(row.nte_Text)),
+    db("SELECT tev_Text FROM timeline_event WHERE tev_per_ID = ? AND tev_Type = 'directory' ORDER BY tev_ID", [personId]).then((rows) =>
+        rows.map((row) => JSON.parse(row.tev_Text)),
     );
