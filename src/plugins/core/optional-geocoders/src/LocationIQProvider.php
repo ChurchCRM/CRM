@@ -1,8 +1,10 @@
 <?php
 
-namespace ChurchCRM\Service\Geocoding;
+namespace ChurchCRM\Plugins\OptionalGeocoders;
 
-use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\Service\Geocoding\AbstractHttpGeocoder;
+use ChurchCRM\Service\Geocoding\GeocodeOutcome;
+use ChurchCRM\Service\Geocoding\GeocodeResult;
 use ChurchCRM\Utils\VersionUtils;
 
 /**
@@ -10,23 +12,22 @@ use ChurchCRM\Utils\VersionUtils;
  * Free tier permits permanent storage with attribution
  * ("Search by LocationIQ.com" + OpenStreetMap).
  *
- * Automatically skipped when `sLocationIQApiKey` is empty.
- *
  * @see https://docs.locationiq.com/reference/search
  */
 class LocationIQProvider extends AbstractHttpGeocoder
 {
     public const NAME = 'LocationIQ';
 
-    public const API_KEY_CONFIG_KEY = 'sLocationIQApiKey';
-
     private const string ENDPOINT = 'https://us1.locationiq.com/v1/search';
 
     private const int TIMEOUT_SECONDS = 10;
 
-    public function __construct(private readonly ?string $apiKeyOverride = null)
+    private readonly string $apiKey;
+
+    public function __construct(string $apiKey)
     {
         parent::__construct();
+        $this->apiKey = trim($apiKey);
     }
 
     public function getName(): string
@@ -36,13 +37,12 @@ class LocationIQProvider extends AbstractHttpGeocoder
 
     public function supports(?string $country): bool
     {
-        return $this->resolveApiKey() !== '';
+        return $this->apiKey !== '';
     }
 
     public function geocode(string $street, ?string $city, ?string $state, ?string $zip, ?string $country, int $timeoutSeconds = self::TIMEOUT_SECONDS): GeocodeOutcome
     {
-        $apiKey = $this->resolveApiKey();
-        if ($apiKey === '') {
+        if ($this->apiKey === '') {
             return GeocodeOutcome::notFound();
         }
 
@@ -52,7 +52,7 @@ class LocationIQProvider extends AbstractHttpGeocoder
         }
 
         $url = self::ENDPOINT . '?' . http_build_query([
-            'key' => $apiKey,
+            'key' => $this->apiKey,
             'q' => $query,
             'format' => 'json',
             'limit' => 1,
@@ -96,19 +96,6 @@ class LocationIQProvider extends AbstractHttpGeocoder
             self::NAME,
             self::addressParts($first['address'] ?? null)
         ));
-    }
-
-    protected function resolveApiKey(): string
-    {
-        if ($this->apiKeyOverride !== null) {
-            return trim($this->apiKeyOverride);
-        }
-
-        try {
-            return trim((string) SystemConfig::getValue(self::API_KEY_CONFIG_KEY));
-        } catch (\Throwable) {
-            return '';
-        }
     }
 
     private static function buildQuery(string $street, ?string $city, ?string $state, ?string $zip, ?string $country): string

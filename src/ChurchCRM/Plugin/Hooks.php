@@ -115,6 +115,12 @@ final class Hooks
     public const string SYSTEM_CALENDARS_REGISTER = 'systemcalendars.register';
 
     /**
+     * Filter: Append configured geocoding services to the built-in providers.
+     * Receives and returns: GeocoderProviderInterface[]
+     */
+    public const string GEOCODERS_REGISTER = 'geocoders.register';
+
+    /**
      * Action: Called after a person checks in to an event.
      * Receives: EventAttend $attendance, Event $event, Person $person
      */

@@ -7,7 +7,7 @@
         },
         "cypress/support/geocoder-fixtures.js": {
             "kind": "fixture",
-            "reason": "Snapshots and restores password-masked sLocationIQApiKey in config_cfg because GET /admin/api/system/config/sLocationIQApiKey masks stored secret values."
+            "reason": "Snapshots and restores the optional geocoders plugin configuration, including its password-masked key."
         },
         "cypress/configs/_shared.ts": {
             "kind": "fixture",

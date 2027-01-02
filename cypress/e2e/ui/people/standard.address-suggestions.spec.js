@@ -7,10 +7,10 @@ describe("A secretary reviews address corrections (#10273)", () => {
     let original;
     const familyIds = [];
 
-    const newFamilyWithSuggestion = () =>
+    const newFamilyWithSuggestion = (provider) =>
         createFamilyWithWrongZip(`AddrUi${Cypress._.random(0, 1e6)}`).then((id) => {
             familyIds.push(id);
-            addZipSuggestion(id, "10118");
+            addZipSuggestion(id, "10118", provider);
             return cy.wrap(id);
         });
 
@@ -29,10 +29,12 @@ describe("A secretary reviews address corrections (#10273)", () => {
     });
 
     it("accepts the corrected ZIP on the family page, and dismisses another", () => {
-        newFamilyWithSuggestion().then((familyId) => {
+        newFamilyWithSuggestion("LocationIQ").then((familyId) => {
             cy.setupStandardSession();
             cy.visit(`/people/family/${familyId}`);
             cy.get("#addressSuggestionBanner").should("contain", "10001").and("contain", "10118");
+            cy.get("#addressSuggestionBanner a[href='https://locationiq.com']").should("be.visible");
+            cy.get("#addressSuggestionBanner a[href='https://www.openstreetmap.org/copyright']").should("be.visible");
             cy.get("#addressSuggestionBanner [data-suggestion-action='accept']").click();
             cy.get("#addressSuggestionBanner").should("not.exist");
             cy.contains("10118");

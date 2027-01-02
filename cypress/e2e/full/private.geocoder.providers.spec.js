@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-import { restoreLocationIQApiKey, snapshotLocationIQApiKey } from "../../support/geocoder-fixtures";
+import { restoreGeocodingPlugin, snapshotGeocodingPlugin } from "../../support/geocoder-fixtures";
 
 /**
  * Geocoding provider chain (#9848).
@@ -28,7 +28,7 @@ describe("API Private Geocoder — provider chain (#9848)", () => {
     const TOLERANCE = 0.01; // ~1 km
 
     const original = {};
-    let previousLocationIQKey;
+    let previousPlugin;
 
     const setConfig = (name, value) => cy.makePrivateAdminAPICall("POST", CONFIG(name), { value }, 200);
     const setCountries = (defaultCountry, churchCountry) => {
@@ -66,15 +66,15 @@ describe("API Private Geocoder — provider chain (#9848)", () => {
                 original[name] = value;
             });
         });
-        snapshotLocationIQApiKey().then((value) => {
-            previousLocationIQKey = value;
+        snapshotGeocodingPlugin().then((value) => {
+            previousPlugin = value;
         });
     });
 
     after(() => {
         SETTINGS.forEach((name) => cy.restoreSystemConfig(name, original[name]));
-        if (previousLocationIQKey !== undefined) {
-            restoreLocationIQApiKey(previousLocationIQKey);
+        if (previousPlugin !== undefined) {
+            restoreGeocodingPlugin(previousPlugin);
         }
     });
 
@@ -184,10 +184,11 @@ describe("API Private Geocoder — provider chain (#9848)", () => {
         });
     });
 
-    it("skips LocationIQ when sLocationIQApiKey is empty", () => {
-        cy.makePrivateAdminAPICall("POST", CONFIG("sLocationIQApiKey"), { value: "", clear: true }, 200);
+    it("falls back to Nominatim when the plugin for the saved geocoder is off", () => {
+        cy.makePrivateAdminAPICall("POST", "/plugins/api/plugins/optional-geocoders/disable", null, 200);
         setConfig("sGeocoderProviders", "LocationIQ");
         setCountries("US", "");
-        geocode().then((response) => expectNotFound(response.body));
+        cy.wait(1100); // Nominatim usage policy: one request per second
+        geocode().then((response) => expectNear(response.body));
     });
 });

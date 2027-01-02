@@ -162,8 +162,7 @@ import { escapeAttribute } from "./utils/escape-html";
         return el.value || null;
       },
     },
-    // A single pick whose stored value is a comma-separated ranking. A saved ranking that matches no
-    // option is offered as written, so the picker never shows a policy the server is not following.
+    // Display the effective ranking when a saved provider is unavailable.
     ranking: {
       render: (setting, value) => SettingTypes.choice.render(setting, value).replace('"choice"', '"ranking"'),
       getValue: (el) => el.value,
@@ -546,9 +545,11 @@ import { escapeAttribute } from "./utils/escape-html";
             .map((name) => name.trim().toLowerCase())
             .join(",");
         const stored = String(value ?? "").trim();
-        let match = Array.from(input.options).find((o) => normalize(o.value) === normalize(stored));
+        const setting = this.options.settings.find((item) => item.name === name);
+        const ranking = stored === setting?.storedRanking ? setting.effectiveRanking : stored;
+        let match = Array.from(input.options).find((o) => normalize(o.value) === normalize(ranking));
         if (!match) {
-          match = new Option(stored, stored);
+          match = new Option(ranking, ranking);
           input.add(match);
         }
         input.value = match.value;

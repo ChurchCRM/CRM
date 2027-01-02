@@ -1,0 +1,21 @@
+{
+  "id": "optional-geocoders",
+  "name": "Optional Geocoding Services",
+  "description": "Adds optional services for locating street addresses.",
+  "version": "1.0.0",
+  "author": "ChurchCRM Team",
+  "authorUrl": "https://churchcrm.io",
+  "type": "core",
+  "minimumCRMVersion": "7.10.0",
+  "mainClass": "ChurchCRM\\Plugins\\OptionalGeocoders\\OptionalGeocodersPlugin",
+  "settings": [
+    {
+      "key": "locationIqApiKey",
+      "label": "LocationIQ API Key",
+      "type": "password",
+      "required": false,
+      "help": "Enter a LocationIQ API key and save settings. Then choose LocationIQ in People → Map Settings. Use Reset to remove the saved key."
+    }
+  ],
+  "hooks": ["geocoders.register"]
+}

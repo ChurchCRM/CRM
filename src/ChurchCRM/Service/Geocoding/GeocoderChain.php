@@ -3,6 +3,10 @@
 namespace ChurchCRM\Service\Geocoding;
 
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Plugin\Hook\HookManager;
+use ChurchCRM\Plugin\Hooks;
+use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Utils\AddressDefaults;
 use ChurchCRM\Utils\LoggerUtils;
 use Generator;
@@ -42,14 +46,6 @@ class GeocoderChain
     /** Longest a single request may take, before the remaining budget shortens it. */
     private const int REQUEST_TIMEOUT_SECONDS = 10;
 
-    /** Registry of providers that ship with ChurchCRM, keyed by lower-case name. */
-    private const array PROVIDERS = [
-        'locationiq' => LocationIQProvider::class,
-        'nominatim' => NominatimGeocoder::class,
-        'us census' => CensusGeocoder::class,
-        'postcodes.io' => PostcodesIoProvider::class,
-    ];
-
     /** @var array<string, GeocoderProviderInterface[]> providers per ranking string, resolved once per request */
     private static array $resolved = [];
 
@@ -81,13 +77,32 @@ class GeocoderChain
     }
 
     /**
-     * Names of the providers that ship with ChurchCRM, for the settings picker.
+     * Built-in and configured plugin providers, keyed by lower-case name.
      *
-     * @return string[]
+     * @return array<string, GeocoderProviderInterface>
      */
-    public static function availableProviderNames(): array
+    public static function availableProviders(): array
     {
-        return array_map(static fn (string $class): string => (new $class())->getName(), array_values(self::PROVIDERS));
+        $builtIn = [new NominatimGeocoder(), new CensusGeocoder(), new PostcodesIoProvider()];
+        $providers = $builtIn;
+        try {
+            // API and background requests may reach the chain before rendering a page header.
+            if (SystemURLs::getDocumentRoot() !== null) {
+                PluginManager::init(SystemURLs::getDocumentRoot() . '/plugins');
+            }
+            $providers = HookManager::applyFilters(Hooks::GEOCODERS_REGISTER, $builtIn);
+        } catch (\Throwable $exception) {
+            LoggerUtils::getAppLogger()?->warning('Geocoding: could not load plugin providers', ['exception' => $exception]);
+        }
+
+        $registered = [];
+        foreach (array_merge($builtIn, is_array($providers) ? $providers : []) as $provider) {
+            if ($provider instanceof GeocoderProviderInterface) {
+                $registered[strtolower($provider->getName())] ??= $provider;
+            }
+        }
+
+        return $registered;
     }
 
     /**
@@ -118,29 +133,27 @@ class GeocoderChain
             return [];
         }
 
+        $available = self::availableProviders();
         $providers = [];
-        $seen = [];
 
         foreach (explode(',', $ranking) as $name) {
             $key = strtolower(trim($name));
-            if ($key === '' || isset($seen[$key])) {
+            if ($key === '' || isset($providers[$key])) {
                 continue;
             }
-            if (!isset(self::PROVIDERS[$key])) {
+            if (!isset($available[$key])) {
                 $logger->warning('Geocoding: unknown provider ignored', ['provider' => trim($name)]);
                 continue;
             }
-            $seen[$key] = true;
-            $class = self::PROVIDERS[$key];
-            $providers[] = new $class();
+            $providers[$key] = $available[$key];
         }
 
         if ($providers === []) {
             $logger->warning('Geocoding: no usable provider is configured, falling back to Nominatim', ['setting' => self::CONFIG_KEY]);
-            $providers[] = new NominatimGeocoder();
+            $providers[] = $available['nominatim'];
         }
 
-        return $providers;
+        return array_values($providers);
     }
 
     /**

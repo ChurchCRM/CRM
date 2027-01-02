@@ -70,14 +70,13 @@ function getConfigValueByNameAPI(Request $request, Response $response, array $ar
  *     path="/admin/api/system/config/{configName}",
  *     operationId="setSystemConfigValue",
  *     summary="Set the value of a system setting",
- *     description="An empty value for a password setting keeps the stored password. For sLocationIQApiKey only, passing boolean clear: true clears the stored key (ignored for all other settings; non-true values such as false or form-encoded 'false' preserve the stored key). A number setting takes a number; it takes an empty value only when its shipped default is empty. A session request that sets sAuthorizationMode needs an X-CSRF-Token header.",
+ *     description="An empty value for a password setting keeps the stored password. A number setting takes a number; it takes an empty value only when its shipped default is empty. A session request that sets sAuthorizationMode needs an X-CSRF-Token header.",
  *     tags={"Admin"},
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\Parameter(name="configName", in="path", required=true, @OA\Schema(type="string"), example="iSMTPTimeout"),
  *     @OA\RequestBody(required=true,
  *         @OA\JsonContent(
- *             @OA\Property(property="value", type="string", example="10"),
- *             @OA\Property(property="clear", type="boolean", example=false, description="When strictly boolean true for sLocationIQApiKey, clears the stored key; ignored for all other settings and when not boolean true.")
+ *             @OA\Property(property="value", type="string", example="10")
  *         )
  *     ),
  *     @OA\Response(response=200, description="Setting saved (password settings return an empty value)",
@@ -108,15 +107,7 @@ function setConfigValueByNameAPI(Request $request, Response $response, array $ar
 
     $input = $request->getParsedBody();
     $value = $input['value'] ?? '';
-    $clear = is_array($input) && ($input['clear'] ?? false) === true;
     $isPassword = $configItem->getType() === 'password';
-
-    // Explicitly allow clearing sLocationIQApiKey while keeping blank saves as "unchanged" for all password settings.
-    if ($isPassword && $configName === 'sLocationIQApiKey' && $clear) {
-        SystemConfig::setValue($configName, '');
-
-        return SlimUtils::renderJSON($response, ['value' => '']);
-    }
 
     // Never overwrite a password with an empty value
     if ($isPassword && empty($value)) {
