@@ -32,7 +32,7 @@ describe("Sunday School PDF birthdays name months in the church's language", () 
 
     const pdfLine = (url) =>
         cy
-            .request({ url, encoding: "binary" })
+            .downloadExport({ url, encoding: "binary" })
             .then((response) => pdfText(response.body))
             .then((lines) => lines.join(" ").replace(/\s+/g, " "));
 

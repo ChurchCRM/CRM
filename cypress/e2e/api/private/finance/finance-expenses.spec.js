@@ -310,7 +310,7 @@ describe("Finance expense requests API", () => {
 
     it("counts the requests to review and to pay in the Finance menu badge", () => {
         const waiting = () => cy.makePrivateFinanceOnlyAPICall("GET", "/api/header/badges", null, 200).its("body.expensesWaiting");
-        cy.makePrivateNoFinanceAPICall("GET", "/api/header/badges", null, 200).its("body.expensesWaiting").should("equal", null);
+        cy.makePrivateNoFinanceAPICall("GET", "/api/header/badges", null, 200).its("body").should("have.property", "expensesWaiting", null);
         createRequester().then((personId) => waiting().then((before) => {
             request(personId).then((created) => {
                 waiting().should("eq", before + 1);

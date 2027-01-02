@@ -206,7 +206,7 @@ describe("People Reports (#9914, #9915)", () => {
             cy.get("#onlyfull").uncheck();
             cy.get("#filetype").select("CSV");
             cy.get("#labelsForm")
-                .then(($form) => cy.request(`${$form.prop("action")}?${$form.serialize()}`))
+                .then(($form) => cy.downloadExport(`${$form.prop("action")}?${$form.serialize()}`))
                 .its("body")
                 .should("include", `Bea ${familyName}`)
                 .and("include", "Franklin Beck")
@@ -289,7 +289,7 @@ describe("People Reports (#9914, #9915)", () => {
     });
 
     it("downloads the current result as CSV", () => {
-        cy.request("/people/reports/birthdays/csv?month=7&classification[]=1").then((response) => {
+        cy.downloadExport("/people/reports/birthdays/csv?month=7&classification[]=1").then((response) => {
             expect(response.status).to.equal(200);
             expect(response.headers["content-type"]).to.include("text/csv");
             expect(response.headers["content-disposition"]).to.include("birthdays");

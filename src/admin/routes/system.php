@@ -2,6 +2,7 @@
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\Authentication\Exceptions\PasswordChangeException;
+use ChurchCRM\Authentication\SignInThrottle;
 use ChurchCRM\Authorization\AuthorizationService;
 use ChurchCRM\data\Countries;
 use ChurchCRM\data\GradePresets;
@@ -23,6 +24,7 @@ use ChurchCRM\Service\GradeService;
 use ChurchCRM\Service\InstallSetupService;
 use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Service\LoginAsPersonHistoryService;
+use ChurchCRM\Service\PersonSignInService;
 use ChurchCRM\Service\UpgradeService;
 use ChurchCRM\Service\UserPermissionsService;
 use ChurchCRM\Service\OwnerService;
@@ -38,6 +40,7 @@ use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\GeoUtils;
 use ChurchCRM\Utils\InputUtils;
+use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\VersionUtils;
 use ChurchCRM\view\PageHeader;
 use Propel\Runtime\Propel;
@@ -126,9 +129,14 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         $customListId = (int) ($queryParams['ListID'] ?? 0);
         $currentUser = AuthenticationManager::getCurrentUser();
         $isAdmin = $currentUser->isAdmin();
-        // Only the Group Member Roles Editor opens to groups.roles.manage; every other list stays with administrators.
-        if (!$isAdmin && $mode !== 'grproles') {
-            return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/v2/access-denied?role=groups.roles.manage');
+        // The Group Member Roles Editor opens to groups.roles.manage and the Group Types Editor to groups.settings.manage; every other list stays with administrators.
+        $modePermission = match ($mode) {
+            'grproles' => 'groups.roles.manage',
+            'grptypes' => 'groups.settings.manage',
+            default => null,
+        };
+        if (!$isAdmin && ($modePermission === null || !(new AuthorizationService())->can($currentUser, $modePermission))) {
+            return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/v2/access-denied?role=' . ($modePermission ?? 'system.admin'));
         }
         if ($mode === 'grproles' && $customListId === 0) {
             $firstGroup = GroupQuery::create()->orderByName()->findOne();
@@ -164,7 +172,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         }
 
         // Load options server-side for initial render
-        $optionRows = \ChurchCRM\model\ChurchCRM\ListOptionQuery::create()
+        $optionRows = ListOptionQuery::create()
             ->filterById($listConfig['listId'])
             ->orderByOptionSequence()
             ->find();
@@ -179,8 +187,8 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         }
 
         $breadcrumbParent = match ($mode) {
-            'grproles' => $currentUser->isManageGroupsEnabled() ? [gettext('Groups'), '/groups/dashboard'] : [gettext('Groups')],
-            'grptypes', 'groupcustom' => [gettext('Groups'), '/groups/dashboard'],
+            'grproles', 'grptypes' => $currentUser->isManageGroupsEnabled() ? [gettext('Groups'), '/groups/dashboard'] : [gettext('Groups')],
+            'groupcustom' => [gettext('Groups'), '/groups/dashboard'],
             'famroles', 'famcustom', 'classes', 'custom', 'grades' => [gettext('People'), '/people/dashboard'],
             default => [gettext('Admin'), '/admin/'],
         };
@@ -963,10 +971,10 @@ function adminViewUserAccount(Request $request, Response $response, array $args)
         ['label' => gettext('Two-factor authentication enrolled'), 'value' => $user->is2FactorAuthEnabled() ? gettext('Yes') : gettext('No')],
     ];
     if ($isLocked) {
-        $statusRows[] = ['label' => gettext('Minutes until automatic unlock'), 'value' => (string) \ChurchCRM\Authentication\SignInThrottle::minutesUntilUnlock($user)];
+        $statusRows[] = ['label' => gettext('Minutes until automatic unlock'), 'value' => (string) SignInThrottle::minutesUntilUnlock($user)];
     }
     if ($user->getPerson() !== null) {
-        $portalStatus = (new \ChurchCRM\Service\PersonSignInService())->statusFor($user->getPerson(), $canAdminister);
+        $portalStatus = (new PersonSignInService())->statusFor($user->getPerson(), $canAdminister);
         $statusRows[] = ['label' => gettext('Portal sign-in'), 'value' => $portalStatus['reasonLabel'] ?? gettext('Enabled')];
         if ($portalStatus['signInDisabled']) {
             $statusRows[] = ['label' => gettext('Reason'), 'value' => $portalStatus['disabledReason'] ?? gettext('Not set')];
@@ -1051,6 +1059,7 @@ function adminChangeUserPassword(Request $request, Response $response, array $ar
             }
 
             $user->adminSetUserPassword($newPassword);
+            OwnerService::notifyPasswordChanged($user);
 
             $pageArgs['sPasswordChangeSuccess'] = true;
 
@@ -1166,7 +1175,7 @@ function adminUserEditorNew(Request $request, Response $response): Response
             $roleService->notify($actor, $newUser, $changes);
             return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/admin/system/users');
         } catch (\Throwable $e) {
-            \ChurchCRM\Utils\LoggerUtils::getAppLogger()->error('createUser failed', [
+            LoggerUtils::getAppLogger()->error('createUser failed', [
                 'error' => $e->getMessage(),
                 'personId'  => $personId,
                 'userName'  => $userName,

@@ -256,7 +256,7 @@ final class FinanceImportCsv
             [, $first, , $second, $year] = $parts;
             [$month, $day] = $order === 'mdy' ? [$first, $second] : [$second, $first];
         }
-        $date = isset($year) ? DateTimeUtils::parseIsoDate(sprintf('%04d-%02d-%02d', $year, $month, $day)) : '';
+        $date = isset($year, $month, $day) ? DateTimeUtils::parseIsoDate(sprintf('%04d-%02d-%02d', $year, $month, $day)) : '';
         if ($date === '') {
             throw new InvalidArgumentException(gettext('Use a valid date with a four-digit year and the selected date order.'));
         }

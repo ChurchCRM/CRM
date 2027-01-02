@@ -10,6 +10,7 @@ use ChurchCRM\model\ChurchCRM\ExpenseCategoryQuery;
 use ChurchCRM\model\ChurchCRM\ExpenseQuery;
 use ChurchCRM\model\ChurchCRM\FinanceAuditQuery;
 use ChurchCRM\model\ChurchCRM\Map\ExpenseTableMap;
+use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -147,7 +148,11 @@ final class ExpenseService
         return (new FinanceAuditService())->history(FinanceAuditService::ENTITY_EXPENSE, (string) $id);
     }
 
-    /** @return iterable<Expense> */
+    /**
+     * @param array<string, mixed> $filters
+     *
+     * @return iterable<Expense>
+     */
     public function matching(array $filters): iterable
     {
         $query = ExpenseQuery::create()->joinWith('ExpenseCategory')->joinWith('DonationFund', Criteria::LEFT_JOIN);
@@ -185,7 +190,11 @@ final class ExpenseService
         return $query->orderByDate(Criteria::DESC)->orderById(Criteria::DESC)->find();
     }
 
-    /** @return array{expenses: Expense[], total: string} */
+    /**
+     * @param array<string, mixed> $filters
+     *
+     * @return array{expenses: Expense[], total: string}
+     */
     public function listing(array $filters): array
     {
         $expenses = [];
@@ -312,7 +321,8 @@ final class ExpenseService
     private function write(?int $id, array $data, int $actorId, ?string $action, mixed $receipts = null, bool $own = false, array $removeReceiptIds = [], bool $area = false): Expense
     {
         $con = Propel::getWriteConnection(ExpenseTableMap::DATABASE_NAME);
-        return $con->transaction(function () use ($id, $data, $actorId, $action, $receipts, $own, $removeReceiptIds, $area, $con): Expense {
+        $saved = null;
+        $expense = $con->transaction(function () use ($id, $data, $actorId, $action, $receipts, $own, $removeReceiptIds, $area, $con, &$saved): Expense {
             $newRequest = $id === null && isset($data['personId']);
             $requesterId = $newRequest ? self::id($data['personId'], 16777215) : null;
             // The requester is locked with the acting person, in id order, so a deletion of either waits.
@@ -366,6 +376,7 @@ final class ExpenseService
                 $action = 'donate';
             }
             $expense->save($con);
+            $saved = [$action, $detail['reason'] ?? ''];
             (new FinanceAuditService())->record(
                 'expense.' . match (true) {
                     $action === 'withdraw' => 'cancel',
@@ -386,6 +397,11 @@ final class ExpenseService
 
             return $expense;
         });
+        if ($saved !== null) {
+            (new ExpenseNotificationService())->notify($expense, $saved[0], $actorId, $saved[1]);
+        }
+
+        return $expense;
     }
 
     /** @return array<string, mixed> what the history adds to the new state */
@@ -447,6 +463,8 @@ final class ExpenseService
 
     private function setRequester(Expense $expense, ?int $requesterId, ConnectionInterface $con): void
     {
+        // A copy loaded earlier (for example during API-key sign-in) would hide a family change that committed while waiting for the lock.
+        PersonTableMap::clearInstancePool();
         $person = $requesterId === null ? null : PersonQuery::create()->findPk($requesterId, $con);
         if ($person === null) {
             throw new ExpenseValidationException(['personId' => gettext('Choose a person.')]);

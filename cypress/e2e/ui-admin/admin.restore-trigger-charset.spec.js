@@ -32,7 +32,7 @@ describe('Admin Restore Database with a custom trigger', () => {
             .and((rows) => expect(rows[0].CHARACTER_SET_CLIENT).to.equal('cp1251'))
             .as('triggerBefore', { type: 'static' });
         familyChecksum().as('familiesBefore', { type: 'static' });
-        cy.request('/api/deposits').its('body.Deposits').should('be.an', 'array').and('not.be.empty').as('depositsBefore', { type: 'static' });
+        cy.request('/api/deposits?fyid=0').its('body.Deposits').should('be.an', 'array').and('not.be.empty').as('depositsBefore', { type: 'static' });
 
         // A file that fails to load: if the trigger check ever let the restore start, the import would roll back.
         cy.freshAdminFormLogin();
@@ -55,7 +55,7 @@ describe('Admin Restore Database with a custom trigger', () => {
         cy.get('@triggerBefore').then((triggerBefore) => triggers().should('deep.equal', triggerBefore));
         cy.get('@familiesBefore').then((familiesBefore) => familyChecksum().should('equal', familiesBefore));
         cy.get('@depositsBefore').then((depositsBefore) => {
-            cy.request('/api/deposits').its('body.Deposits').should('deep.equal', depositsBefore);
+            cy.request('/api/deposits?fyid=0').its('body.Deposits').should('deep.equal', depositsBefore);
         });
     });
 });

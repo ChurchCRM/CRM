@@ -57,7 +57,10 @@ final class GroupImportService
         $statement->execute([self::LOCK_NAME]);
     }
 
-    public function plan(iterable $entries): array
+    /**
+     * @param array<int, true> $diagnosticOnly Rows whose groups need validation but must not be planned for import.
+     */
+    public function plan(iterable $entries, array $diagnosticOnly = []): array
     {
         $groups = [];
         $rows = [];
@@ -91,7 +94,7 @@ final class GroupImportService
                     ];
                     continue;
                 }
-                if (isset($seen[$key])) {
+                if (isset($diagnosticOnly[$line]) || isset($seen[$key])) {
                     continue;
                 }
                 $seen[$key] = true;

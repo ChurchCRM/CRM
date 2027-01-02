@@ -1,11 +1,10 @@
 <?php
 
-use ChurchCRM\Utils\PdfResponse;
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\Classification;
-use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
-use ChurchCRM\Service\MpdfRenderer;
+use ChurchCRM\Service\Export\ExportJobService;
+use ChurchCRM\Service\Export\ExportKind;
 use ChurchCRM\Service\VotingMembersService;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -40,10 +39,9 @@ $app->group('/reports/voting-members', function (RouteCollectorProxy $group): vo
         if ($report['people'] === []) {
             return $page($response, $input, gettext('No people match these filters. Check missing birth or membership dates and adjust your criteria.'));
         }
-        $pdf = (new MpdfRenderer())->renderToString('voting-members', $report);
-        $date = preg_replace('/[^A-Za-z0-9._-]/', '_', date(SystemConfig::getValue('sDateFilenameFormat')));
-        $fileLabel = 'VotingMembers-' . $date;
-        return PdfResponse::create($response, $pdf, $fileLabel);
+        return (new ExportJobService())->accept($request, $response, AuthenticationManager::getCurrentUser(), ExportKind::FINANCE_VOTING_MEMBERS, gettext('Voting Members'), [
+            'input' => $input,
+        ]);
     });
 })->add(function (Request $request, $handler): Response {
     if ($request->getHeaderLine('x-api-key') !== '') {

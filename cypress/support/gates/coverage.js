@@ -4,7 +4,7 @@
 //   pending: why no row exists yet
 // gate-coverage.spec.js fails on an unlisted file or a stale entry, and on more pending entries than MAX_PENDING.
 
-export const MAX_PENDING = 12;
+export const MAX_PENDING = 11;
 
 const APP_GATE = { rows: ["admin-app"], note: "redundant with the admin app gate" };
 const ADD_EVENT_ROLE = { pending: "AddEvents and CalendarWrite need a persona with bAddEvent" };
@@ -12,10 +12,10 @@ const RECORD_ROUTES = { pending: "the Manage Groups and Email gates on group rou
 const VOLUNTEER = "cypress/e2e/api/private/standard/private.volunteer";
 
 export const COVERAGE = {
-    "src/admin/index.php": { rows: ["admin-app"] },
+    "src/admin/index.php": { rows: ["admin-app", "ministry-settings", "ministry-settings-write"] },
     "src/admin/routes/api/database.php": { spec: "cypress/e2e/ui-admin/admin.backup.spec.js" },
     "src/admin/routes/api/import.php": APP_GATE,
-    "src/admin/routes/api/system/system-config.php": APP_GATE,
+    "src/admin/routes/api/system/system-config.php": { rows: ["admin-app", "ministry-settings", "ministry-settings-write"] },
     "src/admin/routes/api/user-admin.php": APP_GATE,
     "src/admin/routes/import.php": { rows: ["import-batches"] },
     "src/admin/routes/system.php": { spec: "cypress/e2e/ui-admin/admin.backup.spec.js" },
@@ -70,6 +70,7 @@ export const COVERAGE = {
     "src/api/routes/geocoder.php": { rows: ["geocoder-address-api"] },
     "src/api/routes/map.php": { spec: "cypress/e2e/api/private/standard/private.map.geocode-all.spec.js" },
     "src/api/routes/system/report-presets.php": { spec: "cypress/e2e/ui/reports/report-presets.spec.js" },
+    "src/api/routes/system/exports.php": { spec: "cypress/e2e/ui/reports/background-exports.spec.js" },
     "src/api/routes/cart.php": { rows: ["cart-emails-api"] },
     "src/api/routes/email.php": { rows: ["email-send-api", "email-preview-api", "email-batch-api", "email-batch-send-api"] },
     "src/people/routes/family.php": { rows: ["family-wizard-page"] },
@@ -92,7 +93,7 @@ export const COVERAGE = {
     "src/event/routes/repeat-editor.php": ADD_EVENT_ROLE,
     "src/event/routes/types.php": ADD_EVENT_ROLE,
     "src/api/routes/calendar/calendar.php": ADD_EVENT_ROLE,
-    "src/api/routes/calendar/events.php": ADD_EVENT_ROLE,
+    "src/api/routes/calendar/events.php": { spec: "cypress/e2e/api/private/standard/private.events.offering-permission.spec.js" },
     "src/locations/index.php": { rows: ["places-app"] },
     "src/api/routes/locations.php": { spec: "cypress/e2e/api/private/standard/private.places.spec.js" },
 

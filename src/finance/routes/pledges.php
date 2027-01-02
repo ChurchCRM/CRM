@@ -66,7 +66,7 @@ $renderNewEditor = function (Request $request, Response $response, string $type)
     $currentFyId = FiscalYearUtils::getCurrentFiscalYearId();
     $fiscalYears = [];
     for ($fyId = 1; $fyId <= $currentFyId + 1; $fyId++) {
-        $fiscalYears[$fyId] = \ChurchCRM\Service\FinancialService::formatFiscalYear($fyId);
+        $fiscalYears[$fyId] = FinancialService::formatFiscalYear($fyId);
     }
 
     // Pre-populate family name if familyId given
@@ -186,7 +186,7 @@ $renderGroup = function (Request $request, Response $response, string $groupKey,
     $currentFyId = FiscalYearUtils::getCurrentFiscalYearId();
     $fiscalYears = [];
     for ($fyId = 1; $fyId <= $currentFyId + 1; $fyId++) {
-        $fiscalYears[$fyId] = \ChurchCRM\Service\FinancialService::formatFiscalYear($fyId);
+        $fiscalYears[$fyId] = FinancialService::formatFiscalYear($fyId);
     }
 
     $enableNonDeductible = SystemConfig::getBooleanValue('bEnableNonDeductible');

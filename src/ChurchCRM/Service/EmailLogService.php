@@ -369,6 +369,7 @@ class EmailLogService
             'account.new'         => gettext('New account'),
             'account.reset'       => gettext('Password reset'),
             'account.reset-token' => gettext('Password Reset Link'),
+            'account.password-changed' => gettext('Your ChurchCRM password has been changed'),
             'account.owner-security' => gettext('ChurchCRM Owner Account Security Alert'),
             'account.locked'      => gettext('Account Locked'),
             'account.unlocked'    => gettext('Account unlocked'),

@@ -14,15 +14,11 @@
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\Cart;
-use ChurchCRM\dto\SystemConfig;
-use ChurchCRM\Service\FamilyLabelService;
+use ChurchCRM\Service\Export\ExportJobService;
+use ChurchCRM\Service\Export\ExportKind;
 use ChurchCRM\Service\LabelSheetService;
-use ChurchCRM\Service\MailingLabelService;
-use ChurchCRM\Service\PeopleReportService;
 use ChurchCRM\Slim\Middleware\Request\Auth\StaffRoleAuthMiddleware;
-use ChurchCRM\Utils\CsvExporter;
 use ChurchCRM\Utils\InputUtils;
-use ChurchCRM\Utils\PdfResponse;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Exception\HttpBadRequestException;
@@ -70,12 +66,6 @@ function readLabelSheetOptions(Request $request, ?int $defaultSize = null): arra
     return ['type' => $type, 'font' => $font, 'size' => $size];
 }
 
-function respondWithLabelPdf(Response $response, string $pdf, string $baseName): Response
-{
-    $label = $baseName . '-' . date(SystemConfig::getValue('sDateFilenameFormat'));
-    return PdfResponse::create($response, $pdf, $label);
-}
-
 $app->group('/labels', function (RouteCollectorProxy $group): void {
     $group->get('', function (Request $request, Response $response): Response {
         $query = $request->getQueryParams();
@@ -94,69 +84,50 @@ $app->group('/labels', function (RouteCollectorProxy $group): void {
         rememberLabelChoice('bulkmailquiet', $quiet ? '1' : '');
         rememberLabelChoice('toparents', $toParents ? '1' : '');
 
-        // A People Report can address some rows by person and others by household; the cart uses the chosen grouping.
         $reportSlug = $text('report');
-        if ($reportSlug !== '') {
-            $entries = (new PeopleReportService())->labelEntries($reportSlug, $query, $mode);
-        } else {
-            $entries = array_fill_keys(array_map(intval(...), array_filter(explode(',', Cart::getCartIdString()))), [$mode]);
+        $csv = strtoupper($text('filetype')) === 'CSV';
+        if ($csv && !AuthenticationManager::getCurrentUser()->canExportPeopleLists()) {
+            throw new HttpForbiddenException($request, gettext('Access Denied'));
         }
 
-        $bulk = $presort ? ($quiet ? MailingLabelService::BULK_QUIET : MailingLabelService::BULK_NOTED) : MailingLabelService::BULK_NONE;
-        $labels = MailingLabelService::labels($entries, $bulk, $toParents, $text('onlyfull') === '1');
-
-        if (strtoupper($text('filetype')) === 'CSV') {
-            if (!AuthenticationManager::getCurrentUser()->canExportPeopleLists()) {
-                throw new HttpForbiddenException($request, gettext('Access Denied'));
-            }
-            ['headers' => $headers, 'rows' => $rows] = MailingLabelService::csv($labels, $bulk);
-            $exporter = new CsvExporter();
-            $exporter->insertHeaders($headers);
-            $exporter->insertRows($rows);
-            $response->getBody()->write($exporter->getContent());
-
-            return $response
-                ->withHeader('Content-Type', 'text/csv; charset=UTF-8')
-                ->withHeader('Content-Disposition', 'attachment; filename="Labels-' . date(SystemConfig::getValue('sDateFilenameFormat')) . '.csv"')
-                ->withHeader('Cache-Control', 'no-store');
-        }
-
-        $cells = array_map(static fn (array $label): array => ['text' => MailingLabelService::text($label, $bulk)], $labels);
-        $pdf = (new LabelSheetService())->renderPdf(
-            $labelType,
-            $cells,
-            max(1, InputUtils::filterInt($text('startcol'))),
-            max(1, InputUtils::filterInt($text('startrow'))),
-            $fontName,
-            $fontSize
-        );
-
-        return respondWithLabelPdf($response, $pdf, 'Labels');
+        return (new ExportJobService())->accept($request, $response, AuthenticationManager::getCurrentUser(), ExportKind::PEOPLE_LABELS, gettext('Mailing Labels'), [
+            'type' => $labelType,
+            'font' => $fontName,
+            'size' => $fontSize,
+            'startCol' => max(1, InputUtils::filterInt($text('startcol'))),
+            'startRow' => max(1, InputUtils::filterInt($text('startrow'))),
+            'mode' => $mode,
+            'bulk' => $presort ? ($quiet ? 'quiet' : 'noted') : 'none',
+            'toParents' => $toParents,
+            'onlyFull' => $text('onlyfull') === '1',
+            'csv' => $csv,
+            'report' => $reportSlug,
+            'query' => $query,
+            'cartIds' => $reportSlug === '' ? array_values(array_map(intval(...), array_filter(explode(',', Cart::getCartIdString())))) : [],
+        ]);
     });
 
     $group->get('/name-tags', function (Request $request, Response $response): Response {
         ['type' => $labelType, 'font' => $fontName, 'size' => $fontSize] = readLabelSheetOptions($request);
-        $layout = LabelSheetService::layout($labelType);
-        $personIds = array_map(intval(...), array_filter(explode(',', Cart::getCartIdString())));
 
-        $pdf = (new LabelSheetService())->renderPdf(
-            $labelType,
-            FamilyLabelService::nameTagCells($personIds, $layout['width'], $layout['height'], $fontSize),
-            1,
-            1,
-            $fontName,
-            $fontSize
-        );
-
-        return respondWithLabelPdf($response, $pdf, 'NameTags');
+        return (new ExportJobService())->accept($request, $response, AuthenticationManager::getCurrentUser(), ExportKind::PEOPLE_NAME_TAGS, gettext('Name Tags'), [
+            'type' => $labelType,
+            'font' => $fontName,
+            'size' => $fontSize,
+            'cartIds' => array_values(array_map(intval(...), array_filter(explode(',', Cart::getCartIdString())))),
+        ]);
     });
 
-    $familyLabels = static fn (bool $newsletterOnly, string $baseName): callable => static function (Request $request, Response $response) use ($newsletterOnly, $baseName): Response {
+    $familyLabels = static fn (string $kind, string $title): callable => static function (Request $request, Response $response) use ($kind, $title): Response {
         ['type' => $labelType, 'font' => $fontName, 'size' => $fontSize] = readLabelSheetOptions($request);
-        $cells = FamilyLabelService::familyCells($newsletterOnly, labelQueryText($request, 'recipientnamingmethod') === 'familyname');
 
-        return respondWithLabelPdf($response, (new LabelSheetService())->renderPdf($labelType, $cells, 1, 1, $fontName, $fontSize), $baseName);
+        return (new ExportJobService())->accept($request, $response, AuthenticationManager::getCurrentUser(), $kind, $title, [
+            'type' => $labelType,
+            'font' => $fontName,
+            'size' => $fontSize,
+            'familyName' => labelQueryText($request, 'recipientnamingmethod') === 'familyname',
+        ]);
     };
-    $group->get('/newsletter', $familyLabels(true, 'NewsLetterLabels'));
-    $group->get('/confirm', $familyLabels(false, 'ConfirmDataLabels'));
+    $group->get('/newsletter', $familyLabels(ExportKind::PEOPLE_NEWSLETTER_LABELS, gettext('Newsletter labels')));
+    $group->get('/confirm', $familyLabels(ExportKind::PEOPLE_CONFIRM_LABELS, gettext('Confirm data labels')));
 })->add(StaffRoleAuthMiddleware::class);

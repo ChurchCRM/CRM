@@ -246,6 +246,9 @@ final class FamilyCreateService
         return array_values($properties);
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     private function saveFamily(array $data, User $user, $connection): Family
     {
         $second = $data['second'] ?? [];

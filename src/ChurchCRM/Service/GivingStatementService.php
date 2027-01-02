@@ -639,6 +639,7 @@ class GivingStatementService
      * that are on no deposit or on a deposit dated outside it; undepositedWarning() names the
      * unflagged ones.
      *
+     * @param array<string, mixed> $criteria
      * @param array<string, Pledge[]> $groups the run, as paymentsByStatement() returned it
      *
      * @return array<string, array{count: int, allocations: int, anonymous: int, total: string, text: string, statements: array<int, array{name: string, url: string, total: string, payments: array<int, array<string, string>>}>}>

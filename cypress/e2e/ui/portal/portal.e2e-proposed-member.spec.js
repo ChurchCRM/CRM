@@ -50,7 +50,7 @@ const kiosk = (method, url, body) => {
 };
 
 const parentLine = (firstName) =>
-    admin("GET", "/api/groups/sundayschool/export/classlist").then((response) =>
+    cy.readEnv("admin.api.key").then((key) => cy.downloadKeyedExport(key, "/api/groups/sundayschool/export/classlist")).then((response) =>
         response.body.split(/\r?\n/).find((line) => line.includes(className) && line.includes(firstName)),
     );
 

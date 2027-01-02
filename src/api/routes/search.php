@@ -8,6 +8,7 @@ use ChurchCRM\Search\FinanceDepositSearchResultProvider;
 use ChurchCRM\Search\FinancePaymentSearchResultProvider;
 use ChurchCRM\Search\GroupSearchResultProvider;
 use ChurchCRM\Search\PersonSearchResultProvider;
+use ChurchCRM\Slim\Middleware\ReadOnlySessionMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -54,4 +55,4 @@ $app->get('/search/{query}', function (Request $request, Response $response, arr
     }
 
     return SlimUtils::renderJSON($response, array_values(array_filter($resultsArray)));
-})->add(\ChurchCRM\Slim\Middleware\ReadOnlySessionMiddleware::class);
+})->add(ReadOnlySessionMiddleware::class);

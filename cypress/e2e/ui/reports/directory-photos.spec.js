@@ -24,7 +24,7 @@ describe("Directory report - photos (#10416)", () => {
         });
 
     const directory = (layout, extra = []) =>
-        cy.request({
+        cy.downloadExport({
             method: "POST",
             url: "people/reports/directory",
             form: true,

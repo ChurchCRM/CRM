@@ -12,6 +12,8 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Emails\users\OwnerChangedEmail;
 use ChurchCRM\Emails\users\OwnerSecurityEmail;
 use ChurchCRM\Emails\users\OwnerStatusEmail;
+use ChurchCRM\Emails\users\PasswordChangedEmail;
+use ChurchCRM\model\ChurchCRM\Map\ConfigTableMap;
 use ChurchCRM\model\ChurchCRM\Map\UserConfigTableMap;
 use ChurchCRM\model\ChurchCRM\Map\UserTableMap;
 use ChurchCRM\model\ChurchCRM\RoleAudit;
@@ -70,6 +72,27 @@ final class OwnerService
         }
 
         return gettext("Only the Owner can change the Owner's login.");
+    }
+
+    public static function notifyPasswordChanged(User $user): void
+    {
+        if ($user->getIsOwner()) {
+            self::notifySecurityChange($user, gettext('Your ChurchCRM password has been changed') . '.');
+
+            return;
+        }
+
+        try {
+            if (!SystemConfig::isEmailEnabled() || empty($user->getEmail()) || !empty($user->getPerson()?->getDateDeceased())) {
+                return;
+            }
+
+            if (!(new PasswordChangedEmail($user))->send()) {
+                LoggerUtils::getAuthLogger()->warning('Password changed notification could not be sent', ['userId' => $user->getId()]);
+            }
+        } catch (Throwable $e) {
+            LoggerUtils::getAuthLogger()->warning('Password changed notification failed', ['userId' => $user->getId(), 'exception' => $e]);
+        }
     }
 
     public static function notifySecurityChange(User $user, string $message): void
@@ -189,6 +212,12 @@ final class OwnerService
                 $user->setIsOwner(true);
             }
         } catch (Throwable $e) {
+            try {
+                ConfigTableMap::clearInstancePool();
+                SystemConfig::reloadCommitted('sAuthorizationMode');
+            } catch (Throwable $reloadFailure) {
+                LoggerUtils::getAppLogger()->error('The authorization mode could not be reloaded after a failed claim', ['exception' => $reloadFailure]);
+            }
             LoggerUtils::getAppLogger()->error('The only login was not made the Owner; sign-in continues', ['userId' => $user->getId(), 'exception' => $e]);
         }
     }

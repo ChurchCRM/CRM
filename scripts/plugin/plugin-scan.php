@@ -219,6 +219,9 @@ function checkManifest(string $pluginDir, array &$findings): void
 //  hidden files, unsafe paths, bundle size.
 // ──────────────────────────────────────────────────────────────────
 
+/**
+ * @param array{dir: string, files: int, bytes: int} $summary
+ */
 function walkPluginFiles(string $pluginDir, array &$findings, array &$summary): void
 {
     $iter = new RecursiveIteratorIterator(
@@ -412,6 +415,9 @@ function countBySeverity(array $findings, string $severity): int
     return $n;
 }
 
+/**
+ * @param array{dir: string, files: int, bytes: int} $summary
+ */
 function printHumanReport(string $pluginDir, array $summary, array $findings): void
 {
     echo "\n=== plugin-scan ===\n";

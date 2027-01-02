@@ -1034,6 +1034,8 @@ final class PersonMergeService
     private static function expenseRequestsLabel(): string
     {
         return gettext('Expense requests');
+    }
+
     /** The preview's count of pledges and payments credited to the duplicate person. */
     private static function personGivingLabel(): string
     {

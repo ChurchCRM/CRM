@@ -1,11 +1,11 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
-use ChurchCRM\Service\MpdfRenderer;
+use ChurchCRM\Service\Export\ExportJobService;
+use ChurchCRM\Service\Export\ExportKind;
 use ChurchCRM\Service\ZeroGiversService;
-use ChurchCRM\Utils\CsvExporter;
 use ChurchCRM\Utils\DateTimeUtils;
-use ChurchCRM\Utils\PdfResponse;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -43,15 +43,9 @@ $app->group('/reports/zero-givers', function (RouteCollectorProxy $group): void 
             ));
         }
 
-        if (($input['output'] ?? 'pdf') === 'csv') {
-            [$headers, $rows] = ZeroGiversService::csv($families);
-            CsvExporter::create($headers, $rows, 'ZeroGivers', 'UTF-8', true);
-
-            return $response;
-        }
-
-        $pdf = (new MpdfRenderer())->renderToString('zero-givers', fn (): array => ZeroGiversService::document($families, $criteria['dateStart'], $criteria['dateEnd'], $criteria['letterhead']));
-
-        return PdfResponse::create($response, $pdf, ZeroGiversService::fileLabel());
+        return (new ExportJobService())->accept($request, $response, AuthenticationManager::getCurrentUser(), ExportKind::FINANCE_ZERO_GIVERS, gettext('Zero Givers'), [
+            'criteria' => $criteria,
+            'output' => ($input['output'] ?? 'pdf') === 'csv' ? 'csv' : 'pdf',
+        ]);
     });
 });

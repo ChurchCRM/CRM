@@ -9,6 +9,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\UserSetting;
 use ChurchCRM\Plugin\PluginManager;
+use ChurchCRM\Service\EmailComposerService;
 use ChurchCRM\Service\NotificationService;
 use ChurchCRM\Service\PersonService;
 use ChurchCRM\Service\SystemService;
@@ -148,7 +149,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
           ],
           'comm' => [
               'emailSendingEnabled' => SystemConfig::isEmailEnabled(),
-              'emailSignature' => \ChurchCRM\Service\EmailComposerService::defaultSignature($currentUser),
+              'emailSignature' => EmailComposerService::defaultSignature($currentUser),
               'vonageEnabled' => PluginManager::getPlugin('vonage')?->isConfigured() ?? false,
               'defaultEmailToAddress' => $currentUser->isEmailEnabled() ? SystemConfig::getValue('sToEmailAddress') : '',
               'emailHistoryURL' => match (true) {
@@ -572,6 +573,9 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
             <a href="<?= SystemURLs::getRootPath() ?>/account"
                class="dropdown-item">
               <i class="fa-solid fa-cog me-2"></i><?= gettext('Change Settings') ?>
+            </a>
+            <a href="<?= SystemURLs::getRootPath() ?>/account/exports" class="dropdown-item">
+              <i class="fa-solid fa-download me-2"></i><?= gettext('My Exports') ?>
             </a>
             <div class="dropdown-divider"></div>
             <a href="<?= SystemURLs::getRootPath() ?>/portal/" class="dropdown-item">
