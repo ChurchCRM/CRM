@@ -4,6 +4,7 @@ describe("Add Person wizard", () => {
     const createdPersonIds = [];
     const createdGroupIds = [];
     const createdFamilyIds = [];
+    const createdMinistryIds = [];
     const suffix = Cypress._.random(1e5, 1e6);
 
     // The Groups step only appears when a group exists.
@@ -16,6 +17,10 @@ describe("Add Person wizard", () => {
     after(() => {
         cy.cleanupPeople(createdPersonIds);
         cy.cleanupFamilies(createdFamilyIds);
+        createdMinistryIds.forEach((ministryId) => {
+            cy.makePrivateAdminAPICall("POST", `/api/ministries/ministries/${ministryId}`, { active: false }, [200, 404]);
+            cy.makePrivateAdminAPICall("DELETE", `/api/ministries/ministries/${ministryId}`, null, [200, 404]);
+        });
         createdGroupIds.forEach((groupId) => cy.makePrivateAdminAPICall("DELETE", `/api/groups/${groupId}`, null, [200, 404]));
     });
 
@@ -177,6 +182,71 @@ describe("Add Person wizard", () => {
                 body: { person: { firstName: "NoToken", lastName: "Wizard" } },
                 failOnStatusCode: false,
             }).its("status").should("eq", 403);
+        });
+    });
+
+    context("when a Sunday School class is linked to a Ministries team", () => {
+        let groupId;
+        let linkClass;
+
+        beforeEach(() => {
+            const name = `PersonWizardLocked${Cypress._.random(0, 1e6)}`;
+            cy.makePrivateAdminAPICall("POST", "/api/groups/", { groupName: name, isSundaySchool: true }, 200).then(({ body }) => {
+                groupId = body.Id;
+                createdGroupIds.push(groupId);
+            });
+            cy.makePrivateAdminAPICall("POST", "/api/ministries/ministries", { name, sundaySchool: true }, 201).then(({ body }) => {
+                const ministryId = body.ministry.id;
+                createdMinistryIds.push(ministryId);
+                linkClass = () => cy.makePrivateAdminAPICall("POST", `/api/ministries/ministries/${ministryId}/teams`, { name, classGroupId: groupId }, 201);
+            });
+            cy.setupAdminSession();
+        });
+
+        ["person", "family"].forEach((wizard) => {
+            it(`leaves Teacher out of the ${wizard} wizard and preselects an allowed role`, () => {
+                cy.then(() => cy.makePrivateAdminAPICall("POST", `/api/groups/${groupId}/defaultRole`, { roleID: 1 }, 200));
+                cy.then(() => linkClass());
+                cy.visit(`/people/${wizard}/wizard`);
+                cy.window().then((win) => {
+                    const group = win.CRM[`${wizard}Wizard`].groups.find((g) => g.id === groupId);
+                    expect(group.roles.map((role) => role.name)).to.deep.equal(["Student"]);
+                    expect(group.defaultRoleId).to.equal(group.roles[0].id);
+                });
+            });
+        });
+
+        it("returns a refused Teacher to Groups with the details kept, then saves a corrected role", () => {
+            const firstName = `Relinked${suffix}`;
+            cy.intercept("POST", "**/api/persons").as("createPerson");
+            cy.visit("/people/person/wizard");
+            cy.get("#wizard-person-firstName").type(firstName);
+            cy.get("#wizard-person-lastName").type("Wizard");
+            cy.get('[data-step-link="groups"]').click();
+            cy.then(() => cy.get("#wizard-group-select").select(String(groupId)));
+            cy.get("#wizard-group-role").select("Teacher");
+            cy.get("#wizard-group-add").click();
+
+            // The class is linked after the form was opened, so the form still offers Teacher.
+            cy.then(() => linkClass());
+            cy.get('[data-step-link="review"]').click();
+            cy.get("#wizard-create").click();
+            cy.wait("@createPerson").its("response.statusCode").should("eq", 400);
+            cy.get('[data-step="groups"]').should("be.visible");
+            cy.get("#person-wizard-errors").should("be.visible").and("contain.text", "managed in Ministries");
+            cy.get("#wizard-person-firstName").should("have.value", firstName);
+
+            cy.get("#wizard-group-list .btn-close").click();
+            cy.then(() => cy.get("#wizard-group-select").select(String(groupId)));
+            cy.get("#wizard-group-role").select("Student");
+            cy.get("#wizard-group-add").click();
+            cy.get('[data-step-link="review"]').click();
+            cy.get("#wizard-create").click();
+            cy.wait("@createPerson").then(({ response }) => {
+                expect(response.statusCode).to.be.within(200, 201);
+                createdPersonIds.push(response.body.person.id);
+            });
+            cy.location("pathname").should("match", /\/people\/view\/\d+$/);
         });
     });
 

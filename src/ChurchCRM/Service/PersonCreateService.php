@@ -11,11 +11,14 @@ use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonCustom;
 use ChurchCRM\model\ChurchCRM\User;
+use ChurchCRM\model\ChurchCRM\VolunteerTeamQuery;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\EmailAddress;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\LoggerUtils;
+use ChurchCRM\Volunteer\Service\VolunteerClassLinkService;
 use ChurchCRM\Volunteer\VolunteerException;
+use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 
@@ -34,6 +37,43 @@ final class PersonCreateService
 {
     public const int FAMILY_ROLE_LIST = 2;
     public const int CLASSIFICATION_LIST = 1;
+
+    /**
+     * The active groups and roles the Add Person and Add Family wizards offer. A class linked
+     * to a Ministries team leaves out Teacher, which a membership write there would refuse.
+     *
+     * @return list<array{id: int, name: string, defaultRoleId: int, roles: list<array{id: int, name: string}>}>
+     */
+    public static function wizardGroups(): array
+    {
+        $linkedClassIds = array_map(intval(...), VolunteerTeamQuery::create()
+            ->filterByClassGroupId(null, Criteria::ISNOTNULL)
+            ->select(['ClassGroupId'])
+            ->find()
+            ->getData());
+
+        $groups = [];
+        foreach (GroupQuery::create()->filterByActive(true)->orderByName()->find() as $group) {
+            $lockedRoleId = in_array((int) $group->getId(), $linkedClassIds, true)
+                ? VolunteerClassLinkService::teacherRoleId($group)
+                : null;
+            $roles = [];
+            foreach (ListOptionQuery::create()->filterById((int) $group->getRoleListId())->orderByOptionSequence()->find() as $option) {
+                if ((int) $option->getOptionId() !== $lockedRoleId) {
+                    $roles[] = ['id' => (int) $option->getOptionId(), 'name' => $option->getOptionName()];
+                }
+            }
+            $defaultRoleId = (int) $group->getDefaultRole();
+            $groups[] = [
+                'id' => (int) $group->getId(),
+                'name' => $group->getName(),
+                'defaultRoleId' => $defaultRoleId === $lockedRoleId ? ($roles[0]['id'] ?? 0) : $defaultRoleId,
+                'roles' => $roles,
+            ];
+        }
+
+        return $groups;
+    }
 
     /**
      * @return array<string, string> field path => message; empty when create() can save the input

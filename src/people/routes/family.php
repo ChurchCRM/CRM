@@ -9,7 +9,6 @@ use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyCustomMasterQuery;
 use ChurchCRM\model\ChurchCRM\FamilyCustomQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
-use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
@@ -31,7 +30,6 @@ use ChurchCRM\Utils\CustomFieldUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\view\PageHeader;
-use ChurchCRM\Volunteer\Service\VolunteerClassLinkService;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -185,31 +183,7 @@ function viewFamilyWizard(Request $request, Response $response, array $args): Re
         iterator_to_array(ListOptionQuery::create()->filterById($listId)->orderByOptionSequence()->find())
     );
 
-    $groups = [];
-    if ($user->isManageGroupsEnabled()) {
-        foreach (GroupQuery::create()->filterByActive(true)->orderByName()->find() as $group) {
-            $roles = $options((int) $group->getRoleListId());
-            $lockedTeacherRoleId = VolunteerClassLinkService::findLinkedTeam((int) $group->getId()) !== null
-                ? VolunteerClassLinkService::teacherRoleId($group)
-                : null;
-            if ($lockedTeacherRoleId !== null) {
-                $roles = array_values(array_filter(
-                    $roles,
-                    static fn (array $role): bool => $role['id'] !== $lockedTeacherRoleId
-                ));
-            }
-            $defaultRoleId = (int) $group->getDefaultRole();
-            if ($lockedTeacherRoleId !== null && $defaultRoleId === $lockedTeacherRoleId) {
-                $defaultRoleId = $roles[0]['id'] ?? 0;
-            }
-            $groups[] = [
-                'id' => (int) $group->getId(),
-                'name' => $group->getName(),
-                'defaultRoleId' => $defaultRoleId,
-                'roles' => $roles,
-            ];
-        }
-    }
+    $groups = $user->isManageGroupsEnabled() ? PersonCreateService::wizardGroups() : [];
 
     $grades = [];
     foreach (GradeService::names() as $gradeId => $gradeName) {

@@ -3,7 +3,6 @@
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
-use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\Service\CustomFieldService;
 use ChurchCRM\Service\GradeService;
@@ -52,17 +51,7 @@ function viewPersonWizard(Request $request, Response $response, array $args): Re
         iterator_to_array(ListOptionQuery::create()->filterById($listId)->orderByOptionSequence()->find())
     );
 
-    $groups = [];
-    if ($user->isManageGroupsEnabled()) {
-        foreach (GroupQuery::create()->filterByActive(true)->orderByName()->find() as $group) {
-            $groups[] = [
-                'id' => (int) $group->getId(),
-                'name' => $group->getName(),
-                'defaultRoleId' => (int) $group->getDefaultRole(),
-                'roles' => $options((int) $group->getRoleListId()),
-            ];
-        }
-    }
+    $groups = $user->isManageGroupsEnabled() ? PersonCreateService::wizardGroups() : [];
 
     $grades = [];
     foreach (GradeService::names() as $gradeId => $gradeName) {
