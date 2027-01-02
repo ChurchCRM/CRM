@@ -360,16 +360,27 @@ class EmailQueueService
         $now = DateTimeUtils::getNowDateTime();
         $interrupted = gettext('Sending was interrupted before the server answered.');
 
-        EmailLogQuery::create()
+        $abandoned = EmailLogQuery::create()
             ->filterByStatus(EmailLogService::STATUS_SENDING)
             ->filterByNextAttempt($now, Criteria::LESS_THAN)
-            ->filterByAttempts(self::MAX_ATTEMPTS, Criteria::GREATER_EQUAL)
-            ->update(['Status' => EmailLogService::STATUS_FAILED, 'Error' => $interrupted, 'NextAttempt' => null]);
+            ->select(['Id', 'Attempts'])
+            ->find()
+            ->toArray();
 
-        EmailLogQuery::create()
-            ->filterByStatus(EmailLogService::STATUS_SENDING)
-            ->filterByNextAttempt($now, Criteria::LESS_THAN)
-            ->update(['Status' => EmailLogService::STATUS_QUEUED, 'Error' => $interrupted, 'NextAttempt' => $now]);
+        foreach ($abandoned as $row) {
+            $failed = (int) $row['Attempts'] >= self::MAX_ATTEMPTS;
+            // Recheck the claim because another run may have changed it since the select.
+            EmailLogQuery::create()
+                ->filterById((int) $row['Id'])
+                ->filterByStatus(EmailLogService::STATUS_SENDING)
+                ->filterByNextAttempt($now, Criteria::LESS_THAN)
+                ->filterByAttempts((int) $row['Attempts'])
+                ->update([
+                    'Status' => $failed ? EmailLogService::STATUS_FAILED : EmailLogService::STATUS_QUEUED,
+                    'Error' => $interrupted,
+                    'NextAttempt' => $failed ? null : $now,
+                ]);
+        }
     }
 
     /**
