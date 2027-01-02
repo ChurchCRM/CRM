@@ -31,7 +31,7 @@ const translation = (locale) =>
         return match ? match[1] : "";
     });
 
-const fetchReport = () => cy.request({ url: REPORT, encoding: "binary" });
+const fetchReport = () => cy.downloadExport({ url: REPORT, encoding: "binary" });
 
 describe("mPDF reports follow the church's language", () => {
     before(() => cy.rememberTestEnv(["admin.api.key"]));

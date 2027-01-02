@@ -2365,6 +2365,28 @@ CREATE TABLE `expense_exp` (
   CONSTRAINT `fk_expense_fund` FOREIGN KEY (`exp_fun_ID`) REFERENCES `donationfund_fun` (`fun_ID`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE `export_job_exj` (
+  `exj_ID` int unsigned NOT NULL AUTO_INCREMENT,
+  `exj_usr_ID` mediumint(9) unsigned NOT NULL,
+  `exj_Kind` varchar(64) NOT NULL,
+  `exj_Title` varchar(255) NOT NULL,
+  `exj_Status` varchar(20) NOT NULL,
+  `exj_Payload` longtext DEFAULT NULL,
+  `exj_Filename` varchar(255) NOT NULL DEFAULT '',
+  `exj_ContentType` varchar(127) NOT NULL DEFAULT '',
+  `exj_StorageName` char(32) DEFAULT NULL,
+  `exj_Error` varchar(500) DEFAULT NULL,
+  `exj_Attempts` tinyint unsigned NOT NULL DEFAULT 0,
+  `exj_Notified` tinyint unsigned NOT NULL DEFAULT 0,
+  `exj_Created` datetime NOT NULL,
+  `exj_Started` datetime DEFAULT NULL,
+  `exj_Finished` datetime DEFAULT NULL,
+  PRIMARY KEY (`exj_ID`),
+  KEY `export_job_user_created_idx` (`exj_usr_ID`, `exj_Created`),
+  KEY `export_job_status_idx` (`exj_Status`),
+  CONSTRAINT `fk_export_job_user` FOREIGN KEY (`exj_usr_ID`) REFERENCES `user_usr` (`usr_per_ID`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 INSERT INTO `expense_category_ecat` (`ecat_Name`, `ecat_Order`) VALUES
   ('Ministry Supplies', 1),
   ('Food and Hospitality', 2),

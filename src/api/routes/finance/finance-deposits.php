@@ -1,6 +1,9 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\Service\Export\ExportJobService;
+use ChurchCRM\Service\Export\ExportKind;
 use ChurchCRM\Service\DepositReportService;
 use ChurchCRM\Service\MpdfRenderer;
 use ChurchCRM\Utils\PdfResponse;
@@ -336,7 +339,7 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
      *         @OA\Schema(type="string"),
      *         description="Comma-separated list of deposit IDs, e.g. '1,2,3'"
      *     ),
-     *     @OA\Response(response=200, description="CSV file attachment with payment data for all requested deposits"),
+     *     @OA\Response(response=200, description="JSON: the export is preparing. Download it from My exports when it is ready."),
      *     @OA\Response(response=400, description="No valid deposit IDs provided"),
      *     @OA\Response(response=404, description="No payments found for the requested deposits"),
      *     @OA\Response(response=401, description="Unauthorized"),
@@ -359,22 +362,9 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
             return SlimUtils::renderErrorJSON($response, gettext('No payments found for the selected deposits'), [], 404);
         }
 
-        $filename = 'ChurchCRM-Deposits-' . date(SystemConfig::getValue('sDateFilenameFormat')) . '.csv';
-        // Headers defined once in DepositService::EXPORT_HEADERS — all CSV endpoints share this list
-        $headers  = array_map(gettext(...), DepositService::EXPORT_HEADERS);
-
-        $exporter = new CsvExporter();
-        $exporter->insertHeaders($headers);
-        foreach ($rows as $row) {
-            $exporter->insertRow(array_values($row));
-        }
-
-        $response = $response
-            ->withHeader('Content-Type', 'text/csv; charset=UTF-8')
-            ->withHeader('Content-Disposition', 'attachment; filename="' . $filename . '"');
-        $response->getBody()->write($exporter->getContent());
-
-        return $response;
+        return (new ExportJobService())->accept($request, $response, AuthenticationManager::getCurrentUser(), ExportKind::FINANCE_DEPOSITS_CSV, gettext('Deposits'), [
+            'ids' => array_values($ids),
+        ]);
     });
 
     /**

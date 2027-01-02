@@ -2438,6 +2438,9 @@ msgstr ""
 msgid "An expense category with this name already exists."
 msgstr ""
 
+msgid "An export is removed 24 hours after it finishes."
+msgstr ""
+
 msgid "An invalid configuration name has been requested"
 msgstr ""
 
@@ -12868,6 +12871,9 @@ msgstr ""
 msgid "Mailing Address if Different"
 msgstr ""
 
+msgid "Mailing Labels"
+msgstr ""
+
 msgid "Mailing labels for the people in this report. A person with no address of their own is addressed at their family address."
 msgstr ""
 
@@ -13954,6 +13960,9 @@ msgstr ""
 msgid "My Address"
 msgstr ""
 
+msgid "My Exports"
+msgstr ""
+
 msgid "My Family"
 msgstr ""
 
@@ -14016,6 +14025,9 @@ msgid "Name & Identity"
 msgstr ""
 
 msgid "Name Format"
+msgstr ""
+
+msgid "Name Tags"
 msgstr ""
 
 msgid "Name already in ChurchCRM. A new person will be added."
@@ -17384,7 +17396,13 @@ msgstr ""
 msgid "Prepared, not issued"
 msgstr ""
 
+msgid "Preparing"
+msgstr ""
+
 msgid "Preparing the calendar for printing…"
+msgstr ""
+
+msgid "Preparing your export. You can keep working."
 msgstr ""
 
 msgid "Prerequisites"
@@ -22196,6 +22214,12 @@ msgstr ""
 msgid "The events could not be staffed"
 msgstr ""
 
+msgid "The export could not be created. Try again."
+msgstr ""
+
+msgid "The export stopped before it finished."
+msgstr ""
+
 msgid "The family could not be created."
 msgstr ""
 
@@ -26412,6 +26436,9 @@ msgstr ""
 msgid "You have no contact details or dates to show or hide."
 msgstr ""
 
+msgid "You have no exports."
+msgstr ""
+
 msgid "You have no items in your cart."
 msgstr ""
 
@@ -26668,6 +26695,9 @@ msgid "Your email address is confirmed"
 msgstr ""
 
 msgid "Your email address was changed"
+msgstr ""
+
+msgid "Your export is ready."
 msgstr ""
 
 msgid "Your family details have been saved."

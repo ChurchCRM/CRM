@@ -2,7 +2,7 @@
 
 import { pdfText } from "../../../support/pdf-text";
 
-const download = (body) => cy.request({
+const download = (body) => cy.downloadExport({
     method: "POST", url: "/finance/reports/voting-members/download", form: true, body,
     encoding: "binary", failOnStatusCode: false, followRedirect: false,
 });
@@ -107,7 +107,10 @@ describe("Treasurer prepares a voting review list under church bylaws", () => {
         cy.get("#votingAsOf").clear().type("2025-10-31");
         cy.intercept("POST", "**/finance/reports/voting-members/download").as("report");
         cy.get("#createReport").click();
-        cy.wait("@report").its("response.statusCode").should("eq", 200);
+        cy.wait("@report").then(({ response }) => {
+            expect(response.statusCode).to.eq(302);
+            expect(response.headers.location).to.include("/account/exports");
+        });
         download(criteria()).then((response) => expectCount(response, 6)).then((text) => {
             expect(text).to.include("Boundary & Équipe").and.include("MissingDates").and.include("AnnDonor");
             expect(text).not.to.include(`Deceased ${marker}`).and.not.to.include(`Inactive ${marker}`);

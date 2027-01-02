@@ -16,7 +16,7 @@ describe("Admin ChMeetings export", () => {
                 .then((url) => {
                     personId = Number(url.match(/\/people\/view\/(\d+)/)[1]);
                 });
-            cy.makePrivateAdminAPICall("GET", "/admin/api/database/people/export/chmeetings", null, 200).then((resp) => {
+            cy.readEnv("admin.api.key").then((key) => cy.downloadKeyedExport(key, "/admin/api/database/people/export/chmeetings")).then((resp) => {
                 const lines = resp.body.trim().split(/\r?\n/);
                 const header = cells(lines[0]);
                 const row = lines.find((line) => line.includes("ChmGrade"));

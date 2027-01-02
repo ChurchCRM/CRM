@@ -80,7 +80,7 @@ describe("Treasurer records checks without check numbers", () => {
             const payment = body.find((row) => row.Method === "TRANSFER");
             expect(payment.TransferReference).to.eq("SEPA\\ABC-001");
             expect(payment.CheckNo).to.eq(null);
-            cy.request(`/finance/reports/deposits/download?deposit=${depositId}&method[]=TRANSFER&output=csv`)
+            cy.downloadExport(`/finance/reports/deposits/download?deposit=${depositId}&method[]=TRANSFER&output=csv`)
                 .its("body").should("include", "SEPA\\ABC-001");
             cy.visit(`/finance/payment/${encodeURIComponent(payment.GroupKey)}/edit`);
             cy.get("#Method").should("have.value", "TRANSFER");

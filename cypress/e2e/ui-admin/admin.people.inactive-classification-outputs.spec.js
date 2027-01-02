@@ -37,7 +37,7 @@ const expectOnlyActive = (text) => {
 };
 
 const fetchPdfText = (request) =>
-    cy.request({ ...request, encoding: "binary" }).then((response) => {
+    cy.downloadExport({ ...request, encoding: "binary" }).then((response) => {
         expect(response.headers["content-type"]).to.include("application/pdf");
         return pdfText(response.body).then((lines) => lines.join(" "));
     });
@@ -80,7 +80,7 @@ describe("Inactive classifications apply to every output (#10263)", () => {
     });
 
     it("leaves inactive people out of the CSV export", () => {
-        cy.request({
+        cy.downloadExport({
             method: "POST",
             url: "/admin/export/csv",
             form: true,

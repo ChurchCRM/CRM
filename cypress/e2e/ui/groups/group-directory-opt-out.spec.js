@@ -45,7 +45,7 @@ describe("Group leader prints the group directory without the people who opted o
 
     const printGroupDirectory = (fields = {}) =>
         cy
-            .request({
+            .downloadExport({
                 method: "POST",
                 url: "/groups/reports/group-directory",
                 form: true,

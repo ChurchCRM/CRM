@@ -24,7 +24,7 @@ describe("CSV Export Page", () => {
     });
 
     it("should reject an invalid date filter with a 400", () => {
-        cy.request({
+        cy.downloadExport({
             method: "POST",
             url: "/admin/export/csv",
             form: true,
@@ -74,7 +74,7 @@ describe("CSV Export Page", () => {
     });
 
     it("should append the second-address columns only when SecondAddress is requested", () => {
-        cy.request({
+        cy.downloadExport({
             method: "POST",
             url: "/admin/export/csv",
             form: true,
@@ -105,7 +105,7 @@ describe("CSV Export Page", () => {
         });
 
         // Without the opt-in the header row is unchanged.
-        cy.request({
+        cy.downloadExport({
             method: "POST",
             url: "/admin/export/csv",
             form: true,
@@ -165,7 +165,7 @@ describe("CSV Export Page", () => {
         cy.location("pathname").then((pathname) => {
             const familyId = Number(pathname.split("/").pop());
 
-            cy.get("@serverToday").then((today) => cy.request({
+            cy.get("@serverToday").then((today) => cy.downloadExport({
                 method: "POST",
                 url: "/admin/export/csv",
                 form: true,
@@ -203,7 +203,7 @@ describe("CSV Export Page", () => {
 
     it("exports each person's own email and nothing for a person without one", () => {
         cy.get("#EnterDate2").invoke("val").should("match", /^\d{4}-\d{2}-\d{2}$/).then((today) =>
-            cy.request({
+            cy.downloadExport({
                 method: "POST",
                 url: "/admin/export/csv",
                 form: true,
@@ -239,7 +239,7 @@ describe("CSV Export Page", () => {
         cy.get("button[name='PersonSubmit']").click();
         cy.url().should("match", /\/people\/view\/\d+/).then((url) => {
             const personId = Number(url.match(/\/people\/view\/(\d+)/)[1]);
-            cy.get("@serverToday").then((today) => cy.request({
+            cy.get("@serverToday").then((today) => cy.downloadExport({
                 method: "POST",
                 url: "/admin/export/csv",
                 form: true,
@@ -333,7 +333,7 @@ describe("CSV Export Authorization (GHSA-4vj2-gm78-3q63)", () => {
         cy.contains("CSV Export").should("be.visible");
 
         // Should be able to submit the form (POST to the CSV export endpoint)
-        cy.request({
+        cy.downloadExport({
             method: "POST",
             url: "/admin/export/csv",
             body: {
@@ -367,7 +367,7 @@ describe("CSV Export Authorization (GHSA-4vj2-gm78-3q63)", () => {
 
     it("should deny unauthenticated POST to the CSV export endpoint", () => {
         // Attempt to POST to the CSV export endpoint without authentication
-        cy.request({
+        cy.downloadExport({
             method: "POST",
             url: "/admin/export/csv",
             body: {
@@ -408,7 +408,7 @@ describe("CSV Export Authorization — Standard Users", () => {
 
     it("should deny non-admin users POST to the CSV export endpoint", () => {
         // Attempt to POST to the CSV export endpoint as non-admin
-        cy.request({
+        cy.downloadExport({
             method: "POST",
             url: "/admin/export/csv",
             form: true,

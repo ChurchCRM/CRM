@@ -59,7 +59,7 @@ describe("Directory report - classification selection (#10248)", () => {
     });
 
     it("rejects an empty classification selection instead of printing everyone", () => {
-        cy.request(directoryPost()).then((response) => {
+        cy.downloadExport(directoryPost()).then((response) => {
             expect(response.status).to.eq(400);
             expect(response.headers["content-type"] || "").to.not.include("application/pdf");
             expect(response.body).to.include("Select at least one classification");
@@ -67,14 +67,14 @@ describe("Directory report - classification selection (#10248)", () => {
     });
 
     it("rejects a non-numeric classification instead of treating it as Unassigned", () => {
-        cy.request(directoryPost("invalid")).then((response) => {
+        cy.downloadExport(directoryPost("invalid")).then((response) => {
             expect(response.status).to.eq(400);
             expect(response.headers["content-type"] || "").to.not.include("application/pdf");
         });
     });
 
     it("accepts Unassigned alone as a selection", () => {
-        cy.request(directoryPost("0")).then((response) => {
+        cy.downloadExport(directoryPost("0")).then((response) => {
             expect(response.status).to.eq(200);
             expect(response.headers["content-type"]).to.include("application/pdf");
         });
