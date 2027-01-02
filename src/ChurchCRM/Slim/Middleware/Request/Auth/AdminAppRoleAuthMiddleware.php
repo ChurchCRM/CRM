@@ -37,10 +37,20 @@ class AdminAppRoleAuthMiddleware extends AdminRoleAuthMiddleware
         '/api/database/people/export/chmeetings' => ['export.people'],
         '/email/log' => ['communication.log.read'],
         '/system/options' => ['groups.roles.manage', 'groups.settings.manage'],
+        '/ministry-settings' => ['ministries.settings.manage'],
+        '/ministry-settings/' => ['ministries.settings.manage'],
     ];
 
     /** Writes of the option lists, which the route opens to groups.roles.manage only for a group's role list and to groups.settings.manage only for the group types. */
     private const string OPTIONS_WRITE_PATH = '#^/api/options/[0-9]+(?:/[0-9]+(?:/(?:reorder|default))?)?\z#';
+
+    private const array MINISTRY_SETTINGS = [
+        'iVolunteerReminderLeadHours',
+        'iVolunteerGapAlertLeadHours',
+        'sVolunteerGapAlertBatchTime',
+        'iVolunteerSchedulingHorizonWeeks',
+        'iVolunteerDefaultEventTypeId',
+    ];
 
     public const array FINANCE_SETTINGS = [
         'sReminder1',
@@ -87,6 +97,11 @@ class AdminAppRoleAuthMiddleware extends AdminRoleAuthMiddleware
         $path = substr($path, strlen($basePath));
         if (in_array(strtoupper($method), ['POST', 'PATCH', 'DELETE'], true) && preg_match(self::OPTIONS_WRITE_PATH, $path) === 1) {
             return ['groups.roles.manage', 'groups.settings.manage'];
+        }
+
+        if (preg_match('#^/api/system/config/([A-Za-z0-9]+)/?\z#', $path, $match) === 1
+            && in_array($match[1], self::MINISTRY_SETTINGS, true)) {
+            return ['ministries.settings.manage'];
         }
 
         return self::PERMISSION_PATHS[$path] ?? null;

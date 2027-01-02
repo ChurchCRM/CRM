@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Service\EnvelopeService;
 use Tester\Assert;
 
@@ -24,7 +25,7 @@ Assert::true(EnvelopeService::unpackedEnvelopeForm(['envelopeForm' => '1']));
 Assert::false(EnvelopeService::unpackedEnvelopeForm(['envelopeForm' => '1', 'envelopePayload' => '{"complete":true,"rows":[]}']));
 Assert::false(EnvelopeService::unpackedEnvelopeForm(['envelopes' => ['1' => '12']]), 'a direct save is not the manager form');
 
-$configs = new ReflectionProperty(\ChurchCRM\dto\SystemConfig::class, 'configs');
+$configs = new ReflectionProperty(SystemConfig::class, 'configs');
 $configs->setValue(null, [
     'bPersonEnvelopeNumbers' => new class {
         public function getDefault(): string

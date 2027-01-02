@@ -242,6 +242,11 @@ class User extends BaseUser
         return SystemConfig::getBooleanValue('bEnabledEvents');
     }
 
+    public function canManageMinistrySettings(): bool
+    {
+        return $this->can('ministries.settings.manage');
+    }
+
     public function isManageMinistriesEnabled(): bool
     {
         return $this->can('ministries.manage');
@@ -1106,9 +1111,9 @@ class User extends BaseUser
     private function getIsPasswordPermissible(string $newPassword): bool
     {
         $aBadPasswords = explode(',', strtolower(SystemConfig::getValue('aDisallowedPasswords')));
-        $aBadPasswords[] = strtolower($this->getPerson()->getFirstName());
-        $aBadPasswords[] = strtolower($this->getPerson()->getMiddleName());
-        $aBadPasswords[] = strtolower($this->getPerson()->getLastName());
+        $aBadPasswords[] = strtolower((string) $this->getPerson()->getFirstName());
+        $aBadPasswords[] = strtolower((string) $this->getPerson()->getMiddleName());
+        $aBadPasswords[] = strtolower((string) $this->getPerson()->getLastName());
 
         return !in_array(strtolower($newPassword), $aBadPasswords);
     }

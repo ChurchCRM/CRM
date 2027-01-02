@@ -57,6 +57,7 @@ foreach (['/api/options/12', '/api/options/12/3'] as $path) {
 foreach (['/api/options', '/api/options/12/3/move', '/api/options/12/3/default/x', '/api/options/x', '/system/options/'] as $path) {
     Assert::null($permission('/admin' . $path, '/admin', 'POST'), 'POST ' . $path);
 }
-foreach (['/export', '/email', '/email/log/', '/email/logs', '/email/debug', '/api/email/queue', '/export/csv/', '/export/csvx', '/export/../system/users', '/api/database/reset', '/system/users', ''] as $path) {
+foreach (['/export', '/email', '/email/log/', '/email/logs', '/email/debug', '/api/email/queue', '/export/csv/', '/export/csvx', '/export/../system/users', '/api/database/reset', '/system/users', '/person-merge', '/family-merge', '/api/person-merge', '/api/person-merge/preview', '/api/family-merge', '/api/family-merge/preview', ''] as $path) {
     Assert::null($permission('/admin' . $path, '/admin'), $path);
+    Assert::false($open('/admin' . $path), $path);
 }

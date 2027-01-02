@@ -47,6 +47,7 @@ fs.writeFileSync(path.join(directory, '.env'), [
     'CHURCHCRM_DB_USER=churchcrm',
     'CHURCHCRM_DB_PASSWORD=compose-check-app',
     'CHURCHCRM_DB_ROOT_PASSWORD=compose-check-root',
+    'CHURCHCRM_ADMIN_PASSWORD=Compose-Check-Admin-42',
     `CHURCHCRM_HTTP_ADDR=127.0.0.1:${port}`,
     `CHURCHCRM_URL=${base}`,
     '',

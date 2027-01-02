@@ -424,7 +424,7 @@ class MailingLabelService
             return $children[0]['first'] . ' ' . $children[0]['last'];
         }
         if ($count > 4) {
-            return 'The ' . $familyName . ' Family';
+            return sprintf(gettext('The %s Family'), $familyName);
         }
 
         $sameLastName = count(array_unique(array_column($children, 'last'))) === 1;

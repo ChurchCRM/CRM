@@ -60,7 +60,7 @@ final class RoleEditorService
 
             $grants = [];
             foreach ($areas as $area) {
-                foreach (BuiltinRoles::grants($area) as $grant) {
+                foreach (BuiltinRoles::areaGrants($area) as $grant) {
                     $grants[$grant['permission'] . '@' . $grant['scope']] = $grant;
                 }
             }
