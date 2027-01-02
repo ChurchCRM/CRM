@@ -16,8 +16,8 @@ describe("Directory report member flag (#4615)", () => {
 
         cy.wait("@generatePdf").then(({ request, response }) => {
             expect(request.body).to.include("sDirMemberFlag=+%28M%29");
-            expect(response.statusCode).to.eq(200);
-            expect(response.headers["content-type"]).to.include("application/pdf");
+            expect(response.statusCode).to.eq(302);
+            expect(response.headers.location).to.include("/account/exports");
         });
     });
 

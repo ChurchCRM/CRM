@@ -33,8 +33,11 @@ describe("csv export", () => {
                 } else {
                     // Data found - verify CSV download
                     cy.get("@csvDownload").then((interception) => {
-                        expect(interception.response.statusCode).to.equal(200);
-                        expect(interception.response.headers["content-type"]).to.include("text/csv");
+                        expect(interception.response.statusCode).to.equal(302);
+                        expect(interception.response.headers.location).to.include("/account/exports");
+                        cy.fileFromIntercept(interception).then((response) => {
+                            expect(response.headers["content-type"]).to.include("text/csv");
+                        });
                     });
                 }
             });
@@ -69,7 +72,7 @@ describe("csv export", () => {
             });
 
             cy.get("#createReport").click();
-            cy.url().should("include", "/finance/reports/deposits");
+            cy.url().should("satisfy", (url) => url.includes("/account/exports") || url.includes("/finance/reports/deposits"));
         });
     });
 
@@ -88,8 +91,11 @@ describe("csv export", () => {
 
             cy.get("@csvDownload").then((interception) => {
                 expect(interception.request.url).to.include("output=csv");
-                expect(interception.response.statusCode).to.equal(200);
-                expect(interception.response.headers["content-type"]).to.include("text/csv");
+                expect(interception.response.statusCode).to.equal(302);
+                expect(interception.response.headers.location).to.include("/account/exports");
+                cy.fileFromIntercept(interception).then((response) => {
+                    expect(response.headers["content-type"]).to.include("text/csv");
+                });
             });
         });
 
@@ -106,8 +112,11 @@ describe("csv export", () => {
 
             cy.get("@csvDownload").then((interception) => {
                 expect(interception.request.url).to.include("DateStart=2024-10-28");
-                expect(interception.response.statusCode).to.equal(200);
-                expect(interception.response.headers["content-type"]).to.include("text/csv");
+                expect(interception.response.statusCode).to.equal(302);
+                expect(interception.response.headers.location).to.include("/account/exports");
+                cy.fileFromIntercept(interception).then((response) => {
+                    expect(response.headers["content-type"]).to.include("text/csv");
+                });
             });
         });
     });

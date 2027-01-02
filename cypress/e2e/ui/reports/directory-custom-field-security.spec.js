@@ -26,7 +26,7 @@ const directoryText = () => {
     ["bCustom1", "bCustom2", "bCustom3", "bCustom4"].forEach((field) => body.append(field, "1"));
 
     return cy
-        .request({
+        .downloadExport({
             method: "POST",
             url: "people/reports/directory",
             headers: { "Content-Type": "application/x-www-form-urlencoded" },

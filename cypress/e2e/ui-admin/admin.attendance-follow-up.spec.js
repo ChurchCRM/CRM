@@ -160,7 +160,7 @@ describe("Staff follow up with a large congregation from the attendance report",
                 const query = new URLSearchParams($form.serialize());
                 query.set("filetype", "CSV");
                 query.set("groupbymode", "indiv");
-                cy.request(`${$form.prop("action")}?${query}`).then(({ body }) => {
+                cy.downloadExport(`${$form.prop("action")}?${query}`).then(({ body }) => {
                     const labelled = body.split(/\r?\n/).filter((line) => line.includes(`${lastName}ville`));
                     expect(labelled).to.have.length(HOUSEHOLDS - 1);
                 });

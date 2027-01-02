@@ -32,7 +32,7 @@ describe('02c - Canada demo gift group keys', () => {
 
     const demoDeposits = () =>
         cy
-            .request('/api/deposits')
+            .request('/api/deposits?fyid=0')
             .its('body.Deposits')
             .then((deposits) => deposits.filter((deposit) => deposit.Comment === DEPOSIT_COMMENT));
 

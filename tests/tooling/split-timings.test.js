@@ -186,20 +186,23 @@ test('shardProjection lists shards projected over 30 minutes and ignores balance
     assert.deepEqual(shardProjection(fast), []);
 });
 
-test('openProjectionIssue opens one issue and skips when it is already open', async () => {
-    const { openProjectionIssue, projectionIssueBody } = require('../../scripts/ci/split-timings');
-    const over = [{ group: 'Staff UI', shard: 0, minutes: 41.2 }];
-    assert.match(projectionIssueBody(over), /Staff UI \| 0 \| 41.2/);
+test('an over-budget timing fixture opens a shard projection issue unless one is already open', async () => {
+    const { openProjectionIssue, shardProjection } = require('../../scripts/ci/split-timings');
+    const spec = 'cypress/e2e/ui/slow.spec.js';
+    const over = shardProjection(repoWith([spec], [{ spec, duration: 41.2 * 60000 }]));
     const calls = [];
     const make = (open) => async (url, init = {}) => {
-        calls.push(init.method ?? 'GET');
+        calls.push(init);
         return { ok: true, json: async () => (init.method === 'POST' ? { html_url: 'https://example.test/1' } : open) };
     };
     const opts = { repo: 'o/r', token: 't' };
-    assert.equal(await openProjectionIssue(over, { ...opts, fetchImpl: make([]) }), 'https://example.test/1');
-    assert.deepEqual(calls, ['GET', 'POST']);
-    calls.length = 0;
     const title = 'Rebalance Cypress shards: a projected shard runs over 30 minutes';
+    assert.equal(await openProjectionIssue(over, { ...opts, fetchImpl: make([]) }), 'https://example.test/1');
+    assert.deepEqual(calls.map(({ method }) => method ?? 'GET'), ['GET', 'POST']);
+    const issue = JSON.parse(calls[1].body);
+    assert.equal(issue.title, title);
+    assert.match(issue.body, /Staff UI \| 0 \| 41\.2/);
+    calls.length = 0;
     assert.equal(await openProjectionIssue(over, { ...opts, fetchImpl: make([{ title }]) }), null);
-    assert.deepEqual(calls, ['GET']);
+    assert.deepEqual(calls.map(({ method }) => method ?? 'GET'), ['GET']);
 });

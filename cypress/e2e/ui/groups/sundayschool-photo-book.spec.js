@@ -6,7 +6,7 @@ const photoBook = (groupIds) => `groups/reports/photo-book?GroupID=${groupIds}`;
 describe("Sunday School photo book", () => {
     it("a group manager gets the PDF", () => {
         cy.setupAdminSession();
-        cy.request({ url: photoBook(ANGELS_CLASS_GROUP_ID), encoding: "binary" }).then((response) => {
+        cy.downloadExport({ url: photoBook(ANGELS_CLASS_GROUP_ID), encoding: "binary" }).then((response) => {
             expect(response.headers["content-type"]).to.include("application/pdf");
             expect(response.body.slice(0, 5)).to.eq("%PDF-");
             expect(response.headers["content-disposition"]).to.include("Angels-class");
@@ -15,14 +15,14 @@ describe("Sunday School photo book", () => {
 
     it("an unknown class still returns a PDF instead of an error", () => {
         cy.setupAdminSession();
-        cy.request({ url: photoBook(999999), encoding: "binary" }).then((response) => {
+        cy.downloadExport({ url: photoBook(999999), encoding: "binary" }).then((response) => {
             expect(response.headers["content-type"]).to.include("application/pdf");
         });
     });
 
     it("a user without group management is sent to access denied", () => {
         cy.setupPersonaSession("finance-only");
-        cy.request({ url: photoBook(ANGELS_CLASS_GROUP_ID), followRedirect: false, failOnStatusCode: false }).then((response) => {
+        cy.downloadExport({ url: photoBook(ANGELS_CLASS_GROUP_ID), followRedirect: false, failOnStatusCode: false }).then((response) => {
             expect(response.status).to.eq(302);
             expect(response.headers.location).to.include("v2/access-denied");
         });
@@ -30,7 +30,7 @@ describe("Sunday School photo book", () => {
 
     it("without a class it makes the book for every Sunday School class", () => {
         cy.setupAdminSession();
-        cy.request({ url: "groups/reports/photo-book", encoding: "binary" }).then((response) => {
+        cy.downloadExport({ url: "groups/reports/photo-book", encoding: "binary" }).then((response) => {
             expect(response.headers["content-type"]).to.include("application/pdf");
             expect(response.body.slice(0, 5)).to.eq("%PDF-");
         });
@@ -38,7 +38,7 @@ describe("Sunday School photo book", () => {
 
     it("the class list shortcut returns the class list PDF for every class", () => {
         cy.setupAdminSession();
-        cy.request({ url: "groups/sundayschool/reports/class-list", encoding: "binary" }).then((response) => {
+        cy.downloadExport({ url: "groups/sundayschool/reports/class-list", encoding: "binary" }).then((response) => {
             expect(response.headers["content-type"]).to.include("application/pdf");
             expect(response.body.slice(0, 5)).to.eq("%PDF-");
         });

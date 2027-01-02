@@ -1,10 +1,10 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
-use ChurchCRM\Service\MpdfRenderer;
+use ChurchCRM\Service\Export\ExportJobService;
+use ChurchCRM\Service\Export\ExportKind;
 use ChurchCRM\Service\PledgeComparisonService;
-use ChurchCRM\Utils\FiscalYearUtils;
-use ChurchCRM\Utils\PdfResponse;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -31,16 +31,10 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
 
     $group->get('/pledge-comparison/download', function (Request $request, Response $response): Response {
         $criteria = PledgeComparisonService::criteriaFromQuery($request->getQueryParams());
-        $report = PledgeComparisonService::report($criteria['firstFyId'], $criteria['secondFyId']);
-        $pdf = (new MpdfRenderer())->renderToString('pledge-comparison', fn (): array => $report + [
-            'first_fiscal_year' => FiscalYearUtils::formatFiscalYearLabel($criteria['firstFyId']),
-            'second_fiscal_year' => FiscalYearUtils::formatFiscalYearLabel($criteria['secondFyId']),
-        ]);
 
-        return PdfResponse::create(
-            $response,
-            $pdf,
-            'PledgeComparison-' . $criteria['firstFyId'] . '-' . $criteria['secondFyId']
-        );
+        return (new ExportJobService())->accept($request, $response, AuthenticationManager::getCurrentUser(), ExportKind::FINANCE_PLEDGE_COMPARISON, gettext('Pledge Comparison'), [
+            'firstFyId' => $criteria['firstFyId'],
+            'secondFyId' => $criteria['secondFyId'],
+        ]);
     });
 });

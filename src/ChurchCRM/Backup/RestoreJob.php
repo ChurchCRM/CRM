@@ -25,7 +25,8 @@ class RestoreJob extends JobBase
     public array $Messages = [];
     private bool $databaseReplaced = false;
 
-    private ?LiveSchemaSetAside $upgradeHandoff = null;
+    // The previous database, and a full archive's previous images, wait here until the restored data is in place.
+    private ?LiveSchemaSetAside $previousData = null;
 
     private string $upgradeFrom = '';
 
@@ -157,7 +158,10 @@ class RestoreJob extends JobBase
         }
     }
 
-    private function restoreSQLBackup(string $SQLFileInfo): void
+    /**
+     * @param bool $imagesFollow a full archive's images come next: the previous data waits until they are in place
+     */
+    private function restoreSQLBackup(string $SQLFileInfo, bool $imagesFollow = false): void
     {
         $this->assertLooksLikeSql($SQLFileInfo);
         SqlDumpCompleteness::assertComplete($SQLFileInfo);
@@ -176,8 +180,10 @@ class RestoreJob extends JobBase
             $runningVersion = VersionUtils::getInstalledVersion();
             $restoredVersion = $setAside->confirmRestored($runningVersion);
             if (version_compare($restoredVersion, $runningVersion, '<')) {
-                $this->upgradeHandoff = $setAside;
+                $this->previousData = $setAside;
                 $this->upgradeFrom = $restoredVersion;
+            } elseif ($imagesFollow) {
+                $this->previousData = $setAside;
             } else {
                 $setAside->discard();
             }
@@ -214,7 +220,7 @@ class RestoreJob extends JobBase
         try {
             $sqlFile = $extractDir . '/ChurchCRM-Database.sql';
             if (file_exists($sqlFile)) {
-                $this->restoreSQLBackup($sqlFile);
+                $this->restoreSQLBackup($sqlFile, true);
 
                 try {
                     // Security: Validate extracted images before copying to live webroot
@@ -225,7 +231,7 @@ class RestoreJob extends JobBase
 
                     $this->replaceImages($imagesDir, SystemURLs::getImagesRoot());
                 } catch (\Throwable $imageError) {
-                    $this->putBackBeforeUpgrade($imageError);
+                    $this->putBackPreviousData($imageError);
                 }
                 LoggerUtils::getAppLogger()->debug('Finished restoring images');
             } else {
@@ -241,13 +247,33 @@ class RestoreJob extends JobBase
 
 
     // A symlinked file or folder (the persistent disk) keeps its link: the files behind it are replaced.
-    // While the previous database waits on the upgrade, its images are held for a put-back instead of deleted.
+    // While the previous database waits, its images are held for a put-back instead of deleted.
     private function replaceImages(string $restored, string $live): void
     {
+        if (is_dir($restored)) {
+            $this->rejectFoldersOverImages($restored, $live);
+        }
         $this->removeImageFiles($live);
-        $this->upgradeHandoff?->replacingImages($live);
+        $this->previousData?->replacingImages($live);
         if (is_dir($restored)) {
             $this->copyImages($restored, $live);
+        }
+    }
+
+    // A put-back renames each held image to its old path, so the archive must not make that path a folder.
+    private function rejectFoldersOverImages(string $restored, string $live): void
+    {
+        foreach (new \FilesystemIterator($restored) as $entry) {
+            if (!$entry->isDir()) {
+                continue;
+            }
+            $target = $live . '/' . $entry->getFilename();
+            if (is_file($target)) {
+                throw new Exception('Restore aborted: the backup has a folder where the image ' . $entry->getFilename() . ' is.');
+            }
+            if (is_dir($target)) {
+                $this->rejectFoldersOverImages($entry->getPathname(), $target);
+            }
         }
     }
 
@@ -261,8 +287,8 @@ class RestoreJob extends JobBase
                     $this->removeImageFiles($path);
                 }
             } elseif (is_file($path) && ImageSupportUtils::isAllowedExtension($entry->getExtension())) {
-                if ($this->upgradeHandoff !== null) {
-                    $this->upgradeHandoff->holdImage($path);
+                if ($this->previousData !== null) {
+                    $this->previousData->holdImage($path);
                 } elseif (!unlink(realpath($path))) {
                     throw new Exception('Restore aborted: could not remove image ' . $entry->getFilename() . '. Check file permissions.');
                 }
@@ -479,27 +505,33 @@ class RestoreJob extends JobBase
     }
 
     /**
-     * The restored database and its images are in place: from here a page load upgrades them
-     * instead of putting the previous data back.
+     * The restored database and its images are in place: the previous data goes, or waits on
+     * the upgrade, which a page load runs instead of putting the previous data back.
      */
-    private function handOffToUpgrade(): void
+    private function keepRestoredData(): void
     {
-        $this->upgradeHandoff?->keepUntilUpgraded($this->upgradeFrom, $this->sweepsPhotos());
+        if ($this->upgradeFrom !== '') {
+            $this->previousData?->keepUntilUpgraded($this->upgradeFrom, $this->sweepsPhotos());
+        } else {
+            $this->previousData?->discard();
+            $this->previousData = null;
+        }
     }
 
-    private function putBackBeforeUpgrade(\Throwable $error): never
+    private function putBackPreviousData(\Throwable $error): never
     {
-        if ($this->upgradeHandoff === null) {
+        if ($this->previousData === null) {
             throw $error;
         }
         try {
-            $this->upgradeHandoff->putBack();
+            $this->previousData->putBack();
         } catch (\Throwable $putBackError) {
             LoggerUtils::getAppLogger()->error('Could not put the previous database back', ['error' => $putBackError]);
 
             throw new RestorePutBackException('Restoring the images failed and the previous database was not put back', 0, $error);
         }
-        $this->upgradeHandoff = null;
+        $this->previousData = null;
+        $this->upgradeFrom = '';
         $this->databaseReplaced = false;
 
         throw new RestoreRolledBackException('Restoring the images failed; the previous database was put back', 0, $error);
@@ -534,8 +566,8 @@ class RestoreJob extends JobBase
                     $this->restoreFullBackup();
                     break;
             }
-            $this->handOffToUpgrade();
-            if ($this->sweepsPhotos() && $this->upgradeHandoff === null) {
+            $this->keepRestoredData();
+            if ($this->sweepsPhotos() && $this->upgradeFrom === '') {
                 PhotoStorageService::removeUnreferencedGuidPhotos();
             }
             $this->postRestoreCleanup();

@@ -1,5 +1,6 @@
 /// <reference types="cypress" />
 
+import { ALL_EVENTS } from "../../../support/event-list";
 import { churchToday } from "../../../support/statement-period";
 
 /**
@@ -85,7 +86,7 @@ function createUniqueEvent(title, callback) {
         );
     });
 
-    cy.makePrivateAdminAPICall("GET", "/api/events", null, 200).then((resp) => {
+    cy.makePrivateAdminAPICall("GET", ALL_EVENTS, null, 200).then((resp) => {
         const matches = resp.body.Events.filter((evt) => evt.Title === title);
         expect(matches, `exactly one event titled "${title}"`).to.have.length(1);
         createdEventIds.push(matches[0].Id);
@@ -381,7 +382,7 @@ describe("Events Dashboard (MVC)", () => {
         });
 
         // Nothing of ours may be left behind.
-        cy.makePrivateAdminAPICall("GET", "/api/events", null, [200, 404]).then((resp) => {
+        cy.makePrivateAdminAPICall("GET", ALL_EVENTS, null, [200, 404]).then((resp) => {
             const remaining = (resp.body.Events || []).filter((evt) => ids.includes(evt.Id));
             expect(remaining, "events created by this spec were all deleted").to.have.length(0);
         });

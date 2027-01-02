@@ -139,12 +139,15 @@ safe_errors() {
 # Loads the dump into database $1. The pipeline reports the filter's status, so
 # the client's own status goes through a file.
 load_database() {
+    rm -f "$work/load.status" || return 1
     {
         rc=0
         sql "$1" < "$backup/database.sql" 2>&1 >/dev/null || rc=$?
-        echo "$rc" > "$work/load.status"
-    } | safe_errors > "$work/load.err"
-    [ "$(cat "$work/load.status")" = 0 ]
+        # A successful client writes a single byte, so a partial write cannot record success.
+        printf '%s' "$rc" > "$work/load.status"
+    } | safe_errors > "$work/load.err" || return 1
+    load_status=$(cat "$work/load.status") || return 1
+    [ "$load_status" = 0 ]
 }
 
 # The first error's code and line, with fixed guidance for that code.

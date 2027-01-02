@@ -154,7 +154,7 @@ describe("Recording and finding expenses", () => {
         cy.get("#expense-total").should("contain.text", "14.50");
         cy.get("#expense-list tbody tr").should("have.length", 1).and("contain.text", payee);
         cy.contains("a", "Export CSV").invoke("prop", "href").then((href) => {
-            cy.request(href).then(({ headers, body }) => {
+            cy.downloadExport(href).then(({ headers, body }) => {
                 expect(headers["content-type"]).to.include("text/csv");
                 const rows = body.trim().split(/\r?\n/);
                 expect(rows).to.have.length(2);

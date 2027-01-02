@@ -362,7 +362,7 @@ describe("7.8.3 upgrade: family email moves to people", () => {
 
                 cart("DELETE", {});
                 cart("POST", { Family: fam.Both });
-                cy.request({
+                cy.downloadExport({
                     method: "POST",
                     url: "people/reports/directory",
                     form: true,
