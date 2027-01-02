@@ -341,6 +341,10 @@ class   SystemConfig
             'sCalendarEmbedOrigins'                => new ConfigItem('sCalendarEmbedOrigins', 'text', '*', gettext('Space-separated list of origins allowed to embed the public external calendar page in an <iframe> (CSP frame-ancestors). Default "*" allows any origin. Restrict to specific origins for tighter security, e.g. "https://mysite.org https://embed.example.com".')),
             
             'sNewPersonNotificationRecipientIDs'   => new ConfigItem('sNewPersonNotificationRecipientIDs', 'text', '', gettext('People to notify when a new family or person is added')),
+            'sEventNotificationRecipientIDs'       => new ConfigItem('sEventNotificationRecipientIDs', 'text', '', gettext('People to email about the events turned on here')),
+            'bEnableNewFamilyNotification'         => new ConfigItem('bEnableNewFamilyNotification', 'boolean', '0', gettext('Send an email when a new family is added')),
+            'bEnableFamilyNoteNotification'        => new ConfigItem('bEnableFamilyNoteNotification', 'boolean', '0', gettext('Send an email when a note is added to a family')),
+            'bEnablePersonChangedNotification'     => new ConfigItem('bEnablePersonChangedNotification', 'boolean', '0', gettext('Send an email when the details of a person change')),
             'bSearchIncludePersons'                => new ConfigItem('bSearchIncludePersons', 'boolean', '1', ''),
             'bSearchIncludeFamilies'               => new ConfigItem('bSearchIncludeFamilies', 'boolean', '1', ''),
             'bSearchIncludeFamilyHOH'              => new ConfigItem('bSearchIncludeFamilyHOH', 'boolean', '1', gettext('Show Family Head of Household Names')),
