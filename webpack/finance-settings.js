@@ -9,6 +9,7 @@ document.addEventListener("DOMContentLoaded", () => {
     title: panel.dataset.title,
     icon: panel.dataset.icon,
     settings: JSON.parse(panel.dataset.settings),
+    csrfToken: panel.dataset.csrfToken,
     autoSave: true,
   });
 });

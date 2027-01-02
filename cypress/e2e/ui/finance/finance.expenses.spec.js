@@ -166,7 +166,7 @@ describe("Recording and finding expenses", () => {
 
         cy.get("#expense-list").contains("a", payee).click();
         cy.contains("summary", "Cancel Expense").click();
-        cy.get("#expense-reason").type("Recorded on the wrong bill");
+        cy.get("#expense-cancel-reason").type("Recorded on the wrong bill");
         cy.contains("button", "Cancel Expense").click();
         cy.get("#expense-history").should("contain.text", "Recorded on the wrong bill");
 
@@ -186,5 +186,117 @@ describe("Recording and finding expenses", () => {
         cy.then(() => cy.makePrivateFinanceOnlyAPICall("POST", "/api/expenses", {
             payee, date: "2026-06-15", amount: "1.00", categoryId, fundId: 1, reference,
         }, 400)).its("body.errors").should("have.property", "categoryId");
+    });
+});
+
+describe("Paying someone back", () => {
+    const marker = `Expense request UI ${Date.now()}`;
+    const requester = `Uireq${Date.now()}`;
+    const selfApproval = "bExpenseAllowSelfApproval";
+    const requesterIds = [];
+    let allowSelf;
+
+    const fillRequest = (name) => {
+        cy.visit(`${base}/new`);
+        cy.get("#expense-is-request").check();
+        cy.get("#expense-payee").should("not.be.visible").and("be.disabled");
+        cy.get("#expense-method").should("not.be.visible");
+        cy.get("#expense-personId").siblings(".ts-wrapper").find("input").type(name);
+        cy.get("#expense-personId-ts-dropdown .option", { timeout: 10000 }).contains(name).click();
+        cy.get("#expense-date").clear().type("2026-06-18");
+        cy.get("#expense-amount").type("33.21");
+        cy.get("#expense-categoryId").select("Food and Hospitality");
+        cy.get("#expense-fundId").select("1");
+        cy.get("#expense-payTo").type("Check by mail");
+        cy.get("#expense-description").type(marker);
+        cy.get("#expense-receipt-files").selectFile({
+            contents: Cypress.Buffer.from("%PDF-1.4\n%%EOF\n"), fileName: "groceries.pdf", mimeType: "application/pdf",
+        });
+        cy.contains("button", /^Save$/).click();
+        cy.location("pathname").should("match", /\/finance\/expenses\/\d+$/);
+    };
+    const queueRow = (tab) => {
+        cy.visit(base);
+        cy.get(`#expense-tab-${tab}`).click();
+        return cy.contains("#expense-queue tbody tr", marker);
+    };
+
+    before(() => {
+        cy.getSystemConfig(selfApproval).then((value) => { allowSelf = value; });
+        cy.setSystemConfig(selfApproval, "0");
+        cy.makePrivateAdminAPICall("POST", "/api/persons", { person: { firstName: requester, lastName: "Example" } }, 201)
+            .then(({ body }) => requesterIds.push(body.person.id));
+    });
+
+    after(() => {
+        cy.restoreSystemConfig(selfApproval, allowSelf);
+        clearTestExpenses(marker);
+        cy.then(() => cy.cleanupPeople(requesterIds));
+    });
+
+    it("takes a request from review to payment, with a correction on the way", () => {
+        cy.setupFinanceOnlySession({ forceLogin: true });
+        fillRequest(requester);
+        cy.get("#expense-details").should("contain.text", requester).and("contain.text", "Waiting for Finance").and("contain.text", "Check by mail");
+        cy.get("#expense-receipts").should("contain.text", "groceries.pdf");
+        cy.get("#expense-receipt-files, [data-remove-receipt]").should("not.exist");
+
+        queueRow("review").contains("a", "Review").click();
+        cy.contains("summary", "Send Back").click();
+        cy.get("#expense-return-reason").type("Please check the amount");
+        cy.contains("button", "Send Back").click();
+        cy.get("#expense-history").should("contain.text", "Please check the amount");
+        cy.get("[data-remove-receipt]").should("be.visible");
+        cy.get("#expense-receipt-files").selectFile({
+            contents: Cypress.Buffer.from("%PDF-1.4\n%%EOF\n"), fileName: "second-page.pdf", mimeType: "application/pdf",
+        });
+        cy.contains("button", "Add Receipt").click();
+        cy.get("#expense-receipts").should("contain.text", "second-page.pdf");
+        cy.contains("a", "Correct and Send Again").click();
+        cy.get("#expense-requester").should("contain.text", requester);
+        cy.get("#expense-amount").clear().type("32.10");
+        cy.contains("button", "Send Again").click();
+        cy.get("#expense-details").should("contain.text", "32.10").and("contain.text", "Waiting for Finance");
+
+        cy.get("#expense-approve-fund").select("2");
+        cy.contains("button", /^Approve$/).click();
+        cy.get("#expense-details").should("contain.text", "Approved").and("contain.text", "New Building Fund");
+
+        queueRow("pay").contains("a", "Pay").click();
+        cy.get("#expense-pay-date").invoke("val").should("match", /^\d{4}-\d{2}-\d{2}$/);
+        cy.get("#expense-pay-method").select("CHECK");
+        cy.get("#expense-pay-reference").type("Check 204");
+        cy.contains("button", "Record Payment").click();
+        cy.get("#expense-details").should("contain.text", "Paid").and("contain.text", "Check 204");
+        cy.contains("summary", "Undo Payment").should("be.visible");
+        for (const tab of ["review", "pay"]) {
+            cy.visit(`${base}?tab=${tab}`);
+            cy.get(".page-body, #main-content").should("not.contain.text", marker);
+        }
+    });
+
+    it("warns about another expense with the same amount and date, and shows the waiting count", () => {
+        cy.setupFinanceOnlySession({ forceLogin: true });
+        fillRequest(requester);
+        cy.get("[data-expense-duplicate]").should("not.exist");
+        fillRequest(requester);
+        cy.get("[data-expense-duplicate]").should("have.length", 1).and("contain.text", requester);
+
+        cy.get("#expensesWaiting").should("not.have.class", "d-none").invoke("text").then((badge) => {
+            cy.visit(base);
+            cy.get("#expense-tabs .badge").then(($badges) => {
+                const total = [...$badges].reduce((sum, element) => sum + Number(element.textContent), 0);
+                expect(total).to.equal(Number(badge));
+            });
+        });
+    });
+
+    it("does not let someone in Finance decide their own request", () => {
+        cy.setupFinanceOnlySession({ forceLogin: true });
+        fillRequest("Financeonly");
+        cy.get("#expense-own-request").should("be.visible");
+        cy.get("#expense-approve").should("not.exist");
+        cy.contains("summary", "Decline").should("not.exist");
+        cy.contains("summary", "Cancel Expense").should("be.visible");
     });
 });

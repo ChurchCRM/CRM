@@ -9,6 +9,7 @@ describe("Staff dashboard badges", () => {
                 cart: [11, 12],
                 events: { Birthdays: 3, Anniversaries: 4, Events: 5 },
                 openDeposits: 2,
+                expensesWaiting: 4,
                 activeFundraisers: 1,
                 selfRegister: { count: 6, approved: 0, total: 6 },
                 communityFeedback: 0,
@@ -23,6 +24,7 @@ describe("Staff dashboard badges", () => {
         cy.get("#AnniversaryNumber").should("have.text", "4");
         cy.get("#EventsNumber").should("have.text", "5");
         cy.get("#openDeposits").should("have.text", "2");
+        cy.get("#expensesWaiting").should("have.text", "4").and("not.have.class", "d-none");
         cy.get("#activeFundraisers").should("have.text", "1");
         cy.get("#selfRegisterPending").should("have.text", "6").and("not.have.class", "d-none");
         cy.get("#selfRegisterDashboardCount").should("have.text", "6");

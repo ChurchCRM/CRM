@@ -4,6 +4,7 @@ interface HeaderBadges {
   cart: number[];
   events: { Birthdays: number; Anniversaries: number; Events: number } | null;
   openDeposits: number | null;
+  expensesWaiting: number | null;
   activeFundraisers: number | null;
   selfRegister: { count: number };
   communityFeedback: number;
@@ -26,6 +27,9 @@ function applyBadges(badges: HeaderBadges): void {
 
   if (badges.openDeposits !== null) {
     setText("openDeposits", badges.openDeposits);
+  }
+  if (badges.expensesWaiting !== null) {
+    setText("expensesWaiting", badges.expensesWaiting)?.classList.toggle("d-none", !badges.expensesWaiting);
   }
   if (badges.activeFundraisers !== null) {
     setText("activeFundraisers", badges.activeFundraisers);

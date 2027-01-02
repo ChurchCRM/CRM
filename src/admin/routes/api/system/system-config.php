@@ -19,7 +19,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Routing\RouteCollectorProxy;
 
 // Registered first so it takes precedence over the general setting route.
-$app->post('/api/system/config/{configName:sAuthorizationMode}[/]', 'setConfigValueByNameAPI')
+$app->post('/api/system/config/{configName:sAuthorizationMode|bExpenseAllowSelfApproval}[/]', 'setConfigValueByNameAPI')
     ->add(new CSRFMiddleware())
     ->add(AdminRoleAuthMiddleware::class);
 
@@ -70,7 +70,7 @@ function getConfigValueByNameAPI(Request $request, Response $response, array $ar
  *     path="/admin/api/system/config/{configName}",
  *     operationId="setSystemConfigValue",
  *     summary="Set the value of a system setting",
- *     description="An empty value for a password setting keeps the stored password. For sLocationIQApiKey only, passing boolean clear: true clears the stored key (ignored for all other settings; non-true values such as false or form-encoded 'false' preserve the stored key). A number setting takes a number; it takes an empty value only when its shipped default is empty. A session request that sets sAuthorizationMode needs an X-CSRF-Token header.",
+ *     description="An empty value for a password setting keeps the stored password. For sLocationIQApiKey only, passing boolean clear: true clears the stored key (ignored for all other settings; non-true values such as false or form-encoded 'false' preserve the stored key). A number setting takes a number; it takes an empty value only when its shipped default is empty. A session request that sets sAuthorizationMode or bExpenseAllowSelfApproval needs an X-CSRF-Token header.",
  *     tags={"Admin"},
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\Parameter(name="configName", in="path", required=true, @OA\Schema(type="string"), example="iSMTPTimeout"),
@@ -85,7 +85,7 @@ function getConfigValueByNameAPI(Request $request, Response $response, array $ar
  *     ),
  *     @OA\Response(response=400, description="A number setting was given a value that is not a number, a calendar setting is not an available choice, or a Member Portal sign-in setting failed its check (for example, member sign-in while email is off), or Roles Only was chosen while active logins still rely on legacy permissions"),
  *     @OA\Response(response=401, description="Unauthorized"),
- *     @OA\Response(response=403, description="Admin role required, or the CSRF token is missing for sAuthorizationMode"),
+ *     @OA\Response(response=403, description="Admin role required, or the CSRF token is missing for sAuthorizationMode or bExpenseAllowSelfApproval"),
  *     @OA\Response(response=404, description="Configuration item not found")
  * )
  * @param array<string, mixed> $args

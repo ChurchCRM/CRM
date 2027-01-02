@@ -24,6 +24,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
  *                 @OA\Property(property="Anniversaries", type="integer"),
  *                 @OA\Property(property="Events", type="integer")),
  *             @OA\Property(property="openDeposits", type="integer", nullable=true),
+ *             @OA\Property(property="expensesWaiting", type="integer", nullable=true, description="Expense requests to review or pay"),
  *             @OA\Property(property="activeFundraisers", type="integer", nullable=true),
  *             @OA\Property(property="selfRegister", type="object",
  *                 @OA\Property(property="count", type="integer"),

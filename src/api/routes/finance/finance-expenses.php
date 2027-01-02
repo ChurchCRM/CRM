@@ -29,13 +29,26 @@ use Slim\Routing\RouteCollectorProxy;
  *     @OA\Property(property="reference", type="string", maxLength=100, nullable=true, example="Check 204")
  * )
  * @OA\Schema(
+ *     schema="ExpenseRequestFields", type="object", required={"personId","date","amount","categoryId","description"},
+ *     description="A request from a person who paid for the church. It waits for Finance, and is paid later.",
+ *     @OA\Property(property="personId", type="integer", description="The requester. Set once, when the request is created", example=42),
+ *     @OA\Property(property="date", type="string", format="date", example="2026-12-22"),
+ *     @OA\Property(property="amount", type="string", example="42.50"),
+ *     @OA\Property(property="categoryId", type="integer", example=3),
+ *     @OA\Property(property="fundId", type="integer", nullable=true, description="The category's default fund when left out"),
+ *     @OA\Property(property="description", type="string", maxLength=255, example="Snacks for the youth group"),
+ *     @OA\Property(property="payTo", type="string", maxLength=255, nullable=true, description="How to pay the requester", example="Check by mail")
+ * )
+ * @OA\Schema(
  *     schema="Expense", allOf={
  *         @OA\Schema(ref="#/components/schemas/ExpenseFields"),
  *         @OA\Schema(type="object",
  *             @OA\Property(property="id", type="integer", example=12),
  *             @OA\Property(property="version", type="integer", example=1),
- *             @OA\Property(property="status", type="string", enum={"paid","cancelled"}),
- *             @OA\Property(property="paidDate", type="string", format="date"),
+ *             @OA\Property(property="status", type="string", enum={"finance_review","returned","approved","paid","declined","cancelled"}),
+ *             @OA\Property(property="paidDate", type="string", format="date", nullable=true),
+ *             @OA\Property(property="personId", type="integer", nullable=true, description="The requester; null for a bill"),
+ *             @OA\Property(property="payTo", type="string", nullable=true),
  *             @OA\Property(property="amount_formatted", type="string"),
  *             @OA\Property(property="category", type="string"),
  *             @OA\Property(property="fund", type="string", nullable=true)
@@ -81,6 +94,7 @@ function financeExpensePayload(Expense $expense): array
     return ExpenseService::snapshot($expense) + [
         'id' => $expense->getId(),
         'version' => $expense->getVersion(),
+        'payTo' => $expense->getPayTo(),
         'category' => $expense->getExpenseCategory()->getName(),
         'fund' => $expense->getDonationFund()?->getName(),
         'amount_formatted' => CurrencyFormatter::format($expense->getAmount()),
@@ -95,7 +109,7 @@ $app->group('/expenses', function (RouteCollectorProxy $group): void {
      *     @OA\Parameter(name="to", in="query", description="Last expense date, inclusive", @OA\Schema(type="string", format="date")),
      *     @OA\Parameter(name="categoryId", in="query", description="Expense category ID", @OA\Schema(type="integer")),
      *     @OA\Parameter(name="fundId", in="query", description="Donation fund ID", @OA\Schema(type="integer")),
-     *     @OA\Parameter(name="status", in="query", description="Expense status", @OA\Schema(type="string", enum={"paid","cancelled"})),
+     *     @OA\Parameter(name="status", in="query", description="Expense status", @OA\Schema(type="string", enum={"finance_review","returned","approved","paid","declined","cancelled"})),
      *     @OA\Parameter(name="q", in="query", description="Text in payee, description or reference", @OA\Schema(type="string")),
      *     @OA\Parameter(name="noReceipt", in="query", description="1 to list only expenses without a receipt", @OA\Schema(type="string", enum={"1"})),
      *     @OA\Response(response=200, description="Matching expenses and the total for paid rows",
@@ -119,9 +133,13 @@ $app->group('/expenses', function (RouteCollectorProxy $group): void {
     });
 
     /**
-     * @OA\Post(path="/expenses", operationId="createExpense", summary="Record a paid expense", tags={"Finance"},
+     * @OA\Post(path="/expenses", operationId="createExpense", summary="Record a paid expense, or enter a request to pay someone back", tags={"Finance"},
+     *     description="A body with a personId is a request and starts in Finance review. Without one it is a bill the church already paid.",
      *     security={{"ApiKeyAuth":{}}},
-     *     @OA\RequestBody(required=true, @OA\JsonContent(ref="#/components/schemas/ExpenseFields")),
+     *     @OA\RequestBody(required=true, @OA\JsonContent(oneOf={
+     *         @OA\Schema(ref="#/components/schemas/ExpenseFields"),
+     *         @OA\Schema(ref="#/components/schemas/ExpenseRequestFields")
+     *     })),
      *     @OA\Response(response=201, description="Expense recorded", @OA\JsonContent(ref="#/components/schemas/Expense")),
      *     @OA\Response(response=400, description="Invalid input; errors are keyed by field"),
      *     @OA\Response(response=401, description="Sign-in required"),
@@ -129,7 +147,7 @@ $app->group('/expenses', function (RouteCollectorProxy $group): void {
      * )
      */
     $group->post('', function (Request $request, Response $response): Response {
-        return writeFinanceExpense($request, $response, null, false);
+        return writeFinanceExpense($request, $response, null);
     });
 
     /**
@@ -165,11 +183,15 @@ $app->group('/expenses', function (RouteCollectorProxy $group): void {
     });
 
     /**
-     * @OA\Put(path="/expenses/{id}", operationId="updateExpense", summary="Correct a paid expense", tags={"Finance"},
+     * @OA\Put(path="/expenses/{id}", operationId="updateExpense", summary="Correct a paid bill or a request", tags={"Finance"},
+     *     description="A bill takes every field. A request in Finance review changes only its categoryId and fundId. A returned request takes the request fields and is sent for review again. Any other status answers 409.",
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Parameter(name="id", in="path", required=true, description="Expense ID", @OA\Schema(type="integer")),
      *     @OA\RequestBody(required=true, @OA\JsonContent(allOf={
-     *         @OA\Schema(ref="#/components/schemas/ExpenseFields"),
+     *         @OA\Schema(oneOf={
+     *             @OA\Schema(ref="#/components/schemas/ExpenseFields"),
+     *             @OA\Schema(ref="#/components/schemas/ExpenseRequestFields")
+     *         }),
      *         @OA\Schema(type="object", required={"version"}, @OA\Property(property="version", type="integer", example=1))
      *     })),
      *     @OA\Response(response=200, description="Expense updated", @OA\JsonContent(ref="#/components/schemas/Expense")),
@@ -177,36 +199,40 @@ $app->group('/expenses', function (RouteCollectorProxy $group): void {
      *     @OA\Response(response=401, description="Sign-in required"),
      *     @OA\Response(response=403, description="Finance permission required"),
      *     @OA\Response(response=404, description="Expense not found"),
-     *     @OA\Response(response=409, description="The version changed or the expense was canceled")
+     *     @OA\Response(response=409, description="The version changed, or the status does not allow the change")
      * )
      */
     $group->put('/{id:[0-9]+}', function (Request $request, Response $response, array $args): Response {
-        return writeFinanceExpense($request, $response, (int) $args['id'], false);
+        return writeFinanceExpense($request, $response, (int) $args['id']);
     });
 
     /**
-     * @OA\Post(path="/expenses/{id}/actions", operationId="cancelExpense", summary="Cancel a paid expense", tags={"Finance"},
+     * @OA\Post(path="/expenses/{id}/actions", operationId="actOnExpense", summary="Decide a request, record or undo its payment, or cancel an expense", tags={"Finance"},
+     *     description="approve needs a fund. return, decline, unpay and cancel need a reason. pay needs the payment. Nobody approves, returns or declines their own request unless bExpenseAllowSelfApproval is on.",
      *     security={{"ApiKeyAuth":{}}},
      *     @OA\Parameter(name="id", in="path", required=true, description="Expense ID", @OA\Schema(type="integer")),
-     *     @OA\RequestBody(required=true, @OA\JsonContent(type="object", required={"action","version","reason"},
-     *         @OA\Property(property="action", type="string", enum={"cancel"}),
+     *     @OA\RequestBody(required=true, @OA\JsonContent(type="object", required={"action","version"},
+     *         @OA\Property(property="action", type="string", enum={"approve","return","decline","pay","unpay","cancel"}),
      *         @OA\Property(property="version", type="integer", example=2),
-     *         @OA\Property(property="reason", type="string", maxLength=255, example="Entered twice")
+     *         @OA\Property(property="reason", type="string", maxLength=255, example="Entered twice"),
+     *         @OA\Property(property="fundId", type="integer", description="With approve; the request's own fund when left out"),
+     *         @OA\Property(property="payment", type="object", required={"date","method"},
+     *             @OA\Property(property="date", type="string", format="date", example="2026-12-30"),
+     *             @OA\Property(property="method", type="string", enum={"CHECK","CASH","TRANSFER","CREDITCARD","OTHER"}),
+     *             @OA\Property(property="reference", type="string", maxLength=100, nullable=true, example="Check 204")
+     *         )
      *     )),
-     *     @OA\Response(response=200, description="Expense canceled and retained", @OA\JsonContent(ref="#/components/schemas/Expense")),
-     *     @OA\Response(response=400, description="Invalid action or missing reason"),
+     *     @OA\Response(response=200, description="The expense in its new status", @OA\JsonContent(ref="#/components/schemas/Expense")),
+     *     @OA\Response(response=400, description="Invalid action, or a missing reason, fund or payment field; errors are keyed by field"),
      *     @OA\Response(response=401, description="Sign-in required"),
      *     @OA\Response(response=403, description="Finance permission required"),
      *     @OA\Response(response=404, description="Expense not found"),
-     *     @OA\Response(response=409, description="The version changed or the expense was already canceled")
+     *     @OA\Response(response=409, description="The version changed, the status does not allow the action, or the request is the actor's own")
      * )
      */
     $group->post('/{id:[0-9]+}/actions', function (Request $request, Response $response, array $args): Response {
-        $body = (array) $request->getParsedBody();
-        if (($body['action'] ?? null) !== 'cancel') {
-            return SlimUtils::renderErrorJSON($response, gettext('Invalid request.'), [], 400);
-        }
-        return writeFinanceExpense($request, $response, (int) $args['id'], true);
+        $action = ((array) $request->getParsedBody())['action'] ?? null;
+        return writeFinanceExpense($request, $response, (int) $args['id'], is_string($action) ? $action : '');
     });
 })->add(new CSRFMiddleware())->add(FinanceRoleAuthMiddleware::class);
 
@@ -224,7 +250,7 @@ $app->group('/expenses/{id:[0-9]+}/receipts', function (RouteCollectorProxy $gro
      *     @OA\Response(response=401, description="Sign-in required"),
      *     @OA\Response(response=403, description="Finance permission required"),
      *     @OA\Response(response=404, description="Expense not found"),
-     *     @OA\Response(response=409, description="The expense was canceled"),
+     *     @OA\Response(response=409, description="The status does not allow the change; a request's receipts change only while it is returned"),
      *     @OA\Response(response=413, description="The request is larger than the server accepts")
      * )
      */
@@ -272,7 +298,7 @@ $app->group('/expenses/{id:[0-9]+}/receipts', function (RouteCollectorProxy $gro
      *     @OA\Response(response=401, description="Sign-in required"),
      *     @OA\Response(response=403, description="Finance permission required"),
      *     @OA\Response(response=404, description="Receipt not found on this expense"),
-     *     @OA\Response(response=409, description="The expense was canceled")
+     *     @OA\Response(response=409, description="The status does not allow the change; a request's receipts change only while it is returned")
      * )
      */
     $group->delete('/{receiptId:[0-9]+}', function (Request $request, Response $response, array $args): Response {
@@ -299,13 +325,13 @@ $app->group('/expenses/{id:[0-9]+}/receipts', function (RouteCollectorProxy $gro
         return $handler->handle($request)->withHeader('Cache-Control', 'private, no-store');
     });
 
-function writeFinanceExpense(Request $request, Response $response, ?int $id, bool $cancel): Response
+function writeFinanceExpense(Request $request, Response $response, ?int $id, ?string $action = null): Response
 {
     $data = (array) $request->getParsedBody();
     $service = new ExpenseService();
     $actorId = FinanceAuditService::currentActorId();
     try {
-        $expense = $cancel ? $service->cancel($id, $data, $actorId) : $service->save($id, $data, $actorId);
+        $expense = $action === null ? $service->save($id, $data, $actorId) : $service->act($id, $action, $data, $actorId);
     } catch (ExpenseValidationException $e) {
         return SlimUtils::renderErrorJSON($response, $e->getMessage(), ['errors' => $e->errors], 400);
     } catch (OutOfBoundsException $e) {

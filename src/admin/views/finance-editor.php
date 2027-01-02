@@ -10,7 +10,8 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     <div id="<?= InputUtils::escapeAttribute($panelId) ?>"
          data-title="<?= InputUtils::escapeAttribute($panelTitle) ?>"
          data-icon="<?= InputUtils::escapeAttribute($panelIcon) ?>"
-         data-settings="<?= InputUtils::jsonEncodeForAttribute($settings) ?>"></div>
+         data-settings="<?= InputUtils::jsonEncodeForAttribute($settings) ?>"
+         data-csrf-token="<?= InputUtils::escapeAttribute($csrfToken) ?>"></div>
 </div>
 
 <link rel="stylesheet" href="<?= SystemURLs::assetVersioned('/skin/v2/system-settings-panel.min.css') ?>">

@@ -61,6 +61,7 @@ const badges = (events) => ({
     cart: [],
     events,
     openDeposits: null,
+    expensesWaiting: null,
     activeFundraisers: null,
     selfRegister: { count: 0, approved: 0, total: 0 },
     communityFeedback: 0,

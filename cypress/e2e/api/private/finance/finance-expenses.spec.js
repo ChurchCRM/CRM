@@ -1,4 +1,5 @@
 import { assignExpenseHistoryActor, clearTestExpenses } from "../../../../support/expense-fixtures";
+import { absoluteUrl } from "../../../../support/urls";
 
 const base = "/api/expenses";
 const funds = "/finance/api/funds";
@@ -172,5 +173,174 @@ describe("Finance expenses API", () => {
                 });
             });
         });
+    });
+});
+
+describe("Finance expense requests API", () => {
+    const FINANCE_PERSON = 904;
+    const selfApproval = "bExpenseAllowSelfApproval";
+    const marker = `Expense request API ${Date.now()}`;
+    const payTo = `Mail to the Example family ${Date.now()}`;
+    const requesterIds = [];
+    let allowSelf;
+
+    const request = (personId, extra = {}) =>
+        cy.makePrivateFinanceOnlyAPICall("POST", base, {
+            personId, date: "2026-06-18", amount: "41.17", categoryId: 1, fundId: 1, description: marker, payTo, ...extra,
+        }, 201).its("body");
+    const act = ({ id, version }, action, extra = {}, status = 200) =>
+        cy.makePrivateFinanceOnlyAPICall("POST", `${base}/${id}/actions`, { action, version, ...extra }, status).its("body");
+    const read = (id) => cy.makePrivateFinanceOnlyAPICall("GET", `${base}/${id}`, null, 200).its("body");
+    const createRequester = () =>
+        cy.makePrivateAdminAPICall("POST", "/api/persons", { person: { firstName: `Requester${Date.now()}`, lastName: "Example" } }, 201)
+            .then(({ body }) => {
+                requesterIds.push(body.person.id);
+                return cy.wrap(body.person.id);
+            });
+
+    before(() => cy.getSystemConfig(selfApproval).then((value) => { allowSelf = value; }));
+
+    after(() => {
+        cy.restoreSystemConfig(selfApproval, allowSelf);
+        clearTestExpenses(marker);
+        cy.then(() => cy.cleanupPeople(requesterIds));
+    });
+
+    it("needs a person and what the request was for", () => {
+        cy.makePrivateFinanceOnlyAPICall("POST", base, { personId: "", date: "2026-06-18", amount: "5", categoryId: 1 }, 400)
+            .its("body.errors").should("have.all.keys", "personId", "description");
+        cy.makePrivateFinanceOnlyAPICall("POST", base, { personId: 16777215, date: "2026-06-18", amount: "5", categoryId: 1, description: marker }, 400)
+            .its("body.errors").should("have.all.keys", "personId");
+    });
+
+    it("approves, pays, undoes and corrects a request, with a reason and history at each step", () => {
+        createRequester().then((personId) => request(personId)).then((created) => {
+            expect(created).to.include({ status: "finance_review", version: 1, payTo, paidDate: null, method: null });
+            act(created, "pay", { payment: { date: "2026-06-20", method: "CHECK" } }, 409);
+            act(created, "guess", {}, 400);
+            act(created, "return", {}, 400).its("errors").should("have.all.keys", "reason");
+            act(created, "decline", {}, 400).its("errors").should("have.all.keys", "reason");
+
+            const url = `${base}/${created.id}`;
+            cy.makePrivateFinanceOnlyAPICall("PUT", url, { version: 1, categoryId: 2, fundId: 2, amount: "999.00" }, 200)
+                .its("body").should("include", { status: "finance_review", version: 2, categoryId: 2, fundId: 2, amount: "41.17", payTo });
+            act({ id: created.id, version: 1 }, "approve", { fundId: 1 }, 409)
+                .its("message").should("eq", "This expense changed. Reload it and try again.");
+            act({ id: created.id, version: 2 }, "return", { reason: "The receipt shows another amount" })
+                .should("include", { status: "returned", version: 3 });
+            cy.makePrivateFinanceOnlyAPICall("PUT", url, {
+                version: 3, date: "2026-06-18", amount: "14.17", categoryId: 2, fundId: 2, description: marker, payTo,
+            }, 200).its("body").should("include", { status: "finance_review", version: 4, amount: "14.17", personId: created.personId });
+            act({ id: created.id, version: 4 }, "approve", { fundId: 1 })
+                .should("include", { status: "approved", version: 5, fundId: 1 });
+            act({ id: created.id, version: 5 }, "approve", { fundId: 1 }, 409);
+            cy.makePrivateFinanceOnlyAPICall("PUT", url, { version: 5, amount: "1.00", categoryId: 2, fundId: 2 }, 409);
+            act({ id: created.id, version: 5 }, "pay", {}, 400).its("errors").should("have.all.keys", "date", "method");
+
+            const payment = { date: "2026-06-20", method: "CHECK", reference: "204" };
+            act({ id: created.id, version: 5 }, "pay", { payment })
+                .should("include", { status: "paid", version: 6, paidDate: "2026-06-20", method: "CHECK", reference: "204" });
+            act({ id: created.id, version: 6 }, "unpay", {}, 400).its("errors").should("have.all.keys", "reason");
+            act({ id: created.id, version: 6 }, "unpay", { reason: "Wrong check number" })
+                .should("include", { status: "approved", version: 7, paidDate: null, method: null, reference: null });
+
+            read(created.id).its("history").then((history) => {
+                expect(history.map(({ action }) => action)).to.deep.equal([
+                    "expense.submit", "expense.update", "expense.return", "expense.submit", "expense.approve", "expense.pay", "expense.unpay",
+                ]);
+                expect(history[2].after.reason).to.equal("The receipt shows another amount");
+                expect(history[6].before.reference).to.equal("204");
+                expect(JSON.stringify(history)).not.to.include(payTo);
+            });
+        });
+    });
+
+    it("changes a request's receipts only while it is sent back", () => {
+        createRequester().then((personId) => request(personId)).then((created) => {
+            const url = `${base}/${created.id}`;
+            const file = [["store receipt.pdf", pdf]];
+            upload("finance.only.api.key", created.id, file, 409).its("body.message").should("include", "Waiting for Finance");
+            act(created, "return", { reason: "Please add the receipt" });
+            upload("finance.only.api.key", created.id, file, 201).then(({ body }) => {
+                const receiptUrl = `${url}/receipts/${body.receipts[0].id}`;
+                cy.makePrivateFinanceOnlyAPICall("PUT", url, {
+                    version: 2, date: "2026-06-18", amount: "41.17", categoryId: 1, fundId: 1, description: marker, payTo,
+                }, 200);
+                cy.makePrivateFinanceOnlyAPICall("DELETE", receiptUrl, null, 409);
+                act({ id: created.id, version: 3 }, "approve");
+                cy.makePrivateFinanceOnlyAPICall("DELETE", receiptUrl, null, 409);
+                upload("finance.only.api.key", created.id, file, 409);
+                act({ id: created.id, version: 4 }, "pay", { payment: { date: "2026-06-20", method: "CASH" } });
+                upload("finance.only.api.key", created.id, file, 409);
+                read(created.id).its("receipts").should("have.length", 1);
+            });
+        });
+    });
+
+    it("records one payment when two arrive at once", () => {
+        cy.rememberTestEnv(["finance.only.api.key"]);
+        createRequester().then((personId) => request(personId)).then((created) => act(created, "approve")).then((approved) => {
+            cy.then(() => Promise.all(["301", "302"].map((reference) =>
+                fetch(absoluteUrl(`${base}/${approved.id}/actions`), {
+                    method: "POST",
+                    credentials: "omit",
+                    headers: { "x-api-key": Cypress.testEnv("finance.only.api.key"), "content-type": "application/json" },
+                    body: JSON.stringify({ action: "pay", version: approved.version, payment: { date: "2026-06-20", method: "CHECK", reference } }),
+                }).then((response) => response.status),
+            ))).then((statuses) => expect(statuses.sort()).to.deep.equal([200, 409]));
+            read(approved.id).its("history").then((history) => {
+                expect(history.filter(({ action }) => action === "expense.pay")).to.have.length(1);
+            });
+        });
+    });
+
+    it("lets nobody decide their own request until the setting allows it, and says so in the history", () => {
+        cy.setSystemConfig(selfApproval, "0");
+        request(FINANCE_PERSON).then((created) => {
+            act(created, "approve", {}, 409).its("message").should("contain", "your own request");
+            act(created, "return", { reason: "Mine" }, 409);
+            act(created, "decline", { reason: "Mine" }, 409);
+            cy.setSystemConfig(selfApproval, "1");
+            act(created, "approve").should("include", { status: "approved" });
+            read(created.id).its("history").then((history) => {
+                expect(history.at(-1).after.selfApproved).to.equal(true);
+            });
+        });
+    });
+
+    it("counts the requests to review and to pay in the Finance menu badge", () => {
+        const waiting = () => cy.makePrivateFinanceOnlyAPICall("GET", "/api/header/badges", null, 200).its("body.expensesWaiting");
+        cy.makePrivateNoFinanceAPICall("GET", "/api/header/badges", null, 200).its("body").should("have.property", "expensesWaiting", null);
+        createRequester().then((personId) => waiting().then((before) => {
+            request(personId).then((created) => {
+                waiting().should("eq", before + 1);
+                act(created, "approve").then((approved) => {
+                    waiting().should("eq", before + 1);
+                    act(approved, "pay", { payment: { date: "2026-06-20", method: "CASH" } });
+                    waiting().should("eq", before);
+                });
+            });
+        }));
+    });
+
+    it("keeps a requester whose request Finance entered, even after it is canceled", () => {
+        createRequester().then((personId) => {
+            request(personId).then((created) => act(created, "cancel", { reason: "Entered for the wrong person" }));
+            cy.makePrivateAdminAPICall("DELETE", `/api/person/${personId}`, null, 403)
+                .its("body.message").should("include", "financial history");
+        });
+    });
+
+    it("moves a merged duplicate's requests to the kept person", () => {
+        createRequester().then((winnerId) => createRequester().then((duplicateId) => {
+            request(duplicateId).then((created) => {
+                cy.makePrivateAdminAPICall("GET", `/admin/api/person-merge/preview?winner=${winnerId}&duplicate=${duplicateId}`, null, 200).then(({ body: plan }) => {
+                    expect(plan.moves).to.deep.include({ label: "Expense requests", count: 1 });
+                    cy.makePrivateAdminAPICall("POST", "/admin/api/person-merge", { winnerId, duplicateId, picks: {}, planHash: plan.planHash }, 200);
+                });
+                read(created.id).its("personId").should("eq", winnerId);
+            });
+            cy.makePrivateAdminAPICall("DELETE", `/api/person/${winnerId}`, null, 403);
+        }));
     });
 });

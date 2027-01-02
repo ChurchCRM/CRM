@@ -174,11 +174,14 @@ final class ExpenseReceiptService
     private function lockForChange(int $expenseId, int $actorId, ConnectionInterface $con): Expense
     {
         FinanceAuditService::lockActor($actorId, $con);
+        // A copy the caller already read would hide the status another request just committed.
+        ExpenseTableMap::clearInstancePool();
         $expense = ExpenseQuery::create()->filterById($expenseId)->lockForUpdate()->findOne($con)
             ?? throw new \OutOfBoundsException(gettext('Expense not found.'));
         $expense->reload(false, $con);
-        if (!ExpenseStatus::from($expense->getStatus())->acceptsReceipts()) {
-            throw new \DomainException(gettext('This expense has already been canceled.'));
+        $status = ExpenseStatus::from($expense->getStatus());
+        if (!$status->acceptsReceipts(ExpenseService::isRequest($expense))) {
+            throw ExpenseService::notAllowed($status);
         }
 
         return $expense;

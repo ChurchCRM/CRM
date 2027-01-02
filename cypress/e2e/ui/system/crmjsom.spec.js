@@ -15,6 +15,7 @@ describe("Staff shell requests", () => {
                 cart: [],
                 events: { Birthdays: 3, Anniversaries: 4, Events: 5 },
                 openDeposits: null,
+                expensesWaiting: null,
                 activeFundraisers: null,
                 selfRegister: { count: 6, approved: 0, total: 6 },
                 communityFeedback: 0,

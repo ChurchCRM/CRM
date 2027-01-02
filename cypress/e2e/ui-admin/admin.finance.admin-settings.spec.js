@@ -4,6 +4,7 @@ const editors = [
     ["/admin/finance/pledge-reminders", "Pledge Reminders", ["sReminder1", "sReminderSigner", "sReminderNoPledge", "sReminderNoPayments"]],
     ["/admin/finance/zero-givers", "Zero Givers", ["sZeroGivers", "sZeroGivers2", "sZeroGivers3"]],
     ["/admin/finance/options", "Deposits & Payments", ["iFYMonth", "iMaxTaxYears", "sDepositSlipType", "bDisplayBillCounts", "bUseScannedChecks", "bRequireCheckNumber", "bEnableNonDeductible", "bUseDonationEnvelopes", "bFinanceShowGivenBy"]],
+    ["/admin/finance/expenses", "Expenses", ["bExpenseAllowSelfApproval"]],
 ];
 
 describe("Finance Settings hub", () => {
@@ -22,11 +23,12 @@ describe("Finance Settings hub", () => {
             "/admin/finance/zero-givers",
             "/admin/finance/quickbooks",
             "/admin/finance/options",
+            "/admin/finance/expenses",
             "/admin/import/finance",
         ]) {
             cy.get(`a.card[href$='${path}']`).should("be.visible");
         }
-        cy.get("a.card").should("have.length", 9);
+        cy.get("a.card").should("have.length", 10);
     });
 
     describe("dedicated editors", () => {
@@ -257,7 +259,7 @@ describe("Finance Settings hub", () => {
             cy.personaAPICall(persona, "GET", config("iMaxTaxYears")).then(({ body }) => {
                 cy.personaAPICall(persona, "POST", config("iMaxTaxYears"), { value: body.value }, 200);
             });
-            for (const name of ["sAuthorizationMode", "sSMTPHost", "sChurchName", "sTaxSignatureStoragePath", "sCanadianReceiptArchivePath"]) {
+            for (const name of ["bExpenseAllowSelfApproval", "sAuthorizationMode", "sSMTPHost", "sChurchName", "sTaxSignatureStoragePath", "sCanadianReceiptArchivePath"]) {
                 cy.personaAPICall(persona, "GET", config(name), null, 403);
                 cy.personaAPICall(persona, "POST", config(name), { value: "x" }, 403);
             }
@@ -265,7 +267,7 @@ describe("Finance Settings hub", () => {
             cy.personaAPICall(persona, "GET", "/admin/api/users/access-preview", null, 403);
 
             cy.setupPersonaSession(persona, { forceLogin: true });
-            for (const path of ["/admin/system/users", "/admin/system/roles", "/admin/system/access/history", "/admin/system/backup", "/admin/import", "/admin/people"]) {
+            for (const path of ["/admin/finance/expenses", "/admin/system/users", "/admin/system/roles", "/admin/system/access/history", "/admin/system/backup", "/admin/import", "/admin/people"]) {
                 cy.visit(path);
                 cy.location("pathname").should("match", /\/v2\/access-denied$/);
             }

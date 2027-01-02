@@ -6,6 +6,7 @@ use ChurchCRM\Service\Export\ExportJobService;
 use ChurchCRM\Service\Export\ExportKind;
 use ChurchCRM\Exceptions\ExpenseValidationException;
 use ChurchCRM\model\ChurchCRM\Expense;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Service\DonationFundService;
 use ChurchCRM\Service\ExpenseCategoryService;
 use ChurchCRM\Service\ExpenseReceiptService;
@@ -24,14 +25,24 @@ use Slim\Exception\HttpNotFoundException;
 use Slim\Routing\RouteCollectorProxy;
 use Slim\Views\PhpRenderer;
 
+/** The list's queue tabs and the status each one waits in. */
+const EXPENSE_QUEUES = ['review' => ExpenseStatus::FinanceReview, 'pay' => ExpenseStatus::Approved];
+
 $app->group('/expenses', function (RouteCollectorProxy $group): void {
     $group->get('', function (Request $request, Response $response): Response {
-        $filters = array_filter(
+        $tab = $request->getQueryParams()['tab'] ?? '';
+        $queue = is_string($tab) ? EXPENSE_QUEUES[$tab] ?? null : null;
+        $filters = $queue !== null ? ['status' => $queue->value] : array_filter(
             array_intersect_key($request->getQueryParams(), array_flip(['from', 'to', 'categoryId', 'fundId', 'status', 'q', 'noReceipt'])),
             is_string(...)
         );
         $list = (new ExpenseService())->listing($filters);
+        if ($queue !== null) {
+            $list['expenses'] = array_reverse($list['expenses']);
+        }
         return renderExpensePage($response, 'list', gettext('Expenses'), $list + [
+            'tab' => $queue === null ? 'all' : $tab,
+            'waiting' => ExpenseService::waitingCounts(),
             'filters' => $filters,
             'categories' => (new ExpenseCategoryService())->all(),
             'funds' => (new DonationFundService())->getAllFunds(),
@@ -73,10 +84,11 @@ $app->group('/expenses', function (RouteCollectorProxy $group): void {
         if ($request->getMethod() === 'POST') {
             $actorId = FinanceAuditService::currentActorId();
             try {
-                match ($data['action'] ?? '') {
+                $action = $data['action'] ?? null;
+                match ($action) {
                     'addReceipts' => (new ExpenseReceiptService())->add($id, $request->getUploadedFiles()['receipts'] ?? [], $actorId),
                     'removeReceipt' => (new ExpenseReceiptService())->remove($id, InputUtils::filterInt($data['receiptId'] ?? 0), $actorId),
-                    default => $service->cancel($id, $data, $actorId),
+                    default => $service->act($id, is_string($action) ? $action : '', $data, $actorId),
                 };
                 return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/finance/expenses/' . $id);
             } catch (ExpenseValidationException $e) {
@@ -90,18 +102,29 @@ $app->group('/expenses', function (RouteCollectorProxy $group): void {
             }
         }
 
+        $status = ExpenseStatus::from($expense->getStatus());
+        $isRequest = ExpenseService::isRequest($expense);
+        $mayDecide = ExpenseService::mayDecide($expense, FinanceAuditService::currentActorId());
+
         return renderExpensePage($response, 'detail', sprintf(gettext('Expense #%s'), $id), [
             'expense' => $expense,
             'receipts' => (new ExpenseReceiptService())->all($id),
             'uploadTooLarge' => ($request->getQueryParams()['upload'] ?? '') === 'too-large',
+            'isRequest' => $isRequest,
+            'mayDecide' => $mayDecide,
+            'allowed' => array_values(array_filter(
+                ExpenseStatus::ACTIONS,
+                static fn (string $action): bool => $status->next($action, $isRequest, $mayDecide) !== null
+            )),
+            'duplicates' => in_array($status, EXPENSE_QUEUES, true) ? $service->possibleDuplicates($expense) : [],
             'history' => $service->history($id),
             'categories' => (new ExpenseCategoryService())->all(),
             'funds' => (new DonationFundService())->getAllFunds(),
             'data' => $data,
             'errors' => $errors,
             'conflict' => $conflict,
-        ], ExpenseStatus::from($expense->getStatus())->canCancel() ? [[
-            'label' => gettext('Edit'), 'adminOnly' => false, 'url' => '/finance/expenses/' . $id . '/edit', 'icon' => 'fa-pencil',
+        ], expenseCanBeEdited($expense) ? [[
+            'label' => $status === ExpenseStatus::Returned ? gettext('Correct and Send Again') : gettext('Edit'), 'adminOnly' => false, 'url' => '/finance/expenses/' . $id . '/edit', 'icon' => 'fa-pencil',
         ]] : []);
     });
 })->add(new CSRFMiddleware())->add(function (Request $request, RequestHandlerInterface $handler): Response {
@@ -113,15 +136,23 @@ $app->group('/expenses', function (RouteCollectorProxy $group): void {
     return $handler->handle($request);
 });
 
+function expenseCanBeEdited(Expense $expense): bool
+{
+    $status = ExpenseStatus::from($expense->getStatus());
+    $isRequest = ExpenseService::isRequest($expense);
+
+    return $status->next('update', $isRequest) !== null || $status->next('submit', $isRequest) !== null;
+}
+
 function expenseEditor(Request $request, Response $response, ?int $id = null): Response
 {
     $service = new ExpenseService();
     $expense = $id === null ? null : findExpenseForPage($request, $service, $id);
-    if ($request->getMethod() === 'GET' && $expense !== null && !ExpenseStatus::from($expense->getStatus())->canCancel()) {
+    if ($request->getMethod() === 'GET' && $expense !== null && !expenseCanBeEdited($expense)) {
         return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/finance/expenses/' . $id);
     }
     $data = $expense === null ? ['date' => DateTimeUtils::getTodayDate()]
-        : ExpenseService::snapshot($expense) + ['version' => $expense->getVersion()];
+        : ExpenseService::snapshot($expense) + ['version' => $expense->getVersion(), 'payTo' => $expense->getPayTo()];
     $errors = [];
     $conflict = '';
     if ($request->getMethod() === 'POST') {
@@ -138,7 +169,12 @@ function expenseEditor(Request $request, Response $response, ?int $id = null): R
         }
     }
 
+    $personId = $expense === null ? $data['personId'] ?? null : $expense->getPersonId();
+
     return renderExpensePage($response, 'editor', $expense === null ? gettext('Record Expense') : gettext('Edit Expense'), [
+        'expense' => $expense,
+        'isRequest' => $personId !== null,
+        'requester' => is_numeric($personId) ? PersonQuery::create()->findPk((int) $personId) : null,
         'data' => $data,
         'errors' => $errors,
         'conflict' => $conflict,

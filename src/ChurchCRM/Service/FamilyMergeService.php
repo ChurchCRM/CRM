@@ -8,6 +8,7 @@ use ChurchCRM\Exceptions\FamilyMergeBlockedException;
 use ChurchCRM\model\ChurchCRM\CanadianDonationReceiptQuery;
 use ChurchCRM\model\ChurchCRM\EmailLogQuery;
 use ChurchCRM\model\ChurchCRM\Family;
+use ChurchCRM\model\ChurchCRM\ExpenseQuery;
 use ChurchCRM\model\ChurchCRM\FamilyCustomQuery;
 use ChurchCRM\model\ChurchCRM\FamilyEmailMoveQuery;
 use ChurchCRM\model\ChurchCRM\FamilyImportantDateQuery;
@@ -463,6 +464,7 @@ final class FamilyMergeService
         $kinds = [
             gettext('Members') => count($duplicateMembers),
             gettext('Pledges and payments') => PledgeQuery::create()->filterByFamId($id)->count($con),
+            gettext('Expense requests') => ExpenseQuery::create()->filterByFamId($id)->count($con),
             self::canadianReceiptsLabel() => CanadianDonationReceiptQuery::create()->filterByFamId($id)->count($con),
             gettext('Notes') => NoteQuery::create()->filterByFamId($id)->count($con),
             gettext('Important Dates') => FamilyImportantDateQuery::create()->filterByFamilyId($id)->count($con),
@@ -630,6 +632,7 @@ final class FamilyMergeService
     {
         // Giving is keyed to the family: statements, envelopes and pledge reports follow the winner.
         (new GivingAttributionService($actorId))->moveFamilyDonations($duplicateId, $winnerId, $con);
+        ExpenseQuery::create()->filterByFamId($duplicateId)->update(['FamId' => $winnerId], $con);
         $movedReceiptSerials = CanadianDonationReceiptService::mergeFamilyReceipts($duplicateId, $winnerId, $actorId, $con);
         NoteQuery::create()->filterByFamId($duplicateId)->update(['FamId' => $winnerId], $con);
         FamilyImportantDateQuery::create()->filterByFamilyId($duplicateId)->update(['FamilyId' => $winnerId], $con);
@@ -703,6 +706,9 @@ final class FamilyMergeService
         }
         if (PledgeQuery::create()->filterByFamId($duplicateId)->exists($con)) {
             $left[] = gettext('Pledges and payments');
+        }
+        if (ExpenseQuery::create()->filterByFamId($duplicateId)->exists($con)) {
+            $left[] = gettext('Expense requests');
         }
         if (CanadianDonationReceiptQuery::create()->filterByFamId($duplicateId)->exists($con)) {
             $left[] = self::canadianReceiptsLabel();
@@ -919,6 +925,7 @@ final class FamilyMergeService
     {
         return in_array($label, [
             gettext('Pledges and payments'),
+            gettext('Expense requests'),
             self::canadianReceiptsLabel(),
             gettext('Notes'),
             gettext('Email History'),

@@ -7,8 +7,35 @@ use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
+
+$badges = [
+    'finance_review' => 'bg-yellow-lt text-yellow',
+    'returned' => 'bg-orange-lt text-orange',
+    'approved' => 'bg-blue-lt text-blue',
+    'paid' => 'bg-success-lt text-success',
+];
+$tabs = [
+    'review' => [gettext('To Review'), '?tab=review'],
+    'pay' => [gettext('To Pay'), '?tab=pay'],
+    'all' => [gettext('All Expenses'), ''],
+];
+$isQueue = $tab !== 'all';
 ?>
 <div class="container-xl">
+    <ul class="nav nav-tabs mb-3" id="expense-tabs">
+        <?php foreach ($tabs as $key => [$label, $query]): ?>
+            <li class="nav-item">
+                <a class="nav-link <?= $key === $tab ? 'active' : '' ?>" <?= $key === $tab ? 'aria-current="page"' : '' ?> id="expense-tab-<?= $key ?>" href="<?= InputUtils::escapeAttribute($expenseUrl . $query) ?>">
+                    <?= $label ?>
+                    <?php if (($waiting[$key] ?? 0) > 0): ?>
+                        <span class="badge bg-warning text-dark ms-2"><?= (int) $waiting[$key] ?></span>
+                    <?php endif; ?>
+                </a>
+            </li>
+        <?php endforeach; ?>
+    </ul>
+
+    <?php if (!$isQueue): ?>
     <form method="get" action="<?= InputUtils::escapeAttribute($expenseUrl) ?>" class="card mb-3">
         <div class="card-body">
             <div class="row g-2 align-items-end">
@@ -68,8 +95,10 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             </div>
         </div>
     </form>
+    <?php endif; ?>
 
     <div class="card">
+        <?php if (!$isQueue): ?>
         <div class="card-header flex-wrap gap-2">
             <div>
                 <div class="text-secondary"><?= gettext('Total Paid') ?></div>
@@ -79,8 +108,39 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                 <i class="fa-solid fa-file-csv me-1" aria-hidden="true"></i><?= gettext('Export CSV') ?>
             </a>
         </div>
+        <?php endif; ?>
         <?php if ($expenses === []): ?>
-            <p class="card-body text-secondary mb-0"><?= gettext('No expenses match these filters.') ?></p>
+            <p class="card-body text-secondary mb-0"><?= $isQueue ? gettext('No requests are waiting here.') : gettext('No expenses match these filters.') ?></p>
+        <?php elseif ($isQueue): ?>
+            <div class="table-responsive">
+                <table id="expense-queue" class="table table-vcenter card-table">
+                    <thead>
+                        <tr>
+                            <th scope="col"><?= gettext('Request') ?></th>
+                            <th scope="col" class="d-none d-md-table-cell"><?= gettext('Requested By') ?></th>
+                            <th scope="col" class="d-none d-lg-table-cell"><?= gettext('Category') ?></th>
+                            <th scope="col" class="text-end"><?= gettext('Amount') ?></th>
+                            <th scope="col"><span class="visually-hidden"><?= gettext('Action') ?></span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach ($expenses as $expense): ?>
+                        <tr>
+                            <td class="text-break">
+                                <?= InputUtils::escapeHTML($expense->getDescription()) ?>
+                                <div class="text-secondary"><?= InputUtils::escapeHTML(DateTimeUtils::formatDate($expense->getDate())) ?><span class="d-md-none"> · <?= InputUtils::escapeHTML($expense->getPayee()) ?></span></div>
+                            </td>
+                            <td class="d-none d-md-table-cell"><?= InputUtils::escapeHTML($expense->getPayee()) ?></td>
+                            <td class="d-none d-lg-table-cell"><?= InputUtils::escapeHTML($expense->getExpenseCategory()->getName()) ?></td>
+                            <td class="text-end text-nowrap"><?= CurrencyFormatter::formatHtml($expense->getAmount()) ?></td>
+                            <td class="text-end">
+                                <a class="btn btn-primary btn-sm" href="<?= InputUtils::escapeAttribute($expenseUrl . '/' . $expense->getId()) ?>"><?= $tab === 'pay' ? gettext('Pay') : gettext('Review') ?></a>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
         <?php else: ?>
             <div class="table-responsive">
                 <table id="expense-list" class="table table-vcenter card-table">
@@ -107,7 +167,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                             <td class="d-none d-md-table-cell"><?= InputUtils::escapeHTML(DateTimeUtils::formatDate($expense->getDate())) ?></td>
                             <td class="d-none d-lg-table-cell"><?= InputUtils::escapeHTML($expense->getExpenseCategory()->getName()) ?></td>
                             <td class="d-none d-lg-table-cell"><?= InputUtils::escapeHTML($expense->getDonationFund()?->getName()) ?></td>
-                            <td><span class="badge <?= $status === ExpenseStatus::Paid ? 'bg-success-lt text-success' : 'bg-secondary-lt text-secondary' ?>"><?= $status->label() ?></span></td>
+                            <td><span class="badge <?= $badges[$status->value] ?? 'bg-secondary-lt text-secondary' ?>"><?= $status->label() ?></span></td>
                             <td class="text-end text-nowrap"><?= CurrencyFormatter::formatHtml($expense->getAmount()) ?></td>
                         </tr>
                     <?php endforeach; ?>

@@ -2723,6 +2723,9 @@
         <column name="exp_Version" phpName="Version" type="INTEGER" sqlType="int unsigned" required="true" defaultValue="1"/>
         <column name="exp_CreatedDate" phpName="CreatedDate" type="TIMESTAMP" required="true"/>
         <column name="exp_EnteredBy" phpName="EnteredBy" type="INTEGER" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="exp_per_ID" phpName="PersonId" type="INTEGER" sqlType="mediumint(9) unsigned"/>
+        <column name="exp_fam_ID" phpName="FamId" type="INTEGER" sqlType="mediumint(9) unsigned"/>
+        <column name="exp_PayTo" phpName="PayTo" type="VARCHAR" size="255"/>
         <index name="expense_status_idx">
             <index-column name="exp_Status"/>
         </index>
@@ -2734,6 +2737,12 @@
         </index>
         <index name="expense_fund_idx">
             <index-column name="exp_fun_ID"/>
+        </index>
+        <index name="expense_person_idx">
+            <index-column name="exp_per_ID"/>
+        </index>
+        <index name="expense_family_idx">
+            <index-column name="exp_fam_ID"/>
         </index>
         <foreign-key foreignTable="expense_category_ecat" name="fk_expense_category" onDelete="restrict">
             <reference local="exp_ecat_ID" foreign="ecat_ID"/>

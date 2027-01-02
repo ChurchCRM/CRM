@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
 import { createHousehold, HEAD, setDirectoryChoice } from "../../../../support/directory-listing";
+import { clearTestExpenses } from "../../../../support/expense-fixtures";
 import { saveFamilyEditor } from "../../../../support/family-editor";
 import { endPortalGrant } from "../../../../support/member-sign-in-fixtures";
 import { createPersonInEditor } from "../../../../support/person-editor";
@@ -34,6 +35,7 @@ describe("API — Merge a duplicate family into the family that is kept", () => 
     const people = {};
     const families = {};
     const groupKeys = [];
+    const expenseMarker = `Family merge expense ${suffix}`;
 
     before(() => {
         // Kept family: Pat (head) and Sam (child).
@@ -76,6 +78,9 @@ describe("API — Merge a duplicate family into the family that is kept", () => 
             cy.makePrivateAdminAPICall("POST", `/api/family/${families.duplicate}/note`, { text: `duplicate family note ${suffix}` }, 201);
             cy.makePrivateAdminAPICall("POST", `/api/people/properties/family/${families.duplicate}/${FAMILY_PROPERTY_ID}`, {}, 200);
             createPaymentForFamily(families.duplicate, groupKeys);
+            cy.makePrivateAdminAPICall("POST", "/api/expenses", {
+                personId: people.alex, date: "2026-06-18", amount: "12.00", categoryId: 1, fundId: 1, description: expenseMarker,
+            }, 201);
             cy.wrap(buildBlankPng(16, 16)).then((imgBase64) => {
                 cy.makePrivateAdminAPICall("POST", `/api/family/${families.winner}/photo`, { imgBase64 }, 200);
             });
@@ -99,6 +104,7 @@ describe("API — Merge a duplicate family into the family that is kept", () => 
 
     after(() => {
         groupKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${key}`, null, [200, 404]));
+        clearTestExpenses(expenseMarker);
         cy.then(() => cy.cleanupFamilies([families.winner, families.duplicate].filter(Boolean)));
     });
 
@@ -146,6 +152,7 @@ describe("API — Merge a duplicate family into the family that is kept", () => 
             const listed = Object.fromEntries(plan.moves.map((kind) => [kind.label, kind.count]));
             expect(listed.Members).to.equal(2);
             expect(listed["Pledges and payments"]).to.equal(1);
+            expect(listed["Expense requests"]).to.equal(1);
             expect(listed.Properties).to.equal(1);
             expect(listed.Notes).to.be.at.least(1);
         });
@@ -176,6 +183,7 @@ describe("API — Merge a duplicate family into the family that is kept", () => 
             const moved = Object.fromEntries(body.moved.map((kind) => [kind.label, kind.count]));
             expect(moved.Members).to.equal(2);
             expect(moved["Pledges and payments"]).to.equal(1);
+            expect(moved["Expense requests"]).to.equal(1);
         });
 
         cy.makePrivateAdminAPICall("GET", `/api/family/${families.duplicate}`, null, 404);
@@ -225,7 +233,7 @@ describe("API — Merge a duplicate family into the family that is kept", () => 
             expect(publicNote.text).to.contain("merged the duplicate family");
             expect(publicNote.text).to.contain(`#${families.duplicate}`);
             expect(publicNote.text).to.contain(`Alex${suffix}`);
-            expect(publicNote.text).to.not.contain("Pledges and payments");
+            expect(publicNote.text).to.not.contain("Pledges and payments").and.not.contain("Expense requests");
             expect(detail.text).to.contain("Pledges and payments: 1");
             expect(detail.text).to.contain("Envelope");
             expect(detail.text).to.contain("External Family ID");
