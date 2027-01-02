@@ -153,6 +153,10 @@
             "kind": "fixture",
             "reason": "Demo Important Dates retries (#14602): stage an interrupted import receipt, which has no HTTP write surface. Sample date changes and the retry go through HTTP."
         },
+        "cypress/support/event-fixtures.js": {
+            "kind": "fixture",
+            "reason": "Grants bAddEvent to a login without Finance for the event offering permission spec (#15065), then removes it: the user editor has no route that turns a legacy switch on."
+        },
         "cypress/support/owner-fixtures.js": {
             "kind": "fixture",
             "reason": "Sets or clears the Owner. The app never leaves a church without one again, so no route can return the seed to that state. Also sets the import ID of a seeded login."
