@@ -6,6 +6,53 @@
 import { buildAPIUrl } from "./api-utils";
 
 /**
+ * Scale an image down to fit within maxWidth x maxHeight, never up. Images already
+ * inside the box are returned untouched. JPEG stays JPEG; everything else becomes PNG
+ * so transparency survives.
+ *
+ * With asJpeg the picture is always redrawn as a JPEG on white, which also drops its
+ * metadata, the location included.
+ */
+export function shrinkToBox(blob: Blob, maxWidth: number, maxHeight: number, asJpeg = false): Promise<Blob> {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const scale = Math.min(1, maxWidth / img.naturalWidth, maxHeight / img.naturalHeight);
+      if (scale === 1 && !asJpeg) {
+        resolve(blob);
+        return;
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+      const context = canvas.getContext("2d");
+      if (!context) {
+        reject(new Error("Could not resize the image"));
+        return;
+      }
+      if (asJpeg) {
+        context.fillStyle = "#fff";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+      }
+      context.imageSmoothingQuality = "high";
+      context.drawImage(img, 0, 0, canvas.width, canvas.height);
+      canvas.toBlob(
+        (shrunk) => (shrunk ? resolve(shrunk) : reject(new Error("Could not resize the image"))),
+        asJpeg || blob.type === "image/jpeg" ? "image/jpeg" : "image/png",
+        0.9,
+      );
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error("This browser cannot open that image. Choose a JPEG or PNG."));
+    };
+    img.src = url;
+  });
+}
+
+/**
  * Show photo in a lightbox modal
  * @param entityType - 'person' or 'family'
  * @param entityId - The ID of the person or family

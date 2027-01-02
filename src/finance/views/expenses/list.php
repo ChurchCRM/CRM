@@ -58,6 +58,10 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                     <input id="expense-search" name="q" type="search" class="form-control" value="<?= InputUtils::escapeAttribute($filters['q'] ?? '') ?>">
                 </div>
                 <div class="col-12">
+                    <label class="form-check">
+                        <input id="expense-no-receipt" name="noReceipt" type="checkbox" class="form-check-input" value="1" <?= ($filters['noReceipt'] ?? '') === '1' ? 'checked' : '' ?>>
+                        <span class="form-check-label"><?= gettext('No receipt') ?></span>
+                    </label>
                     <button class="btn btn-primary" type="submit"><?= gettext('Apply Filters') ?></button>
                     <a class="btn btn-link" href="<?= InputUtils::escapeAttribute($expenseUrl) ?>"><?= gettext('Reset Filters') ?></a>
                 </div>

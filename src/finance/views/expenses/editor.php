@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\ExpenseReceiptService;
 use ChurchCRM\Service\ExpenseService;
 use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\CurrencyFormatter;
@@ -25,7 +26,10 @@ $methods = ExpenseService::methods();
     <?php if ($conflict !== ''): ?>
         <div class="alert alert-warning" role="alert"><?= InputUtils::escapeHTML($conflict) ?></div>
     <?php endif; ?>
-    <form method="post" class="card">
+    <?php if ($uploadTooLarge): ?>
+        <?php require __DIR__ . '/upload-too-large.php'; ?>
+    <?php endif; ?>
+    <form method="post" class="card" <?= $isNew ? 'enctype="multipart/form-data"' : '' ?>>
         <div class="card-body">
             <input type="hidden" name="csrf_token" value="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>">
             <?php if ($value('version') !== ''): ?>
@@ -79,6 +83,12 @@ $methods = ExpenseService::methods();
                     <?php endif; ?>
                 </div>
             <?php endforeach; ?>
+            <?php if ($isNew): ?>
+                <div class="col-12">
+                    <?php $receiptSlots = ExpenseReceiptService::MAX_FILES; ?>
+                    <?php require __DIR__ . '/receipt-input.php'; ?>
+                </div>
+            <?php endif; ?>
             </div>
         </div>
         <div class="card-footer d-flex gap-2">

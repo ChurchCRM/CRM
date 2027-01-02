@@ -12,6 +12,11 @@ enum ExpenseStatus: string
         return $this === self::Paid;
     }
 
+    public function acceptsReceipts(): bool
+    {
+        return $this !== self::Cancelled;
+    }
+
     public function label(): string
     {
         return match ($this) {

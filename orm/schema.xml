@@ -2693,6 +2693,21 @@
         </vendor>
     </table>
 
+    <table name="expense_receipt_ercp" idMethod="native" phpName="ExpenseReceipt">
+        <column name="ercp_ID" phpName="Id" type="INTEGER" sqlType="int unsigned" required="true" primaryKey="true" autoIncrement="true"/>
+        <column name="ercp_exp_ID" phpName="ExpenseId" type="INTEGER" sqlType="int unsigned" required="true"/>
+        <column name="ercp_Name" phpName="Name" type="VARCHAR" size="180" required="true"/>
+        <column name="ercp_Type" phpName="Type" type="VARCHAR" size="50" required="true"/>
+        <column name="ercp_Size" phpName="Size" type="INTEGER" required="true"/>
+        <column name="ercp_Content" phpName="Content" type="BLOB" sqlType="mediumblob" lazyLoad="true" required="true"/>
+        <index name="expense_receipt_expense_idx">
+            <index-column name="ercp_exp_ID"/>
+        </index>
+        <foreign-key foreignTable="expense_exp" name="fk_expense_receipt" onDelete="cascade">
+            <reference local="ercp_exp_ID" foreign="exp_ID"/>
+        </foreign-key>
+    </table>
+
     <table name="expense_exp" idMethod="native" phpName="Expense">
         <column name="exp_ID" phpName="Id" type="INTEGER" sqlType="int unsigned" required="true" primaryKey="true" autoIncrement="true"/>
         <column name="exp_Status" phpName="Status" type="VARCHAR" size="20" required="true" defaultValue="paid"/>

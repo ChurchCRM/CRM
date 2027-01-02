@@ -8,15 +8,18 @@ use ChurchCRM\Exceptions\ExpenseValidationException;
 use ChurchCRM\model\ChurchCRM\Expense;
 use ChurchCRM\Service\DonationFundService;
 use ChurchCRM\Service\ExpenseCategoryService;
+use ChurchCRM\Service\ExpenseReceiptService;
 use ChurchCRM\Service\ExpenseService;
 use ChurchCRM\Service\ExpenseStatus;
 use ChurchCRM\Service\FinanceAuditService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\DateTimeUtils;
+use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use Psr\Http\Server\RequestHandlerInterface;
 use Slim\Exception\HttpNotFoundException;
 use Slim\Routing\RouteCollectorProxy;
 use Slim\Views\PhpRenderer;
@@ -24,7 +27,7 @@ use Slim\Views\PhpRenderer;
 $app->group('/expenses', function (RouteCollectorProxy $group): void {
     $group->get('', function (Request $request, Response $response): Response {
         $filters = array_filter(
-            array_intersect_key($request->getQueryParams(), array_flip(['from', 'to', 'categoryId', 'fundId', 'status', 'q'])),
+            array_intersect_key($request->getQueryParams(), array_flip(['from', 'to', 'categoryId', 'fundId', 'status', 'q', 'noReceipt'])),
             is_string(...)
         );
         $list = (new ExpenseService())->listing($filters);
@@ -68,8 +71,13 @@ $app->group('/expenses', function (RouteCollectorProxy $group): void {
         $errors = [];
         $conflict = '';
         if ($request->getMethod() === 'POST') {
+            $actorId = FinanceAuditService::currentActorId();
             try {
-                $service->cancel($id, $data, FinanceAuditService::currentActorId());
+                match ($data['action'] ?? '') {
+                    'addReceipts' => (new ExpenseReceiptService())->add($id, $request->getUploadedFiles()['receipts'] ?? [], $actorId),
+                    'removeReceipt' => (new ExpenseReceiptService())->remove($id, InputUtils::filterInt($data['receiptId'] ?? 0), $actorId),
+                    default => $service->cancel($id, $data, $actorId),
+                };
                 return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/finance/expenses/' . $id);
             } catch (ExpenseValidationException $e) {
                 $errors = $e->errors;
@@ -77,11 +85,15 @@ $app->group('/expenses', function (RouteCollectorProxy $group): void {
             } catch (DomainException $e) {
                 $conflict = $e->getMessage();
                 $response = $response->withStatus(409);
+            } catch (OutOfBoundsException $e) {
+                throw new HttpNotFoundException($request, $e->getMessage(), $e);
             }
         }
 
         return renderExpensePage($response, 'detail', sprintf(gettext('Expense #%s'), $id), [
             'expense' => $expense,
+            'receipts' => (new ExpenseReceiptService())->all($id),
+            'uploadTooLarge' => ($request->getQueryParams()['upload'] ?? '') === 'too-large',
             'history' => $service->history($id),
             'categories' => (new ExpenseCategoryService())->all(),
             'funds' => (new DonationFundService())->getAllFunds(),
@@ -92,7 +104,14 @@ $app->group('/expenses', function (RouteCollectorProxy $group): void {
             'label' => gettext('Edit'), 'adminOnly' => false, 'url' => '/finance/expenses/' . $id . '/edit', 'icon' => 'fa-pencil',
         ]] : []);
     });
-})->add(new CSRFMiddleware());
+})->add(new CSRFMiddleware())->add(function (Request $request, RequestHandlerInterface $handler): Response {
+    // PHP drops an oversized body, CSRF token included, so go back to the form and say why.
+    if ($request->getMethod() === 'POST' && SlimUtils::isBodyDiscardedForSize($request)) {
+        return SlimUtils::renderRedirect(new \Slim\Psr7\Response(), $request->getUri()->getPath() . '?upload=too-large');
+    }
+
+    return $handler->handle($request);
+});
 
 function expenseEditor(Request $request, Response $response, ?int $id = null): Response
 {
@@ -108,7 +127,7 @@ function expenseEditor(Request $request, Response $response, ?int $id = null): R
     if ($request->getMethod() === 'POST') {
         $data = (array) $request->getParsedBody();
         try {
-            $saved = $service->save($id, $data, FinanceAuditService::currentActorId());
+            $saved = $service->save($id, $data, FinanceAuditService::currentActorId(), $request->getUploadedFiles()['receipts'] ?? null);
             return SlimUtils::renderRedirect($response, SystemURLs::getRootPath() . '/finance/expenses/' . $saved->getId());
         } catch (ExpenseValidationException $e) {
             $errors = $e->errors;
@@ -123,6 +142,8 @@ function expenseEditor(Request $request, Response $response, ?int $id = null): R
         'data' => $data,
         'errors' => $errors,
         'conflict' => $conflict,
+        'isNew' => $id === null,
+        'uploadTooLarge' => ($request->getQueryParams()['upload'] ?? '') === 'too-large',
         'backUrl' => '/finance/expenses' . ($id === null ? '' : '/' . $id),
         'categories' => (new ExpenseCategoryService())->all(),
         'funds' => (new DonationFundService())->getAllFunds(),

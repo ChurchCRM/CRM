@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\ExpenseReceiptService;
 use ChurchCRM\Service\ExpenseService;
 use ChurchCRM\Service\ExpenseStatus;
 use ChurchCRM\Utils\CSRFUtils;
@@ -51,11 +52,19 @@ $actions = [
     'expense.create' => gettext('Expense recorded'),
     'expense.update' => gettext('Expense edited'),
     'expense.cancel' => gettext('Expense canceled'),
+    'expense.receipt.add' => gettext('Receipt added'),
+    'expense.receipt.remove' => gettext('Receipt removed'),
 ];
+$csrf = CSRFUtils::generateToken();
+$receiptUrl = SystemURLs::getRootPath() . '/api/expenses/' . $expense->getId() . '/receipts/';
+$receiptSlots = ExpenseReceiptService::MAX_FILES - count($receipts);
 ?>
 <div class="container-xl">
     <?php if ($conflict !== ''): ?>
         <div class="alert alert-warning" role="alert"><?= InputUtils::escapeHTML($conflict) ?></div>
+    <?php endif; ?>
+    <?php if ($uploadTooLarge): ?>
+        <?php require __DIR__ . '/upload-too-large.php'; ?>
     <?php endif; ?>
     <div class="row g-3">
         <div class="col-12 col-lg-7">
@@ -73,7 +82,7 @@ $actions = [
                 <details class="card" <?= $reasonError !== '' ? 'open' : '' ?>>
                     <summary class="card-body"><?= gettext('Cancel Expense') ?></summary>
                     <form method="post" class="card-body border-top">
-                        <input type="hidden" name="csrf_token" value="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>">
+                        <input type="hidden" name="csrf_token" value="<?= InputUtils::escapeAttribute($csrf) ?>">
                         <input type="hidden" name="version" value="<?= (int) $expense->getVersion() ?>">
                         <label for="expense-reason" class="form-label required"><?= gettext('Reason') ?></label>
                         <textarea id="expense-reason" name="reason" rows="2" required maxlength="255"
@@ -89,6 +98,48 @@ $actions = [
         </div>
 
         <div class="col-12 col-lg-5">
+            <div class="card mb-3" id="expense-receipts">
+                <div class="card-header"><h2 class="card-title"><?= gettext('Receipts') ?></h2></div>
+                <ul class="list-group list-group-flush">
+                <?php if ($receipts === []): ?>
+                    <li class="list-group-item text-secondary"><?= gettext('No receipt') ?></li>
+                <?php endif; ?>
+                <?php foreach ($receipts as $receipt): ?>
+                    <?php $href = InputUtils::escapeAttribute($receiptUrl . $receipt->getId()); ?>
+                    <li class="list-group-item">
+                        <?php if ($receipt->getType() !== 'application/pdf'): ?>
+                            <a href="<?= $href ?>" target="_blank" rel="noopener">
+                                <img src="<?= $href ?>" alt="<?= InputUtils::escapeAttribute($receipt->getName()) ?>" class="img-fluid rounded mb-2" loading="lazy">
+                            </a>
+                        <?php endif; ?>
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="fa-solid <?= $receipt->getType() === 'application/pdf' ? 'fa-file-pdf' : 'fa-image' ?>" aria-hidden="true"></i>
+                            <a href="<?= $href ?>" class="text-break me-auto" target="_blank" rel="noopener"><?= InputUtils::escapeHTML($receipt->getName()) ?></a>
+                            <?php if ($status->acceptsReceipts()): ?>
+                                <form method="post">
+                                    <input type="hidden" name="csrf_token" value="<?= InputUtils::escapeAttribute($csrf) ?>">
+                                    <input type="hidden" name="action" value="removeReceipt">
+                                    <input type="hidden" name="receiptId" value="<?= (int) $receipt->getId() ?>">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" data-remove-receipt><?= gettext('Remove') ?></button>
+                                </form>
+                            <?php endif; ?>
+                        </div>
+                    </li>
+                <?php endforeach; ?>
+                </ul>
+                <?php if (isset($errors['receipts']) && !($status->acceptsReceipts() && $receiptSlots > 0)): ?>
+                    <div class="card-body text-danger" role="alert"><?= InputUtils::escapeHTML($errors['receipts']) ?></div>
+                <?php endif; ?>
+                <?php if ($status->acceptsReceipts() && $receiptSlots > 0): ?>
+                    <form method="post" enctype="multipart/form-data" class="card-body border-top">
+                        <input type="hidden" name="csrf_token" value="<?= InputUtils::escapeAttribute($csrf) ?>">
+                        <input type="hidden" name="action" value="addReceipts">
+                        <?php require __DIR__ . '/receipt-input.php'; ?>
+                        <button type="submit" class="btn btn-primary mt-3"><?= gettext('Add Receipt') ?></button>
+                    </form>
+                <?php endif; ?>
+            </div>
+
             <div class="card">
                 <div class="card-header"><h2 class="card-title"><?= gettext('History') ?></h2></div>
                 <ul class="list-group list-group-flush" id="expense-history">
@@ -99,7 +150,9 @@ $actions = [
                         <?php if (isset($entry['after']['reason'])): ?>
                             <p class="mb-0 mt-2"><?= InputUtils::escapeHTML($entry['after']['reason']) ?></p>
                         <?php endif; ?>
-                        <?php if ($entry['before'] !== null): ?>
+                        <?php if (isset($entry['after']['receipt']) || isset($entry['before']['receipt'])): ?>
+                            <p class="mb-0 mt-2"><?= InputUtils::escapeHTML($entry['after']['receipt'] ?? $entry['before']['receipt']) ?></p>
+                        <?php elseif ($entry['before'] !== null): ?>
                             <dl class="mb-0 mt-2">
                             <?php foreach ($fields as $field => $label): ?>
                                 <?php
@@ -120,4 +173,5 @@ $actions = [
         </div>
     </div>
 </div>
+<script src="<?= SystemURLs::assetVersioned('/skin/v2/finance-expenses.min.js') ?>"></script>
 <?php require SystemURLs::getDocumentRoot() . '/Include/Footer.php'; ?>

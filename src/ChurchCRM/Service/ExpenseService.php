@@ -78,6 +78,9 @@ final class ExpenseService
         if (is_string($status) && ExpenseStatus::tryFrom($status) !== null) {
             $query->filterByStatus($status);
         }
+        if (($filters['noReceipt'] ?? null) === '1') {
+            $query->useNotExistsQuery('ExpenseReceipt')->endUse();
+        }
         $text = $filters['q'] ?? '';
         if (is_string($text) && trim($text) !== '') {
             $pattern = '%' . addcslashes(trim($text), '\\%_') . '%';
@@ -125,9 +128,9 @@ final class ExpenseService
         ];
     }
 
-    public function save(?int $id, array $data, int $actorId): Expense
+    public function save(?int $id, array $data, int $actorId, mixed $receipts = null): Expense
     {
-        return $this->write($id, $data, $actorId, false);
+        return $this->write($id, $data, $actorId, false, $receipts);
     }
 
     public function cancel(int $id, array $data, int $actorId): Expense
@@ -135,10 +138,10 @@ final class ExpenseService
         return $this->write($id, $data, $actorId, true);
     }
 
-    private function write(?int $id, array $data, int $actorId, bool $cancel): Expense
+    private function write(?int $id, array $data, int $actorId, bool $cancel, mixed $receipts = null): Expense
     {
         $con = Propel::getWriteConnection(ExpenseTableMap::DATABASE_NAME);
-        return $con->transaction(function () use ($id, $data, $actorId, $cancel, $con): Expense {
+        return $con->transaction(function () use ($id, $data, $actorId, $cancel, $receipts, $con): Expense {
             FinanceAuditService::lockActor($actorId, $con);
             if ($id === null) {
                 $expense = (new Expense())->setCreatedDate(DateTimeUtils::getNowDateTime())->setEnteredBy($actorId);
@@ -196,6 +199,9 @@ final class ExpenseService
             (new FinanceAuditService())->record(
                 $action, FinanceAuditService::ENTITY_EXPENSE, (string) $expense->getId(), $before, $after, $actorId, $con
             );
+            if ($receipts !== null) {
+                (new ExpenseReceiptService())->store($expense, $receipts, $actorId, $con);
+            }
 
             return $expense;
         });

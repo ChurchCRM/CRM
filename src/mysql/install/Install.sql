@@ -2365,6 +2365,18 @@ CREATE TABLE `expense_exp` (
   CONSTRAINT `fk_expense_fund` FOREIGN KEY (`exp_fun_ID`) REFERENCES `donationfund_fun` (`fun_ID`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE `expense_receipt_ercp` (
+  `ercp_ID` int unsigned NOT NULL AUTO_INCREMENT,
+  `ercp_exp_ID` int unsigned NOT NULL,
+  `ercp_Name` varchar(180) NOT NULL,
+  `ercp_Type` varchar(50) NOT NULL,
+  `ercp_Size` int NOT NULL,
+  `ercp_Content` mediumblob NOT NULL,
+  PRIMARY KEY (`ercp_ID`),
+  KEY `expense_receipt_expense_idx` (`ercp_exp_ID`),
+  CONSTRAINT `fk_expense_receipt` FOREIGN KEY (`ercp_exp_ID`) REFERENCES `expense_exp` (`exp_ID`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE `export_job_exj` (
   `exj_ID` int unsigned NOT NULL AUTO_INCREMENT,
   `exj_usr_ID` mediumint(9) unsigned NOT NULL,

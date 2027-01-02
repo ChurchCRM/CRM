@@ -14,6 +14,27 @@ const fields = {
     reference,
 };
 
+// Text-only files, so the multipart body survives as a string.
+const pdf = "%PDF-1.4\n1 0 obj\n<<>>\nendobj\n%%EOF\n";
+
+const upload = (keyName, id, files, expectedStatus) =>
+    cy.readEnv(keyName).then((key) => {
+        const boundary = "----ExpenseReceipt";
+        const body = files.map(([name, contents]) =>
+            `--${boundary}\r\nContent-Disposition: form-data; name="receipts[]"; filename="${name}"\r\nContent-Type: application/pdf\r\n\r\n${contents}\r\n`).join("");
+        return cy.request({
+            method: "POST",
+            url: `${base}/${id}/receipts`,
+            headers: { "x-api-key": key, "content-type": `multipart/form-data; boundary=${boundary}` },
+            body: `${body}--${boundary}--\r\n`,
+            failOnStatusCode: false,
+            withCredentials: false,
+        }).then((response) => {
+            expect(response.status).to.equal(expectedStatus);
+            return response;
+        });
+    });
+
 describe("Finance expenses API", () => {
     let fundId;
     let deletionPersonId;
@@ -32,6 +53,7 @@ describe("Finance expenses API", () => {
         for (const [method, url] of [
             ["GET", base], ["POST", base], ["GET", `${base}/1`],
             ["PUT", `${base}/1`], ["POST", `${base}/1/actions`],
+            ["POST", `${base}/1/receipts`], ["GET", `${base}/1/receipts/1`], ["DELETE", `${base}/1/receipts/1`],
         ]) {
             cy.makePrivateNoPermAPICall(method, url, method === "GET" ? null : fields, 403);
         }
@@ -100,6 +122,53 @@ describe("Finance expenses API", () => {
                     assignExpenseHistoryActor(created.id, deletionPersonId);
                     cy.makePrivateAdminAPICall("DELETE", `/api/person/${deletionPersonId}`, null, 403)
                         .its("body.message").should("include", "financial history");
+                });
+            });
+        });
+    });
+
+    it("adds, serves and removes receipts, typed by their bytes and never cached", () => {
+        cy.makePrivateFinanceOnlyAPICall("POST", base, fields, 201).then(({ body: created }) => {
+            const url = `${base}/${created.id}`;
+            const noReceipt = `${base}?noReceipt=1&status=paid&q=${encodeURIComponent(reference)}`;
+            const listed = () => cy.makePrivateFinanceOnlyAPICall("GET", noReceipt, null, 200)
+                .then(({ body }) => body.expenses.map(({ id }) => id));
+            listed().should("include", created.id);
+
+            upload("finance.only.api.key", created.id, [["notes.pdf", "just text"]], 400)
+                .its("body.message").should("include", "not a JPEG, PNG, WebP or PDF");
+            upload("finance.only.api.key", created.id, [["big.pdf", pdf + "0".repeat(6 * 1024 * 1024)]], 400)
+                .its("body.message").should("include", "larger than the limit of");
+            upload("finance.only.api.key", created.id, Array(6).fill(["a.pdf", pdf]), 400)
+                .its("body.message").should("include", "up to 5");
+            upload("noperm.api.key", created.id, [["a.pdf", pdf]], 403)
+                .its("headers.cache-control").should("include", "no-store");
+            cy.makePrivateFinanceOnlyAPICall("GET", url, null, 200).its("body.receipts").should("be.empty");
+
+            upload("finance.only.api.key", created.id, [["store receipt.pdf", pdf]], 201).then(({ body }) => {
+                const [receipt] = body.receipts;
+                expect(receipt).to.include({ name: "store receipt.pdf", type: "application/pdf", size: pdf.length });
+                const receiptUrl = `${url}/receipts/${receipt.id}`;
+                listed().should("not.include", created.id);
+
+                cy.makePrivateFinanceOnlyAPICall("GET", receiptUrl, null, 200).then(({ headers, body: bytes }) => {
+                    expect(bytes).to.equal(pdf);
+                    expect(headers["content-type"]).to.include("application/pdf");
+                    expect(headers["cache-control"]).to.equal("private, no-store");
+                    expect(headers["x-content-type-options"]).to.equal("nosniff");
+                    expect(headers["content-security-policy"]).to.include("sandbox");
+                });
+                cy.makePrivateNoPermAPICall("GET", receiptUrl, null, 403)
+                    .its("headers.cache-control").should("include", "no-store");
+                // Another expense's receipt is not reachable through this one.
+                cy.makePrivateFinanceOnlyAPICall("GET", `${base}/4000000000/receipts/${receipt.id}`, null, 404);
+
+                cy.makePrivateFinanceOnlyAPICall("DELETE", receiptUrl, null, 200);
+                cy.makePrivateFinanceOnlyAPICall("GET", receiptUrl, null, 404);
+                cy.makePrivateFinanceOnlyAPICall("GET", url, null, 200).its("body.history").then((history) => {
+                    expect(history.map(({ action }) => action))
+                        .to.deep.equal(["expense.create", "expense.receipt.add", "expense.receipt.remove"]);
+                    expect(history[2].before.receipt).to.equal("store receipt.pdf");
                 });
             });
         });
