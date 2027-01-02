@@ -179,6 +179,59 @@ describe("Add Family wizard", () => {
             });
         });
 
+        [
+            ["the answer to the save is lost", { forceNetworkError: true }],
+            ["the save ends in a server error", { statusCode: 500, body: {} }],
+            ["a successful save names no family page", { statusCode: 200, body: {} }],
+        ].forEach(([outcome, reply]) => {
+            it(`keeps Create off when ${outcome}`, () => {
+                cy.intercept("POST", "**/api/families", reply).as("unconfirmedCreate");
+                cy.visit("/people/family/wizard");
+                cy.get("#wizard-family-name").type("Unconfirmed");
+                cy.get('[data-step-link="members"]').click();
+                cy.get(".wizard-member").eq(0).find("[data-member-field=firstName]").type("Sam");
+                cy.get('[data-step-link="review"]').click();
+                cy.get("#wizard-create").click();
+                cy.wait("@unconfirmedCreate");
+                cy.get("#family-wizard-errors").should("contain.text", "did not confirm").find('a[href$="/people/family"]').should("exist");
+                cy.get("#wizard-create").should("be.disabled");
+            });
+        });
+
+        it("returns to Groups when a chosen group was removed, then saves the corrected family", () => {
+            const familyName = `GroupGone${Cypress._.random(0, 1e6)}`;
+            let groupId;
+            cy.makePrivateAdminAPICall("POST", "/api/groups/", { groupName: familyName }, 200).then(({ body }) => {
+                groupId = body.Id;
+                createdGroupIds.push(groupId);
+            });
+            cy.intercept("POST", "**/api/families").as("createFamily");
+            cy.visit("/people/family/wizard");
+            cy.get("#wizard-family-name").type(familyName);
+            cy.get('[data-step-link="members"]').click();
+            cy.get(".wizard-member").eq(0).find("[data-member-field=firstName]").type("Sam");
+            cy.get('[data-step-link="groups"]').click();
+            cy.then(() => cy.get(".wizard-group-select").select(String(groupId)));
+            cy.get("#wizard-member-groups").contains("button", "Add").click();
+            cy.then(() => cy.makePrivateAdminAPICall("DELETE", `/api/groups/${groupId}`, null, 200));
+
+            cy.get('[data-step-link="review"]').click();
+            cy.get("#wizard-create").click();
+            cy.wait("@createFamily").its("response.statusCode").should("eq", 400);
+            cy.get('[data-step="groups"]').should("be.visible");
+            cy.get("#family-wizard-errors").should("be.visible");
+            cy.get("#wizard-family-name").should("have.value", familyName);
+
+            cy.get("#wizard-member-groups .wizard-group-badge .btn-close").click();
+            cy.get('[data-step-link="review"]').click();
+            cy.get("#wizard-create").click();
+            cy.wait("@createFamily").then(({ response }) => {
+                expect(response.statusCode).to.be.within(200, 201);
+                createdFamilyIds.push(response.body.family.id);
+            });
+            cy.location("pathname").should("match", /\/people\/family\/\d+$/);
+        });
+
         it("refuses a session POST without the wizard's CSRF token", () => {
             cy.request({
                 method: "POST",

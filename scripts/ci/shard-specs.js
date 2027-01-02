@@ -9,7 +9,6 @@
 
 const fs = require('fs');
 const path = require('path');
-const { minimatch } = require('minimatch');
 
 const DEFAULT_TIMINGS = path.join('cypress', 'split-timings.json');
 
@@ -46,6 +45,8 @@ function partition(specs, durations, total, index) {
 }
 
 function findSpecs(root, patterns) {
+    // Loaded here: the CI summary job calls partition() without node_modules installed.
+    const { minimatch } = require('minimatch');
     const found = [];
     const walk = (dir) =>
         fs.readdirSync(dir, { withFileTypes: true }).forEach((entry) => {

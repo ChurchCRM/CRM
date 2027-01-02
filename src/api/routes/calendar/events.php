@@ -115,9 +115,6 @@ function getAllEvents(Request $request, Response $response, array $args): Respon
 {
     $Events = EventQuery::create()
         ->find();
-    if (empty($Events)) {
-        throw new HttpNotFoundException($request);
-    }
 
     // Build response with linked groups included
     $eventsArray = [];
@@ -165,9 +162,6 @@ function getEventTypes(Request $request, Response $response, array $args): Respo
     $EventTypes = EventTypeQuery::create()
         ->orderByName()
         ->find();
-    if (empty($EventTypes)) {
-        throw new HttpNotFoundException($request);
-    }
     return SlimUtils::renderStringJSON($response, $EventTypes->toJSON());
 }
 
@@ -208,10 +202,10 @@ function getEventPlaces(Request $request, Response $response, array $args): Resp
  */
 function getEvent(Request $request, Response $response, $args): Response
 {
-    /** @var Event $Event */
+    /** @var Event|null $Event */
     $Event = $request->getAttribute('event');
 
-    if (empty($Event)) {
+    if ($Event === null) {
         throw new HttpNotFoundException($request);
     }
 
