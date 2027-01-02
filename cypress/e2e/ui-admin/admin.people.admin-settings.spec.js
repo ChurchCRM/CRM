@@ -283,15 +283,17 @@ describe("People Settings hub", () => {
             });
         });
 
-        it("shows a saved ranking that matches no choice, and lets None turn geocoding off", () => {
+        it("shows the usable provider from the saved ranking and lets None turn geocoding off", () => {
             cy.setSystemConfig("sGeocoderProviders", "Bogus, US Census");
             cy.intercept("POST", "**/admin/api/system/config/sGeocoderProviders").as("saveProviders");
             cy.visit("/admin/people");
             cy.get("#peopleMap .settings-panel-fields", { timeout: 10000 }).should("not.be.disabled");
 
-            cy.get("#peopleMap select[name='sGeocoderProviders']").should("have.value", "Bogus, US Census");
+            cy.get("#peopleMap select[name='sGeocoderProviders']").should("have.value", "US Census");
+            cy.getSystemConfig("sGeocoderProviders").should("eq", "Bogus, US Census");
             cy.get("#peopleMap select[name='sGeocoderProviders']").select("");
             cy.wait("@saveProviders").its("request.body.value").should("eq", "");
+            cy.getSystemConfig("sGeocoderProviders").should("eq", "");
         });
 
         it("picks notification recipients by name and auto-saves their IDs", () => {
