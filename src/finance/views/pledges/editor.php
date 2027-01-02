@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\InputUtils;
@@ -58,6 +59,9 @@ if ($givenByPersonId !== null && $familyId && $familyName) {
     $givenByPersonName .= ' (' . $familyName . ')';
 }
 $giverLocked = !$showGivenBy && $givenByPersonId !== null;
+$paymentDefaultsScope = session_id() !== ''
+    ? hash_hmac('sha256', 'finance-payment-defaults:' . AuthenticationManager::getCurrentUser()->getId(), session_id())
+    : '';
 
 ?>
 
@@ -350,6 +354,15 @@ $giverLocked = !$showGivenBy && $givenByPersonId !== null;
         </div>
     </div>
 
+    <?php if (!$isEdit && !$isPledge): ?>
+    <div class="form-check mb-3">
+        <input class="form-check-input" type="checkbox" id="keepAmountAndFund">
+        <label class="form-check-label" for="keepAmountAndFund">
+            <?= gettext('Keep Amount and Fund for Next Payment') ?>
+        </label>
+    </div>
+    <?php endif; ?>
+
     <!-- Action Buttons -->
     <div class="card mb-3">
         <div class="card-body d-flex flex-wrap gap-2">
@@ -409,7 +422,7 @@ $giverLocked = !$showGivenBy && $givenByPersonId !== null;
     </tr>
 </template>
 
-<script nonce="<?= SystemURLs::getCSPNonce() ?>">window.CRM.pledgeEditor = <?= InputUtils::jsonEncodeForScript(['groupKey' => $groupKey, 'type' => $type, 'linkBack' => $linkBack, 'linkBackTarget' => $linkBack !== '' ? $linkBackTarget : '', 'requireCheckNumber' => $requireCheckNumber, 'showGivenBy' => $showGivenBy]) ?>;</script>
+<script nonce="<?= SystemURLs::getCSPNonce() ?>">window.CRM.pledgeEditor = <?= InputUtils::jsonEncodeForScript(['groupKey' => $groupKey, 'type' => $type, 'linkBack' => $linkBack, 'linkBackTarget' => $linkBack !== '' ? $linkBackTarget : '', 'requireCheckNumber' => $requireCheckNumber, 'showGivenBy' => $showGivenBy, 'paymentDefaultsScope' => $paymentDefaultsScope]) ?>;</script>
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/finance-pledge-editor.min.js') ?>" nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
 
 <?php require SystemURLs::getDocumentRoot() . '/Include/Footer.php'; ?>

@@ -191,7 +191,7 @@ describe("Gifts credited to a person (#9313)", () => {
         cy.makePrivateAdminAPICall("GET", "/api/payments/givers/search/Diaz", null, 200)
             .its("body.givers")
             .then((givers) => {
-                expect(givers).to.deep.include({ type: "family", familyId: 9, personId: null, text: givers.find((giver) => giver.type === "family" && giver.familyId === 9).text });
+                expect(givers).to.deep.include({ type: "family", familyId: 9, personId: null, envelopeMatch: false, text: givers.find((giver) => giver.type === "family" && giver.familyId === 9).text });
                 expect(givers.filter((giver) => giver.type === "person" && giver.familyId === 9).map((giver) => giver.personId)).to.include.members([43, 44]);
             });
         cy.makePrivateAdminAPICall("GET", `/api/payments/givers/search/${encodeURIComponent("Rhonda Diaz")}`, null, 200)
