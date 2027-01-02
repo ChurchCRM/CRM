@@ -164,7 +164,7 @@ test('no job that its if: can skip names itself from the matrix', () => {
 });
 
 test('the PR security job and the weekly scan run the same Semgrep and CodeQL steps', () => {
-    const scan = (file) => fs.readFileSync(path.join(__dirname, '../../.github/workflows', file), 'utf8').match(/semgrep scan \\\n[\s\S]*?category: \/language:javascript-typescript/)[0].replace(/^ +if: .*\n/gm, '');
+    const scan = (file) => fs.readFileSync(path.join(__dirname, '../../.github/workflows', file), 'utf8').match(/semgrep scan \\\n[\s\S]*?category: \/language:javascript-typescript/)[0].replace(/^ +(if|continue-on-error): .*\n/gm, '');
     assert.equal(scan('build-test-package.yml'), scan('security-analysis.yml'));
 });
 

@@ -6,6 +6,10 @@ inputs:
     description: 'Newline-separated directories to materialize (cone mode). Empty checks out everything.'
     required: false
     default: ''
+  fetch-depth:
+    description: 'Commits to fetch. 0 fetches the full history.'
+    required: false
+    default: '1'
 
 runs:
   using: 'composite'
@@ -24,6 +28,7 @@ runs:
       with:
         sparse-checkout: ${{ inputs.sparse-checkout }}
         filter: ${{ inputs.sparse-checkout != '' && 'blob:none' || '' }}
+        fetch-depth: ${{ inputs.fetch-depth }}
 
     - name: Wait before attempt 2
       if: ${{ steps.attempt-1.outcome == 'failure' }}
@@ -38,6 +43,7 @@ runs:
       with:
         sparse-checkout: ${{ inputs.sparse-checkout }}
         filter: ${{ inputs.sparse-checkout != '' && 'blob:none' || '' }}
+        fetch-depth: ${{ inputs.fetch-depth }}
 
     - name: Wait before attempt 3
       if: ${{ steps.attempt-1.outcome == 'failure' && steps.attempt-2.outcome == 'failure' }}
@@ -50,3 +56,4 @@ runs:
       with:
         sparse-checkout: ${{ inputs.sparse-checkout }}
         filter: ${{ inputs.sparse-checkout != '' && 'blob:none' || '' }}
+        fetch-depth: ${{ inputs.fetch-depth }}

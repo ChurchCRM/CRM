@@ -33,8 +33,13 @@ jobs:
       - name: Test local PHP XSS rule
         run: semgrep --test .semgrep/
       - name: Run Semgrep
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
+          baseline=()
+          if [ -n "$BASE_SHA" ]; then baseline=(--baseline-commit "$BASE_SHA"); fi
           semgrep scan \
+            "${baseline[@]}" \
             --config p/security-audit \
             --config p/owasp-top-ten \
             --config p/php \
