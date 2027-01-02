@@ -1,4 +1,5 @@
 /// <reference types="cypress" />
+import { ALL_EVENTS } from "../../../support/event-list";
 
 /**
  * Volunteer v2 — the ministry field on the event editor, and the Volunteers
@@ -128,7 +129,7 @@ function deleteFixtures() {
     });
 
     // The events this spec owns, by title.
-    cy.makePrivateAdminAPICall("GET", "/api/events", null, 200).then((resp) => {
+    cy.makePrivateAdminAPICall("GET", ALL_EVENTS, null, 200).then((resp) => {
         cy.cleanupEvents(resp.body.Events.filter((e) => e.Title.startsWith(PREFIX)).map((e) => e.Id));
     });
 }

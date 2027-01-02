@@ -10,7 +10,7 @@ describe("API Private Deposit Operations", () => {
             // Test retrieving all deposits
             cy.makePrivateAdminAPICall(
                 "GET",
-                `/api/deposits`,
+                `/api/deposits?fyid=0`,
                 null,
                 200
             ).then((resp) => {
@@ -401,7 +401,7 @@ describe("API Private Deposit Operations", () => {
             // Ensure deposit operations return proper structure
             cy.makePrivateAdminAPICall(
                 "GET",
-                `/api/deposits`,
+                `/api/deposits?fyid=0`,
                 null,
                 200
             ).then((resp) => {

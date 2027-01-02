@@ -28,14 +28,14 @@ const submitRestore = (contents, fileName) => {
 };
 
 const keepsLiveDataAfter = (fromBackup, ...messages) => {
-    cy.request('/api/deposits').its('body.Deposits').should('be.an', 'array').and('not.be.empty').as('depositsBefore', { type: 'static' });
+    cy.request('/api/deposits?fyid=0').its('body.Deposits').should('be.an', 'array').and('not.be.empty').as('depositsBefore', { type: 'static' });
     sqlBackup().then((backup) => {
         cy.adminRequestLogin();
         submitRestore(fromBackup(backup), 'Church Backup.sql');
     });
     messages.reduce((error, message) => error.and('contain', message), cy.get('#errorMessage', { timeout: 60000 }).should('be.visible'));
     cy.get('@depositsBefore').then((depositsBefore) => {
-        cy.request('/api/deposits').its('body.Deposits').should('deep.equal', depositsBefore);
+        cy.request('/api/deposits?fyid=0').its('body.Deposits').should('deep.equal', depositsBefore);
     });
     cy.adminRequestLogin();
     cy.visit('/dashboard');
@@ -177,7 +177,7 @@ describe('Admin Restore Database', () => {
     });
 
     it('puts the previous data back when the restored backup cannot be upgraded, and says so', () => {
-        cy.request('/api/deposits').its('body.Deposits').should('be.an', 'array').and('not.be.empty').as('depositsBefore', { type: 'static' });
+        cy.request('/api/deposits?fyid=0').its('body.Deposits').should('be.an', 'array').and('not.be.empty').as('depositsBefore', { type: 'static' });
         cy.fixture('restore/version-without-upgrade-path.sql', null).then((withoutUpgradePath) =>
             sqlBackup().then((backup) => {
                 const footer = backup.lastIndexOf('-- Dump completed');
@@ -188,7 +188,7 @@ describe('Admin Restore Database', () => {
         cy.get('#restoreSuccessModal', { timeout: 120000 }).should('be.visible');
         cy.get('#db-restore-undone', { timeout: 60000 }).should('contain', 'upgrading it to this version of ChurchCRM failed').and('contain', 'previous data was put back');
         cy.get('@depositsBefore').then((depositsBefore) => {
-            cy.request('/api/deposits').its('body.Deposits').should('deep.equal', depositsBefore);
+            cy.request('/api/deposits?fyid=0').its('body.Deposits').should('deep.equal', depositsBefore);
         });
         cy.adminRequestLogin();
         cy.visit('/dashboard');
@@ -316,7 +316,7 @@ describe('Admin Restore Database', () => {
         [0, 'Church Backup.sql.gz'],
     ].forEach(([backupType, fileName]) =>
         it(`restores a complete ${fileName.replace('Church Backup', '')} backup`, () => {
-            cy.request('/api/deposits').its('body.Deposits').should('be.an', 'array').and('not.be.empty').as('depositsBefore', { type: 'static' });
+            cy.request('/api/deposits?fyid=0').its('body.Deposits').should('be.an', 'array').and('not.be.empty').as('depositsBefore', { type: 'static' });
             sqlBackup(backupType).then((backup) => {
                 cy.adminRequestLogin();
                 submitRestore(backup, fileName);
@@ -325,7 +325,7 @@ describe('Admin Restore Database', () => {
             cy.location('pathname', { timeout: 30000 }).should('match', /\/session(\/begin)?\/?$/);
             cy.adminRequestLogin();
             cy.get('@depositsBefore').then((depositsBefore) => {
-                cy.request('/api/deposits').its('body.Deposits').should('deep.equal', depositsBefore);
+                cy.request('/api/deposits?fyid=0').its('body.Deposits').should('deep.equal', depositsBefore);
             });
             cy.adminRequestLogin();
             cy.visit('/dashboard');
