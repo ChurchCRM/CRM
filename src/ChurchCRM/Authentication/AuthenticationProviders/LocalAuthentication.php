@@ -108,6 +108,11 @@ class LocalAuthentication implements IAuthenticationProvider
         $this->passwordStamp = hash('sha256', $user->getPassword());
     }
 
+    public function isSignInComplete(): bool
+    {
+        return $this->authenticated && $this->currentUserId !== null && !$this->bPendingTwoFactorAuth;
+    }
+
     private function setCurrentUser(?User $user): void
     {
         $this->currentUser = $user;

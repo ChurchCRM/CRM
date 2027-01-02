@@ -119,9 +119,15 @@ class AuthenticationManager
 
     public static function isUserAuthenticated(): bool
     {
+        // A session still pending its 2FA code holds the user but has not signed in:
+        // it is not authenticated for any caller (kiosk note attribution, finance, custom fields).
         try {
-            $user = self::getCurrentUser();
-            return $user !== null;
+            $provider = self::getAuthenticationProvider();
+            if ($provider instanceof LocalAuthentication && !$provider->isSignInComplete()) {
+                return false;
+            }
+
+            return self::getCurrentUser() !== null;
         } catch (\Exception) {
             return false;
         }

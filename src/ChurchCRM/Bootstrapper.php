@@ -887,6 +887,11 @@ class Bootstrapper
         $configuredLifetime = ini_parse_quantity((string) ini_get('session.gc_maxlifetime'));
         ini_set('session.gc_maxlifetime', (string) max(604800, $configuredLifetime));
 
+        // API-key and bot traffic is stateless: it never starts a session file.
+        if (!empty($_SERVER['HTTP_X_API_KEY'])) {
+            return;
+        }
+
         // Initialize the session
         $sessionName = self::SESSION_PREFIX . hash("md5", SystemURLs::getDocumentRoot());
         session_cache_limiter('private_no_expire:');
