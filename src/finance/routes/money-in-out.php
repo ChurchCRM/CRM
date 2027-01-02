@@ -54,7 +54,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
      */
     $group->get('/money-in-out/export', function (Request $request, Response $response): Response {
         $period = ExpenseReportService::period($request->getQueryParams());
-$report = (new ExpenseReportService())->moneyInOut($period['from'], $period['to'], $period['fyid']);
+        $report = (new ExpenseReportService())->moneyInOut($period['from'], $period['to'], $period['fyid']);
         $content = Bootstrapper::inChurchLocale(static function () use ($report): string {
             $export = new CsvExporter();
             $export->insertHeaders([gettext('Fund'), gettext('Gifts Received'), gettext('Spent'), gettext('Difference')]);

@@ -25,8 +25,8 @@ $documentLabels = Bootstrapper::inChurchLocale(static fn (): array => [
     'category' => gettext('Category'),
     'budget' => gettext('Budget'),
     'left' => gettext('Left'),
-    'noBudget' => $documentLabels['noBudget'],
-    'overBudget' => $documentLabels['overBudget'],
+    'noBudget' => gettext('No budget'),
+    'overBudget' => gettext('Over budget'),
     'budgetNote' => gettext('Budget, spent and left are per category for this fiscal year. Left totals count only categories that have a budget.'),
 ]);
 $money = static fn (string $amount): string => CurrencyFormatter::formatHtml((float) $amount);
