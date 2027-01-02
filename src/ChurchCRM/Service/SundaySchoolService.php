@@ -7,10 +7,114 @@ use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\UserQuery;
 use Propel\Runtime\ActiveQuery\Criteria;
 
 class SundaySchoolService
 {
+    public const string TEACHER_NOT_USER = 'not-user';
+    public const string TEACHER_NO_EMAIL = 'no-email';
+    public const string TEACHER_INVITED = 'invited';
+
+    /**
+     * Sign-in gap of each person, keyed by person id. A person who has a working
+     * account is left out.
+     *
+     * @param list<int> $personIds
+     * @return array<int, array{status: string, name: string, email: string}>
+     */
+    public function getSignInGaps(array $personIds): array
+    {
+        if ($personIds === []) {
+            return [];
+        }
+
+        $accounts = [];
+        foreach (UserQuery::create()->filterByPersonId($personIds, Criteria::IN)->find() as $user) {
+            $accounts[(int) $user->getPersonId()] = (bool) $user->getNeedPasswordChange();
+        }
+
+        $gaps = [];
+        foreach (PersonQuery::create()->filterById($personIds, Criteria::IN)->find() as $person) {
+            if ($person->isDeceased()) {
+                continue;
+            }
+            $id = (int) $person->getId();
+            $email = trim((string) $person->getEmail());
+            if (isset($accounts[$id])) {
+                if (!$accounts[$id]) {
+                    continue;
+                }
+                $status = self::TEACHER_INVITED;
+            } else {
+                $status = $email === '' ? self::TEACHER_NO_EMAIL : self::TEACHER_NOT_USER;
+            }
+            $gaps[$id] = ['status' => $status, 'name' => $person->getFullName(), 'email' => $email];
+        }
+
+        return $gaps;
+    }
+
+    /**
+     * Sign-in gap of a person who holds the Teacher role in the given Sunday School class,
+     * or null when they are not such a teacher or have a working account.
+     *
+     * @return array{status: string, name: string, email: string}|null
+     */
+    public function getTeacherSignInGap(int $groupId, int $personId): ?array
+    {
+        foreach ($this->getClassByRole((string) $groupId, 'Teacher') as $teacher) {
+            if ((int) $teacher->getId() === $personId) {
+                return $this->getSignInGaps([$personId])[$personId] ?? null;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * Every teacher of every Sunday School class who cannot sign in yet, one row per person.
+     *
+     * @return list<array{personId: int, name: string, email: string, status: string, classes: list<array{id: int, name: string}>}>
+     */
+    public function getTeachersToInvite(): array
+    {
+        $groups = GroupQuery::create()->filterByType(4)->orderByName(Criteria::ASC)->find();
+        $listIds = [];
+        foreach ($groups as $group) {
+            if ($group->getRoleListId() !== null) {
+                $listIds[] = $group->getRoleListId();
+            }
+        }
+        if ($listIds === []) {
+            return [];
+        }
+
+        $teacherOption = [];
+        foreach (ListOptionQuery::create()->filterById(array_unique($listIds), Criteria::IN)->filterByOptionName('Teacher')->find() as $option) {
+            $teacherOption[$option->getId()] = $option->getOptionId();
+        }
+
+        $classesByPerson = [];
+        foreach ($groups as $group) {
+            $roleId = $teacherOption[$group->getRoleListId()] ?? null;
+            if ($roleId === null) {
+                continue;
+            }
+            foreach (Person2group2roleP2g2rQuery::create()->filterByGroupId($group->getId())->filterByRoleId($roleId)->find() as $membership) {
+                $classesByPerson[(int) $membership->getPersonId()][] = ['id' => (int) $group->getId(), 'name' => (string) $group->getName()];
+            }
+        }
+
+        $rows = [];
+        foreach ($this->getSignInGaps(array_keys($classesByPerson)) as $personId => $gap) {
+            $rows[] = ['personId' => $personId, ...$gap, 'classes' => $classesByPerson[$personId]];
+        }
+        usort($rows, static fn (array $a, array $b): int => strcasecmp($a['name'], $b['name']));
+
+        return $rows;
+    }
+
     /**
      * Get statistics for all Sunday School classes (type 4), including classes
      * with zero members.

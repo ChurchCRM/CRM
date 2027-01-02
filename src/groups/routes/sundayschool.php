@@ -115,10 +115,12 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
         try {
             $kidsWithoutClasses = $sundaySchoolService->getKidsWithoutClasses();
             $classStats         = $sundaySchoolService->getClassStats();
+            $teachersToInvite   = $sundaySchoolService->getTeachersToInvite();
         } catch (\Throwable $e) {
             LoggerUtils::getAppLogger()->error('SundaySchool Dashboard: Error loading data', ['exception' => $e->getMessage()]);
             $kidsWithoutClasses = [];
             $classStats         = [];
+            $teachersToInvite   = [];
         }
 
         $classes  = count($classStats);
@@ -153,6 +155,8 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
             ]),
             'classStats'         => $classStats,
             'kidsWithoutClasses' => $kidsWithoutClasses,
+            'teachersToInvite'   => $teachersToInvite,
+            'canInviteUsers'     => AuthenticationManager::getCurrentUser()->isAdmin(),
             'classes'            => $classes,
             'teachers'           => $teachers,
             'kids'               => $kids,
@@ -265,10 +269,12 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
         }
 
         $rsTeachers        = [];
+        $teacherSignInGaps = [];
         $thisClassChildren = [];
 
         try {
             $rsTeachers = $sundaySchoolService->getClassByRole($iGroupId, 'Teacher');
+            $teacherSignInGaps = $sundaySchoolService->getSignInGaps(array_map(static fn ($teacher): int => (int) $teacher->getId(), $rsTeachers));
         } catch (Throwable $e) {
             LoggerUtils::getAppLogger()->error('SundaySchool ClassView: Error getting teachers', ['exception' => $e->getMessage()]);
         }
@@ -314,6 +320,8 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
             'todayEventAttendance'   => $todayEventAttendance,
             'kioskEventSet'          => $kioskEventSet,
             'rsTeachers'             => $rsTeachers,
+            'teacherSignInGaps'      => $teacherSignInGaps,
+            'canInviteUsers'         => $currentUser->isAdmin(),
             'thisClassChildren'      => $thisClassChildren,
             'aHiddenColumns'         => $aHiddenColumns,
             'canEmail'               => $currentUser->isEmailEnabled(),

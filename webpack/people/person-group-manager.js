@@ -10,7 +10,14 @@
  */
 
 import { confirmAction } from "../common/confirm-action";
-import { addPersonToGroup, getGroupRoles, getGroups, removePersonFromGroup, setMemberRole } from "../groups/group-api";
+import {
+  addPersonToGroup,
+  announceTeacherSignInGap,
+  getGroupRoles,
+  getGroups,
+  removePersonFromGroup,
+  setMemberRole,
+} from "../groups/group-api";
 
 const MODAL_ID = "personGroupModal";
 
@@ -185,7 +192,7 @@ function handleAddToGroup(personId) {
       confirm.disabled = true;
       addPersonToGroup(selectedGroupId, personId, selectedRoleId).done(() => {
         modal.hide();
-        location.reload();
+        announceTeacherSignInGap(selectedGroupId, personId, () => location.reload());
       });
     });
   });

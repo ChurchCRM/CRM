@@ -13,6 +13,7 @@ import { initPersonSelect } from "../common/person-select";
 import { escapeHtml } from "../utils/escape-html";
 import {
   addPersonToGroup,
+  announceTeacherSignInGap,
   getGroupRoles,
   getGroups,
   removePersonFromGroup,
@@ -833,6 +834,7 @@ function initializeGroupView() {
         const selectedData = this.options[value];
         showRoleModal(i18next.t("Select Role"), (roleId) => {
           addPersonToGroup(window.CRM.currentGroup, selectedData.objid, roleId).then(() => {
+            announceTeacherSignInGap(window.CRM.currentGroup, selectedData.objid);
             this.clear(true);
             this.clearOptions();
             window.CRM.DataTableAPI.ajax.reload();
