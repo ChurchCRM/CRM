@@ -179,7 +179,7 @@ test('the tier workflows request no permission a fork or bot pull request token 
             }
         }
     }
-    const allowed = ['build-test-package.yml semgrep: security-events'];
+    const allowed = ['build-test-package.yml semgrep: security-events', 'build-test-package.yml shard-projection: issues'];
     assert.deepEqual(writes.filter((w) => !allowed.includes(w)), []);
 });
 

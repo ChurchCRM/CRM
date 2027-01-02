@@ -317,7 +317,7 @@ class FinancialService
         if (empty($payment->type) || $payment->type !== 'Payment') {
             return;
         }
-        $method = $payment->iMethod ?? '';
+        $method = strtoupper((string) ($payment->iMethod ?? ''));
         if (in_array($method, ['TRANSFER', Pledge::METHOD_GIFT_IN_KIND], true)) {
             return;
         }

@@ -927,6 +927,15 @@
         <column name="created_at" phpName="CreatedAt" type="TIMESTAMP" required="true"/>
     </table>
 
+    <table name="import_batch_restore" idMethod="none" phpName="ImportBatchRestore">
+        <column name="ibr_batch_id" phpName="BatchId" type="INTEGER" sqlType="int(10) unsigned" primaryKey="true" required="true"/>
+        <column name="ibr_person_id" phpName="PersonId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true" required="true"/>
+        <column name="ibr_snapshot" phpName="Snapshot" type="LONGVARCHAR" sqlType="longtext" required="true"/>
+        <foreign-key foreignTable="import_batch" onDelete="CASCADE">
+            <reference local="ibr_batch_id" foreign="id"/>
+        </foreign-key>
+    </table>
+
     <table name="finance_import_receipt_fir" idMethod="none" phpName="FinanceImportReceipt">
         <column name="fir_id" phpName="Id" type="VARCHAR" size="32" primaryKey="true" required="true"/>
         <column name="fir_user_id" phpName="UserId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
