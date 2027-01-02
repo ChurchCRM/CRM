@@ -77,7 +77,7 @@ $app->group('/api/demo', function (RouteCollectorProxy $group): void {
                 'imported' => $result['imported'],
                 'warnings' => $result['warnings'],
                 'errors' => $result['errors'],
-                'elapsedSeconds' => isset($duration) ? round($duration, 2) : null
+                'elapsedSeconds' => round($duration, 2)
             ];
 
             // Log final counts for visibility (groups + sunday_schools plus other counters)

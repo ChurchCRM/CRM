@@ -45,6 +45,13 @@ class ConfigItem
         $this->value = $dbConfigItem->getValue();
     }
 
+    /** Aligns the request-local value with the stored row after a rolled-back save; null means no row. */
+    public function restoreCommitted(?Config $row): void
+    {
+        $this->dbConfigItem = $row;
+        $this->value = $row?->getValue();
+    }
+
     public function getDBConfigObject()
     {
         return $this->dbConfigItem;
