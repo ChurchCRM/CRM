@@ -149,6 +149,10 @@ describe("Issue #7864 - Advanced Deposit Report Summary Data Fund Totals", () =>
                     cy.wait("@reportGeneration").then((interception) => {
                         expect(interception.response.statusCode).to.equal(302);
                         expect(interception.response.headers.location).to.include("/account/exports");
+                        cy.fileFromIntercept(interception).then((file) => {
+                            expect(file.status).to.equal(200);
+                            expect(file.headers["content-type"]).to.include("text/csv");
+                        });
                         cy.log("✅ Summary Data report with deposit sort completed successfully");
                     });
                 }
@@ -177,6 +181,10 @@ describe("Issue #7864 - Advanced Deposit Report Summary Data Fund Totals", () =>
                     cy.wait("@reportGeneration").then((interception) => {
                         expect(interception.response.statusCode).to.equal(302);
                         expect(interception.response.headers.location).to.include("/account/exports");
+                        cy.fileFromIntercept(interception).then((file) => {
+                            expect(file.status).to.equal(200);
+                            expect(file.headers["content-type"]).to.include("text/csv");
+                        });
                         cy.log("✅ Summary Data report with fund sort completed successfully");
                     });
                 }
@@ -205,6 +213,10 @@ describe("Issue #7864 - Advanced Deposit Report Summary Data Fund Totals", () =>
                     cy.wait("@reportGeneration").then((interception) => {
                         expect(interception.response.statusCode).to.equal(302);
                         expect(interception.response.headers.location).to.include("/account/exports");
+                        cy.fileFromIntercept(interception).then((file) => {
+                            expect(file.status).to.equal(200);
+                            expect(file.headers["content-type"]).to.include("text/csv");
+                        });
                         cy.log("✅ Summary Data report with family sort completed successfully");
                     });
                 }
@@ -231,6 +243,10 @@ describe("Issue #7864 - Advanced Deposit Report Summary Data Fund Totals", () =>
                     cy.wait("@summaryReport").then((interception) => {
                         expect(interception.response.statusCode).to.equal(302);
                         expect(interception.response.headers.location).to.include("/account/exports");
+                        cy.fileFromIntercept(interception).then((file) => {
+                            expect(file.status).to.equal(200);
+                            expect(file.headers["content-type"]).to.include("text/csv");
+                        });
                     });
                 }
 
@@ -250,7 +266,11 @@ describe("Issue #7864 - Advanced Deposit Report Summary Data Fund Totals", () =>
                     if (!detailUrl.includes('ReturnMessage=NoRows')) {
                         cy.wait("@detailReport").then((interception) => {
                             expect(interception.response.statusCode).to.equal(302);
-                        expect(interception.response.headers.location).to.include("/account/exports");
+                            expect(interception.response.headers.location).to.include("/account/exports");
+                            cy.fileFromIntercept(interception).then((file) => {
+                                expect(file.status).to.equal(200);
+                                expect(file.headers["content-type"]).to.include("text/csv");
+                            });
                             cy.log("✅ Both summary and detail reports generated successfully");
                         });
                     }
