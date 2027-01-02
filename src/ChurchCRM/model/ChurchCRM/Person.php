@@ -1152,7 +1152,13 @@ class Person extends BasePerson implements PhotoInterface
 
     public function getNumericCellPhone(): string
     {
-        return preg_replace('/\D/', '', $this->getCellPhone());
+        $cellPhone = trim((string) $this->getCellPhone());
+        $numeric = preg_replace('/\D/', '', $cellPhone);
+        if ($numeric === '') {
+            return '';
+        }
+
+        return str_starts_with($cellPhone, '+') ? '+' . $numeric : $numeric;
     }
 
     /**
