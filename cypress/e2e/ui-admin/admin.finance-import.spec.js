@@ -774,6 +774,33 @@ describe("Admin finance CSV import", () => {
         readRecords(2, "Changed second").should("have.length", 1);
     });
 
+    it("keeps a row selectable when the gift it matched is deleted between preview and commit", () => {
+        postGift("Payment", "2022-12-15", 57, "Vanish first").then((groupKey) => {
+            reviewOneRow("Vanish repeat", "", "2022-12-15", 57);
+            submitPreviewOrCommit("preview", [2]).then(({ doc }) => {
+                expect(docCount(doc, "imported")).to.eq("1");
+                deleteGift(groupKey);
+            });
+        });
+        submitPreviewOrCommit("commit", [2]).then(({ doc, location }) => {
+            expect(location).to.not.include("/summary/");
+            expect(doc.querySelector('[role="alert"]')?.textContent).to.include("changed since you approved the preview");
+            expect(doc.querySelector("#finance-duplicates tbody tr")?.textContent)
+                .to.include("The record this row was reviewed against is no longer in ChurchCRM.");
+            expect(doc.querySelector('#finance-duplicates input[name="include[2]"]')?.hasAttribute("checked")).to.eq(false);
+            expect(docCount(doc, "imported")).to.eq("0");
+        });
+        readRecords(2, "Vanish repeat").should("be.empty");
+        submitPreviewOrCommit("preview", [2]).then(({ doc }) => {
+            expect(docCount(doc, "imported")).to.eq("1");
+        });
+        submitPreviewOrCommit("commit", [2]).then(({ doc, location }) => {
+            expect(location).to.include("/summary/");
+            expect(docCount(doc, "imported")).to.eq("1");
+        });
+        readRecords(2, "Vanish repeat").should("have.length", 1);
+    });
+
     it("links a refused commit back to Map funds when the selected fund was removed", () => {
         cy.request("POST", "/finance/api/funds", { name: `Repair Fund ${Date.now() % 100000}`, active: true }).then(({ body }) => {
             const fundId = body.fund.id;

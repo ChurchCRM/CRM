@@ -230,10 +230,14 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                                 unset($_SESSION['financeImportDraft'][$userId]);
                             } catch (FinanceImportPreviewChangedException $error) {
                                 // Nothing was saved: show the recomputed preview for a fresh confirmation.
-                                $draft['preview'] = $error->preview;
+                                // A row whose match disappeared stays listed for a new choice, as on a refresh.
+                                $gone = array_map(
+                                    static fn (array $match): array => ['reason' => $match['reason'] ?? 'duplicate', 'record' => 0, 'payments' => [], 'check' => null, 'gone' => true],
+                                    array_diff_key(financeImportPriorReview($draft), $error->preview['matches']),
+                                );
                                 $draft['overrides'] = array_filter($draft['overrides'] ?? [], static fn (array $match, int $number): bool => ($error->preview['matches'][$number] ?? null) === $match && in_array($number, $error->preview['included'], true), ARRAY_FILTER_USE_BOTH);
-                                $gone = array_filter($draft['reviewed'] ?? [], static fn (array $match): bool => ($match['gone'] ?? false) === true);
-                                $draft['reviewed'] = $gone + $error->preview['matches'] + ($draft['reviewed'] ?? []);
+                                $draft['preview'] = $service->preview($draft['records'], $draft['resolved'], $draft['funds'], $draft['overrides'], reviewed: $gone + ($draft['reviewed'] ?? []));
+                                $draft['reviewed'] = $gone + $draft['preview']['matches'] + ($draft['reviewed'] ?? []);
                                 throw new InvalidArgumentException($error->getMessage());
                             } catch (InvalidArgumentException $error) {
                                 $summaryId = $service->recordRefusal($draft['preview'], $error->getMessage(), $error instanceof FinanceImportRepairException ? $error->repairStep : null, $draft['id'] ?? null);
