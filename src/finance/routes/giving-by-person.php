@@ -1,8 +1,10 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\Export\ExportJobService;
+use ChurchCRM\Service\Export\ExportKind;
 use ChurchCRM\Service\GivingByPersonService;
-use ChurchCRM\Utils\CsvExporter;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -30,13 +32,10 @@ $app->group('/reports/giving-by-person', function (RouteCollectorProxy $group): 
 
     $group->get('/download', function (Request $request, Response $response): Response {
         $criteria = GivingByPersonService::criteriaFromQuery($request->getQueryParams());
-        [$headers, $rows] = GivingByPersonService::csv(GivingByPersonService::rows($criteria['fyId'], $criteria['fundId']));
-        $exporter = new CsvExporter('UTF-8');
-        $exporter->insertHeaders($headers)->insertRows($rows);
-        $response->getBody()->write($exporter->getContent());
 
-        return $response->withHeader('Content-Type', 'text/csv; charset=UTF-8')
-            ->withHeader('Content-Disposition', 'attachment; filename="' . GivingByPersonService::fileLabel($criteria['fyId'], $criteria['fundId']) . '.csv"')
-            ->withHeader('Cache-Control', 'private, no-store');
+        return (new ExportJobService())->accept($request, $response, AuthenticationManager::getCurrentUser(), ExportKind::FINANCE_GIVING_BY_PERSON, gettext('Giving by Person'), [
+            'fyId' => $criteria['fyId'],
+            'fundId' => $criteria['fundId'],
+        ]);
     });
 });

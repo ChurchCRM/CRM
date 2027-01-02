@@ -122,7 +122,7 @@ test('the workflow runs the tier plan as data: one Cypress matrix and one full-o
     assert.match(job(entry, 'smoke'), /php-version: '8\.4'\n\s+deployment: root/);
 
     const extras = read('test-full-only.yml');
-    for (const id of ['test-new-system', 'test-new-system-subdir', 'test-locale-root', 'test-locale-subdir', 'upgrade-mysql', 'upgrade-mariadb', 'tier-journey-mysql', 'tier-journey-mariadb']) {
+    for (const id of ['test-new-system', 'test-new-system-subdir', 'test-locale-root', 'test-locale-subdir', 'upgrade-mysql', 'upgrade-mariadb', 'tier-journey-mysql', 'tier-journey-mariadb', 'smoke-mariadb-12']) {
         assert.ok(extras.includes(`\n  ${id}:\n`), id);
     }
     assert.doesNotMatch(extras, /full-build-/);

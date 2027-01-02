@@ -88,7 +88,7 @@ describe("Directory report - remember options (#11465)", () => {
     });
 
     it("restores DirectoryReportService options after generate, not layout or title", () => {
-        cy.request(directoryPost()).then((response) => {
+        cy.downloadExport(directoryPost()).then((response) => {
             expect(response.status).to.eq(200);
             expect(response.headers["content-type"]).to.include("application/pdf");
         });
@@ -110,7 +110,7 @@ describe("Directory report - remember options (#11465)", () => {
     });
 
     it("Reset Options clears stored preferences back to form defaults", () => {
-        cy.request(directoryPost()).its("status").should("eq", 200);
+        cy.downloadExport(directoryPost()).its("status").should("eq", 200);
 
         cy.visit("/people/reports/directory");
         cy.get("#bExcludeInactive").should("not.be.checked");
@@ -139,7 +139,7 @@ describe("Directory report - remember options (#11465)", () => {
                 ];
 
                 return cy
-                    .request(directoryJsonPost(classificationIds))
+                    .downloadExport(directoryJsonPost(classificationIds))
                     .then((response) => {
                         expect(response.status).to.eq(200);
                         expect(response.headers["content-type"]).to.include(
@@ -180,7 +180,7 @@ describe("Directory report - remember options (#11465)", () => {
 
                 // Save valid preferences that must survive the oversized request.
                 return cy
-                    .request(
+                    .downloadExport(
                         directoryJsonPost(
                             [previousClassification],
                             [previousGroup],
@@ -200,7 +200,7 @@ describe("Directory report - remember options (#11465)", () => {
                         );
 
                         // Change classifications while submitting an oversized group list.
-                        return cy.request(
+                        return cy.downloadExport(
                             directoryJsonPost(
                                 [changedClassification],
                                 oversizedGroups,

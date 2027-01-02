@@ -1,4 +1,5 @@
 /// <reference types="cypress" />
+import { ALL_EVENTS } from "../../../support/event-list";
 
 /**
  * Open the new-event creation modal via the stable global function.
@@ -169,7 +170,7 @@ describe("Standard Calendar — save (admin-session)", () => {
 
     after(() => {
         if (createdEventTitles.length > 0) {
-            cy.makePrivateAdminAPICall("GET", "/api/events", null, 200).then((resp) => {
+            cy.makePrivateAdminAPICall("GET", ALL_EVENTS, null, 200).then((resp) => {
                 const ids = (resp.body.Events || [])
                     .filter((e) => createdEventTitles.includes(e.Title))
                     .map((e) => e.Id);
@@ -483,7 +484,7 @@ describe("Standard Calendar — save (admin-session)", () => {
 
         // Look up the created event id, then pop the viewer via the same
         // global the FullCalendar event-click handler uses.
-        cy.request("/api/events").then((response) => {
+        cy.request(ALL_EVENTS).then((response) => {
             const events = response.body.Events || response.body;
             const arr = Array.isArray(events) ? events : Object.values(events);
             const match = arr.find((e) => e.Title === title);

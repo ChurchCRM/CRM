@@ -25,7 +25,7 @@ const directoryFields = [
 
 const printDirectory = (extra) =>
     cy
-        .request({
+        .downloadExport({
             method: "POST",
             url: "/people/reports/directory",
             form: true,

@@ -1,4 +1,5 @@
 /// <reference types="cypress" />
+import { ALL_EVENTS } from "../../../support/event-list";
 
 describe("Event offering amount (#261)", () => {
     const runId = Date.now();
@@ -51,7 +52,7 @@ describe("Event offering amount (#261)", () => {
 
         // Shared event list API must omit OfferingAmount
         cy.then(() => {
-            api("GET", "/api/events").then(({ body }) => {
+            api("GET", ALL_EVENTS).then(({ body }) => {
                 const list = body.Events || body;
                 const row = Array.isArray(list) ? list.find((e) => Number(e.Id) === eventId) : undefined;
                 expect(row, "created event is listed").to.exist;

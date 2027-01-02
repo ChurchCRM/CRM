@@ -1,4 +1,5 @@
 /// <reference types="cypress" />
+import { ALL_EVENTS } from "../../../../support/event-list";
 
 /**
  * Regression coverage for the calendar timezone bug tracked in issue #8712.
@@ -49,7 +50,7 @@ describe("API Calendar - Timezone Round-trip", () => {
      * same way the rest of the event specs do — by title, off the listing.
      */
     const trackEventByTitle = (title) =>
-        cy.makePrivateAdminAPICall("GET", "/api/events/", null, 200).then((resp) => {
+        cy.makePrivateAdminAPICall("GET", ALL_EVENTS, null, 200).then((resp) => {
             const match = resp.body.Events.find((e) => e.Title === title);
             if (match) {
                 createdEventIds.push(match.Id);

@@ -19,6 +19,8 @@ use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Propel;
 use ChurchCRM\Service\GroupService;
 use ChurchCRM\Service\CustomFieldService;
+use ChurchCRM\Service\Export\ExportJobService;
+use ChurchCRM\Service\Export\ExportKind;
 use ChurchCRM\Service\PersonService;
 use ChurchCRM\Service\SundaySchoolService;
 use ChurchCRM\Service\TimelineService;
@@ -698,76 +700,12 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
      *     summary="Export people emails with group memberships as CSV",
      *     tags={"Groups"},
      *     security={{"ApiKeyAuth":{}}},
-     *     @OA\Response(response=200, description="CSV file with people emails and group role memberships"),
+     *     @OA\Response(response=200, description="JSON: the export is preparing. Download it from My exports when it is ready."),
      *     @OA\Response(response=403, description="ManageGroups role required")
      * )
      */
     $group->get('/sundayschool/export/email', function (Request $request, Response $response): Response {
-        $personService = new PersonService();
-        $sundaySchoolService = new SundaySchoolService();
-
-        $groups = GroupQuery::create()
-            ->filterByActive(true)
-            ->filterByIncludeInEmailExport(true)
-            ->find();
-
-        // Build header columns
-        $headers = ['CRM ID', 'FirstName', 'LastName', 'Email'];
-        foreach ($groups as $g) {
-            $headers[] = $g->getName();
-        }
-
-        // Collect Sunday School parent IDs per group
-        $sundaySchoolsParents = [];
-        foreach ($groups as $g) {
-            if ($g->isSundaySchool()) {
-                $kids = $sundaySchoolService->getKidsFullDetails($g->getId());
-                $parentIds = [];
-                foreach ($kids as $kid) {
-                    if ($kid['dadId'] !== null) {
-                        $parentIds[] = (int) $kid['dadId'];
-                    }
-                    if ($kid['momId'] !== null) {
-                        $parentIds[] = (int) $kid['momId'];
-                    }
-                }
-                $sundaySchoolsParents[$g->getId()] = $parentIds;
-            }
-        }
-
-        $dateFormat = SystemConfig::getValue('sDateFilenameFormat');
-        $filename = 'EmailExport-' . date($dateFormat) . '.csv';
-
-        $exporter = new CsvExporter();
-        $exporter->insertHeaders($headers);
-
-        // Cache the result to avoid reloading if called multiple times
-        $allPeopleWithGroups = $personService->getPeopleEmailsAndGroups();
-        foreach ($allPeopleWithGroups as $person) {
-            $row = [
-                $person['id'],
-                $person['firstName'],
-                $person['lastName'],
-                $person['email'],
-            ];
-
-            foreach ($groups as $g) {
-                $groupRole = $person[$g->getName()] ?? '';
-                if ($groupRole === '' && $g->isSundaySchool()) {
-                    if (in_array((int) $person['id'], $sundaySchoolsParents[$g->getId()], true)) {
-                        $groupRole = 'Parent';
-                    }
-                }
-                $row[] = $groupRole;
-            }
-            $exporter->insertRow($row);
-        }
-
-        $response = $response->withHeader('Content-Type', 'text/csv; charset=UTF-8');
-        $response = $response->withHeader('Content-Disposition', 'attachment; filename="' . $filename . '"');
-        $response->getBody()->write($exporter->getContent());
-
-        return $response;
+        return (new ExportJobService())->accept($request, $response, AuthenticationManager::getCurrentUser(), ExportKind::GROUPS_SS_EMAIL, gettext('Email Export'), []);
     })->add(ManageGroupRoleAuthMiddleware::class);
 
     /**
@@ -776,114 +714,12 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
      *     summary="Export Sunday School class roster as CSV",
      *     tags={"Groups"},
      *     security={{"ApiKeyAuth":{}}},
-     *     @OA\Response(response=200, description="CSV file with class members, parents, and contact info"),
+     *     @OA\Response(response=200, description="JSON: the export is preparing. Download it from My exports when it is ready."),
      *     @OA\Response(response=403, description="ManageGroups role required or Sunday School disabled")
      * )
      */
     $group->get('/sundayschool/export/classlist', function (Request $request, Response $response): Response {
-        $headers = [
-            'Class', 'Role', 'First Name', 'Last Name', 'Birth Date',
-            'Mobile', 'Home Phone', 'Home Address',
-            'Dad Name', 'Dad Mobile', 'Dad Email',
-            'Mom Name', 'Mom Mobile', 'Mom Email',
-            'Properties',
-        ];
-
-        $rows = [];
-        $viewer = AuthenticationManager::getCurrentUser();
-        $groups = GroupQuery::create()
-            ->orderByName(Criteria::ASC)
-            ->filterByType(4)
-            ->find();
-
-        foreach ($groups as $g) {
-            $groupRoleMemberships = Person2group2roleP2g2rQuery::create()
-                ->joinWithPerson()
-                ->orderBy(PersonTableMap::COL_PER_LASTNAME)
-                ->_and()->orderBy(PersonTableMap::COL_PER_FIRSTNAME)
-                ->findByGroupId($g->getId());
-
-            foreach ($groupRoleMemberships as $membership) {
-                $groupRole = ListOptionQuery::create()
-                    ->filterById($g->getRoleListId())
-                    ->filterByOptionId($membership->getRoleId())
-                    ->findOne();
-
-                $roleName = $groupRole ? $groupRole->getOptionName() : '';
-                $member = $membership->getPerson();
-                $family = $member->getFamily();
-
-                $address = '';
-                $dadName = '';
-                $dadCell = '';
-                $dadEmail = '';
-                $momName = '';
-                $momCell = '';
-                $momEmail = '';
-
-                if ($family !== null) {
-                    $address = $family->getAddress();
-
-                    if ($roleName === 'Student') {
-                        foreach ($family->getAdults() as $adult) {
-                            if ($adult->getGender() === 1) {
-                                $dadName = $adult->getFirstName() . ' ' . $adult->getLastName();
-                                $dadCell = $adult->getCellPhone();
-                                $dadEmail = $adult->getEmail();
-                            } elseif ($adult->getGender() === 2) {
-                                $momName = $adult->getFirstName() . ' ' . $adult->getLastName();
-                                $momCell = $adult->getCellPhone();
-                                $momEmail = $adult->getEmail();
-                            }
-                        }
-                    }
-                }
-
-                $props = $roleName === 'Student' ? implode(', ', $member->getPropertiesString()) : '';
-
-                $birthDate = '';
-                $birthYear = $member->getVisibleBirthYear($viewer);
-                $birthMonth = $member->getBirthMonth();
-                $birthDay = $member->getBirthDay();
-                if (!empty($birthYear)) {
-                    $date = \DateTime::createFromFormat('Y-m-d', $birthYear . '-' . $birthMonth . '-' . $birthDay);
-                    if ($date !== false) {
-                        $birthDate = $date->format(SystemConfig::getValue('sDateFormatLong'));
-                    }
-                }
-
-                $rows[] = [
-                    $g->getName(),
-                    $roleName,
-                    $member->getFirstName(),
-                    $member->getLastName(),
-                    $birthDate,
-                    $member->getCellPhone(),
-                    $member->getHomePhone(),
-                    $address,
-                    $dadName,
-                    $dadCell,
-                    $dadEmail,
-                    $momName,
-                    $momCell,
-                    $momEmail,
-                    $props,
-                ];
-            }
-        }
-
-        $dateFormat = SystemConfig::getValue('sDateFilenameFormat');
-        $filename = 'SundaySchool-' . date($dateFormat) . '.csv';
-
-        $exporter = new CsvExporter();
-        $exporter->insertHeaders($headers);
-        $exporter->insertRows($rows);
-
-        $response = $response->withHeader('Content-Type', 'text/csv; charset=UTF-8');
-        $response = $response->withHeader('Content-Disposition', 'attachment; filename="' . $filename . '"');
-        $response->getBody()->write($exporter->getContent());
-
-        return $response;
+        return (new ExportJobService())->accept($request, $response, AuthenticationManager::getCurrentUser(), ExportKind::GROUPS_SS_CLASSLIST, gettext('Class List Export'), []);
     })->add(new SundaySchoolEnabledMiddleware())->add(ManageGroupOrSundaySchoolRoleAuthMiddleware::class);
 });
 

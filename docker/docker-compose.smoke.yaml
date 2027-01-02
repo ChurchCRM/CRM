@@ -1,0 +1,10 @@
+# Seeded database override for smoke jobs that use the ci-new-system stack.
+# Layer it after docker-compose.yaml, docker-compose.parallel.yaml, and the
+# engine image override. The base ci-new-system profile intentionally leaves
+# the database empty for the setup wizard; this mount is smoke-only.
+
+services:
+  database-new-system:
+    volumes:
+      - ../src/mysql/install/Install.sql:/docker-entrypoint-initdb.d/00-install.sql:ro
+      - ../cypress/data/seed.sql:/docker-entrypoint-initdb.d/10-seed.sql:ro

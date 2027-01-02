@@ -40,17 +40,14 @@ describe("Confirmation Reports - MVC Routes", () => {
                 win.location.href = `${win.CRM.root}/people/report/verify`;
             });
 
-            cy.wait("@confirmReportAll", { timeout: 15000 }).then((interception) => {
-                expect(interception.response.statusCode).to.equal(200);
-
-                const contentType = interception.response.headers["content-type"] || "";
-                expect(contentType).to.include("application/pdf");
-
-                const body = interception.response.body;
-                if (typeof body === "string") {
-                    expect(body).to.not.include("Fatal error");
-                    expect(body).to.not.include("TypeError");
-                }
+            cy.wait("@confirmReportAll", { timeout: 60000 }).then((interception) => {
+                expect(interception.response.statusCode).to.equal(302);
+                cy.fileFromIntercept(interception, "binary").then((response) => {
+                    expect(response.status).to.eq(200);
+                    expect(response.headers["content-type"]).to.include("application/pdf");
+                    expect(response.body).to.not.include("Fatal error");
+                    expect(response.body).to.not.include("TypeError");
+                });
             });
         });
 
@@ -115,7 +112,7 @@ describe("Confirmation Reports - MVC Routes", () => {
         });
 
         it("lists no family email, only the members' own emails", () => {
-            cy.request({ url: "/people/report/verify?familyId=1", encoding: "binary" })
+            cy.downloadExport({ url: "/people/report/verify?familyId=1", encoding: "binary" })
                 .then((response) => pdfText(response.body))
                 .then((lines) => {
                     const text = lines.join(" ");
@@ -422,7 +419,7 @@ describe("People Verify for an Edit Records-only user", () => {
     });
 
     it("downloads the verify report", () => {
-        cy.request({ url: "people/report/verify?familyId=1", encoding: "binary" }).then((resp) => {
+        cy.downloadExport({ url: "people/report/verify?familyId=1", encoding: "binary" }).then((resp) => {
             expect(resp.status).to.eq(200);
             expect(resp.headers["content-type"]).to.include("application/pdf");
         });

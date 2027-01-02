@@ -4,7 +4,7 @@ import { pdfText } from "../../../support/pdf-text";
 
 // Seed: family 9 has two unpaid pledges in fiscal year 23.
 const reminderRequest = () =>
-    cy.request({
+    cy.downloadExport({
         method: "POST",
         url: "finance/reports/pledge-reminders/download",
         form: true,
@@ -38,7 +38,7 @@ describe("Pledge Reminder report - Finance access", () => {
     it("every family's letter carries the church letterhead", () => {
         cy.setupAdminSession();
         cy.request("/admin/api/system/config/sChurchName").its("body.value").then((churchName) => {
-            cy.request({
+            cy.downloadExport({
                 method: "POST",
                 url: "finance/reports/pledge-reminders/download",
                 form: true,

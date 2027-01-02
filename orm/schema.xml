@@ -927,6 +927,15 @@
         <column name="created_at" phpName="CreatedAt" type="TIMESTAMP" required="true"/>
     </table>
 
+    <table name="import_batch_restore" idMethod="none" phpName="ImportBatchRestore">
+        <column name="ibr_batch_id" phpName="BatchId" type="INTEGER" sqlType="int(10) unsigned" primaryKey="true" required="true"/>
+        <column name="ibr_person_id" phpName="PersonId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true" required="true"/>
+        <column name="ibr_snapshot" phpName="Snapshot" type="LONGVARCHAR" sqlType="longtext" required="true"/>
+        <foreign-key foreignTable="import_batch" onDelete="CASCADE">
+            <reference local="ibr_batch_id" foreign="id"/>
+        </foreign-key>
+    </table>
+
     <table name="finance_import_receipt_fir" idMethod="none" phpName="FinanceImportReceipt">
         <column name="fir_id" phpName="Id" type="VARCHAR" size="32" primaryKey="true" required="true"/>
         <column name="fir_user_id" phpName="UserId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
@@ -2759,6 +2768,39 @@
         </foreign-key>
         <vendor type="mysql">
             <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
+
+    <table name="export_job_exj" idMethod="native" phpName="ExportJob" description="A church-sized export running after the web request. The file is stored outside the web root under an unguessable name. Only the user who started the job may list, download, or delete it.">
+        <column name="exj_ID" phpName="Id" type="INTEGER" sqlType="int unsigned" primaryKey="true" autoIncrement="true" required="true"/>
+        <column name="exj_usr_ID" phpName="UserId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" required="true"/>
+        <column name="exj_Kind" phpName="Kind" type="VARCHAR" size="64" required="true"/>
+        <column name="exj_Title" phpName="Title" type="VARCHAR" size="255" required="true"/>
+        <column name="exj_Status" phpName="Status" type="VARCHAR" size="20" required="true"/>
+        <column name="exj_Payload" phpName="Payload" type="LONGVARCHAR" description="JSON inputs captured at start. Never log this column."/>
+        <column name="exj_Filename" phpName="Filename" type="VARCHAR" size="255" required="true" defaultValue=""/>
+        <column name="exj_ContentType" phpName="ContentType" type="VARCHAR" size="127" required="true" defaultValue=""/>
+        <column name="exj_StorageName" phpName="StorageName" type="CHAR" size="32" description="Unguessable file name. The directory is derived, not stored."/>
+        <column name="exj_Error" phpName="Error" type="VARCHAR" size="500"/>
+        <column name="exj_Attempts" phpName="Attempts" type="TINYINT" sqlType="tinyint unsigned" required="true" defaultValue="0"/>
+        <column name="exj_Notified" phpName="Notified" type="TINYINT" sqlType="tinyint unsigned" required="true" defaultValue="0"/>
+        <column name="exj_Created" phpName="Created" type="TIMESTAMP" required="true"/>
+        <column name="exj_Started" phpName="Started" type="TIMESTAMP"/>
+        <column name="exj_Finished" phpName="Finished" type="TIMESTAMP"/>
+        <index name="export_job_user_created_idx">
+            <index-column name="exj_usr_ID"/>
+            <index-column name="exj_Created"/>
+        </index>
+        <index name="export_job_status_idx">
+            <index-column name="exj_Status"/>
+        </index>
+        <foreign-key foreignTable="user_usr" name="fk_export_job_user" onDelete="cascade">
+            <reference local="exj_usr_ID" foreign="usr_per_ID"/>
+        </foreign-key>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+            <parameter name="Charset" value="utf8mb4"/>
+            <parameter name="Collate" value="utf8mb4_unicode_ci"/>
         </vendor>
     </table>
 </database>

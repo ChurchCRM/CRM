@@ -307,7 +307,7 @@ $app->group('/families', function (RouteCollectorProxy $group): void {
         $groupIds = array_values(array_unique($parsedGroupIds));
     }
     $cartIds = !empty($queryParams['cart'])
-        ? array_values(array_map('intval', array_filter(explode(',', Cart::getCartIdString()))))
+        ? array_values(array_map(intval(...), array_filter(explode(',', Cart::getCartIdString()))))
         : null;
 
 

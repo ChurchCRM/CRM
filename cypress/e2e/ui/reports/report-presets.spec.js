@@ -42,9 +42,12 @@ describe("Saved report presets", () => {
             expect(query.get("DateStart")).to.eq("1990-01-01");
             expect(query.get("DateEnd")).to.eq("1990-02-28");
             expect(query.get("letterhead")).to.eq("none");
-            expect(response.statusCode).to.eq(200);
+            expect(response.statusCode).to.eq(302);
+            expect(response.headers.location).to.include("/account/exports");
         });
 
+        cy.location("pathname").should("match", /\/account\/exports$/);
+        cy.visit("/finance/reports/zero-givers");
         cy.get("#reportPresetSelect").select(name);
         cy.get("#reportPresetDelete").click();
         cy.get(".bootbox .btn-danger").click();

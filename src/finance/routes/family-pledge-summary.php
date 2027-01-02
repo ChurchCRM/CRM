@@ -1,15 +1,14 @@
 <?php
 
-use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\Export\ExportJobService;
+use ChurchCRM\Service\Export\ExportKind;
 use ChurchCRM\Service\FamilyPledgeReportService;
 use ChurchCRM\Service\FinanceReportOptions;
 use ChurchCRM\Service\FinanceSessionService;
 use ChurchCRM\Service\FinancialService;
-use ChurchCRM\Service\MpdfRenderer;
-use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\FiscalYearUtils;
-use ChurchCRM\Utils\PdfResponse;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -55,13 +54,11 @@ $app->group('/reports/family-pledge-summary', function (RouteCollectorProxy $gro
             ));
         }
 
-        $fy = FiscalYearUtils::getFiscalYearDatesById($fiscalYearId);
-        $pdf = (new MpdfRenderer())->renderToString('family-pledge-summary', fn (): array => $report + [
-            'fiscal_year' => FiscalYearUtils::formatFiscalYearLabel($fiscalYearId),
-            'date_range' => DateTimeUtils::formatDate($fy['startDate']) . ' – ' . DateTimeUtils::formatDate($fy['endDate']),
+        return (new ExportJobService())->accept($request, $response, AuthenticationManager::getCurrentUser(), ExportKind::FINANCE_FAMILY_PLEDGE_SUMMARY, gettext('Family Pledge Summary'), [
+            'fiscalYearId' => $fiscalYearId,
+            'classificationIds' => $criteria['classificationIds'],
+            'familyIds' => $criteria['familyIds'],
+            'fundIds' => $criteria['fundIds'],
         ]);
-
-        $fileLabel = 'FamilyPledgeSummary-' . date(SystemConfig::getValue('sDateFilenameFormat'));
-        return PdfResponse::create($response, $pdf, $fileLabel);
     });
 });

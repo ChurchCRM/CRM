@@ -15,6 +15,7 @@ const { spawnSync } = require('child_process');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
+const { request, requestRoot } = require('./production-compose-http');
 
 const servesApp = process.argv.includes('--serves-app');
 const [image, port = '18080'] = process.argv.slice(2).filter((argument) => !argument.startsWith('--'));
@@ -63,20 +64,6 @@ function compose(...args) {
     return result.stdout.trim();
 }
 
-// A replaced container drops pooled keep-alive sockets and needs a moment on the published port.
-async function request(url) {
-    for (let attempt = 1; ; attempt++) {
-        try {
-            return await fetch(url, { redirect: 'manual' });
-        } catch (error) {
-            if (attempt === 10) {
-                throw error;
-            }
-            await new Promise((resolve) => setTimeout(resolve, 1000));
-        }
-    }
-}
-
 // Load a copy beside an empty LoadConfigs.php so the app's validation runs without the bootstrap.
 const checkConfig = `
 require "/var/www/html/vendor/autoload.php";
@@ -95,7 +82,7 @@ async function assertSetupClosed(label) {
     }
     console.log(`${label}: Include/Config.php is valid and opens the database`);
     for (const page of ['setup/', '']) {
-        const response = await request(base + page);
+        const response = servesApp && page === '' ? await requestRoot(base, label) : await request(base + page);
         const location = response.headers.get('location') || '';
         if (location.includes('/setup') || (page === 'setup/' && response.status === 200)) {
             throw new Error(`${label}: GET /${page} answered ${response.status} ${location}; the setup wizard is open`);

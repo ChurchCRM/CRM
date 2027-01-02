@@ -37,7 +37,8 @@ final readonly class VolunteerEmailContext
         private ?string $locationName = null,
         private ?int $occurrenceId = null,
         private ?int $teamId = null,
-        private bool $portalLinks = false
+        private bool $portalLinks = false,
+        private bool $allDay = false
     ) {
     }
 
@@ -56,7 +57,8 @@ final readonly class VolunteerEmailContext
             $this->locationName,
             $this->occurrenceId,
             $this->teamId,
-            true
+            true,
+            $this->allDay
         );
     }
 
@@ -88,7 +90,7 @@ final readonly class VolunteerEmailContext
     /** The occurrence's start in church wall-clock, or '' when it has none. */
     public function getWhen(): string
     {
-        return $this->start === null ? '' : DateTimeUtils::formatDate($this->start, $this->start->format('H:i:s') !== '00:00:00');
+        return $this->start === null ? '' : DateTimeUtils::formatDate($this->start, !$this->allDay);
     }
 
     /** Has the occurrence already finished? Used by the drain, not by the templates. */

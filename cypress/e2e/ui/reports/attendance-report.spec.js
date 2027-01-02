@@ -149,7 +149,7 @@ describe("church leader reviews attendance over a date range (#8650)", () => {
             const shown = [...$rows].map((tr) => cells(Cypress.$(tr)));
             cy.get("#downloadCsv")
                 .invoke("prop", "href")
-                .then((href) => cy.request(href))
+                .then((href) => cy.downloadExport(href))
                 .then(({ headers, body }) => {
                     expect(headers["content-type"]).to.include("text/csv");
                     const lines = body
@@ -199,7 +199,7 @@ describe("church leader reviews attendance over a date range (#8650)", () => {
         cy.get('#labelsForm input[name="belowOnly"]').should("have.value", "1");
         cy.get("#downloadCsv")
             .invoke("prop", "href")
-            .then((href) => cy.request(href))
+            .then((href) => cy.downloadExport(href))
             .then(({ body }) => {
                 expect(body.trim().split(/\r?\n/)).to.have.length(3);
             });
@@ -236,7 +236,7 @@ describe("church leader reviews attendance over a date range (#8650)", () => {
         belowThreshold().should("deep.equal", [HALF, ONCE, NEVER]);
         cy.get("#downloadCsv")
             .invoke("prop", "href")
-            .then((href) => cy.request(href))
+            .then((href) => cy.downloadExport(href))
             .its("body")
             .should("include", "66%")
             .and("not.include", "67%");

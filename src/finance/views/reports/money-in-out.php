@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Bootstrapper;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\ExpenseStatus;
@@ -9,6 +10,20 @@ use ChurchCRM\Utils\InputUtils;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
+$documentLabels = Bootstrapper::inChurchLocale(static fn (): array => [
+    'title' => gettext('Money In and Out'),
+    'balanceNote' => gettext('This is not a bank balance.'),
+    'countingNote' => gettext('Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date.'),
+    'empty' => gettext('No gifts or paid expenses in these dates.'),
+    'byFund' => gettext('By Fund'),
+    'fund' => gettext('Fund'),
+    'received' => gettext('Gifts Received'),
+    'spent' => gettext('Spent'),
+    'difference' => gettext('Difference'),
+    'total' => gettext('Total'),
+    'byCategory' => gettext('Spent by Category'),
+    'category' => gettext('Category'),
+]);
 $money = static fn (string $amount): string => CurrencyFormatter::formatHtml((float) $amount);
 // An amount spent opens the expense list filtered to the rows it adds up.
 $spentLink = static function (string $amount, array $filter = []) use ($money, $period, $sRootPath): string {
@@ -17,7 +32,7 @@ $spentLink = static function (string $amount, array $filter = []) use ($money, $
     return '<a href="' . $sRootPath . '/finance/expenses?' . InputUtils::escapeAttribute(http_build_query($query)) . '">' . $money($amount) . '</a>';
 };
 $exportQuery = http_build_query($period['fyid'] > 0 ? ['fyid' => $period['fyid']] : ['from' => $period['from'], 'to' => $period['to']]);
-$range = sprintf(gettext('%1$s to %2$s'), DateTimeUtils::formatDate($period['from']), DateTimeUtils::formatDate($period['to']));
+$range = Bootstrapper::inChurchLocale(static fn (): string => sprintf(gettext('%1$s to %2$s'), DateTimeUtils::formatDate($period['from']), DateTimeUtils::formatDate($period['to'])));
 ?>
 
 <div class="card mb-3 d-print-none">
@@ -58,7 +73,7 @@ $range = sprintf(gettext('%1$s to %2$s'), DateTimeUtils::formatDate($period['fro
 
 <div class="d-none d-print-block">
     <h2><?= InputUtils::escapeHTML(SystemConfig::getValue('sChurchName')) ?></h2>
-    <h3><?= gettext('Money In and Out') ?></h3>
+    <h3><?= $documentLabels['title'] ?></h3>
 </div>
 
 <div class="d-flex flex-wrap gap-2 align-items-center mb-3">
@@ -74,23 +89,23 @@ $range = sprintf(gettext('%1$s to %2$s'), DateTimeUtils::formatDate($period['fro
 </div>
 
 <div class="alert alert-info" role="note">
-    <strong><?= gettext('This is not a bank balance.') ?></strong>
-    <?= gettext('Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date.') ?>
+    <strong><?= $documentLabels['balanceNote'] ?></strong>
+    <?= $documentLabels['countingNote'] ?>
 </div>
 
 <?php if ($report['funds'] === []) : ?>
-    <div class="card"><div class="card-body text-secondary" id="money-empty"><?= gettext('No gifts or paid expenses in these dates.') ?></div></div>
+    <div class="card"><div class="card-body text-secondary" id="money-empty"><?= $documentLabels['empty'] ?></div></div>
 <?php else : ?>
     <div class="card mb-3">
-        <div class="card-header"><h3 class="card-title"><?= gettext('By Fund') ?></h3></div>
+        <div class="card-header"><h3 class="card-title"><?= $documentLabels['byFund'] ?></h3></div>
         <div class="table-responsive">
             <table class="table table-vcenter card-table" id="money-funds">
                 <thead>
                     <tr>
-                        <th><?= gettext('Fund') ?></th>
-                        <th class="text-end"><?= gettext('Gifts Received') ?></th>
-                        <th class="text-end"><?= gettext('Spent') ?></th>
-                        <th class="text-end"><?= gettext('Difference') ?></th>
+                        <th><?= $documentLabels['fund'] ?></th>
+                        <th class="text-end"><?= $documentLabels['received'] ?></th>
+                        <th class="text-end"><?= $documentLabels['spent'] ?></th>
+                        <th class="text-end"><?= $documentLabels['difference'] ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -105,7 +120,7 @@ $range = sprintf(gettext('%1$s to %2$s'), DateTimeUtils::formatDate($period['fro
                 </tbody>
                 <tfoot>
                     <tr class="fw-bold">
-                        <td><?= gettext('Total') ?></td>
+                        <td><?= $documentLabels['total'] ?></td>
                         <td class="text-end text-nowrap" data-col="received"><?= $money($report['totals']['received']) ?></td>
                         <td class="text-end text-nowrap" data-col="spent"><?= $spentLink($report['totals']['spent']) ?></td>
                         <td class="text-end text-nowrap" data-col="difference"><?= $money($report['totals']['difference']) ?></td>
@@ -116,13 +131,13 @@ $range = sprintf(gettext('%1$s to %2$s'), DateTimeUtils::formatDate($period['fro
     </div>
 
     <div class="card">
-        <div class="card-header"><h3 class="card-title"><?= gettext('Spent by Category') ?></h3></div>
+        <div class="card-header"><h3 class="card-title"><?= $documentLabels['byCategory'] ?></h3></div>
         <div class="table-responsive">
             <table class="table table-vcenter card-table" id="money-categories">
                 <thead>
                     <tr>
-                        <th><?= gettext('Category') ?></th>
-                        <th class="text-end"><?= gettext('Spent') ?></th>
+                        <th><?= $documentLabels['category'] ?></th>
+                        <th class="text-end"><?= $documentLabels['spent'] ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -135,7 +150,7 @@ $range = sprintf(gettext('%1$s to %2$s'), DateTimeUtils::formatDate($period['fro
                 </tbody>
                 <tfoot>
                     <tr class="fw-bold">
-                        <td><?= gettext('Total') ?></td>
+                        <td><?= $documentLabels['total'] ?></td>
                         <td class="text-end text-nowrap" data-col="spent"><?= $spentLink($report['totals']['spent']) ?></td>
                     </tr>
                 </tfoot>
