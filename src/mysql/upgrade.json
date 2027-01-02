@@ -445,7 +445,6 @@
       "/mysql/upgrade/7.10.0-family-next-of-kin.sql",
       "/mysql/upgrade/7.10.0-event-offering-amount.sql",
       "/mysql/upgrade/7.10.0-property-active.sql"
-
     ],
     "dbVersion": "7.10.0"
   }
