@@ -3,9 +3,6 @@
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\DonatedItemQuery;
 use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
-use ChurchCRM\model\ChurchCRM\PaddleNum;
-use ChurchCRM\model\ChurchCRM\PaddleNumQuery;
-use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Service\FundRaiserService;
 use ChurchCRM\view\PageHeader;
 use Propel\Runtime\Propel;
@@ -60,7 +57,7 @@ $app->post('/{fundraiserId}/donors', function (Request $request, Response $respo
             return;
         }
 
-        // Get all people listed as donors for this fundraiser
+        // Everyone listed as the donor of an item in this fundraiser
         $donorIds = [];
         foreach (DonatedItemQuery::create()->filterByFrId($fundraiserId)->orderByDonorId()->find($con) as $donatedItem) {
             if ($donatedItem->getDonorId() !== null) {
@@ -68,33 +65,7 @@ $app->post('/{fundraiserId}/donors', function (Request $request, Response $respo
             }
         }
 
-        // Donors that no longer exist as a person record are skipped (mirrors the
-        // legacy LEFT JOIN against person_per, which produced a NULL donor id for them).
-        $existingPersonIds = [];
-        foreach (PersonQuery::create()->filterById($donorIds)->find($con) as $existingPerson) {
-            $existingPersonIds[$existingPerson->getId()] = true;
-        }
-
-        // Get the next paddle number to use, and index existing buyers for O(1) lookups
-        $extraPaddleNum = 1;
-        $existingBuyerIds = [];
-        foreach (PaddleNumQuery::create()->filterByPnFrId($fundraiserId)->find($con) as $existingPaddle) {
-            $existingBuyerIds[$existingPaddle->getPnPerId()] = true;
-            $extraPaddleNum = max($extraPaddleNum, $existingPaddle->getPnNum() + 1);
-        }
-
-        // For each donor who does not yet have a paddle number, add one
-        foreach ($donorIds as $donorId) {
-            if ($donorId > 0 && isset($existingPersonIds[$donorId]) && !isset($existingBuyerIds[$donorId])) {
-                (new PaddleNum())
-                    ->setPnNum($extraPaddleNum)
-                    ->setPnFrId($fundraiserId)
-                    ->setPnPerId($donorId)
-                    ->save($con);
-                $existingBuyerIds[$donorId] = true;
-                $extraPaddleNum++;
-            }
-        }
+        (new FundRaiserService())->addBuyers($fundraiserId, $donorIds);
     });
 
     return $response
