@@ -54,7 +54,9 @@ use ChurchCRM\model\ChurchCRM\VolunteerResponseQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerScopeQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerSwapQuery;
 use ChurchCRM\model\ChurchCRM\WhyCameQuery;
+use ChurchCRM\Portal\Auth\EmailChangeChannel;
 use ChurchCRM\Portal\Auth\LoginAsPersonEndReason;
+use ChurchCRM\Portal\Auth\SignInEmailPolicy;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\LoggerUtils;
@@ -270,6 +272,8 @@ final class PersonMergeService
             $duplicateUser = UserQuery::create()->findPk($duplicateId, $con);
             $duplicateUserName = $duplicateUser?->getUserName();
             $photo = $duplicate->getPhoto();
+            $oldWinnerEmail = trim((string) $winner->getEmail());
+            $winnerHadSignIn = PersonSigninQuery::create()->filterByPersonId($winnerId)->exists($con);
 
             $this->mergeProfile($winner, $duplicate, $taken, $takeFamilyRole, $actorId, $con);
             $this->moveGroups($winnerId, $duplicateId, $taken, $con);
@@ -301,6 +305,20 @@ final class PersonMergeService
         // Files cannot roll back, so the photo moves only after the merge has committed.
         if (!$photo->moveTo($winnerId)) {
             LoggerUtils::getAppLogger()->error('Merged person photo could not be moved; it stays under the removed id', ['winnerId' => $winnerId, 'duplicateId' => $duplicateId]);
+        }
+        $newWinnerEmail = trim((string) $winner->getEmail());
+        if (!SignInEmailPolicy::sameAddress($oldWinnerEmail, $newWinnerEmail)) {
+            $actorUser = UserQuery::create()->findPk($actorId);
+            $emailPolicy = new SignInEmailPolicy();
+            $winnerSignIn = PersonSigninQuery::create()->findPk($winnerId);
+            $keptDuplicateProvenEmail = !$winnerHadSignIn
+                && $winnerSignIn !== null
+                && SignInEmailPolicy::sameAddress($winnerSignIn->getProvenEmail(), $newWinnerEmail);
+            if ($keptDuplicateProvenEmail) {
+                $emailPolicy->recordNoteAndNotify($winner, $oldWinnerEmail, EmailChangeChannel::STAFF, $actorUser);
+            } else {
+                $emailPolicy->recordChange($winner, $oldWinnerEmail, EmailChangeChannel::STAFF, $actorUser);
+            }
         }
         LoggerUtils::getAppLogger()->info('Person records merged', ['winnerId' => $winnerId, 'duplicateId' => $duplicateId, 'actorId' => $actorId]);
 

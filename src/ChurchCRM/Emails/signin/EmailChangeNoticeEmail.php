@@ -9,10 +9,10 @@ use ChurchCRM\Utils\DateTimeUtils;
 use DateTimeInterface;
 
 /**
- * Tells a person's previous address that their sign-in email changed, or that
- * they asked to change it in the portal (member sign-in design §9). When the
- * previous address is the one the person proved by signing in, a change made
- * by someone else carries the link that confirms the new address.
+ * Tells a person's previous address that their email changed, or that they
+ * asked to change it in the portal. When the person has signed in to the Member
+ * Portal, a change made by someone else notes that their sessions ended and
+ * carries a confirmation link to the address they proved by signing in.
  */
 final class EmailChangeNoticeEmail extends BaseEmail
 {
@@ -27,6 +27,7 @@ final class EmailChangeNoticeEmail extends BaseEmail
         private readonly string $by,
         private readonly ?string $confirmUrl = null,
         private readonly ?DateTimeInterface $linkExpiresAt = null,
+        private readonly bool $signedOut = true,
     ) {
         parent::__construct([$toAddress]);
         $this->setLogContext((int) $person->getId());
@@ -60,6 +61,23 @@ final class EmailChangeNoticeEmail extends BaseEmail
                 $this->oldEmail,
                 $this->newEmail
             ) . "\n\n" . gettext("If you didn't ask for this, please contact the church office.");
+        }
+
+        if (!$this->signedOut) {
+            $body = $this->newEmail === ''
+                ? sprintf(
+                    gettext('The email address %2$s was removed from your record at %1$s.'),
+                    $church,
+                    $this->oldEmail
+                )
+                : sprintf(
+                    gettext('The email address on your record at %1$s was changed from %2$s to %3$s.'),
+                    $church,
+                    $this->oldEmail,
+                    $this->newEmail
+                );
+
+            return $body . "\n\n" . gettext("If you didn't ask for this change, please contact the church office.");
         }
 
         if ($this->newEmail === '') {

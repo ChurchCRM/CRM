@@ -1001,6 +1001,16 @@ describe("A member changes their own email in the portal (§9)", () => {
                 expect(body.pendingEmail).to.eq("");
             });
             db("SELECT psi_ProvenEmail FROM person_signin_psi WHERE psi_per_ID = ?", [LENA.id]).its("0.psi_ProvenEmail").should("eq", newEmail);
+            inOwnCookieJar(() =>
+                cy
+                    .makePrivateAdminAPICall("GET", `/api/timeline/person/${LENA.id}`, null, 200)
+                    .its("body.timeline")
+                    .then((timeline) => {
+                        expect(timeline.filter((item) => item.type === "edit").map((item) => item.text)).to.include(
+                            `Email changed via the Member Portal from ${LENA.email} to ${newEmail}`,
+                        );
+                    }),
+            );
             auditRowsSince(LENA.id, startId).then((all) => {
                 const rows = all.filter((row) => row.event.startsWith("email_"));
                 expect(rows).to.have.length(1);

@@ -41,6 +41,12 @@ const db = (sql, params = []) =>
 
 const status = (personId) => cy.makePrivateAdminAPICall("GET", `/api/person/${personId}/sign-in`, null, 200).its("body");
 
+const editNotes = (personId) =>
+    cy
+        .makePrivateAdminAPICall("GET", `/api/timeline/person/${personId}`, null, 200)
+        .its("body.timeline")
+        .then((timeline) => timeline.filter((item) => item.type === "edit").map((item) => item.text));
+
 const signIn = ({ username, password }) => {
     cy.clearCookies();
     return cy
@@ -198,7 +204,7 @@ describe("Sign-in email changes by staff, imports and registration (§9)", () =>
         db("DELETE FROM email_log_eml WHERE eml_ID > ?", [lastEmailLogId]);
     });
 
-    it("before the first sign-in, a staff change is the address on record: it signs in at once and is audited", () => {
+    it("before the first sign-in, a staff change is the address on record: it signs in at once, notifies the old address, logs a note and is audited", () => {
         const newEmail = `mathew.${Date.now()}@example.com`;
         newestAuditId().then((startId) => {
             saveEmailInPersonEditor(MATHEW.id, newEmail).its("status").should("eq", 302);
@@ -207,7 +213,19 @@ describe("Sign-in email changes by staff, imports and registration (§9)", () =>
                 expect(body.maySignIn).to.eq(true);
                 expect(body.unconfirmedEmail).to.be.null;
             });
-            mailTo(MATHEW.email).should("have.length", 0);
+            mailTo(MATHEW.email).then((messages) => {
+                expect(messages).to.have.length(1);
+                expect(messages[0].Subject).to.contain("Your email address was changed");
+                cy.task("mail:get", { id: messages[0].ID }).then(({ body }) => {
+                    expect(body.Text).to.contain(MATHEW.email);
+                    expect(body.Text).to.contain(newEmail);
+                    expect(body.Text).to.contain("contact the church office");
+                    expect(body.Text).to.not.contain("signed out of the Member Portal");
+                    expect(body.HTML || "").to.not.contain("/portal/email/confirm/");
+                });
+            });
+            mailTo(newEmail).should("have.length", 0);
+            editNotes(MATHEW.id).should("include", `Email changed from ${MATHEW.email} to ${newEmail}`);
             signInCodeSentTo(newEmail).should("eq", true);
             auditRowsSince(MATHEW.id, startId).then((rows) => {
                 expect(rows[0].event).to.eq("email_changed");
@@ -216,6 +234,43 @@ describe("Sign-in email changes by staff, imports and registration (§9)", () =>
                 expect(rows[0].detail).to.eq(`from=${MATHEW.email}; via=staff`);
             });
         });
+    });
+
+    it("clearing a person's email notifies the old address and logs a note", () => {
+        saveEmailInPersonEditor(MATHEW.id, "").its("status").should("eq", 302);
+
+        mailTo(MATHEW.email).then((messages) => {
+            expect(messages).to.have.length(1);
+            expect(messages[0].Subject).to.contain("Your email address was changed");
+            cy.task("mail:get", { id: messages[0].ID }).then(({ body }) => {
+                expect(body.Text).to.contain(MATHEW.email);
+                expect(body.Text).to.contain("was removed from your record");
+                expect(body.Text).to.contain("contact the church office");
+                expect(body.Text).to.not.contain("signed out of the Member Portal");
+            });
+        });
+        editNotes(MATHEW.id).should("include", `Email removed: ${MATHEW.email}`);
+    });
+
+    it("an administrator changing a non-account person's email notifies the old address and logs a note", () => {
+        const newEmail = `mathew.admin.${Date.now()}@example.com`;
+        cy.readEnv("admin.username").then((username) =>
+            cy.readEnv("admin.password").then((password) => {
+                saveEmailInPersonEditor(MATHEW.id, newEmail, { username, password }).its("status").should("eq", 302);
+            }),
+        );
+
+        mailTo(MATHEW.email).then((messages) => {
+            expect(messages).to.have.length(1);
+            expect(messages[0].Subject).to.contain("Your email address was changed");
+            cy.task("mail:get", { id: messages[0].ID }).then(({ body }) => {
+                expect(body.Text).to.contain(MATHEW.email);
+                expect(body.Text).to.contain(newEmail);
+                expect(body.Text).to.contain("contact the church office");
+            });
+        });
+        mailTo(newEmail).should("have.length", 0);
+        editNotes(MATHEW.id).should("include", `Email changed by an administrator from ${MATHEW.email} to ${newEmail}`);
     });
 
     it("a sign-in code already emailed to the old address stops working once staff change the email", () => {
@@ -275,6 +330,7 @@ describe("Sign-in email changes by staff, imports and registration (§9)", () =>
                     cy.task("mail:get", { id: messages[0].ID }).its("body.Text").should("contain", newEmail);
                 });
                 mailTo(newEmail).should("have.length", 0);
+                editNotes(LENA.id).should("include", `Email changed from ${LENA.email} to ${newEmail}`);
                 signInCodeSentTo(newEmail).should("eq", false);
 
                 auditRowsSince(LENA.id, startId).then((rows) => {
@@ -408,6 +464,17 @@ describe("Sign-in email changes by staff, imports and registration (§9)", () =>
             cy.makePrivateAdminAPICall("GET", `/api/person/${TONY.id}`, null, 200)
                 .its("body.Email")
                 .should("eq", "tony.elsewhere@example.com");
+            mailTo(TONY.email).then((messages) => {
+                expect(messages).to.have.length(1);
+                expect(messages[0].Subject).to.contain("Your email address was changed");
+                cy.task("mail:get", { id: messages[0].ID }).then(({ body }) => {
+                    expect(body.Text).to.contain(TONY.email);
+                    expect(body.Text).to.contain("tony.elsewhere@example.com");
+                    expect(body.Text).to.contain("contact the church office");
+                });
+            });
+            mailTo("tony.elsewhere@example.com").should("have.length", 0);
+            editNotes(TONY.id).should("include", `Email changed by an administrator from ${TONY.email} to tony.elsewhere@example.com`);
         });
 
         it("lets only an administrator change or confirm the email of a person with a given grant", () => {

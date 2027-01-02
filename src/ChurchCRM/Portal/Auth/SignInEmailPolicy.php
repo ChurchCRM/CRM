@@ -26,8 +26,8 @@ use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Service\RateLimiter;
 use ChurchCRM\Service\RememberedDeviceService;
 use ChurchCRM\Utils\DateTimeUtils;
-use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\EmailAddress;
+use ChurchCRM\Utils\LoggerUtils;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Propel\Runtime\ActiveQuery\Criteria;
@@ -40,9 +40,10 @@ use Throwable;
  * goes through here:
  *
  *  - staff, imports, the API and registration forms set it at once
- *    (`changeRefusal()` before the save, `recordChange()` after it). Once the
- *    person has signed in, a new address ends their sessions and remembered
- *    devices, notifies the previous address and stays unconfirmed;
+ *    (`changeRefusal()` before the save, `recordChange()` after it). Every
+ *    change logs a note on the person's timeline and notifies the previous
+ *    address. Once the person has signed in, a new address also ends their
+ *    sessions and remembered devices and stays unconfirmed;
  *  - the member, in the portal, gets a link at the new address and the change
  *    happens when it is used (`requestChange()`, `useLink()`).
  *
@@ -136,11 +137,13 @@ final class SignInEmailPolicy
 
     /**
      * After a save by staff, an import, the API or a registration form that
-     * may have changed `per_Email` from `$oldEmail`. Before the first sign-in
-     * the new address is the address on record and works at once. After it,
-     * every portal session and remembered device ends, the previous address is
-     * told, and the new address stays unconfirmed. Passkeys stay. Either way
-     * the sign-in codes and links already emailed stop working. Audited.
+     * may have changed `per_Email` from `$oldEmail`. Every change logs a note
+     * on the person's timeline, writes a sign-in audit entry, cancels open
+     * sign-in codes and links, and notifies the previous address. Before the
+     * first sign-in the new address is the address on record and works at once.
+     * After it, every portal session and remembered device ends, the previous
+     * address also gets a confirmation link when it was proven, and the new
+     * address stays unconfirmed. Passkeys stay.
      *
      * `$oldEmail` is null when the save created the person: a new person's
      * first email is the address on record, with nothing to end, nobody to
@@ -195,18 +198,7 @@ final class SignInEmailPolicy
         }
         (new EmailSignInService())->cancelOpenRequests($personId, SignInReason::EMAIL_CHANGED, $actor === null ? null : (int) $actor->getId());
 
-        if ($channel === EmailChangeChannel::STAFF && $actor?->isAdmin() === true && $this->needsAdministrator($person)) {
-            $note = new Note();
-            $note->setPerId($personId);
-            $note->setType('edit');
-            $note->setEntered((int) $actor->getId());
-            $note->setText(sprintf(
-                gettext('Email changed by an administrator from %1$s to %2$s'),
-                InputUtils::escapeHTML($oldEmail),
-                InputUtils::escapeHTML($newEmail)
-            ));
-            $note->save();
-        }
+        $this->writeChangeNote($personId, $oldEmail, $newEmail, $channel, $actor);
 
         SignInAudit::record(
             SignInAuditEvent::EMAIL_CHANGED,
@@ -221,9 +213,37 @@ final class SignInEmailPolicy
             ]),
         );
 
-        if ($signedIn) {
-            $this->sendNotices($person, $state, $oldEmail, $newEmail, EmailChangeNoticeEmail::BY_SOMEONE_ELSE, $unconfirmed);
+        $this->sendNotices($person, $state, $oldEmail, $newEmail, EmailChangeNoticeEmail::BY_SOMEONE_ELSE, $unconfirmed, $signedIn);
+    }
+
+    /**
+     * Records the timeline note, audit entry, and previous-address notice
+     * without altering portal sign-in state (used when a merge keeps an
+     * already-proven duplicate email while replacing the winner's old one).
+     */
+    public function recordNoteAndNotify(Person $person, string $oldEmail, EmailChangeChannel $channel, ?User $actor): void
+    {
+        $oldEmail = trim($oldEmail);
+        $newEmail = trim((string) $person->getEmail());
+        if (self::sameAddress($oldEmail, $newEmail)) {
+            return;
         }
+
+        $personId = (int) $person->getId();
+        $this->writeChangeNote($personId, $oldEmail, $newEmail, $channel, $actor);
+
+        SignInAudit::record(
+            SignInAuditEvent::EMAIL_CHANGED,
+            $personId,
+            actorUserId: $actor === null ? null : (int) $actor->getId(),
+            email: $newEmail === '' ? null : $newEmail,
+            detail: self::detail([
+                'from' => $oldEmail,
+                'via' => $channel->value,
+            ]),
+        );
+
+        $this->sendNotices($person, null, $oldEmail, $newEmail, EmailChangeNoticeEmail::BY_SOMEONE_ELSE, false, false);
     }
 
     /**
@@ -288,6 +308,7 @@ final class SignInEmailPolicy
             trim((string) $person->getEmail()),
             $newEmail,
             EmailChangeNoticeEmail::BY_MEMBER,
+            false,
             false
         );
 
@@ -478,7 +499,11 @@ final class SignInEmailPolicy
             $note->setPerson($person);
             $note->setType(PortalSelfService::PORTAL_NOTE_TYPE);
             $note->setEntered($personId);
-            $note->setSystemText(Note::EDITED_IN_MEMBER_PORTAL, ['Email']);
+            if ($oldEmail === '') {
+                $note->setSystemText(Note::EMAIL_ADDED, $address);
+            } else {
+                $note->setSystemText(Note::EMAIL_CHANGED_IN_MEMBER_PORTAL, $oldEmail, $address);
+            }
             $note->save();
         }
 
@@ -542,19 +567,44 @@ final class SignInEmailPolicy
         $state->setUnconfirmedEmail(null)->setUnconfirmedSource(null)->setUnconfirmedAt(null);
     }
 
+    private function writeChangeNote(int $personId, string $oldEmail, string $newEmail, EmailChangeChannel $channel, ?User $actor): void
+    {
+        $note = new Note();
+        $note->setPerId($personId);
+        $note->setType('edit');
+        $note->setEntered($actor === null ? 0 : (int) $actor->getId());
+        if ($oldEmail === '') {
+            $note->setSystemText(Note::EMAIL_ADDED, $newEmail);
+        } elseif ($newEmail === '') {
+            $note->setSystemText(Note::EMAIL_REMOVED, $oldEmail);
+        } elseif ($channel === EmailChangeChannel::STAFF && $actor?->isAdmin() === true) {
+            $note->setSystemText(Note::EMAIL_CHANGED_BY_ADMIN, $oldEmail, $newEmail);
+        } else {
+            $note->setSystemText(Note::EMAIL_CHANGED, $oldEmail, $newEmail);
+        }
+        $note->save();
+    }
+
     /**
      * The person's previous address, and the address they proved by signing in
      * when that is another one. Only the proven address gets the link that
      * confirms an unconfirmed replacement, even when the replacement is the
      * proven address again (A to B, then back to A).
      */
-    private function sendNotices(Person $person, ?PersonSignin $state, string $oldEmail, string $newEmail, string $by, bool $withConfirmLink): void
-    {
+    private function sendNotices(
+        Person $person,
+        ?PersonSignin $state,
+        string $oldEmail,
+        string $newEmail,
+        string $by,
+        bool $withConfirmLink,
+        bool $signedOut = false,
+    ): void {
         $proven = trim((string) $state?->getProvenEmail());
         $recipients = [];
         foreach ([$oldEmail, $proven] as $address) {
             $getsConfirmLink = $withConfirmLink && $address === $proven;
-            if ($address !== '' && ($getsConfirmLink || !self::sameAddress($address, $newEmail))) {
+            if ($address !== '' && EmailAddress::isValid($address) && ($getsConfirmLink || !self::sameAddress($address, $newEmail))) {
                 $recipients[MemberSignInRule::normalizeEmail($address)] = $address;
             }
         }
@@ -566,10 +616,17 @@ final class SignInEmailPolicy
                 [$token, $expiresAt] = $this->issueLink((int) $person->getId(), self::KIND_CONFIRM, $newEmail, $this->now());
                 $confirmUrl = self::linkUrl($token);
             }
-            MemberLanguage::inLanguageOf(
-                (int) $person->getId(),
-                static fn (): bool => (new EmailChangeNoticeEmail($address, $person, $oldEmail, $newEmail, $by, $confirmUrl, $expiresAt))->send()
-            );
+            try {
+                MemberLanguage::inLanguageOf(
+                    (int) $person->getId(),
+                    static fn (): bool => (new EmailChangeNoticeEmail($address, $person, $oldEmail, $newEmail, $by, $confirmUrl, $expiresAt, $signedOut))->send()
+                );
+            } catch (Throwable $e) {
+                LoggerUtils::getAppLogger()->error('Email change notice could not be sent', [
+                    'personId' => (int) $person->getId(),
+                    'error' => $e->getMessage(),
+                ]);
+            }
         }
     }
 
