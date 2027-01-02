@@ -172,8 +172,11 @@ final class ImportPersonMatcher
      */
     public function lacksName(array $row): bool
     {
-        return (empty($row['FirstName']) || empty($row['LastName']))
-            && !isset($this->savedNameParts[$this->byExternalId($row['ExternalPersonID'] ?? '')]);
+        if (!empty($row['FirstName']) && !empty($row['LastName'])) {
+            return false;
+        }
+        $personId = $this->byExternalId($row['ExternalPersonID'] ?? '');
+        return $personId === null || !isset($this->savedNameParts[$personId]);
     }
 
     // A null match is missing. A zero match is ambiguous and requires a specific person.
