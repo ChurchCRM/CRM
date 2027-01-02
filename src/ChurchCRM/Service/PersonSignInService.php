@@ -23,6 +23,7 @@ use DateTimeImmutable;
 use DateTimeInterface;
 use DomainException;
 use InvalidArgumentException;
+use RuntimeException;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
@@ -72,10 +73,13 @@ final class PersonSignInService
             // then re-check actor authority and the safeguard from locking reads.
             $roleService = new UserRoleService();
             $locked = $roleService->lockSignInCapableAdministrators($actor, $target, $connection);
-            $roleService->assertAdministrator($actor);
-            $ownerReason = OwnerService::protectedReason($locked['target'], $actor);
-            if ($ownerReason !== null) {
-                throw new DomainException($ownerReason, 403);
+            try {
+                $roleService->assertAdministrator($actor);
+            } catch (RuntimeException $e) {
+                throw new DomainException($e->getMessage(), 403, $e);
+            }
+            if ($locked['targetOwner']) {
+                throw new DomainException(gettext("Only the Owner can change the Owner's login."), 403);
             }
             if ($locked['adminIds'] === [$personId]) {
                 throw new DomainException(gettext("Can't disable sign-in for the only administrator who can sign in."), 403);
