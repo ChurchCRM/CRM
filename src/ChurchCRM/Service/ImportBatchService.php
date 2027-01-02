@@ -30,6 +30,7 @@ use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
+use ChurchCRM\model\ChurchCRM\TimelineEventQuery;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerScheduleQuery;
@@ -283,6 +284,7 @@ final class ImportBatchService
                 PropertyService::deleteAssignments(PropertyService::CLASS_FAMILY, $family->getId(), $connection);
                 FamilyCustomQuery::create()->filterByFamId($family->getId())->delete($connection);
                 NoteQuery::create()->filterByFamId($family->getId())->delete($connection);
+                TimelineEventQuery::create()->filterByFamId($family->getId())->delete($connection);
                 $family->delete($connection);
             }
             $batch->delete($connection);

@@ -2395,3 +2395,22 @@ INSERT INTO `expense_category_ecat` (`ecat_Name`, `ecat_Order`) VALUES
   ('Events', 5),
   ('Missions and Outreach', 6),
   ('Other', 7);
+
+CREATE TABLE `timeline_event` (
+  `tev_ID` int unsigned NOT NULL AUTO_INCREMENT,
+  `tev_per_ID` mediumint(9) unsigned DEFAULT NULL,
+  `tev_fam_ID` mediumint(9) unsigned DEFAULT NULL,
+  `tev_Type` varchar(50) NOT NULL,
+  `tev_Actor` mediumint(8) NOT NULL DEFAULT 0,
+  `tev_Restricted` tinyint(1) unsigned NOT NULL DEFAULT 0,
+  `tev_Text` text,
+  `tev_Payload` text,
+  `tev_OccurredAt` datetime NOT NULL,
+  PRIMARY KEY (`tev_ID`),
+  KEY `tev_person_time_idx` (`tev_per_ID`, `tev_OccurredAt`),
+  KEY `tev_family_time_idx` (`tev_fam_ID`, `tev_OccurredAt`),
+  KEY `tev_actor_idx` (`tev_Actor`),
+  KEY `tev_type_time_idx` (`tev_Type`, `tev_OccurredAt`),
+  CONSTRAINT `fk_tev_person` FOREIGN KEY (`tev_per_ID`) REFERENCES `person_per` (`per_ID`) ON DELETE RESTRICT,
+  CONSTRAINT `fk_tev_family` FOREIGN KEY (`tev_fam_ID`) REFERENCES `family_fam` (`fam_ID`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

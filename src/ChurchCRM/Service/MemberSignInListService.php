@@ -3,12 +3,12 @@
 namespace ChurchCRM\Service;
 
 use ChurchCRM\model\ChurchCRM\FamilyEmailMoveQuery;
-use ChurchCRM\model\ChurchCRM\Note;
-use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PersonSigninQuery;
 use ChurchCRM\model\ChurchCRM\PortalSigninAuditQuery;
+use ChurchCRM\model\ChurchCRM\TimelineEvent;
+use ChurchCRM\model\ChurchCRM\TimelineEventQuery;
 use ChurchCRM\Portal\Auth\MemberSignInRule;
 use ChurchCRM\Portal\Auth\SignInAuditEvent;
 use ChurchCRM\Portal\Auth\SignInEmailPolicy;
@@ -523,16 +523,16 @@ final class MemberSignInListService
 
     /**
      * A member's answer to "are these details still right?", from the portal
-     * or the emailed link: a family note of type `verify` entered by
-     * SELF_VERIFY. Staff verifying a family write a note entered by
+     * or the emailed link: a family timeline event of type `verify` entered by
+     * SELF_VERIFY. Staff verifying a family write an event entered by
      * themselves, which is not listed.
      */
-    private function familiesConfirmedQuery(): NoteQuery
+    private function familiesConfirmedQuery(): TimelineEventQuery
     {
-        return NoteQuery::create()
+        return TimelineEventQuery::create()
             ->filterByType(PortalSelfService::VERIFY_NOTE_TYPE)
-            ->filterByEnteredBy(Person::SELF_VERIFY)
-            ->filterByDateEntered(['min' => $this->cutoff()->format('Y-m-d H:i:s')])
+            ->filterByActorId(Person::SELF_VERIFY)
+            ->filterByOccurredAt(['min' => $this->cutoff()->format('Y-m-d H:i:s')])
             ->joinFamily(null, Criteria::INNER_JOIN);
     }
 
@@ -548,14 +548,14 @@ final class MemberSignInListService
         }
         $filtered = $search === '' ? $total : (clone $query)->count();
 
-        $notes = $query->withColumn('Family.Name', 'FamilyName')
-            ->orderByDateEntered(Criteria::DESC)
+        $events = $query->withColumn('Family.Name', 'FamilyName')
+            ->orderByOccurredAt(Criteria::DESC)
             ->orderById(Criteria::DESC)
             ->offset($start)
             ->limit($length)
             ->find();
 
-        $confirmers = $this->portalConfirmations(array_map(static fn (Note $note): int => (int) $note->getId(), iterator_to_array($notes)));
+        $confirmers = $this->portalConfirmations(array_map(static fn (TimelineEvent $event): int => (int) $event->getId(), iterator_to_array($events)));
         $names = [];
         $personIds = array_values(array_unique(array_column($confirmers, 'personId')));
         if ($personIds !== []) {
@@ -565,18 +565,18 @@ final class MemberSignInListService
         }
 
         $rows = [];
-        foreach ($notes as $note) {
-            $confirmation = $confirmers[(int) $note->getId()] ?? null;
-            $result = $confirmation['result'] ?? (in_array((string) $note->getText(), [Note::NO_CHANGES, gettext('No Changes')], true)
+        foreach ($events as $event) {
+            $confirmation = $confirmers[(int) $event->getId()] ?? null;
+            $result = $confirmation['result'] ?? (in_array((string) $event->getText(), [TimelineEvent::NO_CHANGES, gettext('No Changes')], true)
                 ? PortalSelfService::CONFIRM_NO_CHANGE
                 : PortalSelfService::CONFIRM_CHANGE_NEEDED);
             $method = $confirmation === null ? null : SignInMethod::tryFrom((string) $confirmation['method']);
             $rows[] = [
-                'noteId' => (int) $note->getId(),
-                'familyId' => (int) $note->getFamId(),
-                'familyName' => (string) $note->getVirtualColumn('FamilyName'),
-                'confirmedAt' => self::moment($note->getDateEntered()),
-                'confirmedAtDisplay' => self::display($note->getDateEntered()),
+                'noteId' => (int) $event->getId(),
+                'familyId' => (int) $event->getFamId(),
+                'familyName' => (string) $event->getVirtualColumn('FamilyName'),
+                'confirmedAt' => self::moment($event->getOccurredAt()),
+                'confirmedAtDisplay' => self::display($event->getOccurredAt()),
                 'personId' => $confirmation['personId'] ?? null,
                 'personName' => $confirmation === null ? null : ($names[$confirmation['personId']] ?? null),
                 'method' => $method?->value,

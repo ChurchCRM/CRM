@@ -541,6 +541,7 @@ export const dbTasks = {
         try {
           await connection.query('UPDATE person_per SET per_fam_ID = NULL WHERE per_fam_ID = ?', [familyId]);
           await connection.query('DELETE FROM note_nte WHERE nte_fam_ID = ?', [familyId]);
+          await connection.query('DELETE FROM timeline_event WHERE tev_fam_ID = ?', [familyId]);
           await connection.query('DELETE FROM family_custom WHERE fam_ID = ?', [familyId]);
           await connection.query('DELETE FROM pledge_plg WHERE plg_FamID = ?', [familyId]);
           await connection.query('DELETE FROM family_fam WHERE fam_ID = ?', [familyId]);

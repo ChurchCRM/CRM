@@ -85,7 +85,7 @@ describe("Admin → Member Portal members, audit, permissions and the person car
              (1, '${MARK}-head@example.com', 'head', NULL, 2, 1, NOW()),
              (7, '${MARK}-both@example.com', 'noted', 'both_have_email', NULL, 0, NOW())`,
         );
-        db("SELECT COALESCE(MAX(nte_ID), 0) AS id FROM note_nte").then(([row]) => {
+        db("SELECT COALESCE(MAX(tev_ID), 0) AS id FROM timeline_event").then(([row]) => {
             lastNoteId = Number(row.id);
         });
         cy.makePrivateAdminAPICall("POST", MINISTRIES_URL, { name: `${PREFIX} Hospitality`, description: MARK }, 201).then(({ body }) => {
@@ -99,7 +99,7 @@ describe("Admin → Member Portal members, audit, permissions and the person car
     after(() => {
         cleanupRows();
         cleanupMinistries();
-        cy.then(() => db("DELETE FROM note_nte WHERE nte_ID > ? AND nte_Type = 'verify' AND nte_EnteredBy = -2", [lastNoteId]));
+        cy.then(() => db("DELETE FROM timeline_event WHERE tev_ID > ? AND tev_Type = 'verify' AND tev_Actor = -2", [lastNoteId]));
         cy.makePrivateAdminAPICall("POST", SETTINGS_URL, saved, 200);
     });
 

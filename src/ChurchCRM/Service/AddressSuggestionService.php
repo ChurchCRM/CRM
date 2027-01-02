@@ -10,7 +10,6 @@ use ChurchCRM\model\ChurchCRM\AddressSuggestionQuery;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Map\AddressSuggestionTableMap;
-use ChurchCRM\model\ChurchCRM\Note;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Service\Geocoding\AddressComparator;
@@ -221,17 +220,14 @@ class AddressSuggestionService
         $record->setEditedBy($userId);
         $record->saveWithoutUpdateNote($connection);
 
-        $note = new Note();
-        $note->setType('edit');
-        $note->setText(gettext('Address updated from a geocoding suggestion'));
-        $note->setEnteredBy($userId);
-        $note->setDateEntered(new DateTimeImmutable());
-        if ($record instanceof Family) {
-            $note->setFamId($record->getId());
-        } else {
-            $note->setPerId($record->getId());
-        }
-        $note->save($connection);
+        TimelineService::record(
+            'edit',
+            $userId,
+            gettext('Address updated from a geocoding suggestion'),
+            personId: $record instanceof Family ? null : (int) $record->getId(),
+            familyId: $record instanceof Family ? (int) $record->getId() : null,
+            con: $connection,
+        );
     }
 
     private function queryFor(Family|Person $record): AddressSuggestionQuery

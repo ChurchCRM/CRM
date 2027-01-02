@@ -15,6 +15,7 @@ use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Map\FamilyTableMap;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\TimelineEventQuery;
 use ChurchCRM\Service\FamilyStatusService;
 use ChurchCRM\Service\FinanceAuditService;
 use ChurchCRM\Service\FamilyPortalInvitationService;
@@ -651,8 +652,11 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
                     }
                 }
 
-                // Delete associated notes
+                // Delete associated notes and timeline events
                 NoteQuery::create()
+                    ->filterByFamId($familyId)
+                    ->delete($con);
+                TimelineEventQuery::create()
                     ->filterByFamId($familyId)
                     ->delete($con);
 

@@ -4,7 +4,6 @@ namespace ChurchCRM\Service;
 
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\Map\PersonSigninTableMap;
-use ChurchCRM\model\ChurchCRM\Note;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonDeviceQuery;
 use ChurchCRM\model\ChurchCRM\PersonPasskeyQuery;
@@ -130,12 +129,12 @@ final class PersonSignInService
      */
     private static function addTimelineNote(int $personId, User $actor, string $text): void
     {
-        $note = new Note();
-        $note->setPerId($personId);
-        $note->setEntered((int) $actor->getPersonId());
-        $note->setType(User::NOTE_TYPE_ACCOUNT);
-        $note->setText($text);
-        $note->save();
+        TimelineService::record(
+            User::NOTE_TYPE_ACCOUNT,
+            (int) $actor->getPersonId(),
+            $text,
+            personId: $personId,
+        );
     }
 
     /**

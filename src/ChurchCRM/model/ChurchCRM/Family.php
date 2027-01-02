@@ -17,6 +17,7 @@ use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
 use ChurchCRM\Service\DirectoryListingService;
 use ChurchCRM\Service\FamilyPortalInvitationService;
+use ChurchCRM\Service\TimelineService;
 use ChurchCRM\Utils\AnnualDate;
 use ChurchCRM\Utils\GeoUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -400,7 +401,7 @@ class Family extends BaseFamily implements PhotoInterface
 
     public function postInsert(?ConnectionInterface $con = null): void
     {
-        $this->createTimeLineNote('create');
+        $this->createTimeLineNote('create', $con);
         NewPersonOrFamilyEmail::sendIfConfigured($this);
 
         HookManager::doAction(Hooks::FAMILY_CREATED, $this);
@@ -467,7 +468,7 @@ class Family extends BaseFamily implements PhotoInterface
         $this->assignMissingGuid($con);
 
         if (!empty($this->getDateLastEdited()) && !$this->skipPostUpdateNote) {
-            $this->createTimeLineNote('edit');
+            $this->createTimeLineNote('edit', $con);
         }
 
         HookManager::doAction(Hooks::FAMILY_UPDATED, $this, $this->hookDataSnapshot ?? []);
@@ -695,39 +696,44 @@ class Family extends BaseFamily implements PhotoInterface
         ];
     }
 
-    public function createTimeLineNote($type): void
+    public function createTimeLineNote($type, ?ConnectionInterface $con = null): void
     {
-        $note = new Note();
-        $note->setFamId($this->getId());
-        $note->setType($type);
-        $note->setDateEntered(new DateTime());
-
+        $occurredAt = new DateTime();
         switch ($type) {
             case 'create':
-                $note->setText(Note::CREATED);
-                $note->setEnteredBy($this->getEnteredBy());
-                $note->setDateEntered($this->getDateEntered());
+                $text = TimelineEvent::CREATED;
+                $actorId = (int) $this->getEnteredBy();
+                $occurredAt = $this->getDateEntered() ?: $occurredAt;
                 break;
             case 'edit':
-                $note->setText(Note::UPDATED);
-                $note->setEnteredBy($this->getEditedBy());
-                $note->setDateEntered($this->getDateLastEdited());
+                $text = TimelineEvent::UPDATED;
+                $actorId = (int) $this->getEditedBy();
+                $occurredAt = $this->getDateLastEdited() ?: $occurredAt;
                 break;
             case 'verify':
-                $note->setText(Note::FAMILY_DATA_VERIFIED);
-                $note->setEnteredBy(AuthenticationManager::getCurrentUser()->getId());
+                $text = TimelineEvent::FAMILY_DATA_VERIFIED;
+                $actorId = (int) AuthenticationManager::getCurrentUser()->getId();
                 break;
             case 'verify-link':
-                $note->setText(Note::VERIFICATION_EMAIL_SENT);
-                $note->setEnteredBy(AuthenticationManager::getCurrentUser()->getId());
+                $text = TimelineEvent::VERIFICATION_EMAIL_SENT;
+                $actorId = (int) AuthenticationManager::getCurrentUser()->getId();
                 break;
             case 'verify-URL':
-                $note->setText(Note::VERIFICATION_URL_CREATED);
-                $note->setEnteredBy(AuthenticationManager::getCurrentUser()->getId());
+                $text = TimelineEvent::VERIFICATION_URL_CREATED;
+                $actorId = (int) AuthenticationManager::getCurrentUser()->getId();
                 break;
+            default:
+                return;
         }
 
-        $note->save();
+        TimelineService::record(
+            (string) $type,
+            $actorId,
+            $text,
+            familyId: (int) $this->getId(),
+            occurredAt: $occurredAt,
+            con: $con,
+        );
     }
 
     public function getPhoto(): ?Photo
@@ -743,12 +749,12 @@ class Family extends BaseFamily implements PhotoInterface
     {
         if (AuthenticationManager::getCurrentUser()->isDeleteRecordsEnabled()) {
             if ($this->getPhoto()->delete()) {
-                $note = new Note();
-                $note->setText(Note::PROFILE_IMAGE_DELETED);
-                $note->setType('photo');
-                $note->setEntered(AuthenticationManager::getCurrentUser()->getId());
-                $note->setFamId($this->getId());
-                $note->save();
+                TimelineService::record(
+                    'photo',
+                    (int) AuthenticationManager::getCurrentUser()->getId(),
+                    TimelineEvent::PROFILE_IMAGE_DELETED,
+                    familyId: (int) $this->getId(),
+                );
 
                 return true;
             }
@@ -775,13 +781,13 @@ class Family extends BaseFamily implements PhotoInterface
 
     public function setImageFromBase64($base64): void
     {
-        $note = new Note();
-        $note->setText(Note::PROFILE_IMAGE_UPLOADED);
-        $note->setType('photo');
-        $note->setEntered(AuthenticationManager::getCurrentUser()->getId());
         $this->getPhoto()->setImageFromBase64($base64);
-        $note->setFamId($this->getId());
-        $note->save();
+        TimelineService::record(
+            'photo',
+            (int) AuthenticationManager::getCurrentUser()->getId(),
+            TimelineEvent::PROFILE_IMAGE_UPLOADED,
+            familyId: (int) $this->getId(),
+        );
 
         $this->setDateLastEdited(new \DateTime());
         $this->setEditedBy(AuthenticationManager::getCurrentUser()->getId());

@@ -7,10 +7,10 @@ use ChurchCRM\Exceptions\DirectoryChoiceConflictException;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
-use ChurchCRM\model\ChurchCRM\Note;
-use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\TimelineEvent;
+use ChurchCRM\model\ChurchCRM\TimelineEventQuery;
 use ChurchCRM\Portal\Permissions\Rules\FamilyAdultRule;
 use ChurchCRM\Utils\DateTimeUtils;
 use DateTime;
@@ -91,8 +91,8 @@ final class DirectoryListingService
         'wedding' => 'wedding date',
     ];
 
-    /** The sentences of the directory notes that leave the person not listed. */
-    private const array NOT_LISTED_SENTENCES = [Note::DIRECTORY_NOT_LISTED, Note::DIRECTORY_NOT_LISTED_HIDES, Note::DIRECTORY_PORTAL_NOT_LISTED, Note::DIRECTORY_PORTAL_NOT_LISTED_HIDES];
+    /** The sentences of the directory events that leave the person not listed. */
+    private const array NOT_LISTED_SENTENCES = [TimelineEvent::DIRECTORY_NOT_LISTED, TimelineEvent::DIRECTORY_NOT_LISTED_HIDES, TimelineEvent::DIRECTORY_PORTAL_NOT_LISTED, TimelineEvent::DIRECTORY_PORTAL_NOT_LISTED_HIDES];
 
     /** The order the forms list the details in. */
     public const array FIELD_ORDER = ['familyAddress', 'familyHomePhone', 'address', 'homePhone', 'cellPhone', 'workPhone', 'email', 'workEmail', 'birthday', 'wedding'];
@@ -707,15 +707,17 @@ final class DirectoryListingService
                 $family->saveWithoutUpdateNote($connection);
             }
 
-            // The note is the record of the change: without it the choice is not saved either.
-            $note = new Note();
-            $note->setPerId($personId);
-            $note->setType(self::NOTE_TYPE);
-            $note->setEntered($enteredBy);
+            // The event is the record of the change: without it the choice is not saved either.
             $hidden = array_values(array_intersect_key(self::NOTE_WORDS, array_filter($choice['show'], static fn (bool $shows): bool => !$shows)));
             $sentence = self::noteSentence($viaPortal, $choice['listed'], $hidden !== []);
-            $note->setSystemText($sentence, ...($hidden === [] ? [] : [$hidden]));
-            $note->save($connection);
+            TimelineService::recordSystem(
+                self::NOTE_TYPE,
+                $enteredBy,
+                $sentence,
+                $hidden === [] ? [] : [$hidden],
+                personId: $personId,
+                con: $connection,
+            );
             $connection->commit();
         } catch (Throwable $e) {
             $connection->rollBack();
@@ -806,24 +808,24 @@ final class DirectoryListingService
         return $hidden === [] ? $state : sprintf(gettext('%s; hides %s'), $state, implode(', ', $hidden));
     }
 
-    /** The English sentence a directory note stores for a choice. */
+    /** The English sentence a directory event stores for a choice. */
     private static function noteSentence(bool $viaPortal, bool $listed, bool $hides): string
     {
         return match ([$viaPortal, $listed, $hides]) {
-            [false, true, false] => Note::DIRECTORY_LISTED,
-            [false, false, false] => Note::DIRECTORY_NOT_LISTED,
-            [false, true, true] => Note::DIRECTORY_LISTED_HIDES,
-            [false, false, true] => Note::DIRECTORY_NOT_LISTED_HIDES,
-            [true, true, false] => Note::DIRECTORY_PORTAL_LISTED,
-            [true, false, false] => Note::DIRECTORY_PORTAL_NOT_LISTED,
-            [true, true, true] => Note::DIRECTORY_PORTAL_LISTED_HIDES,
-            [true, false, true] => Note::DIRECTORY_PORTAL_NOT_LISTED_HIDES,
+            [false, true, false] => TimelineEvent::DIRECTORY_LISTED,
+            [false, false, false] => TimelineEvent::DIRECTORY_NOT_LISTED,
+            [false, true, true] => TimelineEvent::DIRECTORY_LISTED_HIDES,
+            [false, false, true] => TimelineEvent::DIRECTORY_NOT_LISTED_HIDES,
+            [true, true, false] => TimelineEvent::DIRECTORY_PORTAL_LISTED,
+            [true, false, false] => TimelineEvent::DIRECTORY_PORTAL_NOT_LISTED,
+            [true, true, true] => TimelineEvent::DIRECTORY_PORTAL_LISTED_HIDES,
+            [true, false, true] => TimelineEvent::DIRECTORY_PORTAL_NOT_LISTED_HIDES,
         };
     }
 
     /**
      * When the person chose for themselves not to be listed, or null when they are listed or
-     * somebody else took them out. The `directory` notes since they were last listed all say "Not
+     * somebody else took them out. The `directory` events since they were last listed all say "Not
      * listed"; the first of them took them out, and later ones changed only details.
      */
     public static function selfOptOutDate(Person $person): ?DateTimeInterface
@@ -831,30 +833,30 @@ final class DirectoryListingService
         if (self::choiceOf($person)['listed']) {
             return null;
         }
-        $notes = NoteQuery::create()
+        $events = TimelineEventQuery::create()
             ->filterByPerId((int) $person->getId())
             ->filterByType(self::NOTE_TYPE)
-            ->orderByDateEntered(Criteria::DESC)
+            ->orderByOccurredAt(Criteria::DESC)
             ->orderById(Criteria::DESC)
             ->find();
         $optOut = null;
-        foreach ($notes as $note) {
-            if (!in_array(self::storedSentence($note), self::NOT_LISTED_SENTENCES, true)) {
+        foreach ($events as $event) {
+            if (!in_array(self::storedSentence($event), self::NOT_LISTED_SENTENCES, true)) {
                 break;
             }
-            $optOut = $note;
+            $optOut = $event;
         }
-        if ($optOut === null || (int) $optOut->getEnteredBy() !== (int) $person->getId()) {
+        if ($optOut === null || (int) $optOut->getActorId() !== (int) $person->getId()) {
             return null;
         }
 
-        return $optOut->getDateEntered();
+        return $optOut->getOccurredAt();
     }
 
-    /** The English sentence a `directory` note stores, or null for text that is not one. */
-    private static function storedSentence(Note $note): ?string
+    /** The English sentence a `directory` event stores, or null for text that is not one. */
+    private static function storedSentence(TimelineEvent $event): ?string
     {
-        $stored = json_decode((string) $note->getText(), true);
+        $stored = json_decode((string) $event->getText(), true);
 
         return is_array($stored) && is_string($stored['sentence'] ?? null) ? $stored['sentence'] : null;
     }

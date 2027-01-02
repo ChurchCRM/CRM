@@ -42,7 +42,7 @@ const resetFixtures = () => {
     db("UPDATE person_per SET per_Email = 'marion.sutton@example.com' WHERE per_ID = 7");
     db("DELETE FROM person_signin_psi WHERE psi_per_ID IN (14, 34, 57, 92, 95)");
     db("DELETE FROM family_email_move_fem WHERE fem_Email LIKE ?", [`${MARK}%`]);
-    db("DELETE FROM note_nte WHERE nte_Text = ?", [MARK]);
+    db("DELETE FROM timeline_event WHERE tev_Text = ?", [MARK]);
     db("DELETE FROM portal_signin_audit_psa WHERE psa_Detail = ? OR psa_Email LIKE ?", [MARK, `${MARK}%`]);
 };
 

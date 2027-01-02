@@ -8,7 +8,6 @@ use ChurchCRM\Emails\signin\EmailChangeConfirmEmail;
 use ChurchCRM\Emails\signin\EmailChangeNoticeEmail;
 use ChurchCRM\model\ChurchCRM\FamilyEmailMoveQuery;
 use ChurchCRM\model\ChurchCRM\Map\PersonSigninTableMap;
-use ChurchCRM\model\ChurchCRM\Note;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonDeviceQuery;
 use ChurchCRM\model\ChurchCRM\PersonEmailChange;
@@ -17,6 +16,7 @@ use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PersonSignin;
 use ChurchCRM\model\ChurchCRM\PersonSigninQuery;
 use ChurchCRM\model\ChurchCRM\PortalGrantQuery;
+use ChurchCRM\model\ChurchCRM\TimelineEvent;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Portal\MemberLanguage;
@@ -25,6 +25,7 @@ use ChurchCRM\Service\EmailSignInService;
 use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Service\RateLimiter;
 use ChurchCRM\Service\RememberedDeviceService;
+use ChurchCRM\Service\TimelineService;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\EmailAddress;
@@ -196,16 +197,16 @@ final class SignInEmailPolicy
         (new EmailSignInService())->cancelOpenRequests($personId, SignInReason::EMAIL_CHANGED, $actor === null ? null : (int) $actor->getId());
 
         if ($channel === EmailChangeChannel::STAFF && $actor?->isAdmin() === true && $this->needsAdministrator($person)) {
-            $note = new Note();
-            $note->setPerId($personId);
-            $note->setType('edit');
-            $note->setEntered((int) $actor->getId());
-            $note->setText(sprintf(
-                gettext('Email changed by an administrator from %1$s to %2$s'),
-                InputUtils::escapeHTML($oldEmail),
-                InputUtils::escapeHTML($newEmail)
-            ));
-            $note->save();
+            TimelineService::record(
+                'edit',
+                (int) $actor->getId(),
+                sprintf(
+                    gettext('Email changed by an administrator from %1$s to %2$s'),
+                    InputUtils::escapeHTML($oldEmail),
+                    InputUtils::escapeHTML($newEmail)
+                ),
+                personId: $personId,
+            );
         }
 
         SignInAudit::record(
@@ -474,12 +475,13 @@ final class SignInEmailPolicy
                 ->setDateLastEdited($now)
                 ->setEditedBy($personId)
                 ->saveWithoutUpdateNote();
-            $note = new Note();
-            $note->setPerson($person);
-            $note->setType(PortalSelfService::PORTAL_NOTE_TYPE);
-            $note->setEntered($personId);
-            $note->setSystemText(Note::EDITED_IN_MEMBER_PORTAL, ['Email']);
-            $note->save();
+            TimelineService::recordSystem(
+                PortalSelfService::PORTAL_NOTE_TYPE,
+                $personId,
+                TimelineEvent::EDITED_IN_MEMBER_PORTAL,
+                [['Email']],
+                personId: $personId,
+            );
         }
 
         $state = PersonSigninQuery::create()->findPk($personId) ?? (new PersonSignin())->setPersonId($personId);

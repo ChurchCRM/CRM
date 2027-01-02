@@ -161,15 +161,15 @@ export const addOldAuditRows = (rows) => {
 
 /** Moves the family's emailed confirmations with this text `days` into the past. */
 export const ageFamilyConfirmations = (familyId, text, days) =>
-    db("UPDATE note_nte SET nte_DateEntered = nte_DateEntered - INTERVAL ? DAY WHERE nte_fam_ID = ? AND nte_Type = 'verify' AND nte_Text = ?", [
+    db("UPDATE timeline_event SET tev_OccurredAt = tev_OccurredAt - INTERVAL ? DAY WHERE tev_fam_ID = ? AND tev_Type = 'verify' AND tev_Text = ?", [
         days,
         familyId,
         text,
     ]);
 
-/** A confirmation an emailed link recorded before those links were retired (#11145): the verify note, written by no route today. */
+/** A confirmation an emailed link recorded before those links were retired (#11145): the verify event, written by no route today. */
 export const recordLinkConfirmation = (familyId, text) =>
     db(
-        "INSERT INTO note_nte (nte_per_ID, nte_fam_ID, nte_Private, nte_Text, nte_DateEntered, nte_EnteredBy, nte_Type) VALUES (NULL, ?, 0, ?, NOW(), -2, 'verify')",
+        "INSERT INTO timeline_event (tev_per_ID, tev_fam_ID, tev_Type, tev_Actor, tev_Restricted, tev_Text, tev_OccurredAt) VALUES (NULL, ?, 'verify', -2, 0, ?, NOW())",
         [familyId, text],
     );

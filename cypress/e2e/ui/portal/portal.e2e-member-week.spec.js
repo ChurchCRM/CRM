@@ -227,7 +227,7 @@ function cleanupFixtures() {
         like,
     );
     dbOk(`DELETE FROM volunteer_ministry_vmin WHERE vmin_Name LIKE ?`, like);
-    dbOk(`DELETE FROM note_nte WHERE nte_Text LIKE ?`, [`${PREFIX}%`]);
+    dbOk(`DELETE FROM timeline_event WHERE tev_Text LIKE ?`, [`${PREFIX}%`]);
 }
 
 // ── the church's week, set up the way a coordinator would have left it ─────

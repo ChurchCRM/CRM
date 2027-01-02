@@ -7,7 +7,6 @@ use ChurchCRM\Exceptions\PhotoSizeException;
 use ChurchCRM\Exceptions\DirectoryChoiceConflictException;
 use ChurchCRM\Exceptions\PersonDeletionBlockedException;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
-use ChurchCRM\model\ChurchCRM\Note;
 use ChurchCRM\Service\DirectoryListingService;
 use ChurchCRM\Service\FamilyStatusService;
 use ChurchCRM\model\ChurchCRM\Person;
@@ -16,6 +15,7 @@ use ChurchCRM\Portal\Auth\SignInEmailPolicy;
 use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Service\PersonSignInService;
 use ChurchCRM\Service\SystemService;
+use ChurchCRM\Service\TimelineService;
 use ChurchCRM\Service\UserService;
 use ChurchCRM\Slim\Middleware\Request\Auth\DeleteRecordRoleAuthMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\EditRecordsRoleAuthMiddleware;
@@ -329,13 +329,13 @@ $app->group('/person/{personId:[0-9]+}', function (RouteCollectorProxy $group): 
                 $person->setDateDeactivated(null);
             }
 
-            // Create a note to record the status change
-            $note = new Note();
-            $note->setPerId($person->getId());
-            $note->setText($newStatus === false ? gettext('Marked the Person as Inactive') : gettext('Marked the Person as Active'));
-            $note->setType('edit');
-            $note->setEntered($currentUser->getId());
-            $note->save();
+            // Record the status change on the timeline
+            TimelineService::record(
+                'edit',
+                (int) $currentUser->getId(),
+                $newStatus === false ? gettext('Marked the Person as Inactive') : gettext('Marked the Person as Active'),
+                personId: (int) $person->getId(),
+            );
 
             // Update last edited metadata (save without auto-note — the explicit note above is sufficient)
             $person->setDateLastEdited($currentDate);

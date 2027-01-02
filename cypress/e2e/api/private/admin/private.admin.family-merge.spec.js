@@ -231,6 +231,23 @@ describe("API — Merge a duplicate family into the family that is kept", () => 
             expect(detail.text).to.contain("External Family ID");
         });
 
+        // Non-admin, non-author users and non-owner administrators see only the
+        // public merge event and never the restricted merge detail (#13010).
+        const assertPrivateMergeHidden = (body, viewerLabel) => {
+            const merges = Object.values(body.timeline).filter((item) => item.type === "merge");
+            expect(merges, `${viewerLabel} sees only the public merge event`).to.have.length(1);
+            expect(merges[0].isPrivate, `${viewerLabel} merge event is public`).to.not.equal(true);
+            expect(merges[0].text).to.contain("merged the duplicate family");
+            expect(merges[0].text).to.not.contain("Pledges and payments");
+            expect(merges[0].text).to.not.contain("External Family ID");
+        };
+        cy.makePrivateUserAPICall("GET", `/api/timeline/family/${families.winner}`, null, 200)
+            .then(({ body }) => assertPrivateMergeHidden(body, "Notes user"));
+        cy.makePrivateEditRecordsAPICall("GET", `/api/timeline/family/${families.winner}`, null, 200)
+            .then(({ body }) => assertPrivateMergeHidden(body, "EditRecords non-Notes user"));
+        cy.personaAPICall("core-administrator", "GET", `/api/timeline/family/${families.winner}`, null, 200)
+            .then(({ body }) => assertPrivateMergeHidden(body, "non-owner administrator"));
+
         cy.get("@duplicatePhoto").then((duplicatePhoto) => readFamilyPhoto(families.winner).should("eq", duplicatePhoto));
 
         cy.makePrivateAdminAPICall("POST", `/admin/api/person/${people.samDuplicate}/sign-in/grants`, {

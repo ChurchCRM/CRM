@@ -8,7 +8,7 @@ const query = (sql, params) => cy.dbQuery(sql, params, { fixture: FIXTURE }).the
 // Model a legacy profile/login without the audit rows emitted by today's UI.
 export const resetDeletionFixtureAudit = (personId, type) => {
     expect(type).to.be.oneOf(["photo", "user"]);
-    return query("DELETE FROM note_nte WHERE nte_per_ID = ? AND nte_Type = ?", [personId, type]);
+    return query("DELETE FROM timeline_event WHERE tev_per_ID = ? AND tev_Type = ?", [personId, type]);
 };
 
 export const createDeletionProperty = (personId) =>
@@ -26,7 +26,9 @@ export const readDeletionRelationships = (personId) => {
         .then(() => query("SELECT * FROM record2property_r2p WHERE r2p_record_ID = ?", [personId]))
         .then((rows) => { snapshot.properties = rows; })
         .then(() => query("SELECT * FROM note_nte WHERE nte_per_ID = ?", [personId]))
-        .then((rows) => { snapshot.notes = rows; return snapshot; });
+        .then((rows) => { snapshot.notes = rows; })
+        .then(() => query("SELECT * FROM timeline_event WHERE tev_per_ID = ?", [personId]))
+        .then((rows) => { snapshot.timelineEvents = rows; return snapshot; });
 };
 
 export const prepareDeletionRelationships = (personId, propertyId) =>
@@ -128,10 +130,10 @@ export const recordSentFamilyMail = (familyId, personId) =>
         [personId, familyId, `family-${familyId}@example.test`],
     );
 
-// Model a legacy family photo without its audit note.
+// Model a legacy family photo without its audit event.
 export const resetFamilyDeletionFixtureAudit = (familyId, type) => {
     expect(type).to.be.oneOf(["photo"]);
-    return query("DELETE FROM note_nte WHERE nte_fam_ID = ? AND nte_Type = ?", [familyId, type]);
+    return query("DELETE FROM timeline_event WHERE tev_fam_ID = ? AND tev_Type = ?", [familyId, type]);
 };
 
 export const recordOnboardingParticipation = (personId) =>
@@ -142,6 +144,7 @@ export const recordOnboardingParticipation = (personId) =>
 export const cleanupDeletionFixture = (personId, propertyId) =>
     query("DELETE FROM event_attend WHERE person_id = ?", [personId])
         .then(() => query("DELETE FROM note_nte WHERE nte_per_ID = ?", [personId]))
+        .then(() => query("DELETE FROM timeline_event WHERE tev_per_ID = ?", [personId]))
         .then(() => query("DELETE FROM email_log_eml WHERE eml_per_ID = ?", [personId]))
         .then(() => query("DELETE FROM whycame_why WHERE why_per_ID = ?", [personId]))
         .then(() => query("DELETE FROM multibuy_mb WHERE mb_per_ID = ?", [personId]))
@@ -164,7 +167,8 @@ export const clearPersonHistory = (personIds, familyIds = []) => {
     // front is queued at once, so returning it later yields no rows.
     const familyNotes = families.length === 0
         ? cy.wrap(null, { log: false })
-        : query(`DELETE FROM note_nte WHERE nte_fam_ID IN (${marks(families)})`, families);
+        : query(`DELETE FROM note_nte WHERE nte_fam_ID IN (${marks(families)})`, families)
+            .then(() => query(`DELETE FROM timeline_event WHERE tev_fam_ID IN (${marks(families)})`, families));
     return familyNotes
         .then(() =>
             families.length === 0
@@ -181,6 +185,7 @@ export const clearPersonHistory = (personIds, familyIds = []) => {
         const m = marks(ids);
         return query(`DELETE FROM event_attend WHERE person_id IN (${m})`, ids)
             .then(() => query(`DELETE FROM note_nte WHERE nte_per_ID IN (${m}) OR nte_EnteredBy IN (${m}) OR nte_EditedBy IN (${m})`, [...ids, ...ids, ...ids]))
+            .then(() => query(`DELETE FROM timeline_event WHERE tev_per_ID IN (${m}) OR tev_Actor IN (${m})`, [...ids, ...ids]))
             .then(() => query(`DELETE FROM email_log_eml WHERE eml_per_ID IN (${m}) OR eml_usr_ID IN (${m})`, [...ids, ...ids]))
             .then(() => query(`DELETE FROM whycame_why WHERE why_per_ID IN (${m})`, ids))
             .then(() => query(`DELETE FROM multibuy_mb WHERE mb_per_ID IN (${m})`, ids))

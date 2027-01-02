@@ -14,13 +14,13 @@ use ChurchCRM\model\ChurchCRM\FamilyImportantDateQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\FamilyRelationshipQuery;
 use ChurchCRM\model\ChurchCRM\Map\FamilyTableMap;
-use ChurchCRM\model\ChurchCRM\Note;
 use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\model\ChurchCRM\PortalGrant;
 use ChurchCRM\model\ChurchCRM\PortalGrantQuery;
+use ChurchCRM\model\ChurchCRM\TimelineEventQuery;
 use ChurchCRM\Portal\Permissions\PortalCapabilityRegistry;
 use ChurchCRM\model\ChurchCRM\RecordProperty;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
@@ -632,6 +632,7 @@ final class FamilyMergeService
         (new GivingAttributionService($actorId))->moveFamilyDonations($duplicateId, $winnerId, $con);
         $movedReceiptSerials = CanadianDonationReceiptService::mergeFamilyReceipts($duplicateId, $winnerId, $actorId, $con);
         NoteQuery::create()->filterByFamId($duplicateId)->update(['FamId' => $winnerId], $con);
+        TimelineEventQuery::create()->filterByFamId($duplicateId)->update(['FamId' => $winnerId], $con);
         FamilyImportantDateQuery::create()->filterByFamilyId($duplicateId)->update(['FamilyId' => $winnerId], $con);
         // eml_fam_ID cascades on delete: re-pointing keeps the history.
         EmailLogQuery::create()->filterByFamId($duplicateId)->update(['FamId' => $winnerId], $con);
@@ -707,7 +708,8 @@ final class FamilyMergeService
         if (CanadianDonationReceiptQuery::create()->filterByFamId($duplicateId)->exists($con)) {
             $left[] = self::canadianReceiptsLabel();
         }
-        if (NoteQuery::create()->filterByFamId($duplicateId)->exists($con)) {
+        if (NoteQuery::create()->filterByFamId($duplicateId)->exists($con)
+            || TimelineEventQuery::create()->filterByFamId($duplicateId)->exists($con)) {
             $left[] = gettext('Notes');
         }
         if (FamilyImportantDateQuery::create()->filterByFamilyId($duplicateId)->exists($con)) {
@@ -930,12 +932,13 @@ final class FamilyMergeService
      */
     private function saveMergeNote(int $familyId, array $lines, bool $private, int $actorId, ConnectionInterface $con): void
     {
-        $note = new Note();
-        $note->setFamId($familyId);
-        $note->setType(self::NOTE_TYPE);
-        $note->setPrivate($private ? 1 : 0);
-        $note->setText(implode('<br>', array_map(InputUtils::escapeHTML(...), $lines)));
-        $note->setEntered($actorId);
-        $note->save($con);
+        TimelineService::record(
+            self::NOTE_TYPE,
+            $actorId,
+            implode('<br>', array_map(InputUtils::escapeHTML(...), $lines)),
+            familyId: $familyId,
+            restricted: $private,
+            con: $con,
+        );
     }
 }
