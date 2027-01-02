@@ -88,7 +88,7 @@ function getGroupAssignedProperties(Request $request, Response $response, array 
             'id'          => $assignment->getPropertyId(),
             'name'        => gettext($def->getProName()),
             'value'       => $assignment->getPropertyValue(),
-            'prompt'      => $def->getProPrompt(),
+            'prompt'      => $def->getTranslatedPrompt(),
             'allowEdit'   => $canManage && $def->getProActive() && !empty(trim((string) $def->getProPrompt())),
             'allowDelete' => $canManage,
         ];

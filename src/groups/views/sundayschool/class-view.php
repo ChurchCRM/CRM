@@ -75,8 +75,8 @@ if ($bCanManageGroups) {
         if (!in_array($propDefObj->getProId(), $rsAssignedPropertyIds, true)) {
             $availableProperties[] = [
                 'pro_ID'     => $propDefObj->getProId(),
-                'pro_Name'   => gettext($propDefObj->getProName()),
-                'pro_Prompt' => (string) $propDefObj->getProPrompt(),
+                'pro_Name'   => $propDefObj->getTranslatedName(),
+                'pro_Prompt' => $propDefObj->getTranslatedPrompt(),
             ];
         }
     }

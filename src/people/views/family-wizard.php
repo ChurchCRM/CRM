@@ -178,11 +178,11 @@ $steps['review'] = [gettext('Review'), 'fa-check'];
                     <?php foreach ($familyProperties as $property): ?>
                     <div class="mb-3" data-property-id="<?= (int) $property->getProId() ?>">
                         <label class="form-check">
-                            <input type="checkbox" class="form-check-input wizard-property-check" value="<?= (int) $property->getProId() ?>" data-property-name="<?= InputUtils::escapeAttribute($property->getProName()) ?>">
-                            <span class="form-check-label"><?= InputUtils::escapeHTML($property->getProName()) ?></span>
+                            <input type="checkbox" class="form-check-input wizard-property-check" value="<?= (int) $property->getProId() ?>" data-property-name="<?= InputUtils::escapeAttribute($property->getTranslatedName()) ?>">
+                            <span class="form-check-label"><?= InputUtils::escapeHTML($property->getTranslatedName()) ?></span>
                         </label>
                         <?php if ((string) $property->getProPrompt() !== ''): ?>
-                        <input type="text" class="form-control form-control-sm mt-1 d-none wizard-property-value" placeholder="<?= InputUtils::escapeAttribute($property->getProPrompt()) ?>" aria-label="<?= InputUtils::escapeAttribute($property->getProPrompt()) ?>">
+                        <input type="text" class="form-control form-control-sm mt-1 d-none wizard-property-value" placeholder="<?= InputUtils::escapeAttribute($property->getTranslatedPrompt()) ?>" aria-label="<?= InputUtils::escapeAttribute($property->getTranslatedPrompt()) ?>">
                         <?php endif; ?>
                     </div>
                     <?php endforeach; ?>

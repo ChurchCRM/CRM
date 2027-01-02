@@ -321,7 +321,7 @@ function listPeople(Request $request, Response $response, array $args): Response
             ->findOneByProId(InputUtils::filterInt($_GET['Property']));
         if ($property !== null) {
             $filterByPropertyId = $property->getProId();
-            $filterByPropertyName = $property->getProName();
+            $filterByPropertyName = $property->getTranslatedName();
             if (!$property->getProActive()) {
                 $filterByPropertyName .= ' (' . gettext('Inactive') . ')';
             }
