@@ -28,8 +28,6 @@ use ChurchCRM\dto\SystemURLs;
 /** @var bool $bIsAdmin */
 /** @var bool $bIsManager */
 /** @var int $iDays */
-
-$sRootPath ??= SystemURLs::getRootPath();
 ?>
 <?php require SystemURLs::getDocumentRoot() . '/Include/Header.php'; ?>
 

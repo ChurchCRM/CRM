@@ -174,3 +174,32 @@ test('CI runs PHP integration on every push and folds the timing refresh into te
     assert.match(fold, /key: \$\{\{ steps\.timings\.outputs\.cache-primary-key \}\}/);
 });
 
+
+test('shardProjection lists shards projected over 30 minutes and ignores balanced ones', () => {
+    const { shardProjection } = require('../../scripts/ci/split-timings');
+    const specs = ['cypress/e2e/ui/a.spec.js', 'cypress/e2e/ui/b.spec.js'];
+    const slow = repoWith(specs, specs.map((spec) => ({ spec, duration: 60 * 60000 })));
+    const over = shardProjection(slow);
+    assert.ok(over.length > 0);
+    assert.equal(over[0].group, 'Staff UI');
+    const fast = repoWith(specs, specs.map((spec) => ({ spec, duration: 1000 })));
+    assert.deepEqual(shardProjection(fast), []);
+});
+
+test('openProjectionIssue opens one issue and skips when it is already open', async () => {
+    const { openProjectionIssue, projectionIssueBody } = require('../../scripts/ci/split-timings');
+    const over = [{ group: 'Staff UI', shard: 0, minutes: 41.2 }];
+    assert.match(projectionIssueBody(over), /Staff UI \| 0 \| 41.2/);
+    const calls = [];
+    const make = (open) => async (url, init = {}) => {
+        calls.push(init.method ?? 'GET');
+        return { ok: true, json: async () => (init.method === 'POST' ? { html_url: 'https://example.test/1' } : open) };
+    };
+    const opts = { repo: 'o/r', token: 't' };
+    assert.equal(await openProjectionIssue(over, { ...opts, fetchImpl: make([]) }), 'https://example.test/1');
+    assert.deepEqual(calls, ['GET', 'POST']);
+    calls.length = 0;
+    const title = 'Rebalance Cypress shards: a projected shard runs over 30 minutes';
+    assert.equal(await openProjectionIssue(over, { ...opts, fetchImpl: make([{ title }]) }), null);
+    assert.deepEqual(calls, ['GET']);
+});

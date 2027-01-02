@@ -103,7 +103,7 @@ describe("Review likely duplicates in a people import", () => {
         cy.get("#duplicate-review").should("contain.text", "Use existing record keeps the person’s details unchanged.");
         cy.get("#duplicate-update-warning")
             .should("be.visible")
-            .and("contain.text", "Changes to existing records stay in place.");
+            .and("contain.text", "puts back the details it changed on existing people");
         cy.get("#execute-group-import").should("be.disabled");
         checkImportLayout("#group-preview-card", "#duplicate-review", "#accept-duplicate-recommendations");
         cy.request(`/api/persons/search/${surname}`).its("body").should("have.length", 3);
@@ -140,6 +140,36 @@ describe("Review likely duplicates in a people import", () => {
             cy.request(`/api/person/${james.objid}`).its("body").should("include", {
                 ExternalId: externalId,
                 City: "Springfield",
+            });
+        });
+    });
+
+    it("warns, then puts back an updated person's details when the import batch is removed", () => {
+        importWithoutReview([`James,${surname},${externalId},,212-555-0111,,Townsville`]);
+        peopleNamed(["James"]).then(([id]) => {
+            cy.request(`/api/person/${id}`).its("body").should("include", { CellPhone: "212-555-0111" }).then(({ City }) => {
+                upload([`James,${surname},${externalId},,212-555-0122,,Springfield`]);
+                cy.get("#execute-import").click();
+                cy.wait("@preview").its("response.statusCode").should("eq", 200);
+                cy.get("#accept-duplicate-recommendations").click();
+                cy.get("#execute-group-import").click();
+                cy.wait("@execute").its("response.statusCode").should("eq", 200);
+                cy.get("#summary-updated").should("have.text", "1");
+                const imported = { CellPhone: "212-555-0122", City: "Springfield" };
+                cy.request(`/api/person/${id}`).its("body").should("include", imported);
+
+                // The batch created nobody, so the confirmation is the only warning.
+                cy.get("#summary-check-import").click();
+                cy.get("#importBatchRestorable").should("contain.text", "put back: 1");
+                cy.contains("button", "Remove Import Batch").click();
+                cy.get(".bootbox-confirm").should("contain.text", "put back: 1").find(".bootbox-cancel").click();
+                cy.get(".bootbox-confirm").should("not.exist");
+                cy.request(`/api/person/${id}`).its("body").should("include", imported);
+
+                cy.contains("button", "Remove Import Batch").click();
+                cy.get(".bootbox-confirm .bootbox-accept").click();
+                cy.contains('[role="alert"]', "Import batch removed.").should("be.visible");
+                cy.request(`/api/person/${id}`).its("body").should("include", { CellPhone: "212-555-0111", City });
             });
         });
     });

@@ -444,7 +444,8 @@
       "/mysql/upgrade/7.10.0-expenses.sql",
       "/mysql/upgrade/7.10.0-event-offering-amount.sql",
       "/mysql/upgrade/7.10.0-expense-budget.sql",
-      "/mysql/upgrade/7.10.0-property-active.sql"
+      "/mysql/upgrade/7.10.0-property-active.sql",
+      "/mysql/upgrade/7.10.0-import-batch-restore.sql"
     ],
     "dbVersion": "7.10.0"
   }

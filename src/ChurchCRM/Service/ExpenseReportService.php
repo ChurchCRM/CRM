@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\Bootstrapper;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\ExpenseCategoryQuery;
 use ChurchCRM\model\ChurchCRM\ExpenseQuery;
@@ -69,6 +70,11 @@ final class ExpenseReportService
      * Budgets come with a fiscal year (`$fyid` above 0). A category with no amount has no budget and no "left".
      */
     public function moneyInOut(string $from, string $to, int $fyid = 0): array
+    {
+        return Bootstrapper::inChurchLocale(fn (): array => $this->buildMoneyInOut($from, $to, $fyid));
+    }
+
+    private function buildMoneyInOut(string $from, string $to, int $fyid): array
     {
         $gifts = PledgeQuery::create()
             ->filterByPledgeOrPayment('Payment')

@@ -12,6 +12,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Emails\users\OwnerChangedEmail;
 use ChurchCRM\Emails\users\OwnerSecurityEmail;
 use ChurchCRM\Emails\users\OwnerStatusEmail;
+use ChurchCRM\model\ChurchCRM\Map\ConfigTableMap;
 use ChurchCRM\model\ChurchCRM\Map\UserConfigTableMap;
 use ChurchCRM\model\ChurchCRM\Map\UserTableMap;
 use ChurchCRM\model\ChurchCRM\RoleAudit;
@@ -189,6 +190,12 @@ final class OwnerService
                 $user->setIsOwner(true);
             }
         } catch (Throwable $e) {
+            try {
+                ConfigTableMap::clearInstancePool();
+                SystemConfig::reloadCommitted('sAuthorizationMode');
+            } catch (Throwable $reloadFailure) {
+                LoggerUtils::getAppLogger()->error('The authorization mode could not be reloaded after a failed claim', ['exception' => $reloadFailure]);
+            }
             LoggerUtils::getAppLogger()->error('The only login was not made the Owner; sign-in continues', ['userId' => $user->getId(), 'exception' => $e]);
         }
     }
