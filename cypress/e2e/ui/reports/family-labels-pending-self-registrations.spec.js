@@ -4,7 +4,7 @@ import { pdfText } from "../../../support/pdf-text";
 
 const confirmLabelsText = () =>
     cy
-        .request({
+        .downloadExport({
             url: "/people/labels/confirm?labeltype=Tractor&labelfont=Helvetica&labelfontsize=default&recipientnamingmethod=familyname",
             encoding: "binary",
         })

@@ -44,7 +44,7 @@ describe("People Reports for staff users (#10570)", () => {
         it("prints report labels like any report", () => {
             cy.visit("/people/reports/birthdays?month=7");
             cy.get("#printLabels").should("be.enabled");
-            cy.request(LABELS).its("status").should("eq", 200);
+            cy.downloadExport(LABELS).its("status").should("eq", 200);
         });
     });
 

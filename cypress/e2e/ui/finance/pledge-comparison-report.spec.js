@@ -18,7 +18,7 @@ describe("Pledge Comparison report", () => {
 
     it("does not give the report to users without finance access", () => {
         cy.setupPersonaSession("office-staff");
-        cy.request({
+        cy.downloadExport({
             url: "/finance/reports/pledge-comparison/download",
             qs: { firstFY: 23, secondFY: 22 },
             failOnStatusCode: false,
@@ -43,7 +43,7 @@ describe("Pledge Comparison report", () => {
     });
 
     it("aggregates each family's pledge totals for both fiscal years", () => {
-        cy.request({
+        cy.downloadExport({
             url: "/finance/reports/pledge-comparison/download",
             qs: { firstFY: 23, secondFY: 22 },
             encoding: "binary",

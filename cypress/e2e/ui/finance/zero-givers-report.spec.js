@@ -3,7 +3,7 @@
 import { pdfText } from "../../../support/pdf-text";
 
 const zeroGivers = (output) =>
-    cy.request({
+    cy.downloadExport({
         method: "POST",
         url: "finance/reports/zero-givers/download",
         form: true,
@@ -131,15 +131,19 @@ describe("Zero Givers report", () => {
         cy.get("#DateEnd").clear().type("1990-12-31");
         cy.get("#letterheadnone").check();
         cy.get("#downloadZeroGiversCsv").click();
-        cy.wait("@download").then(({ request, response }) => {
+        cy.wait("@download").then((interception) => {
+            const { request, response } = interception;
             const query = new URL(request.url).searchParams;
             expect(query.get("DateStart")).to.eq("1990-01-01");
             expect(query.get("DateEnd")).to.eq("1990-12-31");
             expect(query.get("letterhead")).to.eq("none");
             expect(query.get("output")).to.eq("csv");
-            expect(response.statusCode).to.eq(200);
-            expect(response.headers["content-type"]).to.include("text/csv");
-            expect(response.body).to.include(activeName);
+            expect(response.statusCode).to.eq(302);
+            expect(response.headers.location).to.include("/account/exports");
+            cy.fileFromIntercept(interception).then((file) => {
+                expect(file.headers["content-type"]).to.include("text/csv");
+                expect(file.body).to.include(activeName);
+            });
         });
     });
 
@@ -150,7 +154,7 @@ describe("Zero Givers report", () => {
         before(() => {
             cy.setupAdminSession();
             cy.makePrivateAdminAPICall("GET", "/api/fiscalyear", null, 200).its("body.fyId").then((fyId) => {
-                cy.request({
+                cy.downloadExport({
                     url: "/finance/reports/zero-givers/download",
                     qs: { DateStart: day, DateEnd: day, output: "csv" },
                 }).then(({ body }) => {
@@ -194,7 +198,7 @@ describe("Zero Givers report", () => {
 
         it("answers a posted request with the same page instead of a redirect", () => {
             cy.setupPersonaSession("finance-only");
-            cy.request({
+            cy.downloadExport({
                 method: "POST",
                 url: "finance/reports/zero-givers/download",
                 form: true,

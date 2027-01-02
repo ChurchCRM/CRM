@@ -1,7 +1,7 @@
 /// <reference types="cypress" />
 
 const exportCsv = () =>
-    cy.request({
+    cy.downloadExport({
         method: "POST",
         url: "/admin/export/csv",
         form: true,

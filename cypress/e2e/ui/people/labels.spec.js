@@ -14,7 +14,7 @@ const NAME_TAGS = "/people/labels/name-tags?labeltype=74536&labelfont=Times&labe
 const MM = 72 / 25.4;
 
 const fetchPdf = (url) =>
-    cy.request({ url, encoding: "binary" }).then((response) => {
+    cy.downloadExport({ url, encoding: "binary" }).then((response) => {
         expect(response.headers["content-type"]).to.include("application/pdf");
         expect(response.body.slice(0, 5)).to.eq("%PDF-");
         return response.body;

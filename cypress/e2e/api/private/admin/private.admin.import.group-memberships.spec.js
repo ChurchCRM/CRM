@@ -15,6 +15,10 @@ describe("Admin API group membership imports", () => {
     const taylorId = `${surname}-003`;
     const rosterFirst = `${surname} Names A`;
     const rosterSecond = `${surname} Names B`;
+    const duplicateGroup = `${surname} Duplicate`;
+    const duplicateGroupCase = `${surname} DUPLICATE`;
+    const validRosterGroup = `${surname} Valid Roster`;
+    const unmatchedRosterGroup = `${surname} Skipped Roster`;
 
     function upload(mode, token, csv) {
         const boundary = "ChurchCRMGroupImportBoundary";
@@ -68,7 +72,7 @@ describe("Admin API group membership imports", () => {
             }
         });
         cy.makePrivateAdminAPICall("GET", "/api/groups/", null, 200).then(({ body }) => {
-            body.filter(({ Name }) => [study, kitchen, sunday, refusedGroup, secondRefusedGroup, rosterFirst, rosterSecond].includes(Name)).forEach(({ Id }) => {
+            body.filter(({ Name }) => [study, kitchen, sunday, refusedGroup, secondRefusedGroup, rosterFirst, rosterSecond, duplicateGroup, duplicateGroupCase, validRosterGroup, unmatchedRosterGroup].includes(Name)).forEach(({ Id }) => {
                 cy.makePrivateAdminAPICall("DELETE", `/api/groups/${Id}`, null, 200);
             });
         });
@@ -307,6 +311,59 @@ describe("Admin API group membership imports", () => {
                     cy.request(`/api/groups/${Id}/members`).its("body.Person2group2roleP2g2rs").should((members) => {
                         expect(members.map(({ Person, RoleId }) => [Person.FirstName, RoleId])).to.have.deep.members(expected);
                     });
+                }
+            });
+        });
+    });
+
+    it("reports person and group issues independently and imports only valid roster rows", () => {
+        const rosterPerson = `Roster ${surname}`;
+        createPersonInEditor({ FirstName: "Roster", LastName: surname, Gender: 1, Classification: 1, Family: 0 });
+        for (const groupName of [duplicateGroup, duplicateGroupCase]) {
+            cy.makePrivateAdminAPICall("POST", "/api/groups/", { groupName, groupType: 3 }, 200);
+        }
+        cy.freshAdminApiLogin();
+        cy.sessionCsrfToken().then((csrf) => {
+            const longGroupName = "x".repeat(51);
+            const roster = [
+                "Group,Person",
+                ",No matching A",
+                `${longGroupName},No matching B`,
+                ` ${duplicateGroup.toLowerCase()} ,No matching C`,
+                `${unmatchedRosterGroup},No matching D`,
+                `,${rosterPerson}`,
+                `${validRosterGroup},${rosterPerson}`,
+                `${duplicateGroup},${rosterPerson}`,
+            ].join("\n");
+            upload("roster", csrf, roster).then((token) => {
+                const request = { token, mapping: { Group: "Group", Person: "Person" }, groupType: 3 };
+                const checkPreview = (body) => {
+                    expect(body.unmatched.map(({ line }) => line)).to.deep.eq([2, 3, 4, 5]);
+                    expect(body.unresolved).to.deep.eq([2, 3, 4, 6, 8]);
+                    expect(body.unresolvedDetails.map(({ line, reason }) => [line, reason])).to.deep.eq([
+                        [2, "blank"], [3, "too_long"], [4, "ambiguous"], [6, "blank"], [8, "ambiguous"],
+                    ]);
+                    expect(body.groups).to.deep.eq([
+                        { name: validRosterGroup, id: null, membershipsAdded: 1, membershipsSkipped: 0 },
+                    ]);
+                    expect(body.newGroups).to.deep.eq([validRosterGroup]);
+                    expect(body.rowPreview.map(({ line }) => line)).to.deep.eq([7]);
+                };
+                post("roster/preview", csrf, request).should(checkPreview);
+                post("roster/execute", csrf, request, 400).its("success").should("eq", false);
+                post("roster/preview", csrf, { ...request, reviewUnmatched: true }).should(checkPreview);
+                post("roster/execute", csrf, request).should("deep.include", {
+                    groupsCreated: 1, membershipsAdded: 1, membershipsSkipped: 0,
+                    unresolvedGroupRows: 5, unmatchedPeopleRows: [2, 3, 4, 5],
+                });
+            });
+            cy.request("/api/groups/").its("body").then((groups) => {
+                expect(groups.some(({ Name }) => Name === unmatchedRosterGroup)).to.eq(false);
+                const validGroup = groups.find(({ Name }) => Name === validRosterGroup);
+                cy.request(`/api/groups/${validGroup.Id}/members`).its("body.Person2group2roleP2g2rs").should("have.length", 1);
+                for (const name of [duplicateGroup, duplicateGroupCase]) {
+                    const { Id } = groups.find(({ Name }) => Name === name);
+                    cy.request(`/api/groups/${Id}/members`).its("body.Person2group2roleP2g2rs").should("have.length", 0);
                 }
             });
         });

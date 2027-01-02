@@ -1,10 +1,11 @@
 <?php
 
 use ChurchCRM\Authentication\AuthenticationManager;
-use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\dto\Cart;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\CsvExportService;
-use ChurchCRM\Utils\CsvExporter;
+use ChurchCRM\Service\Export\ExportJobService;
+use ChurchCRM\Service\Export\ExportKind;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -56,18 +57,19 @@ $app->post('/export/csv', function (Request $request, Response $response): Respo
 
             return $response->withHeader('Location', SystemURLs::getRootPath() . '/people/cart')->withStatus(302);
         }
-        ['headers' => $headers, 'rows' => $rows] = $service->export($input);
+        $message = CsvExportService::rejectionMessage($input);
+        if ($message !== null) {
+            throw new HttpBadRequestException($request, $message);
+        }
     } catch (InvalidArgumentException $e) {
         throw new HttpBadRequestException($request, $e->getMessage());
     }
 
-    $exporter = new CsvExporter();
-    $exporter->insertHeaders($headers);
-    $exporter->insertRows($rows);
-    $response->getBody()->write($exporter->getContent());
+    if (strtolower((string) ($input['Source'] ?? '')) === 'cart') {
+        $input['cartIds'] = array_values(array_map(intval(...), array_filter(explode(',', Cart::getCartIdString()))));
+    }
 
-    return $response
-        ->withHeader('Content-Type', 'text/csv; charset=UTF-8')
-        ->withHeader('Content-Disposition', 'attachment; filename="churchcrm-export-' . date(SystemConfig::getValue('sDateFilenameFormat')) . '.csv"')
-        ->withHeader('Cache-Control', 'no-store');
+    return (new ExportJobService())->accept($request, $response, AuthenticationManager::getCurrentUser(), ExportKind::ADMIN_PEOPLE_CSV, gettext('CSV Export'), [
+        'input' => $input,
+    ]);
 });

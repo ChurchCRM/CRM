@@ -115,6 +115,15 @@ test('test-summary, the required check, is an unnamed job of the entry file that
     assert.equal(summary.steps.at(-1).run, 'node scripts/ci/test-run-summary.js check');
 });
 
+test('shard-projection can run with skipped ancestors after a successful master quick run', () => {
+    const projection = entry.jobs['shard-projection'];
+    assert.deepEqual(projection.needs, ['changes', 'cypress', 'test-summary']);
+    assert.equal(
+        projection.if,
+        "${{ !cancelled() && needs.changes.outputs.tier == 'quick' && github.ref == 'refs/heads/master' && needs.cypress.result == 'success' && needs.test-summary.result == 'success' }}",
+    );
+});
+
 test('smoke runs before the lane: its own job, outside the concurrency group, and cypress needs it', () => {
     const smoke = entry.jobs.smoke;
     assert.equal(smoke.name, 'Smoke (root, PHP 8.4)');

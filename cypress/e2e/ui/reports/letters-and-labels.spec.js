@@ -32,7 +32,7 @@ describe("Letters and Labels", () => {
             expect(confirm).to.match(/\/people\/labels\/confirm$/);
 
             [newsletter, confirm].forEach((url) => {
-                cy.request({ url: `${url}?${query}`, encoding: "binary" }).then((response) => {
+                cy.downloadExport({ url: `${url}?${query}`, encoding: "binary" }).then((response) => {
                     expect(response.headers["content-type"]).to.include("application/pdf");
                     expect(response.body.slice(0, 5)).to.eq("%PDF-");
                 });

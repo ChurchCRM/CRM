@@ -64,11 +64,11 @@ describe("API Private Group Operations", () => {
         });
 
         it("applies the same rule to the Sunday School class list export", () => {
-            for (const [request, canSeeYear] of [
-                [cy.makePrivateManageGroupsOnlyAPICall, false],
-                [cy.makePrivateAdminAPICall, true],
+            for (const [envKey, canSeeYear] of [
+                ["managegroups.only.api.key", false],
+                ["admin.api.key", true],
             ]) {
-                request("GET", "/api/groups/sundayschool/export/classlist", null, 200).then(({ body }) => {
+                cy.readEnv(envKey).then((key) => cy.downloadKeyedExport(key, "/api/groups/sundayschool/export/classlist")).then(({ body }) => {
                     const rows = body.split(/\r?\n/).filter((line) => line.includes(className)).map((line) => line.split(","));
                     expect(rows).to.have.length(2);
                     expect(rows.find((row) => row[2] === "Mark")[4]).to.contain("1980");

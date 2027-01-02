@@ -25,7 +25,7 @@ describe("Directory report - letter headings (#10417)", () => {
 
     const cartDirectory = (numCols) =>
         cy
-            .request({
+            .downloadExport({
                 method: "POST",
                 url: "people/reports/directory",
                 form: true,

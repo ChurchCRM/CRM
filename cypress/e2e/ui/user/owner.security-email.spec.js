@@ -122,10 +122,16 @@ describe("Owner account security emails", () => {
         newMail().should("be.empty");
     });
 
-    it("sends no new email when another account changes its password and 2FA", () => {
+    it("emails another account on password change but sends no 2FA alert", () => {
         setOwner(1);
         login();
         changePassword();
+        newMail().then((mail) => {
+            expect(mail).to.have.length(1);
+            expect(mail[0].Subject).to.equal("Your ChurchCRM password has been changed");
+            expect(mail[0].To.map(({ Address }) => Address)).to.deep.equal([email]);
+        });
+        markMailbox();
         twoFactor("refresh2fasecret").then(({ body }) => enroll(body.TwoFASecret));
         twoFactor("remove2fasecret");
         newMail().should("be.empty");

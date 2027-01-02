@@ -4,7 +4,7 @@ import { pdfText } from "../../../support/pdf-text";
 
 // Seed: family 9 (Diaz) pledged $11 and $333 for fiscal year 23 and nothing for any other year.
 const missingPledges = (qs) =>
-    cy.request({
+    cy.downloadExport({
         url: "/finance/reports/missing-pledges/download",
         qs,
         encoding: "binary",

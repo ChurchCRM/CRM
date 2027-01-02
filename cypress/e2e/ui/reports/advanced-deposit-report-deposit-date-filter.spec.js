@@ -62,12 +62,10 @@ describe("Advanced Deposit Report - Deposit Date Filter (Issue Fix)", () => {
         });
 
         cy.wait("@reportRequest", { timeout: 30000 }).then((interception) => {
-            expect(interception.response.statusCode).to.equal(200);
-            expect(interception.response.headers["content-type"]).to.include(
-                "text/csv"
-            );
-
-            const lines = interception.response.body
+            expect(interception.response.statusCode).to.equal(302);
+            expect(interception.response.headers.location).to.include("/account/exports");
+            cy.fileFromIntercept(interception).then((response) => {
+            const lines = response.body
                 .split("\n")
                 .filter((l) => l.trim() !== "");
 
@@ -80,6 +78,7 @@ describe("Advanced Deposit Report - Deposit Date Filter (Issue Fix)", () => {
             cy.log(
                 "✅ Deposit Date filter returns data for broad date range — PledgeQuery single-JOIN fix is working"
             );
+            });
         });
     });
 
@@ -129,24 +128,11 @@ describe("Advanced Deposit Report - Deposit Date Filter (Issue Fix)", () => {
         cy.url().should("not.include", "ReturnMessage=NoRows");
 
         cy.wait("@pdfReport", { timeout: 30000 }).then((interception) => {
-            expect(interception.response.statusCode).to.equal(200);
-
-            const contentType = interception.response.headers["content-type"] || "";
-            expect(contentType).to.include("application/pdf");
-
-            // Verify the response is a real PDF by checking the %PDF- magic bytes.
-            // cy.intercept may return binary bodies as ArrayBuffer in Cypress 15.
-            const rawBody = interception.response.body;
-            const isArrayBuffer =
-                Object.prototype.toString.call(rawBody) === "[object ArrayBuffer]";
-            const pdfHeader = isArrayBuffer
-                ? new TextDecoder().decode(new Uint8Array(rawBody, 0, 5))
-                : typeof rawBody === "string"
-                  ? rawBody.slice(0, 5)
-                  : "";
-            expect(pdfHeader).to.equal("%PDF-");
-
-            cy.log("✅ Deposit Date PDF report generated successfully");
+            expect(interception.response.statusCode).to.equal(302);
+            cy.fileFromIntercept(interception, "binary").then((response) => {
+                expect(response.headers["content-type"] || "").to.include("application/pdf");
+                expect(response.body.slice(0, 5)).to.equal("%PDF-");
+            });
         });
     });
 
@@ -172,9 +158,11 @@ describe("Advanced Deposit Report - Deposit Date Filter (Issue Fix)", () => {
         cy.url().should("not.include", "ReturnMessage=NoRows");
 
         cy.wait("@paymentDateReport", { timeout: 30000 }).then((interception) => {
-            expect(interception.response.statusCode).to.equal(200);
-            expect(interception.response.headers["content-type"]).to.include("text/csv");
-            cy.log("✅ Payment Date filter returns data correctly");
+            expect(interception.response.statusCode).to.equal(302);
+            expect(interception.response.headers.location).to.include("/account/exports");
+            cy.fileFromIntercept(interception).then((response) => {
+                expect(response.headers["content-type"]).to.include("text/csv");
+            });
         });
     });
 });

@@ -1,4 +1,5 @@
 /// <reference types="cypress" />
+import { ALL_EVENTS } from "../../../../support/event-list";
 
 /**
  * Member sign-in row 13 (#10463): the release-day cutover in the 7.8.3 upgrade
@@ -384,7 +385,7 @@ describe("7.8.3 upgrade: what the removed self-service account leaves behind", (
                 },
             );
             admin("POST", "/api/events", { Title: `${prefix} Service`, Type: 1, Start: `${isoDay(7)}T10:00:00`, End: `${isoDay(7)}T11:00:00`, PinnedCalendars: [] });
-            admin("GET", "/api/events").then(({ body }) => {
+            admin("GET", ALL_EVENTS).then(({ body }) => {
                 id.event = body.Events.find((event) => event.Title === `${prefix} Service`).Id;
             });
         });

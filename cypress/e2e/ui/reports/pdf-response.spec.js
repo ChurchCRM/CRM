@@ -7,7 +7,7 @@ describe("Staff download reports with a common church identity", () => {
     const churchName = 'Église & "Nord"';
     const keys = ["sChurchName", "sChurchTaxId", "sDateFilenameFormat", "iPDFOutputType"];
     const configure = (name, value) => cy.request("POST", `/admin/api/system/config/${name}`, { value }).its("status").should("eq", 200);
-    const download = (url) => cy.request({ url, encoding: "binary" });
+    const download = (url) => cy.downloadExport({ url, encoding: "binary" });
     const reports = [
         ["/finance/reports/envelope-numbers", "EnvelopeAssignments"],
         ["/finance/reports/family-pledge-summary/download?FYID=23", "FamilyPledgeSummary"],
