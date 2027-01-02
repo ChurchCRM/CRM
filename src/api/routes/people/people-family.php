@@ -6,6 +6,9 @@ use ChurchCRM\dto\Photo;
 use ChurchCRM\Exceptions\PhotoSizeException;
 use ChurchCRM\Exceptions\PersonDeletionBlockedException;
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\model\ChurchCRM\FamilyCustomQuery;
+use ChurchCRM\model\ChurchCRM\NoteQuery;
+use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\model\ChurchCRM\Family;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
@@ -633,7 +636,7 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
                 PersonDeletionService::assertFamilyNotesCanBeDeleted((int) $familyId, $con);
 
                 // Never delete a family that has pledges or payments — it would orphan or distort church finance records.
-                $financeCount = \ChurchCRM\model\ChurchCRM\PledgeQuery::create()
+                $financeCount = PledgeQuery::create()
                     ->filterByFamId($familyId)
                     ->count($con);
                 if ($financeCount > 0) {
@@ -649,7 +652,7 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
                 }
 
                 // Delete associated notes
-                \ChurchCRM\model\ChurchCRM\NoteQuery::create()
+                NoteQuery::create()
                     ->filterByFamId($familyId)
                     ->delete($con);
 
@@ -662,14 +665,19 @@ $app->group('/family/{familyId:[0-9]+}', function (RouteCollectorProxy $group): 
                     $members->delete($con);
                 } else {
                     // Unlink members from the family
+                    $unlinkedIds = [];
                     foreach ($members as $member) {
+                        $unlinkedIds[] = (int) $member->getId();
                         $member->setFamId(null);
                         $member->save($con);
+                    }
+                    if ($unlinkedIds !== []) {
+                        PersonQuery::create()->filterById($unlinkedIds)->update(['IsGuardian' => false], $con);
                     }
                 }
 
                 // Remove custom field data via ORM
-                \ChurchCRM\model\ChurchCRM\FamilyCustomQuery::create()
+                FamilyCustomQuery::create()
                     ->filterByFamId($familyId)
                     ->delete($con);
 

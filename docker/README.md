@@ -3,7 +3,8 @@ Docker for ChurchCRM
 
 **Running ChurchCRM for your church?** Use [`production/`](production/compose.yaml)
 with the published release images. Copy it somewhere of your own, copy
-`.env.example` to `.env`, set the two passwords, and run `docker compose up -d`.
+`.env.example` to `.env`, set the two database passwords and
+`CHURCHCRM_ADMIN_PASSWORD`, and run `docker compose up -d`.
 The full guide (setup wizard, backup and restore, upgrades) is the
 [installation guide](https://docs.churchcrm.io/installation/docker). Details are
 in [Official Release Images](#official-release-images) below.
@@ -172,7 +173,9 @@ CI / Parallel Testing (GitHub Actions)
 
 The automated test suite runs in parallel with 3 separate test scenarios (root path, subdirectory, new-system setup wizard), each with its own database to avoid conflicts.
 
-Uses: `docker-compose.yaml` + `docker-compose.parallel.yaml` with `--profile ci-root`, `--profile ci-subdir`, `--profile ci-new-system`
+Uses: `docker-compose.yaml` + `docker-compose.parallel.yaml` with `--profile ci-root`, `--profile ci-subdir`, `--profile ci-new-system`.
+The MariaDB 12.3 smoke job layers `docker-compose.mariadb.yaml` and the
+smoke-only `docker-compose.smoke.yaml` seed override onto the `ci-new-system` profile.
 
 See `.github/workflows/build-test-package.yml` for the full workflow.
 
@@ -235,7 +238,8 @@ Every stable GitHub release publishes versioned multi-arch images
 | `<version>-php8-fpm`, `latest-php8-fpm` | PHP-FPM, FastCGI on 9000 | No — needs your own web server |
 
 **To run one:** copy `production/` somewhere of your own, copy `.env.example` to
-`.env`, fill in the two passwords and the site address, and `docker compose up -d`.
+`.env`, fill in the two database passwords, `CHURCHCRM_ADMIN_PASSWORD` and the
+site address, and `docker compose up -d`.
 The stack writes `Include/Config.php` from `.env` on every start, so it opens at
 the sign-in page and the setup wizard stays closed across container replacement.
 The full guide — backup and restore, upgrade paths and the traps worth knowing —

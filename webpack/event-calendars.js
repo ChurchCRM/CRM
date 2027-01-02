@@ -5,9 +5,11 @@ import { Calendar } from "fullcalendar/all";
 import "fullcalendar/skeleton.css";
 import { alertAction, confirmAction } from "./common/confirm-action";
 import { copyText } from "./common/copy-to-clipboard";
+import { firstDayOptions } from "./common/fc-first-day";
 import { applyFcLocale } from "./common/fc-locale";
 import { calendarPrintSettings, strictMonthOptions } from "./common/fc-strict-month";
 import { calendarView, resolveFcTheme } from "./common/fc-theme";
+import { appLocale } from "./utils/app-locale";
 import { escapeHtml } from "./utils/escape-html";
 
 // Source toggle handlers live outside initializeCalendar, so keep their print-state callbacks here.
@@ -71,9 +73,9 @@ window.moveEventModal = {
   // The church's sDateTimeFormat decides between a 12 and 24 hour clock
   // (it arrives in moment syntax, where "H" is the 24 hour token).
   formatChurchDate: (date, dateString, allDay) => {
-    if (allDay && dateString) return new Date(dateString).toLocaleDateString(undefined, { timeZone: "UTC" });
+    if (allDay && dateString) return new Date(dateString).toLocaleDateString(appLocale(), { timeZone: "UTC" });
     if (!(date instanceof Date)) return dateString;
-    return new Intl.DateTimeFormat(undefined, {
+    return new Intl.DateTimeFormat(appLocale(), {
       timeZone: window.CRM.calendarJSArgs.sTimeZone || undefined,
       year: "numeric",
       month: "numeric",
@@ -679,6 +681,7 @@ function initializeCalendar() {
     ...printSettings.callbacks,
     plugins: [activeTheme],
     ...strictMonthOptions(window.CRM.calendarJSArgs.strictMonth),
+    ...firstDayOptions(window.CRM.calendarJSArgs.firstDay),
     locale: window.CRM.lang || "en",
     timeZone: window.CRM.calendarJSArgs.sTimeZone || "local",
     now: churchNow,
@@ -730,7 +733,7 @@ function initializeCalendar() {
     eventResize: window.moveEventModal.handleEventResize,
     selectMirror: true,
     select: window.showNewEventForm,
-    eventClassNames: () => ["crm-calendar-print-event"],
+    eventClass: () => "crm-calendar-print-event",
     eventClick: (info) => {
       const eventData = info.event;
       const jsEvent = info.jsEvent;

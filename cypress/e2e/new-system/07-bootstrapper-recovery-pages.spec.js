@@ -52,7 +52,10 @@ describe("07 - Database access and unfinished install pages", () => {
             expect(response.body).to.include("Installation in progress");
             expect(response.body).to.include("This takes a moment. This page will continue on its own.");
             expect(response.body).to.include('http-equiv="refresh"');
-            expectNoSecrets(response.body);
+            expect(response.body).to.include('id="refresh-page"');
+            for (const secret of secrets) {
+                expect(response.body, `page hides ${secret}`).to.not.include(secret);
+            }
         });
 
         cy.task("appDb:restoreVersionRows");

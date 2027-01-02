@@ -2,6 +2,10 @@
 
 namespace ChurchCRM\Plugin;
 
+use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\model\ChurchCRM\ConfigQuery;
+use ChurchCRM\model\ChurchCRM\PortalGrantQuery;
+use ChurchCRM\Portal\Permissions\PortalCapabilityRegistry;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\VersionUtils;
 
@@ -538,7 +542,7 @@ HTACCESS;
     private static function recordProvenance(string $pluginId, array $data): void
     {
         try {
-            \ChurchCRM\dto\SystemConfig::setValue(
+            SystemConfig::setValue(
                 "plugin.{$pluginId}.provenance",
                 (string) json_encode($data)
             );
@@ -553,7 +557,7 @@ HTACCESS;
     private static function setUnverifiedFlag(string $pluginId): void
     {
         try {
-            \ChurchCRM\dto\SystemConfig::setValue("plugin.{$pluginId}.unverified", '1');
+            SystemConfig::setValue("plugin.{$pluginId}.unverified", '1');
         } catch (\Throwable $e) {
             LoggerUtils::getAppLogger()->warning('Could not set unverified flag', [
                 'plugin' => $pluginId,
@@ -565,7 +569,7 @@ HTACCESS;
     private static function clearUnverifiedFlag(string $pluginId): void
     {
         try {
-            \ChurchCRM\dto\SystemConfig::setValue("plugin.{$pluginId}.unverified", '0');
+            SystemConfig::setValue("plugin.{$pluginId}.unverified", '0');
         } catch (\Throwable) {
             // Non-fatal — unverified state is advisory.
         }
@@ -574,8 +578,8 @@ HTACCESS;
     private static function clearQuarantine(string $pluginId): void
     {
         try {
-            \ChurchCRM\dto\SystemConfig::setValue("plugin.{$pluginId}.quarantined", '');
-            \ChurchCRM\dto\SystemConfig::setValue("plugin.{$pluginId}.quarantineReason", '');
+            SystemConfig::setValue("plugin.{$pluginId}.quarantined", '');
+            SystemConfig::setValue("plugin.{$pluginId}.quarantineReason", '');
         } catch (\Throwable) {
             // Non-fatal.
         }
@@ -599,7 +603,7 @@ HTACCESS;
             // config_cfg.cfg_name is exposed as `Name` via Propel
             // (phpName="Name" in orm/schema.xml). Use filterByName with
             // Criteria::LIKE for the prefix match.
-            $rows = \ChurchCRM\model\ChurchCRM\ConfigQuery::create()
+            $rows = ConfigQuery::create()
                 ->filterByName($prefix . '%', \Propel\Runtime\ActiveQuery\Criteria::LIKE)
                 ->find();
 
@@ -624,8 +628,8 @@ HTACCESS;
     private static function deletePortalGrants(string $pluginId): void
     {
         try {
-            \ChurchCRM\model\ChurchCRM\PortalGrantQuery::create()
-                ->filterByCapability(\ChurchCRM\Portal\Permissions\PortalCapabilityRegistry::pluginKeyPrefix($pluginId) . '%', \Propel\Runtime\ActiveQuery\Criteria::LIKE)
+            PortalGrantQuery::create()
+                ->filterByCapability(PortalCapabilityRegistry::pluginKeyPrefix($pluginId) . '%', \Propel\Runtime\ActiveQuery\Criteria::LIKE)
                 ->delete();
         } catch (\Throwable $e) {
             LoggerUtils::getAppLogger()->warning('Could not delete plugin portal grants', [

@@ -54,7 +54,11 @@ final class ExpenseService
         return (new FinanceAuditService())->history(FinanceAuditService::ENTITY_EXPENSE, (string) $id);
     }
 
-    /** @return iterable<Expense> */
+    /**
+     * @param array<string, mixed> $filters
+     *
+     * @return iterable<Expense>
+     */
     public function matching(array $filters): iterable
     {
         $query = ExpenseQuery::create()->joinWith('ExpenseCategory')->joinWith('DonationFund', Criteria::LEFT_JOIN);
@@ -92,7 +96,11 @@ final class ExpenseService
         return $query->orderByDate(Criteria::DESC)->orderById(Criteria::DESC)->find();
     }
 
-    /** @return array{expenses: Expense[], total: string} */
+    /**
+     * @param array<string, mixed> $filters
+     *
+     * @return array{expenses: Expense[], total: string}
+     */
     public function listing(array $filters): array
     {
         $expenses = [];

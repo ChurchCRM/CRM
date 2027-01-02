@@ -219,7 +219,7 @@ No email carries a receipt or `exp_PayTo`. Nobody is emailed about their own act
 
 ## 10. Reports
 
-- **Money In and Out** (`/finance/reports/money-in-out`): for a fiscal year or dates, by fund: gifts received, spent, difference; and by category: spent, donated. It says "This is not a bank balance." Gifts are payment rows by `plg_date`. Spent is `paid` rows by `exp_Date`.
+- **Money In and Out** (`/finance/reports/money-in-out`): for a fiscal year or dates, by fund: gifts received, spent, difference; and by category: spent, donated. It says "This is not a bank balance." Gifts are payment rows by `plg_date`, without payments flagged as a problem (as on giving statements) or gifts in kind, and the page says so. Spent is `paid` rows by `exp_Date`.
 - **Budget** adds budget, spent and left per category for a fiscal year, with **Copy last year**.
 - Both export CSV through `CsvExporter`, which guards against spreadsheet formulas.
 

@@ -52,6 +52,7 @@ describe('compose development boundaries', () => {
             [['docker-compose.yaml', 'docker-compose.parallel.yaml'], 'ci-root'],
             [['docker-compose.yaml', 'docker-compose.parallel.yaml'], 'ci-subdir'],
             [['docker-compose.yaml', 'docker-compose.parallel.yaml'], 'ci-new-system'],
+            [['docker-compose.yaml', 'docker-compose.parallel.yaml', 'docker-compose.mariadb.yaml', 'docker-compose.smoke.yaml'], 'ci-new-system'],
         ];
         for (const [files, profile] of cases) {
             const rendered = services(render(files, profile), `${profile} ${files.join(',')}`);

@@ -108,7 +108,7 @@ function generateVerifyReport(Request $request, Response $response, array $args)
         $groupIds = array_values(array_unique($parsedGroupIds));
     }
     $cartIds = !empty($queryParams['cart'])
-        ? array_values(array_map('intval', array_filter(explode(',', Cart::getCartIdString()))))
+        ? array_values(array_map(intval(...), array_filter(explode(',', Cart::getCartIdString()))))
         : null;
 
 
@@ -170,7 +170,7 @@ function sendVerifyReportEmail(Request $request, Response $response, array $args
         $groupIds = array_values(array_unique($parsedGroupIds));
     }
     $cartIds = !empty($params['cart'])
-        ? array_values(array_map('intval', array_filter(explode(',', Cart::getCartIdString()))))
+        ? array_values(array_map(intval(...), array_filter(explode(',', Cart::getCartIdString()))))
         : null;
 
 
@@ -322,6 +322,9 @@ function listPeople(Request $request, Response $response, array $args): Response
         if ($property !== null) {
             $filterByPropertyId = $property->getProId();
             $filterByPropertyName = $property->getProName();
+            if (!$property->getProActive()) {
+                $filterByPropertyName .= ' (' . gettext('Inactive') . ')';
+            }
             $members->filterById(
                 RecordPropertyQuery::create()
                     ->filterByPropertyId($filterByPropertyId)

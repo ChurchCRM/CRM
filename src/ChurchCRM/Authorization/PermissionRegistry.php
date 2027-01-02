@@ -72,6 +72,7 @@ final class PermissionRegistry
             self::ordinary('groups.manage', static fn (): string => gettext('Manage groups')),
             self::ordinary('groups.properties.manage', static fn (): string => gettext('Manage group properties')),
             self::ordinary('sundayschool.manage', static fn (): string => gettext('Manage Sunday School')),
+            self::ordinary('sundayschool.events.manage', static fn (): string => gettext('Manage Sunday School events and check-in'), 'bEnabledEvents', '7.10.0'),
             self::sensitive('finance.deposits.manage', static fn (): string => gettext('Manage deposits and payments'), 'bEnabledFinance'),
             self::sensitive('finance.pledges.manage', static fn (): string => gettext('Manage pledges'), 'bEnabledFinance'),
             self::sensitive('finance.reports.read', static fn (): string => gettext('Read finance reports'), 'bEnabledFinance'),
@@ -79,6 +80,7 @@ final class PermissionRegistry
             self::ordinary('fundraisers.manage', static fn (): string => gettext('Manage Fundraisers'), 'bEnabledFundraiser'),
             self::ordinary('ministries.access', static fn (): string => gettext('Open the Ministries area')),
             self::ordinary('ministries.manage', static fn (): string => gettext('Manage Ministries')),
+            self::ordinary('ministries.settings.manage', static fn (): string => gettext('Change ministry settings'), since: '7.10.0'),
             self::ordinary('notes.read', static fn (): string => gettext('Read notes')),
             self::ordinary('notes.create', static fn (): string => gettext('Write notes')),
             self::ordinary('events.read', static fn (): string => gettext('View events'), 'bEnabledEvents'),
@@ -93,14 +95,15 @@ final class PermissionRegistry
             self::sensitive('communication.log.read', static fn (): string => gettext("Read other users' email and text logs")),
             self::sensitive('notes.private.read', static fn (): string => gettext("Read other users' private notes")),
             self::ordinary('groups.roles.manage', static fn (): string => gettext('Edit the member roles of groups')),
+            self::ordinary('groups.settings.manage', static fn (): string => gettext('Change Groups settings, such as group types')),
             self::ordinary('people.register.update', static fn (): string => gettext('Record church register entries')),
             self::sensitive('people.register.read', static fn (): string => gettext('Open and print the church register')),
         ];
     }
 
-    private static function ordinary(string $key, Closure $describe, ?string $module = null): PermissionDefinition
+    private static function ordinary(string $key, Closure $describe, ?string $module = null, string $since = self::SINCE): PermissionDefinition
     {
-        return new PermissionDefinition($key, $describe, $module, PermissionDefinition::ORDINARY, self::SINCE);
+        return new PermissionDefinition($key, $describe, $module, PermissionDefinition::ORDINARY, $since);
     }
 
     private static function sensitive(string $key, Closure $describe, ?string $module = null, string $since = self::SINCE): PermissionDefinition

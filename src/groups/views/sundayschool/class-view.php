@@ -188,10 +188,12 @@ if ($bCanManageGroups) {
                 <a class="dropdown-item" id="reportClassList" href="<?= $sRootPath ?>/groups/sundayschool/reports/class-list?GroupID=<?= $iGroupId ?>" target="_blank" rel="noopener">
                     <i class="fa-solid fa-list me-2"></i><?= gettext('Class List') ?>
                 </a>
+                <?php if ($bCanManageAllGroups): ?>
                 <a class="dropdown-item" id="reportPhotoBook" href="<?= $sRootPath ?>/groups/reports/photo-book?GroupID=<?= $iGroupId ?>" target="_blank" rel="noopener">
                     <i class="fa-solid fa-book me-2"></i><?= gettext('Photo Book') ?>
                 </a>
-                <?php if ($bCanManageGroups): ?>
+                <?php endif; ?>
+                <?php if ($bCanManageAllGroups): ?>
                 <form method="POST" action="<?= $sRootPath ?>/groups/reports">
                     <input type="hidden" name="GroupID" value="<?= (int) $iGroupId ?>">
                     <button type="submit" class="dropdown-item">
@@ -269,6 +271,7 @@ if ($bCanManageGroups) {
                 <div class="row g-2">
                 <?php foreach ($rsTeachers as $teacher):
                     $phone = $teacher->getCellPhone() ?: $teacher->getHomePhone();
+                    $phoneHref = MiscUtils::formatPhoneForTel($phone);
                 ?>
                 <div class="col-md-6 ss-member" data-person-id="<?= $teacher->getId() ?>" data-role="Teacher">
                     <div class="row g-2 align-items-center flex-nowrap">
@@ -302,8 +305,8 @@ if ($bCanManageGroups) {
                                 <i class="fa-solid fa-envelope"></i>
                             </a>
                             <?php endif; ?>
-                            <?php if ($phone): ?>
-                            <a href="tel:<?= urlencode($phone) ?>" class="btn btn-sm btn-ghost-success" title="<?= InputUtils::escapeAttribute($phone) ?>">
+                            <?php if ($phoneHref !== ''): ?>
+                            <a href="tel:<?= InputUtils::escapeAttribute($phoneHref) ?>" class="btn btn-sm btn-ghost-success" title="<?= InputUtils::escapeAttribute($phone) ?>">
                                 <i class="fa-solid fa-phone"></i>
                             </a>
                             <?php endif; ?>
@@ -352,6 +355,9 @@ if ($bCanManageGroups) {
                                 $hideAge = $child['hideAge'];
                                 $age     = MiscUtils::formatAge($child['birthMonth'], $child['birthDay'], $child['birthYear']);
                                 $inCart  = Cart::hasPerson($child['kidId']);
+                                $mobilePhoneHref = MiscUtils::formatPhoneForTel($child['mobilePhone']);
+                                $dadPhoneHref = MiscUtils::formatPhoneForTel($child['dadCellPhone']);
+                                $momPhoneHref = MiscUtils::formatPhoneForTel($child['momCellPhone']);
                             ?>
                             <tr class="ss-member" data-person-id="<?= (int) $child['kidId'] ?>" data-role="Student">
                                 <td>
@@ -373,8 +379,8 @@ if ($bCanManageGroups) {
                                 <td><?= InputUtils::escapeHTML($child['grade'] ?? '') ?></td>
                                 <td><?= $hideAge ? '—' : InputUtils::escapeHTML($age) ?></td>
                                 <td>
-                                    <?php if ($child['mobilePhone']): ?>
-                                    <a href="tel:<?= urlencode($child['mobilePhone']) ?>"><?= InputUtils::escapeHTML($child['mobilePhone']) ?></a>
+                                    <?php if ($mobilePhoneHref !== ''): ?>
+                                    <a href="tel:<?= InputUtils::escapeAttribute($mobilePhoneHref) ?>"><?= InputUtils::escapeHTML($child['mobilePhone']) ?></a>
                                     <?php else: ?>
                                     <span class="text-body-secondary">—</span>
                                     <?php endif; ?>
@@ -399,8 +405,8 @@ if ($bCanManageGroups) {
                                     <a href="<?= Person::getViewURIForId((int) $child['dadId']) ?>">
                                         <?= InputUtils::escapeHTML($child['dadFirstName'] . ' ' . $child['dadLastName']) ?>
                                     </a>
-                                    <?php if ($child['dadCellPhone']): ?>
-                                    <br><small><a href="tel:<?= urlencode($child['dadCellPhone']) ?>"><?= InputUtils::escapeHTML($child['dadCellPhone']) ?></a></small>
+                                    <?php if ($dadPhoneHref !== ''): ?>
+                                    <br><small><a href="tel:<?= InputUtils::escapeAttribute($dadPhoneHref) ?>"><?= InputUtils::escapeHTML($child['dadCellPhone']) ?></a></small>
                                     <?php endif; ?>
                                     <?php else: ?>
                                     <span class="text-body-secondary">—</span>
@@ -411,8 +417,8 @@ if ($bCanManageGroups) {
                                     <a href="<?= Person::getViewURIForId((int) $child['momId']) ?>">
                                         <?= InputUtils::escapeHTML($child['momFirstName'] . ' ' . $child['momLastName']) ?>
                                     </a>
-                                    <?php if ($child['momCellPhone']): ?>
-                                    <br><small><a href="tel:<?= urlencode($child['momCellPhone']) ?>"><?= InputUtils::escapeHTML($child['momCellPhone']) ?></a></small>
+                                    <?php if ($momPhoneHref !== ''): ?>
+                                    <br><small><a href="tel:<?= InputUtils::escapeAttribute($momPhoneHref) ?>"><?= InputUtils::escapeHTML($child['momCellPhone']) ?></a></small>
                                     <?php endif; ?>
                                     <?php else: ?>
                                     <span class="text-body-secondary">—</span>
@@ -459,6 +465,10 @@ if ($bCanManageGroups) {
                     $hideAge   = $child['hideAge'];
                     $birthDate = MiscUtils::formatBirthDate($child['birthYear'], $child['birthMonth'], $child['birthDay'], $hideAge);
                     $address   = trim($child['Address1'] . ' ' . $child['Address2'] . ' ' . $child['city'] . ' ' . $child['state'] . ' ' . $child['zip']);
+                    $mobilePhoneHref = MiscUtils::formatPhoneForTel($child['mobilePhone']);
+                    $homePhoneHref = MiscUtils::formatPhoneForTel($child['homePhone']);
+                    $dadPhoneHref = MiscUtils::formatPhoneForTel($child['dadCellPhone']);
+                    $momPhoneHref = MiscUtils::formatPhoneForTel($child['momCellPhone']);
                 ?>
                 <div class="modal fade" id="studentModal-<?= $child['kidId'] ?>" tabindex="-1" aria-hidden="true">
                     <div class="modal-dialog modal-lg">
@@ -481,9 +491,9 @@ if ($bCanManageGroups) {
                                             <dt class="col-sm-5"><?= gettext('Email') ?>:</dt>
                                             <dd class="col-sm-7"><?= $child['kidEmail'] ? '<a href="mailto:' . InputUtils::escapeAttribute($child['kidEmail']) . '" target="_blank" rel="noopener noreferrer">' . InputUtils::escapeHTML($child['kidEmail']) . '</a>' : '<span class="text-body-secondary">—</span>' ?></dd>
                                             <dt class="col-sm-5"><?= gettext('Mobile') ?>:</dt>
-                                            <dd class="col-sm-7"><?= $child['mobilePhone'] ? '<a href="tel:' . urlencode($child['mobilePhone']) . '">' . InputUtils::escapeHTML($child['mobilePhone']) . '</a>' : '<span class="text-body-secondary">—</span>' ?></dd>
+                                            <dd class="col-sm-7"><?= $mobilePhoneHref !== '' ? '<a href="tel:' . InputUtils::escapeAttribute($mobilePhoneHref) . '">' . InputUtils::escapeHTML($child['mobilePhone']) . '</a>' : '<span class="text-body-secondary">—</span>' ?></dd>
                                             <dt class="col-sm-5"><?= gettext('Home Phone') ?>:</dt>
-                                            <dd class="col-sm-7"><?= $child['homePhone'] ? '<a href="tel:' . urlencode($child['homePhone']) . '">' . InputUtils::escapeHTML($child['homePhone']) . '</a>' : '<span class="text-body-secondary">—</span>' ?></dd>
+                                            <dd class="col-sm-7"><?= $homePhoneHref !== '' ? '<a href="tel:' . InputUtils::escapeAttribute($homePhoneHref) . '">' . InputUtils::escapeHTML($child['homePhone']) . '</a>' : '<span class="text-body-secondary">—</span>' ?></dd>
                                         </dl>
                                     </div>
                                     <div class="col-md-6">
@@ -496,7 +506,7 @@ if ($bCanManageGroups) {
                                             <dt class="col-sm-5"><?= gettext('Father') ?>:</dt>
                                             <dd class="col-sm-7">
                                                 <a href="<?= Person::getViewURIForId((int) $child['dadId']) ?>"><?= InputUtils::escapeHTML($child['dadFirstName'] . ' ' . $child['dadLastName']) ?></a>
-                                                <?php if ($child['dadCellPhone']): ?><br><small><a href="tel:<?= urlencode($child['dadCellPhone']) ?>"><?= InputUtils::escapeHTML($child['dadCellPhone']) ?></a></small><?php endif; ?>
+                                                <?php if ($dadPhoneHref !== ''): ?><br><small><a href="tel:<?= InputUtils::escapeAttribute($dadPhoneHref) ?>"><?= InputUtils::escapeHTML($child['dadCellPhone']) ?></a></small><?php endif; ?>
                                                 <?php if ($child['dadEmail']): ?><br><small><a href="mailto:<?= InputUtils::escapeAttribute($child['dadEmail']) ?>" target="_blank" rel="noopener noreferrer"><?= InputUtils::escapeHTML($child['dadEmail']) ?></a><?php if ($canEmail): ?> <button type="button" class="btn btn-sm btn-ghost-primary py-0 px-1" data-email-composer data-email-person-id="<?= (int) $child['dadId'] ?>" data-email-address="<?= InputUtils::escapeAttribute($child['dadEmail']) ?>" data-email-name="<?= InputUtils::escapeAttribute($child['dadFirstName'] . ' ' . $child['dadLastName']) ?>" data-email-title="<?= InputUtils::escapeAttribute(sprintf(gettext('Email %s'), $child['dadFirstName'] . ' ' . $child['dadLastName'])) ?>" title="<?= gettext('Send email from ChurchCRM') ?>"><i class="fa-solid fa-paper-plane"></i></button><?php endif; ?></small><?php endif; ?>
                                             </dd>
                                             <?php endif; ?>
@@ -504,7 +514,7 @@ if ($bCanManageGroups) {
                                             <dt class="col-sm-5"><?= gettext('Mother') ?>:</dt>
                                             <dd class="col-sm-7">
                                                 <a href="<?= Person::getViewURIForId((int) $child['momId']) ?>"><?= InputUtils::escapeHTML($child['momFirstName'] . ' ' . $child['momLastName']) ?></a>
-                                                <?php if ($child['momCellPhone']): ?><br><small><a href="tel:<?= urlencode($child['momCellPhone']) ?>"><?= InputUtils::escapeHTML($child['momCellPhone']) ?></a></small><?php endif; ?>
+                                                <?php if ($momPhoneHref !== ''): ?><br><small><a href="tel:<?= InputUtils::escapeAttribute($momPhoneHref) ?>"><?= InputUtils::escapeHTML($child['momCellPhone']) ?></a></small><?php endif; ?>
                                                 <?php if ($child['momEmail']): ?><br><small><a href="mailto:<?= InputUtils::escapeAttribute($child['momEmail']) ?>" target="_blank" rel="noopener noreferrer"><?= InputUtils::escapeHTML($child['momEmail']) ?></a><?php if ($canEmail): ?> <button type="button" class="btn btn-sm btn-ghost-primary py-0 px-1" data-email-composer data-email-person-id="<?= (int) $child['momId'] ?>" data-email-address="<?= InputUtils::escapeAttribute($child['momEmail']) ?>" data-email-name="<?= InputUtils::escapeAttribute($child['momFirstName'] . ' ' . $child['momLastName']) ?>" data-email-title="<?= InputUtils::escapeAttribute(sprintf(gettext('Email %s'), $child['momFirstName'] . ' ' . $child['momLastName'])) ?>" title="<?= gettext('Send email from ChurchCRM') ?>"><i class="fa-solid fa-paper-plane"></i></button><?php endif; ?></small><?php endif; ?>
                                             </dd>
                                             <?php endif; ?>
@@ -615,10 +625,13 @@ if ($bCanManageGroups) {
             <?php else: ?>
             <div class="list-group list-group-flush">
                 <?php foreach ($rsAssignedRows as $aRow): ?>
-                <div class="list-group-item">
+                <div class="list-group-item<?= $aRow['active'] ? '' : ' d-print-none' ?>">
                     <div class="d-flex align-items-start">
                         <div class="me-auto">
                             <div class="fw-bold"><?= InputUtils::escapeHTML(gettext($aRow['pro_Name'])) ?></div>
+                            <?php if (!$aRow['active']): ?>
+                            <span class="badge bg-secondary-lt text-secondary"><?= gettext('Inactive') ?></span>
+                            <?php endif; ?>
                             <span class="badge bg-secondary-lt text-secondary me-1"><?= InputUtils::escapeHTML($aRow['prt_Name']) ?></span>
                             <?php if (!empty($aRow['r2p_Value'])): ?>
                             <span class="text-body-secondary"><?= InputUtils::escapeHTML($aRow['r2p_Value']) ?></span>

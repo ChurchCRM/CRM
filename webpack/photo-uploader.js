@@ -222,9 +222,8 @@ export function createPhotoUploader(config) {
     let jpeg;
     let sourceStillPresent = false;
     try {
-      const { default: heic2any } = await import("heic2any");
-      const converted = await heic2any({ blob: file.data, toType: "image/jpeg", quality: 0.9 });
-      jpeg = Array.isArray(converted) ? converted[0] : converted;
+      const { heicTo } = await import("heic-to/csp");
+      jpeg = await heicTo({ blob: file.data, type: "image/jpeg", quality: 0.9 });
     } catch (error) {
       console.error("HEIC conversion failed", error);
       showPersistentError("This HEIC photo could not be converted. Export it as a JPEG and try again.");

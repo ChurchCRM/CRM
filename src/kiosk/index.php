@@ -9,7 +9,7 @@ use ChurchCRM\model\ChurchCRM\KioskDevice;
 use ChurchCRM\model\ChurchCRM\KioskDeviceQuery;
 use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Slim\Middleware\CorsMiddleware;
-use ChurchCRM\Slim\Middleware\VersionMiddleware;
+use ChurchCRM\Slim\Middleware\SecurityHeadersMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Utils\RequestUtils;
@@ -26,6 +26,7 @@ $requestPath = (string) parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
 $isAdminRoute = str_starts_with($requestPath, $basePath . '/admin') || str_starts_with($requestPath, $basePath . '/api');
 
 // For device routes, handle kiosk device initialization
+$Kiosk = null;
 if (!$isAdminRoute) {
     $registrationOpen = new \DateTimeImmutable(SystemConfig::getValue('sKioskVisibilityTimestamp')) > new \DateTimeImmutable()
         && KioskDeviceQuery::create()->filterByAccepted(false)->count() < KioskDevice::MAX_PENDING;
@@ -83,7 +84,7 @@ if (!$isAdminRoute) {
 // Helper function to retrieve kiosk device from cookie (instead of container)
 // Captures the already-initialized $Kiosk to handle newly created devices in the current request
 $getKioskFromCookie = function () use ($Kiosk): ?KioskDevice {
-    return $Kiosk ?? null;
+    return $Kiosk;
 };
 
 // Create app (no container needed - Slim 4 works fine without one)
@@ -131,7 +132,7 @@ $errorMiddleware->setDefaultErrorHandler(function (
 });
 
 $app->add(new CorsMiddleware());
-$app->add(VersionMiddleware::class);
+$app->add(SecurityHeadersMiddleware::class);
 
 // Initialize plugin system so Notification::send() can access Vonage SMS and OpenLP plugins
 PluginManager::init(SystemURLs::getDocumentRoot() . '/plugins');

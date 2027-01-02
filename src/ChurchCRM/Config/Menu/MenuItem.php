@@ -24,7 +24,7 @@ class MenuItem
         $this->icon = $icon;
     }
 
-    public function addSubMenu(MenuItem $menuItem): void
+    public function addSubMenu(self $menuItem): void
     {
         if (empty($menuItem->getIcon())) {
             $menuItem->setIcon('fa-angles-right');

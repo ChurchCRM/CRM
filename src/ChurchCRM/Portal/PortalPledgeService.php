@@ -67,7 +67,7 @@ final readonly class PortalPledgeService
     {
         $current = FiscalYearUtils::getCurrentFiscalYearId();
 
-        return array_map(static fn (int $fyId): array => self::fiscalYear($fyId), [$current, $current + 1]);
+        return array_map(self::fiscalYear(...), [$current, $current + 1]);
     }
 
     /**
@@ -183,7 +183,8 @@ final readonly class PortalPledgeService
     /**
      * Moves the last gift date back to the cutoff, today when none is given. A
      * cutoff past the current last gift date keeps that date: ending never adds
-     * gifts. The pledge is read under its row locks, so two Ends at once apply
+     * gifts. A cutoff before the pledge's start date ends the pledge at its
+     * start date. The pledge is read under its row locks, so two Ends at once apply
      * one after the other, and it keeps its fiscal year and its funds, a fund the
      * office has since closed included.
      */
@@ -199,11 +200,15 @@ final readonly class PortalPledgeService
             $start = $first->getFirstInstallment('Y-m-d') ?? $first->getDate('Y-m-d');
             $last = $first->getLastInstallment('Y-m-d') ?? self::fiscalYear((int) $first->getFyId())['endDate'];
             $gifts = $this->giftCount($first, $start, $last);
+            $endDate = DateTimeUtils::parseIsoDate($cutoff) > $last ? $last : $cutoff;
+            if ($endDate < $start) {
+                $endDate = $start;
+            }
             $plan = $this->plan([
                 'funds'    => array_map(fn (Pledge $row): array => ['fund' => (int) $row->getFundId(), 'amount' => $this->amountPerGift($row, $gifts)], $saved),
                 'schedule' => (string) $first->getSchedule(),
                 'start'    => $start,
-                'end'      => DateTimeUtils::parseIsoDate($cutoff) > $last ? $last : $cutoff,
+                'end'      => $endDate,
             ], $saved);
             $writer->replace($groupKey, $this->writeInput($owner, $plan, $saved));
         });

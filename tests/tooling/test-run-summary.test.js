@@ -262,11 +262,26 @@ test('the full-only chains run one job at a time per lane', () => {
         ['upgrade-mariadb', 'upgrade-mysql'],
         ['tier-journey-mysql', 'upgrade-mariadb'],
         ['tier-journey-mariadb', 'tier-journey-mysql'],
+        ['smoke-mariadb-12', 'tier-journey-mariadb'],
     ]) {
         assert.ok(job(id).includes(`needs: ${previous}\n`), id);
         assert.match(job(id), /if: \$\{\{ !cancelled\(\) \}\}/);
     }
     for (const id of ['test-new-system', 'upgrade-mysql']) assert.doesNotMatch(job(id), /\n    needs:/, id);
+});
+
+test('the MariaDB 12.3 smoke job seeds ci-new-system and runs only smoke', () => {
+    const workflow = fs.readFileSync(path.join(__dirname, '../../.github/workflows/test-full-only.yml'), 'utf8');
+    const job = workflow.split('\n  smoke-mariadb-12:\n')[1].split(/\n  \S/)[0];
+    assert.match(job, /name: Smoke \(MariaDB 12\.3, PHP 8\.5\)/);
+    assert.match(job, /MARIADB_IMAGE: mariadb:12\.3/);
+    assert.match(job, /node scripts\/ci\/docker-config\.js docker\/Config\.parallel\.new-system\.php/);
+    assert.match(job, /-f docker\/docker-compose\.mariadb\.yaml -f docker\/docker-compose\.smoke\.yaml --profile ci-new-system/);
+    assert.match(job, /config-file: cypress\/configs\/docker-smoke\.config\.ts/);
+    assert.match(job, /spec: cypress\/e2e\/smoke\/\*\*\/\*\.spec\.js/);
+    assert.match(job, /DATABASE_PORT=3308/);
+    assert.match(job, /ROW_GUARD_DB_PORT=3308/);
+    assert.match(job, /ROW_GUARD_REQUIRED=1/);
 });
 
 test('the two upgrade jobs cover each engine version against both starting schemas', () => {

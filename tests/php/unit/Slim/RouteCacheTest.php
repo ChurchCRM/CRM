@@ -6,6 +6,7 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Slim\RouteCache;
 use ChurchCRM\Utils\VersionUtils;
+use Psr\Http\Message\ResponseInterface;
 use Slim\Factory\AppFactory;
 use Slim\Psr7\Factory\ServerRequestFactory;
 use Tester\Assert;
@@ -55,7 +56,7 @@ try {
     $plugins->setValue(null, []);
     $disabled = createApp('/api');
     Assert::same($file, $disabled->getRouteCollector()->getCacheFile());
-    Assert::exception(fn () => $disabled->handle($pluginRequest), \Slim\Exception\HttpNotFoundException::class);
+    Assert::exception(fn (): ResponseInterface => $disabled->handle($pluginRequest), \Slim\Exception\HttpNotFoundException::class);
 
     Assert::notSame($file, createApp('/churchcrm/api')->getRouteCollector()->getCacheFile());
     Assert::notSame($file, createApp('/api', true)->getRouteCollector()->getCacheFile());

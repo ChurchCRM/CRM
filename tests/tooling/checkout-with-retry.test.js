@@ -8,7 +8,7 @@ const repoRoot = path.join(__dirname, '../..');
 const action = fs.readFileSync(path.join(repoRoot, '.github/actions/checkout-with-retry/action.yml'), 'utf8');
 
 const expectedCallSites = [
-    { file: '.github/workflows/build-test-package.yml', expectedCount: 6 },
+    { file: '.github/workflows/build-test-package.yml', expectedCount: 8 },
 ];
 
 test('the build workflow references the checkout retry action with $/', () => {
@@ -29,7 +29,7 @@ test('the build workflow references the checkout retry action with $/', () => {
         }
     }
 
-    assert.equal(total, 6, 'expected exactly six checkout-with-retry workflow call sites');
+    assert.equal(total, 8, 'expected exactly eight checkout-with-retry workflow call sites');
     assert.deepEqual(found, expectedCallSites);
 });
 

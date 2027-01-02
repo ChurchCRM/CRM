@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\model\ChurchCRM\Group;
 use ChurchCRM\model\ChurchCRM\GroupPropMasterQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
@@ -21,6 +22,46 @@ use Propel\Runtime\Propel;
 class GroupService
 {
     /**
+     * Require either global Manage Groups or, for a Sunday School class, Manage Sunday School.
+     * Falls through to AuthService::requireUserGroupMembership('bManageGroups') on refusal
+     * so callers receive the exact same 401 exception and message as before.
+     */
+    private function requireGroupManageAccess(int $groupID, ?ConnectionInterface $connection = null): void
+    {
+        if (AuthService::hasUserGroupMembership('bManageGroups')) {
+            return;
+        }
+
+        $group = $groupID > 0 ? GroupQuery::create()->findPk($groupID, $connection) : null;
+        if ($group !== null) {
+            $this->requireGroupManageAccessForGroup($group);
+
+            return;
+        }
+
+        AuthService::requireUserGroupMembership('bManageGroups');
+    }
+
+    private function requireGroupManageAccessForGroup(Group $group): void
+    {
+        if (AuthService::hasUserGroupMembership('bManageGroups')) {
+            return;
+        }
+
+        if ($group->isSundaySchool()) {
+            try {
+                if (AuthenticationManager::getCurrentUser()->canManageSundaySchool()) {
+                    return;
+                }
+            } catch (\Throwable) {
+                // Fall through to the standard bManageGroups refusal.
+            }
+        }
+
+        AuthService::requireUserGroupMembership('bManageGroups');
+    }
+
+    /**
      * Add person to group-specific properties table.
      *
      * @param int $groupID  Group ID
@@ -39,7 +80,7 @@ class GroupService
 
     public function removeUserFromGroup(int $groupID, int $personID, ?ConnectionInterface $connection = null): void
     {
-        AuthService::requireUserGroupMembership('bManageGroups');
+        $this->requireGroupManageAccess($groupID, $connection);
         $connection ??= Propel::getWriteConnection(GroupTableMap::DATABASE_NAME);
 
         $connection->transaction(function () use ($groupID, $personID, $connection): void {
@@ -62,6 +103,7 @@ class GroupService
 
     public function deleteGroup(Group $group, ConnectionInterface $connection): void
     {
+        $this->requireGroupManageAccessForGroup($group);
         $groupId = (int) $group->getId();
         Person2group2roleP2g2rQuery::create()->filterByGroupId($groupId)->delete($connection);
         GroupPropMasterQuery::create()->filterByGrpId($groupId)->delete($connection);
@@ -81,7 +123,7 @@ class GroupService
      */
     public function addUserToGroup(int $iGroupID, int $iPersonID, int $iRoleID): array|false
     {
-        AuthService::requireUserGroupMembership('bManageGroups');
+        $this->requireGroupManageAccess($iGroupID);
 
         $group = GroupQuery::create()->findOneById($iGroupID);
         if ($group === null) {
@@ -118,7 +160,7 @@ class GroupService
 
     public function addMembership(Group $group, int $personId, int $roleId, ConnectionInterface $connection, ?int $batchId = null): bool
     {
-        AuthService::requireUserGroupMembership('bManageGroups');
+        $this->requireGroupManageAccessForGroup($group);
 
         // Serialize additions for a group before checking its person/group key.
         if (GroupQuery::create()->filterById($group->getId())->select(['Id'])->lockForUpdate()->findOne($connection) === null) {
@@ -213,7 +255,7 @@ class GroupService
 
     public function setGroupRoleOrder(string $groupID, string $groupRoleID, string $groupRoleOrder): void
     {
-        AuthService::requireUserGroupMembership('bManageGroups');
+        $this->requireGroupManageAccess((int) $groupID);
         $group = GroupQuery::create()->findPk((int) $groupID);
         if ($group === null) {
             return;
@@ -239,7 +281,7 @@ class GroupService
      */
     public function deleteGroupRole(int $groupID, int $groupRoleID): array
     {
-        AuthService::requireUserGroupMembership('bManageGroups');
+        $this->requireGroupManageAccess($groupID);
 
         $con = Propel::getWriteConnection(GroupTableMap::DATABASE_NAME);
         $con->beginTransaction();
@@ -292,7 +334,7 @@ class GroupService
     public function deleteGroupRoleFromEditor(int $groupID, int $groupRoleID): array
     {
         // The Group Member Roles Editor: administrators, or groups.roles.manage instead of Manage Groups (#13818).
-        $user = \ChurchCRM\Authentication\AuthenticationManager::getCurrentUser();
+        $user = AuthenticationManager::getCurrentUser();
         if (!$user->isAdmin() && !$user->canManageGroupRoles()) {
             throw new \Exception('User is not authorized to access deleteGroupRoleFromEditor', 401);
         }
@@ -348,7 +390,7 @@ class GroupService
 
     public function addGroupRole(string $groupID, string $groupRoleName): array
     {
-        AuthService::requireUserGroupMembership('bManageGroups');
+        $this->requireGroupManageAccess((int) $groupID);
         if ($groupRoleName === '') {
             throw new \Exception('New field name cannot be blank');
         }
@@ -411,7 +453,7 @@ class GroupService
 
     public function enableGroupSpecificProperties(string $groupID): void
     {
-        AuthService::requireUserGroupMembership('bManageGroups');
+        $this->requireGroupManageAccess((int) $groupID);
         $groupId = (int) $groupID;
         (new CustomFieldService())->createGroupPropertyTable($groupId);
 
@@ -428,7 +470,7 @@ class GroupService
 
     public function disableGroupSpecificProperties(string $groupID): void
     {
-        AuthService::requireUserGroupMembership('bManageGroups');
+        $this->requireGroupManageAccess((int) $groupID);
         $groupId = (int) $groupID;
         (new CustomFieldService())->dropGroupPropertyTable($groupId);
 

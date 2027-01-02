@@ -12,10 +12,10 @@ const RECORD_ROUTES = { pending: "the Manage Groups and Email gates on group rou
 const VOLUNTEER = "cypress/e2e/api/private/standard/private.volunteer";
 
 export const COVERAGE = {
-    "src/admin/index.php": { rows: ["admin-app"] },
+    "src/admin/index.php": { rows: ["admin-app", "ministry-settings", "ministry-settings-write"] },
     "src/admin/routes/api/database.php": { spec: "cypress/e2e/ui-admin/admin.backup.spec.js" },
     "src/admin/routes/api/import.php": APP_GATE,
-    "src/admin/routes/api/system/system-config.php": APP_GATE,
+    "src/admin/routes/api/system/system-config.php": { rows: ["admin-app", "ministry-settings", "ministry-settings-write"] },
     "src/admin/routes/api/user-admin.php": APP_GATE,
     "src/admin/routes/import.php": { rows: ["import-batches"] },
     "src/admin/routes/system.php": { spec: "cypress/e2e/ui-admin/admin.backup.spec.js" },
@@ -33,6 +33,8 @@ export const COVERAGE = {
     "src/fundraiser/index.php": { rows: ["fundraiser-app"] },
 
     "src/groups/index.php": { rows: ["groups-app"] },
+    "src/groups/routes/dashboard.php": { rows: ["groups-app"] },
+    "src/groups/routes/reports.php": { rows: ["groups-reports"] },
     "src/kiosk/routes/admin.php": { rows: ["kiosk-api"] },
     "src/kiosk/routes/api/kiosks.php": { rows: ["kiosk-api"] },
     "src/api/routes/people/groups-properties.php": { spec: "cypress/e2e/api/private/standard/private.groups.properties.spec.js" },

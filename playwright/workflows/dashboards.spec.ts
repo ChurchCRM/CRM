@@ -38,7 +38,8 @@ test.describe('Module Dashboards', () => {
       name: 'dashboard-finance',
       locales: 'all',
       title: 'Finance Dashboard',
-      path: '/finance/',
+      // The default range is the current fiscal year, which has no payments in early January.
+      path: '/finance/?days=365',
       purpose: 'Show a treasurer the open deposit to continue, payment totals and giving by fund in one view',
       usedIn: ['website'],
     },
