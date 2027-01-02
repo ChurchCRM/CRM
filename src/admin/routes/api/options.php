@@ -4,6 +4,7 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOption;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Service\ClassificationService;
 use ChurchCRM\Service\GradeService;
 use ChurchCRM\Service\GroupService;
@@ -19,11 +20,15 @@ use Slim\Routing\RouteCollectorProxy;
 
 /**
  * The option list writes serve every list, and administrators keep all of them. A login that is
- * not an administrator reaches them only with groups.roles.manage, and only for a group's role list.
+ * not an administrator reaches them with groups.roles.manage for a group's role list, and with
+ * groups.settings.manage for the group types.
  */
 $requireOptionListWrite = function (Request $request, int $listId): void {
     $user = AuthenticationManager::getCurrentUser();
     if ($user->isAdmin()) {
+        return;
+    }
+    if ($listId === 3 && $user->canManageGroupSettings()) {
         return;
     }
     if (!$user->canManageGroupRoles() || GroupQuery::create()->findOneByRoleListId($listId) === null) {
@@ -228,13 +233,13 @@ $app->group('/api/options', function (RouteCollectorProxy $group) use ($requireO
         switch ($listId) {
             case 1:
                 // Person classifications
-                \ChurchCRM\model\ChurchCRM\PersonQuery::create()
+                PersonQuery::create()
                     ->filterByClsId($optionId)
                     ->update(['ClsId' => 0]);
                 break;
             case 2:
                 // Family roles
-                \ChurchCRM\model\ChurchCRM\PersonQuery::create()
+                PersonQuery::create()
                     ->filterByFmrId($optionId)
                     ->update(['FmrId' => 0]);
                 break;
@@ -246,7 +251,7 @@ $app->group('/api/options', function (RouteCollectorProxy $group) use ($requireO
                 break;
         }
         if ($listId === GradeService::listId()) {
-            \ChurchCRM\model\ChurchCRM\PersonQuery::create()
+            PersonQuery::create()
                 ->filterByGradeId($optionId)
                 ->update(['GradeId' => null]);
         }

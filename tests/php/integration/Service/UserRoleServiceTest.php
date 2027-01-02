@@ -99,11 +99,12 @@ try {
         );
     }
 
-    $preview = $checker->preview(null, ['ministries.manage-mine'], []);
+    $preview = $checker->preview(null, ['ministries.manage-mine'], [], accessAreas: true);
     $rows = array_merge(...array_column($preview, 'rows'));
     $byKey = array_column($rows, null, 'key');
     Assert::true($byKey['ministries.access']['allowed']);
     Assert::false($byKey['ministries.manage']['allowed'], 'the coordinator scope needs ministries');
+    Assert::false(isset($byKey['ministries.settings.manage']));
     Assert::false(isset($byKey['groups.manage']), 'a permission the roles do not give is left out');
 
     // The actor's role is revoked on another connection between the preflight and the save.
@@ -170,6 +171,7 @@ try {
     Assert::contains('Add people', $suggest(['notes'])['gains']);
     Assert::same(['ministries.manage-mine'], $suggest(['ministries.manage-all'])['roles']);
     Assert::same(['Manage Ministries'], $suggest(['ministries.manage-all'])['losses']);
+    Assert::same(['Change ministry settings'], $suggest(['ministries.manage-mine'])['gains']);
     Assert::same(['roles' => [], 'gains' => [], 'losses' => ['Delete people', 'Delete families']], $suggest(['people.delete']));
     Assert::same(['administrator', 'pastor', 'finance-manager'], $suggest(['legacy-administrator'])['roles']);
     Assert::same([], $suggest(['legacy-administrator'])['gains']);
@@ -224,6 +226,10 @@ try {
         Assert::contains('groups.roles.manage', $keys([$role]), $role);
     }
     Assert::false(in_array('groups.roles.manage', $keys(['groups.manage']), true), 'Groups: Manage keeps exactly what it had');
+    foreach (['office-staff', 'pastor', 'administrator', 'legacy-administrator', 'groups.settings'] as $role) {
+        Assert::contains('groups.settings.manage', $keys([$role]), $role);
+    }
+    Assert::false(in_array('groups.settings.manage', $keys(['groups.manage']), true), 'Groups: Manage does not change Groups settings');
     Assert::false(in_array('notes.private.read', $keys(['notes']), true));
 
     // A role the church defines: what it grants follows its areas, whatever the editor holds.

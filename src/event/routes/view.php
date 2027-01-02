@@ -170,5 +170,9 @@ $app->get('/view/{id}', function (Request $request, Response $response, array $a
         'nonAttendeeRecipients' => $nonAttendeeRecipients,
         'canEmail'       => AuthenticationManager::getCurrentUser()->isEmailEnabled(),
         'volunteerOccurrences' => $volunteerOccurrences,
+        'offeringAmount' => AuthenticationManager::getCurrentUser()->isFinanceEnabled()
+            && ($rawOffering = EventQuery::create()->filterById($eventId)->select('OfferingAmount')->findOne()) !== null
+            ? (float) $rawOffering
+            : null,
     ]);
 });

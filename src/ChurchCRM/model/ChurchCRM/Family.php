@@ -1000,7 +1000,7 @@ class Family extends BaseFamily implements PhotoInterface
             }
             return $adults[0]->getFullName() . ' & ' . $adults[1]->getFullName();
         }
-        return $this->getName() . ' Family';
+        return sprintf(gettext('%s Family'), $this->getName());
     }
 
     public function getFirstNameSalutation(): string

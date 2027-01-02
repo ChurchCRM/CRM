@@ -122,7 +122,7 @@ try {
     for (const volume of volumes) {
         must(['volume', 'create', volume]);
     }
-    must(['run', '-d', '--name', dbName, '--network', network, ...dbEnv, '-v', `${dbVolume}:/var/lib/mysql`, 'mariadb:11.4.5']);
+    must(['run', '-d', '--name', dbName, '--network', network, ...dbEnv, '-v', `${dbVolume}:/var/lib/mysql`, 'mariadb:11.4']);
     waitFor('MariaDB', () => docker(['exec', dbName, 'healthcheck.sh', '--connect', '--innodb_initialized']).status === 0);
 
     startWeb(oldImage);
