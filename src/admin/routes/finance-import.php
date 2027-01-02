@@ -2,6 +2,8 @@
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Exceptions\FinanceImportPreviewChangedException;
+use ChurchCRM\Exceptions\FinanceImportRepairException;
 use ChurchCRM\Exceptions\ImportRowsInvalidException;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\Service\FinanceImportCsv;
@@ -59,6 +61,13 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
             $service = new FinanceImportService();
             if ($action === 'back') {
                 $draft['step'] = max(1, ($draft['step'] ?? 1) - 1);
+            } elseif ($action === 'repair') {
+                // A refused commit links back to the step that can repair it; the draft is still at preview.
+                $repairStep = filter_var($body['repairStep'] ?? null, FILTER_VALIDATE_INT);
+                if (($draft['step'] ?? 1) !== 6 || !in_array($repairStep, [4, 5], true)) {
+                    throw new InvalidArgumentException(gettext('This import can no longer return to that step. Review the current step before continuing.'));
+                }
+                $draft['step'] = $repairStep;
             } else {
                 switch ($draft['step'] ?? 1) {
                     case 1:
@@ -217,10 +226,21 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                         if ($action === 'commit') {
                             $summaryId = $draft['id'];
                             try {
-                                $service->commit($summaryId, $draft['records'], $draft['resolved'], $draft['funds'], $draft['overrides'], $draft['reviewed'] ?? [], $draft['filename'] ?? '');
+                                $service->commit($summaryId, $draft['records'], $draft['resolved'], $draft['funds'], $draft['overrides'], $draft['reviewed'] ?? [], $draft['preview'] ?? [], $draft['filename'] ?? '');
                                 unset($_SESSION['financeImportDraft'][$userId]);
+                            } catch (FinanceImportPreviewChangedException $error) {
+                                // Nothing was saved: show the recomputed preview for a fresh confirmation.
+                                // A row whose match disappeared stays listed for a new choice, as on a refresh.
+                                $gone = array_map(
+                                    static fn (array $match): array => ['reason' => $match['reason'] ?? 'duplicate', 'record' => 0, 'payments' => [], 'check' => null, 'gone' => true],
+                                    array_diff_key(financeImportPriorReview($draft), $error->preview['matches']),
+                                );
+                                $draft['overrides'] = array_filter($draft['overrides'] ?? [], static fn (array $match, int $number): bool => ($error->preview['matches'][$number] ?? null) === $match && in_array($number, $error->preview['included'], true), ARRAY_FILTER_USE_BOTH);
+                                $draft['preview'] = $service->preview($draft['records'], $draft['resolved'], $draft['funds'], $draft['overrides'], reviewed: $gone + ($draft['reviewed'] ?? []));
+                                $draft['reviewed'] = $gone + $draft['preview']['matches'] + ($draft['reviewed'] ?? []);
+                                throw new InvalidArgumentException($error->getMessage());
                             } catch (InvalidArgumentException $error) {
-                                $summaryId = $service->recordRefusal($draft['preview'], $error->getMessage());
+                                $summaryId = $service->recordRefusal($draft['preview'], $error->getMessage(), $error instanceof FinanceImportRepairException ? $error->repairStep : null, $draft['id'] ?? null);
                             }
 
                             return $response->withStatus(303)->withHeader('Location', $url . '/summary/' . $summaryId);
@@ -257,8 +277,15 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
         if ($summary === null) {
             throw new HttpNotFoundException($request);
         }
+        // Offer the repair step only while the refused draft is still waiting at preview.
+        $draft = $_SESSION['financeImportDraft'][$userId] ?? [];
+        $repairRevision = isset($summary['repairStep'], $summary['draftId'])
+            && ($draft['id'] ?? null) === $summary['draftId']
+            && ($draft['step'] ?? null) === 6
+            ? ($draft['revision'] ?? '')
+            : null;
 
-        return renderFinanceImport($response, ['summary' => $summary]);
+        return renderFinanceImport($response, ['summary' => $summary, 'repairRevision' => $repairRevision]);
     });
 })->add(FinanceRoleAuthMiddleware::class);
 
