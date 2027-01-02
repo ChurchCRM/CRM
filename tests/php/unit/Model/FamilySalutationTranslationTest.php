@@ -23,7 +23,6 @@ $family = new class extends Family {
 $family->setName('Smith');
 
 $childNamesMethod = new ReflectionMethod(MailingLabelService::class, 'childNames');
-$childNamesMethod->setAccessible(true);
 $fiveChildren = [
     ['first' => 'A', 'last' => 'Smith'],
     ['first' => 'B', 'last' => 'Smith'],
