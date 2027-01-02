@@ -98,6 +98,16 @@ test('concurrency: a PR cancels its older run, master and release runs finish', 
     assert.equal(entry.jobs.cypress.concurrency.group, '${{ needs.changes.outputs.cypress_group }}');
 });
 
+test('scheduled and manual master quick runs share a queue for the shard projection job', () => {
+    const projection = entry.jobs['shard-projection'];
+    assert.deepEqual(projection.concurrency, {
+        group: 'master-quick-shard-projection',
+        'cancel-in-progress': false,
+        queue: 'max',
+    });
+    assert.ok(projection.steps.some((step) => step.run === 'node scripts/ci/split-timings.js shard-projection --open-issue'));
+});
+
 test('reusable workflows nest one level: no called workflow calls another', () => {
     const files = fs.readdirSync(dir).filter((file) => /\.ya?ml$/.test(file));
     const calls = (text) => [...text.matchAll(/uses: \.\/\.github\/workflows\/([\w.-]+)/g)].map((match) => match[1]);

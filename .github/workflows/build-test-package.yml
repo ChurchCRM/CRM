@@ -500,6 +500,10 @@ jobs:
     needs: [changes, cypress, test-summary]
     # Override the implicit success() check because quick runs skip full-only.
     if: ${{ !cancelled() && needs.changes.outputs.tier == 'quick' && github.ref == 'refs/heads/master' && needs.cypress.result == 'success' && needs.test-summary.result == 'success' }}
+    concurrency:
+      group: master-quick-shard-projection
+      cancel-in-progress: false
+      queue: max
     runs-on: ubuntu-24.04
     continue-on-error: true
     permissions:

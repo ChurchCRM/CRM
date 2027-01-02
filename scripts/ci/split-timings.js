@@ -234,9 +234,13 @@ function projectionIssueBody(over, limit = PROJECTION_LIMIT_MINUTES) {
 async function openProjectionIssue(over, { repo = process.env.GITHUB_REPOSITORY, token = process.env.GH_TOKEN, fetchImpl = fetch } = {}) {
     const headers = { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json' };
     const api = `https://api.github.com/repos/${repo}/issues`;
-    const existing = await fetchImpl(`${api}?state=open&labels=build&per_page=100`, { headers });
-    if (!existing.ok) throw new Error(`GET issues: HTTP ${existing.status}`);
-    if ((await existing.json()).some(({ title }) => title === PROJECTION_ISSUE_TITLE)) return null;
+    let nextPage = `${api}?state=open&labels=build&per_page=100`;
+    while (nextPage) {
+        const existing = await fetchImpl(nextPage, { headers });
+        if (!existing.ok) throw new Error(`GET issues: HTTP ${existing.status}`);
+        if ((await existing.json()).some(({ title, pull_request }) => title === PROJECTION_ISSUE_TITLE && !pull_request)) return null;
+        nextPage = existing.headers.get('link')?.match(/<([^>]+)>;\s*rel="next"/)?.[1];
+    }
     const created = await fetchImpl(api, {
         method: 'POST',
         headers,

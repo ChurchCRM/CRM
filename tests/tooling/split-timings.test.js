@@ -186,23 +186,46 @@ test('shardProjection lists shards projected over 30 minutes and ignores balance
     assert.deepEqual(shardProjection(fast), []);
 });
 
-test('an over-budget timing fixture opens a shard projection issue unless one is already open', async () => {
+test('two serialized projection attempts leave one open alert', async () => {
     const { openProjectionIssue, shardProjection } = require('../../scripts/ci/split-timings');
     const spec = 'cypress/e2e/ui/slow.spec.js';
     const over = shardProjection(repoWith([spec], [{ spec, duration: 41.2 * 60000 }]));
-    const calls = [];
-    const make = (open) => async (url, init = {}) => {
-        calls.push(init);
-        return { ok: true, json: async () => (init.method === 'POST' ? { html_url: 'https://example.test/1' } : open) };
+    const issues = [];
+    const fetchImpl = async (_url, { method, body }) => {
+        if (method === 'POST') {
+            const issue = { ...JSON.parse(body), html_url: 'https://example.test/1' };
+            issues.push(issue);
+            return Response.json(issue, { status: 201 });
+        }
+        return Response.json(issues);
     };
-    const opts = { repo: 'o/r', token: 't' };
+    const opts = { repo: 'o/r', token: 't', fetchImpl };
+    assert.equal(await openProjectionIssue(over, opts), 'https://example.test/1');
+    assert.equal(await openProjectionIssue(over, opts), null);
+    assert.equal(issues.length, 1);
+    assert.equal(issues[0].title, 'Rebalance Cypress shards: a projected shard runs over 30 minutes');
+    assert.match(issues[0].body, /Staff UI \| 0 \| 41\.2/);
+});
+
+test('an open alert on a later issues page suppresses creation', async () => {
+    const { openProjectionIssue } = require('../../scripts/ci/split-timings');
+    const over = [{ group: 'Staff UI', shard: 0, minutes: 41.2 }];
     const title = 'Rebalance Cypress shards: a projected shard runs over 30 minutes';
-    assert.equal(await openProjectionIssue(over, { ...opts, fetchImpl: make([]) }), 'https://example.test/1');
-    assert.deepEqual(calls.map(({ method }) => method ?? 'GET'), ['GET', 'POST']);
-    const issue = JSON.parse(calls[1].body);
-    assert.equal(issue.title, title);
-    assert.match(issue.body, /Staff UI \| 0 \| 41\.2/);
-    calls.length = 0;
-    assert.equal(await openProjectionIssue(over, { ...opts, fetchImpl: make([{ title }]) }), null);
-    assert.deepEqual(calls.map(({ method }) => method ?? 'GET'), ['GET']);
+    const first = 'https://api.github.com/repos/o/r/issues?state=open&labels=build&per_page=100';
+    const second = 'https://api.github.com/repositories/42/issues?state=open&labels=build&per_page=100&page=2';
+    const calls = [];
+    const fetchImpl = async (url, { method }) => {
+        assert.equal(method ?? 'GET', 'GET');
+        calls.push(url);
+        if (url === first) {
+            const unrelatedIssues = Array.from({ length: 99 }, (_, index) => ({ title: `Build issue ${index + 1}` }));
+            return Response.json([...unrelatedIssues, { title, pull_request: {} }], {
+                headers: { link: `<${second}>; rel="next", <${second}>; rel="last"` },
+            });
+        }
+        assert.equal(url, second);
+        return Response.json([{ title }], { headers: { link: `<${first}>; rel="prev"` } });
+    };
+    assert.equal(await openProjectionIssue(over, { repo: 'o/r', token: 't', fetchImpl }), null);
+    assert.deepEqual(calls, [first, second]);
 });
