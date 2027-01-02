@@ -314,10 +314,14 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     );
   }
 
-  // Load future events from API
+  // Load future events from API. GET /api/events lists one year either side of
+  // today unless it is given a window, so ask from two days back, which covers
+  // any gap between the browser's and the church's time zone, with no real end.
+  // The 'en' locale keeps the digits ASCII, as the API expects.
   function loadFutureEvents() {
+    var start = moment().subtract(2, 'days').locale('en').format('YYYY-MM-DD');
     return window.CRM.APIRequest({
-      path:"events/",
+      path:"events/?start=" + start + "&end=9999-12-31",
       method:"GET"
     }).done(function(data) {
       // Filter to events that:

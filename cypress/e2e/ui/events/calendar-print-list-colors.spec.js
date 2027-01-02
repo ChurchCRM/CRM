@@ -1,4 +1,5 @@
 /// <reference types="cypress" />
+import { ALL_EVENTS } from "../../../support/event-list";
 
 /**
  * On paper the List layout stays white, and the Grid layout keeps the calendar colour.
@@ -42,7 +43,7 @@ describe("Calendar print colours by layout", () => {
     afterEach(() => setMedia(""));
 
     after(() => {
-        cy.makePrivateAdminAPICall("GET", "/api/events", null, 200).then(({ body }) => {
+        cy.makePrivateAdminAPICall("GET", ALL_EVENTS, null, 200).then(({ body }) => {
             cy.cleanupEvents(body.Events.filter((event) => event.Title === TITLE).map((event) => event.Id));
         });
     });
