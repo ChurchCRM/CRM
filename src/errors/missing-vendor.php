@@ -35,6 +35,10 @@ $content = '<p role="alert" class="text-danger">' . standaloneEscape($summary) .
     . standaloneEscape($nextStep)
     . '</div>';
 
+if (function_exists('standaloneReportInstallFailure')) {
+    standaloneReportInstallFailure('missing_vendor');
+}
+
 $issueBody = buildGitHubIssueBody(
     'Incomplete Upload (Missing vendor folder)',
     "### Cause\n\n`vendor/autoload.php` was not found."
