@@ -1,4 +1,7 @@
 {
+  "A custom field was changed or replaced after the import.": [
+    "src/ChurchCRM/Service/ImportBatchService.php:435"
+  ],
   "Administrator Password Required": [
     "src/ChurchCRM/Bootstrapper.php:814"
   ],
@@ -11,8 +14,14 @@
   "Canadian receipt serials moved: %s": [
     "src/ChurchCRM/Service/FamilyMergeService.php:898"
   ],
+  "Change Groups settings, such as group types": [
+    "src/ChurchCRM/Authorization/PermissionRegistry.php:98"
+  ],
   "Change ministry settings": [
     "src/ChurchCRM/Authorization/PermissionRegistry.php:83"
+  ],
+  "Changes Groups settings, such as group types.": [
+    "src/ChurchCRM/Service/UserRoleService.php:353"
   ],
   "Choose None to turn geocoding off.": [
     "src/ChurchCRM/dto/SystemConfig.php:210"
@@ -25,12 +34,16 @@
     "src/ChurchCRM/Service/EventService.php:382",
     "src/ChurchCRM/Service/EventService.php:386"
   ],
+  "Existing people whose earlier details will be put back: %d": [
+    "src/admin/views/import-batches.php:220",
+    "src/admin/views/import-batches.php:280"
+  ],
   "Family #%2$d was merged into family #%3$d: %1$d receipt moved to the kept family.": [
     "src/ChurchCRM/Service/CanadianDonationReceiptService.php:1616"
   ],
   "Finance permission required to record offering amounts": [
-    "src/api/routes/calendar/events.php:849",
-    "src/api/routes/calendar/events.php:1061"
+    "src/api/routes/calendar/events.php:843",
+    "src/api/routes/calendar/events.php:1055"
   ],
   "First day of the week on calendars": [
     "src/ChurchCRM/dto/SystemConfig.php:196"
@@ -40,6 +53,12 @@
   ],
   "Friday": [
     "src/ChurchCRM/dto/SystemConfig.php:86"
+  ],
+  "Groups: Settings": [
+    "src/ChurchCRM/Service/UserRoleService.php:353"
+  ],
+  "Import batch removed. %1$d imported value stayed on an existing person: %2$s": [
+    "src/admin/routes/import.php:64"
   ],
   "LocationIQ (worldwide, API key), Nominatim as backup": [
     "src/admin/routes/people.php:118"
@@ -52,6 +71,9 @@
   ],
   "LocationIQ is skipped when sLocationIQApiKey is empty.": [
     "src/ChurchCRM/dto/SystemConfig.php:210"
+  ],
+  "Look for it in the family list before you try again.": [
+    "webpack/people/family-wizard.ts:577"
   ],
   "Men": [
     "webpack/event-checkin.js:282"
@@ -68,6 +90,12 @@
   "Offering amount": [
     "webpack/event-form.js:317"
   ],
+  "Only someone with Finance permission can change an envelope number.": [
+    "src/ChurchCRM/Service/ImportBatchService.php:468"
+  ],
+  "Open the family list": [
+    "webpack/people/family-wizard.ts:578"
+  ],
   "Optional API key for LocationIQ forward geocoding (free tier at locationiq.com).": [
     "src/ChurchCRM/dto/SystemConfig.php:211"
   ],
@@ -76,6 +104,11 @@
   ],
   "Pledges and payments credited to this person": [
     "src/ChurchCRM/Service/PersonMergeService.php:1034"
+  ],
+  "Removing an import batch deletes the records it created and puts back the details it changed on existing people. Details edited after the import stay as they are.": [
+    "src/admin/views/csv-import.php:420",
+    "src/admin/views/import-batches.php:217",
+    "src/admin/views/import-batches.php:297"
   ],
   "Same as the language": [
     "src/ChurchCRM/dto/SystemConfig.php:84"
@@ -95,11 +128,23 @@
   "The %s Family": [
     "src/ChurchCRM/Service/MailingLabelService.php:427"
   ],
+  "The earlier email address is not valid.": [
+    "src/ChurchCRM/Service/ImportBatchService.php:459"
+  ],
+  "The earlier envelope number is now assigned to someone else.": [
+    "src/ChurchCRM/Service/ImportBatchService.php:474"
+  ],
+  "The server did not confirm whether this family was saved.": [
+    "webpack/people/family-wizard.ts:576"
+  ],
   "Thursday": [
     "src/ChurchCRM/dto/SystemConfig.php:86"
   ],
   "Tuesday": [
     "src/ChurchCRM/dto/SystemConfig.php:85"
+  ],
+  "Undo the import of %s?": [
+    "src/admin/views/import-batches.php:282"
   ],
   "US Census (United States) and Postcodes.io (United Kingdom) cover one country each, so Nominatim backs them up.": [
     "src/ChurchCRM/dto/SystemConfig.php:210"
