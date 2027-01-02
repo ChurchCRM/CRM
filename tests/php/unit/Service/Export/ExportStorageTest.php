@@ -73,6 +73,30 @@ try {
     Assert::same([], glob($insideDocRoot . '/exports*'));
     Assert::same('outside web root', $fallback->read($fallbackName));
     $fallback->delete($fallbackName);
+
+    // A subdirectory install publishes the folder above it, so files go beside that folder instead.
+    $site = $tmpRoot . '/hosting/public_html';
+    foreach (['/crm', '/apps/crm'] as $urlPath) {
+        mkdir($site . $urlPath, 0755, true);
+        SystemURLs::init($urlPath, [], $site . $urlPath);
+        $nested = new ExportStorage('');
+        $nestedName = $nested->write('subdirectory');
+        $folder = $tmpRoot . '/hosting/churchcrm-exports-' . substr(hash('sha256', $site . $urlPath), 0, 16);
+        Assert::true(is_file($folder . '/' . $nestedName));
+        Assert::same("Require all denied\n", file_get_contents($folder . '/.htaccess'));
+        Assert::true(is_file($folder . '/index.html'));
+        Assert::same('subdirectory', $nested->read($nestedName));
+    }
+    Assert::same(['apps', 'crm'], array_values(array_diff(scandir($site), ['.', '..'])));
+    Assert::same(['crm'], array_values(array_diff(scandir($site . '/apps'), ['.', '..'])));
+
+    // A URL path that does not match the folder, such as an alias, leaves the web root unknown.
+    SystemURLs::init('/alias', [], $site . '/crm');
+    $aliased = new ExportStorage('');
+    $aliasedName = $aliased->write('alias');
+    Assert::same('alias', $aliased->read($aliasedName));
+    $aliased->delete($aliasedName);
+    Assert::same(['apps', 'crm'], array_values(array_diff(scandir($site), ['.', '..'])));
 } finally {
     $cleanup($tmpRoot);
 }

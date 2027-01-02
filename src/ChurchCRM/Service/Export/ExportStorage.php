@@ -9,8 +9,9 @@ use RuntimeException;
  * Export files stay outside the web root, mode 0700/0600, under an unguessable name.
  * Prefers the shared data directory (/var/lib/churchcrm) when available so web and
  * scheduler containers share exports, in a folder per install so cleanup for one site
- * leaves another's files alone. Otherwise uses a sibling of the document root or a
- * private temp directory.
+ * leaves another's files alone. Otherwise uses a folder beside the published web
+ * root, which for a subdirectory install is above the install folder, or a private temp
+ * directory.
  */
 final class ExportStorage
 {
@@ -111,18 +112,19 @@ final class ExportStorage
     private function candidates(?string $documentRoot): array
     {
         $candidates = [];
+        $webRoot = $documentRoot === null ? null : $this->webRoot($documentRoot);
         if ($this->sharedRoot !== '' && !is_link($this->sharedRoot)) {
             $shared = realpath($this->sharedRoot);
-            if ($shared !== false && is_dir($shared) && ($documentRoot === null || !$this->isInside($shared, $documentRoot))) {
+            if ($shared !== false && is_dir($shared) && ($documentRoot === null || !$this->isInside($shared, $webRoot ?? $documentRoot))) {
                 $exports = $shared . DIRECTORY_SEPARATOR . 'exports-' . substr(hash('sha256', $documentRoot ?? 'unknown'), 0, 16);
                 if (is_dir($exports) || is_writable($shared)) {
                     $candidates[] = $exports;
                 }
             }
         }
-        if ($documentRoot !== null) {
-            $candidate = dirname($documentRoot) . DIRECTORY_SEPARATOR . 'churchcrm-exports-' . substr(hash('sha256', $documentRoot), 0, 16);
-            if (!$this->isInside($candidate, $documentRoot)) {
+        if ($webRoot !== null) {
+            $candidate = dirname($webRoot) . DIRECTORY_SEPARATOR . 'churchcrm-exports-' . substr(hash('sha256', $documentRoot), 0, 16);
+            if (!$this->isInside($candidate, $webRoot)) {
                 $candidates[] = $candidate;
             }
         }
@@ -133,6 +135,25 @@ final class ExportStorage
         }
 
         return $candidates;
+    }
+
+    /**
+     * The folder the web server publishes: the install folder without its URL path. Null when the
+     * two do not line up, such as an alias. $_SERVER['DOCUMENT_ROOT'] is empty for the command line
+     * timer, which must choose the same folder as the web server.
+     */
+    private function webRoot(string $installFolder): ?string
+    {
+        $urlPath = trim((string) SystemURLs::getRootPath(), '/');
+        if ($urlPath === '') {
+            return $installFolder;
+        }
+        $suffix = DIRECTORY_SEPARATOR . str_replace('/', DIRECTORY_SEPARATOR, $urlPath);
+        if (!str_ends_with($installFolder, $suffix)) {
+            return null;
+        }
+
+        return substr($installFolder, 0, -strlen($suffix)) ?: DIRECTORY_SEPARATOR;
     }
 
     private function prepare(string $directory): bool
@@ -152,6 +173,13 @@ final class ExportStorage
             clearstatcache(true, $directory);
             if ((fileperms($directory) & 0077) !== 0) {
                 return false;
+            }
+        }
+
+        // In case another site publishes this folder.
+        foreach (['.htaccess' => "Require all denied\n", 'index.html' => ''] as $name => $content) {
+            if (!file_exists($directory . DIRECTORY_SEPARATOR . $name)) {
+                @file_put_contents($directory . DIRECTORY_SEPARATOR . $name, $content);
             }
         }
 
