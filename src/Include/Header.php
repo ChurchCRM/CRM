@@ -328,7 +328,7 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
             <?php endif; ?>
           </a>
           <div class="dropdown-menu dropdown-menu-end dropdown-menu-arrow">
-            <div id="cart-dropdown-menu"></div>
+            <div id="cart-dropdown-menu" data-csrf-token="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>"></div>
           </div>
         </div>
 

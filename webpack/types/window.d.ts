@@ -432,6 +432,18 @@ interface BootboxStatic {
     onShown?: (event: { target: EventTarget | null }) => void;
   }): void;
   prompt(options: Record<string, unknown>): void;
+  /**
+   * Custom dialog. A button callback that returns false keeps the dialog open.
+   * `message` is HTML; callers escape any text they interpolate.
+   */
+  dialog(options: {
+    title?: string;
+    message: string;
+    show?: boolean;
+    buttons?: Record<string, { label?: string; className?: string; callback?: () => unknown }>;
+    onEscape?: () => void;
+    onShown?: (event: { target: EventTarget | null }) => void;
+  }): void;
 }
 
 interface Window {

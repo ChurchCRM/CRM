@@ -9,8 +9,12 @@ use ChurchCRM\model\ChurchCRM\Property;
 use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\model\ChurchCRM\PropertyTypeQuery;
 use ChurchCRM\model\ChurchCRM\Map\PropertyTableMap;
+use ChurchCRM\model\ChurchCRM\Map\RecordPropertyTableMap;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\model\ChurchCRM\RecordProperty;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
 use ChurchCRM\Utils\InputUtils;
+use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\Collection\ObjectCollection;
 use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
@@ -304,6 +308,209 @@ class PropertyService
         });
 
         return ['created' => $created, 'skipped' => $skipped];
+    }
+
+    /**
+     * Assigns a person property to each person who does not already have it.
+     * An existing assignment is left as it is, including its value. People who
+     * do not exist are ignored.
+     *
+     * @param list<int|string> $personIds
+     *
+     * @return array{assigned: int, alreadyHad: int}
+     *
+     * @throws \InvalidArgumentException when the property is missing or is not a person property
+     */
+    public static function assignToPeople(int $propertyId, array $personIds, string $value): array
+    {
+        $property = self::requirePersonProperty($propertyId);
+        $personIds = self::normalizePersonIds($personIds);
+        if ($personIds === []) {
+            return ['assigned' => 0, 'alreadyHad' => 0];
+        }
+
+        $storedValue = self::valueForAssignment($property, $value);
+        $connection = Propel::getWriteConnection(RecordPropertyTableMap::DATABASE_NAME);
+
+        return $connection->transaction(function () use ($connection, $property, $personIds, $storedValue): array {
+            PersonDeletionService::lockPeople($personIds, $connection);
+            $existingPeople = self::existingPersonIds($personIds, $connection);
+            if ($existingPeople === []) {
+                return ['assigned' => 0, 'alreadyHad' => 0];
+            }
+
+            $alreadyHadIds = self::peopleWithProperty((int) $property->getProId(), $existingPeople, $connection);
+            $assigned = 0;
+            foreach ($existingPeople as $personId) {
+                if (isset($alreadyHadIds[$personId])) {
+                    continue;
+                }
+                (new RecordProperty())
+                    ->setPropertyId($property->getProId())
+                    ->setRecordId($personId)
+                    ->setPropertyValue($storedValue)
+                    ->save($connection);
+                $assigned++;
+            }
+
+            return ['assigned' => $assigned, 'alreadyHad' => count($alreadyHadIds)];
+        });
+    }
+
+    /**
+     * Removes a person property from each person who has it. Duplicate assignment
+     * rows for the same person are removed together and counted once. People who
+     * do not exist are ignored.
+     *
+     * @param list<int|string> $personIds
+     *
+     * @return array{removed: int, didNotHave: int}
+     *
+     * @throws \InvalidArgumentException when the property is missing or is not a person property
+     */
+    public static function removeFromPeople(int $propertyId, array $personIds): array
+    {
+        $property = self::requirePersonProperty($propertyId);
+        $personIds = self::normalizePersonIds($personIds);
+        if ($personIds === []) {
+            return ['removed' => 0, 'didNotHave' => 0];
+        }
+
+        $connection = Propel::getWriteConnection(RecordPropertyTableMap::DATABASE_NAME);
+
+        return $connection->transaction(function () use ($connection, $property, $personIds): array {
+            PersonDeletionService::lockPeople($personIds, $connection);
+            $existingPeople = self::existingPersonIds($personIds, $connection);
+            if ($existingPeople === []) {
+                return ['removed' => 0, 'didNotHave' => 0];
+            }
+
+            $hadIds = self::peopleWithProperty((int) $property->getProId(), $existingPeople, $connection);
+            if ($hadIds !== []) {
+                RecordPropertyQuery::create()
+                    ->filterByPropertyId($property->getProId())
+                    ->filterByRecordId(array_keys($hadIds), Criteria::IN)
+                    ->delete($connection);
+            }
+
+            $removed = count($hadIds);
+
+            return ['removed' => $removed, 'didNotHave' => count($existingPeople) - $removed];
+        });
+    }
+
+    /**
+     * @throws \InvalidArgumentException when the property is missing or is not a person property
+     */
+    private static function requirePersonProperty(int $propertyId): Property
+    {
+        $property = PropertyQuery::create()->findPk($propertyId);
+        if (!$property instanceof Property || $property->getProClass() !== self::CLASS_PERSON) {
+            throw new \InvalidArgumentException(gettext('Choose a person property'));
+        }
+
+        return $property;
+    }
+
+    /**
+     * A property with no prompt stores an empty value. A prompted property stores
+     * the sanitized text, or N/A when that text is empty — the same rule as assigning
+     * the property to one person.
+     */
+    private static function valueForAssignment(Property $property, string $value): string
+    {
+        if (trim((string) $property->getProPrompt()) === '') {
+            return '';
+        }
+
+        $value = InputUtils::sanitizeText($value);
+
+        return $value === '' ? 'N/A' : $value;
+    }
+
+    /**
+     * @param list<int|string> $personIds
+     *
+     * @return list<int>
+     */
+    private static function normalizePersonIds(array $personIds): array
+    {
+        $ids = [];
+        foreach ($personIds as $personId) {
+            if (is_numeric($personId) && (int) $personId > 0) {
+                $ids[(int) $personId] = (int) $personId;
+            }
+        }
+
+        return array_values($ids);
+    }
+
+    /**
+     * @param list<int> $personIds
+     *
+     * @return list<int>
+     */
+    private static function existingPersonIds(array $personIds, ConnectionInterface $connection): array
+    {
+        if ($personIds === []) {
+            return [];
+        }
+
+        $rows = PersonQuery::create()
+            ->filterById($personIds, Criteria::IN)
+            ->select('Id')
+            ->find($connection);
+
+        $ids = [];
+        foreach ($rows as $row) {
+            $id = self::intFromColumn($row);
+            if ($id > 0) {
+                $ids[] = $id;
+            }
+        }
+
+        return $ids;
+    }
+
+    /**
+     * Distinct people among $personIds who have the property, including when more
+     * than one assignment row was stored for the same person.
+     *
+     * @param list<int> $personIds
+     *
+     * @return array<int, true>
+     */
+    private static function peopleWithProperty(int $propertyId, array $personIds, ConnectionInterface $connection): array
+    {
+        if ($personIds === []) {
+            return [];
+        }
+
+        $rows = RecordPropertyQuery::create()
+            ->filterByPropertyId($propertyId)
+            ->filterByRecordId($personIds, Criteria::IN)
+            ->select('RecordId')
+            ->distinct()
+            ->find($connection);
+
+        $people = [];
+        foreach ($rows as $row) {
+            $id = self::intFromColumn($row);
+            if ($id > 0) {
+                $people[$id] = true;
+            }
+        }
+
+        return $people;
+    }
+
+    private static function intFromColumn(mixed $value): int
+    {
+        if (is_array($value)) {
+            $value = reset($value);
+        }
+
+        return (int) $value;
     }
 
     /**
