@@ -26,6 +26,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Portal\Auth\PortalSessionStore;
 use ChurchCRM\Service\MemberSignInSettingsService;
+use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\PathUtils;
 use ChurchCRM\Utils\RedirectUtils;
@@ -116,7 +117,7 @@ if ($_idx_isWebRoot) {
     exit;
 } elseif (AuthenticationManager::validateUserSessionIsActive(false)) {
     // A signed-in user keeps the application header and menu on an unknown page.
-    \ChurchCRM\Service\TelemetryService::captureNotFound('/' . $shortName, (string) ($_SERVER['HTTP_REFERER'] ?? ''));
+    TelemetryService::captureNotFound('/' . $shortName, (string) ($_SERVER['HTTP_REFERER'] ?? ''));
     http_response_code(404);
     $sPageTitle = gettext('Page Not Found');
     require __DIR__ . '/Include/Header.php';
@@ -127,6 +128,6 @@ if ($_idx_isWebRoot) {
     require __DIR__ . '/Include/Footer.php';
 } else {
     // Signed out: the self-contained page needs no Header/Footer or session/DB state.
-    \ChurchCRM\Service\TelemetryService::captureNotFound('/' . $shortName, (string) ($_SERVER['HTTP_REFERER'] ?? ''));
+    TelemetryService::captureNotFound('/' . $shortName, (string) ($_SERVER['HTTP_REFERER'] ?? ''));
     RedirectUtils::redirect('errors/not-found.php?path=' . rawurlencode($shortName));
 }

@@ -431,9 +431,10 @@ class UserService
                 ->setUserName($userName);
             $newUser->updatePassword($rawPassword);
             $newUser->save();
-            // Always write an explicit bAddEvent row for the new user
+            // Always write explicit bAddEvent and bEmailMailto rows for the new user
             // so they never silently inherit the shared default value.
             $this->saveSwitchPermission($personId, 'bAddEvent', false);
+            $this->saveSwitchPermission($personId, 'bEmailMailto', false);
             $con->commit();
         } catch (\Throwable $e) {
             $con->rollBack();
