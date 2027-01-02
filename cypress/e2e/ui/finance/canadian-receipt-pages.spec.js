@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { confirmSeparateZeroGifts } from "../../../support/canadian-gift-review";
+
 const statements = "/finance/reports/giving-statements";
 const register = "/finance/receipts";
 const year = 2023;
@@ -67,7 +69,10 @@ describe("Treasurer issues Canadian receipts for a large church one page at a ti
             body: { year: String(year), acknowledge: "1", csrf_token: page.match(/name="csrf_token" value="([^"]+)"/)[1] },
         }));
     });
-    beforeEach(() => cy.adminRequestLogin());
+    beforeEach(() => {
+        cy.adminRequestLogin();
+        cy.then(() => familyIds.forEach((id) => confirmSeparateZeroGifts(id, year)));
+    });
     after(() => {
         cy.adminRequestLogin();
         paymentKeys.forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${key}`, null, [200, 404]));

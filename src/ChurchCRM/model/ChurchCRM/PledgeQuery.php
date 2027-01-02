@@ -21,6 +21,13 @@ use Propel\Runtime\ActiveQuery\FilterExpression\ColumnToQueryFilter;
  */
 class PledgeQuery extends BasePledgeQuery
 {
+    public function filterForCanadianGiftReview(int $year, array $familyIds): self
+    {
+        return $this->filterByPledgeOrPayment(Pledge::TYPE_PAYMENT)
+            ->filterByDate(["min" => "$year-01-01", "max" => "$year-12-31"])
+            ->filterByFamId($familyIds, Criteria::IN);
+    }
+
     public const string PAYMENT_FLAGGED = 'PaymentFlagged';
 
     /**

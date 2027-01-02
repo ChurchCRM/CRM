@@ -100,7 +100,7 @@ describe("Treasurer checks each gift before attesting to Canadian receipts", () 
         review();
 
         cy.get('#canadianReportForm input[name="monetaryOnly"]').parent()
-            .should("contain", "Every gift listed for the included families is a monetary gift with no advantage.");
+            .should("contain", "Every included gift is a monetary gift received in Canadian dollars.");
     });
 
     it("opens a changed family's gifts and asks for the gift ticks again when a gift changes before issuing", () => {

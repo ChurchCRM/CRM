@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { confirmSeparateZeroGifts } from "../../../support/canadian-gift-review";
+
 const statements = "/finance/reports/giving-statements";
 const year = 2021;
 
@@ -50,6 +52,7 @@ describe("Treasurer sees a Canadian receipt held back for a gift in kind", () =>
     });
 
     it("names the gift of property as the reason and keeps the family out of the download", () => {
+        confirmSeparateZeroGifts(families.Money, year);
         cy.visit(`${statements}?template=canadian`);
         cy.get("#calendarYear").clear().type(String(year));
         cy.get("#canadianFamily").select(Object.values(families).map(String));

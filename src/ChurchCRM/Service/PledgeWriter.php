@@ -8,6 +8,7 @@ use ChurchCRM\model\ChurchCRM\DepositQuery;
 use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\FinanceAuditQuery;
+use ChurchCRM\model\ChurchCRM\CanadianGiftSourceQuery;
 use ChurchCRM\model\ChurchCRM\Map\PledgeTableMap;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
@@ -259,7 +260,7 @@ final class PledgeWriter
                     throw new \UnexpectedValueException(gettext('A fund allocation does not belong to this payment.'));
                 }
                 unset($byId[$rowId]);
-                $this->keepProblem($this->fillRow($row, $input, $fund), $problem)->save($con);
+                $this->updateRow($row, $input, $fund, $problem, $con);
             }
             $byFund = [];
             foreach ($byId as $row) {
@@ -272,7 +273,7 @@ final class PledgeWriter
                     $added[] = $this->insertRow($input, $fund, $groupKey, $con, $problem);
                     continue;
                 }
-                $this->keepProblem($this->fillRow($row, $input, $fund), $problem)->save($con);
+                $this->updateRow($row, $input, $fund, $problem, $con);
             }
             foreach ($byFund as $unmatched) {
                 foreach ($unmatched as $removed) {
@@ -677,6 +678,16 @@ final class PledgeWriter
     private function keepProblem(Pledge $row, bool $problem): Pledge
     {
         return $problem ? $row->setProblem(true) : $row;
+    }
+
+    private function updateRow(Pledge $row, PledgeGroupInput $input, array $fund, bool $problem, ConnectionInterface $con): void
+    {
+        $before = CanadianGiftReviewService::fingerprint($row);
+        $this->keepProblem($this->fillRow($row, $input, $fund), $problem);
+        $row->save($con);
+        if ($before !== CanadianGiftReviewService::fingerprint($row)) {
+            CanadianGiftSourceQuery::create()->filterByPaymentId($row->getId())->delete($con);
+        }
     }
 
     /**

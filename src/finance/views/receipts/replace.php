@@ -41,6 +41,10 @@ $changed = $review !== [] && !in_array($perFamily('snapshot'), ['', $review['sna
         <p class="text-secondary"><?= InputUtils::escapeHTML(sprintf(gettext('Receipt No. %1$s covered %2$s.'), $receipt->getSerial(), CanadianDonationReceiptService::amount($receipt, (int) $receipt->getGrossCents()))) ?></p>
         <?php if ($changed) : ?><div class="alert alert-warning" role="status" id="replaceGiftsChanged"><?= gettext('The gifts or mailing address changed since you last checked. Review them and confirm the donor again.') ?></div><?php endif; ?>
         <?php $giftListOpen = $changed; require __DIR__ . '/_gift-list.php'; ?>
+            <?php $giftReview = $review['giftReview']; require __DIR__ . '/_reviewed-gifts.php'; ?>
+            <?php if ($review['giftRows'] !== []) : ?>
+            <p><a class="btn btn-outline-secondary" data-review-gifts href="<?= InputUtils::escapeAttribute(SystemURLs::getRootPath() . '/finance/reports/giving-statements/gifts/' . $id . '/' . (int) $receipt->getYear()) ?>" target="_blank" rel="noopener"><?= gettext('Review Gifts and Advantages') ?></a></p>
+            <?php endif; ?>
         <p><?= nl2br(InputUtils::escapeHTML($review['address'])) ?></p>
         <label class="form-label" for="replaceReason"><?= gettext('Reason for the replacement') ?></label>
         <textarea class="form-control mb-3" id="replaceReason" name="reason" maxlength="400" rows="2" required><?= InputUtils::escapeHTML($answer('reason')) ?></textarea>
@@ -58,8 +62,8 @@ $changed = $review !== [] && !in_array($perFamily('snapshot'), ['', $review['sna
                 'help' => gettext('Check that the person printed as the signer is someone your charity has authorized to sign official receipts, such as a director or treasurer.'),
             ],
             'monetaryOnly' => [
-                'label' => gettext('All included rows are monetary gifts with no advantage.'),
-                'help' => gettext('An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.') . ' ' . gettext('Leave this unticked if any gift came with one, or was goods, shares or services rather than money.'),
+                'label' => gettext('Every included gift is a monetary gift received in Canadian dollars.'),
+                'help' => gettext('An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise.') . ' ' . gettext('Record each advantage in the gift review. Gifts of property, services and foreign currency require separate handling.'),
             ],
             'receivedDatesVerified' => [
                 'label' => gettext('Payment dates reflect gift-received dates, including documented mailed-check postmark treatment.'),

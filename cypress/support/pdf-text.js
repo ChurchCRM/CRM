@@ -97,6 +97,8 @@ const textLines = (content) => {
 export const pdfText = (binaryBody) =>
     streamContents(binaryBody).then((contents) => contents.flatMap(textLines));
 
+export const pdfTextFlow = (binaryBody) => pdfText(binaryBody).then((lines) => lines.join(" ").replace(/\s+/g, " ").trim());
+
 const PLACED_OPERATOR =
     /(?<![\w/])([qQ])(?=\s)|([-\d.]+) [-\d.]+ [-\d.]+ ([-\d.]+) ([-\d.]+) ([-\d.]+) cm|([-\d.]+) ([-\d.]+) Td|\[((?:\\.|[^\\\]])*)\]\s*TJ|\(((?:\\.|[^\\)])*)\)\s*Tj|\/I\d+ Do/g;
 

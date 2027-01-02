@@ -10,6 +10,10 @@ use ChurchCRM\Utils\InputUtils;
  */
 $giftSummary = sprintf(ngettext('%1$d gift totaling %2$s', '%1$d gifts totaling %2$s', (int) $review['gifts']), (int) $review['gifts'], $review['total']);
 $inKind = $review['giftsInKind'] ?? ['gifts' => 0, 'estimate' => ''];
+$allocations = count($review['giftRows']) - $inKind['gifts'];
+if ($review['gifts'] !== $allocations) {
+    $giftSummary = sprintf(gettext('%s (%d gifts, %d allocations)'), $review['total'], $review['gifts'], $allocations);
+}
 if ($inKind['gifts'] > 0) {
     $giftSummary .= ', ' . sprintf(ngettext('plus %1$d gift in kind (estimate %2$s)', 'plus %1$d gifts in kind (estimate %2$s)', (int) $inKind['gifts']), (int) $inKind['gifts'], $inKind['estimate']);
 }

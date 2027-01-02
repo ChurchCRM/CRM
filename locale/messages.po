@@ -1023,6 +1023,12 @@ msgstr ""
 msgid "A gift belongs to the year it was received. A mailed check counts from its postmark date, so make sure checks postmarked in December and entered in January carry the postmark date."
 msgstr ""
 
+msgid "A gift group must contain only monetary payments received on the same date."
+msgstr ""
+
+msgid "A gift has an unknown advantage. Confirm its value before issuing a receipt."
+msgstr ""
+
 msgid "A gift in kind goes to one fund only."
 msgstr ""
 
@@ -1089,6 +1095,9 @@ msgid "A new deposit has been posted."
 msgstr ""
 
 msgid "A new household with several members is quicker with Add New Family."
+msgstr ""
+
+msgid "A non-deductible amount needs Canadian gift review."
 msgstr ""
 
 msgid "A one-time pledge has no later gifts to end. Change or delete it instead."
@@ -1192,6 +1201,9 @@ msgid "A position with that name already exists in this ministry"
 msgstr ""
 
 msgid "A random ID for this installation"
+msgstr ""
+
+msgid "A receipt must have a positive eligible amount."
 msgstr ""
 
 msgid "A receipt that could not be issued keeps its number as cancelled. Fix the problem, then review and issue that family again."
@@ -2004,6 +2016,15 @@ msgstr ""
 msgid "Advanced: Install a specific version instead"
 msgstr ""
 
+msgid "Advantage Amount (CAD)"
+msgstr ""
+
+msgid "Advantage Description"
+msgstr ""
+
+msgid "Advantage Status"
+msgstr ""
+
 msgid "Advertise this position on the Member Portal Open Opportunities page."
 msgstr ""
 
@@ -2390,7 +2411,13 @@ msgstr ""
 msgid "An administrator uploads it under Report Settings."
 msgstr ""
 
+msgid "An advantage exceeds 80% of its gift. Seek external advice before receipting this gift."
+msgstr ""
+
 msgid "An advantage is anything the donor got back for the gift, such as a dinner, an event ticket or merchandise."
+msgstr ""
+
+msgid "An advantage must be between zero and the gross gift amount."
 msgstr ""
 
 msgid "An automatic database upgrade was attempted but failed. Please check the server logs or contact your system administrator."
@@ -2807,6 +2834,9 @@ msgid "Assign cart items to an event"
 msgstr ""
 
 msgid "Assign cart members to a group"
+msgstr ""
+
+msgid "Assign each payment to a gift led by one of its own payments."
 msgstr ""
 
 msgid "Assign envelope numbers to people"
@@ -4587,6 +4617,9 @@ msgstr ""
 msgid "Choose the PDF again."
 msgstr ""
 
+msgid "Choose the advantage status for every gift."
+msgstr ""
+
 msgid "Choose the calendars you want in your own calendar app."
 msgstr ""
 
@@ -4640,6 +4673,9 @@ msgid "Choose the last date"
 msgstr ""
 
 msgid "Choose the last day of this permission."
+msgstr ""
+
+msgid "Choose the no-advantage option to confirm zero."
 msgstr ""
 
 msgid "Choose the payments entered for these gifts, or confirm that none of this year's payments are on this receipt."
@@ -4971,6 +5007,9 @@ msgid "ChurchCRM setup ran into an unexpected error. Return to the setup wizard 
 msgstr ""
 
 msgid "ChurchCRM stores your church's information in a database. Create an empty database first, then enter its details below."
+msgstr ""
+
+msgid "ChurchCRM subtracts every recorded advantage, including small benefits. It does not apply the optional de minimis concession."
 msgstr ""
 
 msgid "ChurchCRM supports a plugin architecture for extending functionality."
@@ -5358,6 +5397,9 @@ msgstr ""
 msgid "Confirm Disable Group-Specific Properties"
 msgstr ""
 
+msgid "Confirm Each Payment Is a Separate Gift With No Advantage"
+msgstr ""
+
 msgid "Confirm Email Address"
 msgstr ""
 
@@ -5419,6 +5461,9 @@ msgid "Confirmation Letter"
 msgstr ""
 
 msgid "Confirmed"
+msgstr ""
+
+msgid "Confirmed No Advantage"
 msgstr ""
 
 msgid "Confirmed that no payment in ChurchCRM is on this receipt."
@@ -7814,6 +7859,9 @@ msgstr ""
 msgid "Enter a category name of 1 to 50 characters."
 msgstr ""
 
+msgid "Enter a description for every nonzero advantage."
+msgstr ""
+
 msgid "Enter a description of up to 255 characters."
 msgstr ""
 
@@ -7912,6 +7960,9 @@ msgid "Enter email subject…"
 msgstr ""
 
 msgid "Enter event description..."
+msgstr ""
+
+msgid "Enter evidence for the advantage amount or explain why the ledger amount does not apply."
 msgstr ""
 
 msgid "Enter fullscreen"
@@ -8332,6 +8383,9 @@ msgstr ""
 msgid "Every gift listed for the included families is a monetary gift with no advantage."
 msgstr ""
 
+msgid "Every included gift is a monetary gift received in Canadian dollars."
+msgstr ""
+
 msgid "Every kind"
 msgstr ""
 
@@ -8426,6 +8480,9 @@ msgid "Everywhere"
 msgstr ""
 
 msgid "Evidence"
+msgstr ""
+
+msgid "Evidence or Reference"
 msgstr ""
 
 msgid "Example: \"l, j F Y\" produces \"Friday, 7 March 2025\". Any other characters (spaces, commas, slashes) appear as typed."
@@ -10174,6 +10231,16 @@ msgstr ""
 msgid "Gift Designation"
 msgstr ""
 
+msgid "Gift Payment Number"
+msgstr ""
+
+msgid "Gift Payments"
+msgstr ""
+
+#, php-format
+msgid "Gift Payments: %s"
+msgstr ""
+
 msgid "Gift in kind"
 msgstr ""
 
@@ -10185,6 +10252,12 @@ msgid "Gift in kind: {{description}}"
 msgstr ""
 
 msgid "Gift of property: official receipts for gifts in kind are not supported yet."
+msgstr ""
+
+msgid "Gift review saved. Return to the receipt review and choose Check Again, or reload the replacement page."
+msgstr ""
+
+msgid "Gift review text must be 500 characters or fewer."
 msgstr ""
 
 #, php-format
@@ -12165,6 +12238,9 @@ msgstr ""
 msgid "Kiribati"
 msgstr ""
 
+msgid "Known Nonzero Advantage"
+msgstr ""
+
 #. Context: locales
 msgid "Korean"
 msgstr ""
@@ -12411,6 +12487,10 @@ msgstr ""
 
 #. Context: countries
 msgid "Lebanon (‫لبنان‬‎)"
+msgstr ""
+
+#, php-format
+msgid "Ledger non-deductible amount for review: %s"
 msgstr ""
 
 msgid "Left margin"
@@ -17986,6 +18066,9 @@ msgstr ""
 msgid "Record church register entries"
 msgstr ""
 
+msgid "Record each advantage in the gift review. Gifts of property, services and foreign currency require separate handling."
+msgstr ""
+
 msgid "Record multiple fundraiser drawing winners at once"
 msgstr ""
 
@@ -18795,6 +18878,12 @@ msgstr ""
 msgid "Review Family Information"
 msgstr ""
 
+msgid "Review Gift Groups"
+msgstr ""
+
+msgid "Review Gifts and Advantages"
+msgstr ""
+
 msgid "Review Next Families"
 msgstr ""
 
@@ -18844,6 +18933,9 @@ msgid "Review the SMTP debug log below for the handshake details, then adjust yo
 msgstr ""
 
 msgid "Review the files below and delete them to improve security."
+msgstr ""
+
+msgid "Review the gift groups and advantages for every payment. Changed payments must be reviewed again."
 msgstr ""
 
 msgid "Review the group import preview before importing."
@@ -19249,6 +19341,9 @@ msgid "Save Event Type"
 msgstr ""
 
 msgid "Save File dialog"
+msgstr ""
+
+msgid "Save Gift Review"
 msgstr ""
 
 msgid "Save Localization Settings"
@@ -22451,6 +22546,15 @@ msgstr ""
 msgid "The password for that database user. ChurchCRM tests the connection before saving anything."
 msgstr ""
 
+msgid "The payments are credited to different individual donors. Mixed-donor payment sets must be handled outside this feature."
+msgstr ""
+
+msgid "The payments changed. Review the current payments before saving."
+msgstr ""
+
+msgid "The payments or gift review changed. Check the current gifts before issuing a receipt."
+msgstr ""
+
 msgid "The payments were not added to the deposit."
 msgstr ""
 
@@ -24622,6 +24726,9 @@ msgstr ""
 msgid "Unknown"
 msgstr ""
 
+msgid "Unknown Advantage"
+msgstr ""
+
 msgid "Unknown Fund"
 msgstr ""
 
@@ -24995,6 +25102,12 @@ msgid "Use the full editor"
 msgstr ""
 
 msgid "Use the full gift amount with up to two decimal places. A currency symbol is ignored."
+msgstr ""
+
+msgid "Use the gift editor to update an existing review."
+msgstr ""
+
+msgid "Use the same payment number for all fund allocations of one gift. Payment references are hints. Check the original gift records before grouping."
 msgstr ""
 
 msgid "Use the schedule's needs"

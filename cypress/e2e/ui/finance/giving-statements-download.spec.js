@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
-import { pdfText } from "../../../support/pdf-text";
+import { pdfText, pdfTextFlow } from "../../../support/pdf-text";
+import { confirmSeparateZeroGifts, giftReviewUrl, postGiftReview } from "../../../support/canadian-gift-review";
 import { clearPaymentFund } from "../../../support/receipt-fixtures";
 import { storeRefund } from "../../../support/refund-fixtures";
 
@@ -255,6 +256,9 @@ describe("Canadian reviewed receipts", () => {
         return snapshot;
     });
     const receipt = (overrides = {}, expectedStatus = 200) => {
+        if (expectedStatus === 200) {
+            cy.then(() => (overrides.family ?? [familyId]).forEach((id) => confirmSeparateZeroGifts(id, 2025)));
+        }
         return cy.request("/finance/reports/giving-statements?template=canadian").then(({ body: page }) => {
             const token = page.match(/name="csrf_token" value="([^"]+)"/)[1];
             return reviewSnapshots(token, overrides).then((snapshot) => cy.request({ method: "POST", url: download, body: { ...body({ snapshot, ...overrides }), csrf_token: token },
@@ -519,5 +523,45 @@ describe("Canadian reviewed receipts", () => {
                 expect(lines.join(" ")).to.include("Confirmation Officer");
                 expect(lines.join(" ")).to.not.include("Authorized Treasurer");
             });
+    });
+    it("reviews a split gift once and prints its advantage separately from the fund schedule", () => {
+        const baseKey = baseKeys[1];
+        cy.makePrivateAdminAPICall("PUT", `/api/payments/${baseKey}`, {
+            type: "Payment", iMethod: "CASH", FYID: 29, FamilyID: String(familyId), Date: "2025-12-31",
+            FundSplit: JSON.stringify([{ FundID: "1", Amount: 15, NonDeductible: 0 }, { FundID: "2", Amount: 35, NonDeductible: 20 }]),
+        }, 200);
+        later(() => cy.makePrivateAdminAPICall("PUT", `/api/payments/${baseKey}`, {
+            type: "Payment", iMethod: "CASH", FYID: 29, FamilyID: String(familyId), Date: "2025-12-31",
+            FundSplit: JSON.stringify([{ FundID: "1", Amount: 50, NonDeductible: 0, Comment: "Private <memo>" }]),
+        }, 200));
+        cy.adminRequestLogin();
+        const url = giftReviewUrl(familyId, 2025);
+        cy.request(url).then(({ body: editor }) => {
+            const page = Cypress.$("<div>").html(editor);
+            const [annual, first, second] = [...page.find("[data-payment-id]")].map((row) => row.dataset.paymentId);
+            const assignment = { [`groups[${annual}]`]: annual, [`groups[${first}]`]: first, [`groups[${second}]`]: first };
+            expect(page.text()).to.include("subtracts every recorded advantage").and.include("20.00");
+            return postGiftReview(url, editor, "organize", assignment).then(({ body: groups }) => {
+                const description = `Repas-bénéfice <dîner> ${"Dîner communautaire. ".repeat(18)}Dernier mot.`;
+                const fields = {
+                    ...assignment,
+                    [`details[${annual}][state]`]: "none",
+                    [`details[${first}][state]`]: "known",
+                    [`details[${first}][amount]`]: "20.00",
+                    [`details[${first}][description]`]: description,
+                    [`details[${first}][evidence]`]: "Dinner vendor invoice 2025-12",
+                };
+                postGiftReview(url, groups, "save", { ...fields, [`details[${first}][amount]`]: "40.01" }, { failOnStatusCode: false })
+                    .its("body").should("include", "exceeds 80%");
+                postGiftReview(url, groups, "save", { ...fields, [`details[${first}][description]`]: "" }, { failOnStatusCode: false })
+                    .its("body").should("include", "Enter a description");
+                postGiftReview(url, groups, "save", fields).its("body").should("include", "data-gift-review-saved");
+            });
+        });
+        receipt().then(({ body: pdf }) => pdfTextFlow(pdf)).then((text) => {
+            expect(text).to.include("Repas-bénéfice <dîner>").and.include("Dernier mot.");
+            expect(text).to.include("150.00").and.include("20.00").and.include("130.00");
+            expect(text).to.include("Fund").and.include("Memo").and.include("Advantage Description");
+        });
     });
 });

@@ -48,6 +48,14 @@ test.describe.serial('Canadian official receipts', () => {
     const id = Families[0].Id;
     await page.locator('#canadianFamily').selectOption(String(id));
     await page.locator('#canadianReview').click();
+    const editorPromise = page.waitForEvent('popup');
+    await page.locator('[data-review-gifts]').click();
+    const editor = await editorPromise;
+    await editor.locator('button[value="separate-zero"]').click();
+    await expect(editor.locator('[data-gift-review-saved]')).toBeVisible();
+    await editor.close();
+    await page.locator('#canadianReview').click();
+    await page.locator(`input[name="family[]"][value="${id}"]`).check();
     await expect(page.locator('#canadianIssue')).toBeEnabled();
     await expect(page.locator('#canadianBlocked, #canadianIssueBlocked, #canadianError')).toHaveCount(0);
     await expect(page.locator(`#donor-${id}`)).toHaveValue(/Ian.*MacDonald|MacDonald.*Ian/);

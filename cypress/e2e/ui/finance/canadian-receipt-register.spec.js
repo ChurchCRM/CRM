@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
 import { pdfText } from "../../../support/pdf-text";
+import { confirmSeparateZeroGifts } from "../../../support/canadian-gift-review";
 import { clearPaymentFund } from "../../../support/receipt-fixtures";
 
 const statements = "/finance/reports/giving-statements";
@@ -102,8 +103,9 @@ describe("Canadian receipt register", () => {
         signerAuthorized: "1", monetaryOnly: "1", receivedDatesVerified: "1",
     });
     // Review, then issue what was reviewed, as the review form does.
-    const issue = (ids, names, key = newKey(), status = 200, overrides = {}) =>
-        cy.request(`${statements}?template=canadian`).then(({ body: page }) => {
+    const issue = (ids, names, key = newKey(), status = 200, overrides = {}) => {
+        if (status === 200) ids.forEach((id) => confirmSeparateZeroGifts(id, year));
+        return cy.request(`${statements}?template=canadian`).then(({ body: page }) => {
             const token = csrf(page);
             return cy.request({ method: "POST", url: `${statements}?template=canadian`, failOnStatusCode: false,
                 body: { ...answers(ids, names), ...overrides, review: "1", csrf_token: token } }).then(({ body: html }) => {
@@ -116,6 +118,7 @@ describe("Canadian receipt register", () => {
                 });
             });
         });
+    };
     const issuedId = (html) => Number(String(html).match(/\/finance\/receipts\/(\d+)\/original/)[1]);
     const detail = (id) => cy.request(`${register}/${id}`).then(({ body }) => Cypress.$("<div>").html(body));
     const registerPost = (path, body, options = {}) =>
@@ -172,7 +175,7 @@ describe("Canadian receipt register", () => {
                 const text = lines.join(" ");
                 [`${year}-${envelope}`, "Élodie Marie Tremblay", "125.00", "Authorized Treasurer", "Reçu officiel"].forEach((value) => expect(text).to.include(value));
                 expect(text).to.not.include("DRAFT");
-                expect(text).to.include("Amount of advantages").and.not.include("None / Aucun");
+                expect(text).to.include("Amount of advantages").and.include("None / Aucun");
                 expect(text).to.include("Sample Canadian Charity").and.not.include("Riverside Fellowship Display Name").and.not.include("555 0199");
             });
             cy.wrap(sha256(first.body)).then((hash) => {
@@ -274,6 +277,7 @@ describe("Canadian receipt register", () => {
     });
 
     it("replaces a receipt with a new number that names the old one, and keeps both originals", () => {
+        confirmSeparateZeroGifts(familyId, year);
         cy.request(`${register}/${firstReceipt}/replace`).then(({ body: page }) => {
             const html = Cypress.$("<div>").html(page);
             const help = {
@@ -432,6 +436,7 @@ describe("Canadian receipt register", () => {
         createFamily("RegisterDraft", "Draft").then((id) => {
             addPayment(id, `${year}-06-01`, 12);
             cy.adminRequestLogin();
+            confirmSeparateZeroGifts(id, year);
             cy.request(`${statements}?template=canadian`).then(({ body: page }) => {
                 const token = csrf(page);
                 cy.request({ method: "POST", url: `${statements}?template=canadian`, body: { ...answers([id], ["Draft RegisterDraft"]), review: "1", csrf_token: token } }).then(({ body: html }) => {
@@ -460,6 +465,7 @@ describe("Canadian receipt register", () => {
             addPayment(id, `${year}-07-01`, 15).then(() => clearPaymentFund(paymentKeys.at(-1)));
             const names = ["Locale RegisterLocale"];
             cy.adminRequestLogin();
+            confirmSeparateZeroGifts(id, year);
             cy.request(`${statements}?template=canadian`).then(({ body: page }) => {
                 const token = csrf(page);
                 cy.request({ method: "POST", url: `${statements}?template=canadian`, body: { ...answers([id], names), review: "1", csrf_token: token } }).then(({ body: html }) => {

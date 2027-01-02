@@ -19,6 +19,7 @@ use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Service\CanadianDonationReceiptService;
+use ChurchCRM\Service\CanadianGiftReviewService;
 use ChurchCRM\Service\FamilyMergeService;
 use ChurchCRM\Service\FinanceAuditService;
 use ChurchCRM\Service\GivingAttributionService;
@@ -133,18 +134,36 @@ try {
         (1004, 11, 111, 29, '2024-01-15', 600.00, 'CASH', 'Pledge', 1, 0, 'fam11-2024-pledge', '2024-01-16', 501),
         (1005, 50, 501, 28, '2023-07-01', 50.00, 'CASH', 'Payment', 1, 0, 'fam50-2023-pay', '2023-07-02', 501)");
 
-    $answers = static fn (int $familyId, int $year, string $donor): array => [
-        'template' => 'canadian',
-        'calendarYear' => (string) $year,
-        'family' => [(string) $familyId],
-        'donorNames' => [$familyId => $donor],
-        'donorVerified' => [$familyId => '1'],
-        'mixedDonors' => [$familyId => 'no'],
-        'signerAuthorized' => '1',
-        'monetaryOnly' => '1',
-        'receivedDatesVerified' => '1',
-        'snapshot' => [$familyId => GivingStatementService::canadianReview(['year' => $year, 'familyIds' => [$familyId]])[0]['snapshot']],
-    ];
+    $answers = static function (int $familyId, int $year, string $donor): array {
+        $payments = CanadianGiftReviewService::payments($familyId, $year);
+        $review = CanadianGiftReviewService::reviewed($familyId, $year, $payments);
+        if ($payments !== [] && $review['problems'] !== []) {
+            $groups = [];
+            $details = [];
+            $anchors = [];
+            foreach ($payments as $payment) {
+                $id = (int) $payment->getId();
+                $anchor = $anchors[$payment->getGroupKey()] ??= $id;
+                $groups[$id] = $anchor;
+                $details[$anchor] = ['state' => 'none'];
+            }
+            CanadianGiftReviewService::save($familyId, $year, $review['token'], $groups, $details);
+        }
+
+        return [
+
+            'template' => 'canadian',
+            'calendarYear' => (string) $year,
+            'family' => [(string) $familyId],
+            'donorNames' => [$familyId => $donor],
+            'donorVerified' => [$familyId => '1'],
+            'mixedDonors' => [$familyId => 'no'],
+            'signerAuthorized' => '1',
+            'monetaryOnly' => '1',
+            'receivedDatesVerified' => '1',
+            'snapshot' => [$familyId => GivingStatementService::canadianReview(['year' => $year, 'familyIds' => [$familyId]])[0]['snapshot']],
+        ];
+    };
 
     // Issue a real 2023 annual receipt for duplicate family 11 (covering payment 1001) and for unrelated family 50 (covering 1005).
     $issued11 = CanadianDonationReceiptService::issue($answers(11, 2023, 'Sam Martin'), $key('issue-11-2023'))[0];

@@ -13,6 +13,7 @@ use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\Service\CanadianDonationReceiptService;
 use ChurchCRM\Service\CanadianReceiptArchiveService;
+use ChurchCRM\Service\CanadianGiftReviewService;
 use ChurchCRM\Service\GivingStatementService;
 use ChurchCRM\Service\TaxSignatureService;
 use ChurchCRM\Utils\SQLUtils;
@@ -33,6 +34,15 @@ try {
     $admin->exec("CREATE DATABASE `$schema`");
     $db = new PDO($dsn . ';dbname=' . $schema, $user, $password, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
     SQLUtils::sqlImport(APP_ROOT . '/mysql/install/Install.sql', $db);
+    $reviewTables = ['canadian_gift_source_cgs', 'canadian_gift_review_cgr'];
+    $freshDdl = array_map(static fn (string $table): string => $db->query("SHOW CREATE TABLE `$table`")->fetch(PDO::FETCH_NUM)[1], $reviewTables);
+    foreach ($reviewTables as $table) {
+        $db->exec("DROP TABLE `$table`");
+    }
+    for ($run = 0; $run < 2; ++$run) {
+        SQLUtils::sqlImport(APP_ROOT . '/mysql/upgrade/7.10.0-canadian-gift-reviews.sql', $db);
+    }
+    Assert::same($freshDdl, array_map(static fn (string $table): string => $db->query("SHOW CREATE TABLE `$table`")->fetch(PDO::FETCH_NUM)[1], $reviewTables));
     $container = Propel::getServiceContainer();
     $container->closeConnections();
     $container->setAdapterClass('default', 'mysql');
@@ -125,6 +135,12 @@ try {
     CanadianDonationReceiptService::reconcileYear(2023, '');
     CanadianDonationReceiptService::import(['serial' => '2023-77', 'year' => '2023', 'familyId' => '30', 'kind' => 'annual', 'donorName' => 'Dana Lee',
         'issueDate' => '2023-12-31', 'evidence' => 'Paper copy', 'state' => 'cancelled', 'cancelReason' => 'Spoiled'], [], null, $key('import-eight'));
+    $saveReview = static function (int $familyId, array $groups, array $fields): void {
+        $payments = CanadianGiftReviewService::payments($familyId, 2023);
+        $review = CanadianGiftReviewService::reviewed($familyId, 2023, $payments);
+        CanadianGiftReviewService::save($familyId, 2023, $review['token'], $groups, $fields);
+    };
+    $saveReview(30, [3 => 3], [3 => ['state' => 'none']]);
     $answers = static fn (int $familyId, string $donor): array => [
         'template' => 'canadian', 'calendarYear' => '2023', 'family' => [(string) $familyId], 'donorNames' => [$familyId => $donor], 'donorVerified' => [$familyId => '1'],
         'mixedDonors' => [$familyId => 'no'], 'signerAuthorized' => '1', 'monetaryOnly' => '1', 'receivedDatesVerified' => '1',
@@ -165,7 +181,7 @@ try {
     $db->exec("INSERT INTO pledge_plg (plg_plgID, plg_FamID, plg_FYID, plg_date, plg_amount, plg_method, plg_PledgeOrPayment, plg_fundID, plg_NonDeductible, plg_GroupKey)
         VALUES (4, 40, 28, '2023-07-01', 25.00, 'CASH', 'Payment', 1, 0, 'cash|4')");
     $private = static fn (string $name): ReflectionMethod => new ReflectionMethod(CanadianDonationReceiptService::class, $name);
-    $batch = GivingStatementService::canadianBatch($answers(40, 'Sam Roy'));
+    $saveReview(40, [4 => 4], [4 => ['state' => 'none']]);
     // The fund fallback and the DRAFT marker print in the church's language, not the signed-in user's.
     $db->exec("INSERT INTO pledge_plg (plg_plgID, plg_FamID, plg_FYID, plg_date, plg_amount, plg_method, plg_PledgeOrPayment, plg_fundID, plg_NonDeductible, plg_GroupKey)
         VALUES (5, 40, 28, '2023-08-01', 10.00, 'CASH', 'Payment', NULL, 0, 'cash|5')");
@@ -176,11 +192,13 @@ try {
     putenv('LANGUAGE=en_US');
     $churchLanguage = SystemConfig::getValue('sLanguage');
     SystemConfig::setValue('sLanguage', 'de_DE');
+    $saveReview(40, [4 => 4, 5 => 5], [4 => ['state' => 'none'], 5 => ['state' => 'none']]);
     $undesignated = array_column($private('snapshot')->invoke(null, GivingStatementService::canadianBatch($answers(40, 'Sam Roy')), 40)['schedule'], 'fund');
     SystemConfig::setValue('sLanguage', $churchLanguage);
     Assert::contains('Nicht zugewiesen', $undesignated);
     Assert::notContains('Undesignated', $undesignated);
     $db->exec('DELETE FROM pledge_plg WHERE plg_plgID = 5');
+    $batch = GivingStatementService::canadianBatch($answers(40, 'Sam Roy'));
     $prepared = $private('prepare')->invoke(null, $batch, 40, $private('snapshot')->invoke(null, $batch, 40), hash('sha256', 'race'), Propel::getWriteConnection('default'));
     Propel::enableInstancePooling();
     $loser = CanadianDonationReceiptQuery::create()->findPk($prepared->getId());
@@ -283,6 +301,34 @@ try {
     Assert::contains('$', CanadianDonationReceiptService::amount($kept, 4000));
     Assert::false(str_contains(CanadianDonationReceiptService::amount($kept, 4000), '€'));
     SystemConfig::setValue('sCurrencySymbol', '$');
+
+    $meal = ['state' => 'known', 'amount' => '20.00', 'description' => 'Repas-bénéfice', 'evidence' => 'Caterer invoice 42'];
+    $db->exec("UPDATE pledge_plg SET plg_amount = 100.00 WHERE plg_plgID = 3");
+    $db->exec("INSERT INTO pledge_plg (plg_plgID, plg_FamID, plg_FYID, plg_date, plg_amount, plg_method, plg_PledgeOrPayment, plg_fundID, plg_NonDeductible, plg_GroupKey)
+        VALUES (7, 30, 28, '2023-07-01', 15.00, 'CASH', 'Payment', 1, 0, 'meal'), (8, 30, 28, '2023-07-01', 35.00, 'CASH', 'Payment', 1, 20, 'meal')");
+    $replace = static fn () => CanadianDonationReceiptService::replace($issued['receiptId'], $answers(30, 'Dana Lee') + ['reason' => 'Reviewed dinner benefit'], $key('split-replacement'));
+    $refused($replace, 'non-deductible amount');
+    $groups = [3 => 3, 7 => 7, 8 => 7];
+    $saveReview(30, $groups, [3 => ['state' => 'none'], 7 => ['state' => 'unknown']]);
+    $refused($replace, 'unknown advantage');
+    $saveReview(30, $groups, [3 => ['state' => 'none'], 7 => $meal]);
+    $db->exec("UPDATE pledge_plg SET plg_date = '2023-07-02' WHERE plg_plgID IN (7, 8)");
+    $refused($replace, 'Changed payments must be reviewed again');
+    $saveReview(30, $groups, [3 => ['state' => 'none'], 7 => $meal]);
+    $result = $replace();
+    Assert::true($result['ok']);
+    Assert::notSame($issued['serial'], $result['serial']);
+    $replacement = CanadianDonationReceiptQuery::create()->findPk($result['receiptId']);
+    $snapshot = $replacement->getSnapshotData();
+    Assert::same($issued['receiptId'], $replacement->getReplacesId());
+    Assert::same($issued['serial'], $snapshot['replaces']);
+    Assert::same([15000, 2000, 13000], [(int) $replacement->getGrossCents(), (int) $replacement->getAdvantageCents(), (int) $replacement->getEligibleCents()]);
+    $benefit = array_values(array_filter($snapshot['actual_gifts'], static fn (array $gift): bool => $gift['advantage_cents'] > 0))[0];
+    Assert::same($meal['description'], $benefit['description']);
+    Assert::same($meal['evidence'], $benefit['evidence']);
+    Assert::same([7 => 1500, 8 => 3500], $benefit['source_cents']);
+    Assert::same('2023-07-02', $benefit['received_on']);
+    Assert::same($bytes, CanadianDonationReceiptService::original($issued['receiptId'])['bytes']);
 
     // Deleting the family or a payment keeps the receipt and its coverage.
     $db->exec('DELETE FROM pledge_plg WHERE plg_FamID = 30');

@@ -1,6 +1,40 @@
 {
+  "A gift group must contain only monetary payments received on the same date.": [
+    "src/ChurchCRM/Service/CanadianGiftReviewService.php:42"
+  ],
+  "A gift has an unknown advantage. Confirm its value before issuing a receipt.": [
+    "src/ChurchCRM/Service/CanadianGiftReviewService.php:147"
+  ],
+  "A non-deductible amount needs Canadian gift review.": [
+    "src/ChurchCRM/Service/CanadianGiftReviewService.php:140",
+    "src/ChurchCRM/Service/CanadianGiftReviewService.php:229"
+  ],
+  "A receipt must have a positive eligible amount.": [
+    "src/ChurchCRM/Service/CanadianGiftReviewService.php:150"
+  ],
   "Administrator Password Required": [
     "src/ChurchCRM/Bootstrapper.php:814"
+  ],
+  "Advantage Amount (CAD)": [
+    "src/finance/views/receipts/review-gifts.php:70"
+  ],
+  "Advantage Description": [
+    "src/finance/views/receipts/_reviewed-gifts.php:19",
+    "src/finance/views/receipts/_reviewed-gifts.php:29",
+    "src/finance/views/receipts/review-gifts.php:72"
+  ],
+  "Advantage Status": [
+    "src/finance/views/receipts/review-gifts.php:63"
+  ],
+  "An advantage exceeds 80% of its gift. Seek external advice before receipting this gift.": [
+    "src/ChurchCRM/Service/CanadianGiftReviewService.php:27"
+  ],
+  "An advantage must be between zero and the gross gift amount.": [
+    "src/ChurchCRM/Service/CanadianGiftReviewService.php:23"
+  ],
+  "Assign each payment to a gift led by one of its own payments.": [
+    "src/ChurchCRM/Service/CanadianGiftReviewService.php:198",
+    "src/ChurchCRM/Service/CanadianGiftReviewService.php:204"
   ],
   "Blank saves keep the stored key; remove LocationIQ from Geocoding service or clear the key via the config API (clear: true) to disable it.": [
     "src/ChurchCRM/dto/SystemConfig.php:211"
@@ -17,20 +51,48 @@
   "Choose None to turn geocoding off.": [
     "src/ChurchCRM/dto/SystemConfig.php:210"
   ],
+  "Choose the advantage status for every gift.": [
+    "src/ChurchCRM/Service/CanadianGiftReviewService.php:250"
+  ],
+  "Choose the no-advantage option to confirm zero.": [
+    "src/ChurchCRM/Service/CanadianGiftReviewService.php:253"
+  ],
+  "ChurchCRM subtracts every recorded advantage, including small benefits. It does not apply the optional de minimis concession.": [
+    "src/finance/views/receipts/review-gifts.php:22"
+  ],
   "ChurchCRM will not create the Admin account with the default password. Set %1$s to the first administrator password and restart ChurchCRM, or remove %2$s and run the setup wizard.": [
     "src/ChurchCRM/Bootstrapper.php:802"
+  ],
+  "Confirm Each Payment Is a Separate Gift With No Advantage": [
+    "src/finance/views/receipts/review-gifts.php:45"
+  ],
+  "Confirmed No Advantage": [
+    "src/finance/views/receipts/review-gifts.php:66"
+  ],
+  "Enter a description for every nonzero advantage.": [
+    "src/ChurchCRM/Service/CanadianGiftReviewService.php:30"
   ],
   "Enter a valid non-negative offering amount": [
     "src/ChurchCRM/Service/EventService.php:375",
     "src/ChurchCRM/Service/EventService.php:382",
     "src/ChurchCRM/Service/EventService.php:386"
   ],
+  "Enter evidence for the advantage amount or explain why the ledger amount does not apply.": [
+    "src/ChurchCRM/Service/CanadianGiftReviewService.php:259"
+  ],
+  "Every included gift is a monetary gift received in Canadian dollars.": [
+    "src/finance/views/receipts/replace.php:65",
+    "src/finance/views/reports/giving-statements.php:129"
+  ],
+  "Evidence or Reference": [
+    "src/finance/views/receipts/review-gifts.php:75"
+  ],
   "Family #%2$d was merged into family #%3$d: %1$d receipt moved to the kept family.": [
-    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:1616"
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:1638"
   ],
   "Finance permission required to record offering amounts": [
-    "src/api/routes/calendar/events.php:849",
-    "src/api/routes/calendar/events.php:1061"
+    "src/api/routes/calendar/events.php:843",
+    "src/api/routes/calendar/events.php:1055"
   ],
   "First day of the week on calendars": [
     "src/ChurchCRM/dto/SystemConfig.php:196"
@@ -40,6 +102,28 @@
   ],
   "Friday": [
     "src/ChurchCRM/dto/SystemConfig.php:86"
+  ],
+  "Gift Payment Number": [
+    "src/finance/views/receipts/review-gifts.php:38"
+  ],
+  "Gift Payments": [
+    "src/finance/views/receipts/_reviewed-gifts.php:16",
+    "src/finance/views/receipts/_reviewed-gifts.php:26"
+  ],
+  "Gift Payments: %s": [
+    "src/finance/views/receipts/review-gifts.php:58"
+  ],
+  "Gift review saved. Return to the receipt review and choose Check Again, or reload the replacement page.": [
+    "src/finance/views/receipts/review-gifts.php:17"
+  ],
+  "Gift review text must be 500 characters or fewer.": [
+    "src/ChurchCRM/Service/CanadianGiftReviewService.php:289"
+  ],
+  "Known Nonzero Advantage": [
+    "src/finance/views/receipts/review-gifts.php:67"
+  ],
+  "Ledger non-deductible amount for review: %s": [
+    "src/finance/views/receipts/review-gifts.php:36"
   ],
   "LocationIQ (worldwide, API key), Nominatim as backup": [
     "src/admin/routes/people.php:118"
@@ -77,11 +161,29 @@
   "Pledges and payments credited to this person": [
     "src/ChurchCRM/Service/PersonMergeService.php:1034"
   ],
+  "Record each advantage in the gift review. Gifts of property, services and foreign currency require separate handling.": [
+    "src/finance/views/receipts/replace.php:66",
+    "src/finance/views/reports/giving-statements.php:130"
+  ],
+  "Review Gift Groups": [
+    "src/finance/views/receipts/review-gifts.php:43"
+  ],
+  "Review Gifts and Advantages": [
+    "src/finance/routes/reports.php:229",
+    "src/finance/routes/reports.php:233",
+    "src/finance/views/receipts/replace.php:46"
+  ],
+  "Review the gift groups and advantages for every payment. Changed payments must be reviewed again.": [
+    "src/ChurchCRM/Service/CanadianGiftReviewService.php:144"
+  ],
   "Same as the language": [
     "src/ChurchCRM/dto/SystemConfig.php:84"
   ],
   "Saturday": [
     "src/ChurchCRM/dto/SystemConfig.php:87"
+  ],
+  "Save Gift Review": [
+    "src/finance/views/receipts/review-gifts.php:80"
   ],
   "Search by LocationIQ.com": [
     "src/people/views/partials/address-suggestion-banner.php:20"
@@ -95,14 +197,33 @@
   "The %s Family": [
     "src/ChurchCRM/Service/MailingLabelService.php:427"
   ],
+  "The payments are credited to different individual donors. Mixed-donor payment sets must be handled outside this feature.": [
+    "src/ChurchCRM/Service/GivingStatementService.php:1711"
+  ],
+  "The payments changed. Review the current payments before saving.": [
+    "src/ChurchCRM/Service/CanadianGiftReviewService.php:221",
+    "src/finance/routes/reports.php:193"
+  ],
+  "The payments or gift review changed. Check the current gifts before issuing a receipt.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:1201"
+  ],
   "Thursday": [
     "src/ChurchCRM/dto/SystemConfig.php:86"
   ],
   "Tuesday": [
     "src/ChurchCRM/dto/SystemConfig.php:85"
   ],
+  "Unknown Advantage": [
+    "src/finance/views/receipts/review-gifts.php:68"
+  ],
   "US Census (United States) and Postcodes.io (United Kingdom) cover one country each, so Nominatim backs them up.": [
     "src/ChurchCRM/dto/SystemConfig.php:210"
+  ],
+  "Use the gift editor to update an existing review.": [
+    "src/ChurchCRM/Service/CanadianGiftReviewService.php:225"
+  ],
+  "Use the same payment number for all fund allocations of one gift. Payment references are hints. Check the original gift records before grouping.": [
+    "src/finance/views/receipts/review-gifts.php:29"
   ],
   "Wednesday": [
     "src/ChurchCRM/dto/SystemConfig.php:86"
