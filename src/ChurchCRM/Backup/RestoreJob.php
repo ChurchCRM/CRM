@@ -250,10 +250,30 @@ class RestoreJob extends JobBase
     // While the previous database waits, its images are held for a put-back instead of deleted.
     private function replaceImages(string $restored, string $live): void
     {
+        if (is_dir($restored)) {
+            $this->rejectFoldersOverImages($restored, $live);
+        }
         $this->removeImageFiles($live);
         $this->previousData?->replacingImages($live);
         if (is_dir($restored)) {
             $this->copyImages($restored, $live);
+        }
+    }
+
+    // A put-back renames each held image to its old path, so the archive must not make that path a folder.
+    private function rejectFoldersOverImages(string $restored, string $live): void
+    {
+        foreach (new \FilesystemIterator($restored) as $entry) {
+            if (!$entry->isDir()) {
+                continue;
+            }
+            $target = $live . '/' . $entry->getFilename();
+            if (is_file($target)) {
+                throw new Exception('Restore aborted: the backup has a folder where the image ' . $entry->getFilename() . ' is.');
+            }
+            if (is_dir($target)) {
+                $this->rejectFoldersOverImages($entry->getPathname(), $target);
+            }
         }
     }
 

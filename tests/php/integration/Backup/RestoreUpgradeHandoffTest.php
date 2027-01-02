@@ -342,6 +342,17 @@ try {
     Assert::same([], $setAsideNames($db));
     Assert::same([], $heldFolders());
 
+    // A folder in the archive where a live photo is would keep that photo from going back: the restore stops before any image moves.
+    $folderOverPhoto = new PharData("$root/dumps/current-folder-over-photo.tar");
+    $folderOverPhoto->addFile("$root/dumps/current.sql", 'ChurchCRM-Database.sql');
+    $folderOverPhoto->addFromString('Images/Family/3.png', $png(27));
+    $folderOverPhoto->addFromString('Images/Person/1.png/child.png', $png(28));
+    Assert::exception(static fn () => $restoreArchive("$root/dumps/current-folder-over-photo.tar"), RestoreRolledBackException::class);
+    Assert::same(['Previous'], $families($db));
+    Assert::same($currentLive, $images());
+    Assert::same([], $setAsideNames($db));
+    Assert::same([], $heldFolders());
+
     $restoreArchive("$root/dumps/current-full.tar", false);
     Assert::notSame([], $setAsideNames($db), 'The previous database waits until the images are in place');
     Assert::true($recover($undone));
