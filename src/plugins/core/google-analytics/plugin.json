@@ -19,6 +19,16 @@
       "help": "Your GA4 Measurement ID (e.g., G-XXXXXXXXXX)"
     }
   ],
+  "cspOrigins": {
+    "script-src": ["https://www.googletagmanager.com"],
+    "connect-src": [
+      "https://www.google-analytics.com",
+      "https://*.google-analytics.com",
+      "https://*.analytics.google.com",
+      "https://www.googletagmanager.com"
+    ],
+    "img-src": ["https://www.google-analytics.com", "https://www.googletagmanager.com"]
+  },
   "menuItems": [],
   "hooks": []
 }

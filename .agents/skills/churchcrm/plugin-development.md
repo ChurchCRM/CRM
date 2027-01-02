@@ -88,7 +88,7 @@ Core plugins are the directories under `src/plugins/core/`; read each `plugin.js
 
 ### Content Security Policy
 
-ChurchCRM enforces CSP by default (`bEnforceCSP`). Set `"cspCompatible": true` only after every plugin page runs with no CSP violations in the browser console. Without it, Plugin Management shows community plugins as **Not CSP-ready**. To pass: every inline `<script>` carries `nonce="<?= SystemURLs::getCSPNonce() ?>"`, there are no `onclick=` style attributes or `javascript:` URLs, and third-party scripts ship inside the plugin (no CDN origins are allowed).
+ChurchCRM enforces CSP by default (`bEnforceCSP`). Set `"cspCompatible": true` only after every plugin page runs with no CSP violations in the browser console. Without it, Plugin Management shows community plugins as **Not CSP-ready**. To pass: every inline `<script>` carries `nonce="<?= SystemURLs::getCSPNonce() ?>"`, there are no `onclick=` style attributes or `javascript:` URLs, and third-party scripts ship inside the plugin (no CDN origins are allowed). A plugin that must load a third-party script, frame or API declares the origin in `plugin.json` as `"cspOrigins": {"script-src": ["https://js.example.com"]}`. Allowed directives: `script-src`, `style-src`, `img-src`, `media-src`, `frame-src`, `worker-src`, `font-src`, `connect-src`. Values are `https://host[:port]` (a leading `*.` is allowed); anything else is dropped. The origins apply only while the plugin is enabled.
 
 ### Menu item permission
 

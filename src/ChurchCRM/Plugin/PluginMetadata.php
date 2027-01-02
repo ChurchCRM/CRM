@@ -28,6 +28,7 @@ class PluginMetadata
     private array $portal;
     private readonly bool $hasTest;
     private readonly bool $cspCompatible;
+    private readonly array $cspOrigins;
 
     /**
      * @param array<string, mixed> $data
@@ -55,6 +56,7 @@ class PluginMetadata
         $this->portal = is_array($data['portal'] ?? null) ? $data['portal'] : [];
         $this->hasTest = (bool) ($data['hasTest'] ?? false);
         $this->cspCompatible = ($data['cspCompatible'] ?? false) === true;
+        $this->cspOrigins = is_array($data['cspOrigins'] ?? null) ? $data['cspOrigins'] : [];
     }
 
     /**
@@ -134,6 +136,17 @@ class PluginMetadata
     public function getSettings(): array
     {
         return $this->settings;
+    }
+
+    /**
+     * Extra Content-Security-Policy origins the plugin declares in plugin.json `cspOrigins`,
+     * keyed by directive. The policy builder validates them.
+     *
+     * @return array<string, mixed>
+     */
+    public function getCspOrigins(): array
+    {
+        return $this->cspOrigins;
     }
 
     public function getMenuItems(): array

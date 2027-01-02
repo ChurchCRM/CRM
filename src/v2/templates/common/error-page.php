@@ -40,6 +40,9 @@ $sGithubIssueUrl = 'https://github.com/ChurchCRM/CRM/issues/new'
     . '?title=' . rawurlencode('[Error ' . $code . '] ' . $title)
     . '&body=' . rawurlencode($sIssueBody);
 
+if ($bStandalone && !headers_sent()) {
+    require_once SystemURLs::getDocumentRoot() . '/Include/Header-Security.php';
+}
 ?>
 <?php if ($bStandalone) { ?>
 <!DOCTYPE html>

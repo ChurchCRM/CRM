@@ -1,17 +1,10 @@
 <?php
 
 /*
- * Security Headers Configuration
- *
- * This file configures security-related HTTP headers for ChurchCRM:
- *
- * - Content-Security-Policy (CSP): enforced to block XSS. The bEnforceCSP
- *   feature toggle (default on) switches it to report-only.
- *   Violations are reported to /api/public/csp-report (public endpoint).
- *
- * - X-Frame-Options: Prevents clickjacking attacks
- * - X-Content-Type-Options: Prevents MIME-sniffing attacks
- * - Referrer-Policy: Controls how much referrer information is sent
+ * Sends the security headers for an HTML page: Content-Security-Policy, X-Frame-Options,
+ * X-Content-Type-Options, Referrer-Policy and HSTS over HTTPS. The policy is built by
+ * ChurchCRM\Utils\ContentSecurityPolicy; plugins add origins through `cspOrigins` in plugin.json.
+ * Violations are reported to /api/public/csp-report.
  *
  * Opt-in for embeddable public pages (e.g. the external calendar route):
  * Set  $allowFraming = true;  in the template BEFORE requiring
@@ -22,63 +15,9 @@
  * clickjacking protections remain in force for every other route.
  */
 
-use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\dto\SystemURLs;
-use ChurchCRM\Service\TelemetryService;
-use ChurchCRM\Utils\MapTiles;
-use ChurchCRM\Utils\RequestUtils;
+use ChurchCRM\Utils\ContentSecurityPolicy;
 
-$telemetryEnabled = TelemetryService::isEnabled();
-
-// PostHog serves assets from the -assets subdomain: https://us-assets.i.posthog.com
-$posthogAssetsDomain = $telemetryEnabled
-    ? preg_replace('/(.i\.posthog\.com)/', '-assets$1', TelemetryService::POSTHOG_ENDPOINT)
-    : '';
-
-$csp = [
-    "default-src 'self'",
-    "script-src 'self' 'nonce-" . SystemURLs::getCSPNonce() . "' browser-update.org https://www.googletagmanager.com"
-        . ($telemetryEnabled ? ' ' . $posthogAssetsDomain : ''),
-    "object-src 'none'",
-    "style-src 'self' 'unsafe-inline' fonts.googleapis.com",
-    "img-src 'self' data: blob: https://secure.gravatar.com https://tile.openstreetmap.org https://*.tile.openstreetmap.org " . MapTiles::getOrigin(MapTiles::getUrl()),
-    "media-src 'self'",
-    "frame-src 'self'",
-    // heic-to converts iPhone photos in a worker it starts from a blob: URL.
-    "worker-src 'self' blob:",
-    "font-src 'self' data: fonts.gstatic.com",
-    "connect-src 'self' blob: https://www.google-analytics.com"
-        . ($telemetryEnabled ? ' ' . TelemetryService::POSTHOG_ENDPOINT . ' ' . $posthogAssetsDomain : ''),
-    "base-uri 'self'",
-    "form-action 'self'",
-];
-
-// Framing / clickjacking protection.
-// Public embeddable routes (e.g. /external/calendars/{token}) opt in to
-// cross-origin embedding by setting $allowFraming = true in the template
-// before requiring this file. All other pages keep the default clickjacking
-// protection.
-if (empty($allowFraming)) {
-    // Default: prevent framing from other origins.
-    $csp[] = "frame-ancestors 'self'";
-    header('X-Frame-Options: SAMEORIGIN');
-} else {
-    // Embeddable route: allow framing from the configured origins.
-    // sCalendarEmbedOrigins defaults to "*" (any origin); admins can restrict
-    // it to a space-separated list of specific origins (e.g. "https://mysite.org").
-    // Strip CSP structural characters (;) and HTTP header newlines (\r\n) before
-    // injecting into the header — defense-in-depth against directive injection
-    // and response splitting even when input comes from an authenticated admin.
-    $origins = preg_replace('/[;\r\n]/', '', SystemConfig::getValue('sCalendarEmbedOrigins') ?: '*');
-    $csp[] = 'frame-ancestors ' . $origins;
-}
-
-$csp[] = 'report-uri ' . SystemURLs::getRootPath() . '/api/public/csp-report';
-
-header('X-Content-Type-Options: nosniff');
-if (RequestUtils::isHttps()) {
-    header('Strict-Transport-Security: max-age=31536000');
-}
-header('Referrer-Policy: strict-origin-when-cross-origin');
-$cspHeader = SystemConfig::getBooleanValue('bEnforceCSP') ? 'Content-Security-Policy' : 'Content-Security-Policy-Report-Only';
-header($cspHeader . ': ' . join('; ', $csp));
+PluginManager::init(SystemURLs::getDocumentRoot() . '/plugins');
+ContentSecurityPolicy::send(!empty($allowFraming));

@@ -6,6 +6,7 @@ use ChurchCRM\dto\SystemURLs;
 // route instead of letting PageTelemetry fall back to the server-derived path.
 $_telemetryRoute = '/kiosk/registration-closed';
 require_once __DIR__ . '/../../Include/PageTelemetry.php';
+require_once __DIR__ . '/../../Include/Header-Security.php';
 
 ?>
 <!DOCTYPE html>
