@@ -203,7 +203,8 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         $csv = ($input['output'] ?? 'pdf') === 'csv';
         // The export lists every gift in the run, so anonymous gifts join it although no statement carries them.
         $anonymous = $csv ? GivingStatementService::anonymousPayments($criteria) : [];
-        if ($groups === [] && $anonymous === []) {
+        $donated = $csv ? [] : GivingStatementService::donatedByStatement($criteria, GivingStatementService::statementMode($criteria), $groups);
+        if ($groups === [] && $anonymous === [] && $donated === []) {
             RedirectUtils::redirect('finance/reports/giving-statements?' . http_build_query(array_merge($input, ['preview' => 1, 'output' => null])));
         }
 
@@ -220,7 +221,7 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
             return $response;
         }
 
-        $families = GivingStatementService::families($groups, SystemConfig::getBooleanValue('bUseDonationEnvelopes'), $criteria['singleDonorId']);
+        $families = GivingStatementService::families($groups, SystemConfig::getBooleanValue('bUseDonationEnvelopes'), $criteria['singleDonorId'], $donated);
         $pdf = (new MpdfRenderer())->renderToString('tax-report', fn (): array => GivingStatementService::document($families, $dateStart, $dateEnd, $criteria['remittance'], $criteria['asOf']));
 
         $label = GivingStatementService::fileLabel((int) substr($dateEnd, 0, 4), count($families) === 1 ? $families[0]['salutation'] : '');
@@ -278,11 +279,12 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
 
         $criteria = GivingStatementService::criteriaFromQuery(['familyId' => $familyId, 'year' => $year]);
         $groups = GivingStatementService::paymentsByStatement($criteria, GivingStatementService::MODE_HOUSEHOLD);
-        if ($groups === []) {
+        $donated = GivingStatementService::donatedByStatement($criteria, GivingStatementService::MODE_HOUSEHOLD, $groups);
+        if ($groups === [] && $donated === []) {
             RedirectUtils::redirect('people/family/' . $familyId . '?TaxEmailError=NoData');
         }
 
-        $families = GivingStatementService::families($groups);
+        $families = GivingStatementService::families($groups, false, 0, $donated);
         $pdf = (new MpdfRenderer())->renderToString('tax-report', fn (): array => GivingStatementService::document($families, $criteria['dateStart'], $criteria['dateEnd'], false, $criteria['asOf']));
 
         $filename = PdfFilename::create(GivingStatementService::fileLabel($year, (string) $family->getName()));

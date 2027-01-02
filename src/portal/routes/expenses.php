@@ -16,6 +16,7 @@ use ChurchCRM\Portal\PortalTwig;
 use ChurchCRM\Service\ExpenseCategoryService;
 use ChurchCRM\Service\ExpenseReceiptService;
 use ChurchCRM\Service\ExpenseService;
+use ChurchCRM\Service\GivingStatementService;
 use ChurchCRM\Utils\DateTimeUtils;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -54,6 +55,7 @@ $portalExpenseForm = static function (Response $response, array $expense, string
             static fn (ExpenseCategory $category): array => ['id' => $category->getId(), 'name' => $category->getName()],
             array_values(array_filter((new ExpenseCategoryService())->all(), static fn (ExpenseCategory $category): bool => (bool) $category->getActive()))
         ),
+        'usTerms' => GivingStatementService::statementTermsSet() === GivingStatementService::TERMS_US,
         'maxFiles' => ExpenseReceiptService::MAX_FILES,
         'maxBytes' => ExpenseReceiptService::maxBytes(),
         'maxTotalBytes' => $postLimit > 0 ? (int) ($postLimit * 0.9) : 0,

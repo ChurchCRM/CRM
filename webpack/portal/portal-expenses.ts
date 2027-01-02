@@ -36,6 +36,18 @@ function initForm(form: HTMLFormElement): void {
   for (const box of removals) box.addEventListener("change", syncRemovals);
   syncRemovals();
 
+  // A donation is not paid back, so the payment question is not asked.
+  const payTo = document.getElementById("expense-pay-to-field");
+  const payToInput = form.querySelector<HTMLInputElement>("#expense-pay-to");
+  const donate = form.querySelectorAll<HTMLInputElement>('input[name="donate"]');
+  const syncDonate = () => {
+    const keep = form.querySelector<HTMLInputElement>('input[name="donate"]:checked')?.value === "1";
+    if (payTo) payTo.hidden = keep;
+    if (payToInput) payToInput.disabled = keep;
+  };
+  for (const choice of donate) choice.addEventListener("change", syncDonate);
+  syncDonate();
+
   const clearErrors = () => {
     clearFieldErrors(form);
     error.textContent = "";

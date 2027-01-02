@@ -38,7 +38,8 @@ use Slim\Routing\RouteCollectorProxy;
  *     @OA\Property(property="categoryId", type="integer", example=3),
  *     @OA\Property(property="fundId", type="integer", nullable=true, description="The category's default fund when left out"),
  *     @OA\Property(property="description", type="string", maxLength=255, example="Snacks for the youth group"),
- *     @OA\Property(property="payTo", type="string", maxLength=255, nullable=true, description="How to pay the requester", example="Check by mail")
+ *     @OA\Property(property="payTo", type="string", maxLength=255, nullable=true, description="How to pay the requester", example="Check by mail"),
+ *     @OA\Property(property="donate", type="boolean", description="The requester keeps it as their donation, so approving ends it as donated and payTo is ignored")
  * )
  * @OA\Schema(
  *     schema="Expense", allOf={
@@ -46,10 +47,11 @@ use Slim\Routing\RouteCollectorProxy;
  *         @OA\Schema(type="object",
  *             @OA\Property(property="id", type="integer", example=12),
  *             @OA\Property(property="version", type="integer", example=1),
- *             @OA\Property(property="status", type="string", enum={"area_review","finance_review","returned","approved","paid","declined","cancelled"}),
+ *             @OA\Property(property="status", type="string", enum={"area_review","finance_review","returned","approved","paid","donated","declined","cancelled"}),
  *             @OA\Property(property="paidDate", type="string", format="date", nullable=true),
  *             @OA\Property(property="personId", type="integer", nullable=true, description="The requester; null for a bill"),
  *             @OA\Property(property="payTo", type="string", nullable=true),
+ *             @OA\Property(property="donate", type="boolean"),
  *             @OA\Property(property="amount_formatted", type="string"),
  *             @OA\Property(property="category", type="string"),
  *             @OA\Property(property="fund", type="string", nullable=true)
@@ -110,7 +112,7 @@ $app->group('/expenses', function (RouteCollectorProxy $group): void {
      *     @OA\Parameter(name="to", in="query", description="Last expense date, inclusive", @OA\Schema(type="string", format="date")),
      *     @OA\Parameter(name="categoryId", in="query", description="Expense category ID", @OA\Schema(type="integer")),
      *     @OA\Parameter(name="fundId", in="query", description="Donation fund ID", @OA\Schema(type="integer")),
-     *     @OA\Parameter(name="status", in="query", description="Expense status", @OA\Schema(type="string", enum={"area_review","finance_review","returned","approved","paid","declined","cancelled"})),
+     *     @OA\Parameter(name="status", in="query", description="Expense status", @OA\Schema(type="string", enum={"area_review","finance_review","returned","approved","paid","donated","declined","cancelled"})),
      *     @OA\Parameter(name="q", in="query", description="Text in payee, description or reference", @OA\Schema(type="string")),
      *     @OA\Parameter(name="noReceipt", in="query", description="1 to list only expenses without a receipt", @OA\Schema(type="string", enum={"1"})),
      *     @OA\Response(response=200, description="Matching expenses and the total for paid rows",

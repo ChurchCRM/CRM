@@ -18,8 +18,13 @@
         <dd>{{ expense.category }}</dd>
         <dt>{{ gettext('What was it for?') }}</dt>
         <dd>{{ expense.description }}</dd>
+        {% if expense.donate ?? false %}
+        <dt>{{ gettext('Payment') }}</dt>
+        <dd>{{ gettext('Kept as your donation') }}</dd>
+        {% else %}
         <dt>{{ gettext('How should we pay you?') }}</dt>
         <dd>{{ expense.payTo ?: '—' }}</dd>
+        {% endif %}
     </dl>
     {% if not readOnly and (expense.canChange or expense.canCancel) %}
     <div class="portal-action-row">

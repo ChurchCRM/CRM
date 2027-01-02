@@ -73,6 +73,7 @@ $actions = [
     'expense.decline' => gettext('Request declined'),
     'expense.pay' => gettext('Payment recorded'),
     'expense.unpay' => gettext('Payment undone'),
+    'expense.donate' => gettext('Request approved as a donation'),
     'expense.cancel' => gettext('Expense canceled'),
     'expense.receipt.add' => gettext('Receipt added'),
     'expense.receipt.remove' => gettext('Receipt removed'),
@@ -109,7 +110,10 @@ $receiptSlots = ExpenseReceiptService::MAX_FILES - count($receipts);
                             <?php endif; ?>
                         </dd>
                     <?php endforeach; ?>
-                    <?php if ($isRequest): ?>
+                    <?php if ($isRequest && $expense->getDonate()): ?>
+                        <dt class="col-5 col-sm-4"><?= gettext('Payment') ?></dt>
+                        <dd class="col-7 col-sm-8 text-break"><?= gettext('Kept as their donation') ?></dd>
+                    <?php elseif ($isRequest): ?>
                         <dt class="col-5 col-sm-4"><?= gettext('How to Pay Them') ?></dt>
                         <dd class="col-7 col-sm-8 text-break"><?= InputUtils::escapeHTML($display('payTo', $expense->getPayTo())) ?></dd>
                     <?php endif; ?>

@@ -44,7 +44,7 @@ $portalGivingTabs = static fn (?Person $actor): bool => $actor !== null
 
 // The member's own statement for the year, or the giving summary PortalGivingHistoryService::statement() found.
 $portalOwnStatement = static function (Response $response, array $found, int $year): Response {
-    $statements = GivingStatementService::families($found['groups']);
+    $statements = GivingStatementService::families($found['groups'], false, 0, $found['donated']);
     $pdf = (new MpdfRenderer())->renderToString('tax-report', static function () use ($statements, $found): array {
         $document = GivingStatementService::document($statements, $found['dateStart'], $found['dateEnd'], false, $found['asOf']);
         if ($found['summary']) {
@@ -166,8 +166,9 @@ $group->get('/giving/statement', function (Request $request, Response $response)
     $criteria = ['dateStart' => $period['startDate'], 'dateEnd' => $period['endDate']] + GivingStatementService::criteriaFromQuery(['familyId' => $family->getId()]);
 
     // Only someone who receives the household statement gets the family's gifts.
+    $groups = $isHousehold ? GivingStatementService::paymentsByStatement($criteria, GivingStatementService::MODE_HOUSEHOLD) : [];
     $statements = $isHousehold
-        ? GivingStatementService::families(GivingStatementService::paymentsByStatement($criteria, GivingStatementService::MODE_HOUSEHOLD))
+        ? GivingStatementService::families($groups, false, 0, GivingStatementService::donatedByStatement($criteria, GivingStatementService::MODE_HOUSEHOLD, $groups))
         : [];
     if ($statements === []) {
         $statements = [GivingStatementService::emptyStatement($family, $isHousehold ? $family->getName() : $actor->getFullName())];
@@ -204,7 +205,7 @@ $portalGivingPage = static function (Request $request, Response $response, ?Pers
         ? GivingStatementService::giftYears(PledgeQuery::create()->filterByFamId((int) $family->getId())->filterByPledgeOrPayment('Payment'))
         : [];
     // A gift can be dated before the family record was created, so its year joins the choices.
-    foreach (array_merge($familyGiftYears, $history?->giftYears() ?? []) as $value) {
+    foreach (array_merge($familyGiftYears, $history?->giftYears() ?? [], $history?->donatedYears() ?? []) as $value) {
         $yearValues[$value] = true;
         $givingYears[$value] = true;
     }
@@ -225,7 +226,8 @@ $portalGivingPage = static function (Request $request, Response $response, ?Pers
     }
 
     $data = $history?->year($year, $householdStatement);
-    $own = $data !== null && $data['rows'] !== [] ? $history->statement($year) : null;
+    $donated = $history?->donatedExpenses($year) ?? [];
+    $own = $data !== null && ($data['rows'] !== [] || $donated !== []) ? $history->statement($year) : null;
     // Under household statements a head's own statement is the household's: offer it once.
     $ownIsHousehold = $own !== null && $householdStatement
         && GivingStatementService::mode() === GivingStatementService::MODE_HOUSEHOLD
@@ -249,6 +251,7 @@ $portalGivingPage = static function (Request $request, Response $response, ?Pers
             'rows'               => array_map(static fn (array $row): array => $row + ['amountText' => $money($row['amount'])], $data['rows'] ?? []),
             'funds'              => array_map(static fn (array $fund): array => $fund + ['totalText' => $money($fund['total'])], $data['funds'] ?? []),
             'totalText'          => $money($data['total'] ?? 0.0),
+            'donated'            => $donated,
         ],
         PortalNav::GIVING
     );

@@ -255,6 +255,7 @@ final class ExpenseService
             'description' => $expense->getDescription(),
             'method' => $expense->getMethod(),
             'reference' => $expense->getReference(),
+            'donate' => $expense->getDonate(),
             'status' => $expense->getStatus(),
             'paidDate' => $expense->getPaidDate('Y-m-d'),
         ];
@@ -278,7 +279,7 @@ final class ExpenseService
      */
     public function submitOwn(?int $id, array $data, int $personId, mixed $receipts, array $removeReceiptIds = []): Expense
     {
-        $data = array_intersect_key($data, array_flip(['version', 'date', 'amount', 'categoryId', 'description', 'payTo']));
+        $data = array_intersect_key($data, array_flip(['version', 'date', 'amount', 'categoryId', 'description', 'payTo', 'donate']));
 
         return $this->write($id, $data + ['personId' => $personId], $personId, null, $receipts ?? [], true, $removeReceiptIds);
     }
@@ -371,6 +372,9 @@ final class ExpenseService
                 $this->applyBillFields($expense, $status, $data, $con);
             }
 
+            if ($action === 'approve' && $expense->getStatus() === ExpenseStatus::Donated->value) {
+                $action = 'donate';
+            }
             $expense->save($con);
             $saved = [$action, $detail['reason'] ?? ''];
             (new FinanceAuditService())->record(
@@ -404,8 +408,8 @@ final class ExpenseService
     private function applyAction(Expense $expense, ExpenseStatus $status, string $action, array $data, int $actorId, ConnectionInterface $con): array
     {
         $request = self::isRequest($expense);
-        $next = $status->next($action, $request) ?? throw self::notAllowed($status);
-        if ($status->next($action, $request, self::mayDecide($expense, $actorId)) === null) {
+        $next = $status->next($action, $request, true, $expense->getDonate()) ?? throw self::notAllowed($status);
+        if ($status->next($action, $request, self::mayDecide($expense, $actorId), $expense->getDonate()) === null) {
             throw new \DomainException(gettext('This is your own request. Someone else in Finance must decide it.'));
         }
 
@@ -487,7 +491,8 @@ final class ExpenseService
             ->setCategoryId($values['categoryId'])
             ->setFundId($values['fundId'] ?? $defaultFund)
             ->setDescription($values['description'])
-            ->setPayTo($values['payTo'] === '' ? null : $values['payTo']);
+            ->setDonate($values['donate'])
+            ->setPayTo($values['donate'] || $values['payTo'] === '' ? null : $values['payTo']);
     }
 
     private function applyBillFields(Expense $expense, ?ExpenseStatus $status, array $data, ConnectionInterface $con): void
@@ -572,6 +577,7 @@ final class ExpenseService
         $method = $request ? '' : self::text($data['method'] ?? null);
         $reference = $request ? '' : self::text($data['reference'] ?? null);
         $payTo = $request ? self::text($data['payTo'] ?? null) : '';
+        $donate = $request && in_array($data['donate'] ?? false, [true, 1, '1', 'true', 'on'], true);
         $errors = [];
         if ($request && isset($data['personId']) && self::id($data['personId']) === null) {
             $errors['personId'] = gettext('Choose a person.');
@@ -610,7 +616,7 @@ final class ExpenseService
             throw new ExpenseValidationException($errors);
         }
 
-        return compact('payee', 'date', 'amount', 'categoryId', 'fundId', 'description', 'method', 'reference', 'payTo');
+        return compact('payee', 'date', 'amount', 'categoryId', 'fundId', 'description', 'method', 'reference', 'payTo', 'donate');
     }
 
     private static function text(mixed $input): string

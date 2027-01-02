@@ -2,13 +2,18 @@
 
 namespace ChurchCRM\Portal;
 
+use ChurchCRM\model\ChurchCRM\Expense;
+use ChurchCRM\model\ChurchCRM\ExpenseQuery;
+use ChurchCRM\model\ChurchCRM\Map\ExpenseTableMap;
 use ChurchCRM\model\ChurchCRM\FamilyQuery;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\Pledge;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
+use ChurchCRM\Service\ExpenseStatus;
 use ChurchCRM\Service\GivingScope;
 use ChurchCRM\Service\GivingStatementService;
+use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
 
@@ -101,7 +106,7 @@ final readonly class PortalGivingHistoryService
      * or, when that mode gives them none, a summary of the gifts credited to them.
      * With $creditedOnly, a statement only when it holds every gift credited to them and no other.
      *
-     * @return array{groups: array<string, Pledge[]>, summary: bool, dateStart: string, dateEnd: string, asOf: string}|null
+     * @return array{groups: array<string, Pledge[]>, donated: array<string, Expense[]>, summary: bool, dateStart: string, dateEnd: string, asOf: string}|null
      */
     public function statement(int $year, bool $creditedOnly = false): ?array
     {
@@ -119,13 +124,17 @@ final readonly class PortalGivingHistoryService
 
         $isCredited = fn (Pledge $payment): bool => (int) $payment->getPerId() === $this->scope->personId;
         $groups = GivingStatementService::paymentsByStatement($criteria);
+        $donated = GivingStatementService::donatedByStatement($criteria, null, $groups);
         $holdsExactlyCredited = static fn (string $key): bool => array_all(
             $groups,
             static fn (array $payments, string $group): bool => array_all($payments, static fn (Pledge $payment): bool => $isCredited($payment) === ($group === $key))
         );
         foreach ($keys as $key) {
-            if (isset($groups[$key]) && (!$creditedOnly || $holdsExactlyCredited($key))) {
-                return ['groups' => [$key => $groups[$key]], 'summary' => false, 'dateStart' => $criteria['dateStart'], 'dateEnd' => $criteria['dateEnd'], 'asOf' => $criteria['asOf']];
+            $holdsGifts = isset($groups[$key]) && (!$creditedOnly || $holdsExactlyCredited($key));
+            // A donated expense is credited to one person, so it is theirs alone on their own statement.
+            $holdsDonated = isset($donated[$key]) && (!$creditedOnly || $key === $own) && (!isset($groups[$key]) || $holdsGifts);
+            if ($holdsGifts || $holdsDonated) {
+                return ['groups' => isset($groups[$key]) ? [$key => $groups[$key]] : [], 'donated' => isset($donated[$key]) ? [$key => $donated[$key]] : [], 'summary' => false, 'dateStart' => $criteria['dateStart'], 'dateEnd' => $criteria['dateEnd'], 'asOf' => $criteria['asOf']];
             }
         }
 
@@ -137,7 +146,7 @@ final readonly class PortalGivingHistoryService
         ));
 
         return $credited !== []
-            ? ['groups' => [$own => $credited], 'summary' => true, 'dateStart' => $criteria['dateStart'], 'dateEnd' => $criteria['dateEnd'], 'asOf' => $criteria['asOf']]
+            ? ['groups' => [$own => $credited], 'donated' => [], 'summary' => true, 'dateStart' => $criteria['dateStart'], 'dateEnd' => $criteria['dateEnd'], 'asOf' => $criteria['asOf']]
             : null;
     }
 
@@ -188,6 +197,51 @@ final readonly class PortalGivingHistoryService
 
         return GivingStatementService::mode() === GivingStatementService::MODE_HOUSEHOLD
             || GivingScope::isHeadOfHousehold($this->actor, $this->actor->getFamily());
+    }
+
+    /**
+     * Statement years with expenses the member kept as a donation, in scope like the gifts.
+     *
+     * @return int[]
+     */
+    public function donatedYears(): array
+    {
+        $years = [];
+        foreach ($this->donatedQuery()->select(['Date'])->find() as $date) {
+            $years[GivingStatementService::yearForDate((string) $date)] = true;
+        }
+
+        return array_keys($years);
+    }
+
+    /**
+     * The year's donated expenses, newest first. They are in no total here or on a statement.
+     *
+     * @return list<array{date: string, description: string, amount: string}>
+     */
+    public function donatedExpenses(int $year): array
+    {
+        $period = GivingStatementService::periodForYear($year);
+
+        return array_map(static fn (Expense $expense): array => [
+            'date' => DateTimeUtils::formatDate($expense->getDate('Y-m-d')),
+            'description' => $expense->getExpenseCategory()->getName() . ': ' . $expense->getDescription(),
+            'amount' => CurrencyFormatter::format($expense->getAmount()),
+        ], iterator_to_array($this->donatedQuery()
+            ->filterByDate(['min' => $period['startDate'], 'max' => $period['endDate']])
+            ->orderByDate(Criteria::DESC)
+            ->orderById(Criteria::DESC)
+            ->find(), false));
+    }
+
+    private function donatedQuery(): ExpenseQuery
+    {
+        $query = ExpenseQuery::create()->filterByStatus(ExpenseStatus::Donated->value)->condition('own', ExpenseTableMap::COL_EXP_PER_ID . ' = ?', $this->scope->personId);
+        if (!$this->scope->household) {
+            return $query->where(['own']);
+        }
+
+        return $query->condition('family', ExpenseTableMap::COL_EXP_FAM_ID . ' = ?', $this->scope->familyId)->where(['own', 'family'], Criteria::LOGICAL_OR);
     }
 
     private function payments(): PledgeQuery

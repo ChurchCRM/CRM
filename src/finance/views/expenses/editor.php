@@ -23,6 +23,7 @@ $fields = [
     'fundId' => [gettext('Fund'), 'select', 0, ['bill'], $both],
     'method' => [gettext('Payment Method'), 'select', 0, [], ['bill']],
     'reference' => [gettext('Reference'), 'text', 100, [], ['bill']],
+    'donate' => [gettext('Payment'), 'choice', 0, [], ['request']],
     'payTo' => [gettext('How to Pay Them'), 'text', 255, [], ['request']],
     'description' => [gettext('Description'), 'textarea', 255, ['request'], $both],
 ];
@@ -102,6 +103,11 @@ $methods = ExpenseService::methods();
                                     <option value="<?= $method ?>" <?= $value($field) === $method ? 'selected' : '' ?>><?= $name ?></option>
                                 <?php endforeach; ?>
                             <?php endif; ?>
+                        </select>
+                    <?php elseif ($type === 'choice'): ?>
+                        <select id="<?= $fieldId ?>" name="<?= $field ?>" class="form-select" <?= $control ?>>
+                            <option value="0" <?= $value($field) !== '1' ? 'selected' : '' ?>><?= gettext('Pay them back') ?></option>
+                            <option value="1" <?= $value($field) === '1' ? 'selected' : '' ?>><?= gettext('Keep it as their donation') ?></option>
                         </select>
                     <?php elseif ($type === 'textarea'): ?>
                         <textarea rows="3" id="<?= $fieldId ?>" name="<?= $field ?>" class="form-control <?= $error !== '' ? 'is-invalid' : '' ?>"

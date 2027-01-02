@@ -14,6 +14,7 @@ $badges = [
     'returned' => 'bg-orange-lt text-orange',
     'approved' => 'bg-blue-lt text-blue',
     'paid' => 'bg-success-lt text-success',
+    'donated' => 'bg-purple-lt text-purple',
 ];
 $tabs = [
     'review' => [gettext('To Review'), '?tab=review'],

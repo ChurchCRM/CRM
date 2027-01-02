@@ -17,6 +17,7 @@ $request = [
     'returned' => ['submit' => 'finance_review', 'cancel' => 'cancelled'],
     'approved' => ['pay' => 'paid', 'return' => 'returned', 'cancel' => 'cancelled'],
     'paid' => ['unpay' => 'approved', 'cancel' => 'cancelled'],
+    'donated' => ['cancel' => 'cancelled'],
 ];
 $ownRequest = [
     'area_review' => ['cancel' => 'cancelled'],
@@ -24,6 +25,7 @@ $ownRequest = [
     'returned' => ['submit' => 'finance_review', 'cancel' => 'cancelled'],
     'approved' => ['pay' => 'paid', 'cancel' => 'cancelled'],
     'paid' => ['unpay' => 'approved', 'cancel' => 'cancelled'],
+    'donated' => ['cancel' => 'cancelled'],
 ];
 
 foreach ([
@@ -62,7 +64,7 @@ foreach (ExpenseStatus::AREA_ACTIONS as $action) {
 }
 
 // A returned request goes to the approver again when its category has one, and to Finance otherwise.
-Assert::same(ExpenseStatus::AreaReview, ExpenseStatus::Returned->next('submit', true, true, true));
+Assert::same(ExpenseStatus::AreaReview, ExpenseStatus::Returned->next('submit', true, true, false, true));
 Assert::same(ExpenseStatus::FinanceReview, ExpenseStatus::Returned->next('submit', true));
 
 // The requester's own cancel ends once the money is paid. Finance cannot use it, and a bill has none.
@@ -81,3 +83,13 @@ Assert::true(ExpenseStatus::Paid->acceptsReceipts(false));
 Assert::false(ExpenseStatus::Cancelled->acceptsReceipts(false));
 
 Assert::count(count(ExpenseStatus::cases()), array_unique(array_map(static fn (ExpenseStatus $status): string => $status->label(), ExpenseStatus::cases())));
+
+// A request the member keeps as a donation ends as donated, is never paid, and a decision cannot reopen it.
+Assert::same(ExpenseStatus::Donated, ExpenseStatus::FinanceReview->next('approve', true, true, true));
+Assert::same(ExpenseStatus::Approved, ExpenseStatus::FinanceReview->next('approve', true, true, false));
+Assert::null(ExpenseStatus::FinanceReview->next('approve', true, false, true), 'their own donated request waits for someone else');
+foreach (['pay', 'unpay', 'return', 'decline', 'approve', 'withdraw', 'update', 'submit'] as $action) {
+    Assert::null(ExpenseStatus::Donated->next($action, true, true, true), "donated: $action");
+}
+Assert::same('Donated', ExpenseStatus::Donated->label());
+Assert::false(ExpenseStatus::Donated->acceptsReceipts(true));

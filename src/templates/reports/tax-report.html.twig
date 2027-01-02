@@ -181,6 +181,31 @@
     {% set disclosure_text = family.disclosure is defined ? family.disclosure : disclosure %}
     {% if disclosure_text and not summary %}<p class="disclosure">{{ disclosure_text }}</p>{% endif %}
 
+    {% if family.donated_expenses|default([]) and not summary %}
+      <div class="donated-expenses" style="page-break-inside: avoid;">
+        <p><strong>{{ gettext('Expenses you donated') }}</strong></p>
+        <table class="gifts">
+          <thead>
+            <tr>
+              <th>{{ gettext('Date') }}</th>
+              <th>{{ gettext('Expense') }}</th>
+              <th class="right">{{ gettext('Amount') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for expense in family.donated_expenses %}
+              <tr>
+                <td>{{ expense.date }}</td>
+                <td>{{ expense.description }}</td>
+                <td class="right">{{ expense.amount }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        <p class="disclosure">{{ family.donated_note }}</p>
+      </div>
+    {% endif %}
+
     <div class="closing">
       {% if not summary %}<p>{{ closing }}</p>{% endif %}
       {% if questions %}<p>{{ questions }}</p>{% endif %}

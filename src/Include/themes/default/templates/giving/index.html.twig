@@ -11,7 +11,7 @@
   a gift of property, listed with no value and outside the totals), `funds` (name,
   totalText), `totalText`, `householdStatement` (eligible for the household statement) and `isHousehold`
   (household-statement eligibility for the current member), `ownStatement`, `statementsBlocked` (no church name: no downloads),
-  `givingHidden` (Login as Person without the tabs: no years, gifts or statements).
+  `donated` (date, description, amount: expenses kept as a donation, in no total), `givingHidden` (Login as Person without the tabs: no years, gifts or statements).
 #}
 
 {% block content %}
@@ -133,6 +133,31 @@
             <p class="portal-card-text" data-cy="no-statement">{{ gettext('Contribution statements are issued to the head of household. Please contact the church office if you need one.') }}</p>
         {% endif %}
     </section>
+
+    {% if donated is not empty %}
+    <section class="portal-card" data-cy="donated-expenses">
+        <h2 class="portal-card-title">{{ gettext('Expenses you donated') }}</h2>
+        <table class="portal-table">
+            <thead>
+                <tr>
+                    <th scope="col">{{ gettext('Date') }}</th>
+                    <th scope="col">{{ gettext('Expense') }}</th>
+                    <th scope="col" class="portal-amount">{{ gettext('Amount') }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for expense in donated %}
+                <tr class="portal-table-row">
+                    <td class="portal-table-cell" data-label="{{ gettext('Date') }}">{{ expense.date }}</td>
+                    <td class="portal-table-cell" data-label="{{ gettext('Expense') }}">{{ expense.description }}</td>
+                    <td class="portal-table-cell portal-amount" data-label="{{ gettext('Amount') }}">{{ expense.amount }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p class="portal-giving-note">{{ gettext('These were paid by you and not repaid. They are not counted in your gifts above.') }}</p>
+    </section>
+    {% endif %}
 
 </div>
 {% endblock %}
