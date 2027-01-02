@@ -345,6 +345,7 @@ describe("Delegated Ministry Settings", () => {
     for (const mode of ["both", "roles-only"]) {
         describe(mode, () => {
             before(() => {
+                saveEditorRoles(SETTINGS_ONLY_USER, [roleKey]);
                 if (mode === "roles-only") {
                     useRolesOnly();
                 }
