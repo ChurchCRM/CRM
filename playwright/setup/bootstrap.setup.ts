@@ -47,6 +47,15 @@ setup('setup-demo-dashboards', async ({ page }, testInfo) => {
   await humanType(page.locator('#OWNER_EMAIL'), ADMIN_USERNAME);
   await humanType(page.locator('#OWNER_PASSWORD'), ADMIN_WORKING_PASSWORD);
   await humanType(page.locator('#OWNER_PASSWORD_CONFIRM'), ADMIN_WORKING_PASSWORD);
+  // The account and database cards are taller than one frame together, so each gets its own still.
+  await page.locator('#step-owner').evaluate((card) => card.scrollIntoView({ block: 'center' }));
+  await captureStill(page, {
+    name: 'setup-wizard-account',
+    title: 'Setup Wizard: Your Account',
+    category: 'Setup',
+    purpose: 'Docs setup guide: the owner account section of the one-page install form, filled in',
+    usedIn: ['docs'],
+  });
   await humanType(page.locator('#DB_SERVER_NAME'), DB.host);
   await humanType(page.locator('#DB_SERVER_PORT'), String(DB.port));
   await humanType(page.locator('#DB_NAME'), DB.name);
@@ -54,11 +63,12 @@ setup('setup-demo-dashboards', async ({ page }, testInfo) => {
   await humanType(page.locator('#DB_PASSWORD'), DB.password);
 
   await humanPause(page, 1200);
+  await page.locator('#step-database').evaluate((card) => card.scrollIntoView({ block: 'center' }));
   await captureStill(page, {
-    name: 'setup-wizard',
-    title: 'The Setup Wizard',
+    name: 'setup-wizard-database',
+    title: 'Setup Wizard: Connect Your Database',
     category: 'Setup',
-    purpose: 'Docs setup guide: the one-page install form with the owner account and database settings filled in',
+    purpose: 'Docs setup guide: the database section of the one-page install form, filled in',
     usedIn: ['docs'],
   });
   await humanClick(page.locator('#submit-setup'));
@@ -66,10 +76,10 @@ setup('setup-demo-dashboards', async ({ page }, testInfo) => {
   await page.locator('#setup-success').waitFor({ state: 'visible', timeout: 120000 });
   await humanPause(page, 800);
   await captureStill(page, {
-    name: 'setup-complete',
-    title: 'Setup Complete',
+    name: 'setup-settings-saved',
+    title: 'Settings Saved',
     category: 'Setup',
-    purpose: 'Docs setup guide: the confirmation screen that appears once the install finishes',
+    purpose: 'Docs setup guide: the confirmation shown before Finish setup creates the database tables',
     usedIn: ['docs'],
   });
   await humanClick(page.locator('#continue-to-login'));
