@@ -140,7 +140,7 @@ Assert::true($serverError->geocode('', '', '', 'SW1A 1AA', 'GB')->isUnavailable(
 // 9. GeocoderChain registration and UK fallback
 $resolved = GeocoderChain::resolveProviders('Nominatim, Postcodes.io');
 Assert::same(['Nominatim', 'Postcodes.io'], array_map(static fn (GeocoderProviderInterface $p): string => $p->getName(), $resolved));
-Assert::true(\in_array('Postcodes.io', GeocoderChain::availableProviderNames(), true));
+Assert::true(isset(GeocoderChain::availableProviders()['postcodes.io']));
 
 $nominatimMiss = new StubNominatimProvider(GeocodeOutcome::notFound());
 $postcodesHit = new FakePostcodesIoProvider($successResponse);

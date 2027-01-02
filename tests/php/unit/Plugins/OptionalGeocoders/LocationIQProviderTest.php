@@ -2,16 +2,23 @@
 
 declare(strict_types=1);
 
+use ChurchCRM\dto\ConfigItem;
+use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\Plugin\Hook\HookManager;
+use ChurchCRM\Plugin\Hooks;
+use ChurchCRM\Plugins\OptionalGeocoders\LocationIQProvider;
+use ChurchCRM\Plugins\OptionalGeocoders\OptionalGeocodersPlugin;
 use ChurchCRM\Service\Geocoding\GeocodeOutcome;
 use ChurchCRM\Service\Geocoding\GeocoderChain;
 use ChurchCRM\Service\Geocoding\GeocoderHttpResponse;
 use ChurchCRM\Service\Geocoding\GeocoderProviderInterface;
-use ChurchCRM\Service\Geocoding\LocationIQProvider;
 use Psr\Log\AbstractLogger;
 use Psr\Log\NullLogger;
 use Tester\Assert;
 
 require dirname(__DIR__, 3) . '/bootstrap.php';
+require APP_ROOT . '/plugins/core/optional-geocoders/src/LocationIQProvider.php';
+require APP_ROOT . '/plugins/core/optional-geocoders/src/OptionalGeocodersPlugin.php';
 
 /** Captures log entries so tests can verify API keys are never logged. */
 final class CapturingLogger extends AbstractLogger
@@ -36,7 +43,7 @@ final class FakeLocationIQProvider extends LocationIQProvider
 
     public function __construct(
         private readonly GeocoderHttpResponse $cannedResponse,
-        ?string $apiKey = 'pk.test-secret-key-12345',
+        string $apiKey = 'pk.test-secret-key-12345',
         ?CapturingLogger $logger = null
     ) {
         parent::__construct($apiKey);
@@ -178,10 +185,32 @@ Assert::true($serverError->geocode('350 5th Ave', 'New York', 'NY', '10118', 'US
 $transportError = new FakeLocationIQProvider(new GeocoderHttpResponse(0, null), $secretKey);
 Assert::true($transportError->geocode('350 5th Ave', 'New York', 'NY', '10118', 'US')->isUnavailable());
 
-// 8. GeocoderChain registration and automatic skip when key is empty
-$resolved = GeocoderChain::resolveProviders('LocationIQ, Nominatim');
-Assert::same(['LocationIQ', 'Nominatim'], array_map(static fn (GeocoderProviderInterface $p): string => $p->getName(), $resolved));
-Assert::true(\in_array('LocationIQ', GeocoderChain::availableProviderNames(), true));
+// 8. The enabled plugin registers LocationIQ only when it has a key.
+$names = static fn (string $ranking): array => array_map(
+    static fn (GeocoderProviderInterface $provider): string => $provider->getName(),
+    GeocoderChain::resolveProviders($ranking),
+);
+$ranking = 'LocationIQ, Nominatim';
+$keyName = 'plugin.optional-geocoders.locationIqApiKey';
+$config = new ReflectionProperty(SystemConfig::class, 'configs');
+$setConfig = static function (string $key) use ($config, $keyName, $ranking): void {
+    $config->setValue(null, [
+        GeocoderChain::CONFIG_KEY => new ConfigItem(GeocoderChain::CONFIG_KEY, 'choice', $ranking),
+        $keyName => new ConfigItem($keyName, 'password', $key),
+    ]);
+};
+$plugin = new OptionalGeocodersPlugin();
+$plugin->boot();
+$setConfig('  ');
+Assert::same(['Nominatim'], $names($ranking));
+$setConfig($secretKey);
+Assert::same(['LocationIQ', 'Nominatim'], $names($ranking));
+Assert::contains('href="https://locationiq.com"', $plugin->getFooterContent());
+Assert::contains('href="https://www.openstreetmap.org/copyright"', $plugin->getFooterContent());
+
+HookManager::removeFilter(Hooks::GEOCODERS_REGISTER, [$plugin, 'registerProviders']);
+Assert::same(['Nominatim'], $names($ranking));
+Assert::same(['Nominatim'], $names('LocationIQ'));
 
 $unconfiguredLocationIQ = new FakeLocationIQProvider($successResponse, '');
 $nominatimFallback = new StubFallbackProvider(GeocodeOutcome::notFound());

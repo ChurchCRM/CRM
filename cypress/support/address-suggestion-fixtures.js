@@ -3,16 +3,16 @@
 const FILE = "cypress/support/address-suggestion-fixtures.js";
 
 /** A pending ZIP correction for the family's current address. Plain ASCII addresses only. */
-export const addZipSuggestion = (familyId, zip) =>
+export const addZipSuggestion = (familyId, zip, provider = "US Census") =>
     cy
         .dbQuery(
             `INSERT INTO address_suggestion_asg (asg_fam_ID, asg_Provider, asg_Zip, asg_Status, asg_AddressHash, asg_DateCreated)
-             SELECT fam_ID, 'US Census', ?, 'pending',
+             SELECT fam_ID, ?, ?, 'pending',
                     SHA1(CONCAT('["', COALESCE(fam_Address1, ''), '","', COALESCE(fam_City, ''), '","', COALESCE(fam_State, ''), '","',
                                 COALESCE(fam_Zip, ''), '","', COALESCE(fam_Country, ''), '"]')),
                     NOW()
              FROM family_fam WHERE fam_ID = ?`,
-            [zip, familyId],
+            [provider, zip, familyId],
             { fixture: FILE },
         )
         .then((result) => {

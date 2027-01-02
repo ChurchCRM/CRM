@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-import { hasStoredLocationIQApiKey, restoreLocationIQApiKey, snapshotLocationIQApiKey } from "../../support/geocoder-fixtures";
+import { restoreGeocodingPlugin, snapshotGeocodingPlugin } from "../../support/geocoder-fixtures";
 
 /**
  * People Settings hub (/admin/people) — replaces the collapsible settings
@@ -20,7 +20,8 @@ describe("People Settings hub", () => {
     let savedDefaultCountry;
     let savedFriendDate;
     let savedDefaultCity;
-    let savedLocationIQKey;
+    let savedGeocodingPlugin;
+    const createdFamilies = [];
 
     before(() => {
         reportKeys.forEach((key) => cy.getSystemConfig(key).then((value) => { reportOriginals[key] = value; }));
@@ -36,8 +37,8 @@ describe("People Settings hub", () => {
         cy.getSystemConfig("sDefaultCountry").then((value) => {
             savedDefaultCountry = value;
         });
-        snapshotLocationIQApiKey().then((value) => {
-            savedLocationIQKey = value;
+        snapshotGeocodingPlugin().then((value) => {
+            savedGeocodingPlugin = value;
         });
     });
 
@@ -47,9 +48,10 @@ describe("People Settings hub", () => {
         cy.restoreSystemConfig("sDefaultCity", savedDefaultCity);
         cy.restoreSystemConfig("sGeocoderProviders", savedProviders);
         cy.restoreSystemConfig("sDefaultCountry", savedDefaultCountry);
-        if (savedLocationIQKey !== undefined) {
-            restoreLocationIQApiKey(savedLocationIQKey);
+        if (savedGeocodingPlugin !== undefined) {
+            restoreGeocodingPlugin(savedGeocodingPlugin);
         }
+        cy.cleanupFamilies(createdFamilies);
     });
 
     describe("as admin", () => {
@@ -157,8 +159,6 @@ describe("People Settings hub", () => {
             cy.visit("/admin/people");
             cy.get("#peopleMap .settings-panel-fields", { timeout: 10000 }).should("not.be.disabled");
 
-            cy.get("#peopleMap select[name='sGeocoderProviders'] option").should("have.length", 5);
-            cy.get("#peopleMap select[name='sGeocoderProviders'] option[value='LocationIQ, Nominatim']").should("exist");
             cy.get("#peopleMap select[name='sGeocoderProviders']").should("have.value", "Nominatim");
             cy.get("#peopleMap select[name='sGeocoderProviders']").select("US Census");
 
@@ -172,56 +172,96 @@ describe("People Settings hub", () => {
             cy.getSystemConfig("sGeocoderProviders").should("eq", "US Census");
         });
 
-        it("saves a LocationIQ API key and selects LocationIQ in Map Settings", () => {
-            const testKey = "pk.cypress-locationiq-test";
-            // Start from an empty key so the post-reload check proves the UI save persisted it.
-            cy.makePrivateAdminAPICall("POST", "/admin/api/system/config/sLocationIQApiKey", { value: "", clear: true }, 200);
-            hasStoredLocationIQApiKey().should("eq", false);
+        it("offers LocationIQ only while its plugin is enabled and has a saved key", () => {
+            const card = '.card[data-plugin-id="optional-geocoders"]';
+            const api = "**/plugins/api/plugins/optional-geocoders";
+            const key = "#optional-geocoders-locationIqApiKey";
+            const service = "#peopleMap select[name='sGeocoderProviders']";
+            const locationIq = "LocationIQ, Nominatim";
+            const visitMapSettings = () => {
+                cy.visit("/admin/people");
+                cy.get("#peopleMap .settings-panel-fields").should("not.be.disabled");
+                cy.get("#peopleMap input[type='password']").should("not.exist");
+            };
+            const visitPlugin = () => cy.visit("/plugins/management");
+            const expandPlugin = () => cy.get(card).find(".btn-expand-plugin").click();
+            const togglePlugin = (action, nextAction) => {
+                cy.get(card).find(`.btn-plugin-toggle[data-action="${action}"]`).click();
+                cy.wait(`@${action}`).its("response.statusCode").should("eq", 200);
+                cy.get(card).find(`.btn-plugin-toggle[data-action="${nextAction}"]`).should("be.visible");
+            };
+            const assertLocationIqHidden = () => {
+                cy.get(service).should("have.value", "Nominatim");
+                cy.get(service).find("option").should("not.contain.text", "LocationIQ");
+            };
 
+            restoreGeocodingPlugin({});
             cy.setSystemConfig("sGeocoderProviders", "Nominatim");
-            cy.intercept("POST", "**/admin/api/system/config/sLocationIQApiKey").as("saveLocationIQKey");
-            cy.intercept("POST", "**/admin/api/system/config/sGeocoderProviders").as("saveProviders");
+            cy.setupAdminSession();
+            cy.intercept("POST", `${api}/enable`).as("enable");
+            cy.intercept("POST", `${api}/disable`).as("disable");
+            visitMapSettings();
+            assertLocationIqHidden();
 
-            cy.visit("/admin/people");
-            cy.get("#peopleMap .settings-panel-fields", { timeout: 10000 }).should("not.be.disabled");
+            visitPlugin();
+            togglePlugin("enable", "disable");
+            visitMapSettings();
+            assertLocationIqHidden();
 
-            cy.get("#peopleMap input[name='sLocationIQApiKey']").should("have.attr", "type", "password").clear().type(testKey).blur();
-            cy.wait("@saveLocationIQKey").then((interception) => {
-                expect(interception.response.statusCode).to.eq(200);
-                expect(interception.request.body.value).to.eq(testKey);
-                expect(interception.response.body.value).to.eq("");
-            });
-
-            cy.get("#peopleMap select[name='sGeocoderProviders']").select("LocationIQ, Nominatim");
-            cy.wait("@saveProviders").then((interception) => {
-                expect(interception.response.statusCode).to.eq(200);
-                expect(interception.request.body.value).to.eq("LocationIQ, Nominatim");
-            });
-
+            cy.intercept("POST", `${api}/settings`).as("saveGeocodingSettings");
+            visitPlugin();
+            expandPlugin();
+            cy.get(key).should("have.attr", "type", "password").type("pk.cypress-locationiq-test");
+            cy.get(card).find(".btn-save-settings").click();
+            cy.wait("@saveGeocodingSettings").its("response.statusCode").should("eq", 200);
             cy.reload();
-            cy.get("#peopleMap .settings-panel-fields", { timeout: 10000 }).should("not.be.disabled");
-            cy.get("#peopleMap select[name='sGeocoderProviders']").should("have.value", "LocationIQ, Nominatim");
-            cy.get("#peopleMap input[name='sLocationIQApiKey']").should("have.value", "");
-            // Confirm persistence and clearing via a non-secret boolean check (never reads the stored key value).
-            hasStoredLocationIQApiKey().should("eq", true);
+            expandPlugin();
+            cy.get(key).should("have.attr", "data-has-value", "1");
+            cy.get(key).should("have.value", "");
 
-            // Non-true clear values (JSON false and form-encoded "false") must preserve the stored key.
-            cy.makePrivateAdminAPICall("POST", "/admin/api/system/config/sLocationIQApiKey", { value: "", clear: false }, 200);
-            hasStoredLocationIQApiKey().should("eq", true);
-            cy.readEnv("admin.api.key").then((apiKey) => {
-                cy.request({
-                    method: "POST",
-                    url: "/admin/api/system/config/sLocationIQApiKey",
-                    form: true,
-                    withCredentials: false,
-                    headers: { "x-api-key": apiKey },
-                    body: { value: "", clear: "false" },
-                }).its("status").should("eq", 200);
+            cy.intercept("POST", "**/admin/api/system/config/sGeocoderProviders").as("saveProviders");
+            visitMapSettings();
+            cy.get(service).select(locationIq);
+            cy.wait("@saveProviders").its("response.body.value").should("eq", locationIq);
+            cy.reload();
+            cy.get(service).should("have.value", locationIq);
+
+            cy.visit("/people/map");
+            cy.get("#locationiq-attribution a[href='https://locationiq.com']").should("be.visible");
+            cy.get("#locationiq-attribution a[href='https://www.openstreetmap.org/copyright']").should("be.visible");
+
+            visitPlugin();
+            togglePlugin("disable", "enable");
+            visitMapSettings();
+            assertLocationIqHidden();
+            cy.get("#locationiq-attribution").should("not.exist");
+
+            const name = `BackupGeocode${Date.now()}`;
+            cy.makePrivateAdminAPICall("POST", "/api/families", {
+                family: { name, address1: "1 Quiet Lane" },
+                members: [{ firstName: "Quinn" }],
+            }, 201).then(({ body }) => {
+                const familyId = body.family.id;
+                createdFamilies.push(familyId);
+                cy.makePrivateAdminAPICall("GET", `/api/family/${familyId}`, null, 200).its("body.Name").should("eq", name);
             });
-            hasStoredLocationIQApiKey().should("eq", true);
 
-            cy.makePrivateAdminAPICall("POST", "/admin/api/system/config/sLocationIQApiKey", { value: "", clear: true }, 200);
-            hasStoredLocationIQApiKey().should("eq", false);
+            cy.setupAdminSession();
+            visitPlugin();
+            togglePlugin("enable", "disable");
+            cy.get("#locationiq-attribution").should("exist");
+            cy.intercept("POST", `${api}/reset`).as("resetGeocodingSettings");
+            expandPlugin();
+            cy.get(key).should("have.attr", "data-has-value", "1");
+            cy.get(card).find(".btn-reset-settings").click();
+            cy.get("#pluginConfirmOk").click();
+            cy.wait("@resetGeocodingSettings").its("response.body.cleared").should("include", "locationIqApiKey");
+            cy.reload();
+            expandPlugin();
+            cy.get(key).should("have.attr", "data-has-value", "0");
+            visitMapSettings();
+            assertLocationIqHidden();
+            cy.get("#locationiq-attribution").should("not.exist");
         });
 
         it("offers Postcodes.io to a United Kingdom church", () => {
@@ -243,15 +283,17 @@ describe("People Settings hub", () => {
             });
         });
 
-        it("shows a saved ranking that matches no choice, and lets None turn geocoding off", () => {
+        it("shows the usable provider from the saved ranking and lets None turn geocoding off", () => {
             cy.setSystemConfig("sGeocoderProviders", "Bogus, US Census");
             cy.intercept("POST", "**/admin/api/system/config/sGeocoderProviders").as("saveProviders");
             cy.visit("/admin/people");
             cy.get("#peopleMap .settings-panel-fields", { timeout: 10000 }).should("not.be.disabled");
 
-            cy.get("#peopleMap select[name='sGeocoderProviders']").should("have.value", "Bogus, US Census");
+            cy.get("#peopleMap select[name='sGeocoderProviders']").should("have.value", "US Census");
+            cy.getSystemConfig("sGeocoderProviders").should("eq", "Bogus, US Census");
             cy.get("#peopleMap select[name='sGeocoderProviders']").select("");
             cy.wait("@saveProviders").its("request.body.value").should("eq", "");
+            cy.getSystemConfig("sGeocoderProviders").should("eq", "");
         });
 
         it("picks notification recipients by name and auto-saves their IDs", () => {

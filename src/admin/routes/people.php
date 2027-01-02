@@ -2,13 +2,14 @@
 
 use ChurchCRM\data\Countries;
 use ChurchCRM\dto\SystemConfig;
-use ChurchCRM\Service\Geocoding\CensusGeocoder;
-use ChurchCRM\Service\Geocoding\GeocoderChain;
-use ChurchCRM\Service\Geocoding\LocationIQProvider;
-use ChurchCRM\Service\Geocoding\PostcodesIoProvider;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
+use ChurchCRM\Service\Geocoding\CensusGeocoder;
+use ChurchCRM\Service\Geocoding\GeocoderChain;
+use ChurchCRM\Service\Geocoding\GeocoderProviderInterface;
+use ChurchCRM\Service\Geocoding\NominatimGeocoder;
+use ChurchCRM\Service\Geocoding\PostcodesIoProvider;
 use ChurchCRM\Service\GradePromotionService;
 use ChurchCRM\Service\MemberSignInSettingsService;
 use ChurchCRM\Utils\AddressDefaults;
@@ -35,7 +36,7 @@ $app->get('/people', function (Request $request, Response $response): Response {
             'iGradePromotionMonth', 'iGradePromotionDay',
         ]],
         'peopleMap' => [gettext('Map Settings'), 'fa-solid fa-map', [
-            'iMapZoom', 'sMapTileUrl', 'bHideLatLon', 'sGeocoderProviders', 'sLocationIQApiKey', 'bSuggestAddressCorrections',
+            'iMapZoom', 'sMapTileUrl', 'bHideLatLon', GeocoderChain::CONFIG_KEY, 'bSuggestAddressCorrections',
         ]],
         'peopleDirectory' => [gettext('Directory'), 'fa-solid fa-address-book', [
             'sDirectoryDisclaimer1', 'sDirectoryDisclaimer2',
@@ -69,8 +70,7 @@ $app->get('/people', function (Request $request, Response $response): Response {
         'iMapZoom'                             => gettext('Default Map View'),
         'sMapTileUrl'                          => gettext('Map Tile Server'),
         'bHideLatLon'                          => gettext('Hide Latitude/Longitude'),
-        'sGeocoderProviders'                   => gettext('Geocoding service'),
-        'sLocationIQApiKey'                    => gettext('LocationIQ API Key'),
+        GeocoderChain::CONFIG_KEY              => gettext('Geocoding service'),
         'bSuggestAddressCorrections'           => gettext('Suggest address corrections from geocoding'),
         'sDear'                                => gettext('Greeting'),
         'sConfirmSincerely'                    => gettext('Closing'),
@@ -112,22 +112,34 @@ $app->get('/people', function (Request $request, Response $response): Response {
             }
             if ($setting['name'] === GeocoderChain::CONFIG_KEY) {
                 $setting['type'] = 'ranking';
-                $setting['choices'] = [
-                    ['value' => '', 'label' => gettext('None (geocoding off)')],
-                    ['value' => 'Nominatim', 'label' => gettext('Nominatim (worldwide)')],
-                    ['value' => LocationIQProvider::NAME . ', Nominatim', 'label' => gettext('LocationIQ (worldwide, API key), Nominatim as backup')],
-                ];
-                // A country's own service is offered there, or elsewhere only while it is the saved choice.
+                $setting['choices'] = [['value' => '', 'label' => gettext('None (geocoding off)')]];
                 $country = Countries::toISO(AddressDefaults::country());
                 $saved = trim(SystemConfig::getValue(GeocoderChain::CONFIG_KEY));
-                $national = [
-                    ['US', CensusGeocoder::NAME, gettext('US Census (United States), Nominatim as backup'), gettext('US Census only (United States, no backup)')],
-                    ['GB', PostcodesIoProvider::NAME, gettext('Postcodes.io (United Kingdom), Nominatim as backup'), gettext('Postcodes.io only (United Kingdom, no backup)')],
+                $activeNames = array_map(
+                    static fn (GeocoderProviderInterface $provider): string => $provider->getName(),
+                    GeocoderChain::fromConfig()->getProviders(),
+                );
+                $setting['storedRanking'] = $saved;
+                $setting['effectiveRanking'] = implode(', ', $activeNames);
+                $nationalLabels = [
+                    CensusGeocoder::NAME => [gettext('US Census (United States), Nominatim as backup'), gettext('US Census only (United States, no backup)')],
+                    PostcodesIoProvider::NAME => [gettext('Postcodes.io (United Kingdom), Nominatim as backup'), gettext('Postcodes.io only (United Kingdom, no backup)')],
                 ];
-                foreach ($national as [$iso, $provider, $label, $onlyLabel]) {
-                    if (in_array($country, ['', $iso], true) || str_starts_with($saved, $provider)) {
-                        $setting['choices'][] = ['value' => $provider . ', Nominatim', 'label' => $label];
-                        $setting['choices'][] = ['value' => $provider, 'label' => $onlyLabel];
+                foreach (GeocoderChain::availableProviders() as $provider) {
+                    $name = $provider->getName();
+                    if ($name === NominatimGeocoder::NAME) {
+                        $setting['choices'][] = ['value' => $name, 'label' => gettext('Nominatim (worldwide)')];
+                        continue;
+                    }
+                    if ($country !== '' && !$provider->supports($country) && !in_array($name, $activeNames, true)) {
+                        continue;
+                    }
+                    $setting['choices'][] = [
+                        'value' => $name . ', ' . NominatimGeocoder::NAME,
+                        'label' => $nationalLabels[$name][0] ?? sprintf(gettext('%s, Nominatim as backup'), $name),
+                    ];
+                    if (isset($nationalLabels[$name])) {
+                        $setting['choices'][] = ['value' => $name, 'label' => $nationalLabels[$name][1]];
                     }
                 }
             }
