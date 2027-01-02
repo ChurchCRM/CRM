@@ -13,43 +13,47 @@
  * committed state. Modeled on UserRoleLastAdminRaceTest.
  */
 
-require __DIR__ . '/../../vendor/autoload.php';
+require dirname(__DIR__, 2) . '/integration/bootstrap.php';
 
 use ChurchCRM\Bootstrapper;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\Service\PersonSignInService;
 use ChurchCRM\Service\UserRoleService;
+use ChurchCRM\SystemConfig;
+use ChurchCRM\SystemURLs;
+use ChurchCRM\Utils\SQLUtils;
 use Propel\Runtime\Propel;
 use Tester\Assert;
 
-$schema = 'churchcrm_test_person_signin_race_' . bin2hex(random_bytes(4));
+$host = getenv('UPGRADE_TEST_DB_HOST') ?: '127.0.0.1';
+$port = getenv('UPGRADE_TEST_DB_PORT') ?: '3306';
+$dbUser = getenv('UPGRADE_TEST_DB_USER') ?: 'root';
+$dbPass = getenv('UPGRADE_TEST_DB_PASS') ?: '';
+$schema = 'churchcrm_test_signin_race_' . bin2hex(random_bytes(4));
 
-$connect = static function (string $schema): PDO {
-    $host = getenv('DB_SERVER_NAME') ?: 'localhost';
-    $port = getenv('DB_SERVER_PORT') ?: '3306';
-    $user = getenv('DB_USER') ?: 'root';
-    $password = getenv('DB_PASSWORD') ?: '';
-    $pdo = new PDO("mysql:host={$host};port={$port}", $user, $password, [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+$connect = static function (string $schema) use ($host, $port, $dbUser, $dbPass): void {
+    Bootstrapper::init($host . ':' . $port, $dbUser, $dbPass, $schema);
+    $container = Propel::getServiceContainer();
+    $container->setAdapterClass('default', 'mysql');
+    $container->setConnectionManager('default', new \Propel\Runtime\Connection\ConnectionManagerSingle());
+    $manager = $container->getConnectionManager('default');
+    $manager->setConfiguration([
+        'dsn' => "mysql:host={$host};port={$port};dbname={$schema};charset=utf8mb4",
+        'user' => $dbUser,
+        'password' => $dbPass,
+        'settings' => ['charset' => 'utf8mb4'],
     ]);
-    $pdo->exec("USE `{$schema}`");
-
-    return $pdo;
-};
-
-$boot = static function (string $schema) use ($connect): void {
-    $host = getenv('DB_SERVER_NAME') ?: 'localhost';
-    $port = getenv('DB_SERVER_PORT') ?: '3306';
-    $user = getenv('DB_USER') ?: 'root';
-    $password = getenv('DB_PASSWORD') ?: '';
-    Bootstrapper::init($host . ':' . $port, $user, $password, $schema);
+    SystemURLs::init('/test', '', 'http://localhost');
+    SystemConfig::init();
+    // Make any snapshot regression bite here rather than silently pass.
+    Propel::getWriteConnection('default')->exec('SET SESSION innodb_snapshot_isolation = ON');
 };
 
 // Child process: attempts the competing change as administrator 3
 // against administrator 2, on its own connection.
 if (($argv[1] ?? '') === 'child') {
-    $boot($argv[2]);
+    $connect($argv[2]);
     $login = static fn (int $id) => UserQuery::create()->findPk($id);
     echo "ready\n";
     flush();
@@ -70,45 +74,46 @@ if (($argv[1] ?? '') === 'child') {
     exit(0);
 }
 
-$admin = new PDO(
-    'mysql:host=' . (getenv('DB_SERVER_NAME') ?: 'localhost') . ';port=' . (getenv('DB_SERVER_PORT') ?: '3306'),
-    getenv('DB_USER') ?: 'root',
-    getenv('DB_PASSWORD') ?: '',
-    [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
-);
-$admin->exec("CREATE DATABASE `{$schema}` CHARACTER SET utf8mb4");
-register_shutdown_function(static function () use ($admin, $schema): void {
-    $admin->exec("DROP DATABASE IF EXISTS `{$schema}`");
+$pdo = new PDO("mysql:host={$host};port={$port}", $dbUser, $dbPass, [
+    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+]);
+$pdo->exec("DROP DATABASE IF EXISTS `{$schema}`");
+$pdo->exec("CREATE DATABASE `{$schema}` CHARACTER SET utf8mb4");
+register_shutdown_function(static function () use ($pdo, $schema): void {
+    $pdo->exec("DROP DATABASE IF EXISTS `{$schema}`");
 });
+$pdo->exec("USE `{$schema}`");
 
 try {
-    $installSql = file_get_contents(__DIR__ . '/../../../src/mysql/install/Install.sql');
-    Assert::type('string', $installSql);
-    $db = $connect($schema);
-    $db->exec($installSql);
+    SQLUtils::sqlImport(APP_ROOT . '/mysql/install/Install.sql', $pdo);
 
     // Two sign-in-capable administrators (2 and 3) and nobody else.
     // No person_signin row means sign-in is enabled.
-    $db->exec("INSERT INTO person_person (per_ID, per_FirstName, per_LastName, per_fam_ID) VALUES (2, 'Admin', 'Two', 1), (3, 'Admin', 'Three', 1)");
-    $db->exec('INSERT INTO user_usr (usr_per_ID, usr_Password, usr_NeedPasswordChange, usr_LastLogin, usr_FailedLogins, usr_TwoFactorAuthSecret, usr_TwoFactorAuthRecoveryCodes, usr_IsOwner) SELECT per_ID, usr_Password, 0, usr_LastLogin, 0, NULL, NULL, 0 FROM person_person JOIN user_usr ON usr_per_ID = 1 WHERE per_ID IN (2, 3)');
-    $db->exec('UPDATE user_usr SET usr_IsOwner = 0');
-    $adminRole = (int) $db->query("SELECT rol_ID FROM role_rol WHERE rol_key = 'administrator'")->fetchColumn();
+    $pdo->exec("INSERT INTO person_per (per_ID, per_FirstName, per_LastName, per_fam_ID) VALUES (2, 'Admin', 'Two', 1), (3, 'Admin', 'Three', 1)");
+    $pdo->exec('CREATE TEMPORARY TABLE user_copy AS SELECT * FROM user_usr WHERE usr_per_ID = 1');
+    $pdo->exec('UPDATE user_copy SET usr_per_ID = 2, usr_IsOwner = 0');
+    $pdo->exec('INSERT INTO user_usr SELECT * FROM user_copy');
+    $pdo->exec('UPDATE user_copy SET usr_per_ID = 3');
+    $pdo->exec('INSERT INTO user_usr SELECT * FROM user_copy');
+    $pdo->exec('DROP TEMPORARY TABLE user_copy');
+    $pdo->exec('UPDATE user_usr SET usr_IsOwner = 0');
+    $adminRole = (int) $pdo->query("SELECT rol_ID FROM role_rol WHERE rol_key = 'administrator'")->fetchColumn();
     Assert::true($adminRole > 0, 'administrator role seeded by Install.sql');
-    $db->exec('DELETE FROM user_role_ura');
-    $stmt = $db->prepare('INSERT INTO user_role_ura (ura_usr_per_ID, ura_rol_ID) VALUES (2, ?), (3, ?)');
+    $pdo->exec('DELETE FROM user_role_uro');
+    $stmt = $pdo->prepare('INSERT INTO user_role_uro (uro_usr_per_ID, uro_rol_ID) VALUES (2, ?), (3, ?)');
     $stmt->execute([$adminRole, $adminRole]);
-    $db->exec('DELETE FROM person_signin WHERE psi_per_ID IN (2, 3)');
+    $pdo->exec('DELETE FROM person_signin WHERE psi_per_ID IN (2, 3)');
 
-    $boot($schema);
+    $connect($schema);
     $login = static fn (int $id) => UserQuery::create()->findPk($id);
     $con = Propel::getWriteConnection('default');
 
-    $reset = static function () use ($db, $adminRole): void {
-        $db->exec('DELETE FROM person_signin WHERE psi_per_ID IN (2, 3)');
-        $stmt = $db->prepare('INSERT IGNORE INTO user_role_ura (ura_usr_per_ID, ura_rol_ID) VALUES (2, ?), (3, ?)');
+    $reset = static function () use ($pdo, $adminRole): void {
+        $pdo->exec('DELETE FROM person_signin WHERE psi_per_ID IN (2, 3)');
+        $stmt = $pdo->prepare('INSERT IGNORE INTO user_role_uro (uro_usr_per_ID, uro_rol_ID) VALUES (2, ?), (3, ?)');
         $stmt->execute([$adminRole, $adminRole]);
     };
-    $disabled = static fn (): array => array_map('intval', $db->query('SELECT psi_per_ID FROM person_signin WHERE psi_per_ID IN (2, 3) AND psi_signin_disabled = 1 ORDER BY psi_per_ID')->fetchAll(PDO::FETCH_COLUMN));
+    $disabled = static fn (): array => array_map('intval', $pdo->query('SELECT psi_per_ID FROM person_signin WHERE psi_per_ID IN (2, 3) AND psi_signin_disabled = 1 ORDER BY psi_per_ID')->fetchAll(PDO::FETCH_COLUMN));
 
     $scenarios = [
         // [label, parent change, child scenario, expected disabled ids]
@@ -154,5 +159,5 @@ try {
         Assert::same($expectedDisabled, $disabled(), $label . ': final disabled sign-ins');
     }
 } finally {
-    $admin->exec("DROP DATABASE IF EXISTS `{$schema}`");
+    $pdo->exec("DROP DATABASE IF EXISTS `{$schema}`");
 }
