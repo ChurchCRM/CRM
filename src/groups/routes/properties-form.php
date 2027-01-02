@@ -8,6 +8,7 @@ use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ListOption;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\Service\CustomFieldService;
+use ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\CustomFieldUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -59,7 +60,7 @@ $app->get('/{groupID:[0-9]+}/properties/form', function (Request $request, Respo
     }
 
     if (!AuthenticationManager::getCurrentUser()->canManageGroup($thisGroup)) {
-        return \ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
+        return ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
     }
 
     if (!$thisGroup->getHasSpecialProps()) {
@@ -86,7 +87,7 @@ $app->post('/{groupID:[0-9]+}/properties/form', function (Request $request, Resp
     }
 
     if (!AuthenticationManager::getCurrentUser()->canManageGroup($thisGroup)) {
-        return \ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
+        return ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
     }
 
     if (!$thisGroup->getHasSpecialProps()) {

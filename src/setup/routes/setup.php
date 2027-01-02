@@ -5,6 +5,7 @@ use ChurchCRM\Service\DatabaseVersionService;
 use ChurchCRM\Service\LocaleService;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Utils\CSRFUtils;
+use ChurchCRM\Utils\HtaccessGenerator;
 use ChurchCRM\Utils\SetupOwner;
 use ChurchCRM\Utils\SystemIdentity;
 use ChurchCRM\Utils\RequestUtils;
@@ -260,7 +261,7 @@ $app->group('/', function (RouteCollectorProxy $group): void {
         // now that $sRootPath is known. See #10563.
         $htaccessFailures = [];
         try {
-            $htaccessFailures = \ChurchCRM\Utils\HtaccessGenerator::generateAll($rootPath, $docRoot);
+            $htaccessFailures = HtaccessGenerator::generateAll($rootPath, $docRoot);
         } catch (\Throwable $e) {
             error_log('HtaccessGenerator failed during setup: ' . $e->getMessage());
             $htaccessFailures = ['.htaccess'];

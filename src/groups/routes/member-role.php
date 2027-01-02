@@ -8,6 +8,7 @@ use ChurchCRM\model\ChurchCRM\Person;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Service\FlashService;
+use ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\view\PageHeader;
@@ -36,7 +37,7 @@ $app->get('/{groupID:[0-9]+}/members/{personID:[0-9]+}/role', function (Request 
     }
 
     if (!AuthenticationManager::getCurrentUser()->canManageGroup($group)) {
-        return \ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
+        return ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
     }
 
     $params  = $request->getQueryParams();
@@ -82,7 +83,7 @@ $app->post('/{groupID:[0-9]+}/members/{personID:[0-9]+}/role', function (Request
     }
 
     if (!AuthenticationManager::getCurrentUser()->canManageGroup($group)) {
-        return \ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
+        return ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
     }
 
     $body    = (array) $request->getParsedBody();

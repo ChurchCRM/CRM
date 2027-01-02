@@ -21,6 +21,7 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\InputUtils;
+use ChurchCRM\Utils\MiscUtils;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
@@ -142,6 +143,7 @@ $canSendEmail = AuthenticationManager::getCurrentUser()->isEmailEnabled() && Sys
                     $hasPhoto  = $data['hasPhoto'];
                     $cellPhone = $person->getCellPhone();
                     $phone     = $cellPhone ?: $person->getHomePhone();
+                    $phoneHref = MiscUtils::formatPhoneForTel($phone);
                     $email    = $person->getEmail();
                     $initials = mb_strtoupper(
                         mb_substr($person->getFirstName() ?? '', 0, 1) .
@@ -184,8 +186,8 @@ $canSendEmail = AuthenticationManager::getCurrentUser()->isEmailEnabled() && Sys
 
                                 <!-- Action Icons — always show all 3, disabled when no data -->
                                 <div class="mt-3 d-flex gap-2 justify-content-center">
-                                    <?php if ($phone): ?>
-                                        <a href="tel:<?= InputUtils::escapeAttribute(preg_replace('/\D/', '', $phone)) ?>"
+                                    <?php if ($phoneHref !== ''): ?>
+                                        <a href="tel:<?= InputUtils::escapeAttribute($phoneHref) ?>"
                                            class="btn btn-sm btn-icon btn-outline-success"
                                            title="<?= gettext('Call') ?>: <?= InputUtils::escapeAttribute($phone) ?>">
                                             <i class="fa-solid fa-phone"></i>

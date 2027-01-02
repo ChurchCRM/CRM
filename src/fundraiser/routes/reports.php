@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\PdfResponse;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
@@ -17,14 +18,14 @@ $app->get('/{fundraiserId}/reports/bid-sheets', function (Request $request, Resp
     $fundraiser = FundRaiserQuery::create()->findOneById($fundraiserId);
     if ($fundraiser === null) {
         return $response
-            ->withHeader('Location', \ChurchCRM\dto\SystemURLs::getRootPath() . '/fundraiser/')
+            ->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/')
             ->withStatus(302);
     }
 
     // Bid sheets are a silent-auction bidding artifact — not applicable to other types.
     if (!in_array($fundraiser->getType() ?: 'Auction', ['Auction', 'Silent Auction'], true)) {
         return $response
-            ->withHeader('Location', \ChurchCRM\dto\SystemURLs::getRootPath() . '/fundraiser/view/' . $fundraiserId)
+            ->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/view/' . $fundraiserId)
             ->withStatus(302);
     }
 
@@ -45,14 +46,14 @@ $app->get('/{fundraiserId}/reports/certificates', function (Request $request, Re
     $fundraiser = FundRaiserQuery::create()->findOneById($fundraiserId);
     if ($fundraiser === null) {
         return $response
-            ->withHeader('Location', \ChurchCRM\dto\SystemURLs::getRootPath() . '/fundraiser/')
+            ->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/')
             ->withStatus(302);
     }
 
     // Certificates are a pre-event item display artifact — not applicable to a raffle drawing.
     if (($fundraiser->getType() ?: 'Auction') === 'Raffle') {
         return $response
-            ->withHeader('Location', \ChurchCRM\dto\SystemURLs::getRootPath() . '/fundraiser/view/' . $fundraiserId)
+            ->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/view/' . $fundraiserId)
             ->withStatus(302);
     }
 
@@ -75,14 +76,14 @@ $app->get('/{fundraiserId}/reports/catalog', function (Request $request, Respons
     $fundraiser = FundRaiserQuery::create()->findOneById($fundraiserId);
     if ($fundraiser === null) {
         return $response
-            ->withHeader('Location', \ChurchCRM\dto\SystemURLs::getRootPath() . '/fundraiser/')
+            ->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/')
             ->withStatus(302);
     }
 
     // Catalog is a pre-event browsable bid-display artifact — not applicable to a raffle drawing.
     if (($fundraiser->getType() ?: 'Auction') === 'Raffle') {
         return $response
-            ->withHeader('Location', \ChurchCRM\dto\SystemURLs::getRootPath() . '/fundraiser/view/' . $fundraiserId)
+            ->withHeader('Location', SystemURLs::getRootPath() . '/fundraiser/view/' . $fundraiserId)
             ->withStatus(302);
     }
 

@@ -140,7 +140,11 @@ final class PortalServingFeed
         ];
     }
 
-    /** When an entry is over: its end, or the end of its day for a whole-day one. */
+    /**
+     * When an entry is over: its end, or the end of its day for a whole-day one.
+     *
+     * @param array<string, mixed> $entry
+     */
     private static function endOf(array $entry): DateTimeImmutable
     {
         if ($entry['allDay']) {

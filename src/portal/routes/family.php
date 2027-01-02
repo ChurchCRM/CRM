@@ -8,6 +8,7 @@ use ChurchCRM\Portal\Permissions\RequirePortalCapability;
 use ChurchCRM\Portal\PortalNav;
 use ChurchCRM\Portal\PortalSelfService;
 use ChurchCRM\Portal\PortalTwig;
+use ChurchCRM\Utils\MiscUtils;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
@@ -68,15 +69,10 @@ $portalFamilyNone = static function (Response $response): Response {
 function portalFamilyOfficeContact(): array
 {
     $phone = trim(ChurchMetaData::getChurchPhone());
-    // `tel:` takes digits and, for an international number, a leading plus.
-    // Everything the church typed for legibility — spaces, dashes, brackets,
-    // dots — is punctuation, not part of the number.
-    $digits = preg_replace('/\D+/', '', $phone) ?? '';
-
     return [
         'officeEmail' => trim(ChurchMetaData::getChurchEmail()),
         'officePhone' => $phone,
-        'officePhoneHref' => $digits === '' ? '' : (str_starts_with($phone, '+') ? '+' : '') . $digits,
+        'officePhoneHref' => MiscUtils::formatPhoneForTel($phone),
     ];
 }
 

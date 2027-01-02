@@ -1277,7 +1277,7 @@ function listVolunteerPositions(Request $request, Response $response): Response
  *     path="/ministries/ministries/{ministryId}/positions",
  *     operationId="createVolunteerPosition",
  *     summary="Create a position in one of the ministry's teams",
- *     description="Every position belongs to a team. A ministry coordinator may create one in any of their teams; a team leader in their own only (design §4.6).
+ *     description="Every position belongs to a team. A ministry coordinator may create one in any of their teams; a team leader in their own only (design §4.6).",
  *     tags={"Volunteer"},
  *     security={{"ApiKeyAuth":{}}},
  *     @OA\Parameter(name="ministryId", in="path", required=true, @OA\Schema(type="integer")),
@@ -1287,9 +1287,9 @@ function listVolunteerPositions(Request $request, Response $response): Response
  *         @OA\Property(property="description", type="string", maxLength=255),
  *         @OA\Property(property="teamId", type="integer", description="Required: a position always belongs to a team"),
  *         @OA\Property(property="order", type="integer", description="Display order within the ministry"),
- *         @OA\Property(property="recruiting", type="boolean", default=false, description="Advertise this position by name on the Open Opportunities page. Strictly boolean - true/false/1/0 and their string spellings only; anything else is a 400")
+ *         @OA\Property(property="recruiting", type="boolean", default=false, description="Advertise this position by name on the Open Opportunities page. Strictly boolean - true/false/1/0 and their string spellings only; anything else is a 400"),
  *         @OA\Property(property="selfAssignable", type="boolean", default=true, description="Qualified volunteers may sign themselves up for open dates. False: only a team leader or coordinator assigns the position, and the Member Portal never offers it (2026-09-18)."),
- *         @OA\Property(property="active", type="boolean", default=true, description="False creates the position inactive. Strictly boolean, like recruiting."),
+ *         @OA\Property(property="active", type="boolean", default=true, description="False creates the position inactive. Strictly boolean, like recruiting.")
  *     )),
  *     @OA\Response(response=400, description="The name or the teamId is missing, the team belongs to another ministry, or recruiting was not a boolean"),
  *     @OA\Response(response=401, description="Not authenticated"),
@@ -1424,8 +1424,8 @@ function getVolunteerPosition(Request $request, Response $response): Response
  *         @OA\Property(property="teamId", type="integer", description="Moves the position to another of this ministry's teams; null is a 400"),
  *         @OA\Property(property="order", type="integer"),
  *         @OA\Property(property="active", type="boolean"),
- *         @OA\Property(property="recruiting", type="boolean", description="Advertise this position by name on the Open Opportunities page. Strictly boolean - true/false/1/0 and their string spellings only; anything else is a 400")
- *         @OA\Property(property="selfAssignable", type="boolean", default=true, description="Qualified volunteers may sign themselves up for open dates. False: only a team leader or coordinator assigns the position, and the Member Portal never offers it (2026-09-18)."),
+ *         @OA\Property(property="recruiting", type="boolean", description="Advertise this position by name on the Open Opportunities page. Strictly boolean - true/false/1/0 and their string spellings only; anything else is a 400"),
+ *         @OA\Property(property="selfAssignable", type="boolean", default=true, description="Qualified volunteers may sign themselves up for open dates. False: only a team leader or coordinator assigns the position, and the Member Portal never offers it (2026-09-18).")
  *     )),
  *     @OA\Response(response=400, description="The name was sent empty, the team belongs to another ministry, or recruiting was not a boolean"),
  *     @OA\Response(response=401, description="Not authenticated"),
