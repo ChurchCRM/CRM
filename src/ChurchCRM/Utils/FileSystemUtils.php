@@ -7,9 +7,20 @@ class FileSystemUtils
 {
     public static function recursiveRemoveDirectory($directory, $retainParentFolderAndFiles = false): void
     {
+        if (is_link($directory)) {
+            if (!$retainParentFolderAndFiles) {
+                unlink($directory);
+            }
+
+            return;
+        }
         //sourced from http://stackoverflow.com/questions/11267086/php-unlink-all-files-within-a-directory-and-then-deleting-that-directory
-        foreach (glob("{$directory}/*") as $file) {
-            if (is_dir($file)) {
+        foreach (glob("{$directory}/*") ?: [] as $file) {
+            if (is_link($file)) {
+                if (!$retainParentFolderAndFiles) {
+                    unlink($file);
+                }
+            } elseif (is_dir($file)) {
                 self::recursiveRemoveDirectory($file, false);
             } elseif (!$retainParentFolderAndFiles) {
                 unlink($file);

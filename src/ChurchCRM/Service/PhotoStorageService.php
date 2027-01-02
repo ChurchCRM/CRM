@@ -26,6 +26,23 @@ final class PhotoStorageService
 
         foreach (['Person', 'person', 'Family', 'family'] as $name) {
             $directory = SystemURLs::getImagesRoot() . '/' . $name;
+            if (is_link($directory) && !is_dir($directory)) {
+                if (in_array($name, ['Person', 'Family'], true)) {
+                    $target = @readlink($directory);
+                    $logger->error('Photo folder symlink target is unavailable; preserving binding', [
+                        'folder' => $name,
+                        'target' => $target !== false ? $target : null,
+                    ]);
+                    throw new \RuntimeException(sprintf(
+                        'Photo folder "%s" symlink target is unavailable; preserving binding.',
+                        $name
+                    ));
+                }
+                if (!@unlink($directory)) {
+                    $logger->warning('Could not delete dangling photo folder symlink', ['folder' => $name]);
+                }
+                continue;
+            }
             foreach (is_dir($directory) ? (scandir($directory) ?: []) : [] as $entry) {
                 if (str_starts_with($entry, '.')) {
                     continue;
