@@ -15,6 +15,7 @@
 
 require_once __DIR__ . '/../Include/LoadConfigs.php';
 
+use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Slim\RouteCache;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Plugin\PluginManager;
@@ -76,7 +77,7 @@ $app->addBodyParsingMiddleware();
 $app->addRoutingMiddleware();
 
 // Error middleware - use config-driven display (false in production)
-$displayErrors = \ChurchCRM\dto\SystemConfig::debugEnabled();
+$displayErrors = SystemConfig::debugEnabled();
 $errorMiddleware = $app->addErrorMiddleware($displayErrors, true, true);
 
 // Custom error handler for HTML pages
@@ -93,7 +94,7 @@ $errorMiddleware->setDefaultErrorHandler(function (
         $logger->debug('Plugin 404 redirect', ['path' => $request->getUri()->getPath()]);
         $response = $app->getResponseFactory()->createResponse(302);
 
-        return $response->withHeader('Location', \ChurchCRM\dto\SystemURLs::getRootPath() . '/');
+        return $response->withHeader('Location', SystemURLs::getRootPath() . '/');
     }
 
     $logger->error('Plugin error', [

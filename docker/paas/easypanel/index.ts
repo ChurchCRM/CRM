@@ -18,7 +18,7 @@ export function generate(input: Input): Output {
       type: "app",
       data: {
         serviceName: input.databaseServiceName,
-        source: { type: "image", image: "mariadb:11.4.5" },
+        source: { type: "image", image: "mariadb:11.4" },
         env: [
           "MARIADB_DATABASE=churchcrm",
           "MARIADB_USER=churchcrm",

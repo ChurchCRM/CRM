@@ -2,6 +2,7 @@
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\Service\HeaderBadgeService;
+use ChurchCRM\Slim\Middleware\ReadOnlySessionMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -44,4 +45,4 @@ $app->get('/header/badges', function (Request $request, Response $response): Res
     } catch (\Throwable $e) {
         return SlimUtils::renderErrorJSON($response, gettext('Failed to load header badges'), [], 500, $e, $request);
     }
-})->add(\ChurchCRM\Slim\Middleware\ReadOnlySessionMiddleware::class);
+})->add(ReadOnlySessionMiddleware::class);

@@ -33,10 +33,12 @@ use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\CsvDelimiter;
 use ChurchCRM\Utils\CsvEncoding;
+use ChurchCRM\Utils\CsvExporter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Volunteer\VolunteerException;
 use ChurchCRM\Utils\LoggerUtils;
+use ChurchCRM\Utils\SurnameUtils;
 use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use League\Csv\Reader;
 use Propel\Runtime\ActiveQuery\Criteria;
@@ -900,7 +902,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         // Header row only: example people in the file were imported by accident
         // when staff appended their own rows (#13431). The import page shows
         // an example instead.
-        $exporter = new \ChurchCRM\Utils\CsvExporter();
+        $exporter = new CsvExporter();
         $exporter->insertHeaders($headers);
 
         $response = $response->withHeader('Content-Type', 'text/csv');
@@ -1700,7 +1702,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                         $family = $familyCache[$familyKey];
                     } else {
                         $family = new Family();
-                        $family->setName($data['LastName'] ?? gettext('Unknown'));
+                        $family->setName(SurnameUtils::familyName((string) ($data['LastName'] ?? '')) ?: gettext('Unknown'));
                         if (!empty($data['Address1'])) $family->setAddress1($data['Address1']);
                         if (!empty($data['Address2'])) $family->setAddress2($data['Address2']);
                         if (!empty($data['City']))     $family->setCity($data['City']);

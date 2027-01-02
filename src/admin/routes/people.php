@@ -4,6 +4,7 @@ use ChurchCRM\data\Countries;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Service\Geocoding\CensusGeocoder;
 use ChurchCRM\Service\Geocoding\GeocoderChain;
+use ChurchCRM\Service\Geocoding\LocationIQProvider;
 use ChurchCRM\Service\Geocoding\PostcodesIoProvider;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Person;
@@ -34,7 +35,7 @@ $app->get('/people', function (Request $request, Response $response): Response {
             'iGradePromotionMonth', 'iGradePromotionDay',
         ]],
         'peopleMap' => [gettext('Map Settings'), 'fa-solid fa-map', [
-            'iMapZoom', 'sMapTileUrl', 'bHideLatLon', 'sGeocoderProviders', 'bSuggestAddressCorrections',
+            'iMapZoom', 'sMapTileUrl', 'bHideLatLon', 'sGeocoderProviders', 'sLocationIQApiKey', 'bSuggestAddressCorrections',
         ]],
         'peopleDirectory' => [gettext('Directory'), 'fa-solid fa-address-book', [
             'sDirectoryDisclaimer1', 'sDirectoryDisclaimer2',
@@ -69,6 +70,7 @@ $app->get('/people', function (Request $request, Response $response): Response {
         'sMapTileUrl'                          => gettext('Map Tile Server'),
         'bHideLatLon'                          => gettext('Hide Latitude/Longitude'),
         'sGeocoderProviders'                   => gettext('Geocoding service'),
+        'sLocationIQApiKey'                    => gettext('LocationIQ API Key'),
         'bSuggestAddressCorrections'           => gettext('Suggest address corrections from geocoding'),
         'sDear'                                => gettext('Greeting'),
         'sConfirmSincerely'                    => gettext('Closing'),
@@ -113,6 +115,7 @@ $app->get('/people', function (Request $request, Response $response): Response {
                 $setting['choices'] = [
                     ['value' => '', 'label' => gettext('None (geocoding off)')],
                     ['value' => 'Nominatim', 'label' => gettext('Nominatim (worldwide)')],
+                    ['value' => LocationIQProvider::NAME . ', Nominatim', 'label' => gettext('LocationIQ (worldwide, API key), Nominatim as backup')],
                 ];
                 // A country's own service is offered there, or elsewhere only while it is the saved choice.
                 $country = Countries::toISO(AddressDefaults::country());

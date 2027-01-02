@@ -17,6 +17,8 @@ final class ExpenseReportService
      * The dates a request asks for: both `from` and `to`, else the fiscal year `fyid`, else the current one.
      * `fyid` is 0 for chosen dates.
      *
+     * @param array<string, mixed> $query
+     *
      * @return array{fyid: int, from: string, to: string}
      */
     public static function period(array $query): array
