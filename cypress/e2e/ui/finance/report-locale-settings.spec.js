@@ -43,7 +43,7 @@ describe("Report PDFs print dates and money in the church's locale settings", ()
     });
 
     it("missing pledges prints amounts in the configured currency", () => {
-        cy.request({ url: "/finance/reports/missing-pledges/download", qs: { pledgedFY: 23, missingFY: 22 }, encoding: "binary" })
+        cy.downloadExport({ url: "/finance/reports/missing-pledges/download", qs: { pledgedFY: 23, missingFY: 22 }, encoding: "binary" })
             .then((response) => pdfText(response.body))
             .then((lines) => {
                 const text = lines.join("\n");

@@ -17,10 +17,15 @@ use ChurchCRM\model\ChurchCRM\FundRaiserQuery;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\ImportBatch;
 use ChurchCRM\model\ChurchCRM\ImportBatchQuery;
+use ChurchCRM\model\ChurchCRM\ImportBatchRestore;
+use ChurchCRM\model\ChurchCRM\ImportBatchRestoreQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\Map\ImportBatchTableMap;
+use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use ChurchCRM\model\ChurchCRM\NoteQuery;
 use ChurchCRM\model\ChurchCRM\Person2group2roleP2g2rQuery;
+use ChurchCRM\model\ChurchCRM\Person;
+use ChurchCRM\model\ChurchCRM\PersonCustomMasterQuery;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\model\ChurchCRM\PledgeQuery;
 use ChurchCRM\model\ChurchCRM\PropertyQuery;
@@ -29,8 +34,11 @@ use ChurchCRM\model\ChurchCRM\User;
 use ChurchCRM\model\ChurchCRM\UserQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerScheduleQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerTeamQuery;
+use ChurchCRM\Portal\Auth\EmailChangeChannel;
+use ChurchCRM\Portal\Auth\SignInEmailPolicy;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
+use ChurchCRM\Utils\EmailAddress;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Volunteer\Service\VolunteerAuthorizationService;
 use DomainException;
@@ -193,6 +201,7 @@ final class ImportBatchService
             'batch' => $batch,
             'confirmation' => $summary['confirmation'],
             'removable' => array_sum($summary['counts']) > 0,
+            'restorable' => self::restorablePeople($id, $connection),
             'rows' => $report['rows'] ?? null,
             'counts' => $counts,
             'giving' => $giving,
@@ -209,20 +218,35 @@ final class ImportBatchService
         ];
     }
 
-    public function remove(int $id, string $confirmation): void
+    /**
+     * @return list<string> imported values that stay on existing people because the earlier value cannot be put back
+     */
+    public function remove(int $id, string $confirmation): array
     {
         $connection = Propel::getWriteConnection(ImportBatchTableMap::DATABASE_NAME);
         // Read before the transaction opens, so its snapshot starts after the person locks wait.
         $people = array_map(intval(...), PersonQuery::create()->filterByImportBatchId($id)->select(['Id'])->find($connection)->toArray());
-        [$photos, $groupPropertyTables] = $connection->transaction(function () use ($id, $confirmation, $connection, $people): array {
+        // An import writes its snapshots once, so they can also be read here.
+        $updates = [];
+        foreach (ImportBatchRestoreQuery::create()->filterByBatchId($id)->orderByPersonId()->find($connection) as $snapshot) {
+            $updates[(int) $snapshot->getPersonId()] = json_decode($snapshot->getSnapshot(), true, 512, JSON_THROW_ON_ERROR);
+        }
+        $restoresEnvelopes = EnvelopeService::importLocksEnvelopeSettings(
+            AuthenticationManager::getCurrentUser()->isFinanceEnabled(),
+            array_any($updates, static fn (array $changes): bool => isset($changes['person']['per_Envelope'])),
+        );
+        [$photos, $groupPropertyTables, $kept] = $connection->transaction(function () use ($id, $confirmation, $connection, $people, $updates, $restoresEnvelopes): array {
+            if ($restoresEnvelopes) {
+                EnvelopeService::lockEnvelopeSettings($connection);
+            }
             $batch = ImportBatchQuery::create()->filterById($id)->lockForUpdate()->findOne($connection);
             if ($batch === null) {
-                return [[], []];
+                return [[], [], []];
             }
             // Removing the batch's payments records them in finance history: its families, then its
             // people with the acting person, before the rest (FinanceAuditService::lockActor() has the order).
             FamilyQuery::create()->filterByImportBatchId($id)->orderById()->lockForUpdate()->select(['Id'])->find($connection);
-            PersonDeletionService::lockPeople([...$people, FinanceAuditService::currentActorId()], $connection);
+            PersonDeletionService::lockPeople([...$people, ...array_keys($updates), FinanceAuditService::currentActorId()], $connection);
             FinanceAuditService::lockActor(null, $connection);
 
             $records = self::records($id, $connection, lock: true);
@@ -231,6 +255,7 @@ final class ImportBatchService
             }
 
             self::assertIndependent($records, $id, $connection);
+            $kept = self::restoreUpdatedPeople($updates, $connection);
             $photos = [];
             $groupPropertyTables = [];
             $groupService = new GroupService();
@@ -262,7 +287,7 @@ final class ImportBatchService
             }
             $batch->delete($connection);
 
-            return [$photos, $groupPropertyTables];
+            return [$photos, $groupPropertyTables, $kept];
         });
 
         // DROP TABLE implicitly commits on MySQL and MariaDB.
@@ -272,6 +297,186 @@ final class ImportBatchService
         foreach ($photos as $photo) {
             $photo?->delete();
         }
+
+        return $kept;
+    }
+
+    private static function restorablePeople(int $id, ConnectionInterface $connection): int
+    {
+        $personIds = ImportBatchRestoreQuery::create()->filterByBatchId($id)->select(['PersonId'])->find($connection)->toArray();
+
+        return $personIds === [] ? 0 : PersonQuery::create()->filterById($personIds)->count($connection);
+    }
+
+    /**
+     * A person's saved values an import can change: their record, custom fields and the given property values.
+     * Locks them, so it reads the latest values and nobody else can change them before the transaction ends.
+     *
+     * @param int[] $propertyIds
+     * @return array{person: array<string, mixed>, custom: array<string, mixed>, properties: array<int, string>}
+     */
+    public static function personState(int $personId, array $propertyIds, ConnectionInterface $connection): array
+    {
+        $fetch = static function (string $sql) use ($connection, $personId): array {
+            $statement = $connection->prepare($sql);
+            $statement->execute([$personId]);
+
+            return $statement->fetch(\PDO::FETCH_ASSOC) ?: [];
+        };
+        $person = $fetch('SELECT * FROM `person_per` WHERE `per_ID` = ? FOR UPDATE');
+        $custom = $fetch('SELECT * FROM `person_custom` WHERE `per_ID` = ? FOR UPDATE');
+        unset($custom['per_ID']);
+        $properties = [];
+        if ($propertyIds !== []) {
+            $rows = RecordPropertyQuery::create()->filterByRecordId($personId)->filterByPropertyId($propertyIds)
+                ->lockForUpdate()->select(['PropertyId', 'PropertyValue'])->find($connection);
+            foreach ($rows as $row) {
+                $properties[(int) $row['PropertyId']] = (string) $row['PropertyValue'];
+            }
+        }
+
+        return ['person' => $person, 'custom' => $custom, 'properties' => $properties];
+    }
+
+    /**
+     * Keeps what the import changed on an existing person, as [before, after] pairs, so removing the batch can restore it.
+     *
+     * @param int[] $propertyIds
+     */
+    public static function recordUpdate(int $batchId, int $personId, array $before, array $propertyIds, ConnectionInterface $connection): void
+    {
+        $after = self::personState($personId, $propertyIds, $connection);
+        $changes = ['person' => [], 'custom' => [], 'properties' => []];
+        foreach (['person', 'custom'] as $section) {
+            foreach ($after[$section] as $column => $now) {
+                // A person with no custom row yet had no values.
+                $value = $before[$section][$column] ?? null;
+                if ($value !== $now) {
+                    $changes[$section][$column] = [$value, $now];
+                }
+            }
+        }
+        foreach ($before['properties'] as $proId => $value) {
+            $now = $after['properties'][$proId] ?? null;
+            if ($now !== null && $value !== $now) {
+                $changes['properties'][$proId] = [$value, $now];
+            }
+        }
+        if ($changes === ['person' => [], 'custom' => [], 'properties' => []]) {
+            return;
+        }
+        $changes['fields'] = self::customFieldDefinitions(array_keys($changes['custom']), $connection);
+        (new ImportBatchRestore())
+            ->setBatchId($batchId)
+            ->setPersonId($personId)
+            ->setSnapshot(json_encode($changes, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE))
+            ->save($connection);
+    }
+
+    /**
+     * What each custom column holds. A new field can take the column name of a deleted one.
+     *
+     * @param string[] $columns
+     * @return array<string, array{string, int, ?int}>
+     */
+    private static function customFieldDefinitions(array $columns, ConnectionInterface $connection): array
+    {
+        $definitions = [];
+        if ($columns !== []) {
+            foreach (PersonCustomMasterQuery::create()->filterById($columns)->find($connection) as $field) {
+                $definitions[$field->getId()] = [$field->getName(), $field->getTypeId(), $field->getSpecial()];
+            }
+        }
+
+        return $definitions;
+    }
+
+    /**
+     * Puts back each value the import changed, unless someone has edited it since.
+     *
+     * @param array<int, array<string, array<int|string, mixed>>> $updates recorded changes by person id
+     * @return list<string> imported values that stay because the earlier value cannot be put back
+     */
+    private static function restoreUpdatedPeople(array $updates, ConnectionInterface $connection): array
+    {
+        $kept = [];
+        foreach ($updates as $personId => $changes) {
+            $person = PersonQuery::create()->filterById($personId)->lockForUpdate()->findOne($connection);
+            if ($person === null) {
+                continue;
+            }
+            $current = self::personState($personId, array_keys($changes['properties']), $connection);
+            $refusals = [];
+            $oldEmail = (string) $person->getEmail();
+            foreach ($changes['person'] as $column => [$old, $imported]) {
+                if (!array_key_exists($column, $current['person']) || $current['person'][$column] !== $imported) {
+                    continue;
+                }
+                $refusal = self::restoreRefusal($person, $column, $old, $connection);
+                if ($refusal === null) {
+                    $person->setByName($column, $old, PersonTableMap::TYPE_FIELDNAME);
+                } else {
+                    $refusals[] = $refusal;
+                }
+            }
+            if ($person->isModified()) {
+                $person->save($connection);
+                (new SignInEmailPolicy())->recordChange($person, $oldEmail, EmailChangeChannel::IMPORT, AuthenticationManager::getCurrentUser());
+            }
+            $custom = [];
+            $definitions = self::customFieldDefinitions(array_keys($changes['custom']), $connection);
+            foreach ($changes['custom'] as $column => [$old, $imported]) {
+                if (!array_key_exists($column, $current['custom']) || $current['custom'][$column] !== $imported) {
+                    continue;
+                }
+                if (isset($definitions[$column]) && $definitions[$column] === ($changes['fields'][$column] ?? null)) {
+                    $custom[$column] = $old;
+                } else {
+                    $refusals[] = gettext('A custom field was changed or replaced after the import.');
+                }
+            }
+            (new CustomFieldService())->restorePersonColumns($personId, $custom, $connection);
+            foreach ($changes['properties'] as $proId => [$old, $imported]) {
+                if (($current['properties'][(int) $proId] ?? null) === $imported) {
+                    RecordPropertyQuery::create()->filterByPropertyId((int) $proId)->filterByRecordId($personId)->update(['PropertyValue' => $old], $connection);
+                }
+            }
+            foreach (array_unique($refusals) as $refusal) {
+                $kept[] = $person->getFullName() . ': ' . $refusal;
+            }
+        }
+
+        return $kept;
+    }
+
+    /**
+     * Why the earlier value may not go back on this person, or null when it may. The same rules as the import's own write.
+     */
+    private static function restoreRefusal(Person $person, string $column, mixed $old, ConnectionInterface $connection): ?string
+    {
+        if ($column === 'per_Email' || $column === 'per_WorkEmail') {
+            if (trim((string) $old) !== '' && !EmailAddress::isValid((string) $old)) {
+                return gettext('The earlier email address is not valid.');
+            }
+
+            return $column === 'per_Email'
+                ? (new SignInEmailPolicy())->changeRefusal($person, $old, AuthenticationManager::getCurrentUser())
+                : null;
+        }
+        if ($column === 'per_Envelope') {
+            if (!AuthenticationManager::getCurrentUser()->isFinanceEnabled()) {
+                return gettext('Only someone with Finance permission can change an envelope number.');
+            }
+            if (EnvelopeService::personEnvelopesEnabled()) {
+                try {
+                    EnvelopeService::guardPerson((int) $person->getId(), (int) $old, $connection);
+                } catch (\InvalidArgumentException) {
+                    return gettext('The earlier envelope number is now assigned to someone else.');
+                }
+            }
+        }
+
+        return null;
     }
 
     public static function labels(): array

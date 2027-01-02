@@ -174,3 +174,35 @@ test('CI runs PHP integration on every push and folds the timing refresh into te
     assert.match(fold, /key: \$\{\{ steps\.timings\.outputs\.cache-primary-key \}\}/);
 });
 
+
+test('shardProjection lists shards projected over 30 minutes and ignores balanced ones', () => {
+    const { shardProjection } = require('../../scripts/ci/split-timings');
+    const specs = ['cypress/e2e/ui/a.spec.js', 'cypress/e2e/ui/b.spec.js'];
+    const slow = repoWith(specs, specs.map((spec) => ({ spec, duration: 60 * 60000 })));
+    const over = shardProjection(slow);
+    assert.ok(over.length > 0);
+    assert.equal(over[0].group, 'Staff UI');
+    const fast = repoWith(specs, specs.map((spec) => ({ spec, duration: 1000 })));
+    assert.deepEqual(shardProjection(fast), []);
+});
+
+test('an over-budget timing fixture opens a shard projection issue unless one is already open', async () => {
+    const { openProjectionIssue, shardProjection } = require('../../scripts/ci/split-timings');
+    const spec = 'cypress/e2e/ui/slow.spec.js';
+    const over = shardProjection(repoWith([spec], [{ spec, duration: 41.2 * 60000 }]));
+    const calls = [];
+    const make = (open) => async (url, init = {}) => {
+        calls.push(init);
+        return { ok: true, json: async () => (init.method === 'POST' ? { html_url: 'https://example.test/1' } : open) };
+    };
+    const opts = { repo: 'o/r', token: 't' };
+    const title = 'Rebalance Cypress shards: a projected shard runs over 30 minutes';
+    assert.equal(await openProjectionIssue(over, { ...opts, fetchImpl: make([]) }), 'https://example.test/1');
+    assert.deepEqual(calls.map(({ method }) => method ?? 'GET'), ['GET', 'POST']);
+    const issue = JSON.parse(calls[1].body);
+    assert.equal(issue.title, title);
+    assert.match(issue.body, /Staff UI \| 0 \| 41\.2/);
+    calls.length = 0;
+    assert.equal(await openProjectionIssue(over, { ...opts, fetchImpl: make([{ title }]) }), null);
+    assert.deepEqual(calls.map(({ method }) => method ?? 'GET'), ['GET']);
+});

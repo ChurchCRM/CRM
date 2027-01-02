@@ -10,7 +10,7 @@ import { pdfText } from "../../../support/pdf-text";
  * Seed: family 9 (Diaz) has FY 23 pledges of $11 to General Fund and $333 to New Building Fund.
  */
 const reportRequest = (body = "FYID=23&output=pdf") =>
-    cy.request({
+    cy.downloadExport({
         method: "POST",
         url: "finance/reports/family-pledge-summary/download",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
@@ -117,9 +117,12 @@ describe("Pledge Family Summary report", () => {
                 expect(body.getAll("funds[]")).to.deep.eq(["1"]);
             }).as("download");
             cy.get("#downloadFamilyPledgeSummary").click();
-            cy.wait("@download").then(({ response }) => {
-                expect(response.statusCode).to.eq(200);
-                expect(response.headers["content-type"]).to.include("application/pdf");
+            cy.wait("@download").then((interception) => {
+                expect(interception.response.statusCode).to.eq(302);
+                expect(interception.response.headers.location).to.include("/account/exports");
+                cy.fileFromIntercept(interception, "binary").then((response) => {
+                    expect(response.headers["content-type"]).to.include("application/pdf");
+                });
             });
         });
 

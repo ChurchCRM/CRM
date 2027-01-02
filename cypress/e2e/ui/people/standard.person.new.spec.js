@@ -125,28 +125,46 @@ describe("Standard Person", () => {
         cy.contains(firstName);
     });
 
-    it("Add Person with Create New Family option names a Cyrillic family in the plural", () => {
-        const firstName = "Алексей";
+    describe("Cyrillic family naming in a Russian church", () => {
+        // SurnameUtils pluralizes only when sLanguage is ru_RU (#15055), so
+        // this case sets the church language first and restores the captured
+        // value afterwards, whatever the test outcome.
+        let savedLanguage;
 
-        cy.visit(personEditorPath);
-        cy.get("#FirstName").type(firstName);
-        cy.get("#LastName").type("Иванов");
+        before(() => {
+            cy.getSystemConfig("sLanguage").then((value) => {
+                savedLanguage = value;
+            });
+            cy.setSystemConfig("sLanguage", "ru_RU");
+        });
 
-        // Select "Create a new family (using last name)" option (-1)
-        cy.get("#familyId").select("-1", { force: true });
-        cy.get("#FamilyRole").select("1", { force: true });
+        after(() => {
+            cy.restoreSystemConfig("sLanguage", savedLanguage);
+        });
 
-        cy.get('button[name="PersonSubmit"]').click();
+        it("Add Person with Create New Family option names a Cyrillic family in the plural", () => {
+            const firstName = "Алексей";
 
-        cy.url().should("contain", personViewPath);
-        cy.contains(firstName);
-        cy.trackPersonFromUrl(createdPersonIds).then((personId) => {
-            cy.makePrivateAdminAPICall("GET", `/api/person/${personId}`, null, 200).then(({ body }) => {
-                const familyId = Number(body.FamId);
-                expect(familyId, "family created from the surname").to.be.greaterThan(0);
-                cy.makePrivateAdminAPICall("GET", `/api/family/${familyId}`, null, 200)
-                    .its("body.Name")
-                    .should("eq", "Ивановы");
+            cy.visit(personEditorPath);
+            cy.get("#FirstName").type(firstName);
+            cy.get("#LastName").type("Иванов");
+
+            // Select "Create a new family (using last name)" option (-1)
+            cy.get("#familyId").select("-1", { force: true });
+            cy.get("#FamilyRole").select("1", { force: true });
+
+            cy.get('button[name="PersonSubmit"]').click();
+
+            cy.url().should("contain", personViewPath);
+            cy.contains(firstName);
+            cy.trackPersonFromUrl(createdPersonIds).then((personId) => {
+                cy.makePrivateAdminAPICall("GET", `/api/person/${personId}`, null, 200).then(({ body }) => {
+                    const familyId = Number(body.FamId);
+                    expect(familyId, "family created from the surname").to.be.greaterThan(0);
+                    cy.makePrivateAdminAPICall("GET", `/api/family/${familyId}`, null, 200)
+                        .its("body.Name")
+                        .should("eq", "Ивановы");
+                });
             });
         });
     });

@@ -150,6 +150,7 @@ What a custom role is built from. All but **People: Export**, **Email: Log**, **
 | Notes: Read and Write | `notes.read`, `notes.create` |
 | Groups: Manage | `groups.manage`, `groups.properties.manage`, `sundayschool.manage` |
 | Groups: Member Roles | `groups.roles.manage` |
+| Groups: Settings | `groups.settings.manage` |
 | Finance | `finance.deposits.manage`, `finance.pledges.manage`, `finance.reports.read` |
 | Finance: Settings | Finance, plus `finance.settings.manage` |
 | Ministry Settings | `ministries.settings.manage` |
@@ -192,8 +193,9 @@ A private note someone may not read is "not found", never "not allowed". An admi
 | Other users' email log | `communication.log.read`. The mail server's error text and deleting the queue need `system.admin` |
 | Other users' private notes | `notes.private.read` |
 | Group Member Roles Editor (`/admin/system/options?mode=grproles`) and the writes to a group's role list | `groups.roles.manage`. Every other option list stays with `system.admin` |
+| Group Types Editor (`/admin/system/options?mode=grptypes`) and the writes to the group types list | `groups.settings.manage` |
 
-`AdminAppRoleAuthMiddleware` closes `/admin` to everyone but administrators. It opens the finance paths and setting names it lists to `finance.settings.manage`, the export paths to `export.people`, `/admin/system/options` to `groups.roles.manage`, and `/admin/ministry-settings` and its five settings to `ministries.settings.manage`. A new admin page is administrators-only until it is added there. `BackupRestoreRoleAuthMiddleware` closes the backup and restore pages and their API to administrators without `system.backup`, and the admin pages hide their backup and restore links from them. `FinanceAppRoleAuthMiddleware` closes `/finance` to everyone without `finance.deposits.manage`, except the statement settings page and its API, which open to `finance.settings.manage`. Folders on the server (signature storage, receipt archive) stay with administrators.
+`AdminAppRoleAuthMiddleware` closes `/admin` to everyone but administrators. It opens the finance paths and setting names it lists to `finance.settings.manage`, the export paths to `export.people`, `/admin/system/options` to `groups.roles.manage` or `groups.settings.manage` (the route narrows it per list), and `/admin/ministry-settings` and its five settings to `ministries.settings.manage`. A new admin page is administrators-only until it is added there. `BackupRestoreRoleAuthMiddleware` closes the backup and restore pages and their API to administrators without `system.backup`, and the admin pages hide their backup and restore links from them. `FinanceAppRoleAuthMiddleware` closes `/finance` to everyone without `finance.deposits.manage`, except the statement settings page and its API, which open to `finance.settings.manage`. Folders on the server (signature storage, receipt archive) stay with administrators.
 
 ## 5. Authorization service and the cutover seam
 

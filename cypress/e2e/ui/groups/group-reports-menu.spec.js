@@ -15,7 +15,7 @@ describe("Group page Reports menu", () => {
 
     it("the photo book works for a group that is not a Sunday School class", () => {
         cy.setupAdminSession();
-        cy.request({ url: `groups/reports/photo-book?GroupID=${SCOUTS_GROUP_ID}`, encoding: "binary" }).then((response) => {
+        cy.downloadExport({ url: `groups/reports/photo-book?GroupID=${SCOUTS_GROUP_ID}`, encoding: "binary" }).then((response) => {
             expect(response.headers["content-type"]).to.include("application/pdf");
             expect(response.body.slice(0, 5)).to.eq("%PDF-");
             expect(response.headers["content-disposition"]).to.include("Boys-Scouts");

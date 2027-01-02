@@ -1449,7 +1449,8 @@ class VolunteerNotificationService
             $window['end'] ?? null,
             $this->locationNameFor($occurrence),
             (int) $occurrence->getId(),
-            $schedule->getTeamId() === null ? null : (int) $schedule->getTeamId()
+            $schedule->getTeamId() === null ? null : (int) $schedule->getTeamId(),
+            allDay: $window['allDay']
         );
     }
 

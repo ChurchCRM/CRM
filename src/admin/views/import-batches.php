@@ -213,7 +213,12 @@ $url = SystemURLs::getRootPath() . '/admin/import/batches';
                 <h3 class="card-title"><?= gettext('Remove Import Batch') ?></h3>
             </div>
             <div class="card-body">
-                <p class="mb-0"><?= gettext('Removing an import batch deletes the records it created. Changes to existing records stay in place.') ?></p>
+                <p class="mb-0"><?= $verification['restorable'] > 0
+                    ? gettext('Removing an import batch deletes the records it created and puts back the details it changed on existing people. Details edited after the import stay as they are.')
+                    : gettext('Removing an import batch deletes the records it created. Changes to existing records stay in place.') ?></p>
+                <?php if ($verification['restorable'] > 0) { ?>
+                    <p class="mt-2 mb-0" id="importBatchRestorable"><?= sprintf(gettext('Existing people whose earlier details will be put back: %d'), $verification['restorable']) ?></p>
+                <?php } ?>
                 <?php if (!$verification['removable']) { ?>
                     <p class="mt-2 mb-0"><?= gettext('There are no records left to delete from this batch.') ?></p>
                 <?php } ?>
@@ -271,6 +276,12 @@ $url = SystemURLs::getRootPath() . '/admin/import/batches';
                         $confirmMessage .= ' ' . gettext('Removing these people and families also deletes data added after the import.') . ' ' . implode(', ', $extraParts) . '.';
                     }
                 }
+                if ($verification['restorable'] > 0) {
+                    $restoreMessage = sprintf(gettext('Existing people whose earlier details will be put back: %d'), $verification['restorable']) . '.';
+                    $confirmMessage = $confirmMessage === ''
+                        ? sprintf(gettext('Undo the import of %s?'), $batch->getSourceFile()) . ' ' . $restoreMessage . ' ' . gettext('This cannot be undone.')
+                        : $confirmMessage . ' ' . $restoreMessage;
+                }
                 ?>
                 <form method="post" class="btn-list"<?php if ($confirmMessage !== '') { ?> data-confirm="<?= InputUtils::escapeAttribute($confirmMessage) ?>"<?php } ?>>
                     <input type="hidden" name="csrf_token" value="<?= InputUtils::escapeAttribute(CSRFUtils::generateToken()) ?>">
@@ -283,7 +294,7 @@ $url = SystemURLs::getRootPath() . '/admin/import/batches';
     <?php } elseif (count($batches) === 0) { ?>
         <p><?= gettext('No import batches yet.') ?></p>
     <?php } else { ?>
-        <p><?= gettext('Removing an import batch deletes the records it created. Changes to existing records stay in place.') ?></p>
+        <p><?= gettext('Removing an import batch deletes the records it created and puts back the details it changed on existing people. Details edited after the import stay as they are.') ?></p>
         <div class="card">
             <div class="table-responsive">
                 <table class="table table-vcenter card-table">

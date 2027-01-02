@@ -10,7 +10,7 @@ describe("API Private Deposit Operations", () => {
             // Test retrieving all deposits
             cy.makePrivateAdminAPICall(
                 "GET",
-                `/api/deposits`,
+                `/api/deposits?fyid=0`,
                 null,
                 200
             ).then((resp) => {
@@ -22,6 +22,27 @@ describe("API Private Deposit Operations", () => {
                     const deposit = resp.body.Deposits[0];
                     expect(deposit).to.have.property("Id");
                 }
+            });
+        });
+
+        it("Lists the current fiscal year by default and all time for fyid=0", () => {
+            // A deposit dated long ago is outside the current fiscal year.
+            cy.makePrivateAdminAPICall(
+                "POST",
+                `/api/deposits`,
+                { depositType: "Bank", depositComment: "Old deposit 14030", depositDate: "2001-02-03" },
+                200
+            ).then(({ body }) => {
+                const oldId = body.Id;
+                const ids = (resp) => resp.body.Deposits.map((deposit) => deposit.Id);
+
+                cy.makePrivateAdminAPICall("GET", `/api/deposits`, null, 200).then((resp) => {
+                    expect(ids(resp)).not.to.include(oldId);
+                });
+                cy.makePrivateAdminAPICall("GET", `/api/deposits?fyid=0`, null, 200).then((resp) => {
+                    expect(ids(resp)).to.include(oldId);
+                });
+                cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${oldId}`, null, 200);
             });
         });
 
@@ -146,7 +167,7 @@ describe("API Private Deposit Operations", () => {
             ["10/25/2025", "tomorrow"].forEach((depositDate) => {
                 cy.makePrivateAdminAPICall("POST", "/api/deposits", { depositType: "Bank", depositComment: "Create date guard", depositDate }, 400);
             });
-            cy.makePrivateAdminAPICall("GET", "/api/deposits", null, 200)
+            cy.makePrivateAdminAPICall("GET", "/api/deposits?fyid=0", null, 200)
                 .its("body.Deposits")
                 .then((deposits) => {
                     expect(deposits.filter((deposit) => deposit.Comment === "Create date guard")).to.have.length(0);
@@ -380,7 +401,7 @@ describe("API Private Deposit Operations", () => {
             // Ensure deposit operations return proper structure
             cy.makePrivateAdminAPICall(
                 "GET",
-                `/api/deposits`,
+                `/api/deposits?fyid=0`,
                 null,
                 200
             ).then((resp) => {
@@ -445,10 +466,11 @@ describe("API Private Deposit Operations", () => {
                 200
             ).then((openResp) => {
                 const expectedCount = openResp.body.count;
-                // Verify against the full deposit list (count deposits where Closed is false/0)
+                // Verify against the full deposit list (count deposits where Closed is false/0).
+                // fyid=0 lists all time; without it the list is the current fiscal year only.
                 cy.makePrivateAdminAPICall(
                     "GET",
-                    `/api/deposits`,
+                    `/api/deposits?fyid=0`,
                     null,
                     200
                 ).then((allResp) => {

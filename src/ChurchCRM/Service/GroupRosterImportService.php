@@ -32,6 +32,7 @@ final readonly class GroupRosterImportService
 
         $people = new ImportPersonMatcher($this->connection);
         $entries = [];
+        $groupEntries = [];
         $unmatched = [];
         foreach ($csv->getRecords() as $offset => $record) {
             $line = $offset + 1;
@@ -41,6 +42,7 @@ final readonly class GroupRosterImportService
                 : '';
             $value = $personValue !== '' ? $personValue : $splitName;
             $group = trim((string) ($record[$columns['Group']] ?? ''));
+            $groupEntries[$line] = ['groups' => [$group]];
             $personId = match (true) {
                 $personValue !== '' => $people->byExternalId($personValue) ?? $people->byWrittenName($personValue),
                 $splitName !== '' => $people->byWrittenName($splitName),
@@ -66,7 +68,7 @@ final readonly class GroupRosterImportService
             ];
         }
 
-        $plan = $this->groups->plan($entries);
+        $plan = $this->groups->plan($groupEntries, array_fill_keys(array_keys($unmatched), true));
         $plan['entries'] = $entries;
         $plan['unmatched'] = array_values($unmatched);
         $members = [];

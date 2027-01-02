@@ -20,24 +20,33 @@ describe("Finance Deposits", () => {
         cy.then(() => createdDepositIds.forEach((id) => cy.makePrivateAdminAPICall("DELETE", `/api/deposits/${id}`, null, [200, 404])));
     });
 
-    for (const [format, path, text] of [
-        ["CSV", "/api/deposits/csv?ids=5", "Deposit"],
-        ["OFX", "/api/deposits/5/ofx", "OFXHEADER:100"],
-    ]) {
-        it(`downloads ${format} when the server rejects HEAD requests`, () => {
-            cy.intercept("HEAD", `**${path}`, { statusCode: 405 }).as("head");
-            cy.intercept("GET", `**${path}`).as("download");
-            cy.visit("/finance/deposit/search?fyid=0&depositId=5");
-            cy.get('tr[data-deposit-id="5"] .row-select').check();
-            cy.get(`#btnExport${format}`).click();
-            cy.wait("@download").then(({ response }) => {
-                expect(response.statusCode).to.equal(200);
-                const filename = response.headers["content-disposition"].split("filename=")[1].replaceAll('"', "");
-                cy.readFile(`${Cypress.config("downloadsFolder")}/${filename}`).should("include", text);
-            });
-            cy.get("@head.all").should("have.length", 0);
+    it("downloads CSV when the server rejects HEAD requests", () => {
+        cy.intercept("HEAD", "**/api/deposits/csv?ids=5", { statusCode: 405 }).as("head");
+        cy.intercept("GET", "**/api/deposits/csv?ids=5").as("download");
+        cy.visit("/finance/deposit/search?fyid=0&depositId=5");
+        cy.get('tr[data-deposit-id="5"] .row-select').check();
+        cy.get("#btnExportCSV").click();
+        cy.wait("@download").then((interception) => {
+            expect(interception.response.statusCode).to.equal(200);
+            expect(interception.response.body.status).to.eq("preparing");
+            cy.fileFromIntercept(interception).its("body").should("include", "Deposit");
         });
-    }
+        cy.get("@head.all").should("have.length", 0);
+    });
+
+    it("downloads OFX when the server rejects HEAD requests", () => {
+        cy.intercept("HEAD", "**/api/deposits/5/ofx", { statusCode: 405 }).as("head");
+        cy.intercept("GET", "**/api/deposits/5/ofx").as("download");
+        cy.visit("/finance/deposit/search?fyid=0&depositId=5");
+        cy.get('tr[data-deposit-id="5"] .row-select').check();
+        cy.get("#btnExportOFX").click();
+        cy.wait("@download").then(({ response }) => {
+            expect(response.statusCode).to.equal(200);
+            const filename = response.headers["content-disposition"].split("filename=")[1].replaceAll('"', "");
+            cy.readFile(`${Cypress.config("downloadsFolder")}/${filename}`).should("include", "OFXHEADER:100");
+        });
+        cy.get("@head.all").should("have.length", 0);
+    });
 
     it("shows the server error when a deposit export fails", () => {
         cy.intercept("GET", "**/api/deposits/5/ofx", {

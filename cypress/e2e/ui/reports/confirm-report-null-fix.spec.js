@@ -30,24 +30,16 @@ describe("Confirm Report PDF Generation - Null Value Fix", () => {
             win.location.href = `${win.CRM.root}/people/report/verify`;
         });
 
-        cy.wait("@confirmReportAll", { timeout: 15000 }).then((interception) => {
-            const statusCode = interception.response.statusCode;
-            const contentType = interception.response.headers["content-type"] || "";
-
-            // Should not return server error (the bug returned 500 with TypeError)
-            expect(statusCode).to.not.equal(500);
-            expect(statusCode).to.equal(200);
-
-            // Should return a PDF
-            expect(contentType).to.include("application/pdf");
-
-            // Ensure no PHP fatal error in response body
-            const body = interception.response.body;
-            if (typeof body === "string") {
-                expect(body).to.not.include("Fatal error");
-                expect(body).to.not.include("TypeError");
-                expect(body).to.not.include("Argument #1");
-            }
+        cy.wait("@confirmReportAll", { timeout: 60000 }).then((interception) => {
+            expect(interception.response.statusCode).to.equal(302);
+            cy.fileFromIntercept(interception, "binary").then((response) => {
+                expect(response.status).to.not.equal(500);
+                expect(response.status).to.equal(200);
+                expect(response.headers["content-type"]).to.include("application/pdf");
+                expect(response.body).to.not.include("Fatal error");
+                expect(response.body).to.not.include("TypeError");
+                expect(response.body).to.not.include("Argument #1");
+            });
         });
     });
 
@@ -109,12 +101,13 @@ describe("Confirm Report PDF Generation - Null Value Fix", () => {
             win.location.href = `${win.CRM.root}/people/report/verify`;
         });
 
-        cy.wait("@confirmReport", { timeout: 15000 }).then((interception) => {
-            expect(interception.response.statusCode).to.not.equal(500);
-            expect(interception.response.statusCode).to.equal(200);
-
-            const contentType = interception.response.headers["content-type"] || "";
-            expect(contentType).to.include("application/pdf");
+        cy.wait("@confirmReport", { timeout: 60000 }).then((interception) => {
+            expect(interception.response.statusCode).to.equal(302);
+            cy.fileFromIntercept(interception, "binary").then((response) => {
+                expect(response.status).to.not.equal(500);
+                expect(response.status).to.equal(200);
+                expect(response.headers["content-type"]).to.include("application/pdf");
+            });
         });
     });
 });

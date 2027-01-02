@@ -22,7 +22,7 @@ const MEMBERS = [["sDirClassifications[]", "1"]];
 
 const printDirectory = (scope = MEMBERS, options = [], without = []) =>
     cy
-        .request({
+        .downloadExport({
             method: "POST",
             url: "/people/reports/directory",
             form: true,

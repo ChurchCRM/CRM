@@ -11,7 +11,7 @@ const CASEY = `Casey${suffix}`;
 
 const printDirectory = () =>
     cy
-        .request({
+        .downloadExport({
             method: "POST",
             url: "/people/reports/directory",
             form: true,
