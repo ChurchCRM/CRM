@@ -80,6 +80,7 @@ final class PermissionRegistry
             self::ordinary('fundraisers.manage', static fn (): string => gettext('Manage Fundraisers'), 'bEnabledFundraiser'),
             self::ordinary('ministries.access', static fn (): string => gettext('Open the Ministries area')),
             self::ordinary('ministries.manage', static fn (): string => gettext('Manage Ministries')),
+            self::ordinary('ministries.settings.manage', static fn (): string => gettext('Change ministry settings'), since: '7.10.0'),
             self::ordinary('notes.read', static fn (): string => gettext('Read notes')),
             self::ordinary('notes.create', static fn (): string => gettext('Write notes')),
             self::ordinary('events.read', static fn (): string => gettext('View events'), 'bEnabledEvents'),

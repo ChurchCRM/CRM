@@ -1,5 +1,7 @@
 <?php
-/**
+
+
+use ChurchCRM\Service\LocaleService;/**
  * Standalone Tabler layout for pages that render without the application:
  * the PHP requirements check and the public error pages.
  *
@@ -256,7 +258,7 @@ function standaloneActivateLocale()
     }
     try {
         require_once $service;
-        $locale = \ChurchCRM\Service\LocaleService::preferredLocale(
+        $locale = LocaleService::preferredLocale(
             isset($_SERVER['HTTP_ACCEPT_LANGUAGE']) ? $_SERVER['HTTP_ACCEPT_LANGUAGE'] : '',
             $locales
         );
@@ -276,7 +278,7 @@ function standaloneActivateLocale()
             bindtextdomain('messages', $localeRoot . '/textdomain');
             bind_textdomain_codeset('messages', 'UTF-8');
             textdomain('messages');
-            $GLOBALS['standaloneLocale'] = array('locale' => $locale, 'isRTL' => \ChurchCRM\Service\LocaleService::isRightToLeft($locale, $locales));
+            $GLOBALS['standaloneLocale'] = array('locale' => $locale, 'isRTL' => LocaleService::isRightToLeft($locale, $locales));
             return;
         }
     }

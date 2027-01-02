@@ -272,7 +272,7 @@ $sRootPath ??= SystemURLs::getRootPath();
             <span class="badge bg-secondary-lt me-1" id="volunteer-failed-count">0</span>
             <span id="volunteer-failed-label"><?= gettext('messages could not be delivered') ?></span>
           </p>
-          <?php if ($bIsAdmin): ?>
+          <?php if ($bCanManageSettings): ?>
             <a class="btn btn-sm btn-outline-secondary" id="volunteer-settings-link" href="<?= $sRootPath ?>/admin/ministry-settings">
               <i class="fa-solid fa-sliders me-1"></i><?= gettext('Ministry Settings') ?>
             </a>

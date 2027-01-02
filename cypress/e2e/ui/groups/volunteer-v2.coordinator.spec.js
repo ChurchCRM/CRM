@@ -545,8 +545,6 @@ describe("Volunteer v2 coordinator dashboard (#9711)", () => {
             // point rather than a dead end.
             cy.get("#volunteer-scope-ministries").should("contain", EMPTY_MINISTRY_NAME);
 
-            // Only an administrator gets the link to Ministry Settings; a coordinator
-            // is told to ask one (§5.2 item 5, amended 2026-09-18).
             cy.get("#volunteer-settings-link").should("not.exist");
             cy.get("#volunteer-settings-hint").should("be.visible");
         });

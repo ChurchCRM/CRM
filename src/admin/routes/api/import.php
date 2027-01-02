@@ -33,6 +33,7 @@ use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\CsvDelimiter;
 use ChurchCRM\Utils\CsvEncoding;
+use ChurchCRM\Utils\CsvExporter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Volunteer\VolunteerException;
@@ -901,7 +902,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         // Header row only: example people in the file were imported by accident
         // when staff appended their own rows (#13431). The import page shows
         // an example instead.
-        $exporter = new \ChurchCRM\Utils\CsvExporter();
+        $exporter = new CsvExporter();
         $exporter->insertHeaders($headers);
 
         $response = $response->withHeader('Content-Type', 'text/csv');

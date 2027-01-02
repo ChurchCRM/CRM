@@ -18,6 +18,7 @@
 import "temporal-polyfill/global";
 import { Calendar } from "fullcalendar/all";
 import "fullcalendar/skeleton.css";
+import { firstDayOptions } from "../common/fc-first-day";
 import { applyFcLocale } from "../common/fc-locale";
 import { calendarPrintSettings, strictMonthOptions } from "../common/fc-strict-month";
 import { type CalendarViews, calendarView, readOnlyToolbar, resolveFcTheme } from "../common/fc-theme";
@@ -53,6 +54,8 @@ interface PortalCalendarConfig extends CalendarViews {
   timeZone: string;
   theme?: string;
   maxWindowDays: number;
+  /** "0" (Sunday) to "6", or "locale" to follow the language. */
+  firstDay: string;
   strictMonth: boolean;
   strictPrint: boolean;
   /** The member's own subscription (design §5.3, "Subscribing"). */
@@ -275,6 +278,7 @@ function initCalendar(): void {
     ...printSettings.callbacks,
     plugins: [resolveFcTheme(settings.theme)],
     ...strictMonthOptions(settings.strictMonth),
+    ...firstDayOptions(settings.firstDay),
     initialView: calendarView(settings),
     ...readOnlyToolbar(),
     // FullCalendar 7 hashes its own class names, so its toolbar buttons cannot be
