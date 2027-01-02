@@ -56,7 +56,7 @@ $app->group('/forgot-password', function (RouteCollectorProxy $group): void {
                     if (!(new PasswordResetService())->reset($token, $user, $password)) {
                         return $errorPage();
                     }
-                    $logger->info('Password reset for user ' . $user->getUserName());
+                    $logger->info('Password reset for user ' . $user->getUserName(), [LoggerUtils::OMIT_URL => true]);
 
                     return $renderer->render($response, 'password/password-check-email.php', ['sRootPath' => SystemURLs::getRootPath()]);
                 } catch (PasswordChangeException $error) {

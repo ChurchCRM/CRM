@@ -81,10 +81,10 @@ final class OwnerService
             }
 
             if (!(new OwnerSecurityEmail($user, $message))->send()) {
-                LoggerUtils::getAuthLogger()->warning('Owner security notification could not be sent', ['userId' => $user->getId()]);
+                LoggerUtils::getAuthLogger()->warning('Owner security notification could not be sent', ['userId' => $user->getId(), LoggerUtils::OMIT_URL => true]);
             }
         } catch (Throwable $e) {
-            LoggerUtils::getAuthLogger()->warning('Owner security notification failed', ['userId' => $user->getId(), 'exception' => $e]);
+            LoggerUtils::getAuthLogger()->warning('Owner security notification failed', ['userId' => $user->getId(), 'exception' => $e, LoggerUtils::OMIT_URL => true]);
         }
     }
 
