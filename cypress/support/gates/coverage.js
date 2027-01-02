@@ -4,7 +4,7 @@
 //   pending: why no row exists yet
 // gate-coverage.spec.js fails on an unlisted file or a stale entry, and on more pending entries than MAX_PENDING.
 
-export const MAX_PENDING = 12;
+export const MAX_PENDING = 11;
 
 const APP_GATE = { rows: ["admin-app"], note: "redundant with the admin app gate" };
 const ADD_EVENT_ROLE = { pending: "AddEvents and CalendarWrite need a persona with bAddEvent" };
@@ -92,7 +92,7 @@ export const COVERAGE = {
     "src/event/routes/repeat-editor.php": ADD_EVENT_ROLE,
     "src/event/routes/types.php": ADD_EVENT_ROLE,
     "src/api/routes/calendar/calendar.php": ADD_EVENT_ROLE,
-    "src/api/routes/calendar/events.php": ADD_EVENT_ROLE,
+    "src/api/routes/calendar/events.php": { spec: "cypress/e2e/api/private/standard/private.events.offering-permission.spec.js" },
     "src/locations/index.php": { rows: ["places-app"] },
     "src/api/routes/locations.php": { spec: "cypress/e2e/api/private/standard/private.places.spec.js" },
 
