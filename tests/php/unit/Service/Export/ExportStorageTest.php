@@ -1,0 +1,67 @@
+<?php
+
+declare(strict_types=1);
+
+use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\Export\ExportStorage;
+use Tester\Assert;
+
+require dirname(__DIR__, 3) . '/bootstrap.php';
+
+$tmpRoot = realpath(sys_get_temp_dir()) . '/churchcrm-export-storage-test-' . bin2hex(random_bytes(8));
+mkdir($tmpRoot, 0700);
+$docRoot = $tmpRoot . '/html';
+$sharedRoot = $tmpRoot . '/shared-data';
+mkdir($docRoot, 0755);
+mkdir($sharedRoot, 0755);
+
+$cleanup = static function (string $dir): void {
+    if (!is_dir($dir)) {
+        return;
+    }
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($dir, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST) as $entry) {
+        $entry->isDir() ? rmdir($entry->getPathname()) : unlink($entry->getPathname());
+    }
+    rmdir($dir);
+};
+
+try {
+    SystemURLs::init('', [], $docRoot);
+
+    // Web and scheduler containers share /var/lib/churchcrm; both must read/write the same exports dir.
+    $writer = new ExportStorage($sharedRoot);
+    $reader = new ExportStorage($sharedRoot);
+    $name = $writer->write('hello export');
+
+    $exportsDir = $sharedRoot . DIRECTORY_SEPARATOR . 'exports';
+    $filePath = $exportsDir . DIRECTORY_SEPARATOR . $name;
+    Assert::true(is_dir($exportsDir));
+    Assert::true(is_file($filePath));
+    if (DIRECTORY_SEPARATOR === '/') {
+        Assert::same(0700, fileperms($exportsDir) & 0777);
+        Assert::same(0600, fileperms($filePath) & 0777);
+    }
+    Assert::same('hello export', $reader->read($name));
+
+    // Orphan cleanup removes old unreferenced files and keeps referenced ones.
+    $stale = $writer->write('old orphan');
+    $stalePath = $exportsDir . DIRECTORY_SEPARATOR . $stale;
+    touch($stalePath, time() - 7200);
+    $reader->deleteUnreferenced([$name]);
+    Assert::false(file_exists($stalePath));
+    Assert::true(file_exists($filePath));
+
+    $reader->delete($name);
+    Assert::false(file_exists($filePath));
+
+    // A shared root inside the document root is ignored so exports stay outside the web root.
+    $insideDocRoot = $docRoot . '/inside';
+    mkdir($insideDocRoot, 0755);
+    $fallback = new ExportStorage($insideDocRoot);
+    $fallbackName = $fallback->write('outside web root');
+    Assert::false(is_dir($insideDocRoot . DIRECTORY_SEPARATOR . 'exports'));
+    Assert::same('outside web root', $fallback->read($fallbackName));
+    $fallback->delete($fallbackName);
+} finally {
+    $cleanup($tmpRoot);
+}
