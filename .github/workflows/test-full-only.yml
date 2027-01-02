@@ -7,8 +7,10 @@ name: 'CI: full-tier jobs'
 # 4 jobs beside its Cypress matrix:
 #   setup and locale: test-new-system (PHP 8.5) ->
 #     test-new-system-subdir -> test-locale-root -> test-locale-subdir
-#   upgrades: upgrade-mysql -> upgrade-mariadb -> tier-journey-mysql -> tier-journey-mariadb
-#     (an upgrade job runs one engine's four version x schema scenarios in sequence)
+#   upgrades: upgrade-mysql -> upgrade-mariadb -> tier-journey-mysql ->
+#     tier-journey-mariadb -> smoke-mariadb-12
+#     (an upgrade job runs one engine's four version x schema scenarios in sequence;
+#     the final smoke job covers MariaDB 12.3 without expanding the version matrix to all journeys)
 #
 # Upgrade engines are picked from the fleet, not by recency: the two most-used versions
 # per engine in the latest fleet report (Dec 20, 2026, 674 reporting installs: MariaDB
@@ -1247,6 +1249,77 @@ jobs:
           CYPRESS_UPGRADE_FORCE_PASSWORD_CHANGE=
           CYPRESS_UPGRADE_EXPECT_DB_WARNING=false
           CYPRESS_UPGRADE_EXPECT_DB_BLOCK=false
+
+    - name: Stop Docker
+      if: always()
+      run: npm run docker:ci:new-system:down
+
+  # ── MariaDB 12.3 smoke ───────────────────────────────────────────────────
+  # Cover the next MariaDB major line in the full tier without expanding the
+  # version matrix to every Cypress journey.
+  smoke-mariadb-12:
+    needs: tier-journey-mariadb
+    if: ${{ !cancelled() }}
+    name: Smoke (MariaDB 12.3, PHP 8.5)
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    steps:
+    - name: Checkout
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+    - uses: ./.github/actions/checkout-node-npm
+      with:
+        cache-cypress: 'true'
+
+    - name: Download build artifact
+      uses: ./.github/actions/download-artifact
+      with:
+        name: build-${{ github.run_id }}
+        path: .
+
+    - name: Load Docker image (PHP 8.5)
+      run: |
+        docker load < temp/docker-image-8.5.tar.gz
+        docker tag churchcrm/crm:php8.5-test churchcrm/crm:php8-debian
+
+    - name: Generate file signatures
+      run: node scripts/build/generate-signatures-node.js
+
+    - name: Prepare seeded install
+      run: node scripts/ci/docker-config.js docker/Config.parallel.new-system.php
+
+    - name: Start Docker (MariaDB 12.3, seeded)
+      env:
+        MARIADB_IMAGE: mariadb:12.3
+      run: node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml -f docker/docker-compose.mariadb.yaml -f docker/docker-compose.smoke.yaml --profile ci-new-system
+
+    - name: Wait for server (MariaDB 12.3)
+      uses: ./.github/actions/wait-for-server
+      with:
+        url: http://127.0.0.1:8081/
+        expect-status: '302|200'
+        docker-compose-files: docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mariadb.yaml,docker/docker-compose.smoke.yaml
+        docker-compose-profile: ci-new-system
+
+    - name: Run Cypress smoke tests (MariaDB 12.3, PHP 8.5)
+      uses: ./.github/actions/run-cypress-tests
+      with:
+        config-file: cypress/configs/docker-smoke.config.ts
+        spec: cypress/e2e/smoke/**/*.spec.js
+        test-name: mariadb-12.3
+        php-version: '8.5'
+        deployment: mariadb
+        base-url: http://127.0.0.1:8081/
+        shard-total: '1'
+        shard-index: '0'
+        docker-compose-profile: ci-new-system
+        docker-compose-files: 'docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mariadb.yaml,docker/docker-compose.smoke.yaml'
+        extra-env: |
+          DATABASE_PORT=3308
+          ROW_GUARD_DB_PORT=3308
+          ROW_GUARD_REQUIRED=1
 
     - name: Stop Docker
       if: always()

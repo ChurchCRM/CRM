@@ -350,7 +350,7 @@ describe("Admin import batches", () => {
 
         cy.visit("/admin/import");
         cy.contains("a", "Import Batches").click();
-        cy.contains("Changes to existing records stay in place.").should("be.visible");
+        cy.contains("puts back the details it changed on existing people").should("be.visible");
         batchRow("people.csv").contains("Check Import").click();
         cy.contains("#importBatches a", "Back").click();
         cy.location("pathname").should("match", /\/admin\/import\/batches$/);

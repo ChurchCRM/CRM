@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Pledge;
@@ -63,7 +64,7 @@ $statusClasses = [
                 <i class="fa-solid fa-arrow-left me-1"></i>
                 <?= gettext('Back to Pledge Dashboard') ?>
             </a>
-            <?php if (\ChurchCRM\Authentication\AuthenticationManager::getCurrentUser()->isFinanceEnabled()): ?>
+            <?php if (AuthenticationManager::getCurrentUser()->isFinanceEnabled()): ?>
             <a href="<?= $sRootPathEsc ?>/finance/funds" class="btn btn-outline-secondary">
                 <i class="fa-solid fa-cog me-1"></i>
                 <?= gettext('Manage Funds') ?>

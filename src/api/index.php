@@ -2,13 +2,14 @@
 
 require_once __DIR__ . '/../Include/LoadConfigs.php';
 
+use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Slim\RouteCache;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Slim\Middleware\AuthMiddleware;
 use ChurchCRM\Slim\Middleware\CorsMiddleware;
 use ChurchCRM\Slim\Middleware\LoginAsPersonMiddleware;
-use ChurchCRM\Slim\Middleware\VersionMiddleware;
+use ChurchCRM\Slim\Middleware\SecurityHeadersMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Volunteer\Middleware\VolunteerPortalMemberMiddleware;
 use Slim\Factory\AppFactory;
@@ -26,14 +27,14 @@ $app->addRoutingMiddleware();
 
 // Error middleware must be added AFTER routing (Slim 4 LIFO: last added = first executed)
 // displayErrorDetails driven by config: true in debug mode, false in production
-$errorMiddleware = $app->addErrorMiddleware(\ChurchCRM\dto\SystemConfig::debugEnabled(), true, true);
+$errorMiddleware = $app->addErrorMiddleware(SystemConfig::debugEnabled(), true, true);
 SlimUtils::registerDefaultJsonErrorHandler($errorMiddleware);
 
 $app->add(new CorsMiddleware());
 $app->add(new VolunteerPortalMemberMiddleware());
 $app->add(new LoginAsPersonMiddleware());
 $app->add(AuthMiddleware::class);
-$app->add(VersionMiddleware::class);
+$app->add(SecurityHeadersMiddleware::class);
 
 // Initialize plugin system so hook-based plugins (e.g. HookManager::doAction(Hooks::CRON_RUN)
 // from the background timer job endpoint) have their listeners registered

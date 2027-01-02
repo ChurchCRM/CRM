@@ -112,6 +112,11 @@ class User extends BaseUser
         return $this->can('groups.roles.manage');
     }
 
+    public function canManageGroupSettings(): bool
+    {
+        return $this->can('groups.settings.manage');
+    }
+
     public function canRecordRegisterEntries(): bool
     {
         return $this->can('people.register.update');
@@ -147,7 +152,7 @@ class User extends BaseUser
         return $this->isManageGroupsEnabled() || $this->can('sundayschool.manage');
     }
 
-    /** Event and check-in access comes with the Sunday School Teacher role or a custom role that includes it. */
+    /** Event and check-in access comes with the Sunday School Coordinator role or a custom role that includes it. */
     public function canManageSundaySchoolEvents(): bool
     {
         return $this->can('sundayschool.events.manage');
@@ -235,6 +240,11 @@ class User extends BaseUser
     public static function isEventsEnabled(): bool
     {
         return SystemConfig::getBooleanValue('bEnabledEvents');
+    }
+
+    public function canManageMinistrySettings(): bool
+    {
+        return $this->can('ministries.settings.manage');
     }
 
     public function isManageMinistriesEnabled(): bool
@@ -1098,12 +1108,12 @@ class User extends BaseUser
         return implode(' ', $rules);
     }
 
-    private function getIsPasswordPermissible($newPassword): bool
+    private function getIsPasswordPermissible(string $newPassword): bool
     {
         $aBadPasswords = explode(',', strtolower(SystemConfig::getValue('aDisallowedPasswords')));
-        $aBadPasswords[] = strtolower($this->getPerson()->getFirstName());
-        $aBadPasswords[] = strtolower($this->getPerson()->getMiddleName());
-        $aBadPasswords[] = strtolower($this->getPerson()->getLastName());
+        $aBadPasswords[] = strtolower((string) $this->getPerson()->getFirstName());
+        $aBadPasswords[] = strtolower((string) $this->getPerson()->getMiddleName());
+        $aBadPasswords[] = strtolower((string) $this->getPerson()->getLastName());
 
         return !in_array(strtolower($newPassword), $aBadPasswords);
     }

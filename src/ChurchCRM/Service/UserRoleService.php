@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\Authorization\AccessPrincipal;
 use ChurchCRM\Authorization\AuthorizationService;
 use ChurchCRM\Authorization\BuiltinRoles;
 use ChurchCRM\Authorization\CustomRoles;
@@ -214,7 +215,7 @@ final class UserRoleService
 
         return array_values(array_filter(
             $this->areas(),
-            static fn (string $area): bool => array_diff(array_map(self::grantId(...), BuiltinRoles::grants($area)), $held) === [],
+            static fn (string $area): bool => array_diff(array_map(self::grantId(...), BuiltinRoles::areaGrants($area)), $held) === [],
         ));
     }
 
@@ -303,7 +304,9 @@ final class UserRoleService
             $groups[$group][] = [
                 'key' => $area,
                 'name' => $name,
-                'description' => $catalog[$area]['description'],
+                'description' => $area === 'ministries.manage-mine'
+                    ? gettext('For someone who leads a ministry. Manages the teams and schedules of the ministries they coordinate, and no others.')
+                    : $catalog[$area]['description'],
                 'checked' => in_array($area, $reason === null ? $selected : $current, true),
                 'reason' => $reason,
             ];
@@ -337,8 +340,9 @@ final class UserRoleService
             'office-staff' => ['group' => $church, 'name' => gettext('Office Staff'), 'description' => gettext('For the church office. Runs people, families, groups, Sunday School, events, and places, and sends email. Cannot delete people or see giving or notes.')],
             'pastor' => ['group' => $church, 'name' => gettext('Pastor'), 'description' => gettext('For pastors and care leaders. Everything Office Staff can do, plus reading and writing notes. Cannot delete people, or see giving or private notes written by others.')],
             'finance-manager' => ['group' => $church, 'name' => gettext('Finance Manager'), 'description' => gettext('For the treasurer or bookkeeper. Records deposits and pledges, reads finance reports, runs fundraisers, and changes finance settings. Cannot see notes.')],
-            'ministries.manage-mine' => ['group' => $church, 'name' => gettext('Ministry Coordinator'), 'description' => gettext('For someone who leads a ministry. Manages the teams and schedules of the ministries they coordinate, and no others.'), 'area' => [$volunteers, gettext('Ministries: Manage Mine')]],
-            'sunday-school-teacher' => ['group' => $church, 'name' => gettext('Sunday School Teacher'), 'description' => gettext('For someone who runs Sunday School classes. Creates and edits classes, manages students and teachers, and takes class attendance. Cannot manage other groups or events.'), 'area' => [gettext('Groups'), gettext('Sunday School: Manage')]],
+            'ministries.manage-mine' => ['group' => $church, 'name' => gettext('Ministry Coordinator'), 'description' => gettext('For someone who leads a ministry. Manages the teams and schedules of their own ministries and changes Ministry Settings.'), 'area' => [$volunteers, gettext('Ministries: Manage Mine')]],
+            'ministries.settings' => ['group' => $volunteers, 'name' => gettext('Ministry Settings'), 'description' => PermissionRegistry::get('ministries.settings.manage')->description()],
+            'sunday-school-teacher' => ['group' => $church, 'name' => gettext('Sunday School Coordinator'), 'description' => gettext('For someone who coordinates the whole Sunday School program.') . ' ' . gettext('Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class.') . ' ' . gettext('Cannot manage other groups or events.'), 'area' => [gettext('Groups'), gettext('Sunday School: Manage All Classes')]],
             'people.add' => ['group' => $people, 'name' => gettext('People: Add'), 'description' => gettext('Adds people and families, and makes a family from the cart.')],
             'people.edit' => ['group' => $people, 'name' => gettext('People: Edit'), 'description' => gettext('Edits people and families, their properties, why they came, and the church register.')],
             'people.delete' => ['group' => $people, 'name' => gettext('People: Delete'), 'description' => gettext('Deletes people and families.')],
@@ -346,6 +350,7 @@ final class UserRoleService
             'notes.view' => ['group' => $people, 'name' => gettext('Notes: Read'), 'description' => gettext('Reads notes that are not private.')],
             'notes' => ['group' => $people, 'name' => gettext('Notes: Read and Write'), 'description' => gettext('Reads and writes notes. Private notes stay with the person who wrote them.')],
             'groups.manage' => ['group' => gettext('Groups'), 'name' => gettext('Groups: Manage'), 'description' => gettext('Creates and manages every group, group properties, and Sunday School.')],
+            'groups.settings' => ['group' => gettext('Groups'), 'name' => gettext('Groups: Settings'), 'description' => gettext('Changes Groups settings, such as group types.')],
             'groups.roles' => ['group' => gettext('Groups'), 'name' => gettext('Groups: Member Roles'), 'description' => gettext('Edits the member roles of every group in the Group Member Roles Editor.')],
             'finance' => ['group' => $finance, 'name' => $finance, 'description' => gettext('Records deposits and pledges, and reads finance reports.')],
             'finance.settings' => ['group' => $finance, 'name' => gettext('Finance: Settings'), 'description' => gettext('Everything in Finance, plus finance settings, statement wording, and importing finance records.')],
@@ -366,7 +371,7 @@ final class UserRoleService
      */
     public function selection(mixed $submitted): array
     {
-        $submitted = is_array($submitted) ? array_map('strval', $submitted) : [];
+        $submitted = is_array($submitted) ? array_map(strval(...), $submitted) : [];
 
         return array_values(array_intersect(array_keys($this->catalog()), $submitted));
     }
@@ -447,12 +452,20 @@ final class UserRoleService
      *
      * @return list<array{group: string, rows: list<array{key: string, label: string, allowed: bool, note: ?string}>}>
      */
-    public function preview(?User $target, array $roleKeys, array $legacyKeys): array
+    public function preview(?User $target, array $roleKeys, array $legacyKeys, bool $accessAreas = false): array
     {
-        // Without a person this previews a role being built, where a piece may share its key with a disabled role.
+        // An access area can be used in a custom role even if the corresponding built-in role is disabled.
         $keys = $target === null ? $roleKeys : $this->effectiveRoleKeys($roleKeys, $legacyKeys);
         $owner = $target !== null && $this->authorization->isOwner($target);
         $decisions = $this->authorization->decideAll($owner, $keys);
+        // The coordinator role includes settings. Its scoped checkbox and legacy switch do not.
+        $settingsKeys = $accessAreas
+            ? array_values(array_diff($roleKeys, ['ministries.manage-mine']))
+            : $this->effectiveRoleKeys($roleKeys, array_diff($legacyKeys, ['ministries.manage-mine']));
+        $decisions['ministries.settings.manage'] = $this->authorization->decide(
+            new AccessPrincipal(false, $owner, $settingsKeys, [], []),
+            'ministries.settings.manage',
+        );
         $given = [];
         foreach ($keys as $key) {
             foreach (AuthorizationService::roleGrants($key) as $grant) {
@@ -539,8 +552,8 @@ final class UserRoleService
         $legacyRemoved = array_values(array_diff($legacyCurrent, $legacyKeys));
 
         // Swapping your own switches for roles that give you nothing new is not a change of your own access.
-        $before = [...DisabledRoles::without($current), ...$legacyCurrent];
-        $after = DisabledRoles::without($roleKeys);
+        $before = $this->grantsForRoles(DisabledRoles::without($current), $legacyCurrent);
+        $after = $this->grantsForRoles(DisabledRoles::without($roleKeys));
         $isSwap = $this->authorization->legacyFallbackEnabled() && $removed === [] && $legacyRemoved !== []
             && $this->missingFrom($before, $after) === []
             && ($added !== [] || $this->missingFrom($after, $before) === []);
@@ -619,19 +632,20 @@ final class UserRoleService
     public function suggestion(array $roleKeys, array $legacyKeys): array
     {
         $roleKeys = DisabledRoles::without($roleKeys);
-        $before = [...$roleKeys, ...$legacyKeys];
+        $before = $this->grantsForRoles($roleKeys, $legacyKeys);
         $offered = DisabledRoles::without(array_keys($this->offered()));
         if (!in_array('legacy-administrator', $legacyKeys, true)) {
             $offered = array_values(array_diff($offered, ['administrator']));
         }
         $chosen = [];
-        while (($missing = $this->missingFrom([...$roleKeys, ...$chosen], $before)) !== []) {
+        while (($missing = $this->missingFrom($this->grantsForRoles([...$roleKeys, ...$chosen]), $before)) !== []) {
             $best = null;
             $bestScore = [0, 0];
             foreach (array_diff($offered, $roleKeys, $chosen) as $role) {
+                $candidate = $this->grantsForRoles([...$roleKeys, ...$chosen, $role]);
                 $score = [
-                    count($missing) - count($this->missingFrom([...$roleKeys, ...$chosen, $role], $before)),
-                    -count($this->missingFrom($before, [$role])),
+                    count($missing) - count($this->missingFrom($candidate, $before)),
+                    -count($this->missingFrom($before, AuthorizationService::roleGrants($role))),
                 ];
                 if ($score[0] > 0 && ($best === null || $score > $bestScore)) {
                     [$best, $bestScore] = [$role, $score];
@@ -642,7 +656,7 @@ final class UserRoleService
             }
             $chosen[] = $best;
         }
-        $after = [...$roleKeys, ...$chosen];
+        $after = $this->grantsForRoles([...$roleKeys, ...$chosen]);
         $names = static fn (array $permissions): array => array_values(array_unique(array_map(
             static fn (string $permission): string => PermissionRegistry::get($permission)->description(),
             $permissions,
@@ -656,19 +670,33 @@ final class UserRoleService
     }
 
     /**
+     * @param list<string> $roles
+     * @param list<string> $legacyKeys
+     *
+     * @return list<array{permission: string, scope: string}>
+     */
+    private function grantsForRoles(array $roles, array $legacyKeys = []): array
+    {
+        return array_merge(
+            [],
+            ...array_map(AuthorizationService::roleGrants(...), $roles),
+            ...array_map(BuiltinRoles::areaGrants(...), $legacyKeys),
+        );
+    }
+
+    /**
      * Permissions $wanted grants that $held does not. What every login has is left out.
      *
-     * @param list<string> $held   role keys
-     * @param list<string> $wanted role keys
+     * @param list<array{permission: string, scope: string}> $held
+     * @param list<array{permission: string, scope: string}> $wanted
      *
      * @return list<string>
      */
     private function missingFrom(array $held, array $wanted): array
     {
-        $grants = static fn (array $roles): array => array_merge([], ...array_map(AuthorizationService::roleGrants(...), $roles));
-        $has = array_flip(array_map(self::grantId(...), $grants($held)));
+        $has = array_flip(array_map(self::grantId(...), $held));
         $missing = [];
-        foreach ($grants($wanted) as $grant) {
+        foreach ($wanted as $grant) {
             if (!isset($has[self::grantId($grant)]) && !isset($has[$grant['permission'] . '@' . BuiltinRoles::SCOPE_ALL])
                 && !in_array($grant['permission'], ['directory.read', 'events.read'], true)
             ) {
@@ -858,7 +886,7 @@ final class UserRoleService
             ->find($con)
             ->toArray();
 
-        return array_values(array_diff(array_intersect($admins, array_map('intval', $able)), array_map('intval', $disabled)));
+        return array_values(array_diff(array_intersect($admins, array_map(intval(...), $able)), array_map(intval(...), $disabled)));
     }
 
     /** @return list<string> */
@@ -927,6 +955,7 @@ final class UserRoleService
             'sundayschool.manage' => $groups,
             'sundayschool.events.manage' => $groups,
             'groups.roles.manage' => $groups,
+            'groups.settings.manage' => $groups,
             'finance.deposits.manage' => $finance,
             'finance.pledges.manage' => $finance,
             'finance.reports.read' => $finance,
@@ -939,6 +968,7 @@ final class UserRoleService
             'communication.log.read' => $email,
             'ministries.access' => $volunteers,
             'ministries.manage' => $volunteers,
+            'ministries.settings.manage' => $volunteers,
             'places.manage' => gettext('Places'),
             'system.admin' => $administration,
             'system.backup' => $administration,

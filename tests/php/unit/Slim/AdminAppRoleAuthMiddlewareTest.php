@@ -22,18 +22,18 @@ foreach ([
     Assert::false($open('/admin' . $path), $path);
 }
 
-$permission = AdminAppRoleAuthMiddleware::permissionForPath(...);
-Assert::same('communication.log.read', $permission('/admin/email/log', '/admin'));
-Assert::same('communication.log.read', $permission('/crm/admin/email/log', '/crm/admin'));
+$permission = AdminAppRoleAuthMiddleware::permissionsForPath(...);
+Assert::same(['communication.log.read'], $permission('/admin/email/log', '/admin'));
+Assert::same(['communication.log.read'], $permission('/crm/admin/email/log', '/crm/admin'));
 foreach (['/export/csv', '/api/database/people/export/chmeetings'] as $path) {
-    Assert::same('export.people', $permission('/admin' . $path, '/admin'), $path);
-    Assert::same('export.people', $permission('/crm/admin' . $path, '/crm/admin'), $path);
+    Assert::same(['export.people'], $permission('/admin' . $path, '/admin'), $path);
+    Assert::same(['export.people'], $permission('/crm/admin' . $path, '/crm/admin'), $path);
 }
-Assert::same('groups.roles.manage', $permission('/admin/system/options', '/admin'));
-Assert::same('groups.roles.manage', $permission('/crm/admin/system/options', '/crm/admin'));
+Assert::same(['groups.roles.manage', 'groups.settings.manage'], $permission('/admin/system/options', '/admin'));
+Assert::same(['groups.roles.manage', 'groups.settings.manage'], $permission('/crm/admin/system/options', '/crm/admin'));
 foreach (['POST', 'PATCH', 'DELETE', 'post'] as $method) {
     foreach (['/api/options/12', '/api/options/12/3', '/api/options/12/3/reorder', '/api/options/12/3/default'] as $path) {
-        Assert::same('groups.roles.manage', $permission('/admin' . $path, '/admin', $method), $method . ' ' . $path);
+        Assert::same(['groups.roles.manage', 'groups.settings.manage'], $permission('/admin' . $path, '/admin', $method), $method . ' ' . $path);
     }
 }
 foreach (['/api/options/12', '/api/options/12/3'] as $path) {
@@ -43,11 +43,11 @@ foreach (['/api/options/12', '/api/options/12/3'] as $path) {
 foreach (['/api/options', '/api/options/12/3/move', '/api/options/12/3/default/x', '/api/options/x', '/system/options/'] as $path) {
     Assert::null($permission('/admin' . $path, '/admin', 'POST'), 'POST ' . $path);
 }
-Assert::same('groups.roles.manage', $permission('/admin/system/options', '/admin'));
-Assert::same('groups.roles.manage', $permission('/crm/admin/system/options', '/crm/admin'));
+Assert::same(['groups.roles.manage', 'groups.settings.manage'], $permission('/admin/system/options', '/admin'));
+Assert::same(['groups.roles.manage', 'groups.settings.manage'], $permission('/crm/admin/system/options', '/crm/admin'));
 foreach (['POST', 'PATCH', 'DELETE', 'post'] as $method) {
     foreach (['/api/options/12', '/api/options/12/3', '/api/options/12/3/reorder', '/api/options/12/3/default'] as $path) {
-        Assert::same('groups.roles.manage', $permission('/admin' . $path, '/admin', $method), $method . ' ' . $path);
+        Assert::same(['groups.roles.manage', 'groups.settings.manage'], $permission('/admin' . $path, '/admin', $method), $method . ' ' . $path);
     }
 }
 foreach (['/api/options/12', '/api/options/12/3'] as $path) {
@@ -57,6 +57,7 @@ foreach (['/api/options/12', '/api/options/12/3'] as $path) {
 foreach (['/api/options', '/api/options/12/3/move', '/api/options/12/3/default/x', '/api/options/x', '/system/options/'] as $path) {
     Assert::null($permission('/admin' . $path, '/admin', 'POST'), 'POST ' . $path);
 }
-foreach (['/export', '/email', '/email/log/', '/email/logs', '/email/debug', '/api/email/queue', '/export/csv/', '/export/csvx', '/export/../system/users', '/api/database/reset', '/system/users', ''] as $path) {
+foreach (['/export', '/email', '/email/log/', '/email/logs', '/email/debug', '/api/email/queue', '/export/csv/', '/export/csvx', '/export/../system/users', '/api/database/reset', '/system/users', '/person-merge', '/family-merge', '/api/person-merge', '/api/person-merge/preview', '/api/family-merge', '/api/family-merge/preview', ''] as $path) {
     Assert::null($permission('/admin' . $path, '/admin'), $path);
+    Assert::false($open('/admin' . $path), $path);
 }

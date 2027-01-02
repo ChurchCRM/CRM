@@ -629,6 +629,8 @@
         <column name="secondary_contact_person_id" phpName="SecondaryContactPersonId" type="INTEGER" sqlType="mediumint(9) unsigned"/>
         <column name="event_ministry_id" phpName="MinistryId" type="INTEGER" required="false"
                 description="Volunteer v2 (#9713, D9): optional owning volunteer ministry (volunteer_ministry_vmin.vmin_ID). NULL = no ministry owner; the event behaves exactly as before."/>
+        <column name="event_offering_amount" phpName="OfferingAmount" lazyLoad="true" type="DECIMAL" size="10" scale="2" required="false"
+                description="Optional offering amount collected at the event (#261). NULL = no offering recorded."/>
         <column name="event_url" phpName="URL" type="LONGVARCHAR"/>
 
         <foreign-key foreignTable="event_types" name="EventType" refPhpName="EventType" onDelete="restrict">
@@ -923,6 +925,15 @@
         <column name="record_counts" phpName="RecordCounts" type="LONGVARCHAR"/>
         <column name="report" phpName="Report" lazyLoad="true" type="LONGVARCHAR" size="16777215" sqlType="mediumtext"/>
         <column name="created_at" phpName="CreatedAt" type="TIMESTAMP" required="true"/>
+    </table>
+
+    <table name="import_batch_restore" idMethod="none" phpName="ImportBatchRestore">
+        <column name="ibr_batch_id" phpName="BatchId" type="INTEGER" sqlType="int(10) unsigned" primaryKey="true" required="true"/>
+        <column name="ibr_person_id" phpName="PersonId" type="SMALLINT" size="9" sqlType="mediumint(9) unsigned" primaryKey="true" required="true"/>
+        <column name="ibr_snapshot" phpName="Snapshot" type="LONGVARCHAR" sqlType="longtext" required="true"/>
+        <foreign-key foreignTable="import_batch" onDelete="CASCADE">
+            <reference local="ibr_batch_id" foreign="id"/>
+        </foreign-key>
     </table>
 
     <table name="finance_import_receipt_fir" idMethod="none" phpName="FinanceImportReceipt">

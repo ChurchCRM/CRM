@@ -188,6 +188,7 @@ $app->group('/cart', function (RouteCollectorProxy $group): void {
         $familyService = new FamilyService();
         $newFamily = null; // tracks a newly created family that needs geocoding post-commit
         $assignmentError = null;
+        $count = 0;
         $con = Propel::getConnection();
         $con->beginTransaction();
         try {

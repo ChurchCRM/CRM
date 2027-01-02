@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Utils\CSRFUtils;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -37,7 +38,7 @@ $included = array_map(strval(...), (array) ($query['family'] ?? []));
 $chosen = array_map(strval(...), $canadianPage !== null ? $canadianPage['selection'] : (array) ($query['family'] ?? []));
 ?>
 <form method="post" action="<?= InputUtils::escapeAttribute($base . '?template=canadian') ?>" id="canadianReportForm">
-    <?= \ChurchCRM\Utils\CSRFUtils::getTokenInputField() ?>
+    <?= CSRFUtils::getTokenInputField() ?>
     <input type="hidden" name="template" value="canadian">
     <?php if ($canadianReview !== []) : ?>
     <input type="hidden" name="calendarYear" value="<?= (int) $query['calendarYear'] ?>">

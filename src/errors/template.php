@@ -1,5 +1,7 @@
 <?php
-/**
+
+
+use ChurchCRM\Service\LocaleService;/**
  * Standalone Tabler layout for pages that render without the application:
  * the PHP requirements check and the public error pages.
  *
@@ -256,7 +258,7 @@ function standaloneActivateLocale()
     }
     try {
         require_once $service;
-        $locale = \ChurchCRM\Service\LocaleService::preferredLocale(
+        $locale = LocaleService::preferredLocale(
             isset($_SERVER['HTTP_ACCEPT_LANGUAGE']) ? $_SERVER['HTTP_ACCEPT_LANGUAGE'] : '',
             $locales
         );
@@ -276,7 +278,7 @@ function standaloneActivateLocale()
             bindtextdomain('messages', $localeRoot . '/textdomain');
             bind_textdomain_codeset('messages', 'UTF-8');
             textdomain('messages');
-            $GLOBALS['standaloneLocale'] = array('locale' => $locale, 'isRTL' => \ChurchCRM\Service\LocaleService::isRightToLeft($locale, $locales));
+            $GLOBALS['standaloneLocale'] = array('locale' => $locale, 'isRTL' => LocaleService::isRightToLeft($locale, $locales));
             return;
         }
     }
@@ -332,8 +334,21 @@ function getServerInfo()
         'Server Software' => isset($_SERVER['SERVER_SOFTWARE']) ? $_SERVER['SERVER_SOFTWARE'] : 'Unknown',
         'OS' => function_exists('php_uname') ? php_uname('s') . ' ' . php_uname('r') : 'Unknown',
         'Memory Limit' => ini_get('memory_limit'),
-        'ChurchCRM Version' => getChurchCRMVersion(),
     ];
+}
+
+/**
+ * The installation's system ID from Include/SystemID.php, or null before it exists. A church can share it, and
+ * the project reads the rest of the installation's details from PostHog by it.
+ */
+function standaloneSystemId()
+{
+    $identity = @file_get_contents(dirname(__DIR__) . '/Include/SystemID.php');
+    if (is_string($identity) && preg_match("/'([A-Za-z0-9-]{1,64})'/", $identity, $match) === 1) {
+        return $match[1];
+    }
+
+    return null;
 }
 
 /**
@@ -364,6 +379,11 @@ function standaloneScrubForIssue($text)
 function buildGitHubIssueBody($title, $customSections = '', $includeServerInfo = true)
 {
     $body = "## $title\n\n";
+
+    $systemId = standaloneSystemId();
+    if ($systemId !== null) {
+        $body .= "**System ID:** `$systemId`\n\n";
+    }
 
     if (!empty($customSections)) {
         $body .= $customSections . "\n\n";
@@ -488,6 +508,12 @@ function renderErrorPage($rootPath, $title, $icon, $variant, $content, $issueBod
                         <h1 class="h2 mb-0"><?= standaloneEscape($title) ?></h1>
                     </div>
                     <?= $content ?>
+                    <?php $systemId = standaloneSystemId(); ?>
+                    <?php if ($systemId !== null) { ?>
+                    <p class="text-secondary small mt-3 mb-0">
+                        <?= standaloneEscape(gettext('System ID')) ?>: <code class="small text-break"><?= standaloneEscape($systemId) ?></code>
+                    </p>
+                    <?php } ?>
                     <p class="text-secondary small mt-3 mb-0">
                         <?= standaloneEscape(gettext('The ChurchCRM log records the specific reason. Remove names before you share it.')) ?>
                         <a href="<?= standaloneEscape(standaloneLoggingDocsUrl()) ?>" target="_blank" rel="noopener noreferrer"><?= standaloneEscape(gettext('How to find the log')) ?></a>
@@ -511,13 +537,17 @@ function renderErrorPage($rootPath, $title, $icon, $variant, $content, $issueBod
  * The wait page shown while the database is being rebuilt. The church's language
  * lives in that database, so the text may be in English.
  *
- * @param string $rootPath       install root path ('' or '/churchcrm')
- * @param int    $refreshSeconds seconds between reloads
+ * @param string    $rootPath       install root path ('' or '/churchcrm')
+ * @param int       $refreshSeconds seconds between reloads
+ * @param bool|null $installStalled null during a rebuild; for an unfinished install,
+ *                                  whether the wait is long enough to offer help
  */
-function renderGettingReadyPage($rootPath, $refreshSeconds)
+function renderGettingReadyPage($rootPath, $refreshSeconds, $installStalled = null)
 {
-    $title = gettext('ChurchCRM is getting ready');
-    $message = gettext('This takes a moment. This page will continue on its own.');
+    $title = $installStalled === null ? gettext('ChurchCRM is getting ready') : gettext('Installation in progress');
+    $message = $installStalled
+        ? gettext('Still waiting? Ask your host to check the ChurchCRM log and the database permissions.')
+        : gettext('This takes a moment. This page will continue on its own.');
 
     renderStandaloneHeader($rootPath, $title, '', $refreshSeconds);
     ?>
@@ -530,7 +560,24 @@ function renderGettingReadyPage($rootPath, $refreshSeconds)
                     <div class="spinner-border text-primary mb-3" aria-hidden="true"></div>
                     <h1 class="h2"><?= standaloneEscape($title) ?></h1>
                     <p class="text-secondary mb-0"><?= standaloneEscape($message) ?></p>
+                    <?php if ($installStalled) { ?>
+                        <p class="mt-2 mb-0">
+                            <a href="<?= standaloneEscape(standaloneLoggingDocsUrl()) ?>" target="_blank" rel="noopener noreferrer"><?= standaloneEscape(gettext('How to find the log')) ?></a>
+                        </p>
+                    <?php } ?>
                 </div>
+                <?php if ($installStalled !== null) { ?>
+                    <div class="card-footer">
+                        <div class="d-flex gap-2 flex-wrap">
+                            <a href="" id="refresh-page" class="btn btn-primary flex-grow-1"><?= standaloneEscape(gettext('Refresh')) ?></a>
+                            <?php if ($installStalled) {
+                                $issueUrl = 'https://github.com/ChurchCRM/CRM/issues/new?title=' . rawurlencode('[Error] ' . $title)
+                                    . '&body=' . rawurlencode(buildGitHubIssueBody($title, '### ' . $title)); ?>
+                                <a href="<?= standaloneEscape($issueUrl) ?>" target="_blank" rel="noopener noreferrer" class="btn btn-outline-secondary flex-grow-1"><?= standaloneEscape(gettext('Report Issue')) ?></a>
+                            <?php } ?>
+                        </div>
+                    </div>
+                <?php } ?>
             </div>
         </div>
     </main>

@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Portal\Permissions\CorePortalCapabilities;
 use ChurchCRM\Portal\Permissions\RequirePortalCapability;
@@ -64,6 +65,7 @@ $calendarHandler = function (Request $request, Response $response): Response {
                 'timeZone' => DateTimeUtils::getConfiguredTimezone()->getName(),
                 'theme' => $calendarTheme['theme'],
                 'maxWindowDays' => PortalCalendarService::MAX_WINDOW_DAYS,
+                'firstDay' => SystemConfig::getValue('sCalendarFirstDay'),
                 ...CalendarTheme::viewSettings(),
                 // The Subscribe dialog talks to these three; the feed address
                 // itself is never rendered into the page, because the dialog

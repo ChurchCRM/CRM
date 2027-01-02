@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware;
 use ChurchCRM\Utils\PdfResponse;
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
@@ -59,7 +60,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
         if (!$viewer->isManageGroupsEnabled()) {
             foreach (GroupQuery::create()->filterById($classIds($request))->find() as $requestedGroup) {
                 if (!$viewer->canManageGroup($requestedGroup)) {
-                    return \ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
+                    return ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
                 }
             }
         }
@@ -123,7 +124,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
     });
 
     // Sunday School Dashboard
-    $group->get('/dashboard', function (Request $request, Response $response) {
+    $group->get('/dashboard', function (Request $request, Response $response): Response {
         $sundaySchoolService = new SundaySchoolService();
 
         try {
@@ -181,7 +182,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
     });
 
     // Sunday School Class View
-    $group->get('/class/{id:[0-9]+}', function (Request $request, Response $response, array $args) {
+    $group->get('/class/{id:[0-9]+}', function (Request $request, Response $response, array $args): Response {
         $sundaySchoolService = new SundaySchoolService();
 
         $iGroupId   = (int) $args['id'];
@@ -191,7 +192,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
         $thisGroup = GroupQuery::create()->findPk($iGroupId);
         if ($thisGroup !== null) {
             if (!$currentUser->canManageGroup($thisGroup)) {
-                return \ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
+                return ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
             }
             $iGroupName = $thisGroup->getName();
         }
@@ -339,7 +340,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
     });
 
     // Sunday School Reports
-    $group->get('/reports', function (Request $request, Response $response) {
+    $group->get('/reports', function (Request $request, Response $response): Response {
         $currentUser = AuthenticationManager::getCurrentUser();
 
         $groups = GroupQuery::create()

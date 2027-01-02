@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\dto\Prerequisite;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use Tester\Assert;
@@ -66,7 +67,7 @@ foreach ($checks as $check) {
 
 $phpXml = array_values(array_filter(
     $checks,
-    static fn ($check): bool => $check->getTelemetryName() === 'PHP XML'
+    static fn (Prerequisite $check): bool => $check->getTelemetryName() === 'PHP XML'
 ));
 Assert::count(1, $phpXml);
 Assert::same('TR:PHP XML', $phpXml[0]->getName());
