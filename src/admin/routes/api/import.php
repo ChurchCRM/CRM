@@ -690,6 +690,99 @@ function csvMappedCells(array $row, array $mapping): iterable
     }
 }
 
+/**
+ * @param array{header: list<mixed>, rows: array<int, list<string>>} $stored
+ * @param array<string, string> $mapping
+ * @return array{header: list<mixed>, rows: array<int, list<string>>, financeColumns?: list<int>}
+ */
+function csvSkippedRowsForReport(array $stored, array $mapping): array
+{
+    $stored['financeColumns'] = ImportBatchService::financeColumnIndexes($stored['header'], $mapping);
+    if (!AuthenticationManager::getCurrentUser()->isFinanceEnabled()) {
+        return ImportBatchService::withoutFinanceColumns($stored);
+    }
+
+    return $stored;
+}
+
+/** @return list<string> one cell per header, in header order */
+function csvRecordCells(array $header, array $row): array
+{
+    $cells = [];
+    foreach ($header as $column) {
+        $value = $row[$column] ?? '';
+        $cells[] = is_scalar($value) ? (string) $value : '';
+    }
+
+    return $cells;
+}
+
+/**
+ * @param list<int> $lines spreadsheet row numbers
+ * @return array{header: list<string>, rows: array<int, list<string>>}|null
+ */
+function csvRowsByLine(Reader $csv, array $lines): ?array
+{
+    $wanted = [];
+    foreach ($lines as $line) {
+        $line = (int) $line;
+        if ($line > 0) {
+            $wanted[$line] = true;
+        }
+    }
+    if ($wanted === []) {
+        return null;
+    }
+    $header = $csv->getHeader();
+    $rows = [];
+    foreach ($csv->getRecords() as $offset => $row) {
+        $line = $offset + 1;
+        if (isset($wanted[$line])) {
+            $rows[$line] = csvRecordCells($header, $row);
+        }
+    }
+
+    return $rows === [] ? null : ['header' => array_values($header), 'rows' => $rows];
+}
+
+/** @return array<string, mixed> */
+function csvStoredReport(?string $encoded): array
+{
+    if ($encoded === null || $encoded === '') {
+        return [];
+    }
+    $report = json_decode($encoded, true, flags: JSON_THROW_ON_ERROR);
+
+    return is_array($report) ? $report : [];
+}
+
+/**
+ * @param array<string, mixed> $stored
+ * @param array<string, int|list<int>> $fallback
+ * @return array<string, int|list<int>>
+ */
+function csvStoredSkipReasons(array $stored, array $fallback): array
+{
+    $skipped = is_array($stored['skipped'] ?? null) ? $stored['skipped'] : [];
+    $reasons = [];
+    foreach ($fallback as $reason => $lines) {
+        $reasons[$reason] = $skipped[$reason] ?? $lines;
+    }
+
+    return $reasons;
+}
+
+/** @return list<array{reason: string, label: string, count: int, rows: list<int>}> */
+function csvSkipDetails(array $reasons): array
+{
+    $details = [];
+    foreach (ImportBatchService::explain($reasons) as $reason => $item) {
+        $details[] = ['reason' => $reason] + $item;
+    }
+
+    return $details;
+}
+
 function csvDuplicateReview(Reader $csv, array $mapping, ImportPersonMatcher $people): array
 {
     $mapping = array_filter($mapping, static fn (string $field): bool => in_array($field, [
@@ -1328,16 +1421,42 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             }
             $batchId = ImportBatchService::start($_SESSION['csv_import_tokens'][$token]['filename'], $con);
             $summary = $roster->execute($plan, $batchId);
-            ImportBatchService::finish($batchId, $con, [
+            $unmatchedLines = array_map(intval(...), $summary['unmatchedPeopleRows']);
+            $unresolvedLines = array_values(array_unique(array_map(intval(...), $plan['unresolved'] ?? [])));
+            $teacherLines = array_values(array_unique(array_map(intval(...), array_column($summary['blockedTeachers'] ?? [], 'line'))));
+            sort($unresolvedLines);
+            sort($teacherLines);
+            $skipped = GroupImportService::skipReasons($summary);
+            $skipped['unresolvedGroup'] = $unresolvedLines;
+            $skipped['teacher'] = $teacherLines;
+            $skipped['unmatchedPerson'] = $unmatchedLines;
+            $report = [
                 'rows' => count($csv),
                 'expected' => ['groups' => $summary['groupsCreated'], 'memberships' => $summary['membershipsAdded']],
-                'skipped' => GroupImportService::skipReasons($summary) + ['unmatchedPerson' => count($summary['unmatchedPeopleRows'])],
-            ]);
+                'skipped' => $skipped,
+            ];
+            // A roster matches people who are already saved, so importing a skipped row again does not add a person.
+            $skippedStore = csvRowsByLine($csv, array_merge($unmatchedLines, $unresolvedLines, $teacherLines));
+            if ($skippedStore !== null) {
+                $skippedRows = csvSkippedRowsForReport($skippedStore, $mapping);
+                if ($skippedRows['header'] !== []) {
+                    $report['skippedRows'] = $skippedRows;
+                }
+            }
+            $storedReport = csvStoredReport(ImportBatchService::finish($batchId, $con, $report));
             $con->commit();
             unset($_SESSION['csv_import_tokens'][$token], $_SESSION['csv_group_previews'][$token]);
             @unlink($tmpPath);
             TelemetryService::captureImportCompleted('roster');
-            return SlimUtils::renderJSON($response, ['batchId' => $batchId] + $summary);
+            return SlimUtils::renderJSON($response, [
+                'batchId' => $batchId,
+                'skippedReasons' => csvSkipDetails(csvStoredSkipReasons($storedReport, [
+                    'unmatchedPerson' => $unmatchedLines,
+                    'unresolvedGroup' => $unresolvedLines,
+                    'teacher' => $teacherLines,
+                ])),
+                'skippedCsv' => ImportBatchService::skippedCsv($storedReport, AuthenticationManager::getCurrentUser()->isFinanceEnabled()) !== null,
+            ] + $summary);
         } catch (DomainException | VolunteerException $e) {
             if ($transaction) {
                 $con->rollBack();
@@ -1461,7 +1580,9 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         $imported = 0;
         $updated = 0;
         $updatedPeopleIds = [];
-        $skips = array_fill_keys(['noName', 'ambiguousPerson', 'usedExisting', 'existingPerson', 'unavailablePerson'], 0);
+        $skipRows = array_fill_keys(['noName', 'ambiguousPerson', 'usedExisting', 'existingPerson', 'unavailablePerson'], []);
+        $skippedCsvRows = [];
+        $skippedReasons = [];
         $createdFamilyIds = [];
         $claimedFamilyIds = [];
         $unused = new CsvUnusedValues();
@@ -1574,6 +1695,11 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 $claimedFamilyIds[$family->getId()] = true;
             }
             $batchId = ImportBatchService::start($_SESSION['csv_import_tokens'][$token]['filename'], $con);
+            $header = $csv->getHeader();
+            $recordSkip = static function (string $reason, int $line, array $row) use (&$skipRows, &$skippedCsvRows, $header): void {
+                $skipRows[$reason][] = $line;
+                $skippedCsvRows[$line] = csvRecordCells($header, $row);
+            };
 
             foreach ($csv->getRecords() as $offset => $row) {
                 // Partition the mapping into core / person-custom / family-custom / properties
@@ -1612,13 +1738,13 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     }
                 }
 
+                $line = $offset + 1;
                 // A saved person lets the row through without a name cell; the name setters below get what the CSV supplied.
                 if ($people->lacksName($data)) {
-                    $skips['noName']++;
+                    $recordSkip('noName', $line, $row);
                     continue;
                 }
 
-                $line = $offset + 1;
                 $unused->line = $line;
                 $rowName = $people->withSavedName($data);
                 $unused->name = trim(($rowName['FirstName'] ?? '') . ' ' . ($rowName['LastName'] ?? ''));
@@ -1638,7 +1764,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     $personId = $repeatedDecisions[$line];
                 }
                 if ($personId === 0) {
-                    $skips['ambiguousPerson']++;
+                    $recordSkip('ambiguousPerson', $line, $row);
                     continue;
                 }
                 if ($personId !== null && $personId < 0) {
@@ -1656,7 +1782,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                             $groups->add($plan['groups'][$key], $personId, $data['GroupRole'] ?? '', $groupSummary, $batchId);
                         }
                     }
-                    $skips[isset($decisions[$line]) ? 'usedExisting' : 'existingPerson']++;
+                    $recordSkip(isset($decisions[$line]) ? 'usedExisting' : 'existingPerson', $line, $row);
                     continue;
                 }
                 $person = $personId === null ? new Person() : PersonQuery::create()
@@ -1664,7 +1790,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                     ->lockForUpdate()
                     ->findOne($con);
                 if ($person === null || $person->isDeceased()) {
-                    $skips['unavailablePerson']++;
+                    $recordSkip('unavailablePerson', $line, $row);
                     continue;
                 }
                 $isNew = $person->isNew();
@@ -2096,18 +2222,39 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             }
 
             $keptSeparate = count(array_filter($decisions, static fn (?int $id): bool => $id === null));
-            ImportBatchService::finish($batchId, $con, [
+            $downloadable = [];
+            foreach ($skipRows as $lines) {
+                foreach ($lines as $line) {
+                    $downloadable[(int) $line] = true;
+                }
+            }
+            $groupSkips = [];
+            if ($withGroups) {
+                $groupSkips = GroupImportService::skipReasons($groupSummary);
+                $groupSkips['unresolvedGroup'] = ImportBatchService::listedSkipLines($plan['unresolved'] ?? [], $downloadable);
+                $groupSkips['teacher'] = ImportBatchService::listedSkipLines(array_column($groupSummary['blockedTeachers'] ?? [], 'line'), $downloadable);
+            }
+            $report = [
                 'rows' => count($csv),
                 'expected' => ['people' => $imported, 'families' => count($createdFamilyIds)] + ($withGroups ? [
                     'groups' => $groupSummary['groupsCreated'],
                     'memberships' => $groupSummary['membershipsAdded'],
                 ] : []),
-                'skipped' => $skips + ($withGroups ? GroupImportService::skipReasons($groupSummary) : []),
+                'skipped' => $skipRows + $groupSkips,
                 'notes' => ['updated' => $updated, 'keptSeparate' => $keptSeparate],
                 'updatedPeople' => $updatedPeopleIds,
                 'unusedValues' => $unused->items,
                 'unusedValuesTotal' => $unused->total,
-            ]);
+            ];
+            if ($skippedCsvRows !== []) {
+                $skippedRows = csvSkippedRowsForReport(['header' => array_values($header), 'rows' => $skippedCsvRows], $mapping);
+                if ($skippedRows['header'] !== []) {
+                    $report['skippedRows'] = $skippedRows;
+                }
+            }
+            $storedReport = csvStoredReport(ImportBatchService::finish($batchId, $con, $report));
+            $skippedReasons = csvSkipDetails(csvStoredSkipReasons($storedReport, $skipRows));
+            $skippedCsv = ImportBatchService::skippedCsv($storedReport, AuthenticationManager::getCurrentUser()->isFinanceEnabled()) !== null;
             $con->commit();
             unset($_SESSION['csv_import_tokens'][$token], $_SESSION['csv_group_previews'][$token]);
             @unlink($tmpPath);
@@ -2141,7 +2288,9 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
             'batchId'  => $batchId,
             'imported' => $imported,
             'updated'  => $updated,
-            'skipped'  => array_sum($skips),
+            'skipped'  => array_sum(array_map('count', $skipRows)),
+            'skippedReasons' => $skippedReasons,
+            'skippedCsv' => $skippedCsv,
             'families' => count($createdFamilyIds),
             'unusedValues' => $unused->items,
             'unusedValuesTotal' => $unused->total,

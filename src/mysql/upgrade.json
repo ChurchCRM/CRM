@@ -440,6 +440,7 @@
       "/mysql/upgrade/7.10.0-guardian-flag.sql",
       "/mysql/upgrade/7.10.0-retry-volunteer-v1-conversion.php",
       "/mysql/upgrade/7.10.0-lifecycle-register.sql",
+      "/mysql/upgrade/7.10.0-import-batch-skipped-rows.sql",
       "/mysql/upgrade/7.10.0-gift-in-kind.sql",
       "/mysql/upgrade/7.10.0-expenses.sql",
       "/mysql/upgrade/7.10.0-event-offering-amount.sql",

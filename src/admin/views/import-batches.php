@@ -138,12 +138,25 @@ $url = SystemURLs::getRootPath() . '/admin/import/batches';
                     <h3 class="card-title"><?= $heading ?></h3>
                 </div>
                 <div class="card-body">
-                    <dl class="row mb-0" id="<?= $id ?>">
+                    <div id="<?= $id ?>">
                         <?php foreach ($verification[$section] as $reason => $item) { ?>
-                            <dt class="col-9 col-sm-8 fw-normal"><?= InputUtils::escapeHTML($item['label']) ?></dt>
-                            <dd class="col-3 col-sm-4 text-end text-sm-start" data-reason="<?= InputUtils::escapeAttribute($reason) ?>"><?= (int) $item['count'] ?></dd>
+                            <dl class="row mb-0">
+                                <dt class="col-9 col-sm-8 fw-normal"><?= InputUtils::escapeHTML($item['label']) ?></dt>
+                                <dd class="col-3 col-sm-4 text-end text-sm-start" data-reason="<?= InputUtils::escapeAttribute($reason) ?>"><?= (int) $item['count'] ?></dd>
+                            </dl>
+                            <?php if ($item['rows'] !== []) { ?>
+                                <p class="text-secondary small mb-2" data-rows="<?= InputUtils::escapeAttribute($reason) ?>">
+                                    <span class="visually-hidden"><?= gettext('CSV Row') ?></span>
+                                    <?= InputUtils::escapeHTML(implode(', ', $item['rows'])) ?>
+                                </p>
+                            <?php } ?>
                         <?php } ?>
-                    </dl>
+                    </div>
+                    <?php if ($section === 'skipped' && !empty($verification['skippedCsv'])) { ?>
+                        <a class="btn btn-outline-primary mt-3" id="importBatchSkippedDownload" href="<?= $url ?>/<?= (int) $batch->getId() ?>/skipped.csv">
+                            <i class="fa-solid fa-download me-2"></i><?= gettext('Download CSV') ?>
+                        </a>
+                    <?php } ?>
                     <?php if ($section === 'notes' && $verification['updatedPeople'] !== []) { ?>
                         <?php if ($verification['updatedPeopleTotal'] > count($verification['updatedPeople'])) { ?>
                             <p class="mt-3 mb-2" id="importBatchUpdatedShown"><?= sprintf(gettext('Showing the first %1$d of %2$d.'), count($verification['updatedPeople']), $verification['updatedPeopleTotal']) ?></p>

@@ -36,12 +36,14 @@ use ChurchCRM\model\ChurchCRM\VolunteerScheduleQuery;
 use ChurchCRM\model\ChurchCRM\VolunteerTeamQuery;
 use ChurchCRM\Portal\Auth\EmailChangeChannel;
 use ChurchCRM\Portal\Auth\SignInEmailPolicy;
+use ChurchCRM\Utils\CsvExporter;
 use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\EmailAddress;
 use ChurchCRM\Utils\LoggerUtils;
 use ChurchCRM\Volunteer\Service\VolunteerAuthorizationService;
 use DomainException;
+use League\Csv\Writer;
 use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\ActiveQuery\ModelCriteria;
 use Propel\Runtime\Connection\ConnectionInterface;
@@ -50,6 +52,7 @@ use Propel\Runtime\Propel;
 final class ImportBatchService
 {
     public const int MAX_REPORT_BYTES = 60000;
+    public const int MAX_MEDIUMTEXT_REPORT_BYTES = 8 * 1024 * 1024;
 
     public static function start(string $filename, ConnectionInterface $connection): int
     {
@@ -63,11 +66,12 @@ final class ImportBatchService
     }
 
     /**
-     * @param array{rows?: int, expected?: array<string, int>, cents?: array<string, int>, skipped?: array<string, int>, notes?: array<string, int>} $report
+     * @param array{rows?: int, expected?: array<string, int>, cents?: array<string, int>, skipped?: array<string, int|list<int>>, notes?: array<string, int|list<int>>, skippedRows?: array{header: list<string>, rows: array<int, list<string>>}} $report
      *        What the run told the person it did: file rows, records added per kind, giving totals in cents,
-     *        rows not imported by reason, and rows that changed or reused existing records.
+     *        rows not imported by reason (a count, or the CSV row numbers), the original cells of those rows,
+     *        and rows that changed or reused existing records.
      */
-    public static function finish(int $id, ConnectionInterface $connection, array $report = []): void
+    public static function finish(int $id, ConnectionInterface $connection, array $report = []): ?string
     {
         $counts = [];
         foreach (self::queries($id) as $kind => $query) {
@@ -78,17 +82,92 @@ final class ImportBatchService
                 $report[$section] = array_filter($report[$section]);
             }
         }
-        ImportBatchQuery::create()->findPk($id, $connection)
-            ->setRecordCounts(json_encode($counts, JSON_THROW_ON_ERROR))
-            ->setReport($report === [] ? null : self::encodeReport($report))
-            ->save($connection);
+        $encodedReport = null;
+        if ($report !== []) {
+            $maxBytes = isset($report['skippedRows'])
+                ? self::reportMaxBytes()
+                : self::MAX_REPORT_BYTES;
+            $encodedReport = self::encodeReport($report, $maxBytes);
+        }
+        $countsJson = json_encode($counts, JSON_THROW_ON_ERROR);
+        $batch = ImportBatchQuery::create()->findPk($id, $connection);
+        try {
+            self::persistBatchReport($id, $batch, $countsJson, $encodedReport, $connection);
+        } catch (\Throwable $error) {
+            if (
+                $encodedReport === null
+                || strlen($encodedReport) <= self::MAX_REPORT_BYTES
+                || !self::reportTooLong($error)
+            ) {
+                throw $error;
+            }
+            $encodedReport = self::encodeReport($report, self::MAX_REPORT_BYTES);
+            self::persistBatchReport($id, $batch, $countsJson, $encodedReport, $connection);
+        }
+
+        return $encodedReport;
     }
 
+    /**
+     * Write the finished batch without opening a nested Propel transaction.
+     * A failed save() rolls that nested transaction back, which marks the outer
+     * import transaction uncommitable, and leaves the object unable to save again.
+     */
+    private static function persistBatchReport(int $id, ImportBatch $batch, string $countsJson, ?string $encodedReport, ConnectionInterface $connection): void
+    {
+        ImportBatchQuery::create()
+            ->filterById($id)
+            ->doUpdate([
+                'RecordCounts' => $countsJson,
+                'Report' => $encodedReport,
+            ], $connection);
+        $batch->setRecordCounts($countsJson);
+        $batch->setReport($encodedReport);
+        $batch->resetModified();
+    }
+
+    /**
+     * ColumnMap stores size, not MySQL sqlType. MEDIUMTEXT is generated with size 16777215.
+     */
+    private static function reportMaxBytes(): int
+    {
+        try {
+            $tableMap = new ImportBatchTableMap();
+            $tableMap->initialize();
+            $size = $tableMap->getColumn(ImportBatchTableMap::COL_REPORT)->getSize();
+            if ($size >= self::MAX_MEDIUMTEXT_REPORT_BYTES) {
+                return self::MAX_MEDIUMTEXT_REPORT_BYTES;
+            }
+        } catch (\Throwable) {
+            // Stay within TEXT when the table map cannot be read.
+        }
+
+        return self::MAX_REPORT_BYTES;
+    }
+
+    private static function reportTooLong(\Throwable $error): bool
+    {
+        for ($current = $error; $current !== null; $current = $current->getPrevious()) {
+            if (!$current instanceof \PDOException) {
+                continue;
+            }
+            $state = (string) ($current->errorInfo[0] ?? $current->getCode());
+            $driverCode = (int) ($current->errorInfo[1] ?? 0);
+            if ($state === '22001' || $driverCode === 1406) {
+                return true;
+            }
+        }
+
+        return false;
+    }
 
     /**
      * Encode the batch report JSON while keeping the payload within the
-     * import_batch.report TEXT column capacity (65,535 bytes). Trims stored
-     * unusedValues entries if needed without changing unusedValuesTotal.
+     * import_batch.report column capacity. Drops the optional skippedRows CSV
+     * payload first if needed so an oversized recovery artifact never rolls back
+     * a valid import, collapses oversized row-number lists in skipped/notes to
+     * counts if still too large, then trims unusedValues entries without changing
+     * unusedValuesTotal.
      *
      * @param array<string, mixed> $report
      */
@@ -96,13 +175,49 @@ final class ImportBatchService
     {
         $flags = JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE;
         $encoded = json_encode($report, $flags);
+        if (strlen($encoded) <= $maxBytes) {
+            return $encoded;
+        }
+
+        if (isset($report['skippedRows'])) {
+            unset($report['skippedRows']);
+            $encoded = json_encode($report, $flags);
+            if (strlen($encoded) <= $maxBytes) {
+                return $encoded;
+            }
+        }
+
+        $withoutUnused = $report;
+        if (isset($withoutUnused['unusedValues']) && is_array($withoutUnused['unusedValues'])) {
+            $withoutUnused['unusedValues'] = [];
+        }
+        if (strlen(json_encode($withoutUnused, $flags)) > $maxBytes) {
+            $collapsed = false;
+            foreach (['skipped', 'notes'] as $section) {
+                if (!isset($report[$section]) || !is_array($report[$section])) {
+                    continue;
+                }
+                foreach ($report[$section] as $reason => $value) {
+                    if (is_array($value)) {
+                        $report[$section][$reason] = count(self::rowNumbers($value));
+                        $collapsed = true;
+                    }
+                }
+            }
+            if ($collapsed) {
+                $encoded = json_encode($report, $flags);
+                if (strlen($encoded) <= $maxBytes) {
+                    return $encoded;
+                }
+            }
+        }
+
         if (
-            strlen($encoded) <= $maxBytes
-            || !isset($report['unusedValues'])
+            !isset($report['unusedValues'])
             || !is_array($report['unusedValues'])
             || $report['unusedValues'] === []
         ) {
-            return $encoded;
+            return strlen($encoded) <= $maxBytes ? $encoded : json_encode(self::reportWithinText($report), $flags);
         }
 
         $items = array_values($report['unusedValues']);
@@ -125,7 +240,34 @@ final class ImportBatchService
             }
         }
 
-        return $best;
+        return strlen($best) <= $maxBytes ? $best : json_encode(self::reportWithinText($report), $flags);
+    }
+
+    /**
+     * Last resort when row lists and unused values still exceed the column.
+     * Counts stay, and the download payload is dropped so the import can commit.
+     *
+     * @param array<string, mixed> $report
+     * @return array<string, mixed>
+     */
+    private static function reportWithinText(array $report): array
+    {
+        unset($report['skippedRows']);
+        foreach (['skipped', 'notes'] as $section) {
+            if (!isset($report[$section]) || !is_array($report[$section])) {
+                continue;
+            }
+            foreach ($report[$section] as $reason => $value) {
+                if (is_array($value)) {
+                    $report[$section][$reason] = count(self::rowNumbers($value));
+                }
+            }
+        }
+        if (isset($report['unusedValues'])) {
+            $report['unusedValues'] = [];
+        }
+
+        return $report;
     }
 
     public function verification(int $id): ?array
@@ -138,7 +280,7 @@ final class ImportBatchService
 
         $records = self::records($id, $connection);
         $summary = self::summary($id, $records, $connection);
-        $report = json_decode($batch->getReport() ?? '[]', true, flags: JSON_THROW_ON_ERROR);
+        $report = json_decode($batch->getReport($connection) ?? '[]', true, flags: JSON_THROW_ON_ERROR);
         $expected = ($report['expected'] ?? []) + json_decode($batch->getRecordCounts() ?? '[]', true, flags: JSON_THROW_ON_ERROR);
         $labels = self::labels();
 
@@ -208,6 +350,7 @@ final class ImportBatchService
             'differences' => $differences,
             'skipped' => self::explain($report['skipped'] ?? []),
             'notes' => self::explain($report['notes'] ?? []),
+            'skippedCsv' => self::skippedCsv($report, self::currentUserMaySeeFinance()) !== null,
             'updatedPeople' => self::updatedPeople((array) ($report['updatedPeople'] ?? []), $connection),
             'updatedPeopleTotal' => (int) ($report['notes']['updated'] ?? count((array) ($report['updatedPeople'] ?? []))),
             'unusedValues' => array_values(array_filter((array) ($report['unusedValues'] ?? []), is_array(...))),
@@ -216,6 +359,164 @@ final class ImportBatchService
             'attached' => $summary['attached'],
             'blockers' => self::blockerDetailsOrSummary($records, $id, $connection),
         ];
+    }
+
+    /**
+     * @return array{filename: string, csv: string}|null
+     */
+    public function skippedDownload(int $id): ?array
+    {
+        $connection = Propel::getReadConnection(ImportBatchTableMap::DATABASE_NAME);
+        $batch = ImportBatchQuery::create()->findPk($id, $connection);
+        if ($batch === null) {
+            return null;
+        }
+        $report = json_decode($batch->getReport($connection) ?? '[]', true, flags: JSON_THROW_ON_ERROR);
+        if (!is_array($report)) {
+            return null;
+        }
+        $allowFinance = self::currentUserMaySeeFinance();
+        // Finance imports store giving totals. An administrator without Finance permission cannot download that batch.
+        if (isset($report['cents']) && !$allowFinance) {
+            return null;
+        }
+        $csv = self::skippedCsv($report, $allowFinance);
+        if ($csv === null) {
+            return null;
+        }
+        $base = pathinfo($batch->getSourceFile(), PATHINFO_FILENAME);
+        $base = preg_replace('/[^A-Za-z0-9._-]+/', '-', $base) ?: 'import';
+
+        return ['filename' => $base . '-skipped.csv', 'csv' => $csv];
+    }
+
+    /**
+     * The original header and cells of rows that were not imported, in row order.
+     * Header text is kept so the file maps again. Formula triggers are escaped the way other CSV downloads are.
+     *
+     * @param array{skippedRows?: array{header?: list<mixed>, rows?: array<int|string, mixed>, financeColumns?: list<mixed>}} $report
+     */
+    public static function skippedCsv(array $report, bool $includeFinanceColumns = false): ?string
+    {
+        $stored = $report['skippedRows'] ?? null;
+        if (!is_array($stored) || !is_array($stored['header'] ?? null) || !is_array($stored['rows'] ?? null)) {
+            return null;
+        }
+        if (!$includeFinanceColumns) {
+            $stored = self::withoutFinanceColumns($stored);
+        }
+        $header = [];
+        $seenHeaders = [];
+        foreach ($stored['header'] as $column) {
+            if (!is_scalar($column)) {
+                return null;
+            }
+            $escaped = CsvExporter::escapeFormulaInjection((string) $column);
+            if (isset($seenHeaders[$escaped])) {
+                $suffix = 2;
+                while (isset($seenHeaders[$escaped . ' (' . $suffix . ')'])) {
+                    ++$suffix;
+                }
+                $escaped .= ' (' . $suffix . ')';
+            }
+            $seenHeaders[$escaped] = true;
+            $header[] = $escaped;
+        }
+        if ($header === []) {
+            return null;
+        }
+        $width = count($header);
+        $written = false;
+        $writer = Writer::fromString();
+        $writer->setEscape('');
+        $writer->insertOne($header);
+        foreach (self::rowNumbers(array_keys($stored['rows'])) as $line) {
+            $cells = $stored['rows'][$line] ?? $stored['rows'][(string) $line] ?? null;
+            if (!is_array($cells)) {
+                continue;
+            }
+            $record = [];
+            for ($index = 0; $index < $width; $index++) {
+                $value = $cells[$index] ?? '';
+                $record[] = CsvExporter::escapeFormulaInjection(is_scalar($value) ? (string) $value : '');
+            }
+            $writer->insertOne($record);
+            $written = true;
+        }
+
+        return $written ? $writer->toString() : null;
+    }
+
+    /**
+     * @param list<mixed> $header
+     * @param array<string, string> $mapping CSV header => CRM field
+     * @return list<int>
+     */
+    public static function financeColumnIndexes(array $header, array $mapping = []): array
+    {
+        $indexes = [];
+        foreach (array_values($header) as $index => $column) {
+            if (!is_scalar($column)) {
+                continue;
+            }
+            $name = (string) $column;
+            if (($mapping[$name] ?? '') === 'Envelope' || self::headerIsEnvelope($name)) {
+                $indexes[] = $index;
+            }
+        }
+
+        return $indexes;
+    }
+
+    /**
+     * @param array{header?: mixed, rows?: mixed, financeColumns?: mixed} $stored
+     * @return array{header: list<mixed>, rows: array<int|string, mixed>}
+     */
+    public static function withoutFinanceColumns(array $stored): array
+    {
+        $header = is_array($stored['header'] ?? null) ? array_values($stored['header']) : [];
+        $drop = [];
+        foreach (is_array($stored['financeColumns'] ?? null) ? $stored['financeColumns'] : [] as $index) {
+            if (is_int($index) || (is_string($index) && ctype_digit($index))) {
+                $drop[(int) $index] = true;
+            }
+        }
+        foreach ($header as $index => $column) {
+            if (is_scalar($column) && self::headerIsEnvelope((string) $column)) {
+                $drop[$index] = true;
+            }
+        }
+        $keptHeader = [];
+        foreach ($header as $index => $column) {
+            if (!isset($drop[$index])) {
+                $keptHeader[] = $column;
+            }
+        }
+        $rows = [];
+        foreach (is_array($stored['rows'] ?? null) ? $stored['rows'] : [] as $line => $cells) {
+            if (!is_array($cells)) {
+                continue;
+            }
+            $kept = [];
+            foreach (array_values($cells) as $index => $cell) {
+                if (!isset($drop[$index])) {
+                    $kept[] = $cell;
+                }
+            }
+            $rows[$line] = $kept;
+        }
+
+        return ['header' => $keptHeader, 'rows' => $rows];
+    }
+
+    private static function headerIsEnvelope(string $header): bool
+    {
+        return in_array(strtolower(trim($header)), ['envelope', 'envelope_number', 'envelope number'], true);
+    }
+
+    private static function currentUserMaySeeFinance(): bool
+    {
+        return AuthenticationManager::getCurrentUser()->isFinanceEnabled();
     }
 
     /**
@@ -495,7 +796,7 @@ final class ImportBatchService
         ];
     }
 
-    private static function explain(array $reasons): array
+    public static function explain(array $reasons): array
     {
         $labels = [
             'noName' => gettext('Rows with no first or last name'),
@@ -520,12 +821,53 @@ final class ImportBatchService
         ];
         $explained = [];
         foreach ($reasons as $reason => $count) {
-            if (isset($labels[$reason]) && $count > 0) {
-                $explained[$reason] = ['label' => $labels[$reason], 'count' => (int) $count];
+            $rows = self::rowNumbers($count);
+            $total = is_array($count) ? count($rows) : (int) $count;
+            if (isset($labels[$reason]) && $total > 0) {
+                $explained[$reason] = ['label' => $labels[$reason], 'count' => $total, 'rows' => $rows];
             }
         }
 
         return $explained;
+    }
+
+    /**
+     * Lines to show for a skip reason.
+     * A list means every line is in the download and can be imported again.
+     * A count means a line already saved its person and only the group was skipped, so the
+     * numbers are withheld: importing that row again could add a second person.
+     *
+     * @param array<int, true> $downloadable lines whose person was not saved
+     * @return list<int>|int
+     */
+    public static function listedSkipLines(array $lines, array $downloadable): array|int
+    {
+        $lines = self::rowNumbers($lines);
+        if ($lines === []) {
+            return [];
+        }
+        $listed = array_values(array_filter($lines, static fn (int $line): bool => isset($downloadable[$line])));
+
+        return count($listed) === count($lines) ? $listed : count($lines);
+    }
+
+    /** @return list<int> */
+    private static function rowNumbers(mixed $count): array
+    {
+        if (!is_array($count)) {
+            return [];
+        }
+        $rows = [];
+        foreach ($count as $row) {
+            $row = (int) $row;
+            if ($row > 0) {
+                $rows[$row] = $row;
+            }
+        }
+        $rows = array_values($rows);
+        sort($rows);
+
+        return $rows;
     }
 
     private static function sampleFamilies(array $records, ConnectionInterface $connection): array
