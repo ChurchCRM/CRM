@@ -139,7 +139,7 @@ RUN rm -rf apache && \
     sed -i 's/:80>/:8080>/' /etc/apache2/sites-available/000-default.conf && \
     chown -R www-data:www-data /var/run/apache2 /var/lock/apache2 && \
     chown root:root /var/www/html && chmod 0755 /var/www/html && \
-    mkdir -p /var/lib/churchcrm Include/cache && chown www-data:www-data /var/lib/churchcrm && \
+    mkdir -p /var/lib/churchcrm Include/cache Images/Church && chown www-data:www-data /var/lib/churchcrm && \
     chown 33:33 Images/Person Images/Family Images/TaxSignatures Images/Church plugins/community logs Include/cache && \
     chgrp 33 Include Images Include/themes plugins && \
     chmod 3775 Include Images Include/themes plugins && \
