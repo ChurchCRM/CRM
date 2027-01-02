@@ -1,4 +1,5 @@
 /// <reference types="cypress" />
+import { ALL_EVENTS } from "../../../../support/event-list";
 
 /**
  * Volunteer v2 — setting a whole staffing plan at once (§2.10, epic #9701).
@@ -74,7 +75,7 @@ function cleanupFixtures() {
             api(ADMIN_KEY, "DELETE", `/api/ministries/ministries/${ministry.id}`, null, [200, 404]);
         }
     });
-    api(ADMIN_KEY, "GET", "/api/events").then((resp) => {
+    api(ADMIN_KEY, "GET", ALL_EVENTS).then((resp) => {
         cy.cleanupEvents(resp.body.Events.filter((e) => e.Title.startsWith(FIXTURE_PREFIX)).map((e) => e.Id));
     });
 }

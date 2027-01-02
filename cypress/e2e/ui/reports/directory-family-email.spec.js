@@ -32,7 +32,7 @@ describe("Directory report - email belongs to people", () => {
     it("prints each adult's own email", () => {
         cartRequest("DELETE", {});
         cartRequest("POST", { Family: hartFamilyId });
-        cy.request({
+        cy.downloadExport({
             method: "POST",
             url: "people/reports/directory",
             form: true,

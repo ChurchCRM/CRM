@@ -13,7 +13,7 @@ describe("Reminder Report with a payment that has no check number - Issue #10183
     });
 
     it("prints the cash payment with an empty check number cell", () => {
-        cy.request({
+        cy.downloadExport({
             method: "POST",
             url: "/finance/reports/pledge-reminders/download",
             form: true,

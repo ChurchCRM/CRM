@@ -1,6 +1,9 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\Export\ExportJobService;
+use ChurchCRM\Service\Export\ExportKind;
 use ChurchCRM\Exceptions\ExpenseValidationException;
 use ChurchCRM\model\ChurchCRM\Expense;
 use ChurchCRM\Service\DonationFundService;
@@ -12,7 +15,6 @@ use ChurchCRM\Service\ExpenseStatus;
 use ChurchCRM\Service\FinanceAuditService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\SlimUtils;
-use ChurchCRM\Utils\CsvExporter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -39,31 +41,9 @@ $app->group('/expenses', function (RouteCollectorProxy $group): void {
     });
 
     $group->get('/export', function (Request $request, Response $response): Response {
-        $export = new CsvExporter();
-        $export->insertHeaders([
-            gettext('ID'), gettext('Date'), gettext('Payee'), gettext('Category'), gettext('Fund'),
-            gettext('Amount'), gettext('Status'), gettext('Description'), gettext('Method'), gettext('Reference'),
+        return (new ExportJobService())->accept($request, $response, AuthenticationManager::getCurrentUser(), ExportKind::FINANCE_EXPENSES, gettext('Expenses'), [
+            'query' => $request->getQueryParams(),
         ]);
-        $methods = ExpenseService::methods();
-        foreach ((new ExpenseService())->matching($request->getQueryParams()) as $expense) {
-            $export->insertRow([
-                $expense->getId(),
-                $expense->getDate('Y-m-d'),
-                $expense->getPayee(),
-                $expense->getExpenseCategory()->getName(),
-                $expense->getDonationFund()?->getName(),
-                $expense->getAmount(),
-                ExpenseStatus::from($expense->getStatus())->label(),
-                $expense->getDescription(),
-                $methods[$expense->getMethod()] ?? '',
-                $expense->getReference(),
-            ]);
-        }
-        $response->getBody()->write($export->getContent());
-
-        return $response->withHeader('Content-Type', 'text/csv; charset=UTF-8')
-            ->withHeader('Content-Disposition', 'attachment; filename="expenses.csv"')
-            ->withHeader('Cache-Control', 'private, no-store');
     });
 
     $group->map(['GET', 'POST'], '/new', function (Request $request, Response $response): Response {

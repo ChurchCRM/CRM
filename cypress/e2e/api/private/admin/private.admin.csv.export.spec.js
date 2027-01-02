@@ -17,7 +17,7 @@ describe("API Private Admin — CSV Export", () => {
     });
 
     it("should export personal records as CSV", () => {
-        cy.request({
+        cy.downloadExport({
             method: "POST",
             url: "/admin/export/csv",
             form: true,
@@ -38,7 +38,7 @@ describe("API Private Admin — CSV Export", () => {
     it("should export family records as rollup CSV", () => {
         // Tests rollup format for family records
         // Validates that family address fallback logic works in CSV export (issue #7937)
-        cy.request({
+        cy.downloadExport({
             method: "POST",
             url: "/admin/export/csv",
             form: true,
@@ -58,7 +58,7 @@ describe("API Private Admin — CSV Export", () => {
     });
 
     it("names rollup rows last name first so they sort by surname", () => {
-        cy.request({
+        cy.downloadExport({
             method: "POST",
             url: "/admin/export/csv",
             form: true,
@@ -76,7 +76,7 @@ describe("API Private Admin — CSV Export", () => {
     });
 
     it("combines a longer multi-select filter with a shorter one", () => {
-        cy.request({
+        cy.downloadExport({
             method: "POST",
             url: "/admin/export/csv",
             form: true,
@@ -104,7 +104,7 @@ describe("API Private Admin — CSV Export", () => {
             body: JSON.stringify({}),
         });
 
-        cy.request({
+        cy.downloadExport({
             method: "POST",
             url: "/admin/export/csv",
             form: true,
@@ -137,7 +137,7 @@ describe("API Private Admin — CSV Export", () => {
             body: JSON.stringify({ Persons: [2, 3] }),
         }).its("status").should("eq", 200);
 
-        cy.request({
+        cy.downloadExport({
             method: "POST",
             url: "/admin/export/csv",
             form: true,

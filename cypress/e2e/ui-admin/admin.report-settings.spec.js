@@ -127,9 +127,9 @@ describe("Admin - Report Settings page", () => {
     it("prints the uploaded image on a graphic-letterhead PDF", () => {
         const countImages = (letterhead) =>
             cy
-                .request({
+                .downloadExport({
                     method: "POST",
-                    url: absoluteUrl("/finance/reports/zero-givers/download"),
+                    url: "/finance/reports/zero-givers/download",
                     form: true,
                     body: { DateStart: "1990-01-01", DateEnd: "1990-12-31", letterhead, output: "pdf" },
                     encoding: "binary",

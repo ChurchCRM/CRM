@@ -29,6 +29,9 @@ use Propel\Runtime\ActiveQuery\Criteria;
  */
 class PeopleReportService
 {
+    /** Reports that need access to Events. */
+    public const array EVENT_REPORTS = ['missing-people', 'attendance'];
+
     public const UNASSIGNED_CLASSIFICATION = 0;
 
     /** Mailing-label modes: by person, or one per household. */
@@ -131,7 +134,7 @@ class PeopleReportService
         ];
 
         if (!AuthenticationManager::getCurrentUser()->canViewEvents()) {
-            unset($reports['missing-people'], $reports['attendance']);
+            $reports = array_diff_key($reports, array_flip(self::EVENT_REPORTS));
         }
 
         return $reports;

@@ -39,7 +39,7 @@ describe("Directory report - uploaded letterhead (#11645)", () => {
 
     const coverDirectory = () =>
         cy
-            .request({
+            .downloadExport({
                 method: "POST",
                 url: "people/reports/directory",
                 form: true,

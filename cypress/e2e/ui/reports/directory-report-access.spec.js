@@ -24,7 +24,7 @@ const directoryPost = () => ({
 describe("Church directory report - access", () => {
     it("a staff user gets the PDF", () => {
         cy.setupPersonaSession("office-staff");
-        cy.request(directoryPost()).then((response) => {
+        cy.downloadExport(directoryPost()).then((response) => {
             expect(response.status).to.eq(200);
             expect(response.headers["content-type"]).to.include("application/pdf");
             expect(response.headers["content-disposition"]).to.include("Directory-");
@@ -34,7 +34,7 @@ describe("Church directory report - access", () => {
 
     it("an administrator gets the PDF", () => {
         cy.setupAdminSession();
-        cy.request(directoryPost()).then((response) => {
+        cy.downloadExport(directoryPost()).then((response) => {
             expect(response.status).to.eq(200);
             expect(response.headers["content-type"]).to.include("application/pdf");
             expect(response.body.slice(0, 5)).to.eq("%PDF-");
@@ -43,7 +43,7 @@ describe("Church directory report - access", () => {
 
     it("a self-service account does not get the directory", () => {
         cy.setupPersonaSession("portal-only");
-        cy.request(directoryPost()).then((response) => {
+        cy.downloadExport(directoryPost()).then((response) => {
             expect(response.headers["content-type"] || "").to.not.include("application/pdf");
             expect([302, 401, 403]).to.include(response.status);
         });

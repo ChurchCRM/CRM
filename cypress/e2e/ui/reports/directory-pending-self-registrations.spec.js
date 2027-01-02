@@ -5,7 +5,7 @@ import { pdfText } from "../../../support/pdf-text";
 // Unassigned (0) is the classification a public registration lands in, so it is the one that would print it.
 const directoryText = () =>
     cy
-        .request({
+        .downloadExport({
             method: "POST",
             url: "people/reports/directory",
             form: true,

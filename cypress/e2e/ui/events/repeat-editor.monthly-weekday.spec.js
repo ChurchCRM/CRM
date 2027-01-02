@@ -1,4 +1,5 @@
 /// <reference types="cypress" />
+import { ALL_EVENTS } from "../../../support/event-list";
 
 describe("Repeat Events editor: Nth weekday of the month (#10906)", () => {
     const title = `Nth weekday UI ${Date.now()}`;
@@ -8,7 +9,7 @@ describe("Repeat Events editor: Nth weekday of the month (#10906)", () => {
     });
 
     after(() => {
-        cy.makePrivateAdminAPICall("GET", "/api/events", null, 200).then((resp) => {
+        cy.makePrivateAdminAPICall("GET", ALL_EVENTS, null, 200).then((resp) => {
             const ids = (resp.body.Events || []).filter((event) => event.Title === title).map((event) => event.Id);
             cy.cleanupEvents(ids);
         });
@@ -37,7 +38,7 @@ describe("Repeat Events editor: Nth weekday of the month (#10906)", () => {
         cy.get("button[name='CreateRepeat']").click();
 
         cy.location("pathname").should("contain", "/event/dashboard");
-        cy.makePrivateAdminAPICall("GET", "/api/events", null, 200).then((resp) => {
+        cy.makePrivateAdminAPICall("GET", ALL_EVENTS, null, 200).then((resp) => {
             const starts = (resp.body.Events || [])
                 .filter((event) => event.Title === title)
                 .map((event) => String(event.Start).slice(0, 10))

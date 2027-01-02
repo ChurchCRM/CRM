@@ -1,14 +1,16 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\DepositQuery;
 use ChurchCRM\Service\AdvancedDepositService;
+use ChurchCRM\Service\Export\ExportJobService;
+use ChurchCRM\Service\Export\ExportKind;
 use ChurchCRM\Service\MpdfRenderer;
 use ChurchCRM\Utils\PdfResponse;
 use ChurchCRM\Service\DepositReportService;
 use ChurchCRM\Service\FinanceReportOptions;
 use ChurchCRM\Slim\SlimUtils;
-use ChurchCRM\Utils\CsvExporter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -100,19 +102,11 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
         if ($records === []) {
             return $page($response, $input, gettext('No records were returned. Adjust your filters and try again.'));
         }
-        if (($input['output'] ?? 'pdf') === 'csv') {
-            [$headers, $rows] = AdvancedDepositService::csv($records);
-            $exporter = new CsvExporter('UTF-8');
-            $exporter->insertHeaders($headers)->insertRows($rows);
-            $response->getBody()->write($exporter->getContent());
 
-            return $response->withHeader('Content-Type', 'text/csv; charset=UTF-8')
-                ->withHeader('Content-Disposition', AdvancedDepositService::csvContentDisposition())
-                ->withHeader('Cache-Control', 'private, no-store');
-        }
-        $pdf = (new MpdfRenderer())->renderToString('advanced-deposit', fn (): array => AdvancedDepositService::document($records, $criteria));
-
-        return PdfResponse::create($response, $pdf, AdvancedDepositService::fileLabel());
+        return (new ExportJobService())->accept($request, $response, AuthenticationManager::getCurrentUser(), ExportKind::FINANCE_ADVANCED_DEPOSIT, gettext('Deposit Report'), [
+            'input' => $input,
+            'output' => ($input['output'] ?? 'pdf') === 'csv' ? 'csv' : 'pdf',
+        ]);
     };
 
     $group->map(['GET', 'POST'], '/deposits/download', $download);
