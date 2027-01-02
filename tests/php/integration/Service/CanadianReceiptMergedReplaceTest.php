@@ -40,22 +40,23 @@ try {
     SystemURLs::init('', ['http://localhost/'], APP_ROOT);
     SystemConfig::init();
 
-    // Minimal valid 1x1 PNG for TaxSignatureService
-    $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', true);
     mkdir($archive, 0770, true);
-    SystemConfig::setValue('sCanadianReceiptArchivePath', $archive);
-    SystemConfig::setValue('sCurrencySymbol', '$');
-    SystemConfig::setValue('sChurchName', 'Grace Church');
-    SystemConfig::setValue('sChurchAddress', '100 Main St');
-    SystemConfig::setValue('sChurchCity', 'Toronto');
-    SystemConfig::setValue('sChurchState', 'ON');
-    SystemConfig::setValue('sChurchZip', 'M5V 1A1');
-    SystemConfig::setValue('sChurchCountry', 'Canada');
-    SystemConfig::setValue('sTaxRegistrationNumber', '123456789RR0001');
-    SystemConfig::setValue('sTaxIssueLocation', 'Toronto, ON');
-    SystemConfig::setValue('sTaxSigner', 'Jane Treasurer');
-    SystemConfig::setValue('sCanadianReceiptReconciledYears', json_encode(['2024']));
-    TaxSignatureService::saveUploaded($png);
+    foreach ([
+        'sChurchCountry' => 'CA',
+        'sCharityLegalName' => 'Grace Church',
+        'sCharityRegisteredAddress' => "100 Main St\nToronto ON M5V 1A1",
+        'sCharityRegistrationNumber' => '123456789RR0001',
+        'sReceiptIssueLocality' => 'Toronto, ON',
+        'sTaxSigner' => 'Jane Treasurer',
+        'sCurrencySymbol' => '$',
+        'sCanadianReceiptArchivePath' => $archive,
+        'sTaxSignatureStoragePath' => $archive . '-signature',
+    ] as $setting => $value) {
+        SystemConfig::setValue($setting, $value);
+    }
+    TaxSignatureService::setImageFromBase64(
+        'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAHgAAAAoCAIAAAC6iKlyAAAAUklEQVR42u3QQQ0AAAgEoOtjJhsZ2hbOBxsJSPVwIApEi0a0aNEWRItGtGjRFkSLRrRo0YgWjWjRohEtGtGiRSNaNKJFi0a0aESLFo1o0Yj+ZwGy/zgts+HrHQAAAABJRU5ErkJggg=='
+    );
 
     $db->exec("INSERT INTO family_fam (fam_ID, fam_Name, fam_DateEntered, fam_Envelope, fam_Address1, fam_City, fam_State, fam_Zip, fam_Country)
         VALUES (10, 'Smith', NOW(), 42, '100 Main St', 'Toronto', 'ON', 'M5V 1A1', 'Canada'),
@@ -63,6 +64,7 @@ try {
     $db->exec("INSERT INTO pledge_plg (plg_plgID, plg_FamID, plg_FYID, plg_date, plg_amount, plg_method, plg_PledgeOrPayment, plg_fundID, plg_NonDeductible, plg_GroupKey)
         VALUES (1, 10, 29, '2024-02-01', 30.00, 'CASH', 'Payment', 1, 0, 'cash|1'),
                (2, 11, 29, '2024-03-01', 20.00, 'CASH', 'Payment', 1, 0, 'cash|2')");
+    CanadianDonationReceiptService::reconcileYear(2024, '');
 
     $key = static fn (string $name): string => substr(hash('sha256', $name), 0, 32);
 
@@ -78,7 +80,8 @@ try {
 
     // Simulate merging family 11 into family 10: kept family holds both issued annual receipts for 2024.
     $db->exec('UPDATE pledge_plg SET plg_FamID = 10 WHERE plg_FamID = 11');
-    $db->exec('UPDATE canadian_donation_receipt SET cdr_fam_id = 10, cdr_active_annual_key = NULL WHERE cdr_id = ' . (int) $r2->getId());
+    $stmt = $db->prepare('UPDATE canadian_receipt_cdr SET cdr_FamID = 10, cdr_ActiveAnnualKey = NULL WHERE cdr_ID = ?');
+    $stmt->execute([(int) $r2->getId()]);
 
     // Ordinary duplicate issuance without ignoreReceiptId is still rejected.
     $p1 = PledgeQuery::create()->findPk(1);
@@ -86,7 +89,7 @@ try {
     Assert::notSame([], CanadianDonationReceiptService::conflicts(10, 2024, [$p1, $p2]));
 
     // Replacing receipt 1 excludes pledge 2 (still on receipt 2) and succeeds without cancelling receipt 2.
-    $review1 = GivingStatementService::canadianReview(['calendarYear' => '2024', 'family' => ['10']], (int) $r1->getId());
+    $review1 = GivingStatementService::canadianReview(['year' => 2024, 'familyIds' => [10]], (int) $r1->getId());
     Assert::same([], $review1[0]['registerProblems']);
     Assert::same(3000, $review1[0]['cents']);
 
@@ -102,7 +105,7 @@ try {
     Assert::same(CanadianDonationReceipt::STATE_ISSUED, CanadianDonationReceiptQuery::create()->findPk((int) $r2->getId())->getState());
 
     // Replacing receipt 2 also succeeds without cancelling receipt 1's replacement, and excludes pledge 1.
-    $review2 = GivingStatementService::canadianReview(['calendarYear' => '2024', 'family' => ['10']], (int) $r2->getId());
+    $review2 = GivingStatementService::canadianReview(['year' => 2024, 'familyIds' => [10]], (int) $r2->getId());
     Assert::same([], $review2[0]['registerProblems']);
     Assert::same(2000, $review2[0]['cents']);
 
@@ -118,10 +121,12 @@ try {
     Assert::same(CanadianDonationReceipt::STATE_ISSUED, CanadianDonationReceiptQuery::create()->findPk((int) $newR1->getId())->getState());
 } finally {
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");
-    if (is_dir($archive)) {
-        foreach (glob($archive . '/*') ?: [] as $f) {
-            @unlink($f);
+    foreach ([$archive, $archive . '-signature'] as $dir) {
+        if (is_dir($dir)) {
+            foreach (glob($dir . '/*') ?: [] as $f) {
+                @unlink($f);
+            }
+            @rmdir($dir);
         }
-        @rmdir($archive);
     }
 }

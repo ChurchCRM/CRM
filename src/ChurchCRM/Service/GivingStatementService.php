@@ -1805,7 +1805,8 @@ class GivingStatementService
             }
             $payments = CanadianDonationReceiptService::excludeCoveredByOtherReceipts($groups[$id] ?? [], $ignoreReceiptId);
             $family = $found[$id];
-            if (!is_array($input['snapshot'] ?? null) || ($input['snapshot'][$id] ?? null) !== $review['snapshot']) {
+            if (!is_array($input['snapshot'] ?? null) || ($input['snapshot'][$id] ?? null) !== $review['snapshot']
+                || self::canadianSnapshot($family, $payments) !== $review['snapshot']) {
                 throw new InvalidArgumentException(sprintf(gettext('%s: the gifts or mailing address changed since the review. Choose Check Again and confirm the donor again.'), $review['name']));
             }
             $problems = array_merge(self::canadianFamilyProblems($family, $payments, $issueDate, $holders), $review['registerProblems']);
