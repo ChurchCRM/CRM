@@ -82,30 +82,27 @@ try {
     rmdir($customRoot);
 }
 
-$startMarker = 'EXPORTSTARTMARKER';
-$endMarker = 'EXPORTENDMARKER';
-// Comments count toward the backtrack limit and are not laid out, so the over-limit document stays fast.
-$block = '<!--' . str_repeat('x', 4000) . '--><p></p>';
-$body = '<p>' . $startMarker . '</p>';
-while (strlen($body) < 1000000) {
-    $body .= $block;
+// Long attributes count toward mPDF's size limit and are not laid out, so the over-limit document stays fast.
+// They sit on an inner block: a split at the limit would fall inside an entry and lose the rest.
+$entries = 300;
+$body = '';
+for ($i = 1; $i <= $entries; $i++) {
+    $body .= '<div style="page-break-inside: avoid;"><div>ENTRY' . $i . 'END</div><div title="' . str_repeat('x', 4000) . '">line</div></div>';
 }
-$body .= '<p>' . $endMarker . '</p>';
-$huge = '<html><head><style>p{margin:0;padding:0;font-size:1pt;line-height:1pt}</style></head><body>' . $body . '</body></html>';
+$huge = '<html><head><style>div{font-size:6pt}</style></head><body>' . $body . '</body></html>';
 Assert::true(strlen($huge) > 1000000);
+$limit = ini_get('pcre.backtrack_limit');
 $document = MpdfRenderer::createDocument(['mode' => 'utf-8']);
 $document->SetCompression(false);
-$write = new ReflectionMethod(MpdfRenderer::class, 'writeHtml');
-$write->invoke(new MpdfRenderer(), $document, $huge);
+(new ReflectionMethod(MpdfRenderer::class, 'writeHtml'))->invoke(new MpdfRenderer(), $document, $huge);
+Assert::same($limit, ini_get('pcre.backtrack_limit'));
 $pdf = $document->Output('', 'S');
 Assert::same('%PDF-', substr($pdf, 0, 5));
-$visible = static function (string $marker) use ($pdf): bool {
-    if (str_contains($pdf, $marker)) {
-        return true;
-    }
-    // Core fonts store the letters as written. A Unicode font stores them as UTF-16BE bytes inside the content stream.
-    return str_contains($pdf, mb_convert_encoding($marker, 'UTF-16BE', 'UTF-8'));
-};
-Assert::true($visible($startMarker));
-Assert::true($visible($endMarker));
+$missing = array_filter(range(1, $entries), static function (int $i) use ($pdf): bool {
+    $marker = 'ENTRY' . $i . 'END';
+
+    // Core fonts store the letters as written. A Unicode font stores them as UTF-16BE.
+    return !str_contains($pdf, $marker) && !str_contains($pdf, mb_convert_encoding($marker, 'UTF-16BE', 'UTF-8'));
+});
+Assert::same([], $missing);
 unset($document, $pdf, $huge, $body);

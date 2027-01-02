@@ -37,8 +37,7 @@ describe("Treasurer: review a deposit and prepare it for the bank", () => {
         cy.get("input[name='output'][value='csv']").check();
         cy.intercept("POST", "**/finance/reports/deposits/download").as("csv");
         cy.get("#createReport").click();
-        cy.wait("@csv").then(({ response }) => {
-            expect(response.statusCode).to.eq(200);
+        cy.wait("@csv").then((interception) => cy.fileFromIntercept(interception)).then((response) => {
             expect(response.headers["content-type"]).to.include("text/csv");
             expect(response.headers["cache-control"]).to.include("no-store");
             expect(response.body).to.include("42.00").and.include("8.00");

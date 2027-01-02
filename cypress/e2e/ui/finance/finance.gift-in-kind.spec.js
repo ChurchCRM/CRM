@@ -12,7 +12,7 @@ const plain = (text) => text.replace(/\s+/g, " ").trim();
 const affirmation = "No goods or services were provided in exchange for these contributions, other than intangible religious benefits.";
 const propertyNote = "The church provided no goods or services in return.";
 const pdf = (url) =>
-    cy.request({ url, encoding: "binary" }).then((response) => {
+    cy.downloadExport({ url, encoding: "binary" }).then((response) => {
         expect(response.headers["content-type"]).to.include("application/pdf");
         return pdfText(response.body).then((lines) => plain(lines.join(" ")));
     });

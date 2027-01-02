@@ -3,11 +3,16 @@
 describe("Add Family wizard", () => {
     const createdFamilyIds = [];
     const createdGroupIds = [];
+    const createdMinistryIds = [];
     const createdCustomFieldIds = [];
 
     after(() => {
         cy.makePrivateAdminAPICall("POST", "/api/user/1/setting/ui.locale", { value: "en_US" }, [200, 401]);
         cy.cleanupFamilies(createdFamilyIds);
+        createdMinistryIds.forEach((ministryId) => {
+            cy.makePrivateAdminAPICall("POST", `/api/ministries/ministries/${ministryId}`, { active: false }, [200, 404]);
+            cy.makePrivateAdminAPICall("DELETE", `/api/ministries/ministries/${ministryId}`, null, [200, 404]);
+        });
         createdGroupIds.forEach((groupId) => cy.makePrivateAdminAPICall("DELETE", `/api/groups/${groupId}`, null, [200, 404]));
         createdCustomFieldIds.forEach((fieldId) => cy.makePrivateAdminAPICall("DELETE", `/admin/api/system/custom-fields/family/${fieldId}`, null, [200, 404]));
     });
@@ -539,6 +544,59 @@ describe("Add Family wizard", () => {
             cy.setupPersonaSession("zero-permission-staff");
             cy.visit("/people/family/wizard", { failOnStatusCode: false });
             cy.location("pathname").should("match", /\/v2\/access-denied$/);
+        });
+    });
+
+    context("when a Sunday School class is linked to a Ministries team", () => {
+        it("hides the locked Teacher role in the wizard and returns 400 from POST /api/families", () => {
+            const suffix = Cypress._.random(0, 1e6);
+            const className = `WizardLockedClass${suffix}`;
+            let ministryId;
+            let groupId;
+
+            cy.makePrivateAdminAPICall("POST", "/api/ministries/ministries", { name: `WizardMin${suffix}`, sundaySchool: true }, 201)
+                .then(({ body }) => {
+                    ministryId = body.ministry.id;
+                    createdMinistryIds.push(ministryId);
+                });
+            cy.makePrivateAdminAPICall("POST", "/api/groups/", { groupName: className, isSundaySchool: true }, 200)
+                .then(({ body }) => {
+                    groupId = body.id ?? body.Id;
+                    createdGroupIds.push(groupId);
+                });
+            cy.then(() => {
+                cy.makePrivateAdminAPICall("POST", `/api/ministries/ministries/${ministryId}/teams`, {
+                    name: `WizardTeam${suffix}`,
+                    classGroupId: groupId,
+                }, 201);
+            });
+
+            cy.setupAdminSession();
+            cy.visit("/people/family/wizard");
+            cy.get("#wizard-family-name").type(`WizardLocked${suffix}`);
+            cy.get("#wizard-next").click();
+            cy.get("#wizard-next").click();
+            cy.get(".wizard-member").eq(0).find("[data-member-field=firstName]").type("Sam");
+            cy.get("#wizard-next").click();
+
+            cy.get('[data-step="groups"]').should("be.visible");
+            cy.get("#wizard-member-groups [data-member-key]").eq(0).within(() => {
+                cy.then(() => cy.get(".wizard-group-select").select(String(groupId)));
+                cy.get(".wizard-group-role option").then(($opts) => {
+                    const labels = [...$opts].map((o) => o.textContent.trim());
+                    expect(labels).to.not.include("Teacher");
+                });
+            });
+
+            // Submitting the locked Teacher role directly via API returns 400 with members.0.groups error
+            cy.then(() => {
+                cy.makePrivateAdminAPICall("POST", "/api/families", {
+                    family: { name: `WizardLockedApi${suffix}` },
+                    members: [{ firstName: "Sam", groups: [{ groupId, roleId: 1 }] }],
+                }, 400).then(({ body }) => {
+                    expect(body.errors).to.have.property("members.0.groups");
+                });
+            });
         });
     });
 });

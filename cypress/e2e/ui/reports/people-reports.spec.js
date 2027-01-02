@@ -206,7 +206,7 @@ describe("People Reports (#9914, #9915)", () => {
             cy.get("#onlyfull").uncheck();
             cy.get("#filetype").select("CSV");
             cy.get("#labelsForm")
-                .then(($form) => cy.request(`${$form.prop("action")}?${$form.serialize()}`))
+                .then(($form) => cy.downloadExport(`${$form.prop("action")}?${$form.serialize()}`))
                 .its("body")
                 .should("include", `Bea ${familyName}`)
                 .and("include", "Franklin Beck")

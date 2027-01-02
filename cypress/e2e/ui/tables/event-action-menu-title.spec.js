@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { churchToday } from "../../../support/statement-period";
+
 /**
  * Regression tests: the event action menu must encode the event title for
  * ATTRIBUTE context when it writes it into `data-event_title="…"`.
@@ -70,31 +72,30 @@ function deleteFixtureEvents() {
  * @returns {Cypress.Chainable<number>} the new event id
  */
 function createFixtureEvent() {
-    const now = new Date();
-    const day = [
-        now.getFullYear(),
-        String(now.getMonth() + 1).padStart(2, "0"),
-        String(now.getDate()).padStart(2, "0"),
-    ].join("-");
+    // Derive today from the church's time zone (sTimeZone), matching the
+    // dashboard's DateTimeUtils::getCurrentYear() instead of the browser clock.
+    return cy.getSystemConfig("sTimeZone").then((timeZone) => {
+        const day = churchToday(timeZone);
 
-    return cy
-        .makePrivateAdminAPICall(
-            "POST",
-            "/api/events",
-            {
-                Title: EVENT_TITLE,
-                Type: 1,
-                PinnedCalendars: [1],
-                Start: `${day}T12:00:00`,
-                End: `${day}T23:59:00`,
-            },
-            200,
-        )
-        .then(() => findFixtureEventIds())
-        .then((ids) => {
-            expect(ids, "fixture event should exist after creation").to.have.length(1);
-            return ids[0];
-        });
+        return cy
+            .makePrivateAdminAPICall(
+                "POST",
+                "/api/events",
+                {
+                    Title: EVENT_TITLE,
+                    Type: 1,
+                    PinnedCalendars: [1],
+                    Start: `${day}T12:00:00`,
+                    End: `${day}T23:59:00`,
+                },
+                200,
+            )
+            .then(() => findFixtureEventIds())
+            .then((ids) => {
+                expect(ids, "fixture event should exist after creation").to.have.length(1);
+                return ids[0];
+            });
+    });
 }
 
 /**

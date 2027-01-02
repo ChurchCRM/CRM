@@ -1,38 +1,113 @@
 {
-  "Cannot manage other groups or events.": [
-    "src/ChurchCRM/Service/UserRoleService.php:341"
+  "Administrator Password Required": [
+    "src/ChurchCRM/Bootstrapper.php:812"
   ],
-  "Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class.": [
-    "src/ChurchCRM/Service/UserRoleService.php:341"
+  "Blank saves keep the stored key; remove LocationIQ from Geocoding service or clear the key via the config API (clear: true) to disable it.": [
+    "src/ChurchCRM/dto/SystemConfig.php:211"
   ],
-  "Deposit IDs": [
-    "src/finance/views/deposits/search.php:56"
+  "Canadian donation receipts": [
+    "src/ChurchCRM/Service/FamilyMergeService.php:912"
   ],
-  "Enter your username or email address. A reset link will go to the email address on your account. If you share that email address with someone else, enter your username instead.": [
-    "src/session/templates/password/enter-username.php:26"
+  "Canadian receipt serials moved: %s": [
+    "src/ChurchCRM/Service/FamilyMergeService.php:898"
   ],
-  "For someone who coordinates the whole Sunday School program.": [
-    "src/ChurchCRM/Service/UserRoleService.php:341"
+  "Choose None to turn geocoding off.": [
+    "src/ChurchCRM/dto/SystemConfig.php:210"
   ],
-  "Please install the latest ChurchCRM release to continue.": [
-    "src/external/templates/system-db-update.php:47"
+  "ChurchCRM will not create the Admin account with the default password. Set %1$s to the first administrator password and restart ChurchCRM, or remove %2$s and run the setup wizard.": [
+    "src/ChurchCRM/Bootstrapper.php:800"
   ],
-  "Russia": [
-    "webpack/date-format-preview.ts:227"
+  "Enter a valid non-negative offering amount": [
+    "src/ChurchCRM/Service/EventService.php:375",
+    "src/ChurchCRM/Service/EventService.php:382",
+    "src/ChurchCRM/Service/EventService.php:386"
   ],
-  "Shared email address? Enter your username so the reset link goes to your account.": [
-    "src/session/templates/password/enter-username.php:40"
+  "Family #%2$d was merged into family #%3$d: %1$d receipt moved to the kept family.": [
+    "src/ChurchCRM/Service/CanadianDonationReceiptService.php:1616"
   ],
-  "System ID": [
-    "src/errors/template.php:512"
+  "Finance permission required to record offering amounts": [
+    "src/api/routes/calendar/events.php:849",
+    "src/api/routes/calendar/events.php:1061"
   ],
-  "Your database is a security risk: its vendor no longer ships security fixes for that version. ChurchCRM keeps working, but ask your host to move to MariaDB %1$s+ or MySQL %2$s+.": [
-    "src/ChurchCRM/Service/DatabaseVersionService.php:87"
+  "First day of the week on calendars": [
+    "src/ChurchCRM/dto/SystemConfig.php:196"
   ],
-  "Your database is older than ChurchCRM can install or upgrade. Move it to MySQL %1$s or newer, or MariaDB %2$s or newer, first. ChurchCRM left the database unchanged.": [
-    "src/ChurchCRM/Service/DatabaseVersionService.php:106"
+  "Friday": [
+    "src/ChurchCRM/dto/SystemConfig.php:86"
   ],
-  "Your database version is newer than the installed software. This usually means the software was rolled back to an older version. Please install the latest ChurchCRM release to continue.": [
-    "src/external/templates/system-db-update.php:46"
+  "LocationIQ (worldwide, API key), Nominatim as backup": [
+    "src/admin/routes/people.php:118"
+  ],
+  "LocationIQ (worldwide, requires an API key) and Nominatim work worldwide.": [
+    "src/ChurchCRM/dto/SystemConfig.php:210"
+  ],
+  "LocationIQ API Key": [
+    "src/admin/routes/people.php:73"
+  ],
+  "LocationIQ is skipped when sLocationIQApiKey is empty.": [
+    "src/ChurchCRM/dto/SystemConfig.php:210"
+  ],
+  "Men": [
+    "webpack/event-checkin.js:282"
+  ],
+  "Monday": [
+    "src/ChurchCRM/dto/SystemConfig.php:85"
+  ],
+  "Monthly on %s": [
+    "src/event/routes/types.php:24"
+  ],
+  "Offering": [
+    "src/event/views/view.php:65"
+  ],
+  "Offering amount": [
+    "webpack/event-form.js:317"
+  ],
+  "Optional API key for LocationIQ forward geocoding (free tier at locationiq.com).": [
+    "src/ChurchCRM/dto/SystemConfig.php:211"
+  ],
+  "Optional offering collected at this event. Does not create a deposit or payment.": [
+    "webpack/event-form.js:319"
+  ],
+  "Pledges and payments credited to this person": [
+    "src/ChurchCRM/Service/PersonMergeService.php:1034"
+  ],
+  "Same as the language": [
+    "src/ChurchCRM/dto/SystemConfig.php:84"
+  ],
+  "Saturday": [
+    "src/ChurchCRM/dto/SystemConfig.php:87"
+  ],
+  "Search by LocationIQ.com": [
+    "src/people/views/partials/address-suggestion-banner.php:20"
+  ],
+  "Street addresses are sent to these services.": [
+    "src/ChurchCRM/dto/SystemConfig.php:210"
+  ],
+  "Sunday": [
+    "src/ChurchCRM/dto/SystemConfig.php:85"
+  ],
+  "The %s Family": [
+    "src/ChurchCRM/Service/MailingLabelService.php:427"
+  ],
+  "Thursday": [
+    "src/ChurchCRM/dto/SystemConfig.php:86"
+  ],
+  "Tuesday": [
+    "src/ChurchCRM/dto/SystemConfig.php:85"
+  ],
+  "US Census (United States) and Postcodes.io (United Kingdom) cover one country each, so Nominatim backs them up.": [
+    "src/ChurchCRM/dto/SystemConfig.php:210"
+  ],
+  "Wednesday": [
+    "src/ChurchCRM/dto/SystemConfig.php:86"
+  ],
+  "Weekly on %s": [
+    "src/event/routes/types.php:22"
+  ],
+  "Women": [
+    "webpack/event-checkin.js:283"
+  ],
+  "Yearly on %s": [
+    "src/event/routes/types.php:26"
   ]
 }

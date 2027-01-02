@@ -3,6 +3,7 @@
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Person;
+use ChurchCRM\Utils\CurrencyFormatter;
 use ChurchCRM\Utils\InputUtils;
 
 $sRootPath ??= SystemURLs::getRootPath();
@@ -58,6 +59,11 @@ $inactive = (int) $event->getInActive() === 1;
           <?php if ($bodyText !== ''): ?>
             <dt class="col-sm-3"><?= gettext('Notes') ?></dt>
             <dd class="col-sm-9"><?= InputUtils::escapeHTML($bodyText) ?></dd>
+          <?php endif; ?>
+
+          <?php if ($offeringAmount !== null): ?>
+            <dt class="col-sm-3"><?= gettext('Offering') ?></dt>
+            <dd class="col-sm-9"><?= InputUtils::escapeHTML(CurrencyFormatter::format($offeringAmount)) ?></dd>
           <?php endif; ?>
 
           <?php if (!empty($linkedGroups)): ?>

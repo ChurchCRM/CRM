@@ -10,7 +10,6 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Twig\GettextExtension;
 use Closure;
-use Mpdf\HTMLParserMode;
 use Mpdf\Mpdf;
 use RuntimeException;
 use Twig\Environment;
@@ -84,97 +83,25 @@ class MpdfRenderer
     }
 
     /**
-     * mPDF refuses one WriteHTML() call whose body is larger than pcre.backtrack_limit.
-     * A document under that limit is written once, as before. A larger one is split on a
-     * closed element so the first chunk keeps the head and later chunks continue the body.
+     * mPDF refuses HTML longer than pcre.backtrack_limit, 1,000,000 bytes by default. Splitting the
+     * document drops everything after a cut inside an open block, so the limit is raised for this write.
      */
     private function writeHtml(Mpdf $mpdf, string $html): void
     {
         $limit = (int) ini_get('pcre.backtrack_limit');
-        if ($limit <= 0 || strlen($html) <= $limit) {
+        $needed = strlen($html) * 10;
+        if ($needed <= $limit) {
             $mpdf->WriteHTML($html);
 
             return;
         }
 
-        [$head, $body, $tail] = $this->splitDocument($html);
-        $budget = max(1, $limit - 1 - strlen($head) - strlen($tail));
-        $chunks = $this->chunkHtml($body, $budget);
-        $last = count($chunks) - 1;
-        foreach ($chunks as $index => $chunk) {
-            $isLast = $index === $last;
-            if ($index === 0) {
-                $mpdf->WriteHTML($head . $chunk . ($isLast ? $tail : ''), HTMLParserMode::DEFAULT_MODE, true, $isLast);
-                continue;
-            }
-            $mpdf->WriteHTML($chunk . ($isLast ? $tail : ''), HTMLParserMode::HTML_BODY, false, $isLast);
+        ini_set('pcre.backtrack_limit', (string) $needed);
+        try {
+            $mpdf->WriteHTML($html);
+        } finally {
+            ini_set('pcre.backtrack_limit', (string) $limit);
         }
-    }
-
-    /**
-     * @return array{0: string, 1: string, 2: string}
-     */
-    private function splitDocument(string $html): array
-    {
-        $open = stripos($html, '<body');
-        if ($open === false) {
-            return ['', $html, ''];
-        }
-        $tagEnd = strpos($html, '>', $open);
-        if ($tagEnd === false) {
-            return ['', $html, ''];
-        }
-        $head = substr($html, 0, $tagEnd + 1);
-        $close = strripos($html, '</body>');
-        if ($close === false || $close <= $tagEnd) {
-            return [$head, substr($html, $tagEnd + 1), ''];
-        }
-
-        return [$head, substr($html, $tagEnd + 1, $close - $tagEnd - 1), substr($html, $close)];
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function chunkHtml(string $html, int $budget): array
-    {
-        $budget = max(1, $budget);
-        $chunks = [];
-        $length = strlen($html);
-        $offset = 0;
-        while ($offset < $length) {
-            if ($length - $offset <= $budget) {
-                $chunks[] = substr($html, $offset);
-                break;
-            }
-            $window = substr($html, $offset, $budget);
-            $cut = $this->chunkCut($window);
-            $chunks[] = substr($html, $offset, $cut);
-            $offset += $cut;
-        }
-
-        return $chunks === [] ? [''] : $chunks;
-    }
-
-    private function chunkCut(string $window): int
-    {
-        $half = intdiv(strlen($window), 2);
-        $best = 0;
-        foreach (['</table>', '</div>', '</tr>', '</p>', '</li>', '<br />', '<br/>', '<br>'] as $tag) {
-            $pos = strrpos($window, $tag);
-            if ($pos !== false && $pos >= $half) {
-                $end = $pos + strlen($tag);
-                if ($end > $best) {
-                    $best = $end;
-                }
-            }
-        }
-        if ($best > 0) {
-            return $best;
-        }
-        $fallback = strrpos($window, '>');
-
-        return $fallback === false ? strlen($window) : $fallback + 1;
     }
 
     /**

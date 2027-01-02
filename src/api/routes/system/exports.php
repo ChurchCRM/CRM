@@ -100,6 +100,8 @@ $app->group('/exports', function (RouteCollectorProxy $group): void {
         } catch (\Throwable) {
             return SlimUtils::renderErrorJSON($response, gettext('Not found'), [], 404);
         }
+        // Someone who has the file needs no ready message.
+        $service->markSeen($job);
         $type = (string) $job->getContentType();
         $response->getBody()->write($bytes);
 

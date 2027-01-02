@@ -46,6 +46,8 @@ describe("Saved report presets", () => {
             expect(response.headers.location).to.include("/account/exports");
         });
 
+        cy.location("pathname").should("match", /\/account\/exports$/);
+        cy.visit("/finance/reports/zero-givers");
         cy.get("#reportPresetSelect").select(name);
         cy.get("#reportPresetDelete").click();
         cy.get(".bootbox .btn-danger").click();

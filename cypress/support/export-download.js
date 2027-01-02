@@ -52,7 +52,6 @@ Cypress.Commands.add("downloadExport", (options = {}) => {
     const settings = typeof options === "string" ? { url: options } : { ...options };
     const encoding = settings.encoding;
     const failOnStatusCode = settings.failOnStatusCode !== false;
-    settings.headers = { ...(settings.headers || {}), Accept: "application/json" };
     settings.followRedirect = false;
 
     return cy.request(settings).then((response) => {

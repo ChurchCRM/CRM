@@ -1,6 +1,7 @@
 /// <reference types="cypress" />
 
 import { pdfText } from "../../../support/pdf-text";
+import { editorAccess, saveEditorRoles } from "../../../support/user-access";
 
 const ANGELS_CLASS_GROUP_ID = 1;
 const CLASS_NAMES = ["Angels class", "Class 1-3", "Class 4-5", "Class 6-7"];
@@ -58,6 +59,38 @@ describe("Sunday School class list", () => {
                 expect(pdf).to.not.include("Pastoral Care Notes");
                 expect(pdf).to.not.include("Meets weekly with the pastor.");
             });
+        });
+    });
+
+    describe("a Sunday School teacher without group management", () => {
+        const TEACHER = 901;
+        const SCOUTS_GROUP_ID = 7;
+        const attendance = (groupId) =>
+            `groups/sundayschool/reports/class-attendance?GroupID=${groupId}&FirstSunday=2026-09-06&LastSunday=2026-09-27`;
+        let previousRoles;
+
+        before(() => {
+            editorAccess(TEACHER).then(({ roles }) => {
+                previousRoles = roles;
+            });
+            saveEditorRoles(TEACHER, ["sunday-school-teacher"]);
+        });
+
+        beforeEach(() => cy.setupPersonaSession("zero-permission-staff", { forceLogin: true }));
+
+        after(() => {
+            cy.then(() => saveEditorRoles(TEACHER, previousRoles));
+        });
+
+        it("gets the class list, the attendance sheet and the roster CSV", () => {
+            [classList(ANGELS_CLASS_GROUP_ID), attendance(ANGELS_CLASS_GROUP_ID)].forEach((url) => {
+                cy.downloadExport({ url, encoding: "binary" }).its("headers.content-type").should("include", "application/pdf");
+            });
+            cy.downloadExport("/api/groups/sundayschool/export/classlist").its("headers.content-type").should("include", "text/csv");
+        });
+
+        it("is refused a sheet for a group that is not a class", () => {
+            cy.downloadExport({ url: attendance(SCOUTS_GROUP_ID), failOnStatusCode: false }).its("status").should("eq", 403);
         });
     });
 

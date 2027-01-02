@@ -14,10 +14,8 @@ CREATE TABLE IF NOT EXISTS `export_job_exj` (
   `exj_Created` datetime NOT NULL,
   `exj_Started` datetime DEFAULT NULL,
   `exj_Finished` datetime DEFAULT NULL,
-  `exj_ClaimedUntil` datetime DEFAULT NULL,
-  `exj_Pid` int unsigned DEFAULT NULL,
   PRIMARY KEY (`exj_ID`),
   KEY `export_job_user_created_idx` (`exj_usr_ID`, `exj_Created`),
-  KEY `export_job_status_claim_idx` (`exj_Status`, `exj_ClaimedUntil`),
+  KEY `export_job_status_idx` (`exj_Status`),
   CONSTRAINT `fk_export_job_user` FOREIGN KEY (`exj_usr_ID`) REFERENCES `user_usr` (`usr_per_ID`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

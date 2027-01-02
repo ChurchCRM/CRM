@@ -111,14 +111,7 @@ final class SundaySchoolExportService
                     }
                 }
 
-                $props = '';
-                if ($roleName === 'Student') {
-                    $propNames = [];
-                    foreach ($member->getProperties() as $property) {
-                        $propNames[] = gettext($property->getProperty()->getProName());
-                    }
-                    $props = implode(', ', $propNames);
-                }
+                $props = $roleName === 'Student' ? implode(', ', $member->getPropertiesString()) : '';
 
                 $birthDate = '';
                 $birthYear = $member->getVisibleBirthYear($viewer);

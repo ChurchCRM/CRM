@@ -129,7 +129,9 @@ final class BuiltinRoles
             'ministries.manage-mine' => [
                 self::grant('ministries.access', self::SCOPE_ALL),
                 self::grant('ministries.manage', self::SCOPE_MY_MINISTRIES),
+                self::grant('ministries.settings.manage', self::SCOPE_ALL),
             ],
+            'ministries.settings' => self::grantsFor(['ministries.settings.manage']),
             'notes' => self::grantsFor([
                 'notes.read',
                 'notes.create',
@@ -158,6 +160,16 @@ final class BuiltinRoles
         }
 
         return $roles[$role];
+    }
+
+    /** The scoped Ministry Coordinator area and the church-wide settings area are separate choices. */
+    public static function areaGrants(string $area): array
+    {
+        $grants = self::grants($area);
+
+        return $area === 'ministries.manage-mine'
+            ? array_values(array_filter($grants, static fn (array $grant): bool => $grant['permission'] !== 'ministries.settings.manage'))
+            : $grants;
     }
 
     /**

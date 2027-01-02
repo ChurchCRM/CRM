@@ -12,6 +12,8 @@ use RuntimeException;
  */
 final class ExportStorage
 {
+    private const ORPHAN_SECONDS = 3600;
+
     public function write(string $bytes): string
     {
         $directory = $this->directory();
@@ -64,7 +66,11 @@ final class ExportStorage
             if ($entry === '.' || $entry === '..' || isset($keep[$entry]) || !preg_match('/^[a-f0-9]{32}$/', $entry)) {
                 continue;
             }
-            $this->delete($entry);
+            // A worker writes the file just before the row names it.
+            $modified = @filemtime($directory . DIRECTORY_SEPARATOR . $entry);
+            if ($modified !== false && $modified < time() - self::ORPHAN_SECONDS) {
+                $this->delete($entry);
+            }
         }
     }
 

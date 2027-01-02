@@ -116,7 +116,7 @@ describe("Attendance month headings follow the church's language", () => {
         inOwnCookieJar(() => cy.makePrivateAPICall(Cypress.testEnv("admin.api.key"), "POST", url, { value }, 200));
     const setChurchLocale = (value) => post("/admin/api/system/config/sLanguage", value);
     const setUserLocale = (value) => post("/api/user/1/setting/ui.locale", value);
-    const sheet = (noSchool) => cy.request({
+    const sheet = (noSchool) => cy.downloadExport({
         url: attendance(`GroupID=${ANGELS_CLASS_GROUP_ID}&${range}${noSchool}`), encoding: "binary",
     });
 
@@ -149,7 +149,7 @@ describe("Attendance month headings follow the church's language", () => {
     it("fr_FR church: Juin and Juillet each head their own Sundays", () => {
         setChurchLocale("fr_FR");
         setUserLocale("en_US");
-        cy.request({
+        cy.downloadExport({
             url: attendance(`GroupID=${ANGELS_CLASS_GROUP_ID}&FirstSunday=2027-06-06&LastSunday=2027-07-25&NoSchool1=2027-07-04`),
             encoding: "binary",
         })
@@ -175,7 +175,7 @@ describe("Attendance portraits and configured initials", () => {
     const marker = `Attendance${Date.now()}`;
     let originalStyle;
     let originalNameStyle;
-    const sheet = (pictures) => cy.request({
+    const sheet = (pictures) => cy.downloadExport({
         url: attendance(`GroupID=1&pictures=${pictures}&${dates}`), encoding: "binary",
     });
 

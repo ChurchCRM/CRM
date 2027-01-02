@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Slim\Middleware\Request\Auth;
 
+use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -36,7 +37,7 @@ class ManageGroupOrSundaySchoolRoleAuthMiddleware extends BaseAuthRoleMiddleware
     {
         return $response
             ->withStatus(302)
-            ->withHeader('Location', \ChurchCRM\dto\SystemURLs::getRootPath() . '/v2/access-denied?role=ManageGroups');
+            ->withHeader('Location', SystemURLs::getRootPath() . '/v2/access-denied?role=ManageGroups');
     }
 
     public function hasRole(): bool

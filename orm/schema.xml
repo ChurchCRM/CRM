@@ -629,6 +629,8 @@
         <column name="secondary_contact_person_id" phpName="SecondaryContactPersonId" type="INTEGER" sqlType="mediumint(9) unsigned"/>
         <column name="event_ministry_id" phpName="MinistryId" type="INTEGER" required="false"
                 description="Volunteer v2 (#9713, D9): optional owning volunteer ministry (volunteer_ministry_vmin.vmin_ID). NULL = no ministry owner; the event behaves exactly as before."/>
+        <column name="event_offering_amount" phpName="OfferingAmount" lazyLoad="true" type="DECIMAL" size="10" scale="2" required="false"
+                description="Optional offering amount collected at the event (#261). NULL = no offering recorded."/>
         <column name="event_url" phpName="URL" type="LONGVARCHAR"/>
 
         <foreign-key foreignTable="event_types" name="EventType" refPhpName="EventType" onDelete="restrict">
@@ -2736,15 +2738,12 @@
         <column name="exj_Created" phpName="Created" type="TIMESTAMP" required="true"/>
         <column name="exj_Started" phpName="Started" type="TIMESTAMP"/>
         <column name="exj_Finished" phpName="Finished" type="TIMESTAMP"/>
-        <column name="exj_ClaimedUntil" phpName="ClaimedUntil" type="TIMESTAMP" description="Lease while status is running. A live process past the lease keeps the job."/>
-        <column name="exj_Pid" phpName="Pid" type="INTEGER" sqlType="int unsigned"/>
         <index name="export_job_user_created_idx">
             <index-column name="exj_usr_ID"/>
             <index-column name="exj_Created"/>
         </index>
-        <index name="export_job_status_claim_idx">
+        <index name="export_job_status_idx">
             <index-column name="exj_Status"/>
-            <index-column name="exj_ClaimedUntil"/>
         </index>
         <foreign-key foreignTable="user_usr" name="fk_export_job_user" onDelete="cascade">
             <reference local="exj_usr_ID" foreign="usr_per_ID"/>

@@ -1130,11 +1130,11 @@ function renderRecipients(
     filterSection.appendChild(filterLabel);
     const filterRow = document.createElement("div");
     filterRow.className = "d-flex flex-wrap gap-2";
-    for (const role of roleKeys) {
+    for (const [index, role] of roleKeys.entries()) {
       const roleEmails = byRoleMap[role] ?? [];
       const check = document.createElement("div");
       check.className = "form-check form-check-inline mb-0";
-      const cbId = `crm-role-cb-${role.toLowerCase().replace(/[^a-z0-9]/g, "-")}`;
+      const cbId = `crm-role-cb-${index}`;
       const cb = document.createElement("input");
       cb.type = "checkbox";
       cb.className = "form-check-input";

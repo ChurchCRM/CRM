@@ -3,7 +3,9 @@
 namespace ChurchCRM\Service\Export;
 
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\User;
+use ChurchCRM\Service\PeopleReportService;
 
 final class ExportCatalog
 {
@@ -31,19 +33,47 @@ final class ExportCatalog
             return $user->isFinanceEnabled();
         }
         if (in_array($kind, [ExportKind::GROUPS_CLASS_LIST, ExportKind::GROUPS_CLASS_ATTENDANCE, ExportKind::GROUPS_SS_CLASSLIST], true)) {
-            return $user->isManageGroupsEnabled() && SystemConfig::getBooleanValue('bEnabledSundaySchool');
+            return SystemConfig::getBooleanValue('bEnabledSundaySchool') && $this->managesClasses($user, $payload);
         }
         if (str_starts_with($kind, 'groups.')) {
             return $user->isManageGroupsEnabled();
         }
 
         return match ($kind) {
-            ExportKind::PEOPLE_REPORT_CSV => $user->canExportPeopleLists(),
-            ExportKind::PEOPLE_LABELS => empty($payload['csv']) || $user->canExportPeopleLists(),
+            ExportKind::PEOPLE_REPORT_CSV => $user->canExportPeopleLists() && $this->seesReport($user, $payload['slug'] ?? ''),
+            ExportKind::PEOPLE_LABELS => (empty($payload['csv']) || $user->canExportPeopleLists()) && $this->seesReport($user, $payload['report'] ?? ''),
             ExportKind::PEOPLE_CONFIRMATION => $user->isEditRecordsEnabled(),
             ExportKind::ADMIN_PEOPLE_CSV, ExportKind::ADMIN_CHMEETINGS => $user->canExportPeople(),
             default => true,
         };
+    }
+
+    /**
+     * A Sunday School manager without the group-management role exports Sunday School classes only.
+     *
+     * @param array<string, mixed> $payload
+     */
+    private function managesClasses(User $user, array $payload): bool
+    {
+        if ($user->isManageGroupsEnabled()) {
+            return true;
+        }
+        if (!$user->canManageSundaySchool()) {
+            return false;
+        }
+        $ids = (array) ($payload['classIds'] ?? $payload['groupIds'] ?? []);
+        foreach ($ids === [] ? [] : GroupQuery::create()->findPks($ids) as $group) {
+            if (!$user->canManageGroup($group)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    private function seesReport(User $user, mixed $slug): bool
+    {
+        return !in_array($slug, PeopleReportService::EVENT_REPORTS, true) || $user->canViewEvents();
     }
 
     /**

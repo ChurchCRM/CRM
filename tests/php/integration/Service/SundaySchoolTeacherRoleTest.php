@@ -20,6 +20,7 @@ use ChurchCRM\Service\GroupService;
 use ChurchCRM\Service\RoleEditorService;
 use ChurchCRM\Service\UserRoleService;
 use ChurchCRM\Utils\SQLUtils;
+use ChurchCRM\Utils\VersionUtils;
 use Propel\Runtime\Connection\ConnectionManagerSingle;
 use Propel\Runtime\Propel;
 use Slim\Factory\AppFactory;
@@ -86,7 +87,7 @@ try {
         AuthenticationManager::restoreSessionProvider($session);
     };
 
-    $db->prepare('INSERT INTO version_ver (ver_version, ver_update_start, ver_update_end) VALUES (?, NOW(), NOW())')->execute([\ChurchCRM\Utils\VersionUtils::getInstalledVersion()]);
+    $db->prepare('INSERT INTO version_ver (ver_version, ver_update_start, ver_update_end) VALUES (?, NOW(), NOW())')->execute([VersionUtils::getInstalledVersion()]);
     $db->exec("UPDATE user_usr SET usr_IsOwner = 1 WHERE usr_per_ID = 1");
     $db->exec("INSERT INTO user_role_uro (uro_usr_ID, uro_rol_ID, uro_AssignedAt) SELECT 1, rol_ID, NOW() FROM role_rol WHERE rol_Key = 'legacy-administrator'");
 

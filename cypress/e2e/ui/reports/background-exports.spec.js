@@ -53,6 +53,19 @@ describe("Background exports", () => {
             });
     });
 
+    it("runs a job whose worker died once more", () => {
+        cy.setupAdminSession();
+        cy.visit("/people/dashboard");
+        cy.window()
+            .its("CRM.userId")
+            .then((userId) => insertStoppedExport(Number(userId), 1))
+            .then((id) => {
+                cy.request("POST", "/api/background/timerjobs", { force: true });
+                cy.exportFile(id).its("headers.content-type").should("include", "text/csv");
+                cy.request({ method: "DELETE", url: `/api/exports/${id}` });
+            });
+    });
+
     it("hides one user's export from an administrator", () => {
         cy.setupPersonaSession("finance-only");
         cy.request({
@@ -61,6 +74,7 @@ describe("Background exports", () => {
         })
             .its("body.exportId")
             .then((id) => {
+                cy.exportFile(id).its("status").should("eq", 200);
                 cy.setupPersonaSession("church-admin");
                 cy.request({ url: `/api/exports/${id}`, failOnStatusCode: false }).its("status").should("eq", 404);
                 cy.request({ url: `/api/exports/${id}/file`, failOnStatusCode: false }).its("status").should("eq", 404);

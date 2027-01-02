@@ -29,7 +29,7 @@ function showNotice(notice: ExportNotice): void {
     const href = escapeAttribute(`${window.CRM?.root ?? ""}${notice.download}`);
     message =
       `${escapeHtml(i18next.t("Your export is ready."))} ${title} ` +
-      `<a href="${href}">${escapeHtml(i18next.t("Download"))}</a>`;
+      `<a class="btn btn-sm btn-light ms-2" href="${href}">${escapeHtml(i18next.t("Download"))}</a>`;
   } else {
     message =
       `${escapeHtml(notice.message || i18next.t("The export could not be created. Try again."))} ${title} ` +
@@ -127,13 +127,21 @@ document.addEventListener("click", (event) => {
   if (!("done" in request)) {
     return;
   }
-  request.done(() => {
-    window.CRM?.notify?.(escapeHtml(i18next.t("Preparing your export. You can keep working.")), {
-      type: "info",
-      delay: 4000,
+  request
+    .done(() => {
+      window.CRM?.notify?.(escapeHtml(i18next.t("Preparing your export. You can keep working.")), {
+        type: "info",
+        delay: 4000,
+      });
+      schedule(3000);
+    })
+    .fail(() => {
+      button.disabled = false;
+      window.CRM?.notify?.(escapeHtml(i18next.t("The export could not be created. Try again.")), {
+        type: "danger",
+        delay: 0,
+      });
     });
-    schedule(3000);
-  });
 });
 
 window.CRM?.onLocalesReady?.(() => {

@@ -16,6 +16,7 @@ use ChurchCRM\Utils\AfterResponse;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\LoggerUtils;
 use Propel\Runtime\ActiveQuery\Criteria;
+use Propel\Runtime\Propel;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
@@ -36,7 +37,7 @@ final class ExportJobService
     public const PREPARING = 'Preparing your export. You can keep working.';
 
     private const PAYLOAD_LIMIT = 1000000;
-    private const LEASE_HOURS = 2;
+    private const MAX_ATTEMPTS = 2;
 
     public function __construct(
         private readonly ExportCatalog $catalog = new ExportCatalog(),
@@ -92,17 +93,26 @@ final class ExportJobService
         return $job;
     }
 
+    /**
+     * The database frees the job's lock when the connection ends, also after a fatal error in a
+     * web server process that lives on. recover() reads the lock to tell a running job from a dead one.
+     */
     public function run(int $id): void
     {
-        $job = ExportJobQuery::create()->findPk($id);
-        if (!$job instanceof ExportJob || $job->getStatus() !== self::PENDING) {
+        if (!$this->lock('GET_LOCK(?, 0) = 1', $id)) {
             return;
         }
-        if (!$this->claim($job)) {
-            return;
+        try {
+            $this->build($id);
+        } finally {
+            $this->lock('RELEASE_LOCK(?) = 1', $id);
         }
-        $job = ExportJobQuery::create()->findPk($id);
-        if (!$job instanceof ExportJob) {
+    }
+
+    private function build(int $id): void
+    {
+        $job = $this->claim($id);
+        if ($job === null) {
             return;
         }
 
@@ -136,10 +146,7 @@ final class ExportJobService
                 'kind' => $job->getKind(),
                 'exception' => $e::class,
             ]);
-            $fresh = ExportJobQuery::create()->findPk($id);
-            if ($fresh instanceof ExportJob && $fresh->getStatus() === self::RUNNING) {
-                $this->fail($fresh, self::ERROR_FAILED);
-            }
+            $this->fail($job, self::ERROR_FAILED);
         }
     }
 
@@ -156,28 +163,15 @@ final class ExportJobService
         }
 
         $this->purgeExpired();
-        $now = DateTimeUtils::getNowDateTime();
         foreach (ExportJobQuery::create()->filterByStatus(self::RUNNING)->find() as $job) {
-            $alive = $this->processAlive($job->getPid() === null ? null : (int) $job->getPid());
-            $lease = (string) ($job->getClaimedUntil('Y-m-d H:i:s') ?? '');
-            $leaseExpired = $lease === '' || $lease <= $now;
-            if ($alive === true) {
-                if ($leaseExpired) {
-                    $this->extendLease($job);
-                }
+            if ($this->lock('IS_USED_LOCK(?) IS NOT NULL', (int) $job->getId())) {
                 continue;
             }
-            if ($alive === null && !$leaseExpired) {
-                continue;
-            }
-            if ((int) $job->getAttempts() >= 2) {
+            if ((int) $job->getAttempts() >= self::MAX_ATTEMPTS) {
                 $this->fail($job, self::ERROR_STOPPED);
                 continue;
             }
-            $job->setStatus(self::PENDING);
-            $job->setClaimedUntil(null);
-            $job->setPid(null);
-            $job->save();
+            $this->updateRunning($job, ['Status' => self::PENDING]);
         }
 
         foreach (ExportJobQuery::create()->filterByStatus(self::PENDING)->orderById()->find() as $pendingJob) {
@@ -199,8 +193,6 @@ final class ExportJobService
         $job->setContentType('');
         $job->setStarted(null);
         $job->setFinished(null);
-        $job->setClaimedUntil(null);
-        $job->setPid(null);
         $job->setNotified(0);
         $job->save();
         $id = (int) $job->getId();
@@ -347,68 +339,77 @@ final class ExportJobService
             ->withStatus(302);
     }
 
-    private function claim(ExportJob $job): bool
+    private function claim(int $id): ?ExportJob
     {
-        $now = DateTimeUtils::getNowDateTime();
+        $job = ExportJobQuery::create()->findPk($id);
+        if (!$job instanceof ExportJob) {
+            return null;
+        }
         $attempts = (int) $job->getAttempts();
         $claimed = ExportJobQuery::create()
-            ->filterById((int) $job->getId())
+            ->filterById($id)
             ->filterByStatus(self::PENDING)
             ->filterByAttempts($attempts)
             ->update([
                 'Status' => self::RUNNING,
                 'Attempts' => $attempts + 1,
-                'Started' => $now,
-                'ClaimedUntil' => $this->leaseUntil($now),
-                'Pid' => getmypid() ?: null,
+                'Started' => DateTimeUtils::getNowDateTime(),
             ]);
         if ($claimed !== 1) {
-            return false;
+            return null;
         }
+        ExportJobTableMap::removeInstanceFromPool($id);
+
+        return ExportJobQuery::create()->findPk($id);
+    }
+
+    /**
+     * Writes only while this attempt still holds the job, so a deleted or retried job is left alone.
+     *
+     * @param array<string, mixed> $values
+     */
+    private function updateRunning(ExportJob $job, array $values): bool
+    {
+        $updated = ExportJobQuery::create()
+            ->filterById((int) $job->getId())
+            ->filterByStatus(self::RUNNING)
+            ->filterByAttempts((int) $job->getAttempts())
+            ->update($values);
         ExportJobTableMap::removeInstanceFromPool((int) $job->getId());
 
-        return true;
+        return $updated === 1;
     }
 
     private function finish(ExportJob $job, ExportArtifact $artifact): void
     {
-        $fresh = ExportJobQuery::create()->findPk($job->getId());
-        if (!$fresh instanceof ExportJob || $fresh->getStatus() !== self::RUNNING) {
-            return;
-        }
         $name = $this->storage->write($artifact->bytes);
-        $filename = str_replace(["\r", "\n", "\0"], '', $artifact->filename);
-        if (strlen($filename) > 255) {
-            $filename = substr($filename, 0, 255);
+        $saved = false;
+        try {
+            $saved = $this->updateRunning($job, [
+                'StorageName' => $name,
+                'Filename' => mb_strcut(str_replace(["\r", "\n", "\0"], '', $artifact->filename), 0, 255),
+                'ContentType' => mb_substr($artifact->contentType, 0, 127),
+                'Status' => self::READY,
+                'Error' => null,
+                'Finished' => DateTimeUtils::getNowDateTime(),
+                'Notified' => 0,
+            ]);
+        } finally {
+            if (!$saved) {
+                $this->storage->delete($name);
+            }
         }
-        $fresh->setStorageName($name);
-        $fresh->setFilename($filename);
-        $fresh->setContentType(mb_substr($artifact->contentType, 0, 127));
-        $fresh->setStatus(self::READY);
-        $fresh->setError(null);
-        $fresh->setFinished(DateTimeUtils::getNowDateTime());
-        $fresh->setClaimedUntil(null);
-        $fresh->setPid(null);
-        $fresh->setNotified(0);
-        $fresh->save();
     }
 
     private function fail(ExportJob $job, string $message): void
     {
         try {
-            $fresh = ExportJobQuery::create()->findPk($job->getId());
-            $this->storage->delete($fresh instanceof ExportJob ? $fresh->getStorageName() : $job->getStorageName());
-            if (!$fresh instanceof ExportJob) {
-                return;
-            }
-            $fresh->setStorageName(null);
-            $fresh->setStatus(self::FAILED);
-            $fresh->setError(mb_substr($message, 0, 500));
-            $fresh->setFinished(DateTimeUtils::getNowDateTime());
-            $fresh->setClaimedUntil(null);
-            $fresh->setPid(null);
-            $fresh->setNotified(0);
-            $fresh->save();
+            $this->updateRunning($job, [
+                'Status' => self::FAILED,
+                'Error' => mb_substr($message, 0, 500),
+                'Finished' => DateTimeUtils::getNowDateTime(),
+                'Notified' => 0,
+            ]);
         } catch (\Throwable $e) {
             LoggerUtils::getAppLogger()->error('Export job could not be marked failed', [
                 'exportJobId' => $job->getId(),
@@ -442,40 +443,15 @@ final class ExportJobService
         $this->storage->deleteUnreferenced($names);
     }
 
-    private function extendLease(ExportJob $job): void
+    /** Evaluates one named-lock expression. The name is unique per database and job, within 64 characters. */
+    private function lock(string $expression, int $id): bool
     {
-        ExportJobQuery::create()
-            ->filterById((int) $job->getId())
-            ->filterByStatus(self::RUNNING)
-            ->filterByPid((int) $job->getPid())
-            ->update(['ClaimedUntil' => $this->leaseUntil(DateTimeUtils::getNowDateTime())]);
-    }
+        $connection = Propel::getWriteConnection(ExportJobTableMap::DATABASE_NAME);
+        $database = (string) $connection->query('SELECT DATABASE()')->fetchColumn();
+        $statement = $connection->prepare('SELECT ' . $expression);
+        $statement->execute(['churchcrm-export-' . substr(sha1($database), 0, 32) . '-' . $id]);
 
-    private function leaseUntil(string $now): string
-    {
-        $parsed = \DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $now);
-        if ($parsed === false) {
-            return $now;
-        }
-
-        return $parsed->modify('+' . self::LEASE_HOURS . ' hours')->format('Y-m-d H:i:s');
-    }
-
-    /**
-     * true when the pid is alive, false when it is gone, null when this host cannot tell.
-     * errno 3 is ESRCH on Linux and macOS. Any other error, including EPERM, is treated as alive
-     * so a large PDF is not stolen while its process still exists.
-     */
-    private function processAlive(?int $pid): ?bool
-    {
-        if ($pid === null || $pid <= 0 || !function_exists('posix_kill')) {
-            return null;
-        }
-        if (posix_kill($pid, 0)) {
-            return true;
-        }
-
-        return posix_get_last_error() === 3 ? false : true;
+        return (int) $statement->fetchColumn() === 1;
     }
 
     /**

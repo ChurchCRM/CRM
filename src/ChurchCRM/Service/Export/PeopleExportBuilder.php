@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Service\Export;
 
+use ChurchCRM\Bootstrapper;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Service\ConfirmReportService;
 use ChurchCRM\Service\CsvExportService;
@@ -83,7 +84,9 @@ final class PeopleExportBuilder
                 $entries[$id] = [$mode];
             }
         }
-        $labels = MailingLabelService::labels($entries, $bulk, !empty($payload['toParents']), !empty($payload['onlyFull']));
+        $labels = Bootstrapper::inChurchLocale(
+            static fn (): array => MailingLabelService::labels($entries, $bulk, !empty($payload['toParents']), !empty($payload['onlyFull'])),
+        );
         if (!empty($payload['csv'])) {
             ['headers' => $headers, 'rows' => $rows] = MailingLabelService::csv($labels, $bulk);
 
@@ -111,7 +114,9 @@ final class PeopleExportBuilder
      */
     private function familyLabels(array $payload, bool $newsletter, string $label): ExportArtifact
     {
-        $cells = FamilyLabelService::familyCells($newsletter, !empty($payload['familyName']));
+        $cells = Bootstrapper::inChurchLocale(
+            static fn (): array => FamilyLabelService::familyCells($newsletter, !empty($payload['familyName'])),
+        );
 
         return $this->sheet($payload, $cells, $label, 1, 1);
     }

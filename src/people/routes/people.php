@@ -127,8 +127,8 @@ function generateVerifyReport(Request $request, Response $response, array $args)
     }
 
     return (new ExportJobService())->accept($request, $response, AuthenticationManager::getCurrentUser(), ExportKind::PEOPLE_CONFIRMATION, gettext('Confirmation Letter'), [
-        'groupIds' => $groupIds ?? [],
-        'cartIds' => $cartIds ?? [],
+        'groupIds' => $groupIds,
+        'cartIds' => $cartIds,
     ]);
 }
 
