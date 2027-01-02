@@ -1607,6 +1607,8 @@ CREATE TABLE `family_relationship_famrel` (
   `famrel_fam_ID` mediumint(9) unsigned NOT NULL,
   `famrel_related_fam_ID` mediumint(9) unsigned NOT NULL,
   `famrel_type` varchar(20) NOT NULL,
+  `famrel_NextOfKin` tinyint(1) unsigned NOT NULL DEFAULT 0,
+  `famrel_ReverseNextOfKin` tinyint(1) unsigned NOT NULL DEFAULT 0,
   PRIMARY KEY (`famrel_ID`),
   UNIQUE KEY `famrel_pair_uidx` (`famrel_fam_ID`, `famrel_related_fam_ID`),
   KEY `famrel_related_fam_idx` (`famrel_related_fam_ID`),

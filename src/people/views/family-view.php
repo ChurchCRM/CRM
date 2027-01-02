@@ -86,6 +86,7 @@ $assignedActiveFamilyPropertyCount = count(array_filter(
 
 $canEditRecords = AuthenticationManager::getCurrentUser()->isEditRecordsEnabled();
 $relatedFamilies = (new FamilyRelationshipService())->getRelatedFamilies((int) $family->getId());
+$nextOfKin = array_values(array_filter($relatedFamilies, static fn (array $row): bool => $row['nextOfKin']));
 ?>
 
 <script nonce="<?= SystemURLs::getCSPNonce() ?>">
@@ -590,6 +591,8 @@ $currentUser = AuthenticationManager::getCurrentUser();
         </div>
         <?php } ?>
 
+        <?php include __DIR__ . '/partials/next-of-kin.php'; ?>
+
         <div class="card mb-3">
             <div class="card-header d-flex align-items-center">
                 <h3 class="card-title m-0"><i class="fa-solid fa-people-roof me-1"></i> <?= gettext("Family Members") ?></h3>
@@ -628,7 +631,7 @@ $currentUser = AuthenticationManager::getCurrentUser();
             <?php } else { ?>
             <div class="list-group list-group-flush" id="related-families-list">
                 <?php foreach ($relatedFamilies as $related) { ?>
-                <div class="list-group-item d-flex align-items-center gap-2" data-related-family-id="<?= $related['familyId'] ?>">
+                <div class="list-group-item d-flex align-items-center flex-wrap gap-2" data-related-family-id="<?= $related['familyId'] ?>">
                     <div class="flex-fill text-truncate">
                         <a href="<?= InputUtils::escapeAttribute($related['uri']) ?>" class="fw-bold"><?= InputUtils::escapeHTML($related['familyName']) ?></a>
                         <?php if (!$related['active']) { ?>
@@ -636,6 +639,25 @@ $currentUser = AuthenticationManager::getCurrentUser();
                         <?php } ?>
                     </div>
                     <span class="badge bg-azure-lt text-azure related-family-type"><?= InputUtils::escapeHTML($related['typeLabel']) ?></span>
+                    <?php if ($related['nextOfKin']) { ?>
+                        <?php if ($canEditRecords) { ?>
+                        <button type="button" class="btn btn-sm bg-orange-lt text-orange next-of-kin-toggle"
+                                data-relationship-id="<?= $related['id'] ?>"
+                                data-next-of-kin="1"
+                                title="<?= InputUtils::escapeAttribute(gettext('Clear Next of Kin')) ?>"
+                                aria-label="<?= InputUtils::escapeAttribute(gettext('Clear Next of Kin')) ?>">
+                            <i class="fa-solid fa-phone me-1" aria-hidden="true"></i><?= gettext('Next of Kin') ?>
+                        </button>
+                        <?php } else { ?>
+                        <span class="badge bg-orange-lt text-orange"><i class="fa-solid fa-phone me-1" aria-hidden="true"></i><?= gettext('Next of Kin') ?></span>
+                        <?php } ?>
+                    <?php } elseif ($canEditRecords) { ?>
+                    <button type="button" class="btn btn-sm btn-outline-secondary d-print-none next-of-kin-toggle"
+                            data-relationship-id="<?= $related['id'] ?>"
+                            data-next-of-kin="0">
+                        <?= gettext('Mark as Next of Kin') ?>
+                    </button>
+                    <?php } ?>
                     <?php if ($canEditRecords) { ?>
                     <button type="button" class="btn btn-sm btn-ghost-danger btn-icon d-print-none remove-related-family-btn"
                             data-relationship-id="<?= $related['id'] ?>"
@@ -1018,6 +1040,13 @@ $currentUser = AuthenticationManager::getCurrentUser();
                             <?php } ?>
                         </select>
                         <div class="form-text"><?= gettext('What the chosen family is to this family. The other family shows the reverse, so a Child Family link shows this family as its Parent Family.') ?></div>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="related-family-next-of-kin">
+                            <label class="form-check-label" for="related-family-next-of-kin"><?= gettext('Next of Kin') ?></label>
+                        </div>
+                        <div class="form-text"><?= gettext('Shown on this family and on each member, so staff know who to contact first.') ?></div>
                     </div>
                     <div class="text-danger small d-none" id="related-family-error" role="alert"></div>
                 </form>

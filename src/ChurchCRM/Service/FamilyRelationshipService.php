@@ -47,10 +47,37 @@ class FamilyRelationshipService
     }
 
     /**
+     * True, false, or null when $value is not a boolean flag.
+     * Accepts a boolean, 0, 1, or the words true and false.
+     */
+    public static function flagValue(mixed $value): ?bool
+    {
+        if (is_bool($value)) {
+            return $value;
+        }
+        if (is_int($value)) {
+            return match ($value) {
+                0 => false,
+                1 => true,
+                default => null,
+            };
+        }
+        if (!is_string($value)) {
+            return null;
+        }
+
+        return match (strtolower(trim($value))) {
+            '1', 'true' => true,
+            '0', 'false' => false,
+            default => null,
+        };
+    }
+
+    /**
      * Families linked to $familyId, sorted by name, each with the type of the
      * related family as seen from $familyId.
      *
-     * @return list<array{id: int, familyId: int, familyName: string, type: string, typeLabel: string, active: bool, uri: string}>
+     * @return list<array{id: int, familyId: int, familyName: string, type: string, typeLabel: string, active: bool, uri: string, nextOfKin: bool}>
      */
     public function getRelatedFamilies(int $familyId): array
     {
@@ -75,6 +102,7 @@ class FamilyRelationshipService
                 'typeLabel'  => $labels[$type] ?? $labels['other'],
                 'active'     => $family->isActive(),
                 'uri'        => $family->getViewURI(),
+                'nextOfKin'  => $this->isNextOfKinFor($row, $familyId),
             ];
         }
 
@@ -85,13 +113,14 @@ class FamilyRelationshipService
 
     /**
      * Links $relatedFamilyId to $familyId, where $type names the related family
-     * as seen from $familyId.
+     * as seen from $familyId. $nextOfKin marks that related family as next of kin
+     * for $familyId only.
      *
      * @throws \InvalidArgumentException a family linked to itself, or an unknown type
      * @throws \OutOfBoundsException     the related family does not exist
      * @throws \DomainException          the two families are already linked
      */
-    public function link(Family $family, int $relatedFamilyId, string $type): FamilyRelationship
+    public function link(Family $family, int $relatedFamilyId, string $type, bool $nextOfKin = false): FamilyRelationship
     {
         $familyId = (int) $family->getId();
         if (!array_key_exists($type, self::REVERSE_TYPES)) {
@@ -116,6 +145,9 @@ class FamilyRelationshipService
         $relationship->setFamilyId($firstId);
         $relationship->setRelatedFamilyId($secondId);
         $relationship->setType($storedType);
+        $relationship->setNextOfKin(false);
+        $relationship->setReverseNextOfKin(false);
+        $this->applyNextOfKin($relationship, $familyId, $nextOfKin);
         try {
             $relationship->save();
         } catch (PropelException $e) {
@@ -144,6 +176,56 @@ class FamilyRelationshipService
         $relationship->delete();
 
         return true;
+    }
+
+    /**
+     * Sets whether $familyId treats the other family on link $relationshipId as next of kin.
+     * The other family's own mark is left as it is. Returns false when that link is not on this family.
+     */
+    public function setNextOfKin(int $familyId, int $relationshipId, bool $nextOfKin): bool
+    {
+        $relationship = FamilyRelationshipQuery::create()->findPk($relationshipId);
+        if ($relationship === null) {
+            return false;
+        }
+        if ((int) $relationship->getFamilyId() !== $familyId && (int) $relationship->getRelatedFamilyId() !== $familyId) {
+            return false;
+        }
+        $this->applyNextOfKin($relationship, $familyId, $nextOfKin);
+        $relationship->save();
+
+        return true;
+    }
+
+    /**
+     * Whether $familyId has marked the other family on this link as next of kin.
+     */
+    public function isNextOfKinFor(FamilyRelationship $row, int $familyId): bool
+    {
+        if ((int) $row->getFamilyId() === $familyId) {
+            return (bool) $row->getNextOfKin();
+        }
+        if ((int) $row->getRelatedFamilyId() === $familyId) {
+            return (bool) $row->getReverseNextOfKin();
+        }
+
+        return false;
+    }
+
+    /**
+     * Writes $familyId's next-of-kin mark onto the column that stores it.
+     * The row's family ids must already be the ones the mark refers to.
+     */
+    public function applyNextOfKin(FamilyRelationship $row, int $familyId, bool $nextOfKin): void
+    {
+        if ((int) $row->getFamilyId() === $familyId) {
+            $row->setNextOfKin($nextOfKin);
+
+            return;
+        }
+        if ((int) $row->getRelatedFamilyId() === $familyId) {
+            $row->setReverseNextOfKin($nextOfKin);
+        }
     }
 
     private function findPair(int $firstId, int $secondId): ?FamilyRelationship

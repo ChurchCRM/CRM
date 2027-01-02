@@ -30,6 +30,14 @@ test('every database before 7.9.0 creates family_relationship_famrel on its way 
     }
 });
 
+test('an upgraded database gains the next-of-kin columns on family_relationship_famrel', () => {
+    const sql = scriptsFrom('7.9.2')
+        .map((script) => fs.readFileSync(path.join(src, script), 'utf8'))
+        .join('\n');
+    assert.match(sql, /ADD COLUMN `famrel_NextOfKin`/);
+    assert.match(sql, /ADD COLUMN `famrel_ReverseNextOfKin`/);
+});
+
 test('every family_relationship_famrel script is safe to run after another one created the table', () => {
     const scripts = scriptsFrom('7.8.8').filter((script) => /family_relationship_famrel/.test(fs.readFileSync(path.join(src, script), 'utf8')));
     for (const script of scripts) {

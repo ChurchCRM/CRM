@@ -652,6 +652,8 @@ final class FamilyMergeService
             ->filterByRelatedFamilyId($duplicateId)
             ->find($con);
 
+        $relationships = new FamilyRelationshipService();
+
         foreach ($rows as $row) {
             $famId = (int) $row->getFamilyId();
             $relId = (int) $row->getRelatedFamilyId();
@@ -670,16 +672,29 @@ final class FamilyMergeService
                 continue;
             }
 
+            $nokForDuplicate = $relationships->isNextOfKinFor($row, $duplicateId);
+            $nokForOther = $relationships->isNextOfKinFor($row, $otherId);
+
             [$firstId, $secondId, $storedType] = $winnerId < $otherId
                 ? [$winnerId, $otherId, $typeFromDuplicate]
                 : [$otherId, $winnerId, FamilyRelationshipService::reverseType($typeFromDuplicate)];
 
-            $alreadyExists = FamilyRelationshipQuery::create()
+            $existing = FamilyRelationshipQuery::create()
                 ->filterByFamilyId($firstId)
                 ->filterByRelatedFamilyId($secondId)
-                ->exists($con);
+                ->findOne($con);
 
-            if ($alreadyExists) {
+            // A mark on either copy stays when both households already share the other family.
+            if ($existing !== null && (int) $existing->getId() !== (int) $row->getId()) {
+                if ($nokForDuplicate) {
+                    $relationships->applyNextOfKin($existing, $winnerId, true);
+                }
+                if ($nokForOther) {
+                    $relationships->applyNextOfKin($existing, $otherId, true);
+                }
+                if ($nokForDuplicate || $nokForOther) {
+                    $existing->save($con);
+                }
                 $row->delete($con);
                 continue;
             }
@@ -687,6 +702,10 @@ final class FamilyMergeService
             $row->setFamilyId($firstId);
             $row->setRelatedFamilyId($secondId);
             $row->setType($storedType);
+            $row->setNextOfKin(false);
+            $row->setReverseNextOfKin(false);
+            $relationships->applyNextOfKin($row, $winnerId, $nokForDuplicate);
+            $relationships->applyNextOfKin($row, $otherId, $nokForOther);
             $row->save($con);
         }
     }

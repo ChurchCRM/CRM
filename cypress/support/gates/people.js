@@ -131,6 +131,7 @@ export const RECORD_GATES = [
     recordRow("family-approve-review-api", "POST", "/api/family/1/approve-review", "edit"),
     recordRow("family-geocode-api", "POST", "/api/family/1/geocode", "edit"),
     recordRow("family-relationship-create-api", "POST", "/api/family/1/relationships", "edit", { relatedFamilyId: 2, type: "sibling" }),
+    recordRow("family-relationship-next-of-kin-api", "PATCH", "/api/family/1/relationships/1", "edit", { nextOfKin: true }),
     recordRow("family-relationship-delete-api", "DELETE", "/api/family/1/relationships/1", "edit"),
     recordRow("geocoder-address-api", "POST", "/api/geocoder/address", "edit", { address: "1 Main St" }),
     recordRow("address-suggestion-accept-api", "POST", "/api/address-suggestions/1/accept", "edit"),
