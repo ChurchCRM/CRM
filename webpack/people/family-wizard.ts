@@ -1,4 +1,4 @@
-import { buildAPIUrl } from "../api-utils";
+import { buildAPIUrl, getRootPath } from "../api-utils";
 import { notifyError } from "../common/notify";
 import { escapeHtml } from "../utils/escape-html";
 import {
@@ -524,21 +524,28 @@ class FamilyWizard {
     errorBox.classList.add("d-none");
 
     let body: { message?: string; errors?: Record<string, string>; family?: { url?: string } } = {};
-    let ok = false;
+    let status = 0;
     try {
       const response = await fetch(buildAPIUrl("families"), {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-CSRF-Token": this.config.csrfToken },
         body: JSON.stringify(this.payload()),
       });
-      ok = response.ok;
+      status = response.status;
       body = await response.json().catch(() => ({}));
     } catch {
-      ok = false;
+      status = 0;
     }
 
+    const ok = status >= 200 && status < 300;
     if (ok && body.family?.url) {
       window.location.assign(body.family.url);
+      return;
+    }
+
+    // Without a clear refusal the family may already be saved, so Create stays off.
+    if (status === 0 || ok || status >= 500) {
+      this.showUnknownOutcome(errorBox);
       return;
     }
 
@@ -562,6 +569,14 @@ class FamilyWizard {
             ? "extras"
             : "review";
     this.show(Math.max(0, this.steps.indexOf(stepFor)));
+    errorBox.scrollIntoView({ block: "nearest" });
+  }
+
+  private showUnknownOutcome(errorBox: HTMLElement): void {
+    errorBox.innerHTML = `<strong>${escapeHtml(t("The server did not confirm whether this family was saved."))}</strong>
+      <div>${escapeHtml(t("Look for it in the family list before you try again."))}
+      <a class="alert-link" href="${escapeHtml(`${getRootPath()}/people/family`)}" target="_blank" rel="noopener">${escapeHtml(t("Open the family list"))}</a></div>`;
+    errorBox.classList.remove("d-none");
     errorBox.scrollIntoView({ block: "nearest" });
   }
 }

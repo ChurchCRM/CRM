@@ -796,6 +796,8 @@ class Bootstrapper
      */
     private static function adminPasswordRequired(): never
     {
+        require_once __DIR__ . '/../errors/template.php';
+        standaloneActivateLocale();
         $message = sprintf(
             gettext('ChurchCRM will not create the Admin account with the default password. Set %1$s to the first administrator password and restart ChurchCRM, or remove %2$s and run the setup wizard.'),
             'CHURCHCRM_ADMIN_PASSWORD',

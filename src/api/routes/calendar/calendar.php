@@ -7,7 +7,10 @@ use ChurchCRM\dto\SystemCalendars;
 use ChurchCRM\model\ChurchCRM\Calendar;
 use ChurchCRM\model\ChurchCRM\CalendarQuery;
 use ChurchCRM\model\ChurchCRM\EventQuery;
+use ChurchCRM\model\ChurchCRM\EventTypeQuery;
+use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\Volunteer\Service\VolunteerAssignmentService;
+use ChurchCRM\Volunteer\Service\VolunteerAuthorizationService;
 use ChurchCRM\Volunteer\Service\VolunteerCalendarService;
 use ChurchCRM\Volunteer\VolunteerException;
 use ChurchCRM\Slim\Middleware\Api\CalendarMiddleware;
@@ -417,11 +420,11 @@ function getPinnableCalendars(Request $request, Response $response, array $args)
     if (array_key_exists('linkedGroupId', $query) && $user->canManageSundaySchoolEvents()) {
         $linkedGroupId = $int('linkedGroupId');
         if ($linkedGroupId > 0) {
-            $group = \ChurchCRM\model\ChurchCRM\GroupQuery::create()->findPk($linkedGroupId);
+            $group = GroupQuery::create()->findPk($linkedGroupId);
             $sundaySchool = $group !== null && $group->isSundaySchool();
         } else {
             $typeId = $int('eventTypeId');
-            $type = $typeId > 0 ? \ChurchCRM\model\ChurchCRM\EventTypeQuery::create()->findPk($typeId) : null;
+            $type = $typeId > 0 ? EventTypeQuery::create()->findPk($typeId) : null;
             $sundaySchool = $type !== null && $type->isSundaySchool();
         }
 
@@ -431,9 +434,9 @@ function getPinnableCalendars(Request $request, Response $response, array $args)
             $currentMinistryId = $event === null || $event->getMinistryId() === null ? null : (int) $event->getMinistryId();
             $sundaySchool = $event !== null && $ministryId === $currentMinistryId
                 && ($event->isSundaySchoolClassEvent() || $user->canManageEvents()
-                    || (new \ChurchCRM\Volunteer\Service\VolunteerAuthorizationService())->canManageMinistry($user, (int) $currentMinistryId));
+                    || (new VolunteerAuthorizationService())->canManageMinistry($user, (int) $currentMinistryId));
         } elseif ($sundaySchool && $ministryId !== null) {
-            $authz = new \ChurchCRM\Volunteer\Service\VolunteerAuthorizationService();
+            $authz = new VolunteerAuthorizationService();
             $sundaySchool = $authz->canManageMinistry($user, $ministryId);
         }
     }

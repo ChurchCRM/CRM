@@ -2,14 +2,17 @@
 
 namespace ChurchCRM\Utils;
 
+use ChurchCRM\dto\SystemConfig;
+
 /**
  * A family takes the surname of its first member in the plural family form:
  * "Кокшаров" is listed as "Кокшаровы". Surnames Russian never declines keep
  * the form they were typed in (Шевченко, Черных, Гюго).
  *
- * The rewrite applies in every church: it keys off the letters of the surname,
- * not the UI locale. A surname typed in Latin or any other non-Cyrillic script
- * comes back unchanged.
+ * The rewrite applies only in a Russian church (sLanguage ru_RU): the plural
+ * endings are Russian, and «ы» is not in the Ukrainian or Bulgarian alphabet,
+ * so other churches keep the surname exactly as typed. A surname typed in
+ * Latin or any other non-Cyrillic script also comes back unchanged.
  */
 final class SurnameUtils
 {
@@ -41,14 +44,20 @@ final class SurnameUtils
         'ын' => 'ыны',
     ];
 
-    public static function familyName(string $surname): string
+    public static function familyName(string $surname, ?string $language = null): string
     {
         $surname = trim($surname);
         if ($surname === '' || preg_match('/^[А-Яа-яЁё-]+$/u', $surname) !== 1) {
             return $surname;
         }
+        if (!self::isRussianChurch($language)) {
+            return $surname;
+        }
         if (str_contains($surname, '-')) {
-            return implode('-', array_map([self::class, 'familyName'], explode('-', $surname)));
+            return implode('-', array_map(
+                static fn (string $part): string => self::familyName($part, $language),
+                explode('-', $surname)
+            ));
         }
 
         $lower = mb_strtolower($surname);
@@ -78,6 +87,20 @@ final class SurnameUtils
         }
 
         return $surname;
+    }
+
+    private static function isRussianChurch(?string $language): bool
+    {
+        if ($language === null) {
+            try {
+                $language = (string) SystemConfig::getValue('sLanguage');
+            } catch (\Throwable) {
+                // Config not initialised (e.g. unit tests): do not rewrite.
+                return false;
+            }
+        }
+
+        return $language === 'ru_RU';
     }
 
     private static function endsWithAny(string $haystack, array $needles): bool

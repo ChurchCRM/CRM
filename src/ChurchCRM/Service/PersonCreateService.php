@@ -82,6 +82,7 @@ final class PersonCreateService
     /**
      * Checks one new person's fields. Errors go to $errors under $path . field name.
      *
+     * @param array<string, mixed> $raw
      * @param array<string, string> $errors
      * @return array<string, mixed>|null null when every identifying field is blank
      */
@@ -215,6 +216,8 @@ final class PersonCreateService
     }
 
     /**
+     * @param array<string, mixed> $input
+     *
      * @return array{0: array{person: array<string, mixed>, customFields: array<string, string>}, 1: array<string, string>}
      */
     private function normalize(array $input, User $user): array

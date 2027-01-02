@@ -104,12 +104,12 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                         unset($draft['rowErrors']);
                         $skipInvalid = $action === 'skip-invalid';
                         $skipRefreshed = false;
+                        $records = null;
                         try {
                             if ($skipInvalid) {
                                 // Read the posted settings without skipping, so a stale confirmation is judged against the list they produce.
                                 try {
                                     $records = FinanceImportCsv::map($draft['csv'], $draft['mode'], $draft['mapping'], $draft['dateOrder'], $draft['decimal']);
-                                    $skipInvalid = false;
                                 } catch (ImportRowsInvalidException $error) {
                                     $token = $body['rowErrorToken'] ?? null;
                                     $postedSignature = FinanceImportCsv::rowErrorSignature($draft['mode'], $draft['mapping'], $draft['dateOrder'], $draft['decimal'], $error->errors);
@@ -120,9 +120,7 @@ $app->group('/import/finance', function (RouteCollectorProxy $group): void {
                                     }
                                 }
                             }
-                            if ($skipInvalid || $action !== 'skip-invalid') {
-                                $records = FinanceImportCsv::map($draft['csv'], $draft['mode'], $draft['mapping'], $draft['dateOrder'], $draft['decimal'], $skipInvalid);
-                            }
+                            $records ??= FinanceImportCsv::map($draft['csv'], $draft['mode'], $draft['mapping'], $draft['dateOrder'], $draft['decimal'], $skipInvalid);
                         } catch (ImportRowsInvalidException $error) {
                             $draft['rowErrors'] = $error->errors;
                             if ($skipRefreshed) {

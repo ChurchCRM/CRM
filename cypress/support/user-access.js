@@ -37,6 +37,15 @@ const run = (sql, params = []) =>
         return rows;
     });
 
+/** Sets Roles Only while preserving the seeded V1 switches for authorization tests. */
+export function useRolesOnly() {
+    return run("REPLACE INTO config_cfg (cfg_name, cfg_value) VALUES ('sAuthorizationMode', 'roles-only')");
+}
+
+export function useBothPermissionModels() {
+    return run("DELETE FROM config_cfg WHERE cfg_name = 'sAuthorizationMode'");
+}
+
 /** Turns every login's legacy switches off, and yields what restoreRolesUpgrade() needs. */
 export function finishRolesUpgrade() {
     return run(`SELECT usr_per_ID, ${SWITCH_COLUMNS.join(", ")} FROM user_usr`).then((users) =>
@@ -50,7 +59,7 @@ export function finishRolesUpgrade() {
 
 /** Puts the switches back and returns the church to both permission models, which the app refuses to do. */
 export function restoreRolesUpgrade({ users, config }) {
-    run("DELETE FROM config_cfg WHERE cfg_name = 'sAuthorizationMode'");
+    useBothPermissionModels();
     for (const user of users) {
         run(`UPDATE user_usr SET ${SWITCH_COLUMNS.map((column) => `${column} = ?`).join(", ")} WHERE usr_per_ID = ?`, [
             ...SWITCH_COLUMNS.map((column) => user[column]),

@@ -15,6 +15,14 @@ services:
     image: churchcrm/crm:latest-php8-apache
     environment:
       CHURCHCRM_PERSISTENT_DATA: '1'
+      CHURCHCRM_ADMIN_PASSWORD: $$cap_admin_password
+      # The image writes Include/Config.php from these on every start, so the
+      # install never opens the setup wizard on its public address.
+      CHURCHCRM_DB_HOST: srv-captain--$$cap_appname-db
+      CHURCHCRM_DB_NAME: churchcrm
+      CHURCHCRM_DB_USER: churchcrm
+      CHURCHCRM_DB_PASSWORD: $$cap_db_password
+      CHURCHCRM_URL: https://$$cap_appname.$$cap_root_domain/
     volumes:
       - $$cap_appname-data:/var/lib/churchcrm
     caproverExtra:
@@ -28,18 +36,19 @@ caproverOneClickApp:
     - id: $$cap_root_password
       label: Database root password
       defaultValue: $$cap_gen_random_hex(32)
+    - id: $$cap_admin_password
+      label: ChurchCRM Admin password
+      description: The password of the Admin account. Keep it; you sign in with it.
+      defaultValue: $$cap_gen_random_hex(32)
   instructions:
     start: |-
       ChurchCRM manages your church's people, groups and giving.
-      Keep the database password for the setup wizard.
+      Keep the Admin password: you sign in with it.
     end: |-
-      Enable HTTPS and Force HTTPS in the app's HTTP settings before setup.
-      Open https://$$cap_appname.$$cap_root_domain/setup/.
-      Database host: srv-captain--$$cap_appname-db
-      Database port: 3306
-      Database and user: churchcrm
-      Use the database password chosen above. Leave the install path empty.
-      Wait for MariaDB to initialize if the wizard cannot connect immediately.
+      Enable HTTPS and Force HTTPS in the app's HTTP settings.
+      Open https://$$cap_appname.$$cap_root_domain/ and sign in as Admin with the
+      Admin password chosen above. There is no setup wizard to complete: the first
+      request installs ChurchCRM once MariaDB has finished initializing.
   displayName: ChurchCRM
   isOfficial: true
   description: Manage your church's people, groups and giving.

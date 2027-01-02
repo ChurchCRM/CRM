@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\dto;
 
+use ChurchCRM\Service\CalendarTheme;
 use ChurchCRM\Service\LocaleService;
 use ChurchCRM\data\Countries;
 use ChurchCRM\model\ChurchCRM\Config;
@@ -74,6 +75,18 @@ class   SystemConfig
     private static function getGradePromotionMonthChoices(): array
     {
         return ['Choices' => array_merge([gettext('Off') . ':0'], self::getMonthChoices()['Choices'])];
+    }
+
+    private static function getFirstDayOfWeekChoices(): array
+    {
+        return [
+            'Choices' => [
+                gettext('Same as the language') . ':locale',
+                gettext('Sunday') . ':0', gettext('Monday') . ':1', gettext('Tuesday') . ':2',
+                gettext('Wednesday') . ':3', gettext('Thursday') . ':4', gettext('Friday') . ':5',
+                gettext('Saturday') . ':6',
+            ],
+        ];
     }
 
     private static function getMapZoomChoices(): array
@@ -180,8 +193,9 @@ class   SystemConfig
             'iMapZoom'                             => new ConfigItem('iMapZoom', 'choice', '10', gettext('Initial zoom level when opening the map'), '', json_encode(SystemConfig::getMapZoomChoices())),
             'sCalendarDefaultView'                 => new ConfigItem('sCalendarDefaultView', 'choice', 'dayGridMonth', gettext('Default calendar view on desktop'), '', $calendarViews),
             'sCalendarMobileDefaultView'            => new ConfigItem('sCalendarMobileDefaultView', 'choice', 'listMonth', gettext('Default calendar view on phones'), '', $calendarViews),
+            'sCalendarFirstDay'                    => new ConfigItem('sCalendarFirstDay', 'choice', 'locale', gettext('First day of the week on calendars'), '', json_encode(SystemConfig::getFirstDayOfWeekChoices())),
             'sCalendarTheme'                       => new ConfigItem('sCalendarTheme', 'choice', 'forma', gettext('Calendar Style'), '', json_encode(['Choices' => [gettext('Forma') . ':forma', gettext('Classic') . ':classic', gettext('Breezy') . ':breezy', gettext('Monarch') . ':monarch', gettext('Pulse') . ':pulse']])),
-            'sCalendarColor'                       => new ConfigItem('sCalendarColor', 'choice', 'blue', gettext('Color'), '', json_encode(\ChurchCRM\Service\CalendarTheme::colorChoices())),
+            'sCalendarColor'                       => new ConfigItem('sCalendarColor', 'choice', 'blue', gettext('Color'), '', json_encode(CalendarTheme::colorChoices())),
             'sCalendarPrintView'                   => new ConfigItem('sCalendarPrintView', 'choice', 'current', gettext('View used when printing the calendar'), '', json_encode(['Choices' => [gettext('Current View') . ':current', gettext('Month') . ':dayGridMonth', gettext('Week') . ':timeGridWeek', gettext('Agenda') . ':listMonth']])),
             'sCalendarPrintStyle'                  => new ConfigItem('sCalendarPrintStyle', 'choice', 'standard', gettext('Print layout density'), '', json_encode(['Choices' => [gettext('Standard') . ':standard', gettext('Compact') . ':compact']])),
             'iChurchLatitude'                      => new ConfigItem('iChurchLatitude', 'number', '', ''),
@@ -547,7 +561,7 @@ class   SystemConfig
         if (!isset(self::$configs[$name])) {
             // For dynamic config keys (like plugin.*), query the database directly
             if (str_starts_with($name, 'plugin.')) {
-                $dbConfig = \ChurchCRM\model\ChurchCRM\ConfigQuery::create()->findOneByName($name);
+                $dbConfig = ConfigQuery::create()->findOneByName($name);
                 return $dbConfig ? $dbConfig->getValue() : '';
             }
             throw new \Exception(gettext('An invalid configuration name has been requested') . ': ' . $name);
@@ -707,6 +721,12 @@ class   SystemConfig
 
     
 
+
+    /** Re-reads one setting from the database, so a request-local value that a rolled-back save changed matches what is stored. */
+    public static function reloadCommitted(string $name): void
+    {
+        self::$configs[$name]?->restoreCommitted(ConfigQuery::create()->findOneByName($name));
+    }
 
     public static function hasValidMailServerSettings(): bool
     {
