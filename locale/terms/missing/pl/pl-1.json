@@ -1,0 +1,31 @@
+{
+  "A custom field was changed or replaced after the import.": "",
+  "An export is removed 24 hours after it finishes.": "",
+  "Change Groups settings, such as group types": "",
+  "Changes Groups settings, such as group types.": "",
+  "Existing people whose earlier details will be put back: %d": "",
+  "Groups: Settings": "",
+  "Import batch removed. %1$d imported value stayed on an existing person: %2$s": {
+    "one": "",
+    "few": "",
+    "other": ""
+  },
+  "Look for it in the family list before you try again.": "",
+  "Mailing Labels": "",
+  "My Exports": "",
+  "Name Tags": "",
+  "Only someone with Finance permission can change an envelope number.": "",
+  "Open the family list": "",
+  "Preparing": "",
+  "Preparing your export. You can keep working.": "",
+  "Removing an import batch deletes the records it created and puts back the details it changed on existing people. Details edited after the import stay as they are.": "",
+  "The earlier email address is not valid.": "",
+  "The earlier envelope number is now assigned to someone else.": "",
+  "The export could not be created. Try again.": "",
+  "The export stopped before it finished.": "",
+  "The server did not confirm whether this family was saved.": "",
+  "The start date must not be after the end date.": "",
+  "Undo the import of %s?": "",
+  "You have no exports.": "",
+  "Your export is ready.": ""
+}
