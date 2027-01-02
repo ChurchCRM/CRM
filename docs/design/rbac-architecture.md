@@ -56,7 +56,7 @@ Derived predicates that combine a switch with data, and keep their bodies at cut
 | `isVolunteerTeamLeaderEnabled()` | Holds a team scope in `volunteer_scope_vscp`; no switch |
 | `canReadAttendance($personId)` | The person themselves, or Edit Records |
 
-`isEnabledSecurity('bXxx')` maps the same switches by name for the menu (`Menu.php`) and custom field security (`CustomFieldService`). It is part of the seam.
+`isEnabledSecurity('bXxx')` maps the same switches by name for the menu (`Menu.php`). It is part of the seam. Custom field security asks `can()` with a registry permission; `CustomFieldSecurity` maps the stored option ids 1-9 to it until the 7.11 cutover (#14929) drops list 5.
 
 ### 2.2 Implicit rules
 

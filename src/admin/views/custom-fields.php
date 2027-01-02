@@ -1,16 +1,15 @@
 <?php
 
+use ChurchCRM\Authorization\CustomFieldSecurity;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Utils\CSRFUtils;
-use ChurchCRM\Utils\CustomFieldUtils;
 use ChurchCRM\Utils\InputUtils;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 
-$defaultSecurity = (int) array_search('bAll', $securityOptions, true);
+$defaultSecurity = CustomFieldSecurity::DEFAULT_OPTION_ID;
 $securitySelect = static function (int $selected) use ($securityOptions): void {
-    foreach ($securityOptions as $optionId => $optionName) {
-        $label = CustomFieldUtils::securityOptionLabel($optionName);
+    foreach ($securityOptions as $optionId => $label) {
         echo '<option value="' . (int) $optionId . '"' . ($optionId === $selected ? ' selected' : '') . '>' . InputUtils::escapeHTML($label) . '</option>';
     }
 };
