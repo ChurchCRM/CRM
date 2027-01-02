@@ -165,7 +165,7 @@ function expenseCategories(Request $request, Response $response, ?int $id = null
         $data = (array) $request->getParsedBody();
         try {
             if ($id !== null && ($data['action'] ?? '') === 'delete') {
-                $service->delete($id);
+                $service->delete($id, FinanceAuditService::currentActorId());
             } else {
                 $service->save($id, $data);
             }

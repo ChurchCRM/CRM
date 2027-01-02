@@ -7,6 +7,7 @@ use ChurchCRM\model\ChurchCRM\ExpenseBudget;
 use ChurchCRM\model\ChurchCRM\ExpenseBudgetQuery;
 use ChurchCRM\model\ChurchCRM\ExpenseCategoryQuery;
 use ChurchCRM\model\ChurchCRM\Map\ExpenseBudgetTableMap;
+use Propel\Runtime\Connection\ConnectionInterface;
 use Propel\Runtime\Propel;
 
 final class ExpenseBudgetService
@@ -118,7 +119,25 @@ final class ExpenseBudgetService
         });
     }
 
-    private function audit(string $action, int $fyid, array $before, array $after, int $actorId, \Propel\Runtime\Connection\ConnectionInterface $con): void
+    /**
+     * Removes every budget for a category inside the caller's transaction and records each affected year in finance history.
+     */
+    public function clearCategory(int $categoryId, int $actorId, ConnectionInterface $con): void
+    {
+        $rows = ExpenseBudgetQuery::create()
+            ->filterByCategoryId($categoryId)
+            ->orderByFiscalYearId()
+            ->lockForUpdate()
+            ->find($con);
+        foreach ($rows as $row) {
+            $fyid = $row->getFiscalYearId();
+            $old = number_format((float) $row->getAmount(), 2, '.', '');
+            $row->delete($con);
+            $this->audit('budget.update', $fyid, [$categoryId => $old], [$categoryId => null], $actorId, $con);
+        }
+    }
+
+    private function audit(string $action, int $fyid, array $before, array $after, int $actorId, ConnectionInterface $con): void
     {
         (new FinanceAuditService())->record(
             $action, FinanceAuditService::ENTITY_EXPENSE_BUDGET, (string) $fyid, ['amounts' => $before], ['amounts' => $after], $actorId, $con
