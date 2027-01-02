@@ -5,6 +5,7 @@ use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Person;
+use ChurchCRM\Service\SundaySchoolService;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\MiscUtils;
@@ -288,6 +289,15 @@ if ($bCanManageGroups) {
                                 <strong><?= InputUtils::escapeHTML($teacher->getFirstName() . ' ' . $teacher->getLastName()) ?></strong>
                             </a>
                             <span class="ms-2"><?= $birthdayBadge($teacher->daysUntilBirthday(7)) ?></span>
+                            <?php if (isset($teacherSignInGaps[$teacher->getId()])):
+                                $gapStatus = $teacherSignInGaps[$teacher->getId()]['status'];
+                                include __DIR__ . '/partials/teacher-sign-in-badge.php';
+                                if ($gapStatus === SundaySchoolService::TEACHER_NOT_USER && $canInviteUsers): ?>
+                            <a class="btn btn-sm btn-outline-primary ms-1" data-teacher-invite="<?= (int) $teacher->getId() ?>" href="<?= $sRootPath ?>/admin/system/users/new?personId=<?= (int) $teacher->getId() ?>"><i class="fa-solid fa-user-plus me-1"></i><?= gettext('Invite as user') ?></a>
+                                <?php elseif ($gapStatus === SundaySchoolService::TEACHER_NO_EMAIL): ?>
+                            <a class="ms-1 small" href="<?= $sRootPath ?>/people/person/<?= (int) $teacher->getId() ?>/edit"><?= gettext('Add an email first') ?></a>
+                                <?php endif;
+                            endif; ?>
                         </div>
                         <div class="col-auto d-flex gap-1">
                             <?php if ($teacher->getEmail() && $canEmail): ?>

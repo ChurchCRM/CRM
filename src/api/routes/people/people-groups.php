@@ -2,6 +2,7 @@
 
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
+use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Base\ListOptionQuery;
 use ChurchCRM\model\ChurchCRM\EventAudienceQuery;
 use ChurchCRM\model\ChurchCRM\EventTypeQuery;
@@ -895,6 +896,29 @@ $app->group('/groups', function (RouteCollectorProxy $group): void {
             $note->save();
         }
         return SlimUtils::renderSuccessJSON($response);
+    })->add(new PersonMiddleware('userID'))->add(GroupMiddleware::class);
+
+    /**
+     * @OA\Get(
+     *     path="/groups/{groupID}/teacher-sign-in/{userID}",
+     *     summary="Whether a Sunday School teacher cannot sign in yet",
+     *     tags={"Groups"},
+     *     security={{"ApiKeyAuth":{}}},
+     *     @OA\Parameter(name="groupID", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Parameter(name="userID", in="path", required=true, @OA\Schema(type="integer")),
+     *     @OA\Response(response=200, description="gap is null unless the person is a Teacher of this Sunday School class without a working account; status is not-user, no-email or invited")
+     * )
+     */
+    $group->get('/{groupID:[0-9]+}/teacher-sign-in/{userID:[0-9]+}', function (Request $request, Response $response, array $args): Response {
+        $personId = (int) $args['userID'];
+        $gap = (new SundaySchoolService())->getTeacherSignInGap((int) $args['groupID'], $personId);
+
+        return SlimUtils::renderJSON($response, [
+            'gap'       => $gap,
+            'canInvite' => AuthenticationManager::getCurrentUser()->isAdmin(),
+            'inviteUrl' => SystemURLs::getRootPath() . '/admin/system/users/new?personId=' . $personId,
+            'editUrl'   => SystemURLs::getRootPath() . '/people/person/' . $personId . '/edit',
+        ]);
     })->add(new PersonMiddleware('userID'))->add(GroupMiddleware::class);
 
     /**

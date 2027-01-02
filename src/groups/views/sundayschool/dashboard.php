@@ -4,6 +4,7 @@ use ChurchCRM\dto\Cart;
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Person;
+use ChurchCRM\Service\SundaySchoolService;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\view\PersonDeleteGuard;
 use ChurchCRM\Utils\LoggerUtils;
@@ -121,6 +122,45 @@ include SystemURLs::getDocumentRoot() . '/Include/partials/dashboard-switch.php'
         </div>
     </div>
 </div>
+
+<?php if ($teachersToInvite !== []): ?>
+<div class="card mb-3" id="teachers-to-invite">
+    <div class="card-header">
+        <h3 class="card-title"><i class="fa-solid fa-user-plus me-2"></i><?= gettext('Teachers to invite') ?></h3>
+        <span class="badge bg-warning-lt text-warning ms-2"><?= count($teachersToInvite) ?></span>
+    </div>
+    <div class="card-body py-2">
+        <p class="text-body-secondary small mb-2">
+            <?= $canInviteUsers
+                ? gettext('These teachers are not ChurchCRM users yet, so they cannot sign in or use teacher access. Invite them one at a time.')
+                : gettext('These teachers are not ChurchCRM users yet, so they cannot sign in or use teacher access. An administrator can send the invite.') ?>
+        </p>
+        <div class="table-responsive">
+            <table class="table table-vcenter mb-0">
+                <tbody>
+                <?php foreach ($teachersToInvite as $row):
+                    $gapStatus = $row['status']; ?>
+                <tr data-teacher-person-id="<?= (int) $row['personId'] ?>">
+                    <td><a href="<?= $sRootPath ?>/people/view/<?= (int) $row['personId'] ?>"><?= InputUtils::escapeHTML($row['name']) ?></a></td>
+                    <td class="text-body-secondary">
+                        <?= InputUtils::escapeHTML(implode(', ', array_column($row['classes'], 'name'))) ?>
+                    </td>
+                    <td><?php include __DIR__ . '/partials/teacher-sign-in-badge.php'; ?></td>
+                    <td class="text-end">
+                        <?php if ($gapStatus === SundaySchoolService::TEACHER_NOT_USER && $canInviteUsers): ?>
+                        <a class="btn btn-sm btn-outline-primary" data-teacher-invite="<?= (int) $row['personId'] ?>" href="<?= $sRootPath ?>/admin/system/users/new?personId=<?= (int) $row['personId'] ?>"><i class="fa-solid fa-user-plus me-1"></i><?= gettext('Invite as user') ?></a>
+                        <?php elseif ($gapStatus === SundaySchoolService::TEACHER_NO_EMAIL): ?>
+                        <a class="small" href="<?= $sRootPath ?>/people/person/<?= (int) $row['personId'] ?>/edit"><?= gettext('Add an email first') ?></a>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
 
 <!-- How Sunday School works (collapsible explainer) -->
 <div class="card mb-3" id="ssExplainerCard">
