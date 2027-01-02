@@ -33,6 +33,7 @@ use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\CsvDelimiter;
 use ChurchCRM\Utils\CsvEncoding;
+use ChurchCRM\Utils\CsvExporter;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Volunteer\VolunteerException;
@@ -901,7 +902,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
         // Header row only: example people in the file were imported by accident
         // when staff appended their own rows (#13431). The import page shows
         // an example instead.
-        $exporter = new \ChurchCRM\Utils\CsvExporter();
+        $exporter = new CsvExporter();
         $exporter->insertHeaders($headers);
 
         $response = $response->withHeader('Content-Type', 'text/csv');
@@ -1668,6 +1669,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 }
                 $isNew = $person->isNew();
                 $oldEmail = $isNew ? null : (string) $person->getEmail();
+                $before = $isNew ? null : ImportBatchService::personState((int) $person->getId(), array_keys($personProps), $con);
 
                 // The row's own Country, before the default fills a blank one in.
                 $rowCountry = trim((string) ($data['Country'] ?? ''));
@@ -2072,6 +2074,7 @@ $app->group('/api/import', function (RouteCollectorProxy $group): void {
                 writeCustomFields($con, 'person_custom', 'per_ID', $person->getId(), $personCustoms, $personCustomTypes);
                 writeProperties($con, $person->getId(), $personProps, $personPropPrompts, $batchId);
                 if (!$isNew) {
+                    ImportBatchService::recordUpdate($batchId, (int) $person->getId(), $before, array_keys($personProps), $con);
                     $updated++;
                     if (count($updatedPeopleIds) < 100) {
                         $updatedPeopleIds[] = $person->getId();

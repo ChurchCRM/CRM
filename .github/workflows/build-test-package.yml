@@ -493,6 +493,39 @@ jobs:
     - name: Run PHPStan
       run: npm run test:phpstan
 
+  # Master quick runs only: reads the timings test-summary just saved and opens an
+  # issue for the agent queue when a shard projects over 30 minutes. Not a
+  # required check and never gates a build; the only job that writes issues.
+  shard-projection:
+    needs: [changes, cypress, test-summary]
+    # Override the implicit success() check because quick runs skip full-only.
+    if: ${{ !cancelled() && needs.changes.outputs.tier == 'quick' && github.ref == 'refs/heads/master' && needs.cypress.result == 'success' && needs.test-summary.result == 'success' }}
+    runs-on: ubuntu-24.04
+    continue-on-error: true
+    permissions:
+      contents: read
+      issues: write
+    steps:
+    - name: Checkout
+      uses: $/.github/actions/checkout-with-retry
+      with:
+        sparse-checkout: |
+          scripts/ci
+          cypress/e2e
+          cypress/split-timings.json
+
+    - name: Restore shard timings
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: cypress/split-timings.json
+        key: cypress-split-timings-${{ hashFiles('cypress/split-timings.json') }}-${{ github.run_id }}
+        restore-keys: cypress-split-timings-${{ hashFiles('cypress/split-timings.json') }}-
+
+    - name: Open an issue when a projected shard runs over 30 minutes
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: node scripts/ci/split-timings.js shard-projection --open-issue
+
   # The required check: the ruleset names it exactly, so it is a job of this
   # file with no name. Not always(): a superseded run ends without taking
   # another slot. A draft's skipped Cypress groups are excused (DRAFT_PR).

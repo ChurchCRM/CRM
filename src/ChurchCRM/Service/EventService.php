@@ -340,6 +340,12 @@ class EventService
             }
             $event->save($con);
 
+            if (array_key_exists('offeringAmount', $data) && $data['offeringAmount'] !== null) {
+                EventQuery::create()
+                    ->filterById($event->getId())
+                    ->update(['OfferingAmount' => $data['offeringAmount']], $con);
+            }
+
             $linkedGroupId = (int) ($data['linkedGroupId'] ?? 0);
             if ($linkedGroupId > 0) {
                 $this->linkGroup((int) $event->getId(), $linkedGroupId, $con);
@@ -353,6 +359,34 @@ class EventService
         }
 
         return $event;
+    }
+
+    /**
+     * Validate and normalize an optional event offering amount (DECIMAL(10,2), non-negative).
+     *
+     * @throws InvalidArgumentException when the value is not a valid non-negative decimal amount
+     */
+    public static function normalizeOfferingAmount(mixed $raw): ?string
+    {
+        if ($raw === null) {
+            return null;
+        }
+        if (!is_scalar($raw) || is_bool($raw)) {
+            throw new InvalidArgumentException(gettext('Enter a valid non-negative offering amount'));
+        }
+        $trimmed = trim((string) $raw);
+        if ($trimmed === '') {
+            return null;
+        }
+        if (preg_match('/^\d+(\.\d{1,2})?$/', $trimmed) !== 1) {
+            throw new InvalidArgumentException(gettext('Enter a valid non-negative offering amount'));
+        }
+        $value = (float) $trimmed;
+        if ($value >= 100000000.0) {
+            throw new InvalidArgumentException(gettext('Enter a valid non-negative offering amount'));
+        }
+
+        return number_format($value, 2, '.', '');
     }
 
     /**

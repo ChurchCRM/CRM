@@ -112,11 +112,11 @@ describe("Deposit Search: page load and search form", () => {
       const ids = [...$selected].map((row) => row.dataset.depositId).sort();
       cy.intercept("GET", "**/api/deposits/csv?*").as("export");
       cy.get("#btnExportCSV").click();
-      cy.wait("@export").then(({ request, response }) => {
-        expect(response.statusCode).to.eq(200);
-        expect(new URL(request.url).searchParams.get("ids").split(",").sort()).to.deep.equal(ids);
-        const filename = response.headers["content-disposition"].split("filename=")[1].replaceAll('"', "");
-        cy.readFile(`${Cypress.config("downloadsFolder")}/${filename}`).should("include", "Deposit");
+      cy.wait("@export").then((interception) => {
+        expect(interception.response.statusCode).to.eq(200);
+        expect(interception.response.body.status).to.eq("preparing");
+        expect(new URL(interception.request.url).searchParams.get("ids").split(",").sort()).to.deep.equal(ids);
+        cy.fileFromIntercept(interception).its("body").should("include", "Deposit");
       });
     });
   });
@@ -181,7 +181,7 @@ describe("Deposit Search: CSV export quality (bulk endpoint)", () => {
   });
 
   it("GET /api/deposits/csv returns a valid CSV with correct headers", () => {
-    cy.request({
+    cy.downloadExport({
       method: "GET",
       url: `/api/deposits/csv?ids=${SEEDED_DEPOSIT_ID}`,
       headers: { Accept: "text/csv" },
@@ -204,7 +204,7 @@ describe("Deposit Search: CSV export quality (bulk endpoint)", () => {
   });
 
   it("CSV fields do not start with formula-injection trigger characters (=, -, +, @)", () => {
-    cy.request({
+    cy.downloadExport({
       method: "GET",
       url: `/api/deposits/csv?ids=${SEEDED_DEPOSIT_ID}`,
       headers: { Accept: "text/csv" },

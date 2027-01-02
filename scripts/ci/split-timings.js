@@ -23,10 +23,17 @@
  *   node scripts/ci/split-timings.js shard-report RUN_ID
  *       Lists the run's Cypress shard durations against the 60-minute shard timeout in the
  *       step summary, slowest first.
+ *
+ *   node scripts/ci/split-timings.js shard-projection [--open-issue]
+ *       Splits each whole-suite group by the recorded timings and reports every shard projected
+ *       over 30 minutes. With --open-issue (needs GH_TOKEN and GITHUB_REPOSITORY) it opens one
+ *       issue for the agent queue unless one is already open.
  */
 
 const fs = require('fs');
 const path = require('path');
+const { GROUPS } = require('./test-tiers');
+const { partition, readDurations } = require('./shard-specs');
 
 const root = path.join(__dirname, '..', '..');
 const timingsFile = path.join('cypress', 'split-timings.json');
@@ -191,6 +198,54 @@ function shardReport(jobs, cap = SHARD_CAP_MINUTES) {
     ].join('\n');
 }
 
+const GROUP_AREAS = { api: 'api', staff: 'ui', admin: 'ui-admin' };
+const PROJECTION_LIMIT_MINUTES = 30;
+const PROJECTION_ISSUE_TITLE = 'Rebalance Cypress shards: a projected shard runs over 30 minutes';
+
+// Projected minutes of every shard of each whole-suite group, from the recorded timings.
+function shardProjection(repo = root, limit = PROJECTION_LIMIT_MINUTES) {
+    const durations = readDurations(path.join(repo, timingsFile));
+    const over = [];
+    for (const group of GROUPS) {
+        const area = GROUP_AREAS[group.key];
+        if (!area) continue;
+        const specs = listSpecs(repo, area);
+        for (let index = 0; index < group.shards; index += 1) {
+            const { weight } = partition(specs, durations, group.shards, index);
+            const minutes = weight / 60000;
+            if (minutes > limit) over.push({ group: group.label, shard: index, minutes: Math.round(minutes * 10) / 10 });
+        }
+    }
+    return over.sort((a, b) => b.minutes - a.minutes);
+}
+
+function projectionIssueBody(over, limit = PROJECTION_LIMIT_MINUTES) {
+    return [
+        `**BLUF:** the recorded spec timings project ${over.length} Cypress shard(s) over ${limit} minutes. Add shards or split the slowest specs so each shard is back under ${limit} minutes.`,
+        '',
+        '| Group | Shard | Projected minutes |',
+        '| --- | ---: | ---: |',
+        ...over.map(({ group, shard, minutes }) => `| ${group} | ${shard} | ${minutes} |`),
+        '',
+        'Opened by the master quick run (`split-timings.js shard-projection`). Shard counts live in `GROUPS` in `scripts/ci/test-tiers.js`.',
+    ].join('\n');
+}
+
+async function openProjectionIssue(over, { repo = process.env.GITHUB_REPOSITORY, token = process.env.GH_TOKEN, fetchImpl = fetch } = {}) {
+    const headers = { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json' };
+    const api = `https://api.github.com/repos/${repo}/issues`;
+    const existing = await fetchImpl(`${api}?state=open&labels=build&per_page=100`, { headers });
+    if (!existing.ok) throw new Error(`GET issues: HTTP ${existing.status}`);
+    if ((await existing.json()).some(({ title }) => title === PROJECTION_ISSUE_TITLE)) return null;
+    const created = await fetchImpl(api, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ title: PROJECTION_ISSUE_TITLE, body: projectionIssueBody(over), labels: ['build', 'Performance'] }),
+    });
+    if (!created.ok) throw new Error(`POST issues: HTTP ${created.status}`);
+    return (await created.json()).html_url;
+}
+
 function githubGet({ repo = process.env.GITHUB_REPOSITORY, token = process.env.GH_TOKEN, fetchImpl = fetch } = {}) {
     return async (url) => {
         const response = await fetchImpl(`https://api.github.com/repos/${repo}/actions/${url}`, {
@@ -250,10 +305,20 @@ if (require.main === module) {
                 fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${markdown}\n`);
             }
         });
+    } else if (command === 'shard-projection') {
+        const over = shardProjection();
+        if (!over.length) {
+            console.log(`Every projected shard is under ${PROJECTION_LIMIT_MINUTES} minutes.`);
+        } else {
+            over.forEach(({ group, shard, minutes }) => console.log(`${group} shard ${shard}: ${minutes} min`));
+            if (rest.includes('--open-issue')) {
+                openProjectionIssue(over).then((url) => console.log(url ? `Opened ${url}` : 'An open issue already tracks this.'));
+            }
+        }
     } else {
-        console.error('usage: split-timings.js check | update [--area NAME] LOG... | update-run RUN_ID | shard-report RUN_ID');
+        console.error('usage: split-timings.js check | update [--area NAME] LOG... | update-run RUN_ID | shard-report RUN_ID | shard-projection [--open-issue]');
         process.exit(2);
     }
 }
 
-module.exports = { check, jobArea, parseRunFinished, runLogs, shardReport, update };
+module.exports = { check, jobArea, openProjectionIssue, parseRunFinished, projectionIssueBody, runLogs, shardProjection, shardReport, update };

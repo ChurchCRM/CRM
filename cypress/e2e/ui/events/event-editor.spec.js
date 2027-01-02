@@ -1,4 +1,5 @@
 /// <reference types="cypress" />
+import { ALL_EVENTS } from "../../../support/event-list";
 
 /**
  * Event Editor page (/event/editor/:id) — now boots the shared
@@ -17,7 +18,7 @@ describe("Event Editor page", () => {
         if (createdEventTitles.length === 0) {
             return;
         }
-        cy.makePrivateAdminAPICall("GET", "/api/events", null, 200).then((resp) => {
+        cy.makePrivateAdminAPICall("GET", ALL_EVENTS, null, 200).then((resp) => {
             cy.cleanupEvents(
                 (resp.body.Events || [])
                     .filter((e) => createdEventTitles.includes(e.Title))
@@ -196,7 +197,7 @@ describe("Event Editor page", () => {
                 },
                 200,
             );
-            cy.makePrivateAdminAPICall("GET", "/api/events", null, 200).then((resp) => {
+            cy.makePrivateAdminAPICall("GET", ALL_EVENTS, null, 200).then((resp) => {
                 const eventId = resp.body.Events.find((e) => e.Title === title).Id;
 
                 cy.visit(`/event/editor/${eventId}`);
@@ -237,7 +238,7 @@ describe("Event Editor page", () => {
     it("editing an existing event pre-fills Title and Type", () => {
         // Most installs already have a calendar and at least one event from
         // the seed data. Just use the first event returned from /api/events.
-        cy.request("/api/events").then((response) => {
+        cy.request(ALL_EVENTS).then((response) => {
             const events = response.body.Events || response.body;
             const eventArray = Array.isArray(events) ? events : Object.values(events);
             if (eventArray.length === 0) return; // nothing to edit; skip

@@ -2317,4 +2317,78 @@ describe("Volunteer v2 — the notification outbox and its drain (#9710, epic #9
             notifications(99999999, ADMIN_KEY, 404);
         });
     });
+
+    describe("Volunteer v2 — midnight in notification emails (#14860)", () => {
+        const dateFormatUrl = "/admin/api/system/config/sDateFormatLong";
+        const dateTimeFormatUrl = "/admin/api/system/config/sDateTimeFormat";
+        let originalDateFormat = null;
+        let originalDateTimeFormat = null;
+
+        beforeEach(resetWorkflow);
+
+        afterEach(() => {
+            restoreConfig(dateFormatUrl, originalDateFormat);
+            restoreConfig(dateTimeFormatUrl, originalDateTimeFormat);
+            originalDateFormat = null;
+            originalDateTimeFormat = null;
+        });
+
+        for (const allDay of [false, true]) {
+            it(allDay ? "keeps all-day shifts date-only" : "shows midnight for a timed shift", function () {
+                requireMailpit(this);
+                readConfig(dateFormatUrl).then((value) => {
+                    originalDateFormat = value;
+                });
+                readConfig(dateTimeFormatUrl).then((value) => {
+                    originalDateTimeFormat = value;
+                });
+                setConfig(LEAD_HOURS_URL, "0");
+                setConfig(GAP_LEAD_HOURS_URL, "0");
+                setConfig(dateFormatUrl, "m/d/Y");
+                setConfig(dateTimeFormatUrl, "m/d/Y H:i");
+
+                const day = isoDate(daysToNext(0) + 7);
+                const nextDay = isoDate(daysToNext(0) + 8);
+                const [year, month, date] = day.split("-");
+                const monthName = new Intl.DateTimeFormat("en-US", {
+                    month: "long",
+                    timeZone: "UTC",
+                }).format(new Date(Date.UTC(Number(year), Number(month) - 1, 1)));
+                const expectedWhen = `${monthName} ${date} ${year}${allDay ? "" : " 00:00"}`;
+
+                api(ADMIN_KEY, "POST", "/api/events", {
+                    Title: `${EVENT_TITLE} ${allDay ? "all day" : "timed midnight"}`,
+                    Type: CHURCH_SERVICE_TYPE,
+                    Start: `${day} ${allDay ? "00:00:00" : "01:00:00"}`,
+                    End: allDay ? `${nextDay} 00:00:00` : `${day} 02:00:00`,
+                    PinnedCalendars: [],
+                }).then(({ body }) => {
+                    api(
+                        ADMIN_KEY,
+                        "POST",
+                        `${VOLUNTEER_URL}/ministries/${ministryA}/staffed-events`,
+                        {
+                            eventId: body.eventId,
+                            teamId: teamA,
+                            startOffsetMinutes: -60,
+                            requirements: [{ positionId: posEspresso, minCount: 1, maxCount: 1 }],
+                        },
+                        201,
+                    ).then(({ body: staffed }) => {
+                        expect(staffed.occurrence.start).to.eq(`${day} 00:00:00`);
+                        assign(COORDINATOR_KEY, staffed.occurrence.id, posEspresso, POOL_MEMBER_A).then(
+                            () => {
+                                drain();
+                                mailTo(MEMBER_A_EMAIL, "scheduled to serve").then((message) => {
+                                    const when = (message.HTML || "").match(/When: ([^<\r\n]+)/);
+                                    expect(when, "rendered When line").to.not.be.null;
+                                    expect(when[1].trim()).to.eq(expectedWhen);
+                                });
+                            },
+                        );
+                    });
+                });
+            });
+        }
+    });
 });

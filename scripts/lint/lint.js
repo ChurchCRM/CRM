@@ -24,7 +24,7 @@ const scriptTests = fs
     .readdirSync(path.join(root, 'tests', 'tooling'))
     .filter((name) => /\.test\.m?js$/.test(name))
     .map((name) => path.join('tests', 'tooling', name));
-scriptTests.push('tests/docker/test-release-context.test.js');
+scriptTests.push('tests/docker/test-release-context.test.js', 'tests/docker/test-production-compose.test.js');
 
 const checks = {
     'composer lock': script('lint/validate-composer-lock.js'),
@@ -36,6 +36,7 @@ const checks = {
     'tabler icons': script('lint/validate-no-tabler-icons.js'),
     'namespace case': script('lint/validate-namespace-case.js'),
     'use-statement case': script('lint/validate-use-statement-case.js'),
+    'inline class refs': script('lint/validate-inline-class-refs.js'),
     'orm base classes': script('lint/validate-orm-base-classes.js'),
     'font awesome icons': script('lint/validate-fa-icons-exist.js'),
     'native dialogs': script('lint/validate-native-dialogs.js'),

@@ -5,6 +5,10 @@
             "kind": "fixture",
             "reason": "Seed a legacy one-event cap that the preset dropdown no longer offers."
         },
+        "cypress/support/geocoder-fixtures.js": {
+            "kind": "fixture",
+            "reason": "Snapshots and restores password-masked sLocationIQApiKey in config_cfg because GET /admin/api/system/config/sLocationIQApiKey masks stored secret values."
+        },
         "cypress/configs/_shared.ts": {
             "kind": "fixture",
             "reason": "Defines the db:query task behind cy.dbQuery(), and the rebuild:* tasks that pause a database rebuild."
@@ -76,6 +80,10 @@
         "cypress/support/people-status-fixtures.js": {
             "kind": "fixture",
             "reason": "Family and person statuses that disagree, written directly because the status routes reconcile them."
+        },
+        "cypress/support/export-job-fixtures.js": {
+            "kind": "fixture",
+            "reason": "A crashed export worker and an export older than 24 hours, which no route writes."
         },
         "cypress/support/expense-fixtures.js": {
             "kind": "fixture",

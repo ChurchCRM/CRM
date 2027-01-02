@@ -11,8 +11,10 @@ use ChurchCRM\model\ChurchCRM\Event;
 use ChurchCRM\model\ChurchCRM\EventAudience;
 use ChurchCRM\model\ChurchCRM\EventAudienceQuery;
 use ChurchCRM\model\ChurchCRM\EventAttendQuery;
+use ChurchCRM\model\ChurchCRM\EventCountNameQuery;
 use ChurchCRM\model\ChurchCRM\EventCounts;
 use ChurchCRM\model\ChurchCRM\EventCountsQuery;
+use ChurchCRM\model\ChurchCRM\EventType;
 use ChurchCRM\model\ChurchCRM\GroupQuery;
 use ChurchCRM\model\ChurchCRM\Map\ListOptionTableMap;
 use ChurchCRM\model\ChurchCRM\Person;
@@ -22,6 +24,7 @@ use ChurchCRM\model\ChurchCRM\VolunteerMinistryQuery;
 use ChurchCRM\Plugin\Hook\HookManager;
 use ChurchCRM\Plugin\Hooks;
 use ChurchCRM\Service\DashboardService;
+use ChurchCRM\Service\EventListWindow;
 use ChurchCRM\Service\EventService;
 use ChurchCRM\Service\LocationService;
 use ChurchCRM\Volunteer\Service\VolunteerAuthorizationService;
@@ -38,6 +41,7 @@ use Propel\Runtime\ActiveQuery\Criteria;
 use Propel\Runtime\ActiveQuery\Join;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use Slim\Exception\HttpBadRequestException;
 use Slim\Exception\HttpNotFoundException;
 use Slim\Routing\RouteCollectorProxy;
 
@@ -93,10 +97,12 @@ $app->group('/events', function (RouteCollectorProxy $group): void {
  * @OA\Get(
  *     path="/events",
  *     operationId="getAllEvents",
- *     summary="List all events",
- *     description="Returns all calendar events with their linked group associations.",
+ *     summary="List events",
+ *     description="Returns the calendar events that overlap a date window, with their linked group associations. Without start and end the window runs from 12 months before today to 12 months after today. With only one of them, the other is 12 months from it.",
  *     tags={"Calendar"},
  *     security={{"ApiKeyAuth":{}}},
+ *     @OA\Parameter(name="start", in="query", required=false, description="First day of the window (Y-m-d). Default: 12 months before end, or before today when end is also omitted.", @OA\Schema(type="string", format="date")),
+ *     @OA\Parameter(name="end", in="query", required=false, description="Last day of the window (Y-m-d), inclusive. Default: 12 months after start, or after today when start is also omitted.", @OA\Schema(type="string", format="date")),
  *     @OA\Response(
  *         response=200,
  *         description="List of events",
@@ -105,32 +111,71 @@ $app->group('/events', function (RouteCollectorProxy $group): void {
  *             @OA\Property(property="Events", type="array", @OA\Items(ref="#/components/schemas/Event"))
  *         )
  *     ),
+ *     @OA\Response(response=400, description="start or end is not a Y-m-d date, or start is after end"),
  *     @OA\Response(response=401, description="Unauthorized"),
  *     @OA\Response(response=404, description="No events found")
  * )
  */
+/**
+ * The window GET /api/events lists, from ?start and ?end (see EventListWindow).
+ *
+ * @return array{0: string, 1: string} Y-m-d H:i:s bounds
+ */
+function getEventListWindow(Request $request): array
+{
+    try {
+        return EventListWindow::fromQuery($request->getQueryParams());
+    } catch (InvalidArgumentException $e) {
+        throw new HttpBadRequestException($request, $e->getMessage());
+    }
+}
+
+/**
+ * The groups linked to each event, in one query per 1000 events instead of one per event.
+ *
+ * @param int[] $eventIds
+ * @return array<int, list<array{Id: int, Name: string}>> keyed by event id
+ */
+function getEventGroupsByEventId(array $eventIds): array
+{
+    $groups = [];
+    foreach (array_chunk($eventIds, 1000) as $chunk) {
+        $audiences = EventAudienceQuery::create()->filterByEventId($chunk)->joinWithGroup()->find();
+        foreach ($audiences as $audience) {
+            $group = $audience->getGroup();
+            $groups[$audience->getEventId()][] = [
+                'Id' => $group->getId(),
+                'Name' => $group->getName(),
+            ];
+        }
+    }
+
+    return $groups;
+}
+
 function getAllEvents(Request $request, Response $response, array $args): Response
 {
+    [$windowStart, $windowEnd] = getEventListWindow($request);
+
+    // An event is listed when it overlaps the window.
     $Events = EventQuery::create()
+        ->filterByEnd(['min' => $windowStart])
+        ->filterByStart(['max' => $windowEnd])
         ->find();
-    if (empty($Events)) {
-        throw new HttpNotFoundException($request);
+
+    $eventIds = [];
+    foreach ($Events as $event) {
+        $eventIds[] = $event->getId();
     }
+    $groupsByEventId = getEventGroupsByEventId($eventIds);
+    // toArray() reads each event's pinned calendars; load them all at once.
+    Event::preloadPinnedCalendarIds($Events);
 
     // Build response with linked groups included
     $eventsArray = [];
     foreach ($Events as $event) {
         $eventData = $event->toArray();
-        // Add linked groups
-        $groups = $event->getGroups();
-        $groupsArray = [];
-        foreach ($groups as $group) {
-            $groupsArray[] = [
-                'Id' => $group->getId(),
-                'Name' => $group->getName()
-            ];
-        }
-        $eventData['Groups'] = $groupsArray;
+        $eventData['Groups'] = $groupsByEventId[$event->getId()] ?? [];
         $eventsArray[] = $eventData;
     }
 
@@ -163,9 +208,6 @@ function getEventTypes(Request $request, Response $response, array $args): Respo
     $EventTypes = EventTypeQuery::create()
         ->orderByName()
         ->find();
-    if (empty($EventTypes)) {
-        throw new HttpNotFoundException($request);
-    }
     return SlimUtils::renderStringJSON($response, $EventTypes->toJSON());
 }
 
@@ -206,10 +248,10 @@ function getEventPlaces(Request $request, Response $response, array $args): Resp
  */
 function getEvent(Request $request, Response $response, $args): Response
 {
-    /** @var Event $Event */
+    /** @var Event|null $Event */
     $Event = $request->getAttribute('event');
 
-    if (empty($Event)) {
+    if ($Event === null) {
         throw new HttpNotFoundException($request);
     }
 
@@ -234,6 +276,11 @@ function getEvent(Request $request, Response $response, $args): Response
         $data['MinistryName'] = $ministry?->getName();
     }
 
+    if (AuthenticationManager::getCurrentUser()->isFinanceEnabled()) {
+        $offeringRaw = EventQuery::create()->filterById($eventId)->select('OfferingAmount')->findOne();
+        $data['OfferingAmount'] = $offeringRaw === null ? null : number_format((float) $offeringRaw, 2, '.', '');
+    }
+
     $counts = [];
     foreach (EventCountsQuery::create()->filterByEvtcntEventid($eventId)->orderByEvtcntCountid()->find() as $ec) {
         $counts[] = [
@@ -247,7 +294,7 @@ function getEvent(Request $request, Response $response, $args): Response
     // none saved yet, so the editor can show empty inputs for each
     // category rather than an empty section.
     if ($counts === [] && $Event->getType()) {
-        foreach (\ChurchCRM\model\ChurchCRM\EventCountNameQuery::create()
+        foreach (EventCountNameQuery::create()
             ->filterByTypeId((int) $Event->getType())
             ->orderById()
             ->find() as $cn) {
@@ -331,7 +378,7 @@ function eventWriteAllowed(User $user, ?int $eventMinistryId): bool
  * @param array<string, mixed> $input
  * @param list<int>            $currentGroupIds
  */
-function isSundaySchoolEventPayload(array $input, ?\ChurchCRM\model\ChurchCRM\EventType $type, array $currentGroupIds = []): bool
+function isSundaySchoolEventPayload(array $input, ?EventType $type, array $currentGroupIds = []): bool
 {
     $groupIds = array_key_exists('LinkedGroupId', $input)
         ? ((int) $input['LinkedGroupId'] > 0 ? [(int) $input['LinkedGroupId']] : [])
@@ -622,7 +669,7 @@ function applyEventExtendedFields(Event $event, array $input): void
         // land raw HTML/script in a field that later shows in the UI.
         $typeId = (int) $event->getType();
         $allowedNames = [];
-        foreach (\ChurchCRM\model\ChurchCRM\EventCountNameQuery::create()
+        foreach (EventCountNameQuery::create()
             ->filterByTypeId($typeId)
             ->find() as $cn) {
             $allowedNames[(int) $cn->getId()] = (string) $cn->getName();
@@ -837,8 +884,15 @@ function newEvent(Request $request, Response $response, array $args): Response
     }
 
     $eventService = new EventService();
+    $hasOfferingAmount = array_key_exists('OfferingAmount', $input);
+    if ($hasOfferingAmount && !AuthenticationManager::getCurrentUser()->isFinanceEnabled()) {
+        return SlimUtils::renderErrorJSON($response, gettext('Finance permission required to record offering amounts'), [], 403);
+    }
     try {
         $place = $eventService->placeFields($input);
+        $offeringAmount = $hasOfferingAmount
+            ? EventService::normalizeOfferingAmount($input['OfferingAmount'])
+            : null;
     } catch (\InvalidArgumentException $e) {
         return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400);
     }
@@ -852,6 +906,7 @@ function newEvent(Request $request, Response $response, array $args): Response
         'end' => str_replace('T', ' ', $input['End']),
         'inactive' => array_key_exists('InActive', $input) ? (int) $input['InActive'] : null,
         'ministryId' => $ministryId,
+        'offeringAmount' => $offeringAmount,
         'place' => $place,
         'calendars' => $calendars,
     ]);
@@ -1041,8 +1096,16 @@ function updateEvent(Request $request, Response $response, array $args): Respons
         }
     }
     $eventService = new EventService();
+    $hasOfferingAmount = array_key_exists('OfferingAmount', $input);
+    if ($hasOfferingAmount && !AuthenticationManager::getCurrentUser()->isFinanceEnabled()) {
+        return SlimUtils::renderErrorJSON($response, gettext('Finance permission required to record offering amounts'), [], 403);
+    }
+    $offeringAmount = null;
     try {
         $place = $eventService->placeFields($input, $Event);
+        if ($hasOfferingAmount) {
+            $offeringAmount = EventService::normalizeOfferingAmount($input['OfferingAmount']);
+        }
     } catch (\InvalidArgumentException $e) {
         return SlimUtils::renderErrorJSON($response, $e->getMessage(), [], 400);
     }
@@ -1099,6 +1162,12 @@ function updateEvent(Request $request, Response $response, array $args): Respons
     }
 
     $Event->save();
+
+    if ($hasOfferingAmount) {
+        EventQuery::create()
+            ->filterById($Event->getId())
+            ->update(['OfferingAmount' => $offeringAmount]);
+    }
 
     applyEventExtendedFields($Event, $input);
 

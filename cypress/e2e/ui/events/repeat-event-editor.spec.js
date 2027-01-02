@@ -1,4 +1,5 @@
 /// <reference types="cypress" />
+import { ALL_EVENTS } from "../../../support/event-list";
 
 describe('Repeat Event Editor', () => {
     // Titles the two generating tests use, so after() can look the generated
@@ -10,7 +11,7 @@ describe('Repeat Event Editor', () => {
         if (createdEventTitles.length === 0) {
             return;
         }
-        cy.makePrivateAdminAPICall('GET', '/api/events', null, 200).then((resp) => {
+        cy.makePrivateAdminAPICall('GET', ALL_EVENTS, null, 200).then((resp) => {
             cy.cleanupEvents(
                 (resp.body.Events || [])
                     .filter((e) => createdEventTitles.includes(e.Title))
@@ -159,7 +160,7 @@ describe('Repeat Event Editor', () => {
             // Confirm persistence: at least one generated event has both
             // the description AND the additional-information body from
             // the repeat template.
-            cy.request('/api/events').then((response) => {
+            cy.request(ALL_EVENTS).then((response) => {
                 const events = response.body.Events || response.body;
                 const arr = Array.isArray(events) ? events : Object.values(events);
                 const match = arr.find((e) => e.Title === uniqueTitle);

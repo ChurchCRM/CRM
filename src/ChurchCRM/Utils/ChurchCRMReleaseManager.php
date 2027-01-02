@@ -9,6 +9,7 @@ use ChurchCRM\Remote\CentralServices;
 use ChurchCRM\Service\AppIntegrityService;
 use ChurchCRM\Service\ReleaseEmailService;
 use ChurchCRM\Service\TelemetryService;
+use ChurchCRM\Service\UpgradeService;
 use Github\Client;
 use Github\ResultPager;
 use Http\Adapter\Guzzle7\Client as GuzzleAdapter;
@@ -627,7 +628,7 @@ class ChurchCRMReleaseManager
      */
     public static function doUpgrade(string $zipFilename, string $chosenVersion): void
     {
-        if (\ChurchCRM\Service\UpgradeService::isContainerInstall()) {
+        if (UpgradeService::isContainerInstall()) {
             throw new \RuntimeException(gettext('This installation runs in a container. Pull the new image instead of upgrading in place.'));
         }
         self::$isUpgradeInProgress = true;
@@ -955,7 +956,7 @@ class ChurchCRMReleaseManager
      */
     public static function getUpgradePreviewData(): array
     {
-        $installedVersionStr = \ChurchCRM\Utils\VersionUtils::getInstalledVersion();
+        $installedVersionStr = VersionUtils::getInstalledVersion();
         $installedRelease = new ChurchCRMRelease(['name' => $installedVersionStr]);
 
         $nextRelease = self::getNextReleaseStep($installedRelease);

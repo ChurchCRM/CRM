@@ -77,9 +77,31 @@ class MpdfRenderer
         if ($data['text_dir'] === 'rtl') {
             $mpdf->SetDirectionality('rtl');
         }
-        $mpdf->WriteHTML($this->twig->render($template . '.html.twig', $data));
+        $this->writeHtml($mpdf, $this->twig->render($template . '.html.twig', $data));
 
         return $mpdf;
+    }
+
+    /**
+     * mPDF refuses HTML longer than pcre.backtrack_limit, 1,000,000 bytes by default. Splitting the
+     * document drops everything after a cut inside an open block, so the limit is raised for this write.
+     */
+    private function writeHtml(Mpdf $mpdf, string $html): void
+    {
+        $limit = (int) ini_get('pcre.backtrack_limit');
+        $needed = strlen($html) * 10;
+        if ($needed <= $limit) {
+            $mpdf->WriteHTML($html);
+
+            return;
+        }
+
+        ini_set('pcre.backtrack_limit', (string) $needed);
+        try {
+            $mpdf->WriteHTML($html);
+        } finally {
+            ini_set('pcre.backtrack_limit', (string) $limit);
+        }
     }
 
     /**

@@ -75,7 +75,7 @@ describe("Recurring pledge commitment", () => {
             cy.visit("/finance/pledge/dashboard?fyid=30");
             cy.get("body").should("contain", "1,200.00").and("contain", "200.00");
             ["family-pledge-summary", "pledge-reminders"].forEach((report) => {
-                cy.request({ url: `/finance/reports/${report}/download?FYID=30&family[]=${familyId}&funds[]=1`, encoding: "binary" }).then((response) => {
+                cy.downloadExport({ url: `/finance/reports/${report}/download?FYID=30&family[]=${familyId}&funds[]=1`, encoding: "binary" }).then((response) => {
                     expect(response.headers["content-type"]).to.include("application/pdf");
                     return pdfText(response.body).then((lines) => {
                         const text = lines.join(" ");

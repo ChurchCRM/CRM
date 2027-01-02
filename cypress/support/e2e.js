@@ -20,6 +20,7 @@ require("cy-verify-downloads").addCustomCommand();
 import "./test-env";
 import "./ui-commands";
 import "./api-commands";
+import "./export-download";
 import "./personas";
 import "./church-time-zone";
 import "./sign-in-throttle";

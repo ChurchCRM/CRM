@@ -132,7 +132,7 @@ In the order the pages show them, after the Owner. Every role in this table can 
 | Office Staff | The church office | Add and edit people and families; groups, Sunday School, events, calendars, places, email, people CSV export |
 | Pastor | Pastors and care leaders | Everything Office Staff can do, plus reading and writing notes |
 | Finance Manager | Treasurer or bookkeeper | Deposits, pledges, finance reports, fundraisers, finance settings, statement wording, signature image, finance import |
-| Ministry Coordinator | Someone who leads a ministry | The teams and schedules of the ministries they coordinate |
+| Ministry Coordinator | Someone who leads a ministry | The teams and schedules of the ministries they coordinate, and Ministry Settings |
 
 Deleting people and families belongs to Church Administrator alone. Other people's private notes belong to the Owner alone.
 
@@ -150,8 +150,10 @@ What a custom role is built from. All but **People: Export**, **Email: Log**, **
 | Notes: Read and Write | `notes.read`, `notes.create` |
 | Groups: Manage | `groups.manage`, `groups.properties.manage`, `sundayschool.manage` |
 | Groups: Member Roles | `groups.roles.manage` |
+| Groups: Settings | `groups.settings.manage` |
 | Finance | `finance.deposits.manage`, `finance.pledges.manage`, `finance.reports.read` |
 | Finance: Settings | Finance, plus `finance.settings.manage` |
+| Ministry Settings | `ministries.settings.manage` |
 | Fundraisers: Manage | `fundraisers.manage` |
 | Events: Add | `events.create`, `calendars.manage` |
 | Email | `email.mailto` |
@@ -185,6 +187,7 @@ A private note someone may not read is "not found", never "not allowed". An admi
 | Users, roles, settings, system, plugins, upgrade, logs, people and attendance import, Login as Person, property types, option lists, custom fields | `system.admin` |
 | Back up, download and restore the database: the Backup and Restore pages, their API, and the upgrade wizard's backup step | `system.admin` and `system.backup`. Church Administrator and Legacy Administrator hold both |
 | Finance settings, statement settings, signature image | `finance.settings.manage` |
+| Ministry Settings and its five configuration keys | `ministries.settings.manage` |
 | Finance import | `finance.settings.manage` and `finance.deposits.manage` |
 | CSV Export page, ChMeetings export | `export.people` |
 | CSV and Print on people lists, People Report CSV, label CSV | `export.people`, or a login not yet moved to roles (A2). Group, class and check-in rosters follow the permission of their page |
@@ -192,8 +195,9 @@ A private note someone may not read is "not found", never "not allowed". An admi
 | Email settings: enable email, inbox preview text, Do Not Email property | `email.settings.manage`. The SMTP server, its credentials, timeout and encryption, the Copy Church Email address and Deposit Posted Notification stay with `system.admin`, so a delegate cannot send administrator password reset links through a server they chose or send deposit totals to an address they chose. Email Debug stays with `system.admin` |
 | Other users' private notes | `notes.private.read` |
 | Group Member Roles Editor (`/admin/system/options?mode=grproles`) and the writes to a group's role list | `groups.roles.manage`. Every other option list stays with `system.admin` |
+| Group Types Editor (`/admin/system/options?mode=grptypes`) and the writes to the group types list | `groups.settings.manage` |
 
-`AdminAppRoleAuthMiddleware` closes `/admin` to everyone but administrators. It opens the finance paths and setting names it lists to `finance.settings.manage`, the export paths to `export.people`, the email log to `communication.log.read`, Email Settings and the setting names in `AdminAppRoleAuthMiddleware::EMAIL_SETTINGS` to `email.settings.manage`, and `/admin/system/options` to `groups.roles.manage`. A new admin page is administrators-only until it is added there. `BackupRestoreRoleAuthMiddleware` closes the backup and restore pages and their API to administrators without `system.backup`, and the admin pages hide their backup and restore links from them. `FinanceAppRoleAuthMiddleware` closes `/finance` to everyone without `finance.deposits.manage`, except the statement settings page and its API, which open to `finance.settings.manage`. Folders on the server (signature storage, receipt archive) stay with administrators.
+`AdminAppRoleAuthMiddleware` closes `/admin` to everyone but administrators. It opens the finance paths and setting names it lists to `finance.settings.manage`, the export paths to `export.people`, the email log to `communication.log.read`, Email Settings and the setting names in `AdminAppRoleAuthMiddleware::EMAIL_SETTINGS` to `email.settings.manage`, `/admin/system/options` to `groups.roles.manage` or `groups.settings.manage` (the route narrows it per list), and `/admin/ministry-settings` and its five settings to `ministries.settings.manage`. A new admin page is administrators-only until it is added there. `BackupRestoreRoleAuthMiddleware` closes the backup and restore pages and their API to administrators without `system.backup`, and the admin pages hide their backup and restore links from them. `FinanceAppRoleAuthMiddleware` closes `/finance` to everyone without `finance.deposits.manage`, except the statement settings page and its API, which open to `finance.settings.manage`. Folders on the server (signature storage, receipt archive) stay with administrators.
 
 ## 5. Authorization service and the cutover seam
 

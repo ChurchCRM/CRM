@@ -8,7 +8,7 @@
  *   quick  master hourly and the merge queue: the whole quick suite at the root
  *   full   master four times a day, releases and release branches: quick, plus the PHP 8.5 suite at the root and under /churchcrm
  *          and the jobs in test-full-only.yml (setup locales, locale sweep,
- *          upgrades, database tier journeys)
+ *          upgrades, database tier journeys, MariaDB 12.3 smoke)
  */
 
 const ALL_STAFF = 'cypress/e2e/ui/**/*.spec.js';

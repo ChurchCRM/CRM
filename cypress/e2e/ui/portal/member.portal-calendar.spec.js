@@ -1,4 +1,5 @@
 /// <reference types="cypress" />
+import { ALL_EVENTS } from "../../../support/event-list";
 
 import { removeCalendarFeed } from "../../../support/member-sign-in-fixtures";
 
@@ -76,7 +77,7 @@ after(() => {
 describe("Member Portal calendar", () => {
     after(() => {
         setVisibleCalendars([]);
-        cy.makePrivateAdminAPICall("GET", "/api/events", null, 200).then((resp) => {
+        cy.makePrivateAdminAPICall("GET", ALL_EVENTS, null, 200).then((resp) => {
             cy.cleanupEvents(
                 (resp.body.Events || []).filter((e) => createdEventTitles.includes(e.Title)).map((e) => e.Id),
             );

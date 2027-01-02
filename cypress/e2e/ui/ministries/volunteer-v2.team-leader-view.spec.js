@@ -1,4 +1,5 @@
 /// <reference types="cypress" />
+import { ALL_EVENTS } from "../../../support/event-list";
 
 /**
  * Volunteer v2 — the ministry page's team-only view (#10530).
@@ -65,7 +66,7 @@ function cleanupFixtures() {
             }
         }
     });
-    adminApi("GET", "/api/events").then((resp) => {
+    adminApi("GET", ALL_EVENTS).then((resp) => {
         cy.cleanupEvents(resp.body.Events.filter((e) => e.Title.startsWith(PREFIX)).map((e) => e.Id));
     });
 }

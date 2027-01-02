@@ -3,6 +3,7 @@
 import "temporal-polyfill/global";
 import { Calendar } from "fullcalendar/all";
 import "fullcalendar/skeleton.css";
+import { firstDayOptions } from "./common/fc-first-day";
 import { applyFcLocale } from "./common/fc-locale";
 import { calendarPrintSettings, strictMonthOptions } from "./common/fc-strict-month";
 import { calendarView, readOnlyToolbar, resolveFcTheme } from "./common/fc-theme";
@@ -20,6 +21,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ...printSettings.callbacks,
       plugins: [resolveFcTheme(args.theme)],
       ...strictMonthOptions(args.strictMonth),
+      ...firstDayOptions(args.firstDay),
       initialView: calendarView(args),
       ...readOnlyToolbar(),
       height: "auto",

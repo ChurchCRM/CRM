@@ -1,8 +1,7 @@
 <?php
 
-use ChurchCRM\Utils\PdfResponse;
+use ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware;
 use ChurchCRM\Authentication\AuthenticationManager;
-use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\EventAttendQuery;
 use ChurchCRM\model\ChurchCRM\EventQuery;
@@ -13,10 +12,9 @@ use ChurchCRM\model\ChurchCRM\Map\UserSettingTableMap;
 use ChurchCRM\model\ChurchCRM\PropertyQuery;
 use ChurchCRM\model\ChurchCRM\RecordPropertyQuery;
 use ChurchCRM\model\ChurchCRM\UserSetting;
-use ChurchCRM\Service\ClassAttendanceService;
-use ChurchCRM\Service\ClassListService;
+use ChurchCRM\Service\Export\ExportJobService;
+use ChurchCRM\Service\Export\ExportKind;
 use ChurchCRM\Service\FinancialService;
-use ChurchCRM\Service\MpdfRenderer;
 use ChurchCRM\Service\RecurrenceDateGenerator;
 use ChurchCRM\Service\SundaySchoolService;
 use ChurchCRM\Slim\Middleware\Request\Setting\SundaySchoolEnabledMiddleware;
@@ -59,16 +57,13 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
         if (!$viewer->isManageGroupsEnabled()) {
             foreach (GroupQuery::create()->filterById($classIds($request))->find() as $requestedGroup) {
                 if (!$viewer->canManageGroup($requestedGroup)) {
-                    return \ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
+                    return ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
                 }
             }
         }
-        $pdf = (new MpdfRenderer())->renderToString('class-list', fn (): array => [
-            'classes' => ClassListService::classes($classIds($request)),
-            'fiscal_year' => FinancialService::formatFiscalYear(FiscalYearUtils::getCurrentFiscalYearId()),
+        return (new ExportJobService())->accept($request, $response, $viewer, ExportKind::GROUPS_CLASS_LIST, gettext('Class List'), [
+            'classIds' => $classIds($request),
         ]);
-        $fileLabel = trim('ClassList ' . date(SystemConfig::getValue('sDateFilenameFormat')));
-        return PdfResponse::create($response, $pdf, $fileLabel);
     });
 
     $meetingDay = static fn (array $params): string => in_array($params['MeetingDay'] ?? '', RecurrenceDateGenerator::WEEKDAYS, true)
@@ -99,27 +94,18 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
         $withPictures = InputUtils::filterInt($query['pictures'] ?? '') === 1;
         $fiscalYearId = InputUtils::filterInt($query['FYID'] ?? '') ?: FiscalYearUtils::getCurrentFiscalYearId();
 
-        $pdf = (new MpdfRenderer())->renderToString('class-attendance', function () use ($query, $groupIds, $first, $last, $noSchool, $withPictures, $fiscalYearId, $meetingDay): array {
-            $sundays = ClassAttendanceService::sundays($first, $last, $noSchool, $meetingDay($query));
-
-            return [
-                'classes' => ClassAttendanceService::classes(
-                    $groupIds,
-                    InputUtils::filterInt($query['AllRoles'] ?? '') === 1,
-                    $withPictures,
-                    InputUtils::filterInt($query['ExtraStudents'] ?? ''),
-                    InputUtils::filterInt($query['ExtraTeachers'] ?? '')
-                ),
-                'sundays' => $sundays,
-                'months' => ClassAttendanceService::months($sundays),
-                'widths' => ClassAttendanceService::columnWidths(count($sundays), $withPictures),
-                'with_pictures' => $withPictures,
-                'fiscal_year' => FinancialService::formatFiscalYear($fiscalYearId),
-            ];
-        }, true);
-
-        $fileLabel = 'ClassAttendance ' . date(SystemConfig::getValue('sDateFilenameFormat'));
-        return PdfResponse::create($response, $pdf, $fileLabel);
+        return (new ExportJobService())->accept($request, $response, AuthenticationManager::getCurrentUser(), ExportKind::GROUPS_CLASS_ATTENDANCE, gettext('Attendance Sheet'), [
+            'groupIds' => $groupIds,
+            'first' => $first,
+            'last' => $last,
+            'noSchool' => $noSchool,
+            'pictures' => $withPictures,
+            'fiscalYearId' => $fiscalYearId,
+            'allRoles' => InputUtils::filterInt($query['AllRoles'] ?? '') === 1,
+            'extraStudents' => InputUtils::filterInt($query['ExtraStudents'] ?? ''),
+            'extraTeachers' => InputUtils::filterInt($query['ExtraTeachers'] ?? ''),
+            'meetingDay' => $meetingDay($query),
+        ]);
     });
 
     // Sunday School Dashboard
@@ -191,7 +177,7 @@ $app->group('/sundayschool', function (RouteCollectorProxy $group): void {
         $thisGroup = GroupQuery::create()->findPk($iGroupId);
         if ($thisGroup !== null) {
             if (!$currentUser->canManageGroup($thisGroup)) {
-                return \ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
+                return ManageGroupOrSundaySchoolRoleAuthMiddleware::denyPage($response);
             }
             $iGroupName = $thisGroup->getName();
         }

@@ -1160,14 +1160,14 @@ class VolunteerScheduleService
      * Both are null once the event was deleted: the FK is ON DELETE SET NULL, so such a row
      * survives on `vocc_OccurrenceDate` alone (§2.9).
      *
-     * @return array{start: ?\DateTime, end: ?\DateTime}
+     * @return array{start: ?\DateTime, end: ?\DateTime, allDay: bool}
      */
     public function resolveOccurrenceWindow(VolunteerOccurrence $occurrence): array
     {
         $eventId = $occurrence->getEventId();
         $event = $eventId === null ? null : EventQuery::create()->findPk((int) $eventId);
         if ($event === null) {
-            return ['start' => null, 'end' => null];
+            return ['start' => null, 'end' => null, 'allDay' => false];
         }
 
         return $this->shiftedWindow($event, VolunteerScheduleQuery::create()->findPk((int) $occurrence->getScheduleId()));
@@ -1176,7 +1176,7 @@ class VolunteerScheduleService
     /**
      * An event's start and end moved by a schedule's offsets.
      *
-     * @return array{start: ?\DateTime, end: ?\DateTime}
+     * @return array{start: ?\DateTime, end: ?\DateTime, allDay: bool}
      */
     public function shiftedWindow(Event $event, ?VolunteerSchedule $schedule): array
     {
@@ -1194,7 +1194,7 @@ class VolunteerScheduleService
             }
             $end->modify('-1 second');
 
-            return ['start' => $start, 'end' => $end];
+            return ['start' => $start, 'end' => $end, 'allDay' => true];
         }
         $start = $this->shift($eventStart, $schedule === null ? 0 : (int) $schedule->getStartOffsetMinutes());
         $end = $this->shift($eventEnd, $schedule === null ? 0 : (int) $schedule->getEndOffsetMinutes());
@@ -1204,7 +1204,7 @@ class VolunteerScheduleService
             $end = clone $start;
         }
 
-        return ['start' => $start, 'end' => $end];
+        return ['start' => $start, 'end' => $end, 'allDay' => false];
     }
 
     /**

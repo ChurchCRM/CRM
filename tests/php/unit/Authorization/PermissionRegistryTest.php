@@ -44,6 +44,7 @@ $catalog = [
     ['fundraisers.manage', 'bEnabledFundraiser', 'ordinary'],
     ['ministries.access', null, 'ordinary'],
     ['ministries.manage', null, 'ordinary'],
+    ['ministries.settings.manage', null, 'ordinary'],
     ['notes.read', null, 'ordinary'],
     ['notes.create', null, 'ordinary'],
     ['events.read', 'bEnabledEvents', 'ordinary'],
@@ -59,6 +60,7 @@ $catalog = [
     ['communication.log.read', null, 'sensitive'],
     ['notes.private.read', null, 'sensitive'],
     ['groups.roles.manage', null, 'ordinary'],
+    ['groups.settings.manage', null, 'ordinary'],
     ['people.register.update', null, 'ordinary'],
     ['people.register.read', null, 'sensitive'],
 ];
@@ -70,7 +72,7 @@ foreach ($catalog as [$key, $module, $sensitivity]) {
     Assert::same($key, $definition->key, $key);
     Assert::same($module, $definition->module, $key);
     Assert::same($sensitivity, $definition->sensitivity, $key);
-    Assert::same(in_array($key, ['system.backup', 'sundayschool.events.manage', 'email.settings.manage'], true) ? '7.10.0' : '7.9.0', $definition->since, $key);
+    Assert::same(in_array($key, ['system.backup', 'sundayschool.events.manage', 'email.settings.manage', 'ministries.settings.manage'], true) ? '7.10.0' : '7.9.0', $definition->since, $key);
     $keys[] = $key;
 }
 
@@ -100,13 +102,14 @@ foreach ($v1 as $predicate => [$role, $permissions]) {
     foreach ($permissions as $permission) {
         Assert::notNull(PermissionRegistry::get($permission), $predicate . ' ' . $permission);
     }
-    Assert::same($permissions, array_column(BuiltinRoles::grants($role), 'permission'), $predicate);
+    Assert::same($permissions, array_column(BuiltinRoles::areaGrants($role), 'permission'), $predicate);
 }
 
 Assert::same(
     [
         ['permission' => 'ministries.access', 'scope' => 'all'],
         ['permission' => 'ministries.manage', 'scope' => 'my-ministries'],
+        ['permission' => 'ministries.settings.manage', 'scope' => 'all'],
     ],
     BuiltinRoles::grants('ministries.manage-mine'),
 );
@@ -134,6 +137,8 @@ Assert::same(
     'an administrator does everything except money and notes',
 );
 Assert::contains('finance.settings.manage', $held('finance-manager'));
+Assert::same(['ministries.settings.manage'], $held('ministries.settings'));
+Assert::notContains('ministries.settings.manage', $held('ministries.manage-all'));
 Assert::notContains('finance.settings.manage', $held('finance'));
 Assert::contains('email.settings.manage', $held('administrator'));
 Assert::contains('email.settings.manage', $held('legacy-administrator'));

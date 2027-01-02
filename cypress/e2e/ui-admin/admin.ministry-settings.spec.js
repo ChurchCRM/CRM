@@ -1,5 +1,7 @@
 /// <reference types="cypress" />
 
+import { saveEditorRoles, useBothPermissionModels, useRolesOnly } from "../../support/user-access";
+
 /**
  * Admin → Ministry Settings (epic #9701; product-owner decision 2026-09-18).
  *
@@ -10,7 +12,7 @@
  *   2. the settings are no longer on the System Settings page;
  *   3. the Ministry Dashboard has no settings strip any more, only the
  *      notification card with a link back here;
- *   4. a non-administrator is turned away (the admin app's own gate);
+ *   4. staff without permission are turned away;
  *   5. D31: the scheduling horizon and the default event type are set here,
  *      and the last schedule top-up is shown with what it made;
  *   6. the unfilled-position alert has a lead time of its own (#10526) and a
@@ -280,7 +282,7 @@ describe("Admin → Ministry Settings", () => {
         cy.get("#volunteer-settings-link").should("have.attr", "href").and("match", /\/admin\/ministry-settings$/);
     });
 
-    it("turns a non-administrator away", () => {
+    it("turns staff without permission away", () => {
         freshStandardLogin();
         cy.request({ url: PAGE_URL, followRedirect: false, failOnStatusCode: false }).then((resp) => {
             expect(resp.status).to.be.oneOf([302, 403]);
@@ -288,5 +290,125 @@ describe("Admin → Ministry Settings", () => {
                 expect(resp.headers.location).to.include("access-denied");
             }
         });
+    });
+});
+
+const SETTINGS_ONLY_USER = 901;
+const SETTINGS_ONLY_PERSONA = "zero-permission-staff";
+const ROLE_NAME = "Cy Ministry Settings only";
+const MENU_LINK = '.navbar-vertical a[href$="/admin/ministry-settings"]';
+const SETTING_VALUES = new Map([
+    [LEAD_URL, "24"],
+    [GAP_LEAD_URL, "72"],
+    [BATCH_TIME_URL, "06:30"],
+    [HORIZON_URL, "10"],
+    [DEFAULT_TYPE_URL, "1"],
+]);
+
+describe("Delegated Ministry Settings", () => {
+    let roleKey;
+    const originalSettings = new Map();
+
+    before(() => {
+        for (const url of SETTING_VALUES.keys()) {
+            adminApi("GET", url, null).then(({ body }) => originalSettings.set(url, body.value));
+        }
+        cy.setupPersonaSession("core-administrator");
+        cy.visit("/admin/system/roles/new");
+        cy.get("#roleName").type(ROLE_NAME);
+        cy.get('[data-cy="role-card"][data-role="ministries.settings"]').should("contain", "Ministry Settings").click();
+        cy.get('[data-permission="ministries.settings.manage"][data-allowed="true"]').should("contain", "Change ministry settings");
+        cy.get("#saveRole").click();
+        cy.contains('[data-cy="role"]', ROLE_NAME).invoke("attr", "data-role").then((key) => {
+            roleKey = key;
+            saveEditorRoles(SETTINGS_ONLY_USER, [key]);
+        });
+    });
+
+    after(() => {
+        useBothPermissionModels();
+        cy.then(() => {
+            for (const [url, value] of originalSettings) {
+                adminApi("POST", url, { value });
+            }
+            if (roleKey) {
+                saveEditorRoles(SETTINGS_ONLY_USER, []);
+                cy.setupPersonaSession("core-administrator");
+                cy.visit(`/admin/system/roles/${roleKey}/edit`);
+                cy.get('#roleDeleteForm input[name="csrf_token"]').invoke("val").then((token) =>
+                    cy.request({ method: "POST", url: `/admin/system/roles/${roleKey}/delete`, form: true, body: { csrf_token: token } }),
+                );
+            }
+        });
+    });
+
+    for (const mode of ["both", "roles-only"]) {
+        describe(mode, () => {
+            before(() => {
+                saveEditorRoles(SETTINGS_ONLY_USER, [roleKey]);
+                if (mode === "roles-only") {
+                    useRolesOnly();
+                }
+            });
+
+            after(() => {
+                if (mode === "roles-only") {
+                    useBothPermissionModels();
+                }
+            });
+
+            it("keeps the page and every config write away from staff without permission", () => {
+                cy.setupPersonaSession("office-staff");
+                cy.visit("/dashboard");
+                cy.get(MENU_LINK).should("not.exist");
+                cy.visit(PAGE_URL, { failOnStatusCode: false });
+                cy.location("pathname").should("include", "/v2/access-denied");
+                for (const [url, value] of SETTING_VALUES) {
+                    cy.personaAPICall("office-staff", "GET", url, null, 403);
+                    cy.personaAPICall("office-staff", "POST", url, { value }, 403);
+                }
+                cy.personaAPICall("admin-finance-disabled", "POST", LEAD_URL, { value: originalSettings.get(LEAD_URL) }, mode === "both" ? 200 : 403);
+                cy.personaAPICall("church-admin", "GET", LEAD_URL, null, mode === "both" ? 200 : 403);
+                cy.personaAPICall("core-administrator", "GET", LEAD_URL);
+            });
+
+            it("lets a settings-only login open the menu and save without gaining other admin access", () => {
+                cy.setupPersonaSession(SETTINGS_ONLY_PERSONA);
+                cy.intercept("POST", `**${LEAD_URL}`).as("saveLead");
+                cy.visit("/dashboard");
+                cy.get(MENU_LINK).should("exist");
+                cy.visit(PAGE_URL);
+                cy.get("#ministry-run-jobs-btn").should("not.exist");
+                cy.get("#ministrySettingsPanel .settings-panel-save").should("be.enabled");
+                const leadInput = "#ministrySettingsPanel input[name='iVolunteerReminderLeadHours']";
+                const newLead = mode === "both" ? "25" : "26";
+                cy.get(leadInput).clear().type(newLead);
+                cy.get("#ministrySettingsPanel .settings-panel-save").click();
+                cy.wait("@saveLead").its("response.statusCode").should("eq", 200);
+                cy.reload();
+                cy.get(leadInput).should("have.value", newLead);
+
+                cy.visit("/admin/system/users", { failOnStatusCode: false });
+                cy.location("pathname").should("include", "/v2/access-denied");
+                cy.visit("/admin/finance", { failOnStatusCode: false });
+                cy.location("pathname").should("include", "/v2/access-denied");
+                cy.personaAPICall(SETTINGS_ONLY_PERSONA, "POST", "/admin/api/system/config/sChurchName", { value: "Forbidden" }, 403);
+                cy.personaAPICall(SETTINGS_ONLY_PERSONA, "POST", "/admin/api/system/config/iFYMonth", { value: "1" }, 403);
+                for (const [url, value] of SETTING_VALUES) {
+                    cy.personaAPICall(SETTINGS_ONLY_PERSONA, "POST", url, { value }, 200).its("body.value").should("eq", value);
+                    cy.personaAPICall(SETTINGS_ONLY_PERSONA, "GET", url).its("body.value").should("eq", value);
+                }
+
+            });
+        });
+    }
+
+    it("gives Ministry Settings to the built-in Ministry Coordinator", () => {
+        saveEditorRoles(SETTINGS_ONLY_USER, ["ministries.manage-mine"]);
+        cy.setupPersonaSession(SETTINGS_ONLY_PERSONA);
+        cy.visit("/dashboard");
+        cy.get(MENU_LINK).should("exist");
+        cy.visit(PAGE_URL);
+        cy.get("#ministrySettingsPanel .settings-panel-save").should("be.enabled");
     });
 });

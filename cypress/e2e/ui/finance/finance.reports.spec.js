@@ -30,9 +30,12 @@ describe("Financial Reports", () => {
         cy.intercept("POST", "**/finance/reports/family-pledge-summary/download").as("familyPledgeSummary");
         cy.get("#FYID").select("23");
         cy.get("#downloadFamilyPledgeSummary").click();
-        cy.wait("@familyPledgeSummary").then(({ response }) => {
-            expect(response.statusCode).to.equal(200);
-            expect(response.headers["content-type"]).to.include("application/pdf");
+        cy.wait("@familyPledgeSummary").then((interception) => {
+            expect(interception.response.statusCode).to.equal(302);
+            expect(interception.response.headers.location).to.include("/account/exports");
+            cy.fileFromIntercept(interception, "binary").then((response) => {
+                expect(response.headers["content-type"]).to.include("application/pdf");
+            });
         });
     });
 
@@ -44,9 +47,12 @@ describe("Financial Reports", () => {
         cy.intercept("POST", "**/finance/reports/pledge-reminders/download").as("pledgeReminders");
         cy.get("#FYID").select("23");
         cy.get("#downloadPledgeReminders").click();
-        cy.wait("@pledgeReminders").then(({ response }) => {
-            expect(response.statusCode).to.equal(200);
-            expect(response.headers["content-type"]).to.include("application/pdf");
+        cy.wait("@pledgeReminders").then((interception) => {
+            expect(interception.response.statusCode).to.equal(302);
+            expect(interception.response.headers.location).to.include("/account/exports");
+            cy.fileFromIntercept(interception, "binary").then((response) => {
+                expect(response.headers["content-type"]).to.include("application/pdf");
+            });
         });
     });
 
@@ -60,10 +66,13 @@ describe("Financial Reports", () => {
         cy.get("#DateStart").clear().type("1990-01-01");
         cy.get("#DateEnd").clear().type("1990-12-31");
         cy.get("#downloadZeroGiversCsv").click();
-        cy.wait("@zeroGivers").then(({ request, response }) => {
-            expect(request.url).to.include("DateStart=1990-01-01");
-            expect(response.statusCode).to.equal(200);
-            expect(response.headers["content-type"]).to.include("text/csv");
+        cy.wait("@zeroGivers").then((interception) => {
+            expect(interception.request.url).to.include("DateStart=1990-01-01");
+            expect(interception.response.statusCode).to.equal(302);
+            expect(interception.response.headers.location).to.include("/account/exports");
+            cy.fileFromIntercept(interception).then((response) => {
+                expect(response.headers["content-type"]).to.include("text/csv");
+            });
         });
     });
 

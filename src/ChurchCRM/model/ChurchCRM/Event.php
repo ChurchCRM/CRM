@@ -27,6 +27,14 @@ class Event extends BaseEvent
     private bool $editable = true;
 
     /**
+     * Calendar ids loaded for many events at once by preloadPinnedCalendarIds(), so that
+     * toArray() on each of them does not run its own query. Null means "not preloaded".
+     *
+     * @var list<int>|null
+     */
+    private ?array $pinnedCalendarIds = null;
+
+    /**
      * Snapshot of the persisted row, taken in preUpdate()/preDelete() and
      * handed to the EVENT_UPDATED / EVENT_DELETED listeners afterwards.
      *
@@ -146,10 +154,37 @@ class Event extends BaseEvent
         $this->hookDataSnapshot = null;
     }
 
+    /**
+     * Load the pinned calendars of many events in one query per 1000 events. Call it before
+     * toArray() on a list of events: without it each toArray() runs a query of its own.
+     *
+     * @param iterable<Event> $events
+     */
+    public static function preloadPinnedCalendarIds(iterable $events): void
+    {
+        $byId = [];
+        foreach ($events as $event) {
+            $event->pinnedCalendarIds = [];
+            $byId[(int) $event->getId()] = $event;
+        }
+
+        foreach (array_chunk(array_keys($byId), 1000) as $chunk) {
+            $rows = Base\CalendarEventQuery::create()
+                ->filterByEventId($chunk)
+                ->select([Map\CalendarEventTableMap::COL_EVENT_ID, Map\CalendarEventTableMap::COL_CALENDAR_ID])
+                ->orderBy(Map\CalendarEventTableMap::COL_CALENDAR_ID)
+                ->find();
+            foreach ($rows as $row) {
+                $byId[(int) $row[Map\CalendarEventTableMap::COL_EVENT_ID]]->pinnedCalendarIds[] = (int) $row[Map\CalendarEventTableMap::COL_CALENDAR_ID];
+            }
+        }
+    }
+
     public function toArray(string $keyType = TableMap::TYPE_PHPNAME, bool $includeLazyLoadColumns = true, array $alreadyDumpedObjects = [], bool $includeForeignObjects = false): array
     {
-        $array = parent::toArray($keyType, $includeLazyLoadColumns, $alreadyDumpedObjects, $includeForeignObjects);
-        $array['PinnedCalendars'] = array_map(intval(...), Base\CalendarEventQuery::create()
+        $array = parent::toArray($keyType, $includeLazyLoadColumns && $includeForeignObjects, $alreadyDumpedObjects, $includeForeignObjects);
+        unset($array[EventTableMap::translateFieldName('OfferingAmount', TableMap::TYPE_PHPNAME, $keyType)]);
+        $array['PinnedCalendars'] = $this->pinnedCalendarIds ?? array_map(intval(...), Base\CalendarEventQuery::create()
             ->filterByEventId($this->getId())
             ->select(Map\CalendarEventTableMap::COL_CALENDAR_ID)
             ->find()->toArray());

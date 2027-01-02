@@ -1,4 +1,5 @@
 /// <reference types="cypress" />
+import { ALL_EVENTS } from "../../../../support/event-list";
 
 // private.portal.calendar.spec.js
 {
@@ -350,7 +351,7 @@ describe("Member Portal calendar subscription", () => {
 
     after(() => {
         setVisibleCalendars([]);
-        cy.makePrivateAdminAPICall("GET", "/api/events", null, 200).then((resp) => {
+        cy.makePrivateAdminAPICall("GET", ALL_EVENTS, null, 200).then((resp) => {
             const ids = (resp.body.Events || [])
                 .filter((event) => createdEventTitles.includes(event.Title))
                 .map((event) => event.Id);

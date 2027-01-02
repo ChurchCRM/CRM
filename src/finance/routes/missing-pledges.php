@@ -1,11 +1,11 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\Export\ExportJobService;
+use ChurchCRM\Service\Export\ExportKind;
 use ChurchCRM\Service\MissingPledgesService;
-use ChurchCRM\Service\MpdfRenderer;
-use ChurchCRM\Utils\CsvExporter;
 use ChurchCRM\Utils\FiscalYearUtils;
-use ChurchCRM\Utils\PdfResponse;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -44,19 +44,10 @@ $app->group('/reports/missing-pledges', function (RouteCollectorProxy $group): v
             ));
         }
 
-        $fileLabel = MissingPledgesService::fileLabel($criteria['pledgedFyId'], $criteria['missingFyId']);
-        if (($query['output'] ?? 'pdf') === 'csv') {
-            [$headers, $rows] = MissingPledgesService::csv($families);
-            CsvExporter::create($headers, $rows, $fileLabel);
-
-            return $response;
-        }
-
-        $pdf = (new MpdfRenderer())->renderToString(
-            'missing-pledges',
-            fn (): array => MissingPledgesService::document($families, $criteria['pledgedFyId'], $criteria['missingFyId'])
-        );
-
-        return PdfResponse::create($response, $pdf, $fileLabel);
+        return (new ExportJobService())->accept($request, $response, AuthenticationManager::getCurrentUser(), ExportKind::FINANCE_MISSING_PLEDGES, gettext('Missing Pledges'), [
+            'pledgedFyId' => $criteria['pledgedFyId'],
+            'missingFyId' => $criteria['missingFyId'],
+            'output' => ($query['output'] ?? 'pdf') === 'csv' ? 'csv' : 'pdf',
+        ]);
     });
 });
