@@ -3,8 +3,8 @@
 /**
  * Browser coverage for the active app locale (PR #14926, issue #14962).
  *
- * The calendar move confirmation, the attendance history tab and the
- * calendar print view format dates with window.CRM.locale (the configured
+ * The calendar move confirmation (its month names), the attendance history
+ * tab and the calendar print view format dates with window.CRM.locale (the configured
  * app locale), never with the browser's own locale. This spec runs with
  * the browser on its default en-US while the app locale is de_DE, then
  * exercises the en-US fallback of app-locale.ts by clearing
@@ -40,9 +40,8 @@ describe("Active app locale in the browser", () => {
         cy.get("#calendar [data-date]", { timeout: 20000 }).should("exist");
         cy.window().then((win) => {
             const calendar = win.CRM.fullcalendar;
-            // The 24-hour format of calendar-move-confirmation.spec.js, so the
-            // only difference between the locales is the date pattern itself.
-            win.CRM.systemConfigs.sDateTimeFormat = "DD/MM/YYYY HH:mm";
+            // A month name is the part of the church pattern the locale decides.
+            win.CRM.systemConfigs.sDateTimeFormatPhp = "j. F Y H:i";
             if (prepare) {
                 prepare(win);
             }
@@ -102,8 +101,8 @@ describe("Active app locale in the browser", () => {
                 expect(win.navigator.language, "browser locale").to.match(/^en/);
                 expect(win.CRM.locale, "app locale").to.eq("de_DE");
             });
-            cy.get(".bootbox").contains(/11\.6\.2030, 22:00/).should("be.visible");
-            cy.get(".bootbox").contains(/12\.6\.2030, 22:00/).should("be.visible");
+            cy.get(".bootbox").contains("11. Juni 2030 22:00").should("be.visible");
+            cy.get(".bootbox").contains("12. Juni 2030 22:00").should("be.visible");
         });
 
         it("shows the German date in the attendance history", () => {
@@ -136,8 +135,8 @@ describe("Active app locale in the browser", () => {
             openMoveConfirmation((win) => {
                 win.CRM.locale = undefined;
             });
-            cy.get(".bootbox").contains(/6\/11\/2030, 22:00/).should("be.visible");
-            cy.get(".bootbox").contains(/6\/12\/2030, 22:00/).should("be.visible");
+            cy.get(".bootbox").contains("11. June 2030 22:00").should("be.visible");
+            cy.get(".bootbox").contains("12. June 2030 22:00").should("be.visible");
         });
 
         it("falls back to en-US in the attendance history", () => {

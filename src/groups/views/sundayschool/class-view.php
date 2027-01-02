@@ -705,7 +705,7 @@ if ($bCanManageGroups) {
                     <div>
                         <i class="fa-solid fa-calendar-check me-1 text-success"></i>
                         <strong><?= InputUtils::escapeHTML($todayEvent->getTitle()) ?></strong>
-                        <span class="text-body-secondary ms-2"><?= $todayEvent->getStart() ? $todayEvent->getStart()->format('g:i A') : '' ?></span>
+                        <span class="text-body-secondary ms-2"><?= DateTimeUtils::formatDisplayTime($todayEvent->getStart()) ?></span>
                     </div>
                     <div class="d-flex align-items-center gap-2">
                         <span class="badge bg-success"><?= $todayEventAttendance ?> <?= gettext('checked in') ?></span>
@@ -728,8 +728,8 @@ if ($bCanManageGroups) {
                 <?php foreach ($groupEvents as $evt):
                     $isActive  = !$evt->getInActive();
                     $hasKiosk  = isset($kioskEventSet[(int) $evt->getId()]);
-                    $startDate = $evt->getStart() ? $evt->getStart()->format('M j, Y') : '';
-                    $startTime = $evt->getStart() ? $evt->getStart()->format('g:i A') : '';
+                    $startDate = DateTimeUtils::formatDisplayDate($evt->getStart());
+                    $startTime = DateTimeUtils::formatDisplayTime($evt->getStart());
                     $eventId   = (int) $evt->getId();
                     $isToday   = $todayEvent !== null && $eventId === (int) $todayEvent->getId();
                 ?>

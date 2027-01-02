@@ -341,6 +341,26 @@ class DateTimeUtils
         return $date->format($translated);
     }
 
+    /** The clock part of sDateTimeFormat: 24 hour (H:i) when it uses H or G, otherwise 12 hour (g:i A). */
+    public static function displayTimeFormat(): string
+    {
+        $dateTimeFormat = preg_replace('/\\\\./s', '', (string) SystemConfig::getValue('sDateTimeFormat'));
+
+        return $dateTimeFormat !== null && preg_match('/[HG]/', $dateTimeFormat) === 1 ? 'H:i' : 'g:i A';
+    }
+
+    /** A date for display in the configured sDateFormatLong pattern (church timezone values stay as given). */
+    public static function formatDisplayDate(?\DateTimeInterface $date): string
+    {
+        return $date === null ? '' : self::formatWithMonthNames($date, (string) SystemConfig::getValue('sDateFormatLong'));
+    }
+
+    /** A time of day for display in the configured clock style. */
+    public static function formatDisplayTime(?\DateTimeInterface $date): string
+    {
+        return $date === null ? '' : $date->format(self::displayTimeFormat());
+    }
+
     /** Day of month for recurrence pickers and labels: ordinal in English ("1st"), plain number elsewhere ("1"). */
     public static function formatDayOfMonth(int $day, ?string $shortLocale = null): string
     {
@@ -401,10 +421,7 @@ class DateTimeUtils
         $dateFormat = str_replace("F", $monthName, $dateFormat);
 
         if ($bWithTime) {
-            $dateTimeFormat = preg_replace('/\\\\./s', '', (string) SystemConfig::getValue('sDateTimeFormat'));
-            $timeFormat = $dateTimeFormat !== null && preg_match('/[HG]/', $dateTimeFormat) === 1 ? ' H:i' : ' g:i A';
-
-            return $dateObj->format($dateFormat . $timeFormat);
+            return $dateObj->format($dateFormat . ' ' . self::displayTimeFormat());
         }
 
         return $dateObj->format($dateFormat);

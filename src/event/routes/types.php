@@ -37,10 +37,10 @@ $app->get('/types', function (Request $request, Response $response) use ($format
     foreach ($eventTypes as $et) {
         $startTime = $et->getDefStartTime();
         if ($startTime instanceof \DateTime) {
-            $displayTime = $startTime->format('g:i A');
+            $displayTime = DateTimeUtils::formatDisplayTime($startTime);
         } elseif (is_string($startTime) && $startTime !== '') {
             $dt = \DateTime::createFromFormat('H:i:s', $startTime);
-            $displayTime = $dt ? $dt->format('g:i A') : $startTime;
+            $displayTime = $dt ? DateTimeUtils::formatDisplayTime($dt) : $startTime;
         } else {
             $displayTime = '';
         }
@@ -181,13 +181,14 @@ $app->get('/types/{id}', function (Request $request, Response $response, array $
 
     $defStartTime = $eventType->getDefStartTime();
     if ($defStartTime instanceof \DateTime) {
-        $startTimeDisplay = $defStartTime->format('g:i A');
+        $startTime24h = $defStartTime->format('H:i');
     } elseif (is_string($defStartTime) && $defStartTime !== '') {
         $dt = \DateTime::createFromFormat('H:i:s', $defStartTime);
-        $startTimeDisplay = $dt ? $dt->format('g:i A') : '9:00 AM';
+        $startTime24h = $dt ? $dt->format('H:i') : '09:00';
     } else {
-        $startTimeDisplay = '9:00 AM';
+        $startTime24h = '09:00';
     }
+    $startTimeDisplay = DateTimeUtils::formatDisplayTime(\DateTime::createFromFormat('H:i', $startTime24h));
 
     $recurText = $formatEventTypeRecurrence($eventType);
 
@@ -214,6 +215,7 @@ $app->get('/types/{id}', function (Request $request, Response $response, array $
         ]),
         'eventType'        => $eventType,
         'startTimeDisplay' => $startTimeDisplay,
+        'startTime24h' => $startTime24h,
         'recurText'        => $recurText,
         'counts'           => $countsArray,
         'groups'           => $groups,

@@ -3,6 +3,7 @@
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\Person;
+use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
 
 $sRootPath ??= SystemURLs::getRootPath();
@@ -35,7 +36,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <span>
                 <i class="fa-solid fa-calendar-check me-2 text-primary"></i>
                 <strong><?= gettext('Event') ?>:</strong> <?= InputUtils::escapeHTML($event->getTitle()) ?>
-                <span class="text-secondary">(<?= $event->getStart('M j, Y') ?>)</span>
+                <span class="text-secondary">(<?= InputUtils::escapeHTML(DateTimeUtils::formatDisplayDate($event->getStart(null))) ?>)</span>
             </span>
             <div class="btn-group">
                 <a href="<?= $sRootPath ?>/event/view/<?= $eventId ?>" class="btn btn-sm btn-outline-secondary">
@@ -83,7 +84,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                         <option value="" disabled <?= ($eventId === 0) ? 'selected' : '' ?>><?= gettext('Select Event') ?></option>
                         <?php foreach ($activeEvents as $evt): ?>
                             <option value="<?= $evt->getId() ?>" <?= ($eventId === $evt->getId()) ? 'selected' : '' ?>>
-                                <?= InputUtils::escapeHTML($evt->getTitle()) ?> (<?= $evt->getStart('M j, Y') ?>)
+                                <?= InputUtils::escapeHTML($evt->getTitle()) ?> (<?= InputUtils::escapeHTML(DateTimeUtils::formatDisplayDate($evt->getStart(null))) ?>)
                             </option>
                         <?php endforeach; ?>
                     </select>

@@ -146,6 +146,8 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
           'mapTileUrl' => MapTiles::getUrl(),
           'systemConfigs' => [
               'sDateTimeFormat' => json_decode(DateTimeUtils::getDateTimeFormatForJs(), true),
+              'sDateTimeFormatPhp' => SystemConfig::getValue('sDateTimeFormat'),
+              'sDateFormatLongPhp' => SystemConfig::getValue('sDateFormatLong'),
           ],
           'comm' => [
               'emailSendingEnabled' => SystemConfig::isEmailEnabled(),

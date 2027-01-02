@@ -28,7 +28,7 @@ export const DATETIME_PRESETS: ReadonlyArray<{ label: string; format: string }> 
  * Supported tokens: Y y m n d j H G h g i s A a D l N w M F
  * Unsupported tokens are passed through literally.
  */
-export function formatPhpDate(format: string, date: Date): string {
+export function formatPhpDate(format: string, date: Date, locale?: string): string {
   const pad = (n: number, w = 2): string => String(n).padStart(w, "0");
 
   const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -48,6 +48,17 @@ export function formatPhpDate(format: string, date: Date): string {
     "December",
   ];
 
+  // Month and day names follow the UI language; the calendar stays Gregorian so
+  // a th-TH or ar locale never swaps the configured year for another era.
+  const nameOf = (options: Intl.DateTimeFormatOptions, fallback: string): string => {
+    if (!locale) return fallback;
+    try {
+      return new Intl.DateTimeFormat(locale, { ...options, calendar: "gregory", numberingSystem: "latn" }).format(date);
+    } catch {
+      return fallback;
+    }
+  };
+
   const year = date.getFullYear();
   const month = date.getMonth(); // 0-based
   const day = date.getDate();
@@ -66,8 +77,8 @@ export function formatPhpDate(format: string, date: Date): string {
     y: String(year).slice(-2),
     m: pad(month + 1),
     n: String(month + 1),
-    M: monthNames[month].slice(0, 3),
-    F: monthNames[month],
+    M: nameOf({ month: "short" }, monthNames[month].slice(0, 3)),
+    F: nameOf({ month: "long" }, monthNames[month]),
     d: pad(day),
     j: String(day),
     H: pad(hours),
@@ -78,8 +89,8 @@ export function formatPhpDate(format: string, date: Date): string {
     s: pad(seconds),
     A: hours < 12 ? "AM" : "PM",
     a: hours < 12 ? "am" : "pm",
-    D: dayAbbr[dayOfWeek],
-    l: dayNames[dayOfWeek],
+    D: nameOf({ weekday: "short" }, dayAbbr[dayOfWeek]),
+    l: nameOf({ weekday: "long" }, dayNames[dayOfWeek]),
     N: String(isoDay),
     w: String(dayOfWeek),
   };

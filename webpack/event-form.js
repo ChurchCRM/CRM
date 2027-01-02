@@ -16,6 +16,7 @@
  */
 
 import DOMPurify from "dompurify";
+import { formatPhpDate } from "./date-format-preview";
 import { initializeQuillEditor } from "./quill-editor.js";
 import { appLocale } from "./utils/app-locale";
 import { escapeAttribute, escapeHtml } from "./utils/escape-html";
@@ -123,13 +124,8 @@ function formatDateForInput(value, allDay) {
   return toWallClockString(value).substring(0, 16);
 }
 
-// Human-readable display, locale-aware. The previous implementation hardcoded
-// English month names ("April") and the literal "at" / AM/PM, regressing the
-// non-English UI relative to the original toLocaleString-based code. Trick:
-// parse the wall-clock string into individual components, then construct a JS
-// Date with those components in browser-local. The Date's wall-clock numbers
-// then round-trip through toLocaleString unchanged — no tz shift — but the
-// month name, separator, and AM/PM come from the user's locale.
+// Display uses the church's configured date and time formats (Admin > Localization & Formats).
+// The wall-clock string is parsed into a browser-local Date so its numbers format unchanged.
 function formatDateForDisplay(value, allDay) {
   const s = allDay ? toWallClockDate(value) : toWallClockString(value);
   if (!s) return "N/A";
@@ -143,20 +139,9 @@ function formatDateForDisplay(value, allDay) {
     hh ? parseInt(hh, 10) : 0,
     mi ? parseInt(mi, 10) : 0,
   );
-  if (allDay || hh === undefined) {
-    return localDate.toLocaleDateString(appLocale(), {
-      year: "numeric",
-      month: "long",
-      day: "numeric",
-    });
-  }
-  return localDate.toLocaleString(appLocale(), {
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  const configs = window.CRM?.systemConfigs || {};
+  const format = allDay || hh === undefined ? configs.sDateFormatLongPhp : configs.sDateTimeFormatPhp;
+  return formatPhpDate(format || "Y-m-d H:i", localDate, appLocale());
 }
 
 export function isAllDay(event) {
@@ -617,7 +602,7 @@ function renderViewerMarkup(event, calendars, eventTypes, groups = []) {
               <i class="fa-regular fa-calendar-check fa-xl text-blue flex-shrink-0"></i>
               <div>
                 <div class="text-blue small fw-medium">${t("Start Date")}</div>
-                <div class="fw-bold">${formatDateForDisplay(event.Start, allDay)}</div>
+                <div class="fw-bold">${escapeHtml(formatDateForDisplay(event.Start, allDay))}</div>
               </div>
             </div>
           </div>
@@ -630,7 +615,7 @@ function renderViewerMarkup(event, calendars, eventTypes, groups = []) {
               <i class="fa-regular fa-calendar-xmark fa-xl text-red flex-shrink-0"></i>
               <div>
                 <div class="text-red small fw-medium">${t("End Date")}</div>
-                <div class="fw-bold">${formatDateForDisplay(event.End, allDay)}</div>
+                <div class="fw-bold">${escapeHtml(formatDateForDisplay(event.End, allDay))}</div>
               </div>
             </div>
           </div>
