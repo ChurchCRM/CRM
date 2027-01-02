@@ -55,8 +55,20 @@ $app->group('/import', function (RouteCollectorProxy $group): void {
         $confirmation = ((array) $request->getParsedBody())['confirmation'] ?? '';
         $location = SystemURLs::getRootPath() . '/admin/import/batches';
         try {
-            (new ImportBatchService())->remove($id, is_string($confirmation) ? $confirmation : '');
-            FlashService::set(gettext('Import batch removed.'));
+            $kept = (new ImportBatchService())->remove($id, is_string($confirmation) ? $confirmation : '');
+            if ($kept === []) {
+                FlashService::set(gettext('Import batch removed.'));
+            } else {
+                FlashService::set(sprintf(
+                    ngettext(
+                        'Import batch removed. %1$d imported value stayed on an existing person: %2$s',
+                        'Import batch removed. %1$d imported values stayed on existing people: %2$s',
+                        count($kept)
+                    ),
+                    count($kept),
+                    implode(' ', array_slice($kept, 0, 10))
+                ), 'warning');
+            }
         } catch (DomainException | PersonDeletionBlockedException | UnexpectedValueException $error) {
             FlashService::set($error->getMessage(), 'danger');
             $location .= '/' . $id;
