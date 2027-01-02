@@ -73,7 +73,7 @@ $sRootPath = '';
 $URL[0] = 'http://localhost/';
 PHP);
 
-$check = static fn (string $config, HealthFakePdo|Throwable $db, string $software = '7.9.2'): string => HealthCheckService::check(
+$check = static fn (string $config, HealthFakePdo|Throwable $db, string $software = '7.9.2', bool $firstAccountSet = true): string => HealthCheckService::check(
     $config,
     static function () use ($db): PDO {
         if ($db instanceof Throwable) {
@@ -83,6 +83,7 @@ $check = static fn (string $config, HealthFakePdo|Throwable $db, string $softwar
         return $db;
     },
     $software,
+    static fn (): bool => $firstAccountSet,
 );
 $tables = [['family_fam'], ['version_ver']];
 
@@ -108,6 +109,12 @@ Assert::same('database', $check($validConfig, new PDOException('Connection refus
 // Empty database: the first page request installs the schema, so this is not a fault.
 Assert::same('install', $check($validConfig, new HealthFakePdo([], null)), 'a database with no tables is reported as install');
 
+// Empty database that the bootstrap will not install: no wizard, no CHURCHCRM_ADMIN_PASSWORD, no setup Owner.
+Assert::same('admin_password', $check($validConfig, new HealthFakePdo([], null), firstAccountSet: false), 'an empty database without a first account is reported as admin_password');
+$wizardConfig = $configFile(file_get_contents($validConfig) . "\n\$installedByWizard = true;\n");
+Assert::same('install', $check($wizardConfig, new HealthFakePdo([], null), firstAccountSet: false), 'the wizard creates its own Owner, so its config installs without the password');
+Assert::same('ok', $check($validConfig, new HealthFakePdo($tables, '7.9.2'), firstAccountSet: false), 'the first-account rule only applies to an empty database');
+
 // Schema older than the software: page requests upgrade it, so this is not a fault.
 Assert::same('upgrade', $check($validConfig, new HealthFakePdo($tables, '7.9.1')), 'a database older than the software is reported as upgrade');
 Assert::same('upgrade', $check($validConfig, new HealthFakePdo($tables, '7.9.2'), '7.10.0-dev'), 'a dev build newer than the database is reported as upgrade');
@@ -119,7 +126,7 @@ Assert::same('schema', $check($validConfig, new HealthFakePdo($tables, '7.9.2', 
 Assert::same('ok', $check($validConfig, new HealthFakePdo($tables, '7.9.2-dev'), '7.9.2-dev'), 'a dev build matches its own version');
 
 // Only ready, install and upgrade count as healthy.
-foreach (['ok' => 200, 'install' => 200, 'upgrade' => 200, 'config' => 503, 'database' => 503, 'schema' => 503] as $status => $code) {
+foreach (['ok' => 200, 'install' => 200, 'upgrade' => 200, 'admin_password' => 503, 'config' => 503, 'database' => 503, 'schema' => 503] as $status => $code) {
     Assert::same($code, HealthCheckService::httpStatus($status), "$status answers $code");
 }
 
@@ -139,3 +146,13 @@ $realShape = $configFile(
 );
 Assert::same('ok', $check($realShape, new HealthFakePdo($tables, '7.9.2')), 'a config that loads LoadConfigs.php is still read');
 Assert::false(class_exists(ChurchCRM\Bootstrapper::class, false), 'reading the config does not bootstrap the app');
+
+// By default the check uses the bootstrap's own rule for CHURCHCRM_ADMIN_PASSWORD.
+$defaultRule = static fn (): string => HealthCheckService::check($validConfig, static fn (): PDO => new HealthFakePdo([], null), '7.9.2');
+putenv('CHURCHCRM_ADMIN_PASSWORD');
+Assert::same('admin_password', $defaultRule(), 'unset password: admin_password');
+putenv('CHURCHCRM_ADMIN_PASSWORD=changeme');
+Assert::same('admin_password', $defaultRule(), 'the seeded default does not count');
+putenv('CHURCHCRM_ADMIN_PASSWORD=Operator-Chosen-Admin-42');
+Assert::same('install', $defaultRule(), 'a chosen password: install');
+putenv('CHURCHCRM_ADMIN_PASSWORD');

@@ -2,7 +2,9 @@
 
 namespace ChurchCRM\Service;
 
+use ChurchCRM\Bootstrapper;
 use ChurchCRM\Config\ConfigLoader;
+use ChurchCRM\Utils\SetupOwner;
 use ChurchCRM\Utils\VersionUtils;
 use PDO;
 use Throwable;
@@ -17,15 +19,19 @@ use Throwable;
  * "ok" means the config is readable, the database answers, and the schema version
  * equals the software version. "install" (no tables yet) and "upgrade" (a schema older
  * than the software) are not faults: page requests install or upgrade the schema, and
- * the Docker stack starts its scheduler only once the web service is healthy. Anything
- * else names the first check that failed; "schema" covers a missing version row and a
- * schema newer than the software.
+ * the Docker stack starts its scheduler only once the web service is healthy.
+ * "admin_password" is an empty database the bootstrap will not install: the setup wizard
+ * did not write the config, CHURCHCRM_ADMIN_PASSWORD is not set, and no setup Owner is
+ * waiting, so every page shows "Administrator Password Required". Anything else names
+ * the first check that failed; "schema" covers a missing version row and a schema newer
+ * than the software.
  */
 final class HealthCheckService
 {
     public const OK = 'ok';
     public const INSTALL = 'install';
     public const UPGRADE = 'upgrade';
+    public const ADMIN_PASSWORD = 'admin_password';
     public const CONFIG = 'config';
     public const DATABASE = 'database';
     public const SCHEMA = 'schema';
@@ -35,8 +41,9 @@ final class HealthCheckService
     /**
      * @param callable(string, string, string, string, string): PDO|null $connect Opens the database; defaults to a MySQL PDO connection.
      * @param string|null $softwareVersion The version of the code; defaults to the installed version.
+     * @param callable(): bool|null $firstAccountSet Whether CHURCHCRM_ADMIN_PASSWORD or a setup Owner gives the install its first account; defaults to the bootstrap's own rule.
      */
-    public static function check(string $configPath, ?callable $connect = null, ?string $softwareVersion = null): string
+    public static function check(string $configPath, ?callable $connect = null, ?string $softwareVersion = null, ?callable $firstAccountSet = null): string
     {
         try {
             $config = ConfigLoader::loadFromConfigPhp($configPath);
@@ -59,10 +66,20 @@ final class HealthCheckService
         }
 
         try {
-            if ($pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN) === []) {
-                return self::INSTALL;
-            }
+            $databaseEmpty = $pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN) === [];
+        } catch (Throwable) {
+            return self::SCHEMA;
+        }
 
+        if ($databaseEmpty) {
+            // The bootstrap's rule: without the wizard, an empty database is installed only when
+            // the first account is set, otherwise every page stops at "Administrator Password Required".
+            $firstAccountSet ??= static fn (): bool => Bootstrapper::operatorAdminPassword() !== null || SetupOwner::read() !== null;
+
+            return $config->installedByWizard || $firstAccountSet() ? self::INSTALL : self::ADMIN_PASSWORD;
+        }
+
+        try {
             $row = $pdo->query('SELECT ver_version FROM version_ver ORDER BY ver_id DESC LIMIT 1')->fetch(PDO::FETCH_ASSOC);
             $databaseVersion = is_array($row) ? (string) ($row['ver_version'] ?? '') : '';
             $softwareVersion ??= VersionUtils::getInstalledVersion();
