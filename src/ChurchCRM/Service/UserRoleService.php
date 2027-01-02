@@ -515,6 +515,30 @@ final class UserRoleService
         // The caller's target object was loaded before the lock.
         $this->lockedTarget = $target === null ? null : $this->committedAccount($target, $con);
         $this->lockedAdminIds = $this->signInCapableAdminIds($con);
+        }
+
+        /**
+     * Locks the administrator role row (the same lock saveRoles() takes)
+     * and reads the sign-in-capable administrators under it, so a caller
+     * changing sign-in state serializes with role saves and with other
+     * such callers. Must be the first read of the caller's transaction:
+     * a plain read before it would fix the transaction snapshot before
+     * the lock is held. Refreshes the actor's cached authority, so
+     * assertAdministrator() on this instance re-checks committed state.
+     *
+     * @return array{adminIds: list<int>, targetOwner: bool}
+         */
+        public function lockSignInCapableAdministrators(User $actor, ?User $target, ConnectionInterface $con): array
+        {
+        $this->lockRoleSave($actor, $target, $con);
+        $locked = [
+            'adminIds' => $this->lockedAdminIds ?? [],
+            'targetOwner' => $this->lockedTarget['owner'] ?? false,
+        ];
+        $this->lockedAdminIds = null;
+        $this->lockedTarget = null;
+
+        return $locked;
     }
 
     /**
