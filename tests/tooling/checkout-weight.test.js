@@ -71,11 +71,19 @@ test('the retry action forwards sparse paths and a blobless filter to every atte
     assert.equal(action.match(/filter: \$\{\{ inputs\.sparse-checkout != '' && 'blob:none' \|\| '' \}\}/g).length, 3);
 });
 
+test('the PR Semgrep job fetches full history so --baseline-commit can diff against the PR base', () => {
+    const block = job('build-test-package.yml', 'semgrep');
+    assert.match(block, /fetch-depth: 0/);
+    assert.match(block, /--baseline-commit "\$BASE_SHA"/);
+    assert.match(block, /continue-on-error: \$\{\{ github\.event_name != 'pull_request' \}\}/);
+});
+
 test('no checkout fetches tags or the full history without a stated reason', () => {
     for (const file of fs.readdirSync(workflows).filter((name) => name.endsWith('.yml'))) {
         const text = read(file);
         assert.doesNotMatch(text, /fetch-tags: true/, file);
         const deep = text.match(/fetch-depth: 0/g)?.length ?? 0;
-        assert.equal(deep, file === 'locale-generate-terms.yml' ? 1 : 0, file);
+        const reasons = new Set(['locale-generate-terms.yml', 'build-test-package.yml']);
+        assert.equal(deep, reasons.has(file) ? 1 : 0, file);
     }
 });
