@@ -61,7 +61,10 @@ test('finance-payment-ctrl-enter', async ({ page }, testInfo) => {
   await expect(page.locator('#paymentsTable')).toBeAttached({ timeout: 15000 });
   await humanPause(page, 1500);
 
-  await humanClick(page.locator(`a.btn[href*="depositId=${depositId}"]`));
+  // The deposit editor has two payment buttons carrying the deposit id since
+  // #14924 (Record New Payment and Add Existing Payments); aim at the new
+  // payment form's URL so the selector stays unique.
+  await humanClick(page.locator(`a.btn[href*="/finance/payment/new?depositId=${depositId}"]`));
   await page.waitForURL(/\/finance\/payment\/new/, { timeout: 15000 });
   await expect(page.locator('#saveShortcutHint')).toBeVisible();
 

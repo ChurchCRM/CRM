@@ -71,7 +71,17 @@ test.describe('Module Dashboards', () => {
         await expect(page.locator('a.btn[href$="/people/verify"]')).toHaveText(catalog['Verify People']);
       }
       if (name === 'dashboard-finance') {
-        await expect(page.locator('#payments-by-fund-chart .apexcharts-svg')).toBeVisible();
+        // Payments by Fund covers the selected period only: when it holds no
+        // payments (the demo data sits in the prior year just after a year
+        // boundary) the card renders its empty state and the chart container
+        // is never emitted. Accept either terminal state — the rendered
+        // chart, or no chart container at all — so a chart that exists but
+        // never renders still fails.
+        const chart = page.locator('#payments-by-fund-chart .apexcharts-svg');
+        const chartSlot = page.locator('#payments-by-fund-chart');
+        await expect
+          .poll(async () => (await chart.count()) > 0 || (await chartSlot.count()) === 0, { timeout: 15000 })
+          .toBe(true);
       }
       await settle(page, 700);
 
