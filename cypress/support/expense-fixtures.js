@@ -23,3 +23,8 @@ export function assignExpenseHistoryActor(expenseId, personId) {
         [personId, String(expenseId)],
     ).its("affectedRows").should("eq", 1);
 }
+
+/** Names the person responsible for a category, or nobody with null. */
+export function setCategoryApprover(categoryId, personId) {
+    return expenseQuery("UPDATE expense_category_ecat SET ecat_Approver_per_ID = ? WHERE ecat_ID = ?", [personId, categoryId]).its("affectedRows").should("be.at.least", 0);
+}

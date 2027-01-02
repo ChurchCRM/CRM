@@ -200,6 +200,7 @@ module.exports = {
     'portal-profile': './webpack/portal/portal-profile.ts',
     'portal-directory-listing': './webpack/portal/portal-directory-listing.ts',
     'portal-family': './webpack/portal/portal-family.ts',
+    'portal-expenses': './webpack/portal/portal-expenses.ts',
     'portal-giving': './webpack/portal/portal-giving.ts',
     'portal-giving-history': './webpack/portal/portal-giving-history.ts',
     // Member Portal calendar (#9866): FullCalendar for /portal/calendar. Its own

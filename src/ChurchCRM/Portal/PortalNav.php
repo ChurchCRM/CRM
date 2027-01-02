@@ -13,7 +13,7 @@ use ChurchCRM\Portal\Permissions\PortalAuthorizationService;
  * The Member Portal navigation model: what this member may see, in order.
  *
  * Design §5 fixes the order — Home · Calendar · Volunteering · My Teams ·
- * Directory · My Giving · My Family · Profile. Email History and Sign-in and devices are in the
+ * Directory · My Giving · My Expenses · My Family · Profile. Email History and Sign-in and devices are in the
  * header's account menu instead. Each entry names the portal capability it
  * needs and is shown when the member holds it on at least one scope (member
  * sign-in design §8.2), so the menu and the routes ask the same question.
@@ -33,6 +33,7 @@ class PortalNav
     public const TEAMS = 'teams';
     public const DIRECTORY = 'directory';
     public const GIVING = 'giving';
+    public const EXPENSES = 'expenses';
     public const FAMILY = 'family';
     public const PROFILE = 'profile';
 
@@ -90,6 +91,13 @@ class PortalNav
                 'url' => $rootPath . '/portal/giving',
                 'icon' => 'fa-solid fa-file-invoice-dollar',
                 'capability' => [CorePortalCapabilities::FAMILY_VIEW, CorePortalCapabilities::GIVING_PLEDGES],
+            ],
+            [
+                'id' => self::EXPENSES,
+                'label' => gettext('My Expenses'),
+                'url' => $rootPath . '/portal/expenses',
+                'icon' => 'fa-solid fa-receipt',
+                'capability' => CorePortalCapabilities::EXPENSES_SUBMIT,
             ],
             [
                 'id' => self::FAMILY,

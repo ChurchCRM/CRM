@@ -1,0 +1,43 @@
+{% extends "layout.html.twig" %}
+
+{#
+  My Expenses — the member's own requests to be paid back, newest first.
+
+  Variables: `expenses` (id, status, statusLabel, reason, dateText, amount_formatted,
+  category, description, paidDateText, method, canChange), `readOnly` (Login as Person) and `canApprove`
+  (the member also approves a category, so the tabs show).
+#}
+
+{% block content %}
+{% if canApprove %}{% include 'expenses/partials/tabs.html.twig' %}{% endif %}
+<section class="portal-card" id="portal-expenses">
+    <div class="portal-page-heading">
+        <h1 class="portal-page-title">{{ gettext('My Expenses') }}</h1>
+        {% if not readOnly %}
+        <a class="portal-button" id="portal-expense-new" href="{{ url('/portal/expenses/new') }}">
+            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+            <span>{{ gettext('New Request') }}</span>
+        </a>
+        {% endif %}
+    </div>
+    {% if expenses is empty %}
+    <p class="portal-card-text" id="portal-expenses-empty">{{ gettext('Did you buy something for the church? Send the receipt and ask to be paid back.') }}</p>
+    {% else %}
+    <ul class="portal-expense-list">
+        {% for expense in expenses %}
+        <li class="portal-expense" data-expense-id="{{ expense.id }}">
+            <div class="portal-expense-line">
+                <a class="portal-card-link" href="{{ url('/portal/expenses/' ~ expense.id) }}">{{ expense.description }}</a>
+                <strong>{{ expense.amount_formatted }}</strong>
+            </div>
+            <p class="portal-card-text">{{ gettext('Request #%s')|format(expense.id) }} · {{ expense.dateText }} · {{ expense.category }}</p>
+            {% include 'expenses/partials/status.html.twig' %}
+            {% if expense.canChange and not readOnly %}
+            <a class="portal-button portal-button-quiet" href="{{ url('/portal/expenses/' ~ expense.id ~ '/edit') }}">{{ gettext('Change and Send Again') }}</a>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+    {% endif %}
+</section>
+{% endblock %}

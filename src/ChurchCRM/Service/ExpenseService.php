@@ -8,6 +8,7 @@ use ChurchCRM\model\ChurchCRM\DonationFundQuery;
 use ChurchCRM\model\ChurchCRM\Expense;
 use ChurchCRM\model\ChurchCRM\ExpenseCategoryQuery;
 use ChurchCRM\model\ChurchCRM\ExpenseQuery;
+use ChurchCRM\model\ChurchCRM\FinanceAuditQuery;
 use ChurchCRM\model\ChurchCRM\Map\ExpenseTableMap;
 use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
@@ -48,6 +49,98 @@ final class ExpenseService
     {
         return ExpenseQuery::create()->findPk($id)
             ?? throw new \OutOfBoundsException(gettext('Expense not found.'));
+    }
+
+    /** A person's own request. Anyone else's, a spouse's included, does not exist for them. */
+    public function findOwn(int $id, int $personId): Expense
+    {
+        return ExpenseQuery::create()->filterById($id)->filterByPersonId($personId)->findOne()
+            ?? throw new \OutOfBoundsException(gettext('Expense not found.'));
+    }
+
+    /** @return Expense[] a person's own requests, newest first */
+    public function own(int $personId): array
+    {
+        return iterator_to_array(
+            ExpenseQuery::create()->joinWith('ExpenseCategory')->filterByPersonId($personId)->orderById(Criteria::DESC)->find(),
+            false
+        );
+    }
+
+    /** @return Expense[] the requests waiting for this person as the approver of their category, oldest first */
+    public function awaiting(int $approverId): array
+    {
+        return iterator_to_array(
+            ExpenseQuery::create()->joinWith('ExpenseCategory')
+                ->where('ExpenseCategory.ApproverId = ?', $approverId)
+                ->where('ExpenseCategory.Active = ?', true)
+                ->filterByStatus(ExpenseStatus::AreaReview->value)
+                ->filterByPersonId($approverId, Criteria::NOT_EQUAL)
+                ->orderById()->find(),
+            false
+        );
+    }
+
+    /** A request waiting for this approver. Any other, one that moved on included, does not exist for them. */
+    public function findAwaiting(int $id, int $approverId): Expense
+    {
+        foreach ($this->awaiting($approverId) as $expense) {
+            if ($expense->getId() === $id) {
+                return $expense;
+            }
+        }
+
+        throw new \OutOfBoundsException(gettext('Expense not found.'));
+    }
+
+    /** Whether the request is in area review with this person as its category's approver. */
+    private static function isAwaiting(Expense $expense, int $approverId): bool
+    {
+        return $expense->getStatus() === ExpenseStatus::AreaReview->value
+            && $expense->getPersonId() !== $approverId
+            && $expense->getExpenseCategory()->getApproverId() === $approverId;
+    }
+
+    /** The approver a request sent now waits for, or null when it goes straight to Finance. */
+    private static function approverFor(int $categoryId, int $requesterId, ConnectionInterface $con): ?int
+    {
+        $approverId = ExpenseCategoryQuery::create()->filterById($categoryId)->select(['ApproverId'])->findOne($con);
+        $approverId = $approverId === null ? null : ExpenseCategoryService::activeApproverId((int) $approverId ?: null, $con);
+
+        return $approverId !== null && $approverId !== $requesterId ? $approverId : null;
+    }
+
+    /** How the person last asked to be paid. */
+    public function lastPayTo(int $personId): string
+    {
+        return (string) ExpenseQuery::create()->filterByPersonId($personId)->filterByPayTo(null, Criteria::ISNOTNULL)
+            ->orderById(Criteria::DESC)->findOne()?->getPayTo();
+    }
+
+    /**
+     * Why each expense is in the status it is in, when the person who put it there gave a reason.
+     *
+     * @param int[] $ids
+     *
+     * @return array<int, string> by expense id
+     */
+    public function reasons(array $ids): array
+    {
+        $entries = $ids === [] ? [] : FinanceAuditQuery::create()
+            ->filterByEntityType(FinanceAuditService::ENTITY_EXPENSE)
+            ->filterByEntityId(array_map(strval(...), $ids), Criteria::IN)
+            ->orderById()
+            ->find();
+        $reasons = [];
+        foreach ($entries as $entry) {
+            $after = json_decode((string) $entry->getAfter(), true) ?: [];
+            $before = json_decode((string) $entry->getBefore(), true) ?: [];
+            if (isset($after['status']) && $after['status'] !== ($before['status'] ?? null)) {
+                $reasons[(int) $entry->getEntityId()] = $after['reason'] ?? '';
+            }
+        }
+
+        return array_filter($reasons, static fn (string $reason): bool => $reason !== '');
     }
 
     public function history(int $id): array
@@ -176,6 +269,40 @@ final class ExpenseService
         return $this->write($id, $data, $actorId, null, $receipts);
     }
 
+    /**
+     * Sends a person's own request, or with an id changes a returned one and sends it again.
+     * Finance chooses the fund, so theirs is not read, and a receipt is required.
+     *
+     * @param mixed $receipts uploads to add
+     * @param int[] $removeReceiptIds
+     */
+    public function submitOwn(?int $id, array $data, int $personId, mixed $receipts, array $removeReceiptIds = []): Expense
+    {
+        $data = array_intersect_key($data, array_flip(['version', 'date', 'amount', 'categoryId', 'description', 'payTo']));
+
+        return $this->write($id, $data + ['personId' => $personId], $personId, null, $receipts ?? [], true, $removeReceiptIds);
+    }
+
+    /** The requester cancels their own request, which needs no reason. */
+    public function withdraw(int $id, array $data, int $personId): Expense
+    {
+        return $this->write($id, $data, $personId, 'withdraw', null, true);
+    }
+
+    /**
+     * The category's approver decides a request waiting for them.
+     *
+     * @param string $decision approve, return or decline
+     */
+    public function decideInArea(int $id, string $decision, array $data, int $approverId): Expense
+    {
+        if (!in_array('area_' . $decision, ExpenseStatus::AREA_ACTIONS, true)) {
+            throw new ExpenseValidationException(['action' => gettext('Invalid request.')]);
+        }
+
+        return $this->write($id, $data, $approverId, 'area_' . $decision, null, false, [], true);
+    }
+
     /** @param string $action one of ExpenseStatus::ACTIONS */
     public function act(int $id, string $action, array $data, int $actorId): Expense
     {
@@ -186,10 +313,15 @@ final class ExpenseService
         return $this->write($id, $data, $actorId, $action);
     }
 
-    private function write(?int $id, array $data, int $actorId, ?string $action, mixed $receipts = null): Expense
+    /**
+     * @param bool $own the acting person works on their own request, and any other expense is not found
+     * @param int[] $removeReceiptIds
+     */
+    private function write(?int $id, array $data, int $actorId, ?string $action, mixed $receipts = null, bool $own = false, array $removeReceiptIds = [], bool $area = false): Expense
     {
         $con = Propel::getWriteConnection(ExpenseTableMap::DATABASE_NAME);
-        return $con->transaction(function () use ($id, $data, $actorId, $action, $receipts, $con): Expense {
+        $saved = null;
+        $expense = $con->transaction(function () use ($id, $data, $actorId, $action, $receipts, $own, $removeReceiptIds, $area, $con, &$saved): Expense {
             $newRequest = $id === null && isset($data['personId']);
             $requesterId = $newRequest ? self::id($data['personId'], 16777215) : null;
             // The requester is locked with the acting person, in id order, so a deletion of either waits.
@@ -205,6 +337,12 @@ final class ExpenseService
                 ExpenseTableMap::clearInstancePool();
                 $expense = ExpenseQuery::create()->filterById($id)->lockForUpdate()->findOne($con)
                     ?? throw new \OutOfBoundsException(gettext('Expense not found.'));
+                if ($own && $expense->getPersonId() !== $actorId) {
+                    throw new \OutOfBoundsException(gettext('Expense not found.'));
+                }
+                if ($area && !self::isAwaiting($expense, $actorId)) {
+                    throw new \OutOfBoundsException(gettext('Expense not found.'));
+                }
                 if (self::id($data['version'] ?? null) !== $expense->getVersion()) {
                     throw new \DomainException(gettext('This expense changed. Reload it and try again.'));
                 }
@@ -225,21 +363,41 @@ final class ExpenseService
                 if ($newRequest) {
                     $this->setRequester($expense, $requesterId, $con);
                 }
+                if ($action === 'submit' && self::approverFor($expense->getCategoryId(), (int) $expense->getPersonId(), $con) !== null) {
+                    $expense->setStatus(ExpenseStatus::AreaReview->value);
+                }
             } else {
                 $action = $status === null ? 'create' : 'update';
                 $this->applyBillFields($expense, $status, $data, $con);
             }
 
             $expense->save($con);
+            $saved = [$action, $detail['reason'] ?? ''];
             (new FinanceAuditService())->record(
-                'expense.' . $action, FinanceAuditService::ENTITY_EXPENSE, (string) $expense->getId(), $before, self::snapshot($expense) + $detail, $actorId, $con
+                'expense.' . match (true) {
+                    $action === 'withdraw' => 'cancel',
+                    in_array($action, ExpenseStatus::AREA_ACTIONS, true) => substr($action, 5),
+                    default => $action,
+                }, FinanceAuditService::ENTITY_EXPENSE, (string) $expense->getId(), $before, self::snapshot($expense) + $detail, $actorId, $con
             );
             if ($receipts !== null) {
-                (new ExpenseReceiptService())->store($expense, $receipts, $actorId, $con);
+                $receiptService = new ExpenseReceiptService();
+                foreach ($removeReceiptIds as $receiptId) {
+                    $receiptService->discard($expense, $receiptId, $actorId, $con);
+                }
+                $receiptService->store($expense, $receipts, $actorId, $con);
+                if ($own) {
+                    $receiptService->requireOne($expense, $con);
+                }
             }
 
             return $expense;
         });
+        if ($saved !== null) {
+            (new ExpenseNotificationService())->notify($expense, $saved[0], $actorId, $saved[1]);
+        }
+
+        return $expense;
     }
 
     /** @return array<string, mixed> what the history adds to the new state */
@@ -251,7 +409,21 @@ final class ExpenseService
             throw new \DomainException(gettext('This is your own request. Someone else in Finance must decide it.'));
         }
 
+        $area = in_array($action, ExpenseStatus::AREA_ACTIONS, true);
+        if ($area && $expense->getPersonId() === $actorId) {
+            throw new \DomainException(gettext('This is your own request. Someone else in Finance must decide it.'));
+        }
+
         $expense->setStatus($next->value);
+        $detail = match (true) {
+            $area => ['area' => true],
+            // Finance decided in the approver's place; the history names who did.
+            $status === ExpenseStatus::AreaReview && in_array($action, ['approve', 'return', 'decline'], true) => ['inPlaceOfApprover' => true],
+            default => [],
+        };
+        if ($action === 'area_approve') {
+            return $detail;
+        }
         if ($action === 'approve') {
             $fundId = ($data['fundId'] ?? '') === '' ? $expense->getFundId() : self::id($data['fundId'], 127);
             if ($fundId === null || !self::fundExists($fundId, $con)) {
@@ -259,7 +431,7 @@ final class ExpenseService
             }
             $expense->setFundId($fundId);
 
-            return $expense->getPersonId() === $actorId ? ['selfApproved' => true] : [];
+            return $detail + ($expense->getPersonId() === $actorId ? ['selfApproved' => true] : []);
         }
         if ($action === 'pay') {
             $payment = self::validatePayment($data['payment'] ?? null);
@@ -267,6 +439,10 @@ final class ExpenseService
                 ->setMethod($payment['method'])
                 ->setReference($payment['reference'] === '' ? null : $payment['reference']);
 
+            return [];
+        }
+
+        if ($action === 'withdraw') {
             return [];
         }
 
@@ -278,7 +454,7 @@ final class ExpenseService
             $expense->setPaidDate(null)->setMethod(null)->setReference(null);
         }
 
-        return ['reason' => $reason];
+        return $detail + ['reason' => $reason];
     }
 
     private function setRequester(Expense $expense, ?int $requesterId, ConnectionInterface $con): void

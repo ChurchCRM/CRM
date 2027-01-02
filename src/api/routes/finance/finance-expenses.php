@@ -10,6 +10,7 @@ use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\Middleware\Request\Auth\FinanceRoleAuthMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\CurrencyFormatter;
+use ChurchCRM\Utils\ReceiptResponse;
 use OpenApi\Annotations as OA;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -45,7 +46,7 @@ use Slim\Routing\RouteCollectorProxy;
  *         @OA\Schema(type="object",
  *             @OA\Property(property="id", type="integer", example=12),
  *             @OA\Property(property="version", type="integer", example=1),
- *             @OA\Property(property="status", type="string", enum={"finance_review","returned","approved","paid","declined","cancelled"}),
+ *             @OA\Property(property="status", type="string", enum={"area_review","finance_review","returned","approved","paid","declined","cancelled"}),
  *             @OA\Property(property="paidDate", type="string", format="date", nullable=true),
  *             @OA\Property(property="personId", type="integer", nullable=true, description="The requester; null for a bill"),
  *             @OA\Property(property="payTo", type="string", nullable=true),
@@ -109,7 +110,7 @@ $app->group('/expenses', function (RouteCollectorProxy $group): void {
      *     @OA\Parameter(name="to", in="query", description="Last expense date, inclusive", @OA\Schema(type="string", format="date")),
      *     @OA\Parameter(name="categoryId", in="query", description="Expense category ID", @OA\Schema(type="integer")),
      *     @OA\Parameter(name="fundId", in="query", description="Donation fund ID", @OA\Schema(type="integer")),
-     *     @OA\Parameter(name="status", in="query", description="Expense status", @OA\Schema(type="string", enum={"finance_review","returned","approved","paid","declined","cancelled"})),
+     *     @OA\Parameter(name="status", in="query", description="Expense status", @OA\Schema(type="string", enum={"area_review","finance_review","returned","approved","paid","declined","cancelled"})),
      *     @OA\Parameter(name="q", in="query", description="Text in payee, description or reference", @OA\Schema(type="string")),
      *     @OA\Parameter(name="noReceipt", in="query", description="1 to list only expenses without a receipt", @OA\Schema(type="string", enum={"1"})),
      *     @OA\Response(response=200, description="Matching expenses and the total for paid rows",
@@ -277,15 +278,8 @@ $app->group('/expenses/{id:[0-9]+}/receipts', function (RouteCollectorProxy $gro
         return financeReceiptResult($response, static function () use ($response, $args): Response {
             $service = new ExpenseReceiptService();
             $receipt = $service->find((int) $args['id'], (int) $args['receiptId']);
-            $response->getBody()->write($service->content($receipt));
-            // Browsers will not run their PDF viewer in a sandboxed response, so a PDF is downloaded.
-            $disposition = $receipt->getType() === 'application/pdf' ? 'attachment' : 'inline';
-            $filename = 'receipt-' . $receipt->getId() . '.' . ExpenseReceiptService::EXTENSIONS[$receipt->getType()];
 
-            return $response->withHeader('Content-Type', $receipt->getType())
-                ->withHeader('Content-Disposition', $disposition . '; filename="' . $filename . '"; filename*=UTF-8\'\'' . rawurlencode($receipt->getName()))
-                ->withHeader('X-Content-Type-Options', 'nosniff')
-                ->withHeader('Content-Security-Policy', 'sandbox');
+            return ReceiptResponse::create($response, $receipt, $service->content($receipt));
         });
     });
 

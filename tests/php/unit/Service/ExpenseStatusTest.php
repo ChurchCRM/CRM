@@ -12,12 +12,14 @@ $bill = [
     'paid' => ['update' => 'paid', 'cancel' => 'cancelled'],
 ];
 $request = [
+    'area_review' => ['approve' => 'approved', 'return' => 'returned', 'decline' => 'declined', 'cancel' => 'cancelled'],
     'finance_review' => ['update' => 'finance_review', 'approve' => 'approved', 'return' => 'returned', 'decline' => 'declined', 'cancel' => 'cancelled'],
     'returned' => ['submit' => 'finance_review', 'cancel' => 'cancelled'],
     'approved' => ['pay' => 'paid', 'return' => 'returned', 'cancel' => 'cancelled'],
     'paid' => ['unpay' => 'approved', 'cancel' => 'cancelled'],
 ];
 $ownRequest = [
+    'area_review' => ['cancel' => 'cancelled'],
     'finance_review' => ['update' => 'finance_review', 'cancel' => 'cancelled'],
     'returned' => ['submit' => 'finance_review', 'cancel' => 'cancelled'],
     'approved' => ['pay' => 'paid', 'cancel' => 'cancelled'],
@@ -43,6 +45,33 @@ foreach ([
         }
     }
 }
+
+// The category's approver decides only while a request waits in area review, and never their own.
+$areaOutcomes = ['area_approve' => 'finance_review', 'area_return' => 'returned', 'area_decline' => 'declined'];
+foreach (ExpenseStatus::cases() as $status) {
+    foreach ($areaOutcomes as $action => $outcome) {
+        Assert::same($status === ExpenseStatus::AreaReview ? $outcome : null, $status->next($action, true)?->value, "$action while {$status->value}");
+        Assert::null($status->next($action, true, false), "own request: $action while {$status->value}");
+        Assert::null($status->next($action, false), "bill: $action while {$status->value}");
+    }
+}
+Assert::same(['area_approve', 'area_return', 'area_decline'], ExpenseStatus::AREA_ACTIONS);
+Assert::same(array_keys($areaOutcomes), ExpenseStatus::AREA_ACTIONS);
+foreach (ExpenseStatus::AREA_ACTIONS as $action) {
+    Assert::notContains($action, ExpenseStatus::ACTIONS);
+}
+
+// A returned request goes to the approver again when its category has one, and to Finance otherwise.
+Assert::same(ExpenseStatus::AreaReview, ExpenseStatus::Returned->next('submit', true, true, true));
+Assert::same(ExpenseStatus::FinanceReview, ExpenseStatus::Returned->next('submit', true));
+
+// The requester's own cancel ends once the money is paid. Finance cannot use it, and a bill has none.
+foreach (ExpenseStatus::cases() as $status) {
+    $open = in_array($status, [ExpenseStatus::AreaReview, ExpenseStatus::FinanceReview, ExpenseStatus::Returned, ExpenseStatus::Approved], true);
+    Assert::same($open ? ExpenseStatus::Cancelled : null, $status->next('withdraw', true, false), "withdraw while {$status->value}");
+    Assert::null($status->next('withdraw', false));
+}
+Assert::notContains('withdraw', ExpenseStatus::ACTIONS);
 
 // An approval covers the receipts it was given for, so a request's change only while it is sent back.
 foreach (ExpenseStatus::cases() as $status) {

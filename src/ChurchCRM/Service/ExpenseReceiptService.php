@@ -134,15 +134,28 @@ final class ExpenseReceiptService
     {
         $con = Propel::getWriteConnection(ExpenseTableMap::DATABASE_NAME);
         $con->transaction(function () use ($expenseId, $receiptId, $actorId, $con): void {
-            $this->lockForChange($expenseId, $actorId, $con);
-            $receipt = ExpenseReceiptQuery::create()->filterByExpenseId($expenseId)->filterById($receiptId)->findOne($con)
-                ?? throw new \OutOfBoundsException(gettext('Receipt not found.'));
-            $before = self::snapshot($receipt);
-            $receipt->delete($con);
-            (new FinanceAuditService())->record(
-                'expense.receipt.remove', FinanceAuditService::ENTITY_EXPENSE, (string) $expenseId, $before, null, $actorId, $con
-            );
+            $this->discard($this->lockForChange($expenseId, $actorId, $con), $receiptId, $actorId, $con);
         });
+    }
+
+    /** Removes a receipt of an expense. The caller holds the transaction and the expense row. */
+    public function discard(Expense $expense, int $receiptId, int $actorId, ConnectionInterface $con): void
+    {
+        $receipt = ExpenseReceiptQuery::create()->filterByExpenseId($expense->getId())->filterById($receiptId)->findOne($con)
+            ?? throw new \OutOfBoundsException(gettext('Receipt not found.'));
+        $before = self::snapshot($receipt);
+        $receipt->delete($con);
+        (new FinanceAuditService())->record(
+            'expense.receipt.remove', FinanceAuditService::ENTITY_EXPENSE, (string) $expense->getId(), $before, null, $actorId, $con
+        );
+    }
+
+    /** Refuses an expense left without a receipt. The caller holds the transaction and the expense row. */
+    public function requireOne(Expense $expense, ConnectionInterface $con): void
+    {
+        if (ExpenseReceiptQuery::create()->filterByExpenseId($expense->getId())->count($con) === 0) {
+            self::refuse(gettext('Add a photo or PDF of the receipt.'));
+        }
     }
 
     /**

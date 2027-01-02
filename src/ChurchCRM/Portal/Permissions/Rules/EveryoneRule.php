@@ -40,6 +40,7 @@ final class EveryoneRule implements BulkPortalRule
             CorePortalCapabilities::CALENDAR_VIEW,
             CorePortalCapabilities::VOLUNTEER_USE,
             CorePortalCapabilities::GIVING_PLEDGES,
+            CorePortalCapabilities::EXPENSES_SUBMIT,
         ];
     }
 
@@ -71,6 +72,7 @@ final class EveryoneRule implements BulkPortalRule
         $grants[] = new PortalRuleGrant(CorePortalCapabilities::CALENDAR_VIEW, null, $label);
         $grants[] = new PortalRuleGrant(CorePortalCapabilities::VOLUNTEER_USE, null, $label);
         $grants[] = new PortalRuleGrant(CorePortalCapabilities::GIVING_PLEDGES, null, $label);
+        $grants[] = new PortalRuleGrant(CorePortalCapabilities::EXPENSES_SUBMIT, null, $label);
 
         return $grants;
     }

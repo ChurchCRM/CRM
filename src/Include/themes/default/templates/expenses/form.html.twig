@@ -1,0 +1,98 @@
+{% extends "layout.html.twig" %}
+
+{#
+  New request and Change request. The bundle sends the fields and the files together, so a
+  refused request keeps what was typed.
+
+  Variables: `expense` (empty but for payTo on a new request), `categories` (id, name),
+  `maxFiles`, `maxBytes`, `maxTotalBytes` and `maxSize` (the receipt limits).
+#}
+
+{% block content %}
+{% set changing = expense.id is defined %}
+{% set receipts = expense.receipts ?? [] %}
+<section class="portal-card">
+    <h1 class="portal-page-title">{{ pageTitle }}</h1>
+    {% if changing and expense.reason %}
+    <p class="portal-expense-reason" id="portal-expense-reason">{{ gettext('Reason: %s')|format(expense.reason) }}</p>
+    {% endif %}
+    <form class="portal-form" id="portal-expense-form" method="post" enctype="multipart/form-data"
+          action="{{ url('/api/portal/expenses' ~ (changing ? '/' ~ expense.id ~ '/resubmit' : '')) }}"
+          data-page="{{ url('/portal/expenses/') }}">
+        {{ csrf_field() }}
+        {% if changing %}<input type="hidden" name="version" value="{{ expense.version }}">{% endif %}
+
+        {% if receipts is not empty %}
+        <fieldset class="portal-fieldset portal-field">
+            <legend class="portal-field-label">{{ gettext('Receipts') }}</legend>
+            {% for receipt in receipts %}
+            <div class="portal-expense-line">
+                <a href="{{ url('/api/portal/expenses/' ~ expense.id ~ '/receipts/' ~ receipt.id) }}" target="_blank" rel="noopener">{{ receipt.name }}</a>
+                <label class="portal-choice">
+                    <input type="checkbox" name="removeReceipts[]" value="{{ receipt.id }}" aria-label="{{ gettext('Remove %s')|format(receipt.name) }}">
+                    {{ gettext('Remove') }}
+                </label>
+            </div>
+            {% endfor %}
+        </fieldset>
+        {% endif %}
+        <div class="portal-field">
+            <label class="portal-field-label" for="expense-receipt-files">{{ receipts is empty ? gettext('Receipt') : gettext('Add another receipt') }}</label>
+            <input type="file" class="portal-input" id="expense-receipt-files" name="receipts[]" multiple
+                   accept="image/jpeg,image/png,image/webp,application/pdf"{% if receipts is empty %} required{% endif %}
+                   aria-describedby="expense-receipts-help expense-receipts-problem"
+                   data-max-files="{{ maxFiles - receipts|length }}" data-max-bytes="{{ maxBytes }}"
+                   data-max-total-bytes="{{ maxTotalBytes }}" data-limit="{{ maxSize }}">
+            <p class="portal-field-hint" id="expense-receipts-help">{{ gettext('Up to %1$d JPEG, PNG, WebP or PDF files, each up to %2$s.')|format(maxFiles, maxSize) }}</p>
+            <p class="portal-field-error" id="expense-receipts-problem" data-error-for="receipts" role="alert"></p>
+        </div>
+
+        <div class="portal-field-grid">
+            <div class="portal-field">
+                <label class="portal-field-label" for="expense-amount">{{ gettext('Amount') }}</label>
+                <input type="number" class="portal-input" id="expense-amount" name="amount" value="{{ expense.amount ?? '' }}"
+                       min="0.01" max="99999999.99" step="0.01" inputmode="decimal" required aria-describedby="expense-amount-error">
+                <p class="portal-field-error" id="expense-amount-error" data-error-for="amount" role="alert"></p>
+            </div>
+            <div class="portal-field">
+                <label class="portal-field-label" for="expense-date">{{ gettext('Date on the receipt') }}</label>
+                <input type="date" class="portal-input" id="expense-date" name="date" value="{{ expense.date ?? '' }}" required aria-describedby="expense-date-error">
+                <p class="portal-field-error" id="expense-date-error" data-error-for="date" role="alert"></p>
+            </div>
+        </div>
+        <div class="portal-field">
+            <label class="portal-field-label" for="expense-category">{{ gettext('Area') }}</label>
+            <select class="portal-input" id="expense-category" name="categoryId" required aria-describedby="expense-category-error">
+                <option value="">{{ gettext('Choose an area') }}</option>
+                {% for category in categories %}
+                <option value="{{ category.id }}"{% if category.id == (expense.categoryId ?? 0) %} selected{% endif %}>{{ category.name }}</option>
+                {% endfor %}
+            </select>
+            <p class="portal-field-error" id="expense-category-error" data-error-for="categoryId" role="alert"></p>
+        </div>
+        <div class="portal-field">
+            <label class="portal-field-label" for="expense-description">{{ gettext('What was it for?') }}</label>
+            <input type="text" class="portal-input" id="expense-description" name="description" value="{{ expense.description ?? '' }}"
+                   maxlength="255" required aria-describedby="expense-description-error">
+            <p class="portal-field-error" id="expense-description-error" data-error-for="description" role="alert"></p>
+        </div>
+        <div class="portal-field">
+            <label class="portal-field-label" for="expense-pay-to">{{ gettext('How should we pay you? (optional)') }}</label>
+            <input type="text" class="portal-input" id="expense-pay-to" name="payTo" value="{{ expense.payTo ?? '' }}"
+                   maxlength="255" autocomplete="off" aria-describedby="expense-pay-to-help expense-pay-to-error">
+            <p class="portal-field-hint" id="expense-pay-to-help">{{ gettext('For example, a check by mail. Only you and Finance see this.') }}</p>
+            <p class="portal-field-error" id="expense-pay-to-error" data-error-for="payTo" role="alert"></p>
+        </div>
+
+        <p class="portal-field-error" id="portal-expense-error" role="alert"></p>
+        <div class="portal-form-actions">
+            <button type="submit" class="portal-button">{{ changing ? gettext('Send Again') : gettext('Send Request') }}</button>
+            <a class="portal-button portal-button-quiet" href="{{ url('/portal/expenses' ~ (changing ? '/' ~ expense.id : '')) }}">{{ gettext('Cancel') }}</a>
+        </div>
+    </form>
+</section>
+{% endblock %}
+
+{% block scripts_extra %}
+<script src="{{ asset('/skin/v2/portal-expenses.min.js') }}"></script>
+{% endblock %}

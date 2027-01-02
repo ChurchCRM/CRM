@@ -2335,9 +2335,11 @@ CREATE TABLE `expense_category_ecat` (
   `ecat_Active` tinyint(1) NOT NULL DEFAULT 1,
   `ecat_Order` int NOT NULL DEFAULT 0,
   `ecat_fun_ID` tinyint(3) DEFAULT NULL,
+  `ecat_Approver_per_ID` mediumint(9) unsigned DEFAULT NULL,
   PRIMARY KEY (`ecat_ID`),
   UNIQUE KEY `expense_category_name_uidx` (`ecat_Name`),
   KEY `expense_category_fund_idx` (`ecat_fun_ID`),
+  KEY `expense_category_approver_idx` (`ecat_Approver_per_ID`),
   CONSTRAINT `fk_expense_category_fund` FOREIGN KEY (`ecat_fun_ID`) REFERENCES `donationfund_fun` (`fun_ID`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

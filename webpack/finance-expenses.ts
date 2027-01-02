@@ -14,6 +14,10 @@ if (category && fund) {
   });
 }
 
+for (const approver of document.querySelectorAll<HTMLSelectElement>('select[name="approverId"]')) {
+  initPersonSelect(approver, { plugins: ["clear_button"] });
+}
+
 /** Shows the fields of a bill or of a request, and submits only those. */
 function initRequestSwitch(): void {
   const isRequest = document.querySelector<HTMLInputElement>("#expense-is-request");
