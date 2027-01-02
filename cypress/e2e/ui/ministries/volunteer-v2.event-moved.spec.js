@@ -1,4 +1,5 @@
 /// <reference types="cypress" />
+import { ALL_EVENTS } from "../../../support/event-list";
 
 /**
  * Volunteer v2 — a volunteer is asked again when the event they serve moves (#14786).
@@ -36,7 +37,7 @@ function assignment() {
 }
 
 function removeFixtures() {
-    api("GET", "/api/events").then(({ body }) => {
+    api("GET", ALL_EVENTS).then(({ body }) => {
         for (const event of body.Events.filter((e) => e.Title === EVENT_TITLE)) {
             api("DELETE", `/api/events/${event.Id}`, null, [200, 404]);
         }
@@ -84,7 +85,7 @@ describe("Volunteer v2 — an event move asks the volunteer again (#14786)", () 
                 End: `${isoDate(5)}T11:00:00`,
                 PinnedCalendars: [],
             });
-            api("GET", "/api/events").then(({ body }) => {
+            api("GET", ALL_EVENTS).then(({ body }) => {
                 eventId = body.Events.find((event) => event.Title === EVENT_TITLE).Id;
             });
         });

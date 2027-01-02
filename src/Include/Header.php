@@ -574,6 +574,9 @@ $_currencySymbolCss = json_encode(CurrencyFormatter::symbol(), JSON_UNESCAPED_UN
                class="dropdown-item">
               <i class="fa-solid fa-cog me-2"></i><?= gettext('Change Settings') ?>
             </a>
+            <a href="<?= SystemURLs::getRootPath() ?>/account/exports" class="dropdown-item">
+              <i class="fa-solid fa-download me-2"></i><?= gettext('My Exports') ?>
+            </a>
             <div class="dropdown-divider"></div>
             <a href="<?= SystemURLs::getRootPath() ?>/portal/" class="dropdown-item">
               <i class="fa-solid fa-church me-2"></i><?= gettext('Member Portal') ?>

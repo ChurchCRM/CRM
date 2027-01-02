@@ -69,6 +69,29 @@ declare namespace Cypress {
     setupAdminSession(options?: { forceLogin?: boolean }): Chainable<void>;
 
     /**
+     * Request a church-sized export, wait until its file is ready, and yield that file.
+     * A response that is not a preparing export (a redirect, a denial, an empty form) is yielded as-is.
+     */
+    downloadExport(options: string | Partial<Cypress.RequestOptions>): Chainable<Cypress.Response<any>>;
+
+    /** Wait for one export and yield its file. */
+    exportFile(id: number | string, encoding?: Cypress.RequestOptions["encoding"]): Chainable<Cypress.Response<any>>;
+
+    /**
+     * The file for an export a page started. The interception is the preparing response.
+     */
+    fileFromIntercept(
+      interception: { response?: { body?: unknown; headers?: Record<string, unknown> }; body?: unknown; headers?: Record<string, unknown> },
+      encoding?: Cypress.RequestOptions["encoding"],
+    ): Chainable<Cypress.Response<any>>;
+
+    /**
+     * Start an export with an API key, wait until its file is ready, and yield that file.
+     * The key is sent without the browser session, matching makePrivateAPICall.
+     */
+    downloadKeyedExport(key: string, url: string): Chainable<Cypress.Response<any>>;
+
+    /**
      * Ensure a cached login session for a seed persona (cypress/support/personas-data.js)
      */
     setupPersonaSession(persona: string, options?: { forceLogin?: boolean }): Chainable<void>;

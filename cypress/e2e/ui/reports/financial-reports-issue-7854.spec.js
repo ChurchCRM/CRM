@@ -35,14 +35,10 @@ describe("Issue #7854 - Financial Reports Fix", () => {
 
             // Wait for response and verify content
             cy.wait("@csvDownload", { timeout: 30000 }).then((interception) => {
-                // Check if we got actual data (not a redirect to "No Data" page)
-                cy.url().then((url) => {
-                    if (!url.includes('ReturnMessage=NoRows')) {
-                        // Verify we got a CSV response
-                        expect(interception.response.statusCode).to.equal(200);
-                        expect(interception.response.headers["content-type"]).to.include("text/csv");
-
-                        const csvContent = interception.response.body;
+                if (interception.response.statusCode === 302) {
+                    expect(interception.response.headers.location).to.include("/account/exports");
+                    cy.fileFromIntercept(interception).then((response) => {
+                        const csvContent = response.body;
 
                         // CRITICAL CHECKS for issue #7854:
                         // 1. CSV should NOT contain "UNDESIGNATED" for fund names
@@ -93,12 +89,10 @@ describe("Issue #7854 - Financial Reports Fix", () => {
 
                             cy.log("✅ Advanced Deposit Report correctly displays fund and family names");
                         }
-                    } else {
-                        // No data found - this is acceptable, just verify the message
-                        cy.contains('No Data Found').should('be.visible');
-                        cy.log("⚠️ No data found in date range - test passed but no data to verify");
-                    }
-                });
+                    });
+                } else {
+                    cy.contains("No records were returned").should("be.visible");
+                }
             });
         });
 
@@ -121,14 +115,7 @@ describe("Issue #7854 - Financial Reports Fix", () => {
             cy.get("#createReport").click();
 
             // Should either show data or "No Data Found" - both are valid
-            cy.url().then((url) => {
-                if (url.includes('ReturnMessage=NoRows')) {
-                    cy.contains('No Data Found').should('be.visible');
-                } else {
-                    // CSV should be generated
-                    cy.url().should('not.include', 'error');
-                }
-            });
+            cy.url().should("satisfy", (url) => url.includes("/account/exports") || url.includes("/finance/reports/deposits"));
         });
 
         it("should sort by different criteria without errors", () => {
@@ -152,7 +139,8 @@ describe("Issue #7854 - Financial Reports Fix", () => {
                 cy.url().then((url) => {
                     if (!url.includes('ReturnMessage=NoRows')) {
                         cy.wait("@sortedReport").then((interception) => {
-                            expect(interception.response.statusCode).to.equal(200);
+                            expect(interception.response.statusCode).to.equal(302);
+                            expect(interception.response.headers.location).to.include("/account/exports");
                         });
                     }
                 });

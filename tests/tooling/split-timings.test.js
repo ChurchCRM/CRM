@@ -187,9 +187,9 @@ test('shardProjection lists shards projected over 30 minutes and ignores balance
 });
 
 test('two serialized projection attempts leave one open alert', async () => {
-    const { openProjectionIssue, projectionIssueBody } = require('../../scripts/ci/split-timings');
-    const over = [{ group: 'Staff UI', shard: 0, minutes: 41.2 }];
-    assert.match(projectionIssueBody(over), /Staff UI \| 0 \| 41.2/);
+    const { openProjectionIssue, shardProjection } = require('../../scripts/ci/split-timings');
+    const spec = 'cypress/e2e/ui/slow.spec.js';
+    const over = shardProjection(repoWith([spec], [{ spec, duration: 41.2 * 60000 }]));
     const issues = [];
     const fetchImpl = async (_url, { method, body }) => {
         if (method === 'POST') {
@@ -203,6 +203,8 @@ test('two serialized projection attempts leave one open alert', async () => {
     assert.equal(await openProjectionIssue(over, opts), 'https://example.test/1');
     assert.equal(await openProjectionIssue(over, opts), null);
     assert.equal(issues.length, 1);
+    assert.equal(issues[0].title, 'Rebalance Cypress shards: a projected shard runs over 30 minutes');
+    assert.match(issues[0].body, /Staff UI \| 0 \| 41\.2/);
 });
 
 test('an open alert on a later issues page suppresses creation', async () => {

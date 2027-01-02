@@ -143,11 +143,12 @@ describe("API error redaction — values, not words (#9737)", () => {
             expect(body).to.not.match(/\.php:\d+/);
         });
 
-        // The failed write must not have left a row behind. GET /api/events
-        // answers 404, not an empty list, when the table holds no rows at all
-        // (src/api/routes/calendar/events.php:107) — which also means no row
-        // was created.
-        cy.makePrivateAdminAPICall("GET", "/api/events", null, [200, 404]).then((response) => {
+        // The failed write must not have left a row behind. The event was dated
+        // 2099, so ask for that window: GET /api/events lists the 12 months around
+        // today unless start and end say otherwise. It answers 404, not an empty
+        // list, when the table holds no rows at all (src/api/routes/calendar/events.php)
+        // — which also means no row was created.
+        cy.makePrivateAdminAPICall("GET", "/api/events?start=2099-01-01&end=2099-12-31", null, [200, 404]).then((response) => {
             const events = response.status === 404 ? [] : response.body.Events;
             const oversized = events.filter((event) => event.Title.length > 255);
             expect(oversized, "no oversized event row was created").to.have.length(0);

@@ -14,7 +14,8 @@ use ChurchCRM\Service\OwnerService;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Utils\SchemaRebuildLock;
 use ChurchCRM\Utils\SetupOwner;
-use ChurchCRM\Utils\CsvExporter;
+use ChurchCRM\Service\Export\ExportJobService;
+use ChurchCRM\Service\Export\ExportKind;
 use ChurchCRM\Utils\LoggerUtils;
 use Propel\Runtime\Propel;
 use Psr\Http\Message\ResponseInterface as Response;
@@ -26,7 +27,6 @@ use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Service\PhotoStorageService;
 use ChurchCRM\Service\TelemetryService;
 use ChurchCRM\Service\InstallSetupService;
-use ChurchCRM\model\ChurchCRM\PersonQuery;
 
 $app->group('/api/database', function (RouteCollectorProxy $group): void {
 
@@ -36,7 +36,7 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
      *     summary="Export all people as a ChMeetings-compatible CSV file (export.people required)",
      *     tags={"Admin"},
      *     security={{"ApiKeyAuth":{}}},
-     *     @OA\Response(response=200, description="CSV file download with person data in ChMeetings format")
+     *     @OA\Response(response=200, description="JSON: the export is preparing. Download it from My exports when it is ready.")
      * )
      */
     $group->get('/people/export/chmeetings', 'exportChMeetings');
@@ -305,92 +305,12 @@ $app->group('/api/database', function (RouteCollectorProxy $group): void {
 
 function exportChMeetings(Request $request, Response $response, array $args): Response
 {
-    $header_data = [
-        'First Name',
-        'Last Name',
-        'Middle Name',
-        'Gender',
-        'Marital Status',
-        'Anniversary',
-        'Engagement Date',
-        'Birthdate',
-        'Mobile Phone',
-        'Home Phone',
-        'Email',
-        'Facebook',
-        'School',
-        'Grade',
-        'Employer',
-        'Job Title',
-        'Talents And Hobbies',
-        'Address Line',
-        'Address Line 2',
-        'City',
-        'State',
-        'Zip Code',
-        'Notes',
-        'Join Date',
-        'Family Id',
-        'Family Role',
-        'Baptism Date',
-        'Baptism Location',
-        'Nickname',
-    ];
-    // Eager-load families to avoid N+1 queries (getFamily() is called for every person)
-    $people = PersonQuery::create()
-        ->leftJoinWithFamily()
-        ->find();
-    $list = [];
-    foreach ($people as $person) {
-        $family = $person->getFamily();
-        $anniversary = ($family ? $family->getWeddingdate(SystemConfig::getValue('sDateFormatLong')) : '');
-        $familyRole = $person->getFamilyRoleName();
-        if ($familyRole === 'Head of Household') {
-            $familyRole = 'Primary';
-        }
-
-        $chPerson = [
-            $person->getFirstName(),
-            $person->getLastName(),
-            $person->getMiddleName(),
-            $person->getGenderName(),
-            '',
-            $anniversary,
-            '',
-            $person->getFormattedBirthDate(false),
-            $person->getCellPhone(),
-            $person->getHomePhone(),
-            $person->getEmail(),
-            $person->getFacebook(),
-            '',
-            $person->getGradeName() ?? '',
-            '',
-            '',
-            '',
-            $person->getAddress1(),
-            $person->getAddress2(),
-            $person->getCity(),
-            $person->getState(),
-            $person->getZip(),
-            '',
-            $person->getMembershipDate(SystemConfig::getValue('sDateFormatLong')),
-            $family ? $family->getId() : '',
-            $familyRole,
-            '',
-            '',
-            ''
-        ];
-        $list[] = $chPerson;
-    }
-
-    // Use CsvExporter for RFC 4180 compliance and formula injection prevention
-    CsvExporter::create(
-        $header_data,
-        $list,
-        'ChMeetings',
-        'UTF-8',
-        true
+    return (new ExportJobService())->accept(
+        $request,
+        $response,
+        AuthenticationManager::getCurrentUser(),
+        ExportKind::ADMIN_CHMEETINGS,
+        gettext('ChMeetings Export'),
+        []
     );
-
-    return $response;
 }

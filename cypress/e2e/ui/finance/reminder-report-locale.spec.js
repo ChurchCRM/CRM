@@ -29,7 +29,7 @@ describe("Pledge Reminder letter follows the church's date, currency and fiscal 
     });
 
     it("prints configured dates, translated payment methods, euro amounts and the split fiscal year", () => {
-        cy.request({
+        cy.downloadExport({
             method: "POST",
             url: "/finance/reports/pledge-reminders/download",
             form: true,

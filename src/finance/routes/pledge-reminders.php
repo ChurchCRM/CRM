@@ -1,13 +1,14 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Service\Export\ExportJobService;
+use ChurchCRM\Service\Export\ExportKind;
 use ChurchCRM\Service\FinanceReportOptions;
 use ChurchCRM\Service\FinanceSessionService;
 use ChurchCRM\Service\FinancialService;
-use ChurchCRM\Service\MpdfRenderer;
 use ChurchCRM\Service\PledgeReminderService;
 use ChurchCRM\Utils\FiscalYearUtils;
-use ChurchCRM\Utils\PdfResponse;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -52,8 +53,8 @@ $app->group('/reports/pledge-reminders', function (RouteCollectorProxy $group): 
             ));
         }
 
-        $pdf = (new MpdfRenderer())->renderToString('pledge-reminders', $document);
-
-        return PdfResponse::create($response, $pdf, PledgeReminderService::fileLabel());
+        return (new ExportJobService())->accept($request, $response, AuthenticationManager::getCurrentUser(), ExportKind::FINANCE_PLEDGE_REMINDERS, gettext('Pledge Reminders'), [
+            'criteria' => $criteria,
+        ]);
     });
 });

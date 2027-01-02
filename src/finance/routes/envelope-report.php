@@ -1,10 +1,9 @@
 <?php
 
-use ChurchCRM\Utils\PdfResponse;
-use ChurchCRM\dto\SystemConfig;
-use ChurchCRM\Service\EnvelopeReportService;
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\Service\EnvelopeService;
-use ChurchCRM\Service\MpdfRenderer;
+use ChurchCRM\Service\Export\ExportJobService;
+use ChurchCRM\Service\Export\ExportKind;
 use ChurchCRM\Utils\InputUtils;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -25,13 +24,10 @@ $app->group('/reports', function (RouteCollectorProxy $group): void {
                 $show = $requested;
             }
         }
-        // The template translates the column heading inside the church locale.
-        $pdf = (new MpdfRenderer())->renderToString('envelope-numbers', [
-            'rows' => EnvelopeReportService::assignments($classificationId, $sortBy, $show),
-            'peopleOnReport' => $show !== 'families',
+        return (new ExportJobService())->accept($request, $response, AuthenticationManager::getCurrentUser(), ExportKind::FINANCE_ENVELOPES, gettext('Envelope Numbers'), [
+            'classificationId' => $classificationId,
+            'sortBy' => $sortBy,
+            'show' => $show,
         ]);
-
-        $fileLabel = 'EnvelopeAssignments-' . date(SystemConfig::getValue('sDateFilenameFormat'));
-        return PdfResponse::create($response, $pdf, $fileLabel);
     });
 });

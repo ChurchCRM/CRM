@@ -1,5 +1,6 @@
 /// <reference types="cypress" />
 
+import { ALL_EVENTS } from "../../../support/event-list";
 import { churchToday } from "../../../support/statement-period";
 
 /**
@@ -74,7 +75,7 @@ function deleteLeftovers() {
             });
         },
     );
-    cy.makePrivateAdminAPICall("GET", "/api/events", null, 200).then((resp) => {
+    cy.makePrivateAdminAPICall("GET", ALL_EVENTS, null, 200).then((resp) => {
         resp.body.Events.filter((evt) => String(evt.Title).includes("Cr2MenuEscEvt")).forEach(
             (evt) => {
                 cy.makePrivateAdminAPICall("DELETE", `/api/events/${evt.Id}`, null, [200, 404]);
@@ -166,7 +167,7 @@ describe("Row action menus — markup and attribute escaping (#9820)", () => {
                 200,
             );
         });
-        cy.makePrivateAdminAPICall("GET", "/api/events", null, 200).then((resp) => {
+        cy.makePrivateAdminAPICall("GET", ALL_EVENTS, null, 200).then((resp) => {
             const matches = resp.body.Events.filter((evt) => evt.Title === EVENT_TITLE);
             // Fail loudly here rather than in an assertion below if a server-side
             // input filter ever starts rewriting the title.
