@@ -34,7 +34,7 @@ $writeConfig = static function (string $origin, bool $installedByWizard) use ($r
 };
 
 // One built-in server per environment: the operator's variable is fixed when the process starts.
-$serve = static function (?string $adminPassword, bool $installedByWizard) use ($temp, $router, $root, $writeConfig): array {
+$serve = static function (?string $adminPassword, bool $installedByWizard, string $language = 'en-US') use ($temp, $router, $root, $writeConfig): array {
     $listener = stream_socket_server('tcp://127.0.0.1:0');
     $portNumber = (int) substr(strrchr(stream_socket_get_name($listener, false), ':'), 1);
     fclose($listener);
@@ -57,7 +57,7 @@ $serve = static function (?string $adminPassword, bool $installedByWizard) use (
     }
 
     $curl = curl_init($origin . '/');
-    curl_setopt_array($curl, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 60, CURLOPT_PROXY => '']);
+    curl_setopt_array($curl, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 60, CURLOPT_PROXY => '', CURLOPT_HTTPHEADER => ['Accept-Language: ' . $language]]);
     $body = curl_exec($curl);
     $status = curl_getinfo($curl, CURLINFO_RESPONSE_CODE);
     proc_terminate($server);
@@ -92,6 +92,15 @@ try {
         Assert::notContains('Application ready', $body, $label);
         Assert::same(0, $tableCount(), "no Admin account exists with CHURCHCRM_ADMIN_PASSWORD $label");
     }
+
+    // The language the shared error layout picks for a French browser on this host (English without the catalog).
+    $expectedLanguage = trim((string) shell_exec(sprintf(
+        '%s -r %s',
+        escapeshellarg(PHP_BINARY),
+        escapeshellarg('$_SERVER["HTTP_ACCEPT_LANGUAGE"] = "fr-FR"; require ' . var_export($root . '/vendor/autoload.php', true) . '; require ' . var_export($root . '/errors/template.php', true) . '; standaloneActivateLocale(); echo $GLOBALS["standaloneLocale"]["locale"] === "en_US" ? "en" : "fr-FR";')
+    )));
+    [, $body] = $serve(null, false, 'fr-FR');
+    Assert::contains('<html lang="' . $expectedLanguage . '"', $body, 'the page speaks the language of the browser');
 
     [$status, $body] = $serve($operatorPassword, false);
     Assert::same(200, $status, $body);

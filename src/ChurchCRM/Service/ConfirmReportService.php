@@ -273,7 +273,7 @@ class ConfirmReportService
         $personQuery = PersonQuery::create();
         if ($groupIds !== null && $groupIds !== []) {
             $memberIds = Person2group2roleP2g2rQuery::create()
-                ->filterByGroupId(array_map('intval', $groupIds), Criteria::IN)
+                ->filterByGroupId(array_map(intval(...), $groupIds), Criteria::IN)
                 ->select('PersonId')
                 ->distinct()
                 ->find()
@@ -284,7 +284,7 @@ class ConfirmReportService
             $personQuery->filterById($memberIds, Criteria::IN);
         }
         if ($cartIds !== null) {
-            $personQuery->filterById(array_map('intval', $cartIds), Criteria::IN);
+            $personQuery->filterById(array_map(intval(...), $cartIds), Criteria::IN);
         }
 
         $familyIds = [];

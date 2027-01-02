@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2027-01-01 23:31+0000\n"
+"POT-Creation-Date: 2027-01-02 00:53+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -4054,6 +4054,9 @@ msgid "Change finance settings"
 msgstr ""
 
 msgid "Change matched person for row {{row}}"
+msgstr ""
+
+msgid "Change ministry settings"
 msgstr ""
 
 msgid "Change required"
@@ -9717,6 +9720,9 @@ msgid "For someone who coordinates the whole Sunday School program."
 msgstr ""
 
 msgid "For someone who leads a ministry. Manages the teams and schedules of the ministries they coordinate, and no others."
+msgstr ""
+
+msgid "For someone who leads a ministry. Manages the teams and schedules of their own ministries and changes Ministry Settings."
 msgstr ""
 
 msgid "For the church office. Runs people, families, groups, Sunday School, events, and places, and sends email. Cannot delete people or see giving or notes."

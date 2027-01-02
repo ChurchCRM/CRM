@@ -110,7 +110,7 @@ function generateVerifyReport(Request $request, Response $response, array $args)
         $groupIds = array_values(array_unique($parsedGroupIds));
     }
     $cartIds = !empty($queryParams['cart'])
-        ? array_values(array_map('intval', array_filter(explode(',', Cart::getCartIdString()))))
+        ? array_values(array_map(intval(...), array_filter(explode(',', Cart::getCartIdString()))))
         : null;
 
     if ($familyId !== null) {
@@ -178,7 +178,7 @@ function sendVerifyReportEmail(Request $request, Response $response, array $args
         $groupIds = array_values(array_unique($parsedGroupIds));
     }
     $cartIds = !empty($params['cart'])
-        ? array_values(array_map('intval', array_filter(explode(',', Cart::getCartIdString()))))
+        ? array_values(array_map(intval(...), array_filter(explode(',', Cart::getCartIdString()))))
         : null;
 
 
