@@ -22,3 +22,16 @@ export function assignExpenseHistoryActor(expenseId, personId) {
         [personId, String(expenseId)],
     ).its("affectedRows").should("eq", 1);
 }
+
+export function clearTestBudget(fyid) {
+    return expenseQuery("DELETE FROM expense_budget_ebud WHERE ebud_FYID = ?", [fyid]).then(() =>
+        expenseQuery("DELETE FROM finance_audit_faud WHERE faud_EntityType = 'expense_budget' AND faud_EntityId = ?", [String(fyid)]),
+    );
+}
+
+export function budgetHistoryActions(fyid) {
+    return expenseQuery(
+        "SELECT faud_Action AS action FROM finance_audit_faud WHERE faud_EntityType = 'expense_budget' AND faud_EntityId = ? ORDER BY faud_ID",
+        [String(fyid)],
+    ).then((rows) => rows.map((row) => row.action));
+}

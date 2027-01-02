@@ -27,6 +27,7 @@ class FinanceAuditService
     public const ENTITY_DEPOSIT = 'deposit';
     public const ENTITY_PERSON = 'person';
     public const ENTITY_EXPENSE = 'expense';
+    public const ENTITY_EXPENSE_BUDGET = 'expense_budget';
 
     public function record(
         string $action,

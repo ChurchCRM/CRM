@@ -23,6 +23,11 @@ $documentLabels = Bootstrapper::inChurchLocale(static fn (): array => [
     'total' => gettext('Total'),
     'byCategory' => gettext('Spent by Category'),
     'category' => gettext('Category'),
+    'budget' => gettext('Budget'),
+    'left' => gettext('Left'),
+    'noBudget' => gettext('No budget'),
+    'overBudget' => gettext('Over budget'),
+    'budgetNote' => gettext('Budget, spent and left are per category for this fiscal year. Left totals count only categories that have a budget.'),
 ]);
 $money = static fn (string $amount): string => CurrencyFormatter::formatHtml((float) $amount);
 // An amount spent opens the expense list filtered to the rows it adds up.
@@ -93,7 +98,10 @@ $range = Bootstrapper::inChurchLocale(static fn (): string => sprintf(gettext('%
     <?= $documentLabels['countingNote'] ?>
 </div>
 
-<?php if ($report['funds'] === []) : ?>
+<?php if ($report['budgeted']) : ?>
+    <p class="text-secondary" id="money-budget-note"><?= $documentLabels['budgetNote'] ?></p>
+<?php endif; ?>
+<?php if ($report['funds'] === [] && $report['categories'] === []) : ?>
     <div class="card"><div class="card-body text-secondary" id="money-empty"><?= $documentLabels['empty'] ?></div></div>
 <?php else : ?>
     <div class="card mb-3">
@@ -137,21 +145,46 @@ $range = Bootstrapper::inChurchLocale(static fn (): string => sprintf(gettext('%
                 <thead>
                     <tr>
                         <th><?= $documentLabels['category'] ?></th>
+                        <?php if ($report['budgeted']) : ?>
+                            <th class="text-end"><?= $documentLabels['budget'] ?></th>
+                        <?php endif; ?>
                         <th class="text-end"><?= $documentLabels['spent'] ?></th>
+                        <?php if ($report['budgeted']) : ?>
+                            <th class="text-end"><?= $documentLabels['left'] ?></th>
+                        <?php endif; ?>
                     </tr>
                 </thead>
                 <tbody>
                     <?php foreach ($report['categories'] as $category) : ?>
                         <tr data-category="<?= (int) $category['id'] ?>">
                             <td><?= InputUtils::escapeHTML($category['name']) ?></td>
+                            <?php if ($report['budgeted']) : ?>
+                                <td class="text-end text-nowrap" data-col="budget"><?= $category['budget'] === null ? '<span class="text-secondary">' . $documentLabels['noBudget'] . '</span>' : $money($category['budget']) ?></td>
+                            <?php endif; ?>
                             <td class="text-end text-nowrap" data-col="spent"><?= $spentLink($category['spent'], ['categoryId' => $category['id']]) ?></td>
+                            <?php if ($report['budgeted']) : ?>
+                                <td class="text-end text-nowrap" data-col="left">
+                                    <?php if ($category['left'] !== null) : ?>
+                                        <?= $money($category['left']) ?>
+                                        <?php if ($category['over']) : ?>
+                                            <span class="badge bg-red-lt text-red ms-1"><?= $documentLabels['overBudget'] ?></span>
+                                        <?php endif; ?>
+                                    <?php endif; ?>
+                                </td>
+                            <?php endif; ?>
                         </tr>
                     <?php endforeach; ?>
                 </tbody>
                 <tfoot>
                     <tr class="fw-bold">
                         <td><?= $documentLabels['total'] ?></td>
+                        <?php if ($report['budgeted']) : ?>
+                            <td class="text-end text-nowrap" data-col="budget"><?= $money($report['budgetTotals']['budget']) ?></td>
+                        <?php endif; ?>
                         <td class="text-end text-nowrap" data-col="spent"><?= $spentLink($report['totals']['spent']) ?></td>
+                        <?php if ($report['budgeted']) : ?>
+                            <td class="text-end text-nowrap" data-col="left"><?= $money($report['budgetTotals']['left']) ?></td>
+                        <?php endif; ?>
                     </tr>
                 </tfoot>
             </table>

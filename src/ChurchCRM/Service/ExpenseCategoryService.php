@@ -70,14 +70,16 @@ final class ExpenseCategoryService
         }
     }
 
-    public function delete(int $id): void
+    public function delete(int $id, int $actorId = 0): void
     {
         $con = Propel::getWriteConnection(ExpenseCategoryTableMap::DATABASE_NAME);
-        $con->transaction(function () use ($id, $con): void {
+        $con->transaction(function () use ($id, $actorId, $con): void {
+            FinanceAuditService::lockActor($actorId, $con);
             $category = self::lockCategory($id, $con);
             if (ExpenseQuery::create()->filterByCategoryId($id)->exists($con)) {
                 throw new \DomainException(gettext('This category has expenses. Set it inactive to keep its history.'));
             }
+            (new ExpenseBudgetService())->clearCategory($id, $actorId, $con);
             $category->delete($con);
         });
     }

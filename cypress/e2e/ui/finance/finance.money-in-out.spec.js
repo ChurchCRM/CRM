@@ -1,6 +1,6 @@
 /// <reference types="cypress" />
 
-import { clearTestExpenses } from "../../../support/expense-fixtures";
+import { budgetHistoryActions, clearTestBudget, clearTestExpenses } from "../../../support/expense-fixtures";
 import { flagAsProblem } from "../../../support/problem-payment-fixtures";
 
 // The finance chair asks what came in and what was spent, and on what. A month no other data uses
@@ -10,6 +10,7 @@ const from = "2001-05-01";
 const to = "2001-05-31";
 const run = `${Date.now()}`.slice(-8);
 const fundName = `-Money ${run}`;
+const budgetYear = 5;
 const reference = `Money report ${run}`;
 
 describe("Money In and Out", () => {
@@ -47,6 +48,7 @@ describe("Money In and Out", () => {
     after(() => {
         cy.then(() => Object.values(keys).forEach((key) => cy.makePrivateAdminAPICall("DELETE", `/api/payments/${encodeURIComponent(key)}`, null, [200, 404])));
         clearTestExpenses(reference);
+        clearTestBudget(budgetYear);
         cy.then(() => fundId && cy.makePrivateAdminAPICall("DELETE", `/finance/api/funds/${fundId}`, null, 200));
     });
 
@@ -95,6 +97,47 @@ describe("Money In and Out", () => {
         cy.get('#money-funds tfoot [data-col="spent"] a').click();
         cy.get("#expense-list tbody tr").should("have.length", 3);
         cy.get("#expense-total").should("contain.text", "62.50");
+    });
+
+    it("sets a yearly budget, shows what is left, and copies last year into empty categories only", () => {
+        cy.setupFinanceOnlySession();
+        cy.visit(`/finance/expenses/categories?fyid=${budgetYear}`);
+        cy.get("#budget-1").clear().type("40");
+        cy.get("#budget-2").clear().type("500");
+        cy.get("#budget-save").click();
+        cy.get("#expense-budget-notice").should("contain.text", "Budget saved.");
+        cy.get("#budget-1").should("have.value", "40.00");
+
+        cy.get("#budget-1").type("abc").clear().type("abc");
+        cy.get("#budget-save").click();
+        cy.get("#budget-1").should("have.class", "is-invalid");
+        cy.get("#budget-error-1").should("be.visible");
+
+        cy.visit(`${report}?fyid=${budgetYear}`);
+        cy.get('#money-categories tr[data-category="1"] [data-col="budget"]').should("contain.text", "40.00");
+        cy.get('#money-categories tr[data-category="1"] [data-col="left"]').should("contain.text", "Over budget");
+        cy.get('#money-categories tr[data-category="2"] [data-col="left"]').should("contain.text", "480.00").and("not.contain.text", "Over budget");
+
+        cy.contains("a", "Export CSV").invoke("attr", "href").then((href) => {
+            cy.request(new URL(href, Cypress.config("baseUrl")).href).then(({ body }) => {
+                const rows = body.trimEnd().split(/\r?\n/);
+                expect(rows).to.include("Category,Budget,Spent,Left");
+                expect(rows.some((row) => row.includes("500.00,20.00,480.00"))).to.equal(true);
+            });
+        });
+
+        cy.visit(`${report}?from=${from}&to=${to}`);
+        cy.get('#money-categories [data-col="budget"]').should("not.exist");
+
+        cy.visit(`/finance/expenses/categories?fyid=${budgetYear + 1}`);
+        cy.get("#budget-2").clear().type("75");
+        cy.get("#budget-save").click();
+        cy.visit(`/finance/expenses/categories?fyid=${budgetYear + 1}`);
+        cy.get("#budget-copy").click();
+        cy.get("#budget-2").should("have.value", "75.00");
+        cy.get("#budget-1").should("have.value", "40.00");
+        cy.then(() => budgetHistoryActions(budgetYear + 1)).should("include.members", ["budget.update", "budget.copy"]);
+        cy.then(() => clearTestBudget(budgetYear + 1));
     });
 
     it("renders the CSV and the printout in the church locale, not the staff member's", () => {

@@ -2730,6 +2730,17 @@
             <parameter name="Engine" value="InnoDB"/>
         </vendor>
     </table>
+    <table name="expense_budget_ebud" idMethod="none" phpName="ExpenseBudget">
+        <column name="ebud_ecat_ID" phpName="CategoryId" type="INTEGER" sqlType="int unsigned" required="true" primaryKey="true"/>
+        <column name="ebud_FYID" phpName="FiscalYearId" type="INTEGER" required="true" primaryKey="true"/>
+        <column name="ebud_Amount" phpName="Amount" type="DECIMAL" size="10" scale="2" required="true"/>
+        <foreign-key foreignTable="expense_category_ecat" name="fk_expense_budget_category" onDelete="cascade">
+            <reference local="ebud_ecat_ID" foreign="ecat_ID"/>
+        </foreign-key>
+        <vendor type="mysql">
+            <parameter name="Engine" value="InnoDB"/>
+        </vendor>
+    </table>
 
     <table name="export_job_exj" idMethod="native" phpName="ExportJob" description="A church-sized export running after the web request. The file is stored outside the web root under an unguessable name. Only the user who started the job may list, download, or delete it.">
         <column name="exj_ID" phpName="Id" type="INTEGER" sqlType="int unsigned" primaryKey="true" autoIncrement="true" required="true"/>
