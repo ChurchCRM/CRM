@@ -728,7 +728,9 @@ jobs:
   # upgrade block. The blocked install's database is dumped, the engine
   # moves up to MySQL 8.0 (the warning tier), and the same data is restored
   # and upgrades with the security-risk warning showing, followed by the
-  # upgrade spec's verification steps. A ChurchCRM 2.10.4 upgrade runs on
+  # upgrade spec's verification steps. Stop 2b moves that upgraded database
+  # the documented way (dump, MySQL 8.4, restore) and compares a row
+  # fingerprint. A ChurchCRM 2.10.4 upgrade runs on
   # the warning tier too. Stop 3 resets and upgrades both snapshots on
   # MySQL 9.7 (the latest): no block, no warning.
   tier-journey-mysql:
@@ -868,6 +870,51 @@ jobs:
           CYPRESS_UPGRADE_EXPECT_DB_WARNING=true
           CYPRESS_UPGRADE_EXPECT_DB_BLOCK=false
 
+    # ── Stop 2b: the documented move (dump, new engine, restore) to MySQL 8.4 ──
+    - name: Dump the upgraded database and record its fingerprint (MySQL 8.0)
+      run: node scripts/ci/db-move-check.js snapshot "$RUNNER_TEMP/tier-journey-mysql/moved" -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml -f docker/docker-compose.mysql.yaml --profile ci-new-system
+
+    - name: Stop Docker (end of the MySQL 8.0 upgrade)
+      run: npm run docker:ci:new-system:down
+
+    - name: Prepare fresh install (docker-config.js --remove)
+      run: node scripts/ci/docker-config.js --remove
+
+    - name: Start Docker (MySQL 8.4, moved database)
+      env:
+        MYSQL_IMAGE: mysql:8.4
+      run: node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml -f docker/docker-compose.mysql.yaml --profile ci-new-system
+
+    - name: Wait for server (MySQL 8.4)
+      uses: ./.github/actions/wait-for-server
+      with:
+        url: http://127.0.0.1:8081/
+        expect-status: '302|200'
+        docker-compose-files: docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mysql.yaml
+        docker-compose-profile: ci-new-system
+
+    - name: Stop 2b, the dump restores on MySQL 8.4 and upgrades cleanly (no warning)
+      uses: ./.github/actions/run-cypress-tests
+      with:
+        config-file: cypress/configs/upgrade.config.ts
+        spec: cypress/e2e/upgrade/01-setup-and-restore.spec.js
+        test-name: mysql-tier-journey-moved-churchinfo-1.3.1
+        php-version: '8.4'
+        deployment: mysql
+        docker-compose-profile: ci-new-system
+        docker-compose-files: 'docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mysql.yaml'
+        extra-env: |
+          DATABASE_PORT=3308
+          CYPRESS_UPGRADE_SQL_FILE=${{ runner.temp }}/tier-journey-mysql/moved/moved.sql
+          CYPRESS_UPGRADE_ADMIN_USER=Admin
+          CYPRESS_UPGRADE_ADMIN_PASS=PostMigrateP@ss9012!
+          CYPRESS_UPGRADE_FORCE_PASSWORD_CHANGE=
+          CYPRESS_UPGRADE_EXPECT_DB_WARNING=false
+          CYPRESS_UPGRADE_EXPECT_DB_BLOCK=false
+
+    - name: The moved data is intact (MySQL 8.4)
+      run: node scripts/ci/db-move-check.js verify "$RUNNER_TEMP/tier-journey-mysql/moved" -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml -f docker/docker-compose.mysql.yaml --profile ci-new-system
+
     - name: Stop Docker (reset between snapshots)
       run: npm run docker:ci:new-system:down
 
@@ -994,7 +1041,9 @@ jobs:
   # upgrade block. The blocked install's database is dumped, the engine
   # moves up to MariaDB 10.6 (the warning tier), and the same data is restored
   # and upgrades with the security-risk warning showing, followed by the
-  # upgrade spec's verification steps. A ChurchCRM 2.10.4 upgrade runs on
+  # upgrade spec's verification steps. Stop 2b moves that upgraded database
+  # the documented way (dump, MariaDB 10.11, restore) and compares a row
+  # fingerprint. A ChurchCRM 2.10.4 upgrade runs on
   # the warning tier too. Stop 3 resets and upgrades both snapshots on
   # MariaDB 11.8 (the latest): no block, no warning.
   tier-journey-mariadb:
@@ -1134,6 +1183,51 @@ jobs:
           CYPRESS_UPGRADE_FORCE_PASSWORD_CHANGE=true
           CYPRESS_UPGRADE_EXPECT_DB_WARNING=true
           CYPRESS_UPGRADE_EXPECT_DB_BLOCK=false
+
+    # ── Stop 2b: the documented move (dump, new engine, restore) to MariaDB 10.11 ──
+    - name: Dump the upgraded database and record its fingerprint (MariaDB 10.6)
+      run: node scripts/ci/db-move-check.js snapshot "$RUNNER_TEMP/tier-journey-mariadb/moved" -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml -f docker/docker-compose.mariadb.yaml --profile ci-new-system
+
+    - name: Stop Docker (end of the MariaDB 10.6 upgrade)
+      run: npm run docker:ci:new-system:down
+
+    - name: Prepare fresh install (docker-config.js --remove)
+      run: node scripts/ci/docker-config.js --remove
+
+    - name: Start Docker (MariaDB 10.11, moved database)
+      env:
+        MARIADB_IMAGE: mariadb:10.11
+      run: node scripts/ci/start-test-compose.js -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml -f docker/docker-compose.mariadb.yaml --profile ci-new-system
+
+    - name: Wait for server (MariaDB 10.11)
+      uses: ./.github/actions/wait-for-server
+      with:
+        url: http://127.0.0.1:8081/
+        expect-status: '302|200'
+        docker-compose-files: docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mariadb.yaml
+        docker-compose-profile: ci-new-system
+
+    - name: Stop 2b, the dump restores on MariaDB 10.11 and upgrades cleanly (no warning)
+      uses: ./.github/actions/run-cypress-tests
+      with:
+        config-file: cypress/configs/upgrade.config.ts
+        spec: cypress/e2e/upgrade/01-setup-and-restore.spec.js
+        test-name: mariadb-tier-journey-moved-churchinfo-1.3.1
+        php-version: '8.4'
+        deployment: mariadb
+        docker-compose-profile: ci-new-system
+        docker-compose-files: 'docker/docker-compose.yaml,docker/docker-compose.parallel.yaml,docker/docker-compose.mariadb.yaml'
+        extra-env: |
+          DATABASE_PORT=3308
+          CYPRESS_UPGRADE_SQL_FILE=${{ runner.temp }}/tier-journey-mariadb/moved/moved.sql
+          CYPRESS_UPGRADE_ADMIN_USER=Admin
+          CYPRESS_UPGRADE_ADMIN_PASS=PostMigrateP@ss9012!
+          CYPRESS_UPGRADE_FORCE_PASSWORD_CHANGE=
+          CYPRESS_UPGRADE_EXPECT_DB_WARNING=false
+          CYPRESS_UPGRADE_EXPECT_DB_BLOCK=false
+
+    - name: The moved data is intact (MariaDB 10.11)
+      run: node scripts/ci/db-move-check.js verify "$RUNNER_TEMP/tier-journey-mariadb/moved" -f docker/docker-compose.yaml -f docker/docker-compose.parallel.yaml -f docker/docker-compose.mariadb.yaml --profile ci-new-system
 
     - name: Stop Docker (reset between snapshots)
       run: npm run docker:ci:new-system:down
