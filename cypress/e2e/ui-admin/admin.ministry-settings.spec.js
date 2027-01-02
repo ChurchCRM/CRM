@@ -348,6 +348,7 @@ describe("Delegated Ministry Settings", () => {
                 if (mode === "roles-only") {
                     useRolesOnly();
                 }
+                saveEditorRoles(SETTINGS_ONLY_USER, [roleKey]);
             });
 
             after(() => {
