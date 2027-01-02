@@ -11,6 +11,9 @@
   "Canadian receipt serials moved: %s": [
     "src/ChurchCRM/Service/FamilyMergeService.php:898"
   ],
+  "Change ministry settings": [
+    "src/ChurchCRM/Authorization/PermissionRegistry.php:83"
+  ],
   "Choose None to turn geocoding off.": [
     "src/ChurchCRM/dto/SystemConfig.php:210"
   ],
@@ -31,6 +34,9 @@
   ],
   "First day of the week on calendars": [
     "src/ChurchCRM/dto/SystemConfig.php:196"
+  ],
+  "For someone who leads a ministry. Manages the teams and schedules of their own ministries and changes Ministry Settings.": [
+    "src/ChurchCRM/Service/UserRoleService.php:343"
   ],
   "Friday": [
     "src/ChurchCRM/dto/SystemConfig.php:86"
