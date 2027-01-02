@@ -751,7 +751,7 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         try {
             $availableSystem = LocaleService::getAvailableSystemLocales();
             $availableNormalized = array_unique(array_map(
-                static fn (string $l) => preg_replace('/(\.[^.]*)?(@.*)?$/', '', $l),
+                static fn (string $l): ?string => preg_replace('/(\.[^.]*)?(@.*)?$/', '', $l),
                 $availableSystem
             ));
         } catch (\Throwable) {
@@ -826,8 +826,8 @@ $app->group('/system', function (RouteCollectorProxy $group): void {
         $body = $request->getParsedBody();
 
         $supportedLocaleCodes = array_column(LocaleService::getSupportedLocales(), 'locale');
-        $lang = $body['sLanguage'] ?? 'en_US';
-        SystemConfig::setValue('sLanguage', in_array($lang, $supportedLocaleCodes, true) ? $lang : 'en_US');
+        $lang = $body['sLanguage'] ?? LocaleService::DEFAULT_LOCALE;
+        SystemConfig::setValue('sLanguage', in_array($lang, $supportedLocaleCodes, true) ? $lang : LocaleService::DEFAULT_LOCALE);
         $tz = trim((string)($body['sTimeZone'] ?? ''));
         SystemConfig::setValue('sTimeZone', in_array($tz, timezone_identifiers_list(), true) ? $tz : date_default_timezone_get());
         $distanceUnit = $body['sDistanceUnit'] ?? 'miles';
@@ -991,7 +991,7 @@ function adminViewUserAccount(Request $request, Response $response, array $args)
         'canResetPassword' => $canAdminister && SystemConfig::isEmailEnabled() && !empty($user->getEmail()),
         'roles' => $roles,
         'roleAssignments' => $roleService->assignmentDetails($personId, array_keys($roles)),
-        'reliesOnLegacyPermissions' => $authorization->reliesOnLegacyPermissions($user),
+        'reliesOnLegacyPermissions' => $authorization->showsLegacyPermissions($user),
         'permissionGroups' => (new UserPermissionsService())->getEffectivePermissions($user),
         'loginAsPersonHistory' => (new LoginAsPersonHistoryService())->cardForUser($personId),
         'aBreadcrumbs' => PageHeader::breadcrumbs([

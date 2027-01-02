@@ -2,6 +2,7 @@
 
 namespace ChurchCRM\Utils;
 
+use ChurchCRM\Bootstrapper;
 use ChurchCRM\dto\SystemConfig;
 
 /**
@@ -340,6 +341,35 @@ class DateTimeUtils
         return $date->format($translated);
     }
 
+    /** Day of month for recurrence pickers and labels: ordinal in English ("1st"), plain number elsewhere ("1"). */
+    public static function formatDayOfMonth(int $day, ?string $shortLocale = null): string
+    {
+        $lang = $shortLocale ?? Bootstrapper::getCurrentLocale()->getShortLocale();
+        if (strtolower($lang) === 'en') {
+            return date('jS', mktime(0, 0, 0, 1, $day, 2000));
+        }
+
+        return (string) $day;
+    }
+
+    /** Formats a month/day date using the church's configured sDateFormatNoYear with translated month names. */
+    public static function formatMonthDay(\DateTimeInterface|string|null $date): string
+    {
+        if (in_array($date, [null, '', '0000-00-00'], true)) {
+            return '';
+        }
+
+        try {
+            $dateObj = $date instanceof \DateTimeInterface ? $date : new \DateTime($date);
+        } catch (\Exception) {
+            return '';
+        }
+
+        $format = (string) SystemConfig::getValue('sDateFormatNoYear');
+
+        return self::formatWithMonthNames($dateObj, $format !== '' ? $format : 'm/d');
+    }
+
     /**
      * Formats a MySQL DateTime or DateTime object for display using the system date format.
      * Migrated from FormatDate() in Functions.php.
@@ -384,7 +414,7 @@ class DateTimeUtils
      * Assembles and validates year/month/day components into YYYY-MM-DD format.
      * Helper for parseAndValidate(). Migrated from assembleYearMonthDay() in Functions.php.
      */
-    private static function assembleYearMonthDay($sYear, $sMonth, $sDay, $pasfut = 'future')
+    private static function assembleYearMonthDay(string $sYear, string $sMonth, string $sDay, $pasfut = 'future')
     {
         if (strlen($sYear) === 2) {
             $thisYear = date('Y');
@@ -430,9 +460,8 @@ class DateTimeUtils
 
         if (checkdate($iMonth, $iDay, $iYear)) {
             return $sScanString;
-        } else {
-            return false;
         }
+        return false;
     }
 
     /**

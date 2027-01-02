@@ -390,3 +390,62 @@ describe("API: Person merge keeps a home phone or address hidden that the duplic
         directoryChoice(ids[OWN_ADDRESS_KEPT]).its("show.address").should("eq", true);
     });
 });
+
+describe("API: Person merge previews and carries person-credited giving to the kept person", () => {
+    const suffix = Cypress._.random(1e5, 1e6);
+    const KEPT = `Keptgive${suffix}`;
+    const DUPLICATE = `Dupgive${suffix}`;
+    const familyIds = [];
+    const groupKeys = [];
+    const ids = {};
+
+    before(() => {
+        createHousehold({ name: `${LAST_NAME}give${suffix}` }, [
+            { firstName: KEPT, lastName: LAST_NAME, roleId: HEAD },
+            { firstName: DUPLICATE, lastName: LAST_NAME, roleId: SPOUSE },
+        ]).then((household) => {
+            familyIds.push(household.familyId);
+            Object.assign(ids, household.ids);
+            return cy.makePrivateAdminAPICall("GET", "/api/fiscalyear", null, 200).then((fiscalYear) =>
+                cy.makePrivateAdminAPICall("POST", "/api/payments/pledges", {
+                    type: "Payment",
+                    iMethod: "CASH",
+                    Date: new Date().toISOString().slice(0, 10),
+                    FamilyID: String(household.familyId),
+                    PersonID: household.ids[DUPLICATE],
+                    FYID: fiscalYear.body.fyId,
+                    FundSplit: JSON.stringify([{ FundID: "1", Amount: 35, NonDeductible: 0, Comment: "person merge credit test" }]),
+                }, 200),
+            );
+        }).then((response) => {
+            groupKeys.push(response.body.payment.GroupKey);
+        });
+    });
+
+    after(() => {
+        groupKeys.forEach((groupKey) => {
+            cy.makePrivateAdminAPICall("DELETE", `/api/payments/${groupKey}`, null, [200, 404]);
+        });
+        cy.cleanupFamilies(familyIds);
+    });
+
+    it("shows person-credited giving in the preview and moves it to the kept person on confirmation", () => {
+        previewMerge(ids[KEPT], ids[DUPLICATE]).then((plan) => {
+            expect(plan.blockers).to.deep.eq([]);
+            expect(plan.moves).to.deep.include({
+                label: "Pledges and payments credited to this person",
+                count: 1,
+            });
+            return cy.makePrivateAdminAPICall("POST", "/admin/api/person-merge", {
+                winnerId: ids[KEPT],
+                duplicateId: ids[DUPLICATE],
+                planHash: plan.planHash,
+            }, 200);
+        });
+
+        cy.makePrivateAdminAPICall("GET", `/api/payments/person/${ids[KEPT]}/list`, null, 200).then(({ body }) => {
+            const keys = (body.data || []).map((row) => row.GroupKey);
+            expect(keys).to.include(groupKeys[0]);
+        });
+    });
+});

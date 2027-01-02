@@ -10,13 +10,14 @@ use ChurchCRM\Service\GroupReportService;
 use ChurchCRM\Service\MpdfRenderer;
 use ChurchCRM\Service\PhotoBookService;
 use ChurchCRM\Utils\InputUtils;
+use ChurchCRM\Slim\Middleware\Request\Auth\ManageGroupRoleAuthMiddleware;
 use ChurchCRM\view\PageHeader;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\PhpRenderer;
 
 // Step 1 — Show group/role selector
-$app->get('/reports', function (Request $request, Response $response) {
+$app->get('/reports', function (Request $request, Response $response): Response {
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
     $groups = GroupQuery::create()->orderByName()->find();
@@ -34,7 +35,7 @@ $app->get('/reports', function (Request $request, Response $response) {
     ];
 
     return $renderer->render($response, 'reports.php', $pageArgs);
-});
+})->add(ManageGroupRoleAuthMiddleware::class);
 
 // Step 2 — Show field selector after group/role chosen
 $app->post('/reports', function (Request $request, Response $response) {
@@ -71,7 +72,7 @@ $app->post('/reports', function (Request $request, Response $response) {
     ];
 
     return $renderer->render($response, 'reports.php', $pageArgs);
-});
+})->add(ManageGroupRoleAuthMiddleware::class);
 
 // Step 3 — Group directory PDF. Needs the group-management role of this app.
 $app->post('/reports/group-directory', function (Request $request, Response $response) {
@@ -99,7 +100,7 @@ $app->post('/reports/group-directory', function (Request $request, Response $res
 
     $fileLabel = trim('GroupDirectory ' . $report['group_name'] . ' ' . date(SystemConfig::getValue('sDateFilenameFormat')));
     return PdfResponse::create($response, $pdf, $fileLabel);
-});
+})->add(ManageGroupRoleAuthMiddleware::class);
 
 // Photo book: the members of each named group with their photos, or every Sunday School class when none is named.
 $app->get('/reports/photo-book', function (Request $request, Response $response): Response {
@@ -114,4 +115,4 @@ $app->get('/reports/photo-book', function (Request $request, Response $response)
     $groupName = count($groupIds) === 1 ? (string) GroupQuery::create()->findOneById($groupIds[0])?->getName() : '';
     $fileLabel = trim('PhotoBook ' . $groupName . ' ' . date(SystemConfig::getValue('sDateFilenameFormat')));
     return PdfResponse::create($response, $pdf, $fileLabel);
-});
+})->add(ManageGroupRoleAuthMiddleware::class);

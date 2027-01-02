@@ -53,6 +53,7 @@ $filterValues = [
     [gettext('From Date'), $filters['dateStart']],
     [gettext('To Date'), $filters['dateEnd']],
     [gettext('Deposit ID'), $filters['depositId']],
+    [gettext('Deposit IDs'), $filters['depositIds']],
     [gettext('Amount Min'), $filters['amountMin']],
     [gettext('Amount Max'), $filters['amountMax']],
     [gettext('Fund'), $selectedFundName],
@@ -153,6 +154,7 @@ $filterSummary = $activeFilters === [] ? gettext('No additional filters applied.
     </div>
     <div id="depositSearchForm" class="collapse">
       <div class="card-body">
+        <input type="hidden" name="depositIds" value="<?= InputUtils::escapeAttribute($filters['depositIds']) ?>">
         <div class="row g-3">
           <div class="col-md-3">
             <label for="dateStart" class="form-label"><?= gettext('From Date') ?></label>

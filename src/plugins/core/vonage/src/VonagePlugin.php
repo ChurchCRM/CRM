@@ -5,8 +5,8 @@ namespace ChurchCRM\Plugins\Vonage;
 use ChurchCRM\Plugin\AbstractPlugin;
 use Vonage\Client;
 use Vonage\Client\Credentials\Basic;
-use Vonage\Client\Exception\Request as VonageRequestException;
-use Vonage\Client\Exception\Server as VonageServerException;
+use Vonage\Client\Exception\RequestException as VonageRequestException;
+use Vonage\Client\Exception\ServerException as VonageServerException;
 use Vonage\SMS\Message\SMS;
 
 /**

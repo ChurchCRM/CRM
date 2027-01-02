@@ -168,9 +168,9 @@ class Bootstrapper
 
     /**
      * The waiting page reloads itself, so a short-lived cookie remembers when this browser
-     * started waiting. After a minute the message also says what to ask the host to check.
+     * started waiting. After a minute the page also says what to ask the host to check.
      */
-    private static function installationWaitMessage(): string
+    private static function isInstallationStalled(): bool
     {
         $now = time();
         $since = (int) ($_COOKIE[self::INSTALL_WAIT_COOKIE] ?? 0);
@@ -185,12 +185,7 @@ class Bootstrapper
             'samesite' => 'Lax',
         ]);
 
-        $message = InputUtils::escapeHTML(gettext('This takes a moment. This page will continue on its own.'));
-        if ($now - $since >= self::INSTALL_STALLED_SECONDS) {
-            $message .= '<p class="mt-2 mb-0">' . InputUtils::escapeHTML(gettext('Still waiting? Ask your host to check the ChurchCRM log and the database permissions.')) . '</p>';
-        }
-
-        return $message;
+        return $now - $since >= self::INSTALL_STALLED_SECONDS;
     }
 
     private static function initFromDatabase(bool $installedByWizard, bool $schemaInstalled): void
@@ -212,11 +207,7 @@ class Bootstrapper
             if ($dbVersion === '') {
                 self::gettingReadyIfRebuilding();
                 // Tables without a version row and nobody rebuilding: an install that never finished.
-                self::systemFailure(
-                    self::installationWaitMessage(),
-                    gettext('Installation in progress'),
-                    refreshSeconds: self::REBUILD_RETRY_SECONDS
-                );
+                self::gettingReady(self::isInstallationStalled());
             }
 
             if (version_compare($softwareVersion, $dbVersion, '>')) {
@@ -232,44 +223,43 @@ class Bootstrapper
                     }
                     self::$initialized = true;
                     return;
-                } else {
-                    try {
-                        self::$bootStrapLogger->info("Auto-upgrading database from $dbVersion to $softwareVersion");
-                        if (!UpgradeService::upgradeDatabaseVersion(true)) {
-                            $_SESSION['dbUpgradePending'] = true;
-                            $upgradePath = SystemURLs::getRootPath() . '/external/system/db-upgrade';
-                            if (parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) !== $upgradePath) {
-                                RedirectUtils::redirect('external/system/db-upgrade');
-                            }
-                            // Keep requests away from application tables until the schema is current.
-                            self::$initialized = true;
-                            return;
+                }
+                try {
+                    self::$bootStrapLogger->info("Auto-upgrading database from $dbVersion to $softwareVersion");
+                    if (!UpgradeService::upgradeDatabaseVersion(true)) {
+                        $_SESSION['dbUpgradePending'] = true;
+                        $upgradePath = SystemURLs::getRootPath() . '/external/system/db-upgrade';
+                        if (parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) !== $upgradePath) {
+                            RedirectUtils::redirect('external/system/db-upgrade');
                         }
-                        self::$bootStrapLogger->info('Database auto-upgrade completed successfully');
-                    } catch (DatabaseBelowMinimumException $e) {
-                        self::putBackRestoreThatCannotUpgrade();
-                        self::stopForUnsupportedDatabase($e->getMessage());
-
+                        // Keep requests away from application tables until the schema is current.
+                        self::$initialized = true;
                         return;
-                    } catch (\Throwable $e) {
-                        if ($e->getCode() === 409) {
-                            $_SESSION['dbUpgradePending'] = true;
-                            $upgradePath = SystemURLs::getRootPath() . '/external/system/db-upgrade';
-                            if (parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) !== $upgradePath) {
-                                RedirectUtils::redirect('external/system/db-upgrade');
-                            }
-                            self::$initialized = true;
-                            return;
-                        }
-                        // Issue 2 fix: log the full exception detail but store only a generic
-                        // message in session — the error page is unauthenticated, so we must
-                        // not expose SQL, table names, or filesystem paths.
-                        // UpgradeService already reported this failure to telemetry.
-                        self::$bootStrapLogger->error('Database auto-upgrade failed', ['exception' => $e, 'telemetry' => false]);
-                        self::putBackRestoreThatCannotUpgrade();
-                        $_SESSION['dbUpgradeError'] = gettext('An automatic database upgrade was attempted but failed. Please check the server logs or contact your system administrator.');
-                        RedirectUtils::redirect('external/system/db-upgrade');
                     }
+                    self::$bootStrapLogger->info('Database auto-upgrade completed successfully');
+                } catch (DatabaseBelowMinimumException $e) {
+                    self::putBackRestoreThatCannotUpgrade();
+                    self::stopForUnsupportedDatabase($e->getMessage());
+
+                    return;
+                } catch (\Throwable $e) {
+                    if ($e->getCode() === 409) {
+                        $_SESSION['dbUpgradePending'] = true;
+                        $upgradePath = SystemURLs::getRootPath() . '/external/system/db-upgrade';
+                        if (parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) !== $upgradePath) {
+                            RedirectUtils::redirect('external/system/db-upgrade');
+                        }
+                        self::$initialized = true;
+                        return;
+                    }
+                    // Issue 2 fix: log the full exception detail but store only a generic
+                    // message in session — the error page is unauthenticated, so we must
+                    // not expose SQL, table names, or filesystem paths.
+                    // UpgradeService already reported this failure to telemetry.
+                    self::$bootStrapLogger->error('Database auto-upgrade failed', ['exception' => $e, 'telemetry' => false]);
+                    self::putBackRestoreThatCannotUpgrade();
+                    $_SESSION['dbUpgradeError'] = gettext('An automatic database upgrade was attempted but failed. Please check the server logs or contact your system administrator.');
+                    RedirectUtils::redirect('external/system/db-upgrade');
                 }
             } else {
                 // DB version is newer than software — user must upgrade the software
@@ -454,9 +444,10 @@ class Bootstrapper
         }
     }
 
+    /** The church's locale, validated against the shipped catalog like LocaleInfo validates it. */
     public static function churchLocale(): string
     {
-        return (string) SystemConfig::getValue('sLanguage') ?: 'en_US';
+        return (new LocaleInfo((string) SystemConfig::getValue('sLanguage'), null))->getSystemLocale();
     }
 
     /** Builds text that belongs to the church, such as a PDF or an office email, in its language. */
@@ -487,7 +478,7 @@ class Bootstrapper
             $localeInfo->activate();
 
             // Get numeric and monetary locale settings
-            $aLocaleInfo = $localeInfo->getLocaleInfo();
+            $aLocaleInfo = LocaleInfo::normalizeLocaleStrings(localeconv());
 
             // This is needed to avoid some bugs in various libraries like fpdf
             // http://www.velanhotels.com/fpdf/FAQ.htm#6
@@ -719,7 +710,7 @@ class Bootstrapper
     /**
      * Tells a visitor who arrives mid-rebuild to wait; the page reloads the same address by itself.
      */
-    private static function gettingReady(): never
+    private static function gettingReady(?bool $installStalled = null): never
     {
         if (PHP_SAPI === 'cli') {
             fwrite(STDERR, 'ChurchCRM is rebuilding its database. Try again shortly.' . PHP_EOL);
@@ -735,7 +726,7 @@ class Bootstrapper
         if (!isset($GLOBALS['localeInfo'])) {
             standaloneActivateLocale();
         }
-        renderGettingReadyPage(SystemURLs::getRootPath(), self::REBUILD_RETRY_SECONDS);
+        renderGettingReadyPage(SystemURLs::getRootPath(), self::REBUILD_RETRY_SECONDS, $installStalled);
         exit();
     }
     private static function installChurchCRMSchema(?string $setupLocale): void

@@ -90,8 +90,8 @@ try {
     $writer->delete('gone-fund');
 
     DepositQuery::create()->findPk(5)->delete();
-    Assert::same([5], array_map('intval', $db->query('SELECT plg_plgID FROM pledge_plg ORDER BY plg_plgID')->fetchAll(PDO::FETCH_COLUMN)));
-    Assert::same(['99'], array_map('strval', $db->query('SELECT plg_depID FROM pledge_denominations_pdem')->fetchAll(PDO::FETCH_COLUMN)), 'only the deleted deposit loses its cash counts');
+    Assert::same([5], array_map(intval(...), $db->query('SELECT plg_plgID FROM pledge_plg ORDER BY plg_plgID')->fetchAll(PDO::FETCH_COLUMN)));
+    Assert::same(['99'], array_map(strval(...), $db->query('SELECT plg_depID FROM pledge_denominations_pdem')->fetchAll(PDO::FETCH_COLUMN)), 'only the deleted deposit loses its cash counts');
 } finally {
     Propel::getServiceContainer()->closeConnections();
     $admin->exec("DROP DATABASE IF EXISTS `$schema`");

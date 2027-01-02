@@ -25,6 +25,7 @@ final class OpenApiPaths
         '/api/routes/' => '/api',
         '/admin/routes/api/' => '/admin',
         '/finance/routes/api/' => '/finance',
+        '/finance/routes/money-in-out.php' => '/finance',
         '/kiosk/routes/api/' => '/kiosk',
         '/plugins/routes/api/' => '/plugins',
     ];
@@ -117,9 +118,7 @@ final class OpenApiPaths
                     $items[$site] = $item;
                     continue;
                 }
-                if (!isset($items[$site])) {
-                    $items[$site] = new PathItem(['path' => $site]);
-                }
+                $items[$site] ??= new PathItem(['path' => $site]);
                 foreach ($operations as $property => $operation) {
                     $existing = $items[$site]->{$property};
                     if ($existing instanceof Operation) {

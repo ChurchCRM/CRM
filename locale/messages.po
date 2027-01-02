@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-30 02:17+0000\n"
+"POT-Creation-Date: 2027-01-01 00:38+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -68,6 +68,18 @@ msgstr[0] ""
 msgstr[1] ""
 
 #, php-format
+msgid "%1$d gift in kind, valued at %2$s by its giver, is listed without a value and not in the total."
+msgid_plural "%1$d gifts in kind, valued at %2$s by their givers, are listed without a value and not in the total."
+msgstr[0] ""
+msgstr[1] ""
+
+#, php-format
+msgid "%1$d gift in kind, valued at %2$s by its giver, is not in the total."
+msgid_plural "%1$d gifts in kind, valued at %2$s by their givers, are not in the total."
+msgstr[0] ""
+msgstr[1] ""
+
+#, php-format
 msgid "%1$d gift totaling %2$s"
 msgid_plural "%1$d gifts totaling %2$s"
 msgstr[0] ""
@@ -94,6 +106,12 @@ msgstr ""
 #, php-format
 msgid "%1$d payment (%2$s) is marked as a problem, so it is left off every statement and the CSV."
 msgid_plural "%1$d payments (%2$s) are marked as a problem, so they are left off every statement and the CSV."
+msgstr[0] ""
+msgstr[1] ""
+
+#, php-format
+msgid "%1$d payment (%2$s) is not on any deposit."
+msgid_plural "%1$d payments (%2$s) are not on any deposit."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -184,6 +202,14 @@ msgid "%1$s leaves the %2$s family. %3$s stays in their own family."
 msgstr ""
 
 #, php-format
+msgid "%1$s marked %2$s, the Owner, as deceased. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now."
+msgstr ""
+
+#, php-format
+msgid "%1$s marked %2$s, the Owner, inactive. %2$s can no longer sign in, so any administrator can now choose a new Owner without a password. If you did not expect this, talk to %1$s now."
+msgstr ""
+
+#, php-format
 msgid "%1$s merged the duplicate family %2$s (#%3$d) into this family."
 msgstr ""
 
@@ -205,6 +231,10 @@ msgstr ""
 
 #, php-format
 msgid "%1$s stays a Sunday School class while its teachers are managed in Ministries → %2$s → %3$s. Unlink it from the team first."
+msgstr ""
+
+#, php-format
+msgid "%1$s to %2$s"
 msgstr ""
 
 #, php-format
@@ -356,6 +386,12 @@ msgstr ""
 #, php-format
 msgid "%d files will be permanently deleted."
 msgstr ""
+
+#, php-format
+msgid "%d fund"
+msgid_plural "%d funds"
+msgstr[0] ""
+msgstr[1] ""
 
 #, php-format
 msgid "%d gifts have no giver. They cannot be on a statement."
@@ -557,6 +593,14 @@ msgstr ""
 
 #, php-format
 msgid "%s (empty on the kept record)"
+msgstr ""
+
+#, php-format
+msgid "%s (giver's estimate)"
+msgstr ""
+
+#, php-format
+msgid "%s (includes the giver's estimates)"
 msgstr ""
 
 #, php-format
@@ -979,7 +1023,16 @@ msgstr ""
 msgid "A gift belongs to the year it was received. A mailed check counts from its postmark date, so make sure checks postmarked in December and entered in January carry the postmark date."
 msgstr ""
 
+msgid "A gift in kind goes to one fund only."
+msgstr ""
+
+msgid "A gift in kind has no non-deductible amount."
+msgstr ""
+
 msgid "A gift marked \"Not on a giving statement\" is not counted in the total or on your statements. Please contact the church office about it."
+msgstr ""
+
+msgid "A gift of property is listed without a value and is not counted in the total. The church provided no goods or services in return."
 msgstr ""
 
 msgid "A gift that names another statement is not in the downloads below. Ask the church office for a receipt of your own giving, not a copy of that statement, which lists gifts from other people."
@@ -1456,6 +1509,9 @@ msgstr ""
 msgid "Add Everyone in Cart to {{ministry}}"
 msgstr ""
 
+msgid "Add Existing Payments"
+msgstr ""
+
 msgid "Add Expense Category"
 msgstr ""
 
@@ -1529,6 +1585,9 @@ msgid "Add Note"
 msgstr ""
 
 msgid "Add Payment"
+msgstr ""
+
+msgid "Add Payments: {{total}}"
 msgstr ""
 
 msgid "Add Place"
@@ -1615,9 +1674,6 @@ msgstr ""
 msgid "Add a passkey only on your own phone or computer, never on a shared or public one."
 msgstr ""
 
-msgid "Add a photo or PDF of the receipt."
-msgstr ""
-
 msgid "Add a pledge"
 msgstr ""
 
@@ -1643,9 +1699,6 @@ msgid "Add and edit events"
 msgstr ""
 
 msgid "Add another fund"
-msgstr ""
-
-msgid "Add another receipt"
 msgstr ""
 
 msgid "Add any additional notes about this deposit"
@@ -1747,6 +1800,9 @@ msgstr ""
 msgid "Add the new members to the cart"
 msgstr ""
 
+msgid "Add the selected payments to deposit #{{deposit}} ({{date}}, {{type}})?"
+msgstr ""
+
 msgid "Add them on the Calendar tab as a recurring event with {{name}} as its class."
 msgstr ""
 
@@ -1772,6 +1828,9 @@ msgid "Add to Buyer List"
 msgstr ""
 
 msgid "Add to Cart"
+msgstr ""
+
+msgid "Add to Deposit"
 msgstr ""
 
 msgid "Add to Family"
@@ -2026,9 +2085,6 @@ msgstr ""
 msgid "All Event Types"
 msgstr ""
 
-msgid "All Expenses"
-msgstr ""
-
 msgid "All Families"
 msgstr ""
 
@@ -2174,6 +2230,10 @@ msgstr ""
 msgid "All uploaded photos and documents"
 msgstr ""
 
+#. Context: person_property
+msgid "Allergies"
+msgstr ""
+
 msgid "Allocations"
 msgstr ""
 
@@ -2184,9 +2244,6 @@ msgid "Allow Pre-release Upgrades"
 msgstr ""
 
 msgid "Allow Self-Signed Certificates"
-msgstr ""
-
-msgid "Allow approving your own request"
 msgstr ""
 
 msgid "Allow changes during Login as Person"
@@ -2375,9 +2432,6 @@ msgstr ""
 msgid "An event type that no longer exists"
 msgstr ""
 
-msgid "An expense can have up to 5 receipts."
-msgstr ""
-
 msgid "An expense category with this name already exists."
 msgstr ""
 
@@ -2446,9 +2500,6 @@ msgstr ""
 msgid "Another database rebuild is already running. Try again shortly."
 msgstr ""
 
-msgid "Another expense has the same amount and date. Check that this is not a duplicate."
-msgstr ""
-
 msgid "Another import is running. Please try again."
 msgstr ""
 
@@ -2497,6 +2548,9 @@ msgid "App"
 msgstr ""
 
 msgid "Appearance"
+msgstr ""
+
+msgid "Appended after names of people classified as Member. Leave blank to hide."
 msgstr ""
 
 msgid "Application Integrity"
@@ -2559,13 +2613,7 @@ msgstr ""
 msgid "Approved plugins you have installed, and how many others"
 msgstr ""
 
-msgid "Approved their own request"
-msgstr ""
-
 msgid "Approved, but no invitation was sent"
-msgstr ""
-
-msgid "Approved, payment on its way"
 msgstr ""
 
 msgid "Apr"
@@ -2644,9 +2692,6 @@ msgstr ""
 msgid "Are you sure you want to unassign this property?"
 msgstr ""
 
-msgid "Area"
-msgstr ""
-
 msgid "Areas"
 msgstr ""
 
@@ -2709,9 +2754,6 @@ msgstr ""
 msgid "Ask them"
 msgstr ""
 
-msgid "Ask to be paid back"
-msgstr ""
-
 msgid "Ask us for help getting your files on Discord."
 msgstr ""
 
@@ -2731,6 +2773,10 @@ msgstr ""
 
 #, php-format
 msgid "Ask your web host to switch this site to PHP %s or later. If you manage the server yourself, upgrade PHP."
+msgstr ""
+
+#, php-format
+msgid "Asked to serve: %s"
 msgstr ""
 
 msgid "Asked — your coordinator will confirm it."
@@ -2955,6 +3001,13 @@ msgstr ""
 msgid "Automatic"
 msgstr ""
 
+msgid "Automatic cloud backups are on, and none has succeeded yet."
+msgstr ""
+
+#, php-format
+msgid "Automatic cloud backups are on. The last successful backup was %s."
+msgstr ""
+
 msgid "Automatically back up your ChurchCRM database to external cloud storage via WebDAV."
 msgstr ""
 
@@ -3104,6 +3157,9 @@ msgid "Back to the Member Portal"
 msgstr ""
 
 msgid "Back to your profile"
+msgstr ""
+
+msgid "Back up and restore the database"
 msgstr ""
 
 msgid "Back up modified files before upgrading if you want to keep your changes."
@@ -3386,6 +3442,10 @@ msgstr ""
 msgid "Blank lines and names already on this list are skipped."
 msgstr ""
 
+#. Context: family_property
+msgid "Blended Family"
+msgstr ""
+
 msgid "Blue"
 msgstr ""
 
@@ -3540,6 +3600,9 @@ msgid "Buyers for this fundraiser"
 msgstr ""
 
 msgid "By"
+msgstr ""
+
+msgid "By Fund"
 msgstr ""
 
 msgid "By default the wizard upgrades to the latest version. You may instead choose a specific version below."
@@ -3717,9 +3780,6 @@ msgstr ""
 msgid "Cancel Receipt"
 msgstr ""
 
-msgid "Cancel Request"
-msgstr ""
-
 msgid "Cancel assignment"
 msgstr ""
 
@@ -3730,9 +3790,6 @@ msgid "Cancel this assignment"
 msgstr ""
 
 msgid "Cancel this occurrence"
-msgstr ""
-
-msgid "Cancel this request?"
 msgstr ""
 
 msgid "Canceled"
@@ -3749,6 +3806,10 @@ msgstr ""
 
 #, php-format
 msgid "Cancelled on %1$s: %2$s"
+msgstr ""
+
+#, php-format
+msgid "Cancelled: %s"
 msgstr ""
 
 msgid "Cannot Delete Event Type"
@@ -3825,6 +3886,9 @@ msgstr ""
 msgid "Cannot encode the private tax signature."
 msgstr ""
 
+msgid "Cannot manage other groups or events."
+msgstr ""
+
 msgid "Cannot move field in that direction"
 msgstr ""
 
@@ -3882,7 +3946,7 @@ msgstr ""
 msgid "Cash"
 msgstr ""
 
-msgid "Cash, check, credit card, bank draft, and bank transfer are recorded. Other values, such as Online, leave the method blank."
+msgid "Cash, check, credit card, bank draft, bank transfer, and gift in kind are recorded. Other values, such as Online, leave the method blank. A gift in kind needs a note that says what was given."
 msgstr ""
 
 msgid "Catalog"
@@ -3955,9 +4019,6 @@ msgstr ""
 msgid "Change Photo"
 msgstr ""
 
-msgid "Change Request"
-msgstr ""
-
 msgid "Change Role"
 msgstr ""
 
@@ -3968,9 +4029,6 @@ msgid "Change Settings"
 msgstr ""
 
 msgid "Change Your Locale"
-msgstr ""
-
-msgid "Change and Send Again"
 msgstr ""
 
 msgid "Change family details"
@@ -4330,6 +4388,9 @@ msgstr ""
 msgid "Choose a day of the month from 1 to 31"
 msgstr ""
 
+msgid "Choose a deposit"
+msgstr ""
+
 msgid "Choose a deposit or enter both report dates."
 msgstr ""
 
@@ -4364,9 +4425,6 @@ msgid "Choose a permission, what it is for and its last day, and say why."
 msgstr ""
 
 msgid "Choose a person"
-msgstr ""
-
-msgid "Choose a person."
 msgstr ""
 
 msgid "Choose a photo or take a selfie"
@@ -4409,9 +4467,6 @@ msgstr ""
 msgid "Choose an administrator who can sign in."
 msgstr ""
 
-msgid "Choose an area"
-msgstr ""
-
 msgid "Choose an event type"
 msgstr ""
 
@@ -4447,6 +4502,9 @@ msgid "Choose at least one calendar to subscribe to."
 msgstr ""
 
 msgid "Choose at least one classification to review."
+msgstr ""
+
+msgid "Choose at least one payment."
 msgstr ""
 
 msgid "Choose at least one person."
@@ -5002,10 +5060,19 @@ msgstr ""
 msgid "Clear all items from cart"
 msgstr ""
 
+msgid "Clear flag"
+msgstr ""
+
+msgid "Clear problem flag"
+msgstr ""
+
 msgid "Clear selection"
 msgstr ""
 
 msgid "Clear the extra envelope numbers before assigning envelope numbers to people."
+msgstr ""
+
+msgid "Clear the problem flag?"
 msgstr ""
 
 msgid "Clear the quarantine only after the underlying issue has been fixed. Enabling a quarantined plugin is refused by the server."
@@ -5073,6 +5140,9 @@ msgid "Closing before the signer's name, for example Sincerely."
 msgstr ""
 
 msgid "Closing printed before the signer on official receipts."
+msgstr ""
+
+msgid "Cloud backup is overdue"
 msgstr ""
 
 msgid "Cloud backups, plugin installs, Mailchimp and some upgrades will not work until your web host enables the cURL PHP extension."
@@ -5499,9 +5569,6 @@ msgstr ""
 msgid "Core Plugins"
 msgstr ""
 
-msgid "Correct and Send Again"
-msgstr ""
-
 #. Context: countries
 msgid "Costa Rica"
 msgstr ""
@@ -5763,6 +5830,9 @@ msgstr ""
 msgid "Created a role"
 msgstr ""
 
+msgid "Creates and edits every class, manages the students and teachers of all classes, and takes attendance in any class."
+msgstr ""
+
 msgid "Creates and manages every group, group properties, and Sunday School."
 msgstr ""
 
@@ -5849,9 +5919,6 @@ msgstr ""
 msgid "Current $URL[0] value"
 msgstr ""
 
-msgid "Current DB Version"
-msgstr ""
-
 msgid "Current Events"
 msgstr ""
 
@@ -5865,9 +5932,6 @@ msgid "Current Password"
 msgstr ""
 
 msgid "Current Role"
-msgstr ""
-
-msgid "Current Software Version"
 msgstr ""
 
 #. plugin:openlp:section:0:title
@@ -6117,9 +6181,6 @@ msgstr ""
 msgid "Date of Death"
 msgstr ""
 
-msgid "Date on the receipt"
-msgstr ""
-
 msgid "Date received"
 msgstr ""
 
@@ -6249,9 +6310,6 @@ msgid "Decimal comma (1.234,56)"
 msgstr ""
 
 msgid "Decimal point (1,234.56)"
-msgstr ""
-
-msgid "Decline"
 msgstr ""
 
 msgid "Declined"
@@ -6652,6 +6710,9 @@ msgstr ""
 msgid "Deposit ID"
 msgstr ""
 
+msgid "Deposit IDs"
+msgstr ""
+
 msgid "Deposit Posted Notification"
 msgstr ""
 
@@ -6697,6 +6758,9 @@ msgstr ""
 msgid "Describe the issue"
 msgstr ""
 
+msgid "Describe what was given."
+msgstr ""
+
 msgid "Description"
 msgstr ""
 
@@ -6733,11 +6797,11 @@ msgstr ""
 msgid "Did Not Attend"
 msgstr ""
 
-msgid "Did you buy something for the church? Send the receipt and ask to be paid back."
-msgstr ""
-
 #. Context: countries
 msgid "Diego Garcia"
+msgstr ""
+
+msgid "Difference"
 msgstr ""
 
 msgid "Direction"
@@ -7289,7 +7353,7 @@ msgstr ""
 msgid "Editing a Pledge"
 msgstr ""
 
-msgid "Edits people and families, their properties, and why they came."
+msgid "Edits people and families, their properties, why they came, and the church register."
 msgstr ""
 
 msgid "Edits the member roles of every group in the Group Member Roles Editor."
@@ -7721,6 +7785,9 @@ msgstr ""
 msgid "Enter Winners"
 msgstr ""
 
+msgid "Enter a cancellation reason of 1 to 255 characters."
+msgstr ""
+
 msgid "Enter a category name of 1 to 50 characters."
 msgstr ""
 
@@ -7752,9 +7819,6 @@ msgid "Enter a preset name of up to 100 characters."
 msgstr ""
 
 msgid "Enter a reason for reopening this deposit."
-msgstr ""
-
-msgid "Enter a reason of 1 to 255 characters."
 msgstr ""
 
 msgid "Enter a reference of up to 100 characters."
@@ -7830,9 +7894,6 @@ msgstr ""
 msgid "Enter group name"
 msgstr ""
 
-msgid "Enter how to pay them in up to 255 characters."
-msgstr ""
-
 msgid "Enter new user password. Administratively set passwords are not subject to length or complexity requirements"
 msgstr ""
 
@@ -7905,9 +7966,6 @@ msgstr ""
 msgid "Enter the start date as YYYY-MM-DD."
 msgstr ""
 
-msgid "Enter the username you sign in with. A reset link will go to the email address on your account."
-msgstr ""
-
 msgid "Enter the web address, starting with http:// or https://."
 msgstr ""
 
@@ -7923,7 +7981,7 @@ msgstr ""
 msgid "Enter valid report dates."
 msgstr ""
 
-msgid "Enter what the expense was for."
+msgid "Enter what you checked before clearing the problem flag."
 msgstr ""
 
 msgid "Enter whole numbers within the displayed limits."
@@ -7966,6 +8024,9 @@ msgid "Enter your username and password as usual"
 msgstr ""
 
 msgid "Enter your username or email"
+msgstr ""
+
+msgid "Enter your username or email address. A reset link will go to the email address on your account. If you share that email address with someone else, enter your username instead."
 msgstr ""
 
 msgid "Enter your username or email and your password to continue."
@@ -8260,6 +8321,9 @@ msgstr ""
 msgid "Every month on the"
 msgstr ""
 
+msgid "Every payment in this range is on a deposit."
+msgstr ""
+
 msgid "Every person and family, with their contact details, notes and history in one place."
 msgstr ""
 
@@ -8409,6 +8473,9 @@ msgstr ""
 msgid "Expense Details"
 msgstr ""
 
+msgid "Expense Reports"
+msgstr ""
+
 msgid "Expense canceled"
 msgstr ""
 
@@ -8424,13 +8491,7 @@ msgstr ""
 msgid "Expense recorded"
 msgstr ""
 
-msgid "Expense requests"
-msgstr ""
-
 msgid "Expenses"
-msgstr ""
-
-msgid "Expenses cannot be changed while you are signed in as another person."
 msgstr ""
 
 msgid "Export"
@@ -9327,6 +9388,9 @@ msgstr ""
 msgid "Filter by Fund"
 msgstr ""
 
+msgid "Filter by Group(s)"
+msgstr ""
+
 msgid "Filter by Payment Type"
 msgstr ""
 
@@ -9552,6 +9616,13 @@ msgstr ""
 msgid "Fixing incorrect or awkward translations in your language"
 msgstr ""
 
+msgid "Flagged as a problem."
+msgstr ""
+
+#, php-format
+msgid "Flagged funds: %s"
+msgstr ""
+
 msgid "Flexible field selection"
 msgstr ""
 
@@ -9588,9 +9659,6 @@ msgstr ""
 msgid "For administrators from before roles. Everything they could do then, including giving and private notes."
 msgstr ""
 
-msgid "For example, a check by mail. Only you and Finance see this."
-msgstr ""
-
 msgid "For name and contact matches, Use existing record keeps the person’s details unchanged. New people with the same Family ID join that person’s family when there is one clear match."
 msgstr ""
 
@@ -9605,6 +9673,9 @@ msgid ""
 "- Links must use http:// or https:// protocols\n"
 "- HTML tags are not allowed in names or URLs\n"
 "- All input is validated and sanitized"
+msgstr ""
+
+msgid "For someone who coordinates the whole Sunday School program."
 msgstr ""
 
 msgid "For someone who leads a ministry. Manages the teams and schedules of the ministries they coordinate, and no others."
@@ -9659,6 +9730,10 @@ msgid "Format"
 msgstr ""
 
 msgid "Format: MM-DD (e.g. 04-12 for April 12)"
+msgstr ""
+
+#. Context: family_property
+msgid "Foster Family"
 msgstr ""
 
 msgid "Found a bug with translations?"
@@ -10055,11 +10130,27 @@ msgstr ""
 msgid "Gift Designation"
 msgstr ""
 
+msgid "Gift in kind"
+msgstr ""
+
+#, php-format
+msgid "Gift in kind: %s"
+msgstr ""
+
+msgid "Gift in kind: {{description}}"
+msgstr ""
+
+msgid "Gift of property: official receipts for gifts in kind are not supported yet."
+msgstr ""
+
 #, php-format
 msgid "Gift year: %d"
 msgstr ""
 
 msgid "Gifts"
+msgstr ""
+
+msgid "Gifts Received"
 msgstr ""
 
 msgid "Gifts already in ChurchCRM or repeated in the file"
@@ -10077,6 +10168,9 @@ msgstr ""
 msgid "Gifts have been given toward this pledge. End it instead."
 msgstr ""
 
+msgid "Gifts in kind, not in the total"
+msgstr ""
+
 msgid "Gifts moved"
 msgstr ""
 
@@ -10084,7 +10178,16 @@ msgstr ""
 msgid "Gifts now total %1$s, but receipt No. %2$s covers %3$s. To add or correct gifts, replace that receipt from the receipt register."
 msgstr ""
 
+msgid "Gifts of property"
+msgstr ""
+
 msgid "Gifts on This Receipt"
+msgstr ""
+
+msgid "Gifts received and money spent, by fund and category."
+msgstr ""
+
+msgid "Gifts received are payments by payment date. Gifts in kind and payments flagged as a problem are not counted. Spent is paid expenses by expense date."
 msgstr ""
 
 msgid "Gifts recorded as yours."
@@ -10557,6 +10660,9 @@ msgstr ""
 msgid "Guam"
 msgstr ""
 
+msgid "Guardian"
+msgstr ""
+
 msgid "Guardian(s) of"
 msgstr ""
 
@@ -10794,6 +10900,10 @@ msgstr ""
 msgid "Hostname"
 msgstr ""
 
+#. Context: family_property
+msgid "Hosts a Home Group"
+msgstr ""
+
 msgid "Hour 12h, 2 digits"
 msgstr ""
 
@@ -10901,12 +11011,6 @@ msgstr ""
 msgid "How often"
 msgstr ""
 
-msgid "How should we pay you?"
-msgstr ""
-
-msgid "How should we pay you? (optional)"
-msgstr ""
-
 msgid "How the Finance Import Works"
 msgstr ""
 
@@ -10920,9 +11024,6 @@ msgid "How to Accept This Kiosk"
 msgstr ""
 
 msgid "How to Fix"
-msgstr ""
-
-msgid "How to Pay Them"
 msgstr ""
 
 msgid "How to find the log"
@@ -11236,6 +11337,15 @@ msgstr ""
 msgid "Imported from CSV"
 msgstr ""
 
+#, php-format
+msgid "Imported giving history is hidden (%d payment). Imported payments are never on a deposit."
+msgid_plural "Imported giving history is hidden (%d payments). Imported payments are never on a deposit."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Imported payments cannot be added to a deposit."
+msgstr ""
+
 msgid "Imported payments will appear on their families as undeposited giving."
 msgstr ""
 
@@ -11447,9 +11557,6 @@ msgstr ""
 msgid "Installed"
 msgstr ""
 
-msgid "Installed Software Version"
-msgstr ""
-
 msgid "Installed on Server"
 msgstr ""
 
@@ -11651,9 +11758,6 @@ msgid "Invalid report filters."
 msgstr ""
 
 msgid "Invalid report options."
-msgstr ""
-
-msgid "Invalid request"
 msgstr ""
 
 msgid "Invalid request data"
@@ -11896,9 +12000,6 @@ msgid "Kebab-case. Must match the top-level directory name inside the zip and th
 msgstr ""
 
 msgid "Keep Both"
-msgstr ""
-
-msgid "Keep Request"
 msgstr ""
 
 msgid "Keep a separate copy of your attendance history. This screen cannot import it."
@@ -12246,6 +12347,9 @@ msgstr ""
 msgid "Leave empty for one grade"
 msgstr ""
 
+msgid "Leave empty to include all active families."
+msgstr ""
+
 msgid "Leave filters empty to include all payments. These settings apply to the report, not the bank slip."
 msgstr ""
 
@@ -12297,9 +12401,6 @@ msgstr ""
 msgid "Let members add passkeys and sign in to the Member Portal with them."
 msgstr ""
 
-msgid "Let members ask to be paid back for church expenses, send their receipts and follow their requests. Needs the Finance module."
-msgstr ""
-
 msgid "Let members change their own and their family members' birthdays in the Member Portal."
 msgstr ""
 
@@ -12310,9 +12411,6 @@ msgid "Let members sign in to the Member Portal with their own email address. It
 msgstr ""
 
 msgid "Let members sign in with their email"
-msgstr ""
-
-msgid "Let someone in Finance approve, send back or decline their own expense request. The expense history says when a person approved their own request."
 msgstr ""
 
 msgid "Let the church office know whether everything above is still right."
@@ -12857,6 +12955,9 @@ msgstr ""
 msgid "Manage Sunday School classes, teachers, and student attendance"
 msgstr ""
 
+msgid "Manage Sunday School events and check-in"
+msgstr ""
+
 msgid "Manage Two-Factor Authentication"
 msgstr ""
 
@@ -13181,6 +13282,9 @@ msgstr ""
 
 #. Context: list_lst
 msgid "Member"
+msgstr ""
+
+msgid "Member Flag"
 msgstr ""
 
 msgid "Member Portal"
@@ -13592,6 +13696,9 @@ msgstr ""
 msgid "Money"
 msgstr ""
 
+msgid "Money In and Out"
+msgstr ""
+
 #. Context: countries
 msgid "Mongolia (Монгол)"
 msgstr ""
@@ -13784,9 +13891,6 @@ msgstr ""
 msgid "My Address"
 msgstr ""
 
-msgid "My Expenses"
-msgstr ""
-
 msgid "My Family"
 msgstr ""
 
@@ -13812,6 +13916,9 @@ msgid "My ministries and teams"
 msgstr ""
 
 msgid "My schedule"
+msgstr ""
+
+msgid "My serving"
 msgstr ""
 
 msgid "My volunteering"
@@ -13911,6 +14018,10 @@ msgstr ""
 msgid "Needs Configuration"
 msgstr ""
 
+#. Context: family_property
+msgid "Needs Transportation"
+msgstr ""
+
 msgid "Needs a Match"
 msgstr ""
 
@@ -13918,9 +14029,6 @@ msgid "Needs an answer"
 msgstr ""
 
 msgid "Needs filling"
-msgstr ""
-
-msgid "Needs your changes"
 msgstr ""
 
 msgid "Needs {{more}} more"
@@ -14005,9 +14113,6 @@ msgid "New Record Defaults"
 msgstr ""
 
 msgid "New Release"
-msgstr ""
-
-msgid "New Request"
 msgstr ""
 
 msgid "New Role"
@@ -14194,6 +14299,9 @@ msgstr ""
 msgid "No active events found."
 msgstr ""
 
+msgid "No active families matched the selected criteria."
+msgstr ""
+
 #, php-format
 msgid "No active family pledged for %s without a pledge for %s."
 msgstr ""
@@ -14310,6 +14418,9 @@ msgstr ""
 msgid "No deposit data available yet"
 msgstr ""
 
+msgid "No deposit is open."
+msgstr ""
+
 msgid "No deposits found."
 msgstr ""
 
@@ -14404,6 +14515,9 @@ msgid "No format"
 msgstr ""
 
 msgid "No funds have been added yet. Use the form above to add the first fund."
+msgstr ""
+
+msgid "No gifts or paid expenses in these dates."
 msgstr ""
 
 msgid "No gifts recorded toward this pledge yet."
@@ -14638,9 +14752,6 @@ msgstr ""
 msgid "No qualifications yet."
 msgstr ""
 
-msgid "No receipt"
-msgstr ""
-
 msgid "No receipt can be generated for this family yet"
 msgstr ""
 
@@ -14672,9 +14783,6 @@ msgid "No release notes available for this version."
 msgstr ""
 
 msgid "No release notes available."
-msgstr ""
-
-msgid "No requests are waiting here."
 msgstr ""
 
 msgid "No results found"
@@ -14742,6 +14850,9 @@ msgid "No upgrades are available for your current version."
 msgstr ""
 
 msgid "No valid deposit IDs provided"
+msgstr ""
+
+msgid "No value, not counted in the total"
 msgstr ""
 
 msgid "No yearly dates recorded."
@@ -15009,10 +15120,13 @@ msgstr ""
 msgid "Not authorized to change this event's audience group"
 msgstr ""
 
-msgid "Not authorized to create an event without a volunteer ministry you manage"
+msgid "Not authorized to create this event"
 msgstr ""
 
 msgid "Not authorized to grant this scope"
+msgstr ""
+
+msgid "Not authorized to manage attendance for this event"
 msgstr ""
 
 msgid "Not authorized to modify this event"
@@ -15492,6 +15606,9 @@ msgstr ""
 msgid "Only a head of household or spouse can hide the wedding date, and you are not one in your family now. Reload the page and choose again."
 msgstr ""
 
+msgid "Only a payment can be a gift in kind."
+msgstr ""
+
 msgid "Only a volunteer manager can change this."
 msgstr ""
 
@@ -15553,6 +15670,10 @@ msgid "Only in the ministries they coordinate"
 msgstr ""
 
 msgid "Only living people with their own email can be on the office list."
+msgstr ""
+
+#, php-format
+msgid "Only people in cart (%d)"
 msgstr ""
 
 msgid "Only people trained for this are listed."
@@ -15649,6 +15770,9 @@ msgid "Open a ministry to make someone its coordinator, or a leader of one of it
 msgstr ""
 
 msgid "Open an idea. Vote with 👍 if your church needs it, and add a short comment about how you work today."
+msgstr ""
+
+msgid "Open and print the church register"
 msgstr ""
 
 msgid "Open deposit"
@@ -16231,9 +16355,6 @@ msgstr ""
 msgid "Pastor"
 msgstr ""
 
-msgid "Pay"
-msgstr ""
-
 msgid "Payee"
 msgstr ""
 
@@ -16261,13 +16382,16 @@ msgstr ""
 msgid "Payment dates reflect gift-received dates, including documented mailed-check postmark treatment."
 msgstr ""
 
-msgid "Payment recorded"
-msgstr ""
-
-msgid "Payment undone"
+msgid "Payment not found"
 msgstr ""
 
 msgid "Payments"
+msgstr ""
+
+msgid "Payments Not on a Deposit"
+msgstr ""
+
+msgid "Payments added to deposit #{{deposit}}: {{total}}"
 msgstr ""
 
 msgid "Payments by Fund"
@@ -16282,6 +16406,9 @@ msgstr ""
 msgid "Payments removed when their deposit was deleted"
 msgstr ""
 
+msgid "Payments that are not on any deposit, from any year."
+msgstr ""
+
 msgid "Payments to Confirm"
 msgstr ""
 
@@ -16289,6 +16416,9 @@ msgid "Payments whose check number the family already used"
 msgstr ""
 
 msgid "Payments you chose to import with a check number the family already used"
+msgstr ""
+
+msgid "Payments: {{total}}"
 msgstr ""
 
 msgid "Pending"
@@ -16707,6 +16837,10 @@ msgstr ""
 msgid "Platform"
 msgstr ""
 
+#, php-format
+msgid "Please accept or decline on My schedule: %s"
+msgstr ""
+
 msgid "Please add at least one family member."
 msgstr ""
 
@@ -16826,6 +16960,9 @@ msgstr ""
 msgid "Please find your %s year-to-date giving statement, as of %s, from %s attached to this email. The year is not over, so this is not your final statement."
 msgstr ""
 
+msgid "Please install the latest ChurchCRM release to continue."
+msgstr ""
+
 msgid "Please let us know whether you can make it by accepting or declining on your volunteer schedule."
 msgstr ""
 
@@ -16886,12 +17023,6 @@ msgid "Please try again"
 msgstr ""
 
 msgid "Please try requesting a new password reset link or contact support if you continue to experience issues."
-msgstr ""
-
-msgid "Please upgrade ChurchCRM to match your database version to continue."
-msgstr ""
-
-msgid "Please upgrade ChurchCRM to version"
 msgstr ""
 
 msgid "Please verify your family's information"
@@ -17151,6 +17282,12 @@ msgstr ""
 msgid "Postcodes.io (United Kingdom), Nominatim as backup"
 msgstr ""
 
+msgid "Postcodes.io only (United Kingdom, no backup)"
+msgstr ""
+
+msgid "Pre-approved guardian (highlighted at kiosk check-out)"
+msgstr ""
+
 msgid "Pre-flight"
 msgstr ""
 
@@ -17315,6 +17452,9 @@ msgid "Private giving-statement signature asset identifier. Managed by signature
 msgstr ""
 
 msgid "Problem"
+msgstr ""
+
+msgid "Problem flag cleared"
 msgstr ""
 
 msgid "Processing..."
@@ -17607,9 +17747,6 @@ msgstr ""
 msgid "Reason: %s"
 msgstr ""
 
-msgid "Receipt"
-msgstr ""
-
 msgid "Receipt Closing"
 msgstr ""
 
@@ -17695,9 +17832,6 @@ msgstr ""
 msgid "Receipt not found."
 msgstr ""
 
-msgid "Receipts"
-msgstr ""
-
 msgid "Receipts cannot be issued yet"
 msgstr ""
 
@@ -17762,7 +17896,7 @@ msgstr ""
 msgid "Record Expense"
 msgstr ""
 
-msgid "Record Payment"
+msgid "Record New Payment"
 msgstr ""
 
 msgid "Record a decline"
@@ -17772,6 +17906,9 @@ msgid "Record a receipt made before the register, so its number is never reused 
 msgstr ""
 
 msgid "Record an acceptance"
+msgstr ""
+
+msgid "Record church register entries"
 msgstr ""
 
 msgid "Record multiple fundraiser drawing winners at once"
@@ -18086,10 +18223,6 @@ msgstr ""
 msgid "Remove"
 msgstr ""
 
-#, php-format
-msgid "Remove %s"
-msgstr ""
-
 msgid "Remove 2FA requirement"
 msgstr ""
 
@@ -18340,48 +18473,16 @@ msgstr ""
 msgid "Reports and reminders use the full commitment shown above. The remaining balance is not an overdue installment calculation."
 msgstr ""
 
-msgid "Request"
-msgstr ""
-
-#, php-format
-msgid "Request #%s"
-msgstr ""
-
 msgid "Request Family Info Verification"
 msgstr ""
 
 msgid "Request Password Reset"
 msgstr ""
 
-msgid "Request approved"
-msgstr ""
-
-msgid "Request canceled"
-msgstr ""
-
-msgid "Request declined"
-msgstr ""
-
 msgid "Request failed ({{status}})"
 msgstr ""
 
-msgid "Request sent back"
-msgstr ""
-
-msgid "Request sent to Finance"
-msgstr ""
-
-msgid "Requested By"
-msgstr ""
-
-#, php-format
-msgid "Requested by %s"
-msgstr ""
-
 msgid "Requested:"
-msgstr ""
-
-msgid "Requests to review or pay"
 msgstr ""
 
 msgid "Require 2FA"
@@ -18850,6 +18951,9 @@ msgstr ""
 msgid "Running Pre-release"
 msgstr ""
 
+msgid "Russia"
+msgstr ""
+
 #. Context: countries
 msgid "Russia (Россия)"
 msgstr ""
@@ -18951,6 +19055,10 @@ msgid "SSW"
 msgstr ""
 
 msgid "SW"
+msgstr ""
+
+#. Context: person_property
+msgid "Safeguarding Training Completed"
 msgstr ""
 
 #. Context: countries
@@ -19385,6 +19493,9 @@ msgstr ""
 msgid "Security updates and support are provided for the latest version only."
 msgstr ""
 
+msgid "See every payment not on a deposit"
+msgstr ""
+
 msgid "See example rows"
 msgstr ""
 
@@ -19680,9 +19791,6 @@ msgstr ""
 msgid "Send Again"
 msgstr ""
 
-msgid "Send Back"
-msgstr ""
-
 msgid "Send Email"
 msgstr ""
 
@@ -19695,16 +19803,10 @@ msgstr ""
 msgid "Send Newsletter"
 msgstr ""
 
-msgid "Send Request"
-msgstr ""
-
 msgid "Send Reset Email"
 msgstr ""
 
 msgid "Send Test Email"
-msgstr ""
-
-msgid "Send a receipt for something they bought for the church, and follow or cancel the request."
 msgstr ""
 
 msgid "Send a test email"
@@ -19813,9 +19915,6 @@ msgstr ""
 msgid "Sent %1$d of %2$d — %3$d families could not be reached."
 msgstr ""
 
-msgid "Sent Back"
-msgstr ""
-
 msgid "Sent by"
 msgstr ""
 
@@ -19875,6 +19974,10 @@ msgid "Services and events, attendance and check-in."
 msgstr ""
 
 msgid "Serving next"
+msgstr ""
+
+#, php-format
+msgid "Serving: %s"
 msgstr ""
 
 msgid "Session Handler"
@@ -20046,6 +20149,9 @@ msgstr ""
 msgid "Shared by"
 msgstr ""
 
+msgid "Shared email address? Enter your username so the reset link goes to your account."
+msgstr ""
+
 msgid "Shared emails that stop people from signing in"
 msgstr ""
 
@@ -20065,6 +20171,9 @@ msgstr ""
 msgid "Show \"Lost Password\" option on login screen (allows user self-reset)"
 msgstr ""
 
+msgid "Show Dates"
+msgstr ""
+
 msgid "Show Family Head of Household Names"
 msgstr ""
 
@@ -20072,9 +20181,6 @@ msgid "Show Given by in pledge and payment entry"
 msgstr ""
 
 msgid "Show Given by when entering a pledge or payment, to credit it to one member of a family or to a person with no family."
-msgstr ""
-
-msgid "Show My Expenses in the Member Portal"
 msgstr ""
 
 msgid "Show a breakdown of bill denominations on the deposit slip report"
@@ -20094,6 +20200,9 @@ msgid "Show gifts"
 msgstr ""
 
 msgid "Show giving"
+msgstr ""
+
+msgid "Show imported history"
 msgstr ""
 
 msgid "Show in Member Portal"
@@ -20643,6 +20752,12 @@ msgstr ""
 msgid "Specify the amount basis when editing a recurring pledge."
 msgstr ""
 
+msgid "Spent"
+msgstr ""
+
+msgid "Spent by Category"
+msgstr ""
+
 msgid "Spiritual Birthday"
 msgstr ""
 
@@ -21019,6 +21134,9 @@ msgstr ""
 msgid "Sunday School Classes"
 msgstr ""
 
+msgid "Sunday School Coordinator"
+msgstr ""
+
 msgid "Sunday School Dashboard"
 msgstr ""
 
@@ -21026,6 +21144,9 @@ msgid "Sunday School Module"
 msgstr ""
 
 msgid "Sunday School is disabled"
+msgstr ""
+
+msgid "Sunday School: Manage All Classes"
 msgstr ""
 
 msgid "Sunday School: {{name}}"
@@ -21107,6 +21228,9 @@ msgid "System Configuration"
 msgstr ""
 
 msgid "System Health"
+msgstr ""
+
+msgid "System ID"
 msgstr ""
 
 msgid "System Locale Support"
@@ -21586,6 +21710,12 @@ msgstr ""
 msgid "The Church Administrator role is disabled, and you need it to stay an administrator. Enable the role, then choose the new Owner."
 msgstr ""
 
+msgid "The ChurchCRM Owner was marked deceased"
+msgstr ""
+
+msgid "The ChurchCRM Owner was marked inactive"
+msgstr ""
+
 msgid "The ChurchCRM log records the specific reason. Remove names before you share it."
 msgstr ""
 
@@ -21695,10 +21825,6 @@ msgstr ""
 msgid "The attached original must be a PDF file."
 msgstr ""
 
-#, php-format
-msgid "The backup loaded, but upgrading it to ChurchCRM %s failed."
-msgstr ""
-
 msgid "The backup loaded, but upgrading it to this version of ChurchCRM failed."
 msgstr ""
 
@@ -21755,6 +21881,9 @@ msgid "The church office has been notified. Please try again later."
 msgstr ""
 
 msgid "The church prints a directory of its members, and members can look each other up in the Member Portal. You choose whether you are in them."
+msgstr ""
+
+msgid "The church provided no goods or services in return."
 msgstr ""
 
 msgid "The class does not exist"
@@ -21820,6 +21949,9 @@ msgid "The database was not changed."
 msgstr ""
 
 msgid "The date and time of every occurrence come from its calendar event, so moving the event moves the schedule."
+msgstr ""
+
+msgid "The dates you serve or are asked to serve. Anyone you give this calendar address to sees them too."
 msgstr ""
 
 msgid "The day of that month on which grades are promoted. A day past the end of the month means its last day."
@@ -21994,9 +22126,6 @@ msgstr ""
 msgid "The file was refused"
 msgstr ""
 
-msgid "The files are too large to send together. Leave one out, or choose smaller files."
-msgstr ""
-
 msgid "The first row has only one column heading. Separate the columns with commas, semicolons or tabs, then upload the file again."
 msgstr ""
 
@@ -22004,6 +22133,9 @@ msgid "The first row must have between 2 and 80 column headings."
 msgstr ""
 
 msgid "The first row names the columns. The ID column, for example member_id, holds each person's External Person ID or person ID."
+msgstr ""
+
+msgid "The flag will no longer keep this payment off the giving statement, the CSV and the Member Portal."
 msgstr ""
 
 msgid "The full commitment must not exceed 999999.99 per fund and amounts must use at most two decimal places."
@@ -22019,6 +22151,9 @@ msgid "The gifts on this receipt are matched. Receipts can be issued for this fa
 msgstr ""
 
 msgid "The gifts or mailing address changed since you last checked. Review them and confirm the donor again."
+msgstr ""
+
+msgid "The giver's estimate"
 msgstr ""
 
 msgid "The giving history of your family."
@@ -22153,6 +22288,10 @@ msgstr ""
 msgid "The non-deductible amount must be between 0 and the fund amount."
 msgstr ""
 
+#, php-format
+msgid "The note must be %d characters or fewer."
+msgstr ""
+
 msgid "The number of columns differs from the header."
 msgstr ""
 
@@ -22218,6 +22357,9 @@ msgstr ""
 msgid "The password for that database user. ChurchCRM tests the connection before saving anything."
 msgstr ""
 
+msgid "The payments were not added to the deposit."
+msgstr ""
+
 msgid "The people sharing it are in different families, or not in a family"
 msgstr ""
 
@@ -22255,6 +22397,13 @@ msgid "The person loses this permission in the Member Portal at once."
 msgstr ""
 
 msgid "The person making this change no longer exists, so it was not saved. Sign in again."
+msgstr ""
+
+msgid "The person record was saved. Please review your custom field changes and try again."
+msgstr ""
+
+#, php-format
+msgid "The person record was saved. Your changes to these custom fields still need to be saved (%s)."
 msgstr ""
 
 msgid "The person was saved, but one or more group assignments failed. Select the groups below and retry."
@@ -23110,6 +23259,9 @@ msgstr ""
 msgid "This expense changed. Reload it and try again."
 msgstr ""
 
+msgid "This expense has already been canceled."
+msgstr ""
+
 #, php-format
 msgid "This export is larger than the server upload limit of %s. Raise the limit, or export and restore one gift year at a time."
 msgstr ""
@@ -23239,14 +23391,13 @@ msgstr ""
 msgid "This is my own device. Keep me signed in."
 msgstr ""
 
+msgid "This is not a bank balance."
+msgstr ""
+
 msgid "This is not a valid theme folder name."
 msgstr ""
 
 msgid "This is not an official receipt for income tax purposes. Official donation receipts are issued separately."
-msgstr ""
-
-#, php-format
-msgid "This is not possible while the expense status is %s."
 msgstr ""
 
 msgid "This is the account you will sign in with. You will be the Owner, who can do everything in ChurchCRM."
@@ -23277,9 +23428,6 @@ msgid "This is your church account. Everything you can do for yourself and your 
 msgstr ""
 
 msgid "This is your church account. Everything you can do for yourself lives here."
-msgstr ""
-
-msgid "This is your own request. Someone else in Finance must decide it."
 msgstr ""
 
 msgid "This kiosk has registered but needs to be accepted by an administrator before it can be used."
@@ -23342,6 +23490,9 @@ msgstr ""
 msgid "This ministry's volunteer group is the audience for %d event(s) and the default group for %d event type(s). Reassign those before deleting the ministry."
 msgstr ""
 
+msgid "This needs the cURL PHP extension. Ask your web host to enable it."
+msgstr ""
+
 msgid "This occurrence follows its schedule again"
 msgstr ""
 
@@ -23387,7 +23538,16 @@ msgstr ""
 msgid "This password looks strong."
 msgstr ""
 
-msgid "This pays someone back"
+msgid "This payment is already on a deposit."
+msgstr ""
+
+msgid "This payment is left off every giving statement, the statement CSV and the Member Portal. Clear the flag once you have checked the payment."
+msgstr ""
+
+msgid "This payment is left off every giving statement, the statement CSV and the Member Portal. Saving keeps the flag. Clear it on the payment page."
+msgstr ""
+
+msgid "This payment is not flagged as a problem."
 msgstr ""
 
 msgid "This permission cannot be given on the person page."
@@ -23757,12 +23917,6 @@ msgstr ""
 msgid "To Group"
 msgstr ""
 
-msgid "To Pay"
-msgstr ""
-
-msgid "To Review"
-msgstr ""
-
 #. plugin:custom-links:section:1:content
 msgid ""
 "To add a new link:\n"
@@ -23772,9 +23926,6 @@ msgid ""
 "4. Click 'Add Link'\n"
 "\n"
 "The link will immediately appear in the Links menu."
-msgstr ""
-
-msgid "To change anything else, send the request back first."
 msgstr ""
 
 msgid "To change this email, please contact the church office."
@@ -23886,9 +24037,6 @@ msgstr ""
 msgid "Too many recipients for email client ({{total}} > {{max}}). Use Copy Addresses instead."
 msgstr ""
 
-msgid "Too many registrations from this IP address"
-msgstr ""
-
 msgid "Too many registrations. Please try again in a few minutes."
 msgstr ""
 
@@ -23991,6 +24139,9 @@ msgid "Total, left"
 msgstr ""
 
 msgid "Total, top"
+msgstr ""
+
+msgid "Total: {{amount}}"
 msgstr ""
 
 msgid "Totals"
@@ -24236,6 +24387,9 @@ msgstr ""
 msgid "US Census (United States), Nominatim as backup"
 msgstr ""
 
+msgid "US Census only (United States, no backup)"
+msgstr ""
+
 #. Context: countries
 msgid "Uganda"
 msgstr ""
@@ -24302,6 +24456,9 @@ msgstr ""
 msgid "Unconfirmed email"
 msgstr ""
 
+msgid "Undeposited Payments"
+msgstr ""
+
 msgid "Undeposited payments left out"
 msgstr ""
 
@@ -24312,9 +24469,6 @@ msgid "Undesignated"
 msgstr ""
 
 msgid "Undo"
-msgstr ""
-
-msgid "Undo Payment"
 msgstr ""
 
 msgid "Undo failed. Please try again."
@@ -24455,10 +24609,6 @@ msgid "Unverified Addresses"
 msgstr ""
 
 msgid "Unverified plugin"
-msgstr ""
-
-#, php-format
-msgid "Up to %1$d JPEG, PNG, WebP or PDF files, each up to %2$s."
 msgstr ""
 
 msgid "Up to Date"
@@ -24840,6 +24990,9 @@ msgstr ""
 msgid "User must have Add Records permission"
 msgstr ""
 
+msgid "User must have AddEvent permission"
+msgstr ""
+
 msgid "User must have Delete Records permission"
 msgstr ""
 
@@ -24855,7 +25008,16 @@ msgstr ""
 msgid "User must have Manage places permission"
 msgstr ""
 
+msgid "User must have ManageGroups permission"
+msgstr ""
+
 msgid "User must have Notes permission"
+msgstr ""
+
+msgid "User must have permission to open the church register"
+msgstr ""
+
+msgid "User must have permission to record church register entries"
 msgstr ""
 
 msgid "User names, emails or passwords"
@@ -24931,6 +25093,9 @@ msgid "Validation pending"
 msgstr ""
 
 msgid "Value"
+msgstr ""
+
+msgid "Value (the giver's estimate)"
 msgstr ""
 
 msgid "Value is configured"
@@ -25381,9 +25546,6 @@ msgstr ""
 msgid "WSW"
 msgstr ""
 
-msgid "Waiting for Finance"
-msgstr ""
-
 msgid "Waiting for a reply"
 msgstr ""
 
@@ -25585,6 +25747,9 @@ msgstr ""
 msgid "What changes"
 msgstr ""
 
+msgid "What did you check?"
+msgstr ""
+
 msgid "What do these codes mean?"
 msgstr ""
 
@@ -25640,7 +25805,11 @@ msgstr ""
 msgid "What to do"
 msgstr ""
 
-msgid "What was it for?"
+#, php-format
+msgid "What was checked: %s"
+msgstr ""
+
+msgid "What was given"
 msgstr ""
 
 msgid "What we are building comes first. Ideas that still need a vote are under that."
@@ -26186,9 +26355,6 @@ msgstr ""
 msgid "You will be logged out and redirected to the login page."
 msgstr ""
 
-msgid "You will not be paid back for it. This cannot be undone."
-msgstr ""
-
 msgid "You will sign in again with your own account and enter your church information."
 msgstr ""
 
@@ -26345,21 +26511,21 @@ msgstr ""
 msgid "Your current address will stop working right away. Anyone you gave it to will need the new one."
 msgstr ""
 
-#, php-format
-msgid "Your database (%1$s %2$s) is a security risk: its vendor no longer ships security fixes for that version. ChurchCRM keeps working, but ask your host to move to MariaDB %3$s+ or MySQL %4$s+."
-msgstr ""
-
-#, php-format
-msgid "Your database (%1$s %2$s) is older than ChurchCRM can install or upgrade. Move it to MySQL %3$s or newer, or MariaDB %4$s or newer, first. ChurchCRM left the database unchanged."
-msgstr ""
-
 msgid "Your database already contains data"
+msgstr ""
+
+#, php-format
+msgid "Your database is a security risk: its vendor no longer ships security fixes for that version. ChurchCRM keeps working, but ask your host to move to MariaDB %1$s+ or MySQL %2$s+."
 msgstr ""
 
 msgid "Your database is being updated. Please keep this page open until the upgrade finishes."
 msgstr ""
 
-msgid "Your database version is newer than the installed software. This usually means the software was rolled back to an older version. Please upgrade ChurchCRM to match your database."
+#, php-format
+msgid "Your database is older than ChurchCRM can install or upgrade. Move it to MySQL %1$s or newer, or MariaDB %2$s or newer, first. ChurchCRM left the database unchanged."
+msgstr ""
+
+msgid "Your database version is newer than the installed software. This usually means the software was rolled back to an older version. Please install the latest ChurchCRM release to continue."
 msgstr ""
 
 msgid "Your details"
@@ -26406,6 +26572,9 @@ msgstr ""
 msgid "Your new password must not match your old one."
 msgstr ""
 
+msgid "Your own dates"
+msgstr ""
+
 msgid "Your own name, contact details and photo."
 msgstr ""
 
@@ -26447,6 +26616,9 @@ msgid "Your progress was not saved. Try again."
 msgstr ""
 
 msgid "Your schedule could not be loaded."
+msgstr ""
+
+msgid "Your serving dates cannot be added to this calendar."
 msgstr ""
 
 msgid "Your session has expired. Please sign in again."
@@ -26916,9 +27088,6 @@ msgstr ""
 msgid "or click to browse"
 msgstr ""
 
-msgid "or later to continue."
-msgstr ""
-
 msgid "originals that were missing or damaged when this export ran"
 msgstr ""
 
@@ -26984,6 +27153,12 @@ msgstr ""
 
 msgid "pledges in these funds"
 msgstr ""
+
+#, php-format
+msgid "plus %1$d gift in kind (estimate %2$s)"
+msgid_plural "plus %1$d gifts in kind (estimate %2$s)"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "positionIds must be a list of position IDs"
 msgstr ""
@@ -27347,15 +27522,6 @@ msgstr ""
 msgid "{{name}} assigned and recorded as accepted"
 msgstr ""
 
-msgid "{{name}} could not be opened as a picture."
-msgstr ""
-
-msgid "{{name}} does not fit in one upload. Save, then add it to the expense."
-msgstr ""
-
-msgid "{{name}} does not fit with the other files. Leave one out, or choose a smaller file."
-msgstr ""
-
 msgid "{{name}} does not name the event it follows, so it has nothing to staff."
 msgstr ""
 
@@ -27369,9 +27535,6 @@ msgid "{{name}} has no upcoming meetings on the calendar, so this schedule has n
 msgstr ""
 
 msgid "{{name}} is already serving as {{position}} on this occurrence. You can still assign them."
-msgstr ""
-
-msgid "{{name}} is larger than the limit of {{limit}}."
 msgstr ""
 
 msgid "{{name}} is no longer qualified, so this place is left open on new occurrences."

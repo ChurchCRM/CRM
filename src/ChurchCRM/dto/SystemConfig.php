@@ -2,14 +2,19 @@
 
 namespace ChurchCRM\dto;
 
+use ChurchCRM\Service\LocaleService;
 use ChurchCRM\data\Countries;
 use ChurchCRM\model\ChurchCRM\Config;
 use ChurchCRM\model\ChurchCRM\ConfigQuery;
 use ChurchCRM\model\ChurchCRM\ListOptionQuery;
+use ChurchCRM\model\ChurchCRM\Map\PropertyTableMap;
+use ChurchCRM\model\ChurchCRM\PropertyQuery;
+use ChurchCRM\Service\PropertyService;
 use ChurchCRM\Utils\InputUtils;
 use ChurchCRM\Utils\MapTiles;
 use Exception;
 use Monolog\Level;
+use Propel\Runtime\Propel;
 
 class   SystemConfig
 {
@@ -28,8 +33,7 @@ class   SystemConfig
 
     private static function getSupportedLocales(): array
     {
-        $localesFile = file_get_contents(SystemURLs::getDocumentRoot() . '/locale/locales.json');
-        $locales = json_decode($localesFile, true, 512);
+        $locales = LocaleService::getSupportedLocales();
         $languagesChoices = [];
         foreach ($locales as $key => $value) {
             $languagesChoices[] = gettext($key) . ':' . $value['locale'];
@@ -203,6 +207,7 @@ class   SystemConfig
             'bEnableNonDeductible'                 => new ConfigItem('bEnableNonDeductible', 'boolean', '0', gettext('Allow recording of non-tax-deductible payments in the finance module')),
             'bFinanceShowGivenBy'                  => new ConfigItem('bFinanceShowGivenBy', 'boolean', '1', gettext('Show Given by when entering a pledge or payment, to credit it to one member of a family or to a person with no family.')),
             'bExpenseAllowSelfApproval'            => new ConfigItem('bExpenseAllowSelfApproval', 'boolean', '0', gettext('Let someone in Finance approve, send back or decline their own expense request. The expense history says when a person approved their own request.')),
+            'sExpenseNotificationRecipientIDs'     => new ConfigItem('sExpenseNotificationRecipientIDs', 'text', '', gettext('People to email when an expense request needs Finance')),
             'bPortalShowExpenses'                  => new ConfigItem('bPortalShowExpenses', 'boolean', '0', gettext('Let members ask to be paid back for church expenses, send their receipts and follow their requests. Needs the Finance module.')),
             'bEnableSelfRegistration'              => new ConfigItem('bEnableSelfRegistration', 'boolean', '0', gettext('Allow visitors to create their own family record via the self-registration page')),
             'sPhoneFormat'                         => new ConfigItem('sPhoneFormat', 'text', '(999) 999-9999'),
@@ -681,6 +686,22 @@ class   SystemConfig
         // json_encode with HEX flags for JS contexts, etc.).
         if ($configItem->getType() === 'text' && $configItem->shouldSanitizeInput()) {
             $value = InputUtils::sanitizeText($value);
+        }
+
+        if (in_array($name, PropertyService::PROPERTY_SETTINGS, true) && $value !== '' && $value !== null && $value !== '0' && $value !== 0) {
+            $connection = Propel::getWriteConnection(PropertyTableMap::DATABASE_NAME);
+            $connection->transaction(function () use ($value, $configItem, $connection): void {
+                $propertyId = InputUtils::filterInt($value);
+                $activeId = PropertyQuery::create()->filterByProId($propertyId)
+                    ->filterByProClass(PropertyService::CLASS_PERSON)->filterByProActive(true)
+                    ->lockForUpdate()->select('ProId')->findOne($connection);
+                if ($activeId === null) {
+                    throw new \DomainException(gettext('Property not found'));
+                }
+                $configItem->setValue((string) $activeId);
+            });
+
+            return;
         }
 
         $configItem->setValue($value);

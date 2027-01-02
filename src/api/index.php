@@ -8,7 +8,7 @@ use ChurchCRM\Plugin\PluginManager;
 use ChurchCRM\Slim\Middleware\AuthMiddleware;
 use ChurchCRM\Slim\Middleware\CorsMiddleware;
 use ChurchCRM\Slim\Middleware\LoginAsPersonMiddleware;
-use ChurchCRM\Slim\Middleware\VersionMiddleware;
+use ChurchCRM\Slim\Middleware\SecurityHeadersMiddleware;
 use ChurchCRM\Slim\SlimUtils;
 use ChurchCRM\Volunteer\Middleware\VolunteerPortalMemberMiddleware;
 use Slim\Factory\AppFactory;
@@ -33,7 +33,7 @@ $app->add(new CorsMiddleware());
 $app->add(new VolunteerPortalMemberMiddleware());
 $app->add(new LoginAsPersonMiddleware());
 $app->add(AuthMiddleware::class);
-$app->add(VersionMiddleware::class);
+$app->add(SecurityHeadersMiddleware::class);
 
 // Initialize plugin system so hook-based plugins (e.g. HookManager::doAction(Hooks::CRON_RUN)
 // from the background timer job endpoint) have their listeners registered

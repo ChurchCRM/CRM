@@ -3,6 +3,7 @@
 use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Service\QuickBooksTicketSettingsService;
 use ChurchCRM\Slim\Middleware\CSRFMiddleware;
 use ChurchCRM\Slim\SlimUtils;
@@ -74,6 +75,7 @@ $financeEditors = [
     'expenses' => ['financeExpenses', gettext('Expenses'), 'fa-solid fa-money-bill-transfer', [
         'bPortalShowExpenses' => gettext('Show My Expenses in the Member Portal'),
         'bExpenseAllowSelfApproval' => gettext('Allow approving your own request'),
+        'sExpenseNotificationRecipientIDs' => gettext('Email when a request needs Finance'),
     ]],
 ];
 $textareaKeys = ['sReminder1', 'sReminderNoPledge', 'sReminderNoPayments', 'sZeroGivers', 'sZeroGivers2', 'sZeroGivers3'];
@@ -87,6 +89,14 @@ foreach ($financeEditors as $slug => [$panelId, $title, $icon, $labels]) {
             }
             if (in_array($setting['name'], $textareaKeys, true)) {
                 $setting['type'] = 'textarea';
+            }
+            if ($setting['name'] === 'sExpenseNotificationRecipientIDs') {
+                $ids = array_filter(explode(',', SystemConfig::getValue($setting['name'])), is_numeric(...));
+                $setting['type'] = 'persons';
+                $setting['selected'] = array_map(
+                    fn ($person): array => ['id' => $person->getId(), 'text' => $person->getFullName()],
+                    iterator_to_array(PersonQuery::create()->filterById($ids)->find()),
+                );
             }
             if ($setting['name'] === 'bPersonEnvelopeNumbers') {
                 $setting['dependsOn'] = 'bUseDonationEnvelopes';
