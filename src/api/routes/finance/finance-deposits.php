@@ -146,7 +146,7 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
      *     summary="Get all deposits (Finance role required)",
      *     tags={"Finance"},
      *     security={{"ApiKeyAuth":{}}},
-     *     @OA\Parameter(name="fyid", in="query", required=false, description="Fiscal year ID to filter by deposit date; omit for all time", @OA\Schema(type="integer")),
+     *     @OA\Parameter(name="fyid", in="query", required=false, description="Fiscal year ID to filter by deposit date. Omit for the current fiscal year; 0 for all time.", @OA\Schema(type="integer")),
      *     @OA\Response(response=200, description="JSON array of deposits",
      *         @OA\JsonContent(type="array", @OA\Items(ref="#/components/schemas/Deposit"))
      *     ),
@@ -158,9 +158,10 @@ $app->group('/deposits', function (RouteCollectorProxy $group): void {
         '',
         function (Request $request, Response $response, array $args): Response {
             $queryParams = $request->getQueryParams();
-            $fyid = isset($queryParams['fyid']) ? (int) $queryParams['fyid'] : null;
+            // Omitted = current fiscal year, 0 = all time: the same rule as the deposit search page.
+            $fyid = isset($queryParams['fyid']) ? (int) $queryParams['fyid'] : FiscalYearUtils::getCurrentFiscalYearId();
             $query = DepositQuery::create();
-            if ($fyid !== null && $fyid > 0) {
+            if ($fyid > 0) {
                 $fyDates = FiscalYearUtils::getFiscalYearDatesById($fyid);
                 $query->filterByDate(['min' => $fyDates['startDate'], 'max' => $fyDates['endDate']]);
             }
