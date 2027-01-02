@@ -197,23 +197,41 @@ export function formatPhonePreview(format: string): string {
  * Location-friendly phone-format presets (use `9` as a digit placeholder).
  * ChurchCRM serves churches worldwide, so offer common non-US masks too.
  */
-export const PHONE_PRESETS: ReadonlyArray<{ label: string; format: string }> = [
-  { label: "US / Canada", format: "(999) 999-9999" },
-  { label: "UK", format: "99999 999999" },
+export interface PhonePreset {
+  label: string;
+  format: string;
+  /** ISO 3166-1 codes of the countries this format suits. */
+  countries?: ReadonlyArray<string>;
+}
+
+export const PHONE_PRESETS: ReadonlyArray<PhonePreset> = [
+  { label: "US / Canada", format: "(999) 999-9999", countries: ["US", "CA"] },
+  { label: "UK", format: "99999 999999", countries: ["GB"] },
   { label: "Intl (E.164)", format: "+99 999 999 9999" },
-  { label: "France", format: "99 99 99 99 99" },
-  { label: "Germany", format: "9999 9999999" },
-  { label: "Australia", format: "9999 999 999" },
-  { label: "Russia", format: "+9 (999) 999 99 99" },
+  { label: "France", format: "99 99 99 99 99", countries: ["FR"] },
+  { label: "Germany", format: "9999 9999999", countries: ["DE"] },
+  { label: "Australia", format: "9999 999 999", countries: ["AU"] },
+  { label: "Norway", format: "99 99 99 99", countries: ["NO"] },
+  { label: "Mexico", format: "99 9999 9999", countries: ["MX"] },
+  { label: "Russia", format: "+9 (999) 999 99 99", countries: ["RU"] },
 ];
 
 /** Phone presets that include an extension component */
-export const PHONE_EXT_PRESETS: ReadonlyArray<{ label: string; format: string }> = [
-  { label: "US / Canada", format: "(999) 999-9999 x99999" },
-  { label: "UK", format: "99999 999999 x9999" },
+export const PHONE_EXT_PRESETS: ReadonlyArray<PhonePreset> = [
+  { label: "US / Canada", format: "(999) 999-9999 x99999", countries: ["US", "CA"] },
+  { label: "UK", format: "99999 999999 x9999", countries: ["GB"] },
   { label: "Intl (E.164)", format: "+99 999 999 9999 x9999" },
-  { label: "Russia", format: "+9 (999) 999 99 99 x9999" },
+  { label: "Norway", format: "99 99 99 99 x9999", countries: ["NO"] },
+  { label: "Mexico", format: "99 9999 9999 x9999", countries: ["MX"] },
+  { label: "Russia", format: "+9 (999) 999 99 99 x9999", countries: ["RU"] },
 ];
+
+/** Presets for the church's country first, the rest in their listed order. */
+export function orderPresets(presets: ReadonlyArray<PhonePreset>, churchCountry: string | undefined): PhonePreset[] {
+  const code = (churchCountry ?? "").toUpperCase();
+  const mine = presets.filter((p) => code !== "" && p.countries?.includes(code));
+  return [...mine, ...presets.filter((p) => !mine.includes(p))];
+}
 
 /**
  * Preset label in the current locale. Labels are the English text; the ones
@@ -223,8 +241,16 @@ export const PHONE_EXT_PRESETS: ReadonlyArray<{ label: string; format: string }>
  * initPhonePresets).
  */
 function presetLabel(label: string): string {
-  if (label === "Russia" && typeof i18next !== "undefined") {
-    return i18next.t("Russia");
+  if (typeof i18next !== "undefined") {
+    if (label === "Russia") {
+      return i18next.t("Russia");
+    }
+    if (label === "Norway") {
+      return i18next.t("Norway");
+    }
+    if (label === "Mexico") {
+      return i18next.t("Mexico");
+    }
   }
   return label;
 }
@@ -234,10 +260,7 @@ function presetLabel(label: string): string {
  * input value and dispatches input + change so previews and dirty-tracking
  * update. Lighter than attachDatePreview (no inline preview span).
  */
-export function attachPresetButtons(
-  inputEl: HTMLInputElement,
-  presets: ReadonlyArray<{ label: string; format: string }>,
-): void {
+export function attachPresetButtons(inputEl: HTMLInputElement, presets: ReadonlyArray<PhonePreset>): void {
   const btnRow = document.createElement("div");
   btnRow.className = "mt-1 d-flex flex-wrap gap-1";
   btnRow.setAttribute("aria-label", "Format presets");
@@ -266,15 +289,16 @@ export function attachPresetButtons(
  */
 export function initPhonePresets(): void {
   const render = (): void => {
+    const churchCountry = document.getElementById("section-phone")?.dataset.churchCountry;
     for (const id of ["sPhoneFormat", "sPhoneFormatCell"]) {
       const el = document.getElementById(id) as HTMLInputElement | null;
       if (el) {
-        attachPresetButtons(el, PHONE_PRESETS);
+        attachPresetButtons(el, orderPresets(PHONE_PRESETS, churchCountry));
       }
     }
     const ext = document.getElementById("sPhoneFormatWithExt") as HTMLInputElement | null;
     if (ext) {
-      attachPresetButtons(ext, PHONE_EXT_PRESETS);
+      attachPresetButtons(ext, orderPresets(PHONE_EXT_PRESETS, churchCountry));
     }
   };
 
