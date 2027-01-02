@@ -531,12 +531,12 @@ class UserService
      * config fails after the account has been updated, the account update is
      * rolled back so the DB is never left in a partial state.
      *
-     * @param int    $personId      Person whose user account to update
-     * @param array  $perms         Permission switches keyed like legacyPermsKeeping()
-     * @param string $userName      New login name
-     * @param array  $newValue      Keyed by ucfg_id — new setting value
-     * @param array  $newPermission Keyed by ucfg_id — 'TRUE' or 'FALSE'
-     * @param array  $types         Keyed by ucfg_id — field type string
+     * @param int                $personId      Person whose user account to update
+     * @param array<string, int> $perms         Permission switches keyed like legacyPermsKeeping()
+     * @param string             $userName      New login name
+     * @param array              $newValue      Keyed by ucfg_id — new setting value
+     * @param array              $newPermission Keyed by ucfg_id — 'TRUE' or 'FALSE'
+     * @param array              $types         Keyed by ucfg_id — field type string
      * @throws \RuntimeException on validation failure
      */
     public function updateUserWithConfig(
@@ -569,9 +569,9 @@ class UserService
      * Validates username length and uniqueness (excluding the user being updated),
      * then persists permission changes.
      *
-     * @param int    $personId Person whose user account to update
-     * @param array  $perms    Permission switches keyed like legacyPermsKeeping()
-     * @param string $userName New login name
+     * @param int                $personId Person whose user account to update
+     * @param array<string, int> $perms    Permission switches keyed like legacyPermsKeeping()
+     * @param string             $userName New login name
      * @return User The updated user
      * @throws \RuntimeException on validation failure
      */

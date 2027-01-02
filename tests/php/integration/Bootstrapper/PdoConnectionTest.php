@@ -23,7 +23,7 @@ $connections = static fn (): int => (int) $admin
     ->fetchColumn();
 
 try {
-    Bootstrapper::init($host[1], $port[1] ?? null, $user, $password, $name, '', false, []);
+    Bootstrapper::init($host[1], $port[1] ?? null, $user, $password, $name, '', false, [], installedByWizard: true);
     Assert::same(1, $connections(), 'bootstrap opens one database connection');
 
     $connection = Propel::getWriteConnection(VersionTableMap::DATABASE_NAME);

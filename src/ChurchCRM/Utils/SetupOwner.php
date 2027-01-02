@@ -13,6 +13,9 @@ namespace ChurchCRM\Utils;
  */
 final class SetupOwner
 {
+    /**
+     * @param array{firstName?: string|null, lastName?: string|null, email?: string|null, userName?: string|null, passwordHash?: string|null} $owner
+     */
     public static function store(array $owner): bool
     {
         $values = [

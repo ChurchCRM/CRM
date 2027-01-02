@@ -1,6 +1,7 @@
 <?php
 
 use ChurchCRM\dto\SystemURLs;
+use ChurchCRM\Utils\PhpCurl;
 
 require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 ?>
@@ -24,9 +25,9 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
     </div>
 </div>
 
-<?php if (!\ChurchCRM\Utils\PhpCurl::available()): ?>
+<?php if (!PhpCurl::available()): ?>
 <div class="alert alert-warning" role="alert" id="external-backup-curl-required">
-    <?= htmlspecialchars(\ChurchCRM\Utils\PhpCurl::requiredMessage(), ENT_QUOTES, 'UTF-8') ?>
+    <?= htmlspecialchars(PhpCurl::requiredMessage(), ENT_QUOTES, 'UTF-8') ?>
 </div>
 <?php endif; ?>
 

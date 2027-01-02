@@ -1,0 +1,1468 @@
+{
+  "AF": {
+    "name": "Afghanistan (‫افغانستان‬‎)",
+    "dialingCode": "93",
+    "trunkPrefix": "0"
+  },
+  "AX": {
+    "name": "Åland Islands (Åland)",
+    "dialingCode": "358",
+    "trunkPrefix": "0"
+  },
+  "AL": {
+    "name": "Albania (Shqipëri)",
+    "dialingCode": "355",
+    "trunkPrefix": "0"
+  },
+  "DZ": {
+    "name": "Algeria (‫الجزائر‬‎)",
+    "holidayName": "Algeria",
+    "dialingCode": "213",
+    "trunkPrefix": "0"
+  },
+  "AS": {
+    "name": "American Samoa",
+    "dialingCode": "1",
+    "trunkPrefix": "1"
+  },
+  "AD": {
+    "name": "Andorra",
+    "dialingCode": "376",
+    "trunkPrefix": ""
+  },
+  "AO": {
+    "name": "Angola",
+    "holidayName": "Angola",
+    "dialingCode": "244",
+    "trunkPrefix": ""
+  },
+  "AI": {
+    "name": "Anguilla",
+    "dialingCode": "1",
+    "trunkPrefix": "1"
+  },
+  "AQ": {
+    "name": "Antarctica"
+  },
+  "AG": {
+    "name": "Antigua and Barbuda",
+    "dialingCode": "1",
+    "trunkPrefix": "1"
+  },
+  "AR": {
+    "name": "Argentina",
+    "dialingCode": "54",
+    "trunkPrefix": "0"
+  },
+  "AM": {
+    "name": "Armenia (Հայաստան)",
+    "dialingCode": "374",
+    "trunkPrefix": "0"
+  },
+  "AW": {
+    "name": "Aruba",
+    "dialingCode": "297",
+    "trunkPrefix": ""
+  },
+  "AC": {
+    "name": "Ascension Island",
+    "dialingCode": "247",
+    "trunkPrefix": ""
+  },
+  "AU": {
+    "name": "Australia",
+    "holidayName": "Australia",
+    "dialingCode": "61",
+    "trunkPrefix": "0",
+    "formats": {
+      "dateFormatLong": "d/m/Y",
+      "dateFormatNoYear": "d/m",
+      "dateTimeFormat": "d/m/Y g:i a",
+      "datePickerFormat": "d/m/Y",
+      "phoneFormat": "9999 999 999",
+      "phoneFormatCell": "9999 999 999",
+      "currencySymbol": "$",
+      "currencyPosition": "before",
+      "thousandsSeparator": ",",
+      "decimalSeparator": ".",
+      "distanceUnit": "kilometers",
+      "forceUppercaseZip": false
+    }
+  },
+  "AT": {
+    "name": "Austria (Österreich)",
+    "holidayName": "Austria",
+    "dialingCode": "43",
+    "trunkPrefix": "0"
+  },
+  "AZ": {
+    "name": "Azerbaijan (Azərbaycan)",
+    "dialingCode": "994",
+    "trunkPrefix": "0"
+  },
+  "BS": {
+    "name": "Bahamas",
+    "dialingCode": "1",
+    "trunkPrefix": "1"
+  },
+  "BH": {
+    "name": "Bahrain (‫البحرين‬‎)",
+    "dialingCode": "973",
+    "trunkPrefix": ""
+  },
+  "BD": {
+    "name": "Bangladesh (বাংলাদেশ)",
+    "dialingCode": "880",
+    "trunkPrefix": "0"
+  },
+  "BB": {
+    "name": "Barbados",
+    "dialingCode": "1",
+    "trunkPrefix": "1"
+  },
+  "BY": {
+    "name": "Belarus (Беларусь)",
+    "dialingCode": "375",
+    "trunkPrefix": "8"
+  },
+  "BE": {
+    "name": "Belgium (België)",
+    "holidayName": "Belgium",
+    "dialingCode": "32",
+    "trunkPrefix": "0"
+  },
+  "BZ": {
+    "name": "Belize",
+    "dialingCode": "501",
+    "trunkPrefix": ""
+  },
+  "BJ": {
+    "name": "Benin (Bénin)",
+    "holidayName": "Benin",
+    "dialingCode": "229",
+    "trunkPrefix": ""
+  },
+  "BM": {
+    "name": "Bermuda",
+    "dialingCode": "1",
+    "trunkPrefix": "1"
+  },
+  "BT": {
+    "name": "Bhutan (འབྲུག)",
+    "dialingCode": "975",
+    "trunkPrefix": ""
+  },
+  "BO": {
+    "name": "Bolivia",
+    "dialingCode": "591",
+    "trunkPrefix": "0"
+  },
+  "BA": {
+    "name": "Bosnia and Herzegovina (Босна и Херцеговина)",
+    "holidayName": "Bosnia",
+    "dialingCode": "387",
+    "trunkPrefix": "0"
+  },
+  "BW": {
+    "name": "Botswana",
+    "holidayName": "Botswana",
+    "dialingCode": "267",
+    "trunkPrefix": ""
+  },
+  "BV": {
+    "name": "Bouvet Island"
+  },
+  "BR": {
+    "name": "Brazil (Brasil)",
+    "holidayName": "Brazil",
+    "dialingCode": "55",
+    "trunkPrefix": "0"
+  },
+  "IO": {
+    "name": "British Indian Ocean Territory",
+    "dialingCode": "246",
+    "trunkPrefix": ""
+  },
+  "VG": {
+    "name": "British Virgin Islands",
+    "dialingCode": "1",
+    "trunkPrefix": "1"
+  },
+  "BN": {
+    "name": "Brunei",
+    "dialingCode": "673",
+    "trunkPrefix": ""
+  },
+  "BG": {
+    "name": "Bulgaria (България)",
+    "dialingCode": "359",
+    "trunkPrefix": "0"
+  },
+  "BF": {
+    "name": "Burkina Faso",
+    "holidayName": "BurkinaFaso",
+    "dialingCode": "226",
+    "trunkPrefix": ""
+  },
+  "BI": {
+    "name": "Burundi (Uburundi)",
+    "holidayName": "Burundi",
+    "dialingCode": "257",
+    "trunkPrefix": ""
+  },
+  "KH": {
+    "name": "Cambodia (កម្ពុជា)",
+    "dialingCode": "855",
+    "trunkPrefix": "0"
+  },
+  "CM": {
+    "name": "Cameroon (Cameroun)",
+    "holidayName": "Cameroon",
+    "dialingCode": "237",
+    "trunkPrefix": ""
+  },
+  "CA": {
+    "name": "Canada",
+    "dialingCode": "1",
+    "trunkPrefix": "1"
+  },
+  "IC": {
+    "name": "Canary Islands (islas Canarias)",
+    "dialingCode": "34",
+    "trunkPrefix": ""
+  },
+  "CV": {
+    "name": "Cape Verde (Kabu Verdi)",
+    "holidayName": "CapeVerde",
+    "dialingCode": "238",
+    "trunkPrefix": ""
+  },
+  "BQ": {
+    "name": "Caribbean Netherlands",
+    "dialingCode": "599",
+    "trunkPrefix": ""
+  },
+  "KY": {
+    "name": "Cayman Islands",
+    "dialingCode": "1",
+    "trunkPrefix": "1"
+  },
+  "CF": {
+    "name": "Central African Republic (République centrafricaine)",
+    "holidayName": "CentralAfricanRepublic",
+    "dialingCode": "236",
+    "trunkPrefix": ""
+  },
+  "EA": {
+    "name": "Ceuta and Melilla (Ceuta y Melilla)",
+    "dialingCode": "34",
+    "trunkPrefix": ""
+  },
+  "TD": {
+    "name": "Chad (Tchad)",
+    "holidayName": "Chad",
+    "dialingCode": "235",
+    "trunkPrefix": ""
+  },
+  "CL": {
+    "name": "Chile",
+    "dialingCode": "56",
+    "trunkPrefix": ""
+  },
+  "CN": {
+    "name": "China (中国)",
+    "dialingCode": "86",
+    "trunkPrefix": "0"
+  },
+  "CX": {
+    "name": "Christmas Island",
+    "dialingCode": "61",
+    "trunkPrefix": "0"
+  },
+  "CP": {
+    "name": "Clipperton Island"
+  },
+  "CC": {
+    "name": "Cocos (Keeling) Islands (Kepulauan Cocos (Keeling))",
+    "dialingCode": "61",
+    "trunkPrefix": "0"
+  },
+  "CO": {
+    "name": "Colombia",
+    "dialingCode": "57",
+    "trunkPrefix": "0"
+  },
+  "KM": {
+    "name": "Comoros (‫جزر القمر‬‎)",
+    "holidayName": "Comoros",
+    "dialingCode": "269",
+    "trunkPrefix": ""
+  },
+  "CD": {
+    "name": "Congo (DRC) (Jamhuri ya Kidemokrasia ya Kongo)",
+    "holidayName": "DRCongo",
+    "dialingCode": "243",
+    "trunkPrefix": "0"
+  },
+  "CG": {
+    "name": "Congo (Republic) (Congo-Brazzaville)",
+    "holidayName": "CongoRepublic",
+    "dialingCode": "242",
+    "trunkPrefix": ""
+  },
+  "CK": {
+    "name": "Cook Islands",
+    "dialingCode": "682",
+    "trunkPrefix": ""
+  },
+  "CR": {
+    "name": "Costa Rica",
+    "dialingCode": "506",
+    "trunkPrefix": ""
+  },
+  "CI": {
+    "name": "Côte d’Ivoire",
+    "holidayName": "CotedIvoire",
+    "dialingCode": "225",
+    "trunkPrefix": ""
+  },
+  "HR": {
+    "name": "Croatia (Hrvatska)",
+    "holidayName": "Croatia",
+    "dialingCode": "385",
+    "trunkPrefix": "0"
+  },
+  "CU": {
+    "name": "Cuba",
+    "dialingCode": "53",
+    "trunkPrefix": "0"
+  },
+  "CW": {
+    "name": "Curaçao",
+    "dialingCode": "599",
+    "trunkPrefix": ""
+  },
+  "CY": {
+    "name": "Cyprus (Κύπρος)",
+    "dialingCode": "357",
+    "trunkPrefix": ""
+  },
+  "CZ": {
+    "name": "Czech Republic (Česká republika)",
+    "holidayName": "CzechRepublic",
+    "dialingCode": "420",
+    "trunkPrefix": ""
+  },
+  "DK": {
+    "name": "Denmark (Danmark)",
+    "holidayName": "Denmark",
+    "dialingCode": "45",
+    "trunkPrefix": ""
+  },
+  "DG": {
+    "name": "Diego Garcia"
+  },
+  "DJ": {
+    "name": "Djibouti",
+    "holidayName": "Djibouti",
+    "dialingCode": "253",
+    "trunkPrefix": ""
+  },
+  "DM": {
+    "name": "Dominica",
+    "dialingCode": "1",
+    "trunkPrefix": "1"
+  },
+  "DO": {
+    "name": "Dominican Republic (República Dominicana)",
+    "dialingCode": "1",
+    "trunkPrefix": "1"
+  },
+  "EC": {
+    "name": "Ecuador",
+    "dialingCode": "593",
+    "trunkPrefix": "0"
+  },
+  "EG": {
+    "name": "Egypt (‫مصر‬‎)",
+    "holidayName": "Egypt",
+    "dialingCode": "20",
+    "trunkPrefix": "0"
+  },
+  "SV": {
+    "name": "El Salvador",
+    "dialingCode": "503",
+    "trunkPrefix": ""
+  },
+  "GQ": {
+    "name": "Equatorial Guinea (Guinea Ecuatorial)",
+    "holidayName": "EquatorialGuinea",
+    "dialingCode": "240",
+    "trunkPrefix": ""
+  },
+  "ER": {
+    "name": "Eritrea",
+    "holidayName": "Eritrea",
+    "dialingCode": "291",
+    "trunkPrefix": "0"
+  },
+  "EE": {
+    "name": "Estonia (Eesti)",
+    "holidayName": "Estonia",
+    "dialingCode": "372",
+    "trunkPrefix": ""
+  },
+  "ET": {
+    "name": "Ethiopia",
+    "holidayName": "Ethiopia",
+    "dialingCode": "251",
+    "trunkPrefix": "0"
+  },
+  "FK": {
+    "name": "Falkland Islands (Islas Malvinas)",
+    "dialingCode": "500",
+    "trunkPrefix": ""
+  },
+  "FO": {
+    "name": "Faroe Islands (Føroyar)",
+    "dialingCode": "298",
+    "trunkPrefix": ""
+  },
+  "FJ": {
+    "name": "Fiji",
+    "dialingCode": "679",
+    "trunkPrefix": ""
+  },
+  "FI": {
+    "name": "Finland (Suomi)",
+    "holidayName": "Finland",
+    "dialingCode": "358",
+    "trunkPrefix": "0"
+  },
+  "FR": {
+    "name": "France",
+    "holidayName": "France",
+    "dialingCode": "33",
+    "trunkPrefix": "0",
+    "formats": {
+      "dateFormatLong": "d/m/Y",
+      "dateFormatNoYear": "d/m",
+      "dateTimeFormat": "d/m/Y H:i",
+      "datePickerFormat": "d/m/Y",
+      "phoneFormat": "99 99 99 99 99",
+      "phoneFormatCell": "99 99 99 99 99",
+      "currencySymbol": "€",
+      "currencyPosition": "after",
+      "thousandsSeparator": " ",
+      "decimalSeparator": ",",
+      "distanceUnit": "kilometers",
+      "timeZone": "Europe/Paris",
+      "forceUppercaseZip": false
+    }
+  },
+  "GF": {
+    "name": "French Guiana (Guyane française)",
+    "dialingCode": "594",
+    "trunkPrefix": "0"
+  },
+  "PF": {
+    "name": "French Polynesia (Polynésie française)",
+    "dialingCode": "689",
+    "trunkPrefix": ""
+  },
+  "TF": {
+    "name": "French Southern Territories (Terres australes françaises)"
+  },
+  "GA": {
+    "name": "Gabon",
+    "holidayName": "Gabon",
+    "dialingCode": "241",
+    "trunkPrefix": ""
+  },
+  "GM": {
+    "name": "Gambia",
+    "holidayName": "Gambia",
+    "dialingCode": "220",
+    "trunkPrefix": ""
+  },
+  "GE": {
+    "name": "Georgia (საქართველო)",
+    "dialingCode": "995",
+    "trunkPrefix": "0"
+  },
+  "DE": {
+    "name": "Germany (Deutschland)",
+    "holidayName": "Germany",
+    "dialingCode": "49",
+    "trunkPrefix": "0",
+    "formats": {
+      "dateFormatLong": "d.m.Y",
+      "dateFormatNoYear": "d.m.",
+      "dateTimeFormat": "d.m.Y H:i",
+      "datePickerFormat": "d.m.Y",
+      "currencySymbol": "€",
+      "currencyPosition": "after",
+      "thousandsSeparator": ".",
+      "decimalSeparator": ",",
+      "distanceUnit": "kilometers",
+      "timeZone": "Europe/Berlin",
+      "forceUppercaseZip": false
+    }
+  },
+  "GH": {
+    "name": "Ghana (Gaana)",
+    "holidayName": "Ghana",
+    "dialingCode": "233",
+    "trunkPrefix": "0"
+  },
+  "GI": {
+    "name": "Gibraltar",
+    "dialingCode": "350",
+    "trunkPrefix": ""
+  },
+  "GR": {
+    "name": "Greece (Ελλάδα)",
+    "holidayName": "Greece",
+    "dialingCode": "30",
+    "trunkPrefix": ""
+  },
+  "GL": {
+    "name": "Greenland (Kalaallit Nunaat)",
+    "dialingCode": "299",
+    "trunkPrefix": ""
+  },
+  "GD": {
+    "name": "Grenada",
+    "dialingCode": "1",
+    "trunkPrefix": "1"
+  },
+  "GP": {
+    "name": "Guadeloupe",
+    "dialingCode": "590",
+    "trunkPrefix": "0"
+  },
+  "GU": {
+    "name": "Guam",
+    "dialingCode": "1",
+    "trunkPrefix": "1"
+  },
+  "GT": {
+    "name": "Guatemala",
+    "dialingCode": "502",
+    "trunkPrefix": ""
+  },
+  "GG": {
+    "name": "Guernsey",
+    "dialingCode": "44",
+    "trunkPrefix": "0"
+  },
+  "GN": {
+    "name": "Guinea (Guinée)",
+    "holidayName": "Guinea",
+    "dialingCode": "224",
+    "trunkPrefix": ""
+  },
+  "GW": {
+    "name": "Guinea-Bissau (Guiné Bissau)",
+    "holidayName": "GuineaBissau",
+    "dialingCode": "245",
+    "trunkPrefix": ""
+  },
+  "GY": {
+    "name": "Guyana",
+    "dialingCode": "592",
+    "trunkPrefix": ""
+  },
+  "HT": {
+    "name": "Haiti",
+    "dialingCode": "509",
+    "trunkPrefix": ""
+  },
+  "HM": {
+    "name": "Heard & McDonald Islands"
+  },
+  "HN": {
+    "name": "Honduras",
+    "dialingCode": "504",
+    "trunkPrefix": ""
+  },
+  "HK": {
+    "name": "Hong Kong (香港)",
+    "dialingCode": "852",
+    "trunkPrefix": ""
+  },
+  "HU": {
+    "name": "Hungary (Magyarország)",
+    "holidayName": "Hungary",
+    "dialingCode": "36",
+    "trunkPrefix": "06"
+  },
+  "IS": {
+    "name": "Iceland (Ísland)",
+    "dialingCode": "354",
+    "trunkPrefix": ""
+  },
+  "IN": {
+    "name": "India (भारत)",
+    "dialingCode": "91",
+    "trunkPrefix": "0"
+  },
+  "ID": {
+    "name": "Indonesia",
+    "dialingCode": "62",
+    "trunkPrefix": "0"
+  },
+  "IR": {
+    "name": "Iran (‫ایران‬‎)",
+    "dialingCode": "98",
+    "trunkPrefix": "0"
+  },
+  "IQ": {
+    "name": "Iraq (‫العراق‬‎)",
+    "dialingCode": "964",
+    "trunkPrefix": "0"
+  },
+  "IE": {
+    "name": "Ireland",
+    "holidayName": "Ireland",
+    "dialingCode": "353",
+    "trunkPrefix": "0"
+  },
+  "IM": {
+    "name": "Isle of Man",
+    "dialingCode": "44",
+    "trunkPrefix": "0"
+  },
+  "IL": {
+    "name": "Israel (‫ישראל‬‎)",
+    "dialingCode": "972",
+    "trunkPrefix": "0"
+  },
+  "IT": {
+    "name": "Italy (Italia)",
+    "holidayName": "Italy",
+    "dialingCode": "39",
+    "trunkPrefix": ""
+  },
+  "JM": {
+    "name": "Jamaica",
+    "dialingCode": "1",
+    "trunkPrefix": "1"
+  },
+  "JP": {
+    "name": "Japan (日本)",
+    "holidayName": "Japan",
+    "dialingCode": "81",
+    "trunkPrefix": "0"
+  },
+  "JE": {
+    "name": "Jersey",
+    "dialingCode": "44",
+    "trunkPrefix": "0"
+  },
+  "JO": {
+    "name": "Jordan (‫الأردن‬‎)",
+    "dialingCode": "962",
+    "trunkPrefix": "0"
+  },
+  "KZ": {
+    "name": "Kazakhstan (Казахстан)",
+    "dialingCode": "7",
+    "trunkPrefix": "8"
+  },
+  "KE": {
+    "name": "Kenya",
+    "holidayName": "Kenya",
+    "dialingCode": "254",
+    "trunkPrefix": "0"
+  },
+  "KI": {
+    "name": "Kiribati",
+    "dialingCode": "686",
+    "trunkPrefix": "0"
+  },
+  "XK": {
+    "name": "Kosovo (Kosovë)",
+    "dialingCode": "383",
+    "trunkPrefix": "0"
+  },
+  "KW": {
+    "name": "Kuwait (‫الكويت‬‎)",
+    "dialingCode": "965",
+    "trunkPrefix": ""
+  },
+  "KG": {
+    "name": "Kyrgyzstan (Кыргызстан)",
+    "dialingCode": "996",
+    "trunkPrefix": "0"
+  },
+  "LA": {
+    "name": "Laos (ລາວ)",
+    "dialingCode": "856",
+    "trunkPrefix": "0"
+  },
+  "LV": {
+    "name": "Latvia (Latvija)",
+    "dialingCode": "371",
+    "trunkPrefix": ""
+  },
+  "LB": {
+    "name": "Lebanon (‫لبنان‬‎)",
+    "dialingCode": "961",
+    "trunkPrefix": "0"
+  },
+  "LS": {
+    "name": "Lesotho",
+    "holidayName": "Lesotho",
+    "dialingCode": "266",
+    "trunkPrefix": ""
+  },
+  "LR": {
+    "name": "Liberia",
+    "holidayName": "Liberia",
+    "dialingCode": "231",
+    "trunkPrefix": "0"
+  },
+  "LY": {
+    "name": "Libya (‫ليبيا‬‎)",
+    "holidayName": "Libya",
+    "dialingCode": "218",
+    "trunkPrefix": "0"
+  },
+  "LI": {
+    "name": "Liechtenstein",
+    "dialingCode": "423",
+    "trunkPrefix": "0"
+  },
+  "LT": {
+    "name": "Lithuania (Lietuva)",
+    "holidayName": "Netherlands",
+    "dialingCode": "370",
+    "trunkPrefix": "0"
+  },
+  "LU": {
+    "name": "Luxembourg",
+    "dialingCode": "352",
+    "trunkPrefix": ""
+  },
+  "MO": {
+    "name": "Macau (澳門)",
+    "dialingCode": "853",
+    "trunkPrefix": ""
+  },
+  "MK": {
+    "name": "Macedonia (FYROM) (Македонија)",
+    "dialingCode": "389",
+    "trunkPrefix": "0"
+  },
+  "MG": {
+    "name": "Madagascar (Madagasikara)",
+    "holidayName": "Madagascar",
+    "dialingCode": "261",
+    "trunkPrefix": "0"
+  },
+  "MW": {
+    "name": "Malawi",
+    "holidayName": "Malawi",
+    "dialingCode": "265",
+    "trunkPrefix": "0"
+  },
+  "MY": {
+    "name": "Malaysia",
+    "dialingCode": "60",
+    "trunkPrefix": "0"
+  },
+  "MV": {
+    "name": "Maldives",
+    "dialingCode": "960",
+    "trunkPrefix": ""
+  },
+  "ML": {
+    "name": "Mali",
+    "holidayName": "Mali",
+    "dialingCode": "223",
+    "trunkPrefix": ""
+  },
+  "MT": {
+    "name": "Malta",
+    "dialingCode": "356",
+    "trunkPrefix": ""
+  },
+  "MH": {
+    "name": "Marshall Islands",
+    "dialingCode": "692",
+    "trunkPrefix": "1"
+  },
+  "MQ": {
+    "name": "Martinique",
+    "dialingCode": "596",
+    "trunkPrefix": "0"
+  },
+  "MR": {
+    "name": "Mauritania (‫موريتانيا‬‎)",
+    "holidayName": "Mauritania",
+    "dialingCode": "222",
+    "trunkPrefix": ""
+  },
+  "MU": {
+    "name": "Mauritius (Moris)",
+    "holidayName": "Mauritius",
+    "dialingCode": "230",
+    "trunkPrefix": ""
+  },
+  "YT": {
+    "name": "Mayotte",
+    "dialingCode": "262",
+    "trunkPrefix": "0"
+  },
+  "MX": {
+    "name": "Mexico (México)",
+    "dialingCode": "52",
+    "trunkPrefix": "",
+    "formats": {
+      "dateFormatLong": "d/m/Y",
+      "dateFormatNoYear": "d/m",
+      "dateTimeFormat": "d/m/Y g:i a",
+      "datePickerFormat": "d/m/Y",
+      "phoneFormat": "99 9999 9999",
+      "phoneFormatCell": "99 9999 9999",
+      "currencySymbol": "$",
+      "currencyPosition": "before",
+      "thousandsSeparator": ",",
+      "decimalSeparator": ".",
+      "distanceUnit": "kilometers",
+      "forceUppercaseZip": false
+    }
+  },
+  "FM": {
+    "name": "Micronesia",
+    "dialingCode": "691",
+    "trunkPrefix": ""
+  },
+  "MD": {
+    "name": "Moldova (Republica Moldova)",
+    "dialingCode": "373",
+    "trunkPrefix": "0"
+  },
+  "MC": {
+    "name": "Monaco",
+    "dialingCode": "377",
+    "trunkPrefix": "0"
+  },
+  "MN": {
+    "name": "Mongolia (Монгол)",
+    "dialingCode": "976",
+    "trunkPrefix": "0"
+  },
+  "ME": {
+    "name": "Montenegro (Crna Gora)",
+    "dialingCode": "382",
+    "trunkPrefix": "0"
+  },
+  "MS": {
+    "name": "Montserrat",
+    "dialingCode": "1",
+    "trunkPrefix": "1"
+  },
+  "MA": {
+    "name": "Morocco (‫المغرب‬‎)",
+    "holidayName": "Morocco",
+    "dialingCode": "212",
+    "trunkPrefix": "0"
+  },
+  "MZ": {
+    "name": "Mozambique (Moçambique)",
+    "holidayName": "Mozambique",
+    "dialingCode": "258",
+    "trunkPrefix": ""
+  },
+  "MM": {
+    "name": "Myanmar (Burma) (မြန်မာ)",
+    "dialingCode": "95",
+    "trunkPrefix": "0"
+  },
+  "NA": {
+    "name": "Namibia (Namibië)",
+    "holidayName": "Namibia",
+    "dialingCode": "264",
+    "trunkPrefix": "0"
+  },
+  "NR": {
+    "name": "Nauru",
+    "dialingCode": "674",
+    "trunkPrefix": ""
+  },
+  "NP": {
+    "name": "Nepal (नेपाल)",
+    "dialingCode": "977",
+    "trunkPrefix": "0"
+  },
+  "NL": {
+    "name": "Netherlands (Nederland)",
+    "holidayName": "Netherlands",
+    "dialingCode": "31",
+    "trunkPrefix": "0"
+  },
+  "NC": {
+    "name": "New Caledonia (Nouvelle-Calédonie)",
+    "dialingCode": "687",
+    "trunkPrefix": ""
+  },
+  "NZ": {
+    "name": "New Zealand",
+    "holidayName": "NewZealand",
+    "dialingCode": "64",
+    "trunkPrefix": "0"
+  },
+  "NI": {
+    "name": "Nicaragua",
+    "dialingCode": "505",
+    "trunkPrefix": ""
+  },
+  "NE": {
+    "name": "Niger (Nijar)",
+    "holidayName": "Niger",
+    "dialingCode": "227",
+    "trunkPrefix": ""
+  },
+  "NG": {
+    "name": "Nigeria",
+    "holidayName": "Nigeria",
+    "dialingCode": "234",
+    "trunkPrefix": "0"
+  },
+  "NU": {
+    "name": "Niue",
+    "dialingCode": "683",
+    "trunkPrefix": ""
+  },
+  "NF": {
+    "name": "Norfolk Island",
+    "dialingCode": "672",
+    "trunkPrefix": ""
+  },
+  "MP": {
+    "name": "Northern Mariana Islands",
+    "dialingCode": "1",
+    "trunkPrefix": "1"
+  },
+  "KP": {
+    "name": "North Korea (조선 민주주의 인민 공화국)",
+    "dialingCode": "850",
+    "trunkPrefix": "0"
+  },
+  "NO": {
+    "name": "Norway (Norge)",
+    "holidayName": "Norway",
+    "dialingCode": "47",
+    "trunkPrefix": "",
+    "formats": {
+      "dateFormatLong": "d.m.Y",
+      "dateFormatNoYear": "d.m.",
+      "dateTimeFormat": "d.m.Y H:i",
+      "datePickerFormat": "d.m.Y",
+      "phoneFormat": "99 99 99 99",
+      "phoneFormatCell": "999 99 999",
+      "currencySymbol": "kr",
+      "currencyPosition": "after",
+      "thousandsSeparator": " ",
+      "decimalSeparator": ",",
+      "distanceUnit": "kilometers",
+      "timeZone": "Europe/Oslo",
+      "forceUppercaseZip": false
+    }
+  },
+  "OM": {
+    "name": "Oman (‫عُمان‬‎)",
+    "dialingCode": "968",
+    "trunkPrefix": ""
+  },
+  "PK": {
+    "name": "Pakistan (‫پاکستان‬‎)",
+    "dialingCode": "92",
+    "trunkPrefix": "0"
+  },
+  "PW": {
+    "name": "Palau",
+    "dialingCode": "680",
+    "trunkPrefix": ""
+  },
+  "PS": {
+    "name": "Palestine (‫فلسطين‬‎)",
+    "dialingCode": "970",
+    "trunkPrefix": "0"
+  },
+  "PA": {
+    "name": "Panama (Panamá)",
+    "dialingCode": "507",
+    "trunkPrefix": ""
+  },
+  "PG": {
+    "name": "Papua New Guinea",
+    "dialingCode": "675",
+    "trunkPrefix": ""
+  },
+  "PY": {
+    "name": "Paraguay",
+    "dialingCode": "595",
+    "trunkPrefix": "0"
+  },
+  "PE": {
+    "name": "Peru (Perú)",
+    "dialingCode": "51",
+    "trunkPrefix": "0"
+  },
+  "PH": {
+    "name": "Philippines",
+    "dialingCode": "63",
+    "trunkPrefix": "0"
+  },
+  "PN": {
+    "name": "Pitcairn Islands"
+  },
+  "PL": {
+    "name": "Poland (Polska)",
+    "holidayName": "Poland",
+    "dialingCode": "48",
+    "trunkPrefix": ""
+  },
+  "PT": {
+    "name": "Portugal",
+    "holidayName": "Portugal",
+    "dialingCode": "351",
+    "trunkPrefix": ""
+  },
+  "PR": {
+    "name": "Puerto Rico",
+    "dialingCode": "1",
+    "trunkPrefix": "1"
+  },
+  "QA": {
+    "name": "Qatar (‫قطر‬‎)",
+    "dialingCode": "974",
+    "trunkPrefix": ""
+  },
+  "RE": {
+    "name": "Réunion (La Réunion)",
+    "dialingCode": "262",
+    "trunkPrefix": "0"
+  },
+  "RO": {
+    "name": "Romania (România)",
+    "holidayName": "Romania",
+    "dialingCode": "40",
+    "trunkPrefix": "0"
+  },
+  "RU": {
+    "name": "Russia (Россия)",
+    "holidayName": "Russia",
+    "dialingCode": "7",
+    "trunkPrefix": "8",
+    "formats": {
+      "dateFormatLong": "d.m.Y",
+      "dateFormatNoYear": "d.m.",
+      "dateTimeFormat": "d.m.Y H:i",
+      "datePickerFormat": "d.m.Y",
+      "phoneFormat": "+9 (999) 999 99 99",
+      "phoneFormatCell": "+9 (999) 999 99 99",
+      "currencySymbol": "₽",
+      "currencyPosition": "after",
+      "thousandsSeparator": " ",
+      "decimalSeparator": ",",
+      "distanceUnit": "kilometers",
+      "forceUppercaseZip": false
+    }
+  },
+  "RW": {
+    "name": "Rwanda",
+    "holidayName": "Rwanda",
+    "dialingCode": "250",
+    "trunkPrefix": "0"
+  },
+  "BL": {
+    "name": "Saint Barthélemy (Saint-Barthélemy)",
+    "dialingCode": "590",
+    "trunkPrefix": "0"
+  },
+  "SH": {
+    "name": "Saint Helena",
+    "dialingCode": "290",
+    "trunkPrefix": ""
+  },
+  "KN": {
+    "name": "Saint Kitts and Nevis",
+    "dialingCode": "1",
+    "trunkPrefix": "1"
+  },
+  "LC": {
+    "name": "Saint Lucia",
+    "dialingCode": "1",
+    "trunkPrefix": "1"
+  },
+  "MF": {
+    "name": "Saint Martin (Saint-Martin (partie française))",
+    "dialingCode": "590",
+    "trunkPrefix": "0"
+  },
+  "PM": {
+    "name": "Saint Pierre and Miquelon (Saint-Pierre-et-Miquelon)",
+    "dialingCode": "508",
+    "trunkPrefix": "0"
+  },
+  "WS": {
+    "name": "Samoa",
+    "dialingCode": "685",
+    "trunkPrefix": ""
+  },
+  "SM": {
+    "name": "San Marino",
+    "dialingCode": "378",
+    "trunkPrefix": ""
+  },
+  "ST": {
+    "name": "São Tomé and Príncipe (São Tomé e Príncipe)",
+    "holidayName": "SaoTomeAndPrincipe",
+    "dialingCode": "239",
+    "trunkPrefix": ""
+  },
+  "SA": {
+    "name": "Saudi Arabia (‫المملكة العربية السعودية‬‎)",
+    "dialingCode": "966",
+    "trunkPrefix": "0"
+  },
+  "SN": {
+    "name": "Senegal (Sénégal)",
+    "holidayName": "Senegal",
+    "dialingCode": "221",
+    "trunkPrefix": ""
+  },
+  "RS": {
+    "name": "Serbia (Србија)",
+    "dialingCode": "381",
+    "trunkPrefix": "0"
+  },
+  "SC": {
+    "name": "Seychelles",
+    "holidayName": "Seychelles",
+    "dialingCode": "248",
+    "trunkPrefix": ""
+  },
+  "SL": {
+    "name": "Sierra Leone",
+    "holidayName": "SierraLeone",
+    "dialingCode": "232",
+    "trunkPrefix": "0"
+  },
+  "SG": {
+    "name": "Singapore",
+    "dialingCode": "65",
+    "trunkPrefix": ""
+  },
+  "SX": {
+    "name": "Sint Maarten",
+    "dialingCode": "1",
+    "trunkPrefix": "1"
+  },
+  "SK": {
+    "name": "Slovakia (Slovensko)",
+    "holidayName": "Slovakia",
+    "dialingCode": "421",
+    "trunkPrefix": "0"
+  },
+  "SI": {
+    "name": "Slovenia (Slovenija)",
+    "holidayName": "Slovakia",
+    "dialingCode": "386",
+    "trunkPrefix": "0"
+  },
+  "SB": {
+    "name": "Solomon Islands",
+    "dialingCode": "677",
+    "trunkPrefix": ""
+  },
+  "SO": {
+    "name": "Somalia (Soomaaliya)",
+    "holidayName": "Somalia",
+    "dialingCode": "252",
+    "trunkPrefix": "0"
+  },
+  "ZA": {
+    "name": "South Africa",
+    "holidayName": "SouthAfrica",
+    "dialingCode": "27",
+    "trunkPrefix": "0"
+  },
+  "GS": {
+    "name": "South Georgia & South Sandwich Islands"
+  },
+  "KR": {
+    "name": "South Korea (대한민국)",
+    "dialingCode": "82",
+    "trunkPrefix": "0"
+  },
+  "SS": {
+    "name": "South Sudan (‫جنوب السودان‬‎)",
+    "holidayName": "SouthSudan",
+    "dialingCode": "211",
+    "trunkPrefix": "0"
+  },
+  "ES": {
+    "name": "Spain (España)",
+    "holidayName": "Spain",
+    "dialingCode": "34",
+    "trunkPrefix": ""
+  },
+  "LK": {
+    "name": "Sri Lanka (ශ්‍රී ලංකාව)",
+    "dialingCode": "94",
+    "trunkPrefix": "0"
+  },
+  "VC": {
+    "name": "St. Vincent & Grenadines",
+    "dialingCode": "1",
+    "trunkPrefix": "1"
+  },
+  "SD": {
+    "name": "Sudan (‫السودان‬‎)",
+    "holidayName": "Sudan",
+    "dialingCode": "249",
+    "trunkPrefix": "0"
+  },
+  "SR": {
+    "name": "Suriname",
+    "dialingCode": "597",
+    "trunkPrefix": ""
+  },
+  "SJ": {
+    "name": "Svalbard and Jan Mayen (Svalbard og Jan Mayen)",
+    "dialingCode": "47",
+    "trunkPrefix": ""
+  },
+  "SZ": {
+    "name": "Swaziland",
+    "holidayName": "Eswatini",
+    "dialingCode": "268",
+    "trunkPrefix": ""
+  },
+  "SE": {
+    "name": "Sweden (Sverige)",
+    "holidayName": "Sweden",
+    "dialingCode": "46",
+    "trunkPrefix": "0"
+  },
+  "CH": {
+    "name": "Switzerland (Schweiz)",
+    "holidayName": "Switzerland",
+    "dialingCode": "41",
+    "trunkPrefix": "0"
+  },
+  "SY": {
+    "name": "Syria (‫سوريا‬‎)",
+    "dialingCode": "963",
+    "trunkPrefix": "0"
+  },
+  "TW": {
+    "name": "Taiwan (台灣)",
+    "dialingCode": "886",
+    "trunkPrefix": "0"
+  },
+  "TJ": {
+    "name": "Tajikistan",
+    "dialingCode": "992",
+    "trunkPrefix": ""
+  },
+  "TZ": {
+    "name": "Tanzania",
+    "holidayName": "Tanzania",
+    "dialingCode": "255",
+    "trunkPrefix": "0"
+  },
+  "TH": {
+    "name": "Thailand (ไทย)",
+    "dialingCode": "66",
+    "trunkPrefix": "0"
+  },
+  "TL": {
+    "name": "Timor-Leste",
+    "dialingCode": "670",
+    "trunkPrefix": ""
+  },
+  "TG": {
+    "name": "Togo",
+    "holidayName": "Togo",
+    "dialingCode": "228",
+    "trunkPrefix": ""
+  },
+  "TK": {
+    "name": "Tokelau",
+    "dialingCode": "690",
+    "trunkPrefix": ""
+  },
+  "TO": {
+    "name": "Tonga",
+    "dialingCode": "676",
+    "trunkPrefix": ""
+  },
+  "TT": {
+    "name": "Trinidad and Tobago",
+    "dialingCode": "1",
+    "trunkPrefix": "1"
+  },
+  "TA": {
+    "name": "Tristan da Cunha",
+    "dialingCode": "290",
+    "trunkPrefix": ""
+  },
+  "TN": {
+    "name": "Tunisia (‫تونس‬‎)",
+    "holidayName": "Tunisia",
+    "dialingCode": "216",
+    "trunkPrefix": ""
+  },
+  "TR": {
+    "name": "Turkey (Türkiye)",
+    "dialingCode": "90",
+    "trunkPrefix": "0"
+  },
+  "TM": {
+    "name": "Turkmenistan",
+    "dialingCode": "993",
+    "trunkPrefix": "8"
+  },
+  "TC": {
+    "name": "Turks and Caicos Islands",
+    "dialingCode": "1",
+    "trunkPrefix": "1"
+  },
+  "TV": {
+    "name": "Tuvalu",
+    "dialingCode": "688",
+    "trunkPrefix": ""
+  },
+  "UM": {
+    "name": "U.S. Outlying Islands",
+    "holidayName": "USA"
+  },
+  "VI": {
+    "name": "U.S. Virgin Islands",
+    "holidayName": "USA",
+    "dialingCode": "1",
+    "trunkPrefix": "1"
+  },
+  "UG": {
+    "name": "Uganda",
+    "holidayName": "Uganda",
+    "dialingCode": "256",
+    "trunkPrefix": "0"
+  },
+  "UA": {
+    "name": "Ukraine (Україна)",
+    "holidayName": "Ukraine",
+    "dialingCode": "380",
+    "trunkPrefix": "0"
+  },
+  "AE": {
+    "name": "United Arab Emirates (‫الإمارات العربية المتحدة‬‎)",
+    "dialingCode": "971",
+    "trunkPrefix": "0"
+  },
+  "GB": {
+    "name": "United Kingdom",
+    "holidayName": "UnitedKingdom",
+    "dialingCode": "44",
+    "trunkPrefix": "0",
+    "formats": {
+      "dateFormatLong": "d/m/Y",
+      "dateFormatNoYear": "d/m",
+      "dateTimeFormat": "d/m/Y H:i",
+      "datePickerFormat": "d/m/Y",
+      "phoneFormat": "99999 999999",
+      "phoneFormatCell": "99999 999999",
+      "currencySymbol": "£",
+      "currencyPosition": "before",
+      "thousandsSeparator": ",",
+      "decimalSeparator": ".",
+      "distanceUnit": "miles",
+      "timeZone": "Europe/London",
+      "forceUppercaseZip": true
+    }
+  },
+  "US": {
+    "name": "United States",
+    "holidayName": "USA",
+    "dialingCode": "1",
+    "trunkPrefix": "1",
+    "formats": {
+      "dateFormatLong": "m/d/Y",
+      "dateFormatNoYear": "m/d",
+      "dateTimeFormat": "m/d/Y g:i a",
+      "datePickerFormat": "Y-m-d",
+      "phoneFormat": "(999) 999-9999",
+      "phoneFormatCell": "(999) 999-9999",
+      "phoneFormatWithExt": "(999) 999-9999 x99999",
+      "currencySymbol": "$",
+      "currencyPosition": "before",
+      "thousandsSeparator": ",",
+      "decimalSeparator": ".",
+      "distanceUnit": "miles",
+      "forceUppercaseZip": false
+    }
+  },
+  "UY": {
+    "name": "Uruguay",
+    "dialingCode": "598",
+    "trunkPrefix": "0"
+  },
+  "UZ": {
+    "name": "Uzbekistan (Oʻzbekiston)",
+    "dialingCode": "998",
+    "trunkPrefix": ""
+  },
+  "VU": {
+    "name": "Vanuatu",
+    "dialingCode": "678",
+    "trunkPrefix": ""
+  },
+  "VA": {
+    "name": "Vatican City (Città del Vaticano)",
+    "dialingCode": "39",
+    "trunkPrefix": ""
+  },
+  "VE": {
+    "name": "Venezuela",
+    "dialingCode": "58",
+    "trunkPrefix": "0"
+  },
+  "VN": {
+    "name": "Vietnam (Việt Nam)",
+    "dialingCode": "84",
+    "trunkPrefix": "0"
+  },
+  "WF": {
+    "name": "Wallis and Futuna",
+    "dialingCode": "681",
+    "trunkPrefix": ""
+  },
+  "EH": {
+    "name": "Western Sahara (‫الصحراء الغربية‬‎)",
+    "dialingCode": "212",
+    "trunkPrefix": "0"
+  },
+  "YE": {
+    "name": "Yemen (‫اليمن‬‎)",
+    "dialingCode": "967",
+    "trunkPrefix": "0"
+  },
+  "ZM": {
+    "name": "Zambia",
+    "holidayName": "Zambia",
+    "dialingCode": "260",
+    "trunkPrefix": "0"
+  },
+  "ZW": {
+    "name": "Zimbabwe",
+    "holidayName": "Zimbabwe",
+    "dialingCode": "263",
+    "trunkPrefix": "0"
+  }
+}

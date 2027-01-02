@@ -24,6 +24,9 @@ final class ExpenseCategoryService
         return iterator_to_array(ExpenseCategoryQuery::create()->joinWith('DonationFund', Criteria::LEFT_JOIN)->orderByOrder()->orderByName()->find(), false);
     }
 
+    /**
+     * @param array<string, mixed> $data
+     */
     public function save(?int $id, array $data): void
     {
         $name = InputUtils::sanitizeText(is_string($data['name'] ?? null) ? $data['name'] : '');

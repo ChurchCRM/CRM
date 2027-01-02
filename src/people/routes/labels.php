@@ -13,6 +13,7 @@
  */
 
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Bootstrapper;
 use ChurchCRM\dto\Cart;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\Service\FamilyLabelService;
@@ -103,7 +104,9 @@ $app->group('/labels', function (RouteCollectorProxy $group): void {
         }
 
         $bulk = $presort ? ($quiet ? MailingLabelService::BULK_QUIET : MailingLabelService::BULK_NOTED) : MailingLabelService::BULK_NONE;
-        $labels = MailingLabelService::labels($entries, $bulk, $toParents, $text('onlyfull') === '1');
+        $labels = Bootstrapper::inChurchLocale(
+            static fn (): array => MailingLabelService::labels($entries, $bulk, $toParents, $text('onlyfull') === '1'),
+        );
 
         if (strtoupper($text('filetype')) === 'CSV') {
             if (!AuthenticationManager::getCurrentUser()->canExportPeopleLists()) {
@@ -153,7 +156,10 @@ $app->group('/labels', function (RouteCollectorProxy $group): void {
 
     $familyLabels = static fn (bool $newsletterOnly, string $baseName): callable => static function (Request $request, Response $response) use ($newsletterOnly, $baseName): Response {
         ['type' => $labelType, 'font' => $fontName, 'size' => $fontSize] = readLabelSheetOptions($request);
-        $cells = FamilyLabelService::familyCells($newsletterOnly, labelQueryText($request, 'recipientnamingmethod') === 'familyname');
+        $familyNames = labelQueryText($request, 'recipientnamingmethod') === 'familyname';
+        $cells = Bootstrapper::inChurchLocale(
+            static fn (): array => FamilyLabelService::familyCells($newsletterOnly, $familyNames),
+        );
 
         return respondWithLabelPdf($response, (new LabelSheetService())->renderPdf($labelType, $cells, 1, 1, $fontName, $fontSize), $baseName);
     };
