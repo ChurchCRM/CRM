@@ -9,6 +9,7 @@ use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Logging\PostHogLogHandler;
 use ChurchCRM\Plugin\ApprovedPluginRegistry;
+use ChurchCRM\Utils\InstallCache;
 use ChurchCRM\Utils\VersionUtils;
 use Monolog\Level;
 use Monolog\LogRecord;
@@ -121,7 +122,7 @@ foreach (['production', 'demo', 'test'] as $profile) {
         }
 
         $GLOBALS['lifecyclePayloads'] = [];
-        (new \ReflectionProperty(\ChurchCRM\Service\TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
+        (new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
         TelemetryService::capturePageView('/people/person');
         $handler->handle(new LogRecord(new \DateTimeImmutable(), 'app', Level::Warning, 'Warning'));
         $handler->handle(new LogRecord(new \DateTimeImmutable(), 'app', Level::Error, 'Error'));
@@ -170,7 +171,7 @@ Assert::same('mysql/upgrade/7.8.4.sql', $GLOBALS['lifecyclePayloads'][0]['proper
 Assert::same('Duplicate entry [redacted]', $GLOBALS['lifecyclePayloads'][0]['properties']['database_error']);
 Assert::false(array_key_exists('database_error', $GLOBALS['lifecyclePayloads'][1]['properties']));
 
-(new \ReflectionProperty(\ChurchCRM\Service\TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
+(new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 $GLOBALS['lifecyclePayloads'] = [];
 TelemetryService::captureInstallFailure('schema_import_failed');
 TelemetryService::captureInstallFailure('SQLSTATE[42000] church data');
@@ -181,7 +182,7 @@ Assert::same($GLOBALS['lifecyclePayloads'][0]['distinct_id'], $GLOBALS['lifecycl
 Assert::false(array_key_exists('database_error', $GLOBALS['lifecyclePayloads'][0]['properties']));
 
 $configs->setValue(null, ['sTelemetryLevel' => $value('none'), 'sInstallDataProfile' => $value('production'), 'sLanguage' => $value('en_US')]);
-(new \ReflectionProperty(\ChurchCRM\Service\TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
+(new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 $GLOBALS['lifecyclePayloads'] = [];
 TelemetryService::captureInstallFailure('schema_import_failed');
 Assert::same('church-guid', $GLOBALS['lifecyclePayloads'][0]['distinct_id']);
@@ -202,7 +203,7 @@ Assert::same('10.11', $base['database_version']);
 Assert::same(PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION, $base['php_version']);
 
 // A caller-supplied server version wins over the connection's own version.
-(new \ReflectionProperty(\ChurchCRM\Service\TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
+(new \ReflectionProperty(TelemetryService::class, 'logDedupeDirectory'))->setValue(null, sys_get_temp_dir() . '/crm-telemetry-test-' . bin2hex(random_bytes(6)));
 $GLOBALS['lifecyclePayloads'] = [];
 TelemetryService::captureInstallFailure('other', '8.4.5-private-host');
 Assert::same('mysql', $GLOBALS['lifecyclePayloads'][0]['properties']['database_engine']);
@@ -352,7 +353,7 @@ Assert::same(1, $properties['plugins_custom_count']);
 $registryFile = $fixtureRoot . '/registry.json';
 file_put_contents($registryFile, 'not-valid-json');
 putenv('CHURCHCRM_PLUGIN_FIXTURES=' . $fixtureRoot);
-\ChurchCRM\Utils\InstallCache::forget('plugin-registry');
+InstallCache::forget('plugin-registry');
 ApprovedPluginRegistry::reset();
 
 $unavailableProps = $pluginProperties->invoke(null);
@@ -363,7 +364,7 @@ foreach (['plugins_installed', 'plugins_active', 'plugins_custom_count'] as $key
 
 // A genuinely empty approved registry is still distinct from a failed fetch.
 file_put_contents($registryFile, json_encode(['plugins' => []], JSON_THROW_ON_ERROR));
-\ChurchCRM\Utils\InstallCache::forget('plugin-registry');
+InstallCache::forget('plugin-registry');
 ApprovedPluginRegistry::reset();
 
 $emptyRegistryProps = $pluginProperties->invoke(null);
@@ -373,7 +374,7 @@ Assert::same([], $emptyRegistryProps['plugins_active']);
 Assert::same(count($pluginDirs), $emptyRegistryProps['plugins_custom_count']);
 
 @unlink($registryFile);
-\ChurchCRM\Utils\InstallCache::forget('plugin-registry');
+InstallCache::forget('plugin-registry');
 @rmdir($fixtureRoot . '/Include/cache');
 @rmdir($fixtureRoot . '/Include');
 putenv('CHURCHCRM_PLUGIN_FIXTURES');

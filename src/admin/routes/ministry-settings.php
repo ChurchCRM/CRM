@@ -1,5 +1,6 @@
 <?php
 
+use ChurchCRM\Authentication\AuthenticationManager;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\model\ChurchCRM\EventTypeQuery;
@@ -14,19 +15,13 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Slim\Views\PhpRenderer;
 
-// Served at /admin/ministry-settings — the '/admin' prefix comes from
-// MvcAppFactory::create(), and AdminRoleAuthMiddleware gates the whole app, so
-// this page is administrators-only without any check of its own.
-//
-// The one home of the Volunteer Management settings, following the Member Portal
-// precedent. They are deliberately in no System Settings category.
 $ministrySettingsHandler = function (Request $request, Response $response): Response {
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
 
-    // Delivery health, installation-wide (this is an administrator's page, so
-    // no coordinator scoping): terminal failures are the number to act on,
-    // queued rows say whether the drain is keeping up, and the last timer-job
-    // run says whether it is running at all.
+    $currentUser = AuthenticationManager::getCurrentUser();
+    $isAdmin = $currentUser->isAdmin();
+
+    // Delivery health reflects the site-wide notification settings.
     $failedCount = VolunteerNotificationQuery::create()
         ->filterByStatus(VolunteerNotification::STATUS_FAILED)
         ->count();
@@ -67,19 +62,20 @@ $ministrySettingsHandler = function (Request $request, Response $response): Resp
             : sprintf(gettext('Not set: use "%s"'), VolunteerEventService::OTHER_EVENT_TYPE_NAME),
     ]);
 
-    $headerButtons = PageHeader::buttons([
+    $headerButtons = $currentUser->isVolunteerCoordinatorEnabled() ? PageHeader::buttons([
         ['label' => gettext('Open the Ministry Dashboard'), 'url' => '/ministries/dashboard', 'icon' => 'fa-arrow-up-right-from-square'],
-    ]);
+    ]) : '';
 
     return $renderer->render($response, 'ministry-settings.php', [
         'sRootPath' => SystemURLs::getRootPath(),
         'sPageTitle' => gettext('Ministry Settings'),
         'sPageSubtitle' => gettext('Choose how far ahead schedules are filled and when reminders go out, and check that the background jobs are running.'),
         'aBreadcrumbs' => PageHeader::breadcrumbs([
-            [gettext('Admin'), '/admin/'],
+            ...($isAdmin ? [[gettext('Admin'), '/admin/']] : [[gettext('Ministries')]]),
             [gettext('Ministry Settings')],
         ]),
         'sPageHeaderButtons' => $headerButtons,
+        'bCanRunJobs' => $isAdmin,
         'iLeadHours' => (int) SystemConfig::getValue('iVolunteerReminderLeadHours'),
         'iHorizonWeeks' => VolunteerScheduleService::horizonWeeks(),
         'iMinHorizonWeeks' => VolunteerScheduleService::MIN_HORIZON_WEEKS,

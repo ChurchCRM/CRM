@@ -76,22 +76,37 @@ Check current platform prices before deploying; these are not shared free demos.
 
 ## Complete setup
 
-Enable HTTPS at the platform proxy, then open `/setup/` on the application domain.
-Use port `3306`, database `churchcrm`, user `churchcrm`, and the generated
-**application database password**, rather than the root password:
+**Coolify, Dokploy and CapRover** pass the generated database settings and the
+public URL to the app (`CHURCHCRM_DB_HOST`, `CHURCHCRM_DB_NAME`,
+`CHURCHCRM_DB_USER`, `CHURCHCRM_DB_PASSWORD`, `CHURCHCRM_URL`), so the image
+writes `Include/Config.php` on start and the setup wizard never appears on the
+public address. They also generate the Admin password and pass it as
+`CHURCHCRM_ADMIN_PASSWORD`, so the install never starts with `changeme`. Enable
+HTTPS at the platform proxy, open the application domain, and sign in as `Admin`
+with that password. The first request installs ChurchCRM once MariaDB has
+finished initializing. The variable is read only when the database is installed;
+change the password later under **My Account** as usual.
 
-| Platform | Database host | Password location |
+| Platform | Admin password |
+| --- | --- |
+| Coolify | `SERVICE_PASSWORD_ADMIN` |
+| Dokploy | `CHURCHCRM_ADMIN_PASSWORD` |
+| CapRover | Admin password chosen during installation |
+
+**Easypanel, Railway and Render** still use the setup wizard: enable HTTPS at the
+platform proxy, then open `/setup/` on the application domain. Use port `3306`,
+database `churchcrm`, user `churchcrm`, and the generated **application
+database password**, rather than the root password. The wizard creates the
+Owner account you sign in with.
+
+| Platform | Database host | Database password |
 | --- | --- | --- |
-| Coolify | `mariadb` | `SERVICE_PASSWORD_DATABASE` |
-| Dokploy | `mariadb` | `DB_PASSWORD` |
-| CapRover | `srv-captain--<app name>-db` | Database password chosen during installation |
 | Easypanel | `<project>_<database service name>` | Database service `MARIADB_PASSWORD` |
 | Railway | Database service's private hostname | Database service `MARIADB_PASSWORD` |
 | Render | Database service's internal hostname from its dashboard | Database service `MARIADB_PASSWORD` |
 
 Use the public HTTPS URL and leave the install path empty. Allow MariaDB to finish
-initializing before checking the connection. Complete setup and change the
-initial administrator password immediately. Keep configuration backups private:
+initializing before checking the connection. Keep configuration backups private:
 `Config.php` contains the database password.
 
 ## Verification required before catalog PRs or deploy buttons
@@ -99,8 +114,10 @@ initial administrator password immediately. Keep configuration backups private:
 For **each platform**, record the date, platform version, application image digest,
 database image digest, and a redacted deployment URL or deployment ID. Then:
 
-1. Deploy the candidate and complete the real setup wizard using its generated
-   credentials. Verify login and the database connection.
+1. Deploy the candidate. On Coolify, Dokploy and CapRover, verify `/setup/` is
+   closed and Admin signs in with the generated password; on the others,
+   complete the real setup wizard using its generated credentials. Verify login
+   and the database connection.
 2. Create a person and family, and upload a photo to each. Verify both display
    when signed in and direct anonymous photo requests are denied.
 3. Replace the application container while retaining its disk. Verify login

@@ -11,6 +11,15 @@ services:
     environment:
       - SERVICE_URL_CHURCHCRM_8080
       - CHURCHCRM_PERSISTENT_DATA=1
+      - CHURCHCRM_ADMIN_PASSWORD=${SERVICE_PASSWORD_ADMIN}
+      # The image writes Include/Config.php from these on every start, so the
+      # install never opens the setup wizard on its public address.
+      - CHURCHCRM_DB_HOST=mariadb
+      - CHURCHCRM_DB_NAME=churchcrm
+      - CHURCHCRM_DB_USER=churchcrm
+      - CHURCHCRM_DB_PASSWORD=${SERVICE_PASSWORD_DATABASE}
+      # SERVICE_URL_CHURCHCRM_8080 ends in :8080, the internal port; the public URL has none.
+      - CHURCHCRM_URL=${SERVICE_URL_CHURCHCRM}
     volumes:
       - churchcrm-data:/var/lib/churchcrm
     depends_on:
