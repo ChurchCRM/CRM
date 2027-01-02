@@ -263,8 +263,12 @@ class LoggerUtils
             self::$authLogger->pushProcessor(new IntrospectionProcessor(Level::Emergency->value, ['ChurchCRM\\']));
             
             self::$authLogger->pushProcessor(function (LogRecord $record): LogRecord {
-                return $record->with(extra: array_merge($record->extra, [
-                    'url'            => $_SERVER['REQUEST_URI'] ?? '',
+                $context = $record->context;
+                $omitUrl = ($context[self::OMIT_URL] ?? false) === true;
+                unset($context[self::OMIT_URL]);
+
+                return $record->with(context: $context, extra: array_merge($record->extra, [
+                    'url'            => $omitUrl ? '' : ($_SERVER['REQUEST_URI'] ?? ''),
                     'remote_ip'      => $_SERVER['REMOTE_ADDR'] ?? '',
                     'correlation_id' => self::getCorrelationId(),
                     'context'        => self::getCaller(),
