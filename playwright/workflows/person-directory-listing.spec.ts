@@ -8,8 +8,6 @@ const SUBJECT = 'Donna Parker';
 // No demo person has a cell phone, so the dialog captures add one and take it off again.
 const CELL_PHONE = '5550104477';
 
-const PURPOSE = 'Persons guide, staff setting who is listed in the church directory:';
-
 async function findPersonId(page: Page): Promise<string> {
   await page.goto('/people/list');
   await humanType(page.locator('.dt-search input'), SUBJECT);
@@ -62,7 +60,8 @@ test.describe('Person Directory Listing', () => {
     name: 'person-directory-listing-menu',
     title: 'Directory Listing in the Actions Menu',
     category: 'People & Families',
-    purpose: `${PURPOSE} where to find Directory Listing in a person's Actions menu`,
+    purpose:
+      "Persons guide, staff setting who is listed in the church directory: where to find Directory Listing in a person's Actions menu",
     usedIn: ['docs'],
   });
   test('person-directory-listing-menu', menuCapture, async ({ page }, testInfo) => {
@@ -83,7 +82,7 @@ test.describe('Person Directory Listing', () => {
     name: 'person-directory-listing-dialog',
     title: 'Directory Listing Dialog',
     category: 'People & Families',
-    purpose: `${PURPOSE} a listed person, and each detail that shows with its current value`,
+    purpose: 'Persons guide, staff setting who is listed in the church directory: a listed person, and each detail that shows with its current value',
     usedIn: ['docs'],
   });
   test('person-directory-listing-dialog', dialogCapture, async ({ page }, testInfo) => {
@@ -108,7 +107,7 @@ test.describe('Person Directory Listing', () => {
     name: 'person-directory-listing-not-listed',
     title: 'Directory Listing for a Person Not Listed',
     category: 'People & Families',
-    purpose: `${PURPOSE} a person who is not listed, with the details grayed out and their ticks kept`,
+    purpose: 'Persons guide, staff setting who is listed in the church directory: a person who is not listed, with the details grayed out and their ticks kept',
     usedIn: ['docs'],
   });
   test('person-directory-listing-not-listed', notListedCapture, async ({ page }, testInfo) => {
