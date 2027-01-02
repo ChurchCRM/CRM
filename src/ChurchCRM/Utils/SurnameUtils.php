@@ -48,7 +48,7 @@ final class SurnameUtils
             return $surname;
         }
         if (str_contains($surname, '-')) {
-            return implode('-', array_map([self::class, 'familyName'], explode('-', $surname)));
+            return implode('-', array_map(self::familyName(...), explode('-', $surname)));
         }
 
         $lower = mb_strtolower($surname);
