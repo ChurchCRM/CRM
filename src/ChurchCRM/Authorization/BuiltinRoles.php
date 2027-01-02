@@ -97,6 +97,9 @@ final class BuiltinRoles
             'email.log' => self::grantsFor([
                 'communication.log.read',
             ]),
+            'email.settings' => self::grantsFor([
+                'email.settings.manage',
+            ]),
             'groups.manage' => self::grantsFor([
                 'groups.manage',
                 'groups.properties.manage',

@@ -10,7 +10,8 @@ use Psr\Http\Server\RequestHandlerInterface;
 
 /**
  * The gate of the whole /admin app. Administrators pass everywhere. Finance settings also open to
- * whoever may change them, the people exports to export.people, the email log to communication.log.read and
+ * whoever may change them, the people exports to export.people, the email log to communication.log.read,
+ * Email Settings and the setting names in EMAIL_SETTINGS to email.settings.manage, and
  * the Group Member Roles Editor to groups.roles.manage, the Group Types Editor to groups.settings.manage,
  * by exact path, so a new page is
  * administrators-only until it is listed here.
@@ -43,6 +44,18 @@ class AdminAppRoleAuthMiddleware extends AdminRoleAuthMiddleware
 
     /** Writes of the option lists, which the route opens to groups.roles.manage only for a group's role list and to groups.settings.manage only for the group types. */
     private const string OPTIONS_WRITE_PATH = '#^/api/options/[0-9]+(?:/[0-9]+(?:/(?:reorder|default))?)?\z#';
+
+    /**
+     * Email settings a role with email.settings.manage may change. The SMTP server and its credentials stay
+     * with administrators: a delegate who can point SMTP at their own server receives administrator password
+     * reset links. The copy address and deposit notification stay with administrators too, since they send
+     * deposit totals. Email Debug stays with administrators.
+     */
+    public const array EMAIL_SETTINGS = [
+        'bEnabledEmail',
+        'iDoNotEmailPropertyId',
+        'sEmailPreheader',
+    ];
 
     private const array MINISTRY_SETTINGS = [
         'iVolunteerReminderLeadHours',
@@ -103,8 +116,20 @@ class AdminAppRoleAuthMiddleware extends AdminRoleAuthMiddleware
             && in_array($match[1], self::MINISTRY_SETTINGS, true)) {
             return ['ministries.settings.manage'];
         }
+        if (isset(self::PERMISSION_PATHS[$path])) {
+            return self::PERMISSION_PATHS[$path];
+        }
+        if ($path === '/email' || self::isEmailSettingsConfigPath($path)) {
+            return 'email.settings.manage';
+        }
 
-        return self::PERMISSION_PATHS[$path] ?? null;
+        return null;
+    }
+
+    public static function isEmailSettingsConfigPath(string $path): bool
+    {
+        return preg_match('#^/api/system/config/([A-Za-z0-9]+)/?\z#', $path, $match) === 1
+            && in_array($match[1], self::EMAIL_SETTINGS, true);
     }
 
     public static function isFinanceSettingsPath(string $path, string $basePath): bool

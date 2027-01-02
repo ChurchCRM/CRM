@@ -69,6 +69,12 @@ Assert::same(Decision::GRANTED, $answer($both, 'system.admin'));
 Assert::same(Decision::NO_GRANT, $answer($both, 'finance.reports.read'));
 Assert::same(Decision::GRANTED, $answer($staff(['administrator']), 'places.manage'));
 Assert::same(Decision::NO_GRANT, $answer($staff(['administrator']), 'notes.private.read'));
+Assert::same(Decision::GRANTED, $answer($staff(['administrator']), 'email.settings.manage'));
+Assert::same(Decision::GRANTED, $answer($staff(['legacy-administrator']), 'email.settings.manage'));
+Assert::same(Decision::GRANTED, $answer($staff([], true), 'email.settings.manage'));
+Assert::same(Decision::GRANTED, $answer($staff(['email.settings']), 'email.settings.manage'));
+Assert::same(Decision::NO_GRANT, $answer($staff(['email.settings']), 'system.admin'));
+Assert::same(Decision::NO_GRANT, $answer($staff(['email']), 'email.settings.manage'));
 Assert::same(Decision::GRANTED, $answer($staff([BuiltinRoles::PLACES_MANAGER]), 'places.manage'));
 Assert::same(Decision::NO_GRANT, $answer($staff([BuiltinRoles::PLACES_MANAGER]), 'roles.assign'));
 

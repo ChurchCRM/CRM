@@ -19,7 +19,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 </div>
 <?php endif; ?>
 
-<?php if (($queuedEmailCount ?? 0) > 0): ?>
+<?php if ($isAdmin && ($queuedEmailCount ?? 0) > 0): ?>
 <div class="card border-info mb-3" id="email-queue-card">
     <div class="card-body d-flex flex-wrap align-items-center gap-2">
         <i class="fa-solid fa-hourglass-half text-info me-1"></i>
@@ -56,9 +56,11 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                             <h4 class="alert-title mb-0"><?= $bMailchimpConfigured ? gettext('Mailchimp Connected') : gettext('Mailchimp Not Configured') ?></h4>
                             <div class="text-secondary"><?= $bMailchimpConfigured ? gettext('Email lists are synced with Mailchimp.') : gettext('Connect Mailchimp to sync email lists for newsletters and campaigns.') ?></div>
                         </div>
+                        <?php if ($isAdmin): ?>
                         <a href="<?= SystemURLs::getRootPath() ?>/plugins/management#plugin-mailchimp" class="btn btn-outline-<?= $bMailchimpConfigured ? 'success' : 'secondary' ?> ms-auto btn-sm">
                             <i class="fa-solid fa-gear me-1"></i><?= gettext('Plugin Settings') ?>
                         </a>
+                        <?php endif; ?>
                     </div>
                 </div>
             </div>
@@ -87,6 +89,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                         <small class="form-text text-body-secondary"><?= InputUtils::escapeHTML(SystemConfig::getTooltip('bEnabledEmail')) ?></small>
                     </div>
 
+                    <?php if ($isAdmin): ?>
                     <div class="mb-3">
                         <label for="sToEmailAddress"><?= gettext('Copy Church Email') ?></label>
                         <input type="email" class="form-control" id="sToEmailAddress" name="sToEmailAddress" maxlength="200"
@@ -100,7 +103,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                         </label>
                         <small class="form-text text-body-secondary"><?= InputUtils::escapeHTML(SystemConfig::getTooltip('bEnableDepositPostedNotification')) ?></small>
                     </div>
-
+                    <?php endif; ?>
 
                     <div class="mb-3">
                         <label for="sEmailPreheader"><?= gettext('Default Inbox Preview Text') ?></label>
@@ -124,6 +127,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
         </div>
     </div>
 
+    <?php if ($isAdmin): ?>
     <!-- SMTP Server -->
     <div class="row">
         <div class="col-12">
@@ -215,6 +219,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             </div>
         </div>
     </div>
+    <?php endif; ?>
 
     <!-- Form Actions -->
     <div class="row">
@@ -225,7 +230,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
                         <i class="fa-solid fa-floppy-disk me-1"></i>
                         <?= gettext('Save Email Settings') ?>
                     </button>
-                    <a href="<?= $sRootPath ?>/admin/" class="btn btn-secondary ms-2">
+                    <a href="<?= $sRootPath ?><?= $isAdmin ? '/admin/' : '/people/dashboard' ?>" class="btn btn-secondary ms-2">
                         <?= gettext('Cancel') ?>
                     </a>
                 </div>
@@ -235,7 +240,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
 </form>
 
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/email-settings.min.js') ?>"></script>
-<?php if (($queuedEmailCount ?? 0) > 0): ?>
+<?php if ($isAdmin && ($queuedEmailCount ?? 0) > 0): ?>
 <script src="<?= SystemURLs::assetVersioned('/skin/v2/email-delete-queue.min.js') ?>" nonce="<?= SystemURLs::getCSPNonce() ?>"></script>
 <?php endif; ?>
 

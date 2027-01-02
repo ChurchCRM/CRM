@@ -46,6 +46,7 @@ Assert::false($admin['Add and edit events']['granted']);
 Assert::same('Events are turned off for this church', $admin['Add and edit events']['reason']);
 Assert::true($admin['Manage all ministries']['granted']);
 Assert::true($admin['Email people and groups']['granted']);
+Assert::true($admin['Change email settings']['granted']);
 
 $member = $rows(PortalMemberUser::forPerson(1)->setAddRecords(true)->setManageFundraisers(true));
 Assert::false($member['Add people and families']['granted'], 'a portal principal holds no staff permission, whatever its flags say');

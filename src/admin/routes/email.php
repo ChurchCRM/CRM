@@ -2,6 +2,7 @@
 
 use ChurchCRM\dto\ChurchMetaData;
 use ChurchCRM\Authentication\AuthenticationManager;
+use ChurchCRM\Slim\Middleware\Request\Auth\AdminAppRoleAuthMiddleware;
 use ChurchCRM\dto\SystemConfig;
 use ChurchCRM\dto\SystemURLs;
 use ChurchCRM\Emails\TestEmail;
@@ -37,6 +38,8 @@ function adminEmailSettingsFromConfig(): array
 
 function adminEmailSettingsPageArgs(array $settings, string $message, string $messageClass, string $validationError): array
 {
+    $user = AuthenticationManager::getCurrentUser();
+
     return [
         'sRootPath'            => SystemURLs::getRootPath(),
         'sPageTitle'           => gettext('Email Settings'),
@@ -46,10 +49,11 @@ function adminEmailSettingsPageArgs(array $settings, string $message, string $me
             [gettext('Email Settings')],
         ]),
         'sPageHeaderButtons'   => PageHeader::buttons([
-            ['label' => gettext('Email Log'), 'url' => '/admin/email/log', 'icon' => 'fa-envelope-open-text'],
+            ['label' => gettext('Email Log'), 'url' => '/admin/email/log', 'icon' => 'fa-envelope-open-text', 'adminOnly' => !$user->canReadCommunicationLog()],
             ['label' => gettext('Email Debug'), 'url' => '/admin/email/debug', 'icon' => 'fa-stethoscope'],
         ]),
         'bEmailEnabled'        => SystemConfig::getBooleanValue('bEnabledEmail'),
+        'isAdmin'              => $user->isAdmin(),
         'bSmtpConfigured'      => SystemConfig::hasValidMailServerSettings(),
         'bMailchimpConfigured' => PluginManager::getPlugin('mailchimp')?->isConfigured() ?? false,
         'queuedEmailCount'     => (int) ((new EmailLogService())->getLogFacets()['queued'] ?? 0),
@@ -76,6 +80,7 @@ $app->get('/email', function (Request $request, Response $response): Response {
 $app->post('/email', function (Request $request, Response $response): Response {
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
     $body = $request->getParsedBody();
+    $isAdmin = AuthenticationManager::getCurrentUser()->isAdmin();
 
     $settings = [
         'bEnabledEmail'         => isset($body['bEnabledEmail']),
@@ -92,6 +97,12 @@ $app->post('/email', function (Request $request, Response $response): Response {
     ];
     $password = (string) ($body['sSMTPPass'] ?? '');
 
+    if (!$isAdmin) {
+        // Only the settings the role grants change; the rest keep their stored values.
+        $settings = array_replace(adminEmailSettingsFromConfig(), array_intersect_key($settings, array_flip(AdminAppRoleAuthMiddleware::EMAIL_SETTINGS)));
+        $password = '';
+    }
+
     // Without authentication the credentials have no purpose; drop them.
     if (!$settings['bSMTPAuth']) {
         $settings['sSMTPUser'] = '';
@@ -100,7 +111,9 @@ $app->post('/email', function (Request $request, Response $response): Response {
 
     $validationError = '';
     $timeout = $settings['iSMTPTimeout'];
-    if (!ctype_digit($timeout) || (int) $timeout < 1 || (int) $timeout > 600) {
+    if (!$isAdmin) {
+        // The SMTP values here are stored values, not input, so there is nothing to validate.
+    } elseif (!ctype_digit($timeout) || (int) $timeout < 1 || (int) $timeout > 600) {
         $validationError = gettext('SMTP timeout must be a whole number of seconds between 1 and 600.');
     } elseif (!in_array($settings['sPHPMailerSMTPSecure'], ['', 'tls', 'ssl'], true)) {
         $validationError = gettext('Choose None, TLS or SSL for encryption.');
@@ -127,19 +140,24 @@ $app->post('/email', function (Request $request, Response $response): Response {
     }
 
     $emailWorkedBefore = SystemConfig::isEmailEnabled();
-    foreach (['bEnabledEmail', 'bPHPMailerAutoTLS', 'bSMTPAuth', 'bEnableDepositPostedNotification'] as $name) {
-        SystemConfig::setValue($name, $settings[$name] ? '1' : '0');
-    }
-    foreach (['sSMTPHost', 'iSMTPTimeout', 'sPHPMailerSMTPSecure', 'sSMTPUser', 'sToEmailAddress', 'sEmailPreheader'] as $name) {
-        SystemConfig::setValue($name, $settings[$name]);
-    }
-    if (!$settings['bSMTPAuth']) {
-        SystemConfig::setValue('sSMTPPass', '');
-    } elseif ($password !== '') {
-        SystemConfig::setValue('sSMTPPass', $password);
+    SystemConfig::setValue('bEnabledEmail', $settings['bEnabledEmail'] ? '1' : '0');
+    SystemConfig::setValue('sEmailPreheader', $settings['sEmailPreheader']);
+    if ($isAdmin) {
+        foreach (['bPHPMailerAutoTLS', 'bSMTPAuth', 'bEnableDepositPostedNotification'] as $name) {
+            SystemConfig::setValue($name, $settings[$name] ? '1' : '0');
+        }
+        foreach (['sSMTPHost', 'iSMTPTimeout', 'sPHPMailerSMTPSecure', 'sSMTPUser', 'sToEmailAddress'] as $name) {
+            SystemConfig::setValue($name, $settings[$name]);
+        }
+        if (!$settings['bSMTPAuth']) {
+            SystemConfig::setValue('sSMTPPass', '');
+        } elseif ($password !== '') {
+            SystemConfig::setValue('sSMTPPass', $password);
+        }
     }
 
-    FlashService::set(InstallSetupService::turnOnMemberSignInWhenEmailStarts($emailWorkedBefore)
+    // Member sign-in is an administrator's decision, so only an administrator's save can turn it on.
+    FlashService::set($isAdmin && InstallSetupService::turnOnMemberSignInWhenEmailStarts($emailWorkedBefore)
         ? gettext('Email settings saved. Member sign-in is now on, so members can sign in to the Member Portal with their email.')
         : gettext('Email settings saved successfully'));
 
@@ -158,7 +176,8 @@ $app->post('/email', function (Request $request, Response $response): Response {
 
 $app->get('/email/log', function (Request $request, Response $response): Response {
     $renderer = new PhpRenderer(__DIR__ . '/../views/');
-    $isAdmin = AuthenticationManager::getCurrentUser()->isAdmin();
+    $user = AuthenticationManager::getCurrentUser();
+    $isAdmin = $user->isAdmin();
 
     $pageArgs = [
         'sRootPath'          => SystemURLs::getRootPath(),
@@ -169,7 +188,7 @@ $app->get('/email/log', function (Request $request, Response $response): Respons
             [gettext('Email Log')],
         ]),
         'sPageHeaderButtons' => PageHeader::buttons([
-            ['label' => gettext('Email Settings'), 'url' => '/admin/email', 'icon' => 'fa-sliders'],
+            ['label' => gettext('Email Settings'), 'url' => '/admin/email', 'icon' => 'fa-sliders', 'adminOnly' => !$user->isManageEmailSettingsEnabled()],
             ['label' => gettext('Email Debug'), 'url' => '/admin/email/debug', 'icon' => 'fa-stethoscope'],
         ]),
         'emailLog'           => [

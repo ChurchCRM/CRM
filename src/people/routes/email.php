@@ -33,10 +33,10 @@ function getPeopleEmailDashboard(Request $request, Response $response, array $ar
             [gettext('Email')],
         ]),
         'sPageHeaderButtons' => PageHeader::buttons([
-            ['label' => gettext('Email Settings'), 'url' => '/admin/email', 'icon' => 'fa-sliders'],
+            ['label' => gettext('Email Settings'), 'url' => '/admin/email', 'icon' => 'fa-sliders', 'adminOnly' => !$user->isManageEmailSettingsEnabled()],
         ]),
         'bEmailEnabled'      => SystemConfig::getBooleanValue('bEnabledEmail'),
-        'isAdmin'            => $user->isAdmin(),
+        'canManageEmailSettings' => $user->isManageEmailSettingsEnabled(),
         'emailLog'           => [
             'facets'         => (new EmailLogService())->getLogFacets($user->canReadCommunicationLog() ? null : (int) $user->getId()),
             'pageUrl'        => '/people/email',

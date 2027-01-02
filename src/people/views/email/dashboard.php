@@ -19,7 +19,7 @@ require SystemURLs::getDocumentRoot() . '/Include/Header.php';
             <li><?= gettext('Email links in group and people views') ?></li>
             <li><?= gettext('Kiosk check-in email notifications') ?></li>
         </ul>
-        <?php if ($isAdmin): ?>
+        <?php if ($canManageEmailSettings): ?>
         <p class="mb-0"><a href="<?= SystemURLs::getRootPath() ?>/admin/email"><?= gettext('Email Settings') ?></a></p>
         <?php endif; ?>
     </div>

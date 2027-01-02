@@ -5,11 +5,11 @@
 
 function init() {
   const form = document.getElementById("email-settings-form");
-  if (!form) {
+  const authToggle = form?.querySelector("#bSMTPAuth");
+  if (!authToggle) {
     return;
   }
 
-  const authToggle = form.querySelector("#bSMTPAuth");
   const credentials = [form.querySelector("#sSMTPUser"), form.querySelector("#sSMTPPass")];
 
   function syncCredentials() {
