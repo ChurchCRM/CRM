@@ -9,6 +9,7 @@ use ChurchCRM\model\ChurchCRM\Expense;
 use ChurchCRM\model\ChurchCRM\ExpenseCategoryQuery;
 use ChurchCRM\model\ChurchCRM\ExpenseQuery;
 use ChurchCRM\model\ChurchCRM\Map\ExpenseTableMap;
+use ChurchCRM\model\ChurchCRM\Map\PersonTableMap;
 use ChurchCRM\model\ChurchCRM\PersonQuery;
 use ChurchCRM\Utils\DateTimeUtils;
 use ChurchCRM\Utils\InputUtils;
@@ -282,6 +283,8 @@ final class ExpenseService
 
     private function setRequester(Expense $expense, ?int $requesterId, ConnectionInterface $con): void
     {
+        // A copy loaded earlier (for example during API-key sign-in) would hide a family change that committed while waiting for the lock.
+        PersonTableMap::clearInstancePool();
         $person = $requesterId === null ? null : PersonQuery::create()->findPk($requesterId, $con);
         if ($person === null) {
             throw new ExpenseValidationException(['personId' => gettext('Choose a person.')]);
